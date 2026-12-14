@@ -1284,11 +1284,14 @@ function couponsUsedTodayCard(){
     '<span class="sub2" style="display:block">'+esc(r.label)+' \u00b7 Today '+st.today.count+' \u00b7 This month '+st.month.count+' \u00b7 All time '+st.all.count+' \u00b7 Tap to see list</span>' +
     '</span><span class="chev">\u203a</span></button>';
 }
-/* Full gayi / empty wapas — sirf ye do numbers, selected date ke hisab se.
-   Full = Load (loading documents + direct Load entries) + Delivered
-          (bills par sale.qty + Bottle Issue).
-   Empty = Unload (unloading documents + direct Unload entries) + Returned
-          (bills par emptyReturned + Bottle Return).
+/* Vehicle load — sale hote hi full bottle loading se automatically LESS.
+   Remaining Full = Loaded (loading documents + direct Load entries)
+                    - Sold/Delivered (bills par sale.qty + Bottle Issue).
+   Empty in Vehicle = Empty Returned (bills par emptyReturned + Bottle
+                    Return/Issue empties) - Unloaded (unloading documents
+                    + direct Unload entries).
+   Sale save/edit/delete par ye numbers khud adjust ho jate hain kyunke
+   ye hamesha sales list se dobara ginne jate hain.
    Loading document pending ho tab bhi foran ginna hai — Jawad load dale to
    Dashboard par usi waqt show ho. Approved document ki stockMove dobara
    nahi ginte (wohi entry hai), is liye stockMoves mein sirf direct
@@ -1315,42 +1318,56 @@ function bottleFlowStats(from,to){
     + sumBy(moves.filter(function(x){return x.type==='unload';}),function(x){return x.empty||0;});
   var pendingUnloaded=sumBy(loadDocs.filter(function(x){return x.kind==='unloading'&&x.status==='pending';}),
     function(x){return x.emptyQty||0;});
+  var sold=billsDelivered+issued;
+  var emptyReturnedTotal=billsEmpty+issueEmpties+returnedTx;
   return {range:hasRange?{from:f,to:t,label:fmtDate(f),short:fmtDate(f)}:r,
     bills:periodSales.length, loaded:loaded, pendingLoaded:pendingLoaded,
     unloaded:unloaded, pendingUnloaded:pendingUnloaded,
-    delivered:loaded+billsDelivered+issued, billsDelivered:billsDelivered, issued:issued,
-    returned:unloaded+billsEmpty+issueEmpties+returnedTx, billsEmpty:billsEmpty,
+    sold:sold, remainingFull:loaded-sold,
+    delivered:sold, billsDelivered:billsDelivered, issued:issued,
+    emptyReturnedTotal:emptyReturnedTotal, emptyInVehicle:emptyReturnedTotal-unloaded,
+    returned:emptyReturnedTotal, billsEmpty:billsEmpty,
     extraEmpty:issueEmpties+returnedTx};
 }
 function bottleFlowCards(){
   var st=bottleFlowStats(), r=st.range;
-  var deliveredSub='Load '+st.loaded+' + Delivered '+st.billsDelivered+
-    (st.issued>0?' + Issue '+st.issued:'')+
-    (st.pendingLoaded>0?' ('+st.pendingLoaded+' pending approval)':'')+
-    ' \u00b7 Tap to see load';
-  var returnedSub='Unload '+st.unloaded+' + Empty returned '+st.billsEmpty+
-    (st.extraEmpty>0?' + Bottle return '+st.extraEmpty:'')+
-    (st.pendingUnloaded>0?' ('+st.pendingUnloaded+' pending approval)':'')+
+  var over=st.remainingFull<0;
+  var fullSub='Loaded '+st.loaded+' \u2212 Sold '+st.sold+' = '+st.remainingFull+' remaining'+
+    (st.issued>0?' (incl. issue '+st.issued+')':'')+
+    (st.pendingLoaded>0?' \u00b7 '+st.pendingLoaded+' pending approval':'')+
+    (over?' \u00b7 Warning: sold loaded se zyada hai, load entry check karo':' \u00b7 Sale hote hi loading se less ho jata hai');
+  var emptySub='Empty returned '+st.emptyReturnedTotal+' \u2212 Unloaded '+st.unloaded+' = '+st.emptyInVehicle+' in vehicle'+
+    (st.pendingUnloaded>0?' \u00b7 '+st.pendingUnloaded+' pending approval':'')+
     ' \u00b7 Tap to see list';
   return '<div class="bottle-head"><span class="ic">'+icon('bottle')+'</span>' +
-    '<div style="min-width:0"><div class="t">Full Load / Gayi \u00b7 Empty Wapas</div>' +
-    '<div class="s">Showing: <b>'+esc(r.label)+'</b> \u00b7 Load dalte hi yahan show hoga</div></div></div>' +
+    '<div style="min-width:0"><div class="t">Vehicle Load \u00b7 Sale se Less</div>' +
+    '<div class="s">Showing: <b>'+esc(r.label)+'</b> \u00b7 Full remaining = Loaded \u2212 Sold</div></div></div>' +
     '<div class="bottle-grid">' +
     '<button type="button" class="bottle-card delivered" onclick="go(\'stock\')" ' +
-      'aria-label="Full bottles loaded and delivered, '+esc(r.label)+': '+st.delivered+
-      ' (load '+st.loaded+', delivered '+st.billsDelivered+'). Tap to see load entries">' +
-      '<span class="top"><span class="lbl">Full Bottles<br/>Loaded / Delivered</span>' +
+      'aria-label="Full bottles remaining in vehicle, '+esc(r.label)+': '+st.remainingFull+
+      ' (loaded '+st.loaded+', sold '+st.sold+'). Tap to see load entries">' +
+      '<span class="top"><span class="lbl">Full Bottles<br/>Remaining in Vehicle</span>' +
       '<span class="bic">'+icon('load')+'</span></span>' +
-      '<span class="num">'+st.delivered+' <small>full</small></span>' +
-      '<span class="sub">'+esc(r.short)+' \u00b7 '+deliveredSub+'</span></button>' +
+      '<span class="num"'+(over?' style="color:#FFB3A7"':'')+'>'+st.remainingFull+' <small>full left</small></span>' +
+      '<span class="sub">'+esc(r.short)+' \u00b7 '+esc(fullSub)+'</span></button>' +
     '<button type="button" class="bottle-card returned" onclick="go(\'bottlesOut\')" ' +
-      'aria-label="Empty bottles returned and unloaded, '+esc(r.label)+': '+st.returned+
-      ' (unload '+st.unloaded+', empty returned '+st.billsEmpty+'). Tap to see the list">' +
-      '<span class="top"><span class="lbl">Empty Bottles<br/>Returned / Unloaded</span>' +
+      'aria-label="Empty bottles in vehicle, '+esc(r.label)+': '+st.emptyInVehicle+
+      ' (empty returned '+st.emptyReturnedTotal+', unloaded '+st.unloaded+'). Tap to see the list">' +
+      '<span class="top"><span class="lbl">Empty Bottles<br/>In Vehicle</span>' +
       '<span class="bic">'+icon('bottleReturn')+'</span></span>' +
-      '<span class="num">'+st.returned+' <small>empty</small></span>' +
-      '<span class="sub">'+esc(r.short)+' \u00b7 '+returnedSub+'</span></button>' +
+      '<span class="num">'+st.emptyInVehicle+' <small>empty</small></span>' +
+      '<span class="sub">'+esc(r.short)+' \u00b7 '+esc(emptySub)+'</span></button>' +
     '</div>';
+}
+/* Ek din ka vehicle load note — Trip / Delivery screen ke liye */
+function vehicleLoadNoteHtml(date){
+  var st=bottleFlowStats(date,date);
+  return '<div class="card" style="padding:13px 16px"><div class="bold">Vehicle Load \u00b7 '+esc(fmtDateDay(date))+'</div>' +
+    '<div class="small muted" style="margin-top:3px">Loaded <b>'+st.loaded+'</b> full \u2212 Sold <b>'+st.sold+'</b> = ' +
+    '<b style="color:'+(st.remainingFull<0?'var(--red)':'var(--green)')+'">'+st.remainingFull+' full remaining in vehicle</b>' +
+    ' \u00b7 Empty returned '+st.emptyReturnedTotal+' \u2212 Unloaded '+st.unloaded+' = <b>'+st.emptyInVehicle+' empty in vehicle</b>' +
+    (st.remainingFull<0?'<br><b style="color:var(--red)">Warning: sold loaded se zyada hai \u2014 load entry check karo.</b>':'') +
+    '</div></div>';
 }
 function showCouponsUsedToday(){
   var st=couponUsedStats(), t=todayStr();
@@ -1498,8 +1515,8 @@ function dashboardHtml(){
         '<div class="row-between" style="padding:4px 0"><span>Cash in / out</span><b>'+money(cashPeriod)+' / '+money(cashOutPeriod)+'</b></div>' +
         '<div class="row-between" style="padding:4px 0"><span>Expenses</span><b>'+money(expPeriod)+'</b></div>' +
         '<div class="row-between" style="padding:4px 0"><span>Coupons used</span><b>'+couponUsedStats().period.count+' ('+money(couponUsedStats().period.value)+')</b></div>' +
-        '<div class="row-between" style="padding:4px 0"><span>Full bottles loaded / delivered</span><b>'+bottleFlowStats().delivered+'</b></div>' +
-        '<div class="row-between" style="padding:4px 0"><span>Empty bottles returned / unloaded</span><b>'+bottleFlowStats().returned+'</b></div></div>') +
+        '<div class="row-between" style="padding:4px 0"><span>Full loaded \u2212 sold = remaining in vehicle</span><b>'+bottleFlowStats().loaded+' \u2212 '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull+'</b></div>' +
+        '<div class="row-between" style="padding:4px 0"><span>Empty in vehicle (returned \u2212 unloaded)</span><b>'+bottleFlowStats().emptyInVehicle+'</b></div></div>') +
     '<div class="card"><div class="bold">'+esc(sb.title)+'</div><div class="chart">'+chart+'</div></div>' +
     '<div class="section-title">All Time / Current</div><div class="grid2">' +
       statCard('Total Sales (All Time)',money(sumBy(S.sales,function(x){return x.total;})),'magenta','reports') +
@@ -1591,6 +1608,9 @@ function homeHtml(){
     (trip
       ? '<div class="big">Trip in progress'+(trip.vehicle?' · '+esc(trip.vehicle):'')+(trip.salesman?' · '+esc(trip.salesman):'')+'</div><div class="small" style="opacity:.92;margin-bottom:6px">Started '+fmtDate(trip.date)+' '+esc(trip.startTime||'')+(trip.startMeter?' · Meter '+esc(trip.startMeter):'')+'</div>'
       : '<div class="big">No trip started today</div>') +
+    '<div class="small" style="opacity:.95;margin-bottom:6px">Vehicle load: Loaded '+bottleFlowStats(tripTarget,tripTarget).loaded+
+      ' full \u2212 Sold '+bottleFlowStats(tripTarget,tripTarget).sold+' = <b>'+bottleFlowStats(tripTarget,tripTarget).remainingFull+' full remaining</b>'+
+      ' \u00b7 '+bottleFlowStats(tripTarget,tripTarget).emptyInVehicle+' empty in vehicle</div>' +
     '<div class="small" style="opacity:.95;margin-bottom:12px">'+scheduledCustomersFor(tripTarget).length+' '+weekdayFull(tripTarget)+
       ' customer(s) scheduled \u00b7 '+pendingCustomersFor(tripTarget).length+' pending \u2014 sirf isi din wale customers Trip mein aayenge.</div>' +
     '<div class="actions" style="margin-top:0">' +
@@ -2085,6 +2105,7 @@ function deliveryHtml(){
     'Yahan sirf <b>'+weekdayFull(target)+'</b> wale customers show honge \u2014 jin ka delivery day '+weekdayCode(target)+
     ' select hai, plus Every Day wale. Doosre dinon ke customers yahan nahi aayenge; woh <b>All Customers</b> mein dikhenge.<br>' +
     scheduled.length+' scheduled \u00b7 '+pend.length+' pending \u00b7 '+(scheduled.length-pend.length)+' visited</div>' +
+    vehicleLoadNoteHtml(target) +
     '<div class="card" style="padding:13px 16px"><div class="bold">'+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">'+done.length+' delivered \u00b7 '+
     sumBy(done,function(x){return x.qty;})+' bottles \u00b7 Sales '+money(sumBy(done,function(x){return x.total;}))+
@@ -2169,9 +2190,10 @@ function saleForm(customerId,orderId){
       field('Empty Bottles Returned','<input name="emptyReturned" id="sale-empty" type="number" step="1" min="0" value="'+(linkedOrder?linkedOrder.qty:1)+'" />','Auto = full bottles') +
     '</div>' +
     '<div class="calc-box blue" id="sale-bottle-note">1 full → 1 empty returned automatically</div>' +
+    '<div class="calc-box" id="sale-load-note"></div>' +
     '<div class="field-row">' +
       field('Rate (AED)','<input name="rate" id="sale-rate" type="number" step="0.25" min="0" value="'+(c?c.rate:S.settings.bottlePrice)+'" />','Auto from customer') +
-      field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
+      field('Date','<input name="date" id="sale-date" type="date" value="'+todayStr()+'" />') +
     '</div>' +
     field('Payment Type','<div class="seg" id="sale-payseg">' +
       ['Cash','Coupon','Credit'].map(function(m){return '<button type="button" data-mode="'+m+'" class="'+((c?c.payMode:'Cash')===m?'active':'')+'">'+m+'</button>';}).join('') + '</div>') +
@@ -2211,6 +2233,16 @@ function saleForm(customerId,orderId){
       diff===0 ? t.qty+' full → '+empty+' empty returned automatically · bottles with customer unchanged'
       : diff>0 ? t.qty+' full, '+empty+' empty → '+diff+' extra bottle(s) stay with customer'
                : t.qty+' full, '+empty+' empty → '+Math.abs(diff)+' extra empty returned';
+    var saleDate=(document.getElementById('sale-date')||{}).value||todayStr();
+    var vf=bottleFlowStats(saleDate,saleDate), afterFull=vf.remainingFull-t.qty;
+    var loadNote=document.getElementById('sale-load-note');
+    if(loadNote){
+      loadNote.style.color=afterFull<0?'var(--red)':'';
+      loadNote.style.borderColor=afterFull<0?'var(--red)':'';
+      loadNote.textContent=(afterFull<0?'Warning: loaded se zyada sale ho rahi hai! ':'')+
+        'Vehicle load '+fmtDate(saleDate)+': Loaded '+vf.loaded+' \u2212 Sold '+vf.sold+' = '+vf.remainingFull+
+        ' full remaining \u2192 is sale ke baad '+afterFull+' full bachegi \u00b7 Empty in vehicle '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+empty);
+    }
     if(autoPaid){
       if(modeEl.value==='Cash'){ paidEl.value=t.total.toFixed(2); coupEl.value=0; }
       else if(modeEl.value==='Coupon'){ coupEl.value=t.qty; paidEl.value=0; }
@@ -2225,6 +2257,7 @@ function saleForm(customerId,orderId){
       '<div class="row-between grand"><span>Total</span><span>'+money(t.total)+'</span></div>' +
       '<div class="row-between"><span>Balance Due</span><span class="bold" style="color:'+(due>0?'var(--red)':'var(--green)')+'">'+money(due)+'</span></div>';
   }
+  document.getElementById('sale-date').addEventListener('change',function(){ refresh(false); });
   qtyEl.addEventListener('input',function(){ if(!emptyDirty) emptyEl.value=qtyEl.value; refresh(true); });
   emptyEl.addEventListener('input',function(){ emptyDirty=true; refresh(false); });
   [rateEl,paidEl,coupEl].forEach(function(el){ el.addEventListener('input',function(){refresh(false);}); });
@@ -2246,11 +2279,19 @@ function saleForm(customerId,orderId){
     });
   });
   refresh(true);
+  var overWarned='';
   document.getElementById('sale-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target), cust=custById(d.customerId);
     if(!cust){ toast('Select a customer'); return; }
     var t=totals(), qty=t.qty, empty=num(d.emptyReturned);
     if(qty<=0){ toast('Enter full bottles delivered'); return; }
+    var vf=bottleFlowStats(d.date||todayStr(),d.date||todayStr());
+    if(qty>vf.remainingFull){
+      var sig=(d.date||'')+'|'+qty+'|'+vf.remainingFull;
+      if(overWarned!==sig){ overWarned=sig;
+        toast('Warning: vehicle mein sirf '+vf.remainingFull+' full bachi hain (loaded '+vf.loaded+' \u2212 sold '+vf.sold+'), sale '+qty+' ki hai \u2014 load check karo, ya confirm karne ke liye phir SAVE dabao');
+        refresh(false); return; }
+    }
     var paid=num(d.paid), couponUsed=num(d.couponUsed);
     var due = d.payMode==='Coupon' ? 0 : Math.max(0, t.total-paid);
     S.counters.invoice++;
@@ -2273,7 +2314,7 @@ function saleForm(customerId,orderId){
     var action=(e.submitter&&e.submitter.value)||'save';
     showInvoice(sale.id);
     if(action==='pdf') invoicePdf(sale.id,'download');
-    toast('Bill #'+sale.no+' saved');
+    toast('Bill #'+sale.no+' saved \u00b7 Vehicle mein '+bottleFlowStats(sale.date,sale.date).remainingFull+' full bachi, '+bottleFlowStats(sale.date,sale.date).emptyInVehicle+' empty');
   });
 }
 function invoiceText(s){
@@ -2301,6 +2342,8 @@ function showInvoice(saleId){
     '<div class="row-between"><span>Full bottles delivered</span><b>'+s.qty+'</b></div>' +
     '<div class="row-between"><span>Empty bottles returned</span><b>'+s.emptyReturned+'</b></div>' +
     '<div class="row-between"><span>Bottles now with customer</span><b>'+(c?c.bottlesHeld||0:s.bottlesWithCustomer||0)+'</b></div>' +
+    '<div class="row-between"><span>Full remaining in vehicle ('+fmtDate(s.date)+')</span><b>'+bottleFlowStats(s.date,s.date).remainingFull+' (loaded '+bottleFlowStats(s.date,s.date).loaded+' \u2212 sold '+bottleFlowStats(s.date,s.date).sold+')</b></div>' +
+    '<div class="row-between"><span>Empty in vehicle</span><b>'+bottleFlowStats(s.date,s.date).emptyInVehicle+'</b></div>' +
     '<div class="row-between"><span>VAT</span><span>'+money(s.vat)+'</span></div>' +
     '<div class="row-between"><span>Round Off</span><span>'+money(s.roundOff)+'</span></div>' +
     '<div class="row-between grand"><span>Total</span><span>'+money(s.total)+'</span></div>' +
@@ -2835,6 +2878,11 @@ function stockHtml(){
             '<button class="btn ghost" onclick="stockLoadPdf(\''+d.id+'\',\'download\')">PDF</button>'+
             '<button class="btn danger" onclick="deleteRecord(\'stockLoad\',\''+d.id+'\')">Delete</button></div></div>';
         }).join('') : '') +
+    '<div class="card" style="padding:13px 16px"><div class="bold">Vehicle Load \u00b7 '+esc(r.label)+'</div>' +
+    '<div class="small muted" style="margin-top:3px">Loaded <b>'+bottleFlowStats().loaded+'</b> full \u2212 Sold <b>'+bottleFlowStats().sold+'</b> = ' +
+    '<b style="color:'+(bottleFlowStats().remainingFull<0?'var(--red)':'var(--green)')+'">'+bottleFlowStats().remainingFull+' full remaining in vehicle</b>' +
+    ' \u00b7 Empty returned '+bottleFlowStats().emptyReturnedTotal+' \u2212 Unloaded '+bottleFlowStats().unloaded+' = <b>'+bottleFlowStats().emptyInVehicle+' empty in vehicle</b>' +
+    '<br>Sale hote hi full bottle loading se automatically less ho jati hai; empty wapas aane par vehicle empty barh jata hai.</div></div>' +
     '<div class="card" style="padding:13px 16px"><div class="bold">Stock Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Documents '+loads.length+' \u00b7 Movements '+moves.length+
     ' \u00b7 Full moved '+sumBy(moves,function(m){return m.full||0;})+
@@ -2880,9 +2928,9 @@ function stockMoveForm(type){
     save(); render(); toast(title+' saved');
     receiptSheet(title+' Receipt',fmtDate(date),[['Full',String(full)],['Empty',String(empty)],['Damaged',String(damaged)],['Vehicle',d.vehicle||'-']]
       .concat(type==='load'
-        ? [['Dashboard Full Loaded / Delivered \u00b7 '+fmtDate(date),String(bottleFlowStats(date,date).delivered)]]
+        ? [['Full remaining in vehicle \u00b7 '+fmtDate(date),String(bottleFlowStats(date,date).remainingFull)+' (loaded '+bottleFlowStats(date,date).loaded+' \u2212 sold '+bottleFlowStats(date,date).sold+')']]
         : type==='unload'
-        ? [['Dashboard Empty Returned / Unloaded \u00b7 '+fmtDate(date),String(bottleFlowStats(date,date).returned)]]
+        ? [['Empty in vehicle \u00b7 '+fmtDate(date),String(bottleFlowStats(date,date).emptyInVehicle)]]
         : []),
       {title:title+' Receipt',subtitle:fmtDate(date),meta:[['Date',fmtDate(date)],['Vehicle',d.vehicle||'-']],
        head:['Item','Quantity'],widths:[3,1.2],align:['left','right'],
@@ -3593,7 +3641,9 @@ function stockPdf(mode){
     align:['left','left','left','right','right','right'],
     rows:moves.length?moves.map(function(m){return [fmtDate(m.date),m.type,m.vehicle||'-',m.full,m.empty,m.damaged];})
                       :[['-','No stock movements in this period','','','','']],
-    totals:[['Full Stock',String(S.stock.full)],['Empty Stock',String(S.stock.empty)],['Damaged Stock',String(S.stock.damaged)]]},
+    totals:[['Full Loaded - Sold = Remaining in Vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
+            ['Empty in Vehicle (Returned - Unloaded) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
+            ['Full Stock',String(S.stock.full)],['Empty Stock',String(S.stock.empty)],['Damaged Stock',String(S.stock.damaged)]]},
     'NahrAlFirdous-StockReport-'+todayStr()+'.pdf',mode);
 }
 function cashPdf(mode){ reportPdf('cash',mode); }
@@ -3634,8 +3684,8 @@ function dashboardPdf(mode){
     head:['Date / Month','Bills','Bottles','Sales'],widths:[2,1,1,1.4],align:['left','right','right','right'],
     rows:rows,
     totals:[['Sales ('+r.short+')',money(saleTotal)],
-            ['Full Bottles Loaded / Delivered ('+r.short+')',String(bottleFlowStats().delivered)],
-            ['Empty Bottles Returned / Unloaded ('+r.short+')',String(bottleFlowStats().returned)],
+            ['Full Loaded - Sold = Remaining in Vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
+            ['Empty in Vehicle (Returned - Unloaded) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Cash Received ('+r.short+')',money(sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
             ['Collections ('+r.short+')',money(sumBy(dfFilter(S.collections),function(c){return c.amount;}))],
             ['Expenses ('+r.short+')',money(sumBy(dfFilter(S.expenses),function(e){return e.amount;}))],
@@ -3658,8 +3708,8 @@ function homePdf(mode){
     head:['Item','Count / Amount'],widths:[3,1.6],align:['left','right'],
     rows:[['Sale ('+r.short+')',money(sumBy(dfFilter(visibleSales()),function(x){return x.total;}))],
           ['Bills ('+r.short+')',dfFilter(visibleSales()).length],
-          ['Full bottles loaded / delivered ('+r.short+')',bottleFlowStats().delivered],
-          ['Empty bottles returned / unloaded ('+r.short+')',bottleFlowStats().returned],
+          ['Full loaded - sold = remaining in vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
+          ['Empty in vehicle (returned - unloaded) ('+r.short+')',bottleFlowStats().emptyInVehicle],
           ['Cash received ('+r.short+')',money(sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
           ['Collections ('+r.short+')',money(sumBy(dfFilter(S.collections),function(c){return c.amount;}))],
           ['Expenses ('+r.short+')',money(sumBy(dfFilter(S.expenses),function(e){return e.amount;}))],
@@ -4893,6 +4943,7 @@ function deliverOrderForm(orderId){
       field('Empty Bottles Returned','<input name="emptyReturned" id="dl-empty" type="number" step="1" min="0" value="'+o.qty+'" />','Auto = full bottles') +
     '</div>' +
     '<div class="calc-box blue" id="dl-note"></div>' +
+    '<div class="calc-box" id="dl-load-note"></div>' +
     '<div class="field-row">' +
       field('Coupons Redeemed (has '+(c.couponsRemaining||0)+')','<input name="couponUsed" id="dl-coupons" type="number" step="1" min="0" value="'+couponDefault+'" />') +
       field('Payment Collected (AED)','<input name="paid" id="dl-paid" type="number" step="0.01" min="0" value="'+Math.max(0,o.total-couponDefault*o.rate).toFixed(2)+'" />') +
@@ -4911,6 +4962,12 @@ function deliverOrderForm(orderId){
   var qtyEl=document.getElementById('dl-qty'), emptyEl=document.getElementById('dl-empty'), emptyDirty=false;
   function refresh(){
     var diff=num(qtyEl.value)-num(emptyEl.value);
+    var vf=bottleFlowStats(todayStr(),todayStr()), afterFull=vf.remainingFull-num(qtyEl.value);
+    var ln=document.getElementById('dl-load-note');
+    if(ln){ ln.style.color=afterFull<0?'var(--red)':''; ln.style.borderColor=afterFull<0?'var(--red)':'';
+      ln.textContent=(afterFull<0?'Warning: loaded se zyada delivery ho rahi hai! ':'')+
+        'Vehicle load aaj: Loaded '+vf.loaded+' \u2212 Sold '+vf.sold+' = '+vf.remainingFull+
+        ' full remaining \u2192 is delivery ke baad '+afterFull+' full bachegi \u00b7 Empty in vehicle '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+num(emptyEl.value)); }
     document.getElementById('dl-note').textContent=diff===0
       ? 'Equal exchange: '+qtyEl.value+' full given, '+emptyEl.value+' empty back — bottles with customer stay '+(c.bottlesHeld||0)+'.'
       : diff>0 ? diff+' bottle(s) extra with customer — held '+(c.bottlesHeld||0)+' → '+((c.bottlesHeld||0)+diff)+'.'
@@ -4919,9 +4976,17 @@ function deliverOrderForm(orderId){
   qtyEl.addEventListener('input',function(){ if(!emptyDirty) emptyEl.value=qtyEl.value; refresh(); });
   emptyEl.addEventListener('input',function(){ emptyDirty=true; refresh(); });
   refresh();
+  var dlOverWarned='';
   document.getElementById('deliver-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
     var qty=num(d.qty), empty=num(d.emptyReturned), coupons=Math.min(num(d.couponUsed),c.couponsRemaining||0,qty);
+    var vf=bottleFlowStats(todayStr(),todayStr());
+    if(qty>vf.remainingFull){
+      var sig=qty+'|'+vf.remainingFull;
+      if(dlOverWarned!==sig){ dlOverWarned=sig;
+        toast('Warning: vehicle mein sirf '+vf.remainingFull+' full bachi hain (loaded '+vf.loaded+' \u2212 sold '+vf.sold+'), delivery '+qty+' ki hai \u2014 load check karo, ya confirm karne ke liye phir CONFIRM dabao');
+        refresh(); return; }
+    }
     var amount=qty*o.rate, vat=amount*S.settings.vatRate/100, total=amount+vat;
     var paid=num(d.paid), due=Math.max(0,total-coupons*o.rate-paid)+num(d.lostCharge);
     function finish(gps){
@@ -4941,7 +5006,8 @@ function deliverOrderForm(orderId){
       o.status='delivered'; o.emptiesReturned=empty; o.couponUsed=coupons; o.saleId=sale.id;
       o.deliveredAt=new Date().toISOString(); if(gps){o.lat=gps.lat;o.lng=gps.lng;}
       logAudit('Delivered','Delivery order','DO #'+o.no+' · '+c.name+' · Bill #'+sale.no+' · '+money(total));
-      save(); render(); showInvoice(sale.id); toast('Delivered · Bill #'+sale.no);
+      save(); render(); showInvoice(sale.id);
+      toast('Delivered \u00b7 Bill #'+sale.no+' \u00b7 Vehicle mein '+bottleFlowStats(sale.date,sale.date).remainingFull+' full bachi, '+bottleFlowStats(sale.date,sale.date).emptyInVehicle+' empty');
     }
     if(d.gps) getGps(finish); else finish(null);
   });
@@ -6272,9 +6338,9 @@ function stockLoadForm(kind){
     receiptSheet(titles[kind]+' Document',doc.docNo,
       [['Date',fmtDate(doc.date)],['Full',String(doc.fullQty)],['Empty',String(doc.emptyQty)],['Damaged',String(doc.damagedQty)],['Status',doc.status]]
         .concat(kind==='loading'
-          ? [['Dashboard Full Loaded / Delivered \u00b7 '+fmtDate(doc.date),String(bottleFlowStats(doc.date,doc.date).delivered)]]
+          ? [['Full remaining in vehicle \u00b7 '+fmtDate(doc.date),String(bottleFlowStats(doc.date,doc.date).remainingFull)+' (loaded '+bottleFlowStats(doc.date,doc.date).loaded+' \u2212 sold '+bottleFlowStats(doc.date,doc.date).sold+')']]
           : kind==='unloading'
-          ? [['Dashboard Empty Returned / Unloaded \u00b7 '+fmtDate(doc.date),String(bottleFlowStats(doc.date,doc.date).returned)]]
+          ? [['Empty in vehicle \u00b7 '+fmtDate(doc.date),String(bottleFlowStats(doc.date,doc.date).emptyInVehicle)]]
           : []),
       stockLoadDoc(doc),'NahrAlFirdous-'+doc.docNo+'.pdf');
   });
