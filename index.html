@@ -637,6 +637,30 @@ header.topbar .brand .name{font-size:15px}
   .cust-key .ck .k,.cust-key .ck .s{font-size:9px}
 }
 
+
+/* ---------- ALL FEATURES EASY: search, quick chips, 1-tap choices ---------- */
+.easy-search{margin-bottom:9px}
+.easy-search .searchbar{margin-bottom:0}
+.easy-nomatch{display:none;text-align:center;color:var(--muted);font-weight:700;background:#fff;
+  border-radius:var(--radius);box-shadow:var(--shadow);padding:18px 14px;margin-bottom:9px}
+.easy-chips{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px}
+.easy-chips .chip{min-height:38px;padding:7px 12px;font-size:13px;background:#FFF7EE;
+  border-color:var(--gold-light);color:var(--navy);font-weight:800}
+.easy-chips .chip.active{background:linear-gradient(135deg,var(--emerald),var(--navy));
+  border-color:var(--navy);color:#fff}
+.easy-chips .chip.cust-chip{background:#fff;border-color:#BFDCD8}
+.easy-chips .chip.cust-chip.active{background:linear-gradient(135deg,var(--emerald),var(--navy));color:#fff}
+.easy-label{font-size:12px;font-weight:800;color:var(--gold);margin:2px 0 0}
+.select-search{width:100%;padding:10px 13px;border:1.5px solid #BFDCD8;border-radius:12px;
+  background:#fff;outline:none;min-height:46px;font-size:16px;font-weight:600;margin-bottom:7px}
+.select-search:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(10,92,92,.15)}
+.day-presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.day-presets .chip{min-height:38px;padding:7px 12px;font-size:13px;background:#FFF7EE;
+  border-color:var(--gold-light);color:var(--navy);font-weight:800}
+.top-save{display:flex;gap:8px;margin-bottom:9px}
+.top-save .btn{flex:1}
+.empty .btn{margin:10px 4px 0}
+
 @media print{
   body>*{display:none!important}
   #print-area{display:block!important;padding:24px}
@@ -873,6 +897,10 @@ function dayPickerHtml(c){
       '" aria-pressed="'+(active?'true':'false')+'" onclick="toggleDeliveryDay(this)">'+label+'</button>';
   }
   return '<div class="field"><label>Delivery Days *</label>' +
+    '<div class="day-presets">' +
+    ['Every Day','Mon, Wed, Fri','Tue, Thu, Sat','Mon, Tue, Wed, Thu, Fri','Sat, Sun'].map(function(v){
+      return '<button type="button" class="chip" onclick="setDeliveryDaysPreset(\''+v+'\')">'+v+'</button>'; }).join('') +
+    '</div>' +
     '<div class="day-picker" id="day-picker" role="group" aria-label="Select delivery days">' +
     chip('Every','Every Day',everyActive) +
     DELIVERY_DAYS.map(function(d){ return chip(d,d,!everyActive&&p.days.indexOf(d)>=0); }).join('') +
@@ -967,6 +995,7 @@ function isStandalone(){ return window.matchMedia('(display-mode: standalone)').
 function render(){
   var app = document.getElementById('app');
   if(customerMode){ app.innerHTML = customerOrderHtml();
+    enhanceNumberInputs(app); enhanceEasyForms(app,true);
     var cof=document.getElementById('cust-order-form');
     if(cof) cof.addEventListener('submit',function(e){ e.preventDefault(); placeCustomerOrder(e.target); });
     return; }
@@ -1013,7 +1042,7 @@ function render(){
     '<nav class="bottom"><div class="inner">' +
       navBtn('dashboard','Dashboard','dashboard') + navBtn('home','Home','home') + navBtn('reports','Reports','reports') +
     '</div></nav>';
-  enhanceNumberInputs(app);
+  enhanceNumberInputs(app); enhanceEasyForms(app,false);
   if(view==='settings') bindSettings();
   if(view==='setup') bindSetup();
   window.scrollTo(0,0);
@@ -1043,14 +1072,14 @@ var VIEW_HINTS={
   credit:'Customers who must pay. Tap Take Money.',
   coupons:'Tap Sell Coupons. The amount is made for you automatically.',
   bottlesOut:'Bottles with customers. Tap ISSUE to give, RETURN to take back.',
-  dispensersOut:'Dispensers with customers. Use More for issue and return.',
+  dispensersOut:'Tap ISSUE to give a dispenser, RETURN to take one back.',
   stock:'Tap Loading to load full bottles. Use + and \u2212, no typing needed.',
   cash:'Money in and money out. Check the date at the top.',
   orders:'Open orders first. Tap an order to deliver it.',
   alerts:'Tap an alert to fix it. Red means urgent.',
-  settings:'Change only what you need, then tap Save Settings.',
+  settings:'Search a setting, change it, tap Save Settings at the top.',
   setup:'Follow the steps one by one. You can stop and come back.',
-  export:'Download a backup and keep it safe.',
+  export:'Tap Download Full Backup at the top and keep the file safe.',
   expenses:'Tap Add Expense for fuel, salary and other costs.',
   service:'Complaints and service jobs. Tap one to update it.',
   products:'Products and prices used in bills.',
@@ -1070,7 +1099,7 @@ function flowBarHtml(){
   return '<div class="flow-bar">' +
     '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button>' +
     '<button type="button" class="btn magenta" onclick="goHome()">Home</button></div>' +
-    (ownSearch?'':homeSearchHtml()) +
+    (ownSearch?'':easySearchHtml()) +
     (hint?helpHint(hint):'');
 }
 /* Recent customers first (last sale / collection / coupon), then name */
@@ -1130,6 +1159,227 @@ function enhanceNumberInputs(root){
     plus.addEventListener('click',function(){bump(1);});
   });
 }
+
+/* ================= ALL FEATURES EASY =================
+   One easy layer for every screen & form: search this list, 1-tap
+   choices instead of dropdowns, quick number chips, recent-customer
+   chips + customer search, auto date = today, last-used auto-fill. */
+function lastUsed(){ if(!S.settings.lastUsed) S.settings.lastUsed={}; return S.settings.lastUsed; }
+var LAST_USED_FIELDS=['vehicle','salesman','driver','collectedBy','area','beat','category',
+  'method','mode','payMode','paidTo','bank','fromName','toName','productName','slot'];
+document.addEventListener('submit',function(e){
+  try{
+    var form=e.target; if(!form||!form.querySelectorAll||customerMode) return;
+    if(form.id==='cust-order-form'||form.id==='settings-form') return;
+    var lu=lastUsed(), changed=false;
+    LAST_USED_FIELDS.forEach(function(name){
+      var el=form.querySelector('[name="'+name+'"]');
+      if(el&&el.value&&String(el.value).trim()&&lu[name]!==el.value){ lu[name]=el.value; changed=true; }
+    });
+    if(changed&&pinUnlocked) save();
+  }catch(err){}
+});
+function easySearchHtml(placeholder){
+  var ph=placeholder||({
+    collections:'Search customer, amount, cheque...',credit:'Search customer, area, phone...',
+    coupons:'Search customer, serial, amount...',bottlesOut:'Search customer or area...',
+    dispensersOut:'Search customer, serial, type...',stock:'Search document, vehicle, date...',
+    cash:'Search cash entry, category, amount...',alerts:'Search alerts...',
+    expenses:'Search expense, category, paid to...',service:'Search service, customer...',
+    products:'Search product or price...',accounts:'Search invoice, customer, deposit...',
+    staff:'Search salesman, area, vehicle...',beats:'Search area or vehicle...',
+    suppliers:'Search supplier or purchase...',settings:'Search settings - e.g. price, PIN, backup...',
+    setup:'Search setup steps...',export:'Search download, backup, statement...',
+    reports:'Search report rows - name, amount...'
+  }[view]||'Search this screen...');
+  return '<div class="easy-search"><div class="searchbar">' +
+    '<input type="search" aria-label="Search this screen" placeholder="'+esc(ph)+'" autocomplete="off" ' +
+    'oninput="easyListFilter(this.value)" />' +
+    '<button type="button" class="btn ghost" onclick="clearEasySearch(this)">Clear</button></div></div>' +
+    '<div class="easy-nomatch" id="easy-nomatch">Nothing matches your search.<br>' +
+    '<button type="button" class="btn ghost" style="margin-top:10px" onclick="clearEasySearch()">Show Everything</button></div>';
+}
+function clearEasySearch(btn){
+  var box=btn?btn.closest('.easy-search'):document.querySelector('.easy-search');
+  var input=box?box.querySelector('input'):document.querySelector('.easy-search input');
+  if(input) input.value='';
+  easyListFilter('');
+}
+function easyListFilter(q){
+  q=String(q||'').trim().toLowerCase();
+  var main=document.querySelector('main'); if(!main) return;
+  var sel='.list-row,.alert-row,.menu-item,.step-row,table tr';
+  if(['settings','setup','export'].indexOf(view)>=0) sel+=',.card';
+  var visible=0, total=0;
+  Array.prototype.forEach.call(main.querySelectorAll(sel),function(el){
+    if(el.querySelector('th')) return;
+    if(el.closest('.easy-search')) return;
+    total++;
+    var show=!q||el.textContent.toLowerCase().indexOf(q)>=0;
+    el.style.display=show?'':'none';
+    if(show) visible++;
+  });
+  var note=document.getElementById('easy-nomatch');
+  if(note) note.style.display=(q&&total&&!visible)?'block':'none';
+}
+function setDeliveryDaysPreset(value){
+  var picker=document.getElementById('day-picker'); if(!picker) return;
+  var chips=Array.prototype.slice.call(picker.querySelectorAll('.day-chip'));
+  var every=value==='Every Day';
+  var days=every?[]:value.split(',').map(function(x){return x.trim();});
+  chips.forEach(function(ch,i){
+    var on=i===0?every:days.indexOf(ch.getAttribute('data-day'))>=0;
+    ch.classList.toggle('active',on);
+    ch.setAttribute('aria-pressed',on?'true':'false');
+  });
+  document.getElementById('cust-delivery-days').value=value;
+  document.getElementById('day-summary').textContent=deliveryDaysSummary(value);
+}
+function enhanceEasyForms(root,inSheet){
+  if(!root||!root.querySelectorAll) return;
+  var lu={}; try{ lu=lastUsed(); }catch(e){}
+  Array.prototype.forEach.call(root.querySelectorAll('input[type="date"]'),function(inp){
+    if(inp.value||inp.closest('.date-filter')) return;
+    if(/cheque|next|due|expiry|paused|from|to$/i.test(inp.name||'')) return;
+    inp.value=todayStr();
+  });
+  Array.prototype.forEach.call(root.querySelectorAll('select'),function(sel){
+    if(sel.dataset.easyDone) return; sel.dataset.easyDone='1';
+    var name=sel.name||'';
+    if(!sel.value&&lu[name]){
+      for(var i=0;i<sel.options.length;i++){
+        if(sel.options[i].value===lu[name]){ sel.value=lu[name];
+          sel.dispatchEvent(new Event('change',{bubbles:true})); break; }
+      }
+    }
+    var isCustomer=(name==='customerId'||/customer/.test(sel.id||''))&&sel.id!=='sale-customer';
+    if(isCustomer){
+      if(!sel.value&&typeof recentCustomers==='function'){
+        var recent=recentCustomers(4);
+        if(recent.length){
+          var wrap=document.createElement('div');
+          wrap.innerHTML='<div class="easy-label">Recent - tap a name</div>';
+          var row=document.createElement('div'); row.className='easy-chips';
+          recent.forEach(function(c){
+            var b=document.createElement('button'); b.type='button';
+            b.className='chip cust-chip'; b.textContent=c.name;
+            b.addEventListener('click',function(){
+              sel.value=c.id;
+              Array.prototype.forEach.call(row.children,function(x){x.classList.remove('active');});
+              b.classList.add('active');
+              sel.dispatchEvent(new Event('change',{bubbles:true}));
+            });
+            row.appendChild(b);
+          });
+          wrap.appendChild(row);
+          sel.parentNode.insertBefore(wrap,sel);
+        }
+      }
+      if(sel.options.length>6) addSelectSearch(sel,'Search customer name or phone');
+      return;
+    }
+    var opts=Array.prototype.slice.call(sel.options).filter(function(o){return o.value!=='';});
+    var labelLen=opts.reduce(function(a,o){return a+o.textContent.length;},0);
+    var chipNames=['category','method','mode','payMode','slot','returnType','condition',
+      'type','status','frequency','role','area','beat','vehicle','salesman','driver',
+      'collectedBy','productName','kind'];
+    if(opts.length>=2&&opts.length<=10&&(chipNames.indexOf(name)>=0||labelLen<80)){
+      var row2=document.createElement('div'); row2.className='easy-chips';
+      function syncChips(){
+        Array.prototype.forEach.call(row2.children,function(b){
+          b.classList.toggle('active',b.dataset.value===sel.value);
+        });
+      }
+      opts.forEach(function(o){
+        var b=document.createElement('button'); b.type='button'; b.className='chip';
+        b.textContent=o.textContent; b.dataset.value=o.value;
+        b.addEventListener('click',function(){
+          sel.value=o.value; syncChips();
+          sel.dispatchEvent(new Event('change',{bubbles:true}));
+        });
+        row2.appendChild(b);
+      });
+      sel.parentNode.insertBefore(row2,sel);
+      sel.style.display='none';
+      sel.addEventListener('change',syncChips);
+      syncChips();
+    }else if(sel.options.length>8){
+      addSelectSearch(sel,'Search to choose faster');
+    }
+  });
+  function addSelectSearch(sel,ph){
+    var inp=document.createElement('input');
+    inp.type='search'; inp.className='select-search'; inp.placeholder=ph;
+    inp.setAttribute('aria-label',ph); inp.autocomplete='off';
+    inp.addEventListener('input',function(){
+      var q=inp.value.trim().toLowerCase();
+      Array.prototype.forEach.call(sel.options,function(o){
+        o.style.display=(!q||o.value===''||o.textContent.toLowerCase().indexOf(q)>=0)?'':'none';
+      });
+    });
+    inp.addEventListener('keydown',function(e){
+      if(e.key!=='Enter') return; e.preventDefault();
+      for(var i=0;i<sel.options.length;i++){
+        var o=sel.options[i];
+        if(o.value&&o.style.display!=='none'){ sel.value=o.value;
+          sel.dispatchEvent(new Event('change',{bubbles:true})); break; }
+      }
+    });
+    sel.parentNode.insertBefore(inp,sel);
+  }
+  Array.prototype.forEach.call(root.querySelectorAll('input:not([type="number"]):not([type="date"])'),function(inp){
+    if(inp.dataset.easyDone) return; inp.dataset.easyDone='1';
+    if(!inp.value&&lu[inp.name]&&['paidTo','bank','fromName','toName','area'].indexOf(inp.name)>=0)
+      inp.value=lu[inp.name];
+    if(inp.name==='days'&&!inp.dataset.dayChips){
+      inp.dataset.dayChips='1';
+      var row=document.createElement('div'); row.className='easy-chips';
+      ['Every Day','Mon, Wed, Fri','Tue, Thu, Sat','Mon, Tue, Wed, Thu, Fri'].forEach(function(v){
+        var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=v;
+        b.addEventListener('click',function(){ inp.value=v;
+          inp.dispatchEvent(new Event('input',{bubbles:true})); });
+        row.appendChild(b);
+      });
+      inp.parentNode.appendChild(row);
+    }
+  });
+  if(!inSheet&&view==='settings') return;
+  Array.prototype.forEach.call(root.querySelectorAll('input[type="number"]'),function(inp){
+    if(!inp.dataset.easyFocus){ inp.dataset.easyFocus='1';
+      inp.addEventListener('focus',function(){ try{ inp.select(); }catch(e){} }); }
+    if(inp.dataset.easyChips||inp.readOnly||inp.disabled) return;
+    var name=inp.name||'';
+    if(/rate|vat|meter|serial|target|threshold|inactive|dueDays|lowStock|creditLimit|balance|opening|round/i.test(name)) return;
+    var form=inp.closest('form');
+    if(form&&form.querySelector('.quick-amounts')) return;
+    var step=parseFloat(inp.getAttribute('step'));
+    var values=null, moneyChips=false;
+    if(/emptyReturned|couponUsed|usualQty|bottlesHeld|couponsRemaining/.test(name)) values=[0,1,2,3,5,10];
+    else if(/paidQty|freeQty|leaflet/i.test(name)) values=[0,10,20,25,50];
+    else if(/fullQty|emptyQty|damagedQty|otherQty|^full$|^empty$|^damaged$/.test(name)) values=[0,10,20,50,100];
+    else if(/depositPer/.test(name)){ values=[0,10,20,25,50]; moneyChips=true; }
+    else if(/qty/i.test(name)) values=[1,2,3,5,10,20];
+    else if((step&&step<1)||/amount|charge|refund|deposit|paid|cost|price|rent|salary/i.test(name)){
+      values=[5,10,20,50,100,200]; moneyChips=true;
+    }
+    if(!values) return;
+    inp.dataset.easyChips='1';
+    var row=document.createElement('div'); row.className='easy-chips';
+    values.forEach(function(v){
+      var b=document.createElement('button'); b.type='button'; b.className='chip';
+      b.textContent=moneyChips?('AED '+v):String(v);
+      b.addEventListener('click',function(){
+        inp.value=v;
+        inp.dispatchEvent(new Event('input',{bubbles:true}));
+        inp.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+      row.appendChild(b);
+    });
+    var anchor=(inp.parentNode&&inp.parentNode.classList.contains('stepper'))?inp.parentNode:inp;
+    anchor.parentNode.insertBefore(row,anchor.nextSibling);
+  });
+}
+
 /* PDF buttons for every screen: callPrefix ends with '(' or ',' e.g. pdfButtons("customersPdf(") */
 function pdfButtons(callPrefix,label){
   return '<div class="actions pdf-bar"><button class="btn magenta pdf" onclick="'+callPrefix+'\'download\')">'+icon('pdf')+(label||'Download PDF')+'</button>' +
@@ -1143,6 +1393,7 @@ function openSheet(html){
     '<div class="sheet-top"><button type="button" class="btn ghost" onclick="closeSheet()">\u2715 Close</button>' +
     '<button type="button" class="btn magenta" onclick="goHome()">Home</button></div>'+html+'</div></div>';
   enhanceNumberInputs(document.getElementById('sheet-root'));
+  enhanceEasyForms(document.getElementById('sheet-root'),true);
 }
 function closeSheet(){ document.getElementById('sheet-root').innerHTML=''; }
 function field(label, inner, hint){
@@ -2636,7 +2887,7 @@ function pendingHtml(kind){
     '<p class="muted small">'+list.length+' customers'+(note?' \u00b7 '+esc(note):' \u00b7 '+esc(r.label))+'</p>' +
     pdfButtons("pendingPdf('"+kind+"',",title+' PDF \u00b7 '+esc(r.short)) +
     (list.length?list.map(function(c){return (c._reason?'<div class="note-box" style="margin-bottom:6px">Skip reason: '+esc(c._reason)+'</div>':'')+customerRow(c);}).join('')
-      :'<div class="empty"><div class="big">Nothing here</div>All clear for '+esc(kind==='skipped'?r.label:fmtDateDay(target))+'.</div>');
+      :'<div class="empty"><div class="big">Nothing here</div>All clear for '+esc(kind==='skipped'?r.label:fmtDateDay(target))+'.<br><button class="btn magenta" onclick="go(\'delivery\')">Today\'s Customers</button></div>');
 }
 function skipForm(customerId){
   var c=custById(customerId);
@@ -2977,6 +3228,7 @@ function couponsHtml(){
         '<div class="bal ok">'+money(x.total)+'</div></div>' +
         '<div class="actions"><button class="btn magenta" onclick="couponPdf(\''+x.id+'\',\'download\')">Receipt PDF</button>' +
         '<button class="btn blue" onclick="couponPdf(\''+x.id+'\',\'share\')">Share PDF</button>' +
+        (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,couponText(x))+'">WhatsApp</a>':'') +
         '<button class="btn danger" onclick="deleteRecord(\'coupon\',\''+x.id+'\')">Delete</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No coupon sales in this period</div>'+esc(r.label)+' \u2014 change the date, or sell coupons now.<br><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
     '<div class="section-title">Coupons Used \u00b7 '+esc(r.label)+'</div>' +
@@ -2987,7 +3239,7 @@ function couponsHtml(){
         '<div class="bal ok">'+(x.couponUsed||0)+' coupon'+((x.couponUsed||0)===1?'':'s')+
         '<div class="small">'+money(couponUsedValue(x))+'</div></div></div></div>';
     }).join('')
-    :'<div class="empty">No coupons used in this period.</div>') +
+    :'<div class="empty"><div class="big">No coupons used in this period</div>When a delivery is paid with coupons, it will show here.<br><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
     pdfButtons("couponsUsedTodayPdf(",'Coupons Used PDF \u00b7 '+esc(r.short));
 }
 function couponForm(customerId){
@@ -3075,6 +3327,12 @@ function couponText(x){
     '\nTotal: '+money(x.total)+'\nCoupons remaining: '+(c?c.couponsRemaining||0:0);
 }
 
+function collectionText(x){
+  var c=custById(x.customerId);
+  return S.settings.business+' - Payment Receipt\n'+(c?c.name:'')+'\n'+fmtDate(x.date)+' - '+x.mode+
+    '\nAmount received: '+money(x.amount)+'\nBalance due: '+money(c?c.balance||0:0)+'\nThank you!';
+}
+
 /* ================= collections & credit ================= */
 function collectionsHtml(){
   var r=dateRange();
@@ -3096,6 +3354,7 @@ function collectionsHtml(){
         '<div class="bal ok">'+money(x.amount)+'</div></div>' +
         '<div class="actions"><button class="btn magenta pdf" onclick="collectionPdf(\''+x.id+'\',\'download\')">'+icon('pdf')+'Receipt PDF</button>' +
         '<button class="btn blue pdf" onclick="collectionPdf(\''+x.id+'\',\'share\')">'+icon('pdf')+'Share PDF</button>' +
+        (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,collectionText(x))+'">WhatsApp</a>':'') +
         '<button class="btn danger" onclick="deleteRecord(\'collection\',\''+x.id+'\')">Delete</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No collections in this period</div>'+esc(r.label)+' \u2014 change the date, or collect a payment now.<br><button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>');
 }
@@ -3177,7 +3436,7 @@ function creditHtml(){
         '<div class="actions"><button class="btn collect" onclick="collectionForm(\''+c.id+'\')">COLLECT</button>' +
         (c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,reminderText(c))+'">WhatsApp Reminder</a>':'') +
         '<button class="btn ghost" onclick="statementPdfForm(\''+c.id+'\')">Statement PDF</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No credit balance</div>All customers are clear.</div>');
+    }).join(''):'<div class="empty"><div class="big">No credit balance</div>All customers are clear.<br><button class="btn magenta" onclick="saleForm()">Sell Bottles</button><button class="btn ghost" onclick="go(\'customers\')">All Customers</button></div>');
 }
 /* ================= bottles ================= */
 function bottlesOutHtml(){
@@ -3205,7 +3464,7 @@ function bottlesOutHtml(){
         '<div class="bal" style="color:var(--magenta)">'+(c.bottlesHeld||0)+'<div class="small">bottles</div></div></div>' +
         '<div class="actions"><button class="btn sale" onclick="bottleTxForm(\'issue\',\''+c.id+'\')">ISSUE</button>' +
         '<button class="btn collect" onclick="bottleTxForm(\'return\',\''+c.id+'\')">RETURN</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No bottles out</div>Bottles issued to customers will appear here.</div>') +
+    }).join(''):'<div class="empty"><div class="big">No bottles out</div>Bottles issued to customers will appear here.<br><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue Bottles</button></div>') +
     '<div class="section-title">Issue / Return \u00b7 '+esc(r.label)+'</div>' +
     (tx.length?tx.map(function(x){ var c=custById(x.customerId);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
@@ -3213,7 +3472,7 @@ function bottlesOutHtml(){
         (x.deposit?' \u00b7 Deposit '+money(x.deposit):'')+(x.charge?' \u00b7 Charge '+money(x.charge):'')+
         (x.refund?' \u00b7 Refund '+money(x.refund):'')+'</div></div>' +
         '<div class="bal '+(x.type==='return'?'ok':'')+'">'+x.qty+'<div class="small">bottles</div></div></div></div>';
-    }).join(''):'<div class="empty">No bottle issue/return in this period.</div>');
+    }).join(''):'<div class="empty"><div class="big">No bottle issue/return in this period</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue</button><button class="btn ghost" onclick="bottleTxForm(\'return\')">Return</button></div>');
 }
 function bottleTxForm(type,customerId){
   if(!S.customers.length){
@@ -3241,7 +3500,7 @@ function bottleTxForm(type,customerId){
         '</div>') +
     field('Notes','<input name="notes" placeholder="Optional" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<button class="btn magenta" type="submit">SAVE BOTTLES</button></div></form>');
   document.getElementById('bt-customer').addEventListener('change',function(){
     var cc=custById(this.value);
     document.getElementById('bt-held').textContent=cc?cc.name+' currently holds '+(cc.bottlesHeld||0)+' bottles · Deposit held '+money(cc.bottleDepositHeld||0):'';
@@ -3308,7 +3567,7 @@ function dispensersOutHtml(){
           return svc?'<div class="meta">Next service due: <b style="color:'+(svc.nextServiceDate<todayStr()?'var(--red)':'var(--green)')+'">'+fmtDate(svc.nextServiceDate)+'</b></div>':''; })() +
         '<div class="actions"><button class="btn collect" onclick="dispenserReturnForm(\''+d.id+'\')">RETURN</button>' +
         '<button class="btn ghost" onclick="dispenserServiceForm(\''+d.customerId+'\')">Service</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No dispensers out</div>Dispensers issued to customers will appear here.</div>') +
+    }).join(''):'<div class="empty"><div class="big">No dispensers out</div>Dispensers issued to customers will appear here.<br><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>') +
     '<div class="section-title">Issued / Returned \u00b7 '+esc(r.label)+'</div>' +
     ((issuedList.length||returnedList.length)
       ? issuedList.map(function(d){ var c=custById(d.customerId);
@@ -3320,7 +3579,7 @@ function dispensersOutHtml(){
             '<div class="meta">Returned '+fmtDate(d.returnDate)+' \u00b7 '+esc(d.type)+(d.serial?' \u00b7 Serial '+esc(d.serial):'')+
             (d.returnCondition?' \u00b7 '+esc(d.returnCondition):'')+' \u00b7 Refund '+money(d.refund||0)+'</div></div>' +
             '<span class="status-badge st-delivered">Returned</span></div></div>'; }).join('')
-      : '<div class="empty">No dispenser issued or returned in this period.</div>');
+      : '<div class="empty"><div class="big">No dispenser issued or returned in this period</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>');
 }
 function dispenserIssueForm(customerId){
   if(!S.customers.length){
@@ -3347,7 +3606,7 @@ function dispenserIssueForm(customerId){
       field('Monthly Rent per Dispenser (AED)','<input name="rent" type="number" step="1" min="0" value="0" />') +
     '</div>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<button class="btn magenta" type="submit">SAVE DISPENSER</button></div></form>');
   document.getElementById('disp-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target), cust=custById(d.customerId);
     if(!cust){ toast('Select a customer'); return; }
@@ -3491,11 +3750,11 @@ function stockHtml(){
           '<span class="status-badge '+(d.status==='approved'?'st-delivered':'st-pending')+'">'+esc(d.status)+'</span></div>'+
           '<div class="actions"><button class="btn magenta small" onclick="stockLoadPdf(\''+d.id+'\',\'download\')">PDF</button>'+
           '<button class="btn blue small" onclick="stockLoadPdf(\''+d.id+'\',\'share\')">Share PDF</button></div></div>';
-      }).join(''):'<div class="empty">No loading/unloading documents in this period.</div>') +
+      }).join(''):'<div class="empty"><div class="big">No loading/unloading in this period</div><button class="btn magenta" onclick="stockLoadForm(\'loading\')">Load Bottles</button><button class="btn ghost" onclick="stockLoadForm(\'unloading\')">Unload</button></div>') +
     '<div class="section-title">Stock Movements \u00b7 '+esc(r.label)+'</div>' +
     (moves.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th class="num">Full</th><th class="num">Empty</th><th class="num">Damaged</th></tr>'+
       moves.map(function(m){return '<tr><td>'+fmtDate(m.date)+'</td><td style="text-transform:capitalize">'+esc(m.type)+(m.vehicle?' · '+esc(m.vehicle):'')+'</td><td class="num">'+m.full+'</td><td class="num">'+m.empty+'</td><td class="num">'+m.damaged+'</td></tr>';}).join('')+'</table></div>'
-      :'<div class="empty">No stock movements in this period.</div>');
+      :'<div class="empty"><div class="big">No stock movements in this period</div><button class="btn magenta" onclick="stockLoadForm(\'loading\')">Load Bottles</button></div>');
 }
 function stockMoveForm(type){
   var title=type==='load'?'Load Bottles':type==='unload'?'Unload Bottles':'Adjust Stock';
@@ -3511,7 +3770,7 @@ function stockMoveForm(type){
     (type!=='adjust'?field('Vehicle','<select name="vehicle"><option value="">Select vehicle</option>'+S.settings.vehicles.map(function(v){return '<option>'+esc(v)+'</option>';}).join('')+'</select>'):'') +
     field('Notes','<input name="notes" placeholder="Optional" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<button class="btn magenta" type="submit">SAVE STOCK</button></div></form>');
   document.getElementById('stock-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target), date=d.date||todayStr();
     var full=num(d.full), empty=num(d.empty), damaged=num(d.damaged);
@@ -3599,7 +3858,7 @@ function cashMoveForm(kind){
       :field('Category','<input name="category" value="'+(kind==='opening'?'Opening Cash':'Cash In')+'" />')) +
     field('Notes','<input name="notes" placeholder="Optional" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<button class="btn magenta" type="submit">SAVE CASH</button></div></form>');
   document.getElementById('cash-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target), amount=num(d.amount);
     if(amount<=0){ toast('Enter amount'); return; }
@@ -3816,7 +4075,7 @@ function reportsHtml(){
              ['expenses','Expenses'],['purchases','Purchases'],['targets','Target Report'],
              ['credit','Credit'],['bottles','Bottles Out'],['dispensers','Dispensers Out'],['stock','Stock'],['cash','Cash Statement']];
   var data=reportData(reportFilter.type);
-  return '<h1 class="view-title">Reports</h1>' + homeSearchHtml() + helpHint('1. Pick the date.  2. Tap a report.  3. Tap Download PDF.') + dateFilterBar() +
+  return '<h1 class="view-title">Reports</h1>' + easySearchHtml() + helpHint('1. Pick the date.  2. Tap a report.  3. Tap Download PDF.') + dateFilterBar() +
     '<div class="chips">'+types.map(function(t){
       return '<button class="chip'+(reportFilter.type===t[0]?' active':'')+'" onclick="reportFilter.type=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join('')+'</div>' +
     '<div class="card"><div class="row-between"><div><div class="bold" style="font-size:16px">'+data.title+'</div>' +
@@ -3828,7 +4087,7 @@ function reportsHtml(){
       ? '<div class="table-wrap"><table><tr>'+data.head.map(function(h,i){return '<th'+(i>=2?' class="num"':'')+'>'+esc(h)+'</th>';}).join('')+'</tr>' +
         data.rows.map(function(row){return '<tr>'+row.map(function(cell,i){return '<td'+(i>=2?' class="num"':'')+'>'+esc(cell)+'</td>';}).join('')+'</tr>';}).join('') +
         '</table></div>'
-      : '<div class="empty"><div class="big">No records for this period</div>'+esc(data.range.label||'')+'</div>') +
+      : '<div class="empty"><div class="big">No records for this period</div>'+esc(data.range.label||'')+'<br><button class="btn magenta" onclick="setDatePreset(\'today\')">Show Today</button></div>') +
     (data.totals.length?'<div class="summary-box" style="background:#fff;box-shadow:var(--shadow)">'+
       data.totals.map(function(t,i){return '<div class="row-between'+(i===data.totals.length-1?' grand':'')+'"><span>'+esc(t[0])+'</span><span>'+esc(t[1])+'</span></div>';}).join('')+'</div>':'');
 }
@@ -3853,7 +4112,10 @@ function reportCsv(type){
 /* ================= settings & backup ================= */
 function settingsHtml(){
   var st=S.settings;
-  return '<h1 class="view-title">Settings</h1>' + pdfButtons("setupPdf(",'Settings / Setup Lists PDF') +
+  return '<h1 class="view-title">Settings</h1>' +
+  '<div class="top-save"><button class="btn magenta" type="submit" form="settings-form">SAVE SETTINGS</button>' +
+  '<button class="btn blue" type="button" onclick="backupDownload()">Download Backup</button></div>' +
+  pdfButtons("setupPdf(",'Settings / Setup Lists PDF') +
   '<form id="settings-form"><div class="card"><div class="bold" style="margin-bottom:9px">Business</div>' +
     field('Business Name','<input name="business" value="'+esc(st.business)+'" />') +
     '<div class="field-row">' +
@@ -5305,7 +5567,7 @@ function alertsHtml(){
         '<span class="bold" style="display:block">'+esc(a.title)+'</span>' +
         '<span class="small muted">'+esc(a.sub)+'</span></span></button>';
     }).join('')
-    :'<div class="empty"><div class="big">No alerts</div>Low stock, cheque due dates, credit limits, dispenser service due, inactive customers, pending collections and unfinished trips will appear here automatically.</div>');
+    :'<div class="empty"><div class="big">No alerts</div>Low stock, cheque due dates, credit limits, dispenser service due, inactive customers, pending collections and unfinished trips will appear here automatically.<br><button class="btn magenta" onclick="goHome()">Go Home</button></div>');
 }
 function alertsPdf(mode){
   var alerts=computeAlerts();
@@ -5976,7 +6238,10 @@ function exportHtml(){
     ['expenses','Expenses CSV',dfFilter(S.expenses).length+' expenses \u00b7 '+r.label],
     ['audit','Audit Log CSV',S.auditLog.filter(function(x){return dfIn(String(x.createdAt||'').slice(0,10));}).length+' entries \u00b7 '+r.label]
   ];
-  return '<h1 class="view-title">Export &amp; Backup</h1>' + dateFilterBar() +
+  return '<h1 class="view-title">Export &amp; Backup</h1>' +
+  '<div class="top-save"><button class="btn magenta" onclick="backupDownload()">Download Full Backup</button>' +
+  '<button class="btn blue" onclick="document.getElementById(\'restore-file2\').click()">Restore Backup</button></div>' +
+  dateFilterBar() +
     '<p class="muted small">CSV reports download for the selected date. For all data, select an old From date in <b>From \u2013 To</b>. A full backup is always all-time.</p>' +
     pdfButtons("exportPdf(",'Export Summary PDF \u00b7 '+esc(r.short)) +
     '<div class="card"><div class="bold" style="margin-bottom:10px">Reports Download (CSV — opens in Excel)</div>' +
@@ -6042,7 +6307,7 @@ function auditHtml(){
         '<div class="meta">'+esc(x.details||'')+'</div></div>' +
         '<div class="small muted" style="white-space:nowrap">'+esc(String(x.createdAt||'').replace('T',' ').slice(0,16))+'</div></div></div>';
     }).join('')
-    :'<div class="empty"><div class="big">No audit entries yet</div>New sales, collections, customer changes, stock documents and settings saves will be recorded here with the person\'s name and time.</div>');
+    :'<div class="empty"><div class="big">No audit entries yet</div>New sales, collections, customer changes, stock documents and settings saves will be recorded here with the person\'s name and time.<br><button class="btn magenta" onclick="goHome()">Go Home</button></div>');
 }
 function auditPdf(mode){
   var r=dateRange();
@@ -6081,7 +6346,7 @@ function staffHtml(){
         '<div class="actions"><button class="btn ghost small" onclick="staffForm(\''+x.id+'\')">Edit</button>' +
         (x.phone?'<a class="btn wa small" target="_blank" rel="noopener" href="'+waLink(x.phone,'Assalamu alaikum '+x.name+', this is '+S.settings.business+'.')+'">WhatsApp</a>':'') +
         '<button class="btn danger small" onclick="archiveRecord(\'staff\',\''+x.id+'\')">'+(x.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No salesmen yet</div>Add salesmen with beat, vehicle and target.</div>') +
+    }).join(''):'<div class="empty"><div class="big">No salesmen yet</div>Add salesmen with beat, vehicle and target.<br><button class="btn magenta" onclick="staffForm()">+ Add Salesman</button></div>') +
     '<div class="section-title">Trips \u00b7 '+esc(r.label)+'</div>' +
     (trips.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Salesman</th><th>Vehicle / Beat</th><th>Meter</th><th>Status</th><th>GPS</th></tr>'+
       trips.map(function(t){
@@ -6089,7 +6354,7 @@ function staffHtml(){
           '<td>'+esc(t.startMeter||'-')+' → '+esc(t.endMeter||'-')+'</td><td>'+esc(t.status)+'</td>' +
           '<td>'+(t.startGps?'<a target="_blank" rel="noopener" href="'+mapsLink(t.startGps.lat,t.startGps.lng)+'">Start</a>':'-')+
           (t.endGps?' · <a target="_blank" rel="noopener" href="'+mapsLink(t.endGps.lat,t.endGps.lng)+'">End</a>':'')+'</td></tr>';
-      }).join('')+'</table></div>':'<div class="empty">No trips in this period.</div>');
+      }).join('')+'</table></div>':'<div class="empty"><div class="big">No trips in this period</div><button class="btn magenta" onclick="tripStartForm()">Start Trip</button></div>');
 }
 function staffForm(id){
   var x=id?S.staff.find(function(r){return r.id===id;}):null;
@@ -6112,7 +6377,7 @@ function staffForm(id){
     '</div>' +
     field('Notes','<input name="notes" value="'+esc(x?x.notes||'':'')+'" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<button class="btn magenta" type="submit">SAVE SALESMAN</button></div></form>');
   document.getElementById('staff-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
     var rec={name:d.name.trim(),phone:d.phone.trim(),role:d.role,email:d.email.trim(),beat:d.beat,vehicle:d.vehicle,
@@ -6148,7 +6413,7 @@ function beatsHtml(){
         '<div class="meta">'+S.customers.filter(function(c){return c.area===r.name;}).length+' customers in this beat</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="routeForm(\''+r.id+'\')">Edit</button>' +
         '<button class="btn danger small" onclick="archiveRecord(\'route\',\''+r.id+'\')">'+(r.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No beats yet</div>Create a beat for each delivery area.</div>') +
+    }).join(''):'<div class="empty"><div class="big">No beats yet</div>Create a beat for each delivery area.<br><button class="btn magenta" onclick="routeForm()">+ Add Beat</button></div>') +
     '<div class="row-between" style="margin-top:20px"><div class="section-title" style="margin:0">Vehicles</div>' +
     '<button class="btn magenta small" onclick="vehicleForm()">+ Add Vehicle</button></div>' +
     (S.vehicleRecords.length?S.vehicleRecords.map(function(v){
@@ -6156,7 +6421,7 @@ function beatsHtml(){
         '<div class="meta">'+esc(v.type||'')+(v.plate?' · Plate '+esc(v.plate):'')+(v.notes?' · '+esc(v.notes):'')+'</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="vehicleForm(\''+v.id+'\')">Edit</button>' +
         '<button class="btn danger small" onclick="archiveRecord(\'vehicle\',\''+v.id+'\')">'+(v.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No vehicles yet</div>Add your pickup/van with plate number.</div>');
+    }).join(''):'<div class="empty"><div class="big">No vehicles yet</div>Add your pickup/van with plate number.<br><button class="btn magenta" onclick="vehicleForm()">+ Add Vehicle</button></div>');
 }
 function routeForm(id){
   var r=id?S.routes.find(function(x){return x.id===id;}):null;
@@ -6173,7 +6438,7 @@ function routeForm(id){
     field('Delivery Days','<input name="days" value="'+esc(r?r.days||'':'')+'" placeholder="e.g. Mon, Wed, Fri" />') +
     field('Notes','<input name="notes" value="'+esc(r?r.notes||'':'')+'" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<button class="btn magenta" type="submit">SAVE BEAT</button></div></form>');
   document.getElementById('route-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
     var rec={name:d.name.trim(),emirate:d.emirate,vehicle:d.vehicle,driver:d.driver,helper:d.helper,
@@ -6194,7 +6459,7 @@ function vehicleForm(id){
     '</div>' +
     field('Notes','<input name="notes" value="'+esc(v?v.notes||'':'')+'" placeholder="e.g. Mulkiya renewal, service due…" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<button class="btn magenta" type="submit">SAVE VEHICLE</button></div></form>');
   document.getElementById('vehicle-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
     var rec={name:d.name.trim(),plate:d.plate.trim(),type:d.type,notes:d.notes};
@@ -6232,7 +6497,7 @@ function suppliersHtml(){
         '<div class="actions"><button class="btn ghost small" onclick="supplierForm(\''+s.id+'\')">Edit</button>' +
         '<button class="btn collect small" style="flex:none" onclick="purchaseForm(\''+s.id+'\')">Purchase</button>' +
         '<button class="btn danger small" onclick="archiveRecord(\'supplier\',\''+s.id+'\')">'+(s.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No suppliers yet</div>Add your refill plant supplier.</div>') +
+    }).join(''):'<div class="empty"><div class="big">No suppliers yet</div>Add your refill plant supplier.<br><button class="btn magenta" onclick="supplierForm()">+ Add Supplier</button></div>') +
     '<div class="section-title">Purchases &amp; Refills \u00b7 '+esc(r.label)+'</div>' +
     (plist.length?plist.map(function(p){
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(p.itemName||'Purchase')+'</div>' +
@@ -6241,7 +6506,7 @@ function suppliersHtml(){
         '<div class="bal ok">'+money(p.total)+'</div></div>' +
         '<div class="actions"><button class="btn magenta small" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>' +
         '<button class="btn danger small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty">No purchases in this period.</div>');
+    }).join(''):'<div class="empty"><div class="big">No purchases in this period</div><button class="btn magenta" onclick="purchaseForm()">+ Add Purchase</button></div>');
 }
 function supplierForm(id){
   var s=id?S.suppliers.find(function(x){return x.id===id;}):null;
@@ -6253,7 +6518,7 @@ function supplierForm(id){
     '</div>' +
     field('Notes','<input name="notes" value="'+esc(s?s.notes||'':'')+'" placeholder="e.g. Refill rate, delivery timing…" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<button class="btn magenta" type="submit">SAVE SUPPLIER</button></div></form>');
   document.getElementById('supplier-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
     var rec={name:d.name.trim(),phone:d.phone.trim(),area:d.area,notes:d.notes};
@@ -6442,7 +6707,7 @@ function serviceHtml(){
         '<div class="actions"><button class="btn ghost small" onclick="serviceForm(\''+r.id+'\')">Edit</button>' +
         (r.status!=='done'?'<button class="btn sale small" style="flex:none" onclick="setServiceStatus(\''+r.id+'\',\'done\')">Mark Done</button>':'') +
         '<button class="btn danger small" onclick="deleteRecord(\'service\',\''+r.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No service requests</div>Complaints, dispenser service and new connections will appear here.</div>') +
+    }).join(''):'<div class="empty"><div class="big">No service requests</div>Complaints, dispenser service and new connections will appear here.<br><button class="btn magenta" onclick="serviceForm()">+ New Request</button></div>') +
     '<div class="section-title">Dispenser Service Records \u00b7 '+esc(r.label)+'</div>' +
     (svcList.length?svcList.map(function(x){
       var c=custById(x.customerId);
@@ -6454,7 +6719,7 @@ function serviceHtml(){
         '<div class="actions"><button class="btn magenta small" onclick="dispenserServicePdf(\''+x.id+'\',\'download\')">PDF</button>' +
         '<button class="btn blue small" onclick="dispenserServicePdf(\''+x.id+'\',\'share\')">Share PDF</button>' +
         '<button class="btn danger small" onclick="deleteRecord(\'dispenserService\',\''+x.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty">No dispenser service records yet.</div>');
+    }).join(''):'<div class="empty"><div class="big">No dispenser service records yet</div><button class="btn magenta" onclick="dispenserServiceForm()">+ Dispenser Service</button></div>');
 }
 function setServiceStatus(id,status){
   var r=S.serviceRequests.find(function(x){return x.id===id;}); if(!r) return;
@@ -6476,7 +6741,7 @@ function serviceForm(id,customerId){
       field('Assigned To','<select name="assignedTo">'+nameOptions(staffNames(),r?r.assignedTo:'','Select staff')+'</select>') +
     '</div>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<button class="btn magenta" type="submit">SAVE REQUEST</button></div></form>');
   document.getElementById('service-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
     var rec={kind:d.kind,status:d.status,customerId:d.customerId||'',title:d.title.trim(),
@@ -6584,7 +6849,7 @@ function productsHtml(){
         '<div class="meta">Stock — Full: <b>'+(p.stockFull||0)+'</b> · Empty: '+(p.stockEmpty||0)+' · Damaged: '+(p.stockDamaged||0)+(p.lowStockAlert?' · Low alert at '+p.lowStockAlert:'')+'</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="productForm(\''+p.id+'\')">Edit</button>' +
         '<button class="btn danger small" onclick="archiveRecord(\'product\',\''+p.id+'\')">'+(p.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No products yet</div>Add your 5 gallon bottle, price and deposit.</div>');
+    }).join(''):'<div class="empty"><div class="big">No products yet</div>Add your 5 gallon bottle, price and deposit.<br><button class="btn magenta" onclick="productForm()">+ Add Product</button></div>');
 }
 function productForm(id){
   var p=id?S.products.find(function(x){return x.id===id;}):null;
@@ -6675,7 +6940,7 @@ function accountsHtml(){
         (inv.status==='draft'?'<button class="btn ghost small" onclick="setInvoiceStatus(\''+inv.id+'\',\'sent\')">Mark Sent</button>':'') +
         (inv.status!=='paid'?'<button class="btn sale small" style="flex:none" onclick="setInvoiceStatus(\''+inv.id+'\',\'paid\')">Mark Paid</button>':'') +
         '<button class="btn danger small" onclick="deleteRecord(\'invoice\',\''+inv.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No invoices in this period</div>Generate a monthly invoice for a customer.</div>') +
+    }).join(''):'<div class="empty"><div class="big">No invoices in this period</div>Generate a monthly invoice for a customer.<br><button class="btn magenta" onclick="generateInvoiceForm()">Generate Invoice</button></div>') +
     '<div class="section-title">Deposits &amp; Charges \u00b7 '+esc(r.label)+'</div>' +
     '<div class="actions" style="margin-bottom:9px"><button class="btn ghost" onclick="depositForm()">Record Deposit</button>' +
     '<button class="btn ghost" onclick="chargeForm()">Record Charge</button></div>' +
@@ -6688,7 +6953,7 @@ function accountsHtml(){
           return '<div class="list-row"><div class="head"><div><div class="title">Charge · '+esc(c?c.name:'')+'</div>' +
             '<div class="meta">'+fmtDate(d.date)+' · '+esc(d.kind)+(d.note?' · '+esc(d.note):'')+'</div></div>' +
             '<div class="bal">'+money(d.amount)+'</div></div></div>'; }).join('')
-      :'<div class="empty">No deposits or charges in this period.</div>');
+      :'<div class="empty"><div class="big">No deposits or charges in this period</div><button class="btn magenta" onclick="depositForm()">Record Deposit</button><button class="btn ghost" onclick="chargeForm()">Record Charge</button></div>');
 }
 function generateInvoiceForm(customerId){
   if(!S.customers.length){
@@ -6707,7 +6972,7 @@ function generateInvoiceForm(customerId){
     '</div>' +
     field('Notes','<input name="notes" placeholder="e.g. Monthly water supply" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">GENERATE</button></div></form>');
+    '<button class="btn magenta" type="submit">GENERATE INVOICE</button></div></form>');
   document.getElementById('invoice-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target), cust=custById(d.customerId);
     if(!cust){ toast('Select a customer'); return; }
