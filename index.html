@@ -389,7 +389,7 @@ nav.bottom button svg{width:26px;height:26px}
 .recent-btn{background:#fff;border:2px solid var(--gold-light);border-radius:16px;box-shadow:var(--shadow);
   padding:13px 16px;min-height:60px;text-align:left;font-weight:800;font-size:15.5px;color:var(--navy)}
 .recent-btn small{display:block;font-weight:600;font-size:12.5px;color:var(--muted);margin-top:1px}
-.wiz-steps{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin:6px 0 16px}
+.wiz-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:6px 0 16px}
 .wiz-dot{background:#F1E9DF;color:var(--muted);border-radius:13px;padding:10px 2px;text-align:center;
   font-size:13px;font-weight:800;line-height:1.3}
 .wiz-dot b{display:block;font-size:19px}
@@ -667,6 +667,45 @@ header.topbar .brand .name{font-size:15px}
 .top-save{display:flex;gap:8px;margin-bottom:9px}
 .top-save .btn{flex:1}
 .empty .btn{margin:10px 4px 0}
+
+/* ---------- REPORTS EASY: simple cards, big totals, 1-tap PDF / WhatsApp ---------- */
+.report-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:11px}
+@media(min-width:760px){.report-grid{grid-template-columns:repeat(3,1fr)}}
+.report-card{background:#fff;border:1.5px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.report-card.active{border-color:var(--emerald);background:#EFF6F5;
+  box-shadow:inset 0 3px 0 var(--gold),var(--shadow)}
+.report-main{text-align:left;padding:12px;width:100%;flex:1;min-width:0}
+.report-main .ic{width:42px;height:42px;border-radius:13px;display:flex;align-items:center;justify-content:center}
+.report-main .ic svg{width:23px;height:23px}
+.report-label{display:block;font-size:15.5px;font-weight:800;color:var(--navy);margin-top:8px;line-height:1.2}
+.report-big{display:block;font-size:24px;font-weight:800;line-height:1.15;color:var(--ink);
+  margin-top:2px;overflow-wrap:anywhere}
+.report-big.red{color:#B42318}.report-big.green{color:var(--green)}
+.report-sub{display:block;font-size:12px;color:var(--muted);font-weight:600;line-height:1.4;margin-top:3px}
+.report-tap{display:block;font-size:11.5px;font-weight:800;color:var(--gold);margin-top:6px}
+.report-actions{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--line)}
+.report-actions button,.report-actions a{min-height:44px;display:flex;align-items:center;justify-content:center;
+  gap:5px;font-weight:800;font-size:13px;text-decoration:none;padding:6px 4px}
+.report-actions svg{width:17px;height:17px;flex:none}
+.report-actions .ra-pdf{background:#DDEEEC;color:var(--navy)}
+.report-actions .ra-wa{background:#E2F4E7;color:#0E7A3E;border-left:1px solid var(--line)}
+.report-main:focus-visible,.report-actions button:focus-visible,.report-actions a:focus-visible{
+  outline:3px solid var(--gold);outline-offset:-3px}
+.report-detail{margin-top:2px}
+.report-headline{font-size:30px;font-weight:800;line-height:1.12;color:var(--navy);overflow-wrap:anywhere}
+.report-headline.red{color:#B42318}
+.report-send{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.report-send .btn{min-height:54px;font-size:15.5px}
+.report-send2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.report-row{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);
+  padding:11px 12px;margin-bottom:8px;display:flex;gap:12px;justify-content:space-between;align-items:flex-start}
+.report-row .rt{font-weight:800;font-size:15px;color:var(--ink);overflow-wrap:anywhere}
+.report-row .rm{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.5;overflow-wrap:anywhere}
+.report-amt{text-align:right;flex:none;max-width:42%}
+.report-amt .k{font-size:10.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);line-height:1.25}
+.report-amt .v{font-size:17px;font-weight:800;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
+@media(max-width:360px){.report-big{font-size:21px}.report-headline{font-size:26px}}
 
 @media print{
   body>*{display:none!important}
@@ -1104,8 +1143,7 @@ function flowBarHtml(){
   /* Search on every screen (screens with their own search box skip this one) */
   var ownSearch=['customers','delivery','orders','audit'].indexOf(view)>=0;
   return '<div class="flow-bar">' +
-    '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button>' +
-    '<button type="button" class="btn magenta" onclick="goHome()">Home</button></div>' +
+    '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button></div>' +
     (ownSearch?'':easySearchHtml()) +
     (hint?helpHint(hint):'');
 }
@@ -1197,7 +1235,7 @@ function easySearchHtml(placeholder){
     staff:'Search salesman, area, vehicle...',beats:'Search area or vehicle...',
     suppliers:'Search supplier or purchase...',settings:'Search settings - e.g. price, PIN, backup...',
     setup:'Search setup steps...',export:'Search download, backup, statement...',
-    reports:'Search report rows - name, amount...'
+    reports:'Search below \u2014 name or amount\u2026'
   }[view]||'Search this screen...');
   return '<div class="easy-search"><div class="searchbar">' +
     '<input type="search" aria-label="Search this screen" placeholder="'+esc(ph)+'" autocomplete="off" ' +
@@ -1215,7 +1253,7 @@ function clearEasySearch(btn){
 function easyListFilter(q){
   q=String(q||'').trim().toLowerCase();
   var main=document.querySelector('main'); if(!main) return;
-  var sel='.list-row,.alert-row,.menu-item,.step-row,table tr';
+  var sel='.list-row,.alert-row,.menu-item,.step-row,.report-row,.tile,.qa-btn,.stat,table tr';
   if(['settings','setup','export'].indexOf(view)>=0) sel+=',.card';
   var visible=0, total=0;
   Array.prototype.forEach.call(main.querySelectorAll(sel),function(el){
@@ -1389,16 +1427,16 @@ function enhanceEasyForms(root,inSheet){
 
 /* PDF buttons for every screen: callPrefix ends with '(' or ',' e.g. pdfButtons("customersPdf(") */
 function pdfButtons(callPrefix,label){
-  return '<div class="actions pdf-bar"><button class="btn magenta pdf" onclick="'+callPrefix+'\'download\')">'+icon('pdf')+(label||'Download PDF')+'</button>' +
-    '<button class="btn blue pdf" onclick="'+callPrefix+'\'share\')">'+icon('pdf')+'Share PDF</button></div>';
+  /* One PDF button only. On iPhone this opens the share sheet
+     (Save to Files / WhatsApp) automatically. */
+  return '<div class="actions pdf-bar"><button class="btn magenta pdf block" onclick="'+callPrefix+'\'download\')">'+icon('pdf')+(label||'Download PDF')+'</button></div>';
 }
 
 /* ================= sheet ================= */
 function openSheet(html){
   document.getElementById('sheet-root').innerHTML =
     '<div class="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="grab"></div>' +
-    '<div class="sheet-top"><button type="button" class="btn ghost" onclick="closeSheet()">\u2715 Close</button>' +
-    '<button type="button" class="btn magenta" onclick="goHome()">Home</button></div>'+html+'</div></div>';
+    '<div class="sheet-top"><button type="button" class="btn ghost" onclick="closeSheet()">\u2715 Close</button></div>'+html+'</div></div>';
   enhanceNumberInputs(document.getElementById('sheet-root'));
   enhanceEasyForms(document.getElementById('sheet-root'),true);
 }
@@ -1881,7 +1919,7 @@ function showMenu(){
     item('Admin control','setup','green','First Setup','Business, prices, coupons, areas, customers',"go('setup')",'',true),
     item('Admin control','export','blue','Save / Restore Copy','Download reports and a safe copy of all data',"go('export')",'',true),
     item('Admin control','audit','magenta','History','Who added, changed or deleted things',"go('audit')",'',true),
-    item('Admin control','reports','magenta','Reports','Sales, money taken, coupons, orders and profit — for any date',"go('reports')"),
+    item('Admin control','reports','magenta','Reports','Sale, money, credit, coupons, bottles, customers \u2014 tap, PDF, WhatsApp',"go('reports')"),
     item('Admin control','settings','blue','Settings','Prices, PIN, targets and app settings',"go('settings')",'',true)
   ].filter(Boolean);
   var groups=[]; items.forEach(function(i){ if(groups.indexOf(i.group)<0) groups.push(i.group); });
@@ -2277,18 +2315,14 @@ function quickActionsHtml(){
       '<span style="min-width:0"><span class="qa-t">'+title+'</span><span class="qa-s">'+sub+'</span></span></button>';
   }
   var left=pendingCustomers().length;
-  var recent=recentCustomers(6);
+  var recent=recentCustomers(4);
   return '<div class="quick-head"><span class="qt">What do you want to do?</span>' +
-    '<span class="qs">Tap one big button</span></div>' +
+    '<span class="qs">Only daily work \u2014 tap one</span></div>' +
     '<div class="quick-grid">' +
     qa('delivery','magenta','Sell Bottles','New sale \u2014 step by step, very easy','saleForm()',true) +
     qa('clock','amber','Today\u2019s Customers',left+' left to visit today',"go('delivery')") +
     qa('load','green','Load Bottles','Full bottles into the vehicle',"stockLoadForm('loading')") +
     qa('collection','green','Take Money','Collect payment from a customer','collectionForm()') +
-    qa('coupon','amber','Sell Coupons','Coupon book \u2014 amount is automatic','couponForm()') +
-    qa('customers','blue','Add Customer','New home or office','customerForm()') +
-    qa('customers','blue','All Customers','Search by name or phone',"custFilter.day='all';go('customers')") +
-    qa('credit','red','Money to Collect',money(totalCredit())+' to collect',"go('credit')") +
     '</div>' +
     (recent.length&&S.sales.length
       ? '<div class="quick-head"><span class="qt" style="font-size:17px">Sell again \u2014 tap a name</span>' +
@@ -2337,7 +2371,7 @@ function dashboardHtml(){
   return quickActionsHtml() + homeSearchHtml() + dateFilterBar() +
     '<div class="hero"><div class="label">SALE \u00b7 '+esc(r.label.toUpperCase())+'</div>' +
     '<div class="amount">'+money(saleTotal)+'</div>' +
-    '<div class="meta">'+periodSales.length+' bills \u00b7 '+bottlesPeriod+' bottles delivered \u00b7 Collections '+money(collPeriod)+
+    '<div class="meta">'+periodSales.length+' bills \u00b7 '+bottlesPeriod+' bottles delivered \u00b7 Money taken '+money(collPeriod)+
     ' \u00b7 Credit given '+money(creditGivenStats().total)+'</div></div>' +
     creditGivenCard() +
     bottleFlowCards() +
@@ -2363,7 +2397,7 @@ function dashboardHtml(){
     '<details class="more-fields"><summary>More numbers &amp; PDF \u2014 tap to open</summary>' +
     '<div class="grid2">' +
       statCard('Cash Received \u00b7 '+esc(r.short),money(cashPeriod),'green','cash') +
-      statCard('Collections \u00b7 '+esc(r.short),money(collPeriod),'blue','collections') +
+      statCard('Money Taken \u00b7 '+esc(r.short),money(collPeriod),'blue','collections') +
       statCard('Credit Given \u00b7 '+esc(r.short),money(creditGivenStats().total),'red','credit') +
       statCard('Credit Balance (Now)',money(credit),'red','credit') +
       statCard('Cash in Hand (Now)',money(cashHand),'magenta','cash') +
@@ -2409,10 +2443,12 @@ function saleRow(s){
     '<div class="meta">Bill #'+s.no+' · '+fmtDate(s.date)+' · '+s.qty+' full · '+s.emptyReturned+' empty returned · '+esc(s.payMode)+'</div></div>' +
     '<div class="bal '+(s.balanceDue>0?'':'ok')+'">'+money(s.total)+(s.balanceDue>0?'<div class="small">Due '+money(s.balanceDue)+'</div>':'')+'</div></div>' +
     '<div class="actions"><button class="btn ghost" onclick="showInvoice(\''+s.id+'\')">Invoice</button>' +
-    '<button class="btn magenta" onclick="invoicePdf(\''+s.id+'\',\'download\')">PDF</button>' +
     (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,invoiceText(s))+'">WhatsApp</a>':'') +
+    '</div>' +
+    '<details class="more-fields" style="margin:8px 0 0"><summary>More</summary><div class="actions">' +
+    '<button class="btn magenta" onclick="invoicePdf(\''+s.id+'\',\'download\')">PDF</button>' +
     '<button class="btn danger" onclick="deleteRecord(\'sale\',\''+s.id+'\')">Delete</button>' +
-    '</div></div>';
+    '</div></details></div>';
 }
 
 /* ================= home ================= */
@@ -2425,14 +2461,11 @@ function homeHtml(){
   var alertsCount=computeAlerts().length;
   /* Home shows daily work only. Every other feature stays in More / All Features. */
   var tiles=[
-    ['delivery','Today\u2019s Delivery',"go('delivery')",'magenta',pendingCustomers().length||''],
-    ['customers','Customers',"go('customers')",'blue',''],
-    ['clock','Pending',"go('pending','pending')",'amber',pendingCustomers().length||''],
+    ['coupon','Coupons',"go('coupons')",'amber',''],
     ['orders','Orders',"go('orders')",'magenta',openOrders||''],
-    ['collection','Take Money',"go('collections')",'green',''],
-    ['coupon','Coupons',"go('coupons')",'amber','']
+    ['customers','Customers',"go('customers')",'blue','']
   ];
-  var tilesHtml='<div class="tile-group">Daily Work</div><div class="tiles">' +
+  var tilesHtml='<div class="tile-group">Also Today</div><div class="tiles" style="grid-template-columns:repeat(3,1fr)">' +
     tiles.map(function(x){
       return '<button class="tile" onclick="'+x[2]+'">'+(x[4]!==''?'<span class="badge">'+x[4]+'</span>':'') +
         '<span class="ic '+x[3]+'">'+icon(x[0])+'</span><span class="t">'+x[1]+'</span></button>';
@@ -2690,7 +2723,7 @@ function customerRow(c){
     '<div class="actions"><button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell</button>' +
     '<button class="btn skip" onclick="skipForm(\''+c.id+'\')">Skip</button>' +
     '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take Money</button></div>' +
-    '<div class="actions"><button class="btn magenta block" onclick="customerDetail(\''+c.id+'\')">Full Detail</button></div>' +
+    '<div class="actions"><button class="btn ghost block small" onclick="customerDetail(\''+c.id+'\')">Full Detail \u203a</button></div>' +
     '</div>';
 }
 function customerForm(id){
@@ -2813,21 +2846,26 @@ function customerDetail(id){
       '<div class="stat"><span class="label">Balance Due</span><span class="value '+(c.balance>0?'red':'green')+'" style="display:block">'+money(c.balance||0)+'</span></div>' +
       '<div class="stat"><span class="label">Coupons Left</span><span class="value blue" style="display:block">'+(c.couponsRemaining||0)+'</span></div>' +
     '</div>' +
-    '<div class="section-title">Quick Actions</div>' +
+    '<div class="actions">' +
+      '<button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell</button>' +
+      '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take Money</button>' +
+      (wa?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,'Assalamu alaikum '+c.name+', this is '+S.settings.business+' Drinking Water.')+'">WhatsApp</a>':'') +
+      (phone?'<a class="btn ghost" href="tel:'+esc(String(phone).replace(/[^+0-9]/g,''))+'">Call</a>':'') +
+    '</div>' +
+    '<details class="more-fields" style="margin-top:9px"><summary>More actions</summary>' +
     '<div class="quick-grid">' +
-      (phone?'<a class="btn ghost" href="tel:'+esc(String(phone).replace(/[^+0-9]/g,''))+'">Call</a>':'<button class="btn ghost" disabled>No Phone</button>') +
-      (wa?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,'Assalamu alaikum '+c.name+', this is '+S.settings.business+' Drinking Water.')+'">WhatsApp</a>':'<button class="btn ghost" disabled>No WhatsApp</button>') +
-      '<button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sale</button>' +
-      '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Collect</button>' +
       '<button class="btn ghost" onclick="bottleTxForm(\'issue\',\''+c.id+'\')">Issue Bottle</button>' +
       '<button class="btn ghost" onclick="bottleTxForm(\'return\',\''+c.id+'\')">Return Bottle</button>' +
       '<button class="btn ghost" onclick="dispenserIssueForm(\''+c.id+'\')">Issue Dispenser</button>' +
       '<button class="btn ghost" onclick="dispenserReturnForm(null,\''+c.id+'\')">Return Dispenser</button>' +
-      '<button class="btn ghost" onclick="couponForm(\''+c.id+'\')">Coupon</button>' +
+      '<button class="btn ghost" onclick="couponForm(\''+c.id+'\')">Sell Coupons</button>' +
       '<button class="btn magenta" onclick="statementPdfForm(\''+c.id+'\')">Statement PDF</button>' +
-      '<button class="btn blue" onclick="customerForm(\''+c.id+'\')">Edit</button>' +
+      '<button class="btn blue" onclick="customerForm(\''+c.id+'\')">Edit Customer</button>' +
+      (wa?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,statementText(c))+'">WhatsApp Statement</a>':'') +
+      (wa&&(c.balance||0)>0?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,reminderText(c))+'">WhatsApp Reminder</a>':'') +
     '</div>' +
     pdfButtons("customerDetailPdf('"+c.id+"',",'Customer Detail PDF') +
+    '</details>' +
     detailSection('Contact &amp; Address',['Customer Code','Customer Name','Status','Customer Type','Area','Address','Phone','WhatsApp','Salesman','Reference','Customer TRN','Location / GPS','Customer Since']) +
     (mapsUrl?'<div class="actions" style="margin:-4px 0 12px"><a class="btn blue" target="_blank" rel="noopener" href="'+esc(mapsUrl)+'">Open Location in Google Maps</a></div>':'') +
     detailSection('Account &amp; Rates',['Rate / Price','Payment Mode','Usual Quantity','Frequency','Delivery Days','Credit Limit','Outstanding Balance','Credit Available']) +
@@ -2847,19 +2885,16 @@ function customerDetail(id){
         }).join('')+'</div>' + pdfButtons("customerDispenserPdf('"+c.id+"',",'Dispenser History PDF')
       : '<p class="muted">No dispenser issued to this customer yet. Use Issue Dispenser above.</p>') +
     detailSection('Activity Summary',['Last Delivery','Last Payment','Total Sales (Bottles)','Total Coupon Sales','Total Collections','Total Bottles Delivered','Total Empty Returned','Remarks']) +
-    (wa?'<div class="actions"><a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,statementText(c))+'">WhatsApp Statement</a>'+
-      ((c.balance||0)>0?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,reminderText(c))+'">WhatsApp Reminder</a>':'')+'</div>':'') +
-    '<div class="section-title">More Actions</div>' +
+    '<details class="more-fields"><summary>More \u2014 order, service, deposit, charge\u2026</summary>' +
     '<div class="actions"><button class="btn ghost small" onclick="orderForm(\''+c.id+'\')">Delivery Order</button>'+
-    '<button class="btn ghost small" onclick="dispenserIssueForm(\''+c.id+'\')">Dispenser Issue</button>'+
-    '<button class="btn ghost small" onclick="dispenserReturnForm(null,\''+c.id+'\')">Dispenser Return</button>'+
     '<button class="btn ghost small" onclick="dispenserServiceForm(\''+c.id+'\')">Dispenser Service</button>'+
     '<button class="btn ghost small" onclick="depositForm(\''+c.id+'\')">Deposit</button>'+
     '<button class="btn ghost small" onclick="chargeForm(\''+c.id+'\')">Charge</button></div>' +
     '<div class="actions"><button class="btn ghost small" onclick="generateInvoiceForm(\''+c.id+'\')">Generate Invoice</button>'+
     '<button class="btn ghost small" onclick="serviceForm(null,\''+c.id+'\')">Service Request</button>'+
     '<button class="btn ghost small" onclick="archiveRecord(\'customer\',\''+c.id+'\')">'+(c.active===false?'Restore Customer':'Archive Customer')+'</button></div>' +
-    (!isSalesman()&&!c.deleted?'<div class="actions"><button class="btn block" style="background:var(--red);color:#fff" onclick="deleteCustomerForm(\''+c.id+'\')">Delete Customer</button></div>':'') +
+    (!isSalesman()&&!c.deleted?'<div class="actions"><button class="btn danger small" onclick="deleteCustomerForm(\''+c.id+'\')">Delete Customer</button></div>':'') +
+    '</details>' +
     '<div class="section-title">History \u00b7 Select Date</div>' +
     dateFilterBar("customerDetail('"+c.id+"')") +
     (function(){
@@ -3027,12 +3062,11 @@ function saleForm(customerId,orderId){
   var pickList=sortRecentCustomers(visibleCustomers().filter(function(x){return x.active!==false&&!x.deleted;}));
   if(c&&!pickList.some(function(x){return x.id===c.id;})) pickList=[c].concat(pickList);
   openSheet('<h2>Sell Bottles'+(linkedOrder?' · Order #'+linkedOrder.no:'')+'</h2>' +
-  '<div class="sub">Follow the steps. Most things fill in for you.</div>' +
+  '<div class="sub">3 easy steps. Most things fill in for you.</div>' +
   '<div class="wiz-steps" aria-label="Sale steps">' +
     '<span class="wiz-dot" id="wiz-dot-1"><b>1</b>Customer</span>' +
     '<span class="wiz-dot" id="wiz-dot-2"><b>2</b>Bottles</span>' +
-    '<span class="wiz-dot" id="wiz-dot-3"><b>3</b>Payment</span>' +
-    '<span class="wiz-dot" id="wiz-dot-4"><b>4</b>Save</span></div>' +
+    '<span class="wiz-dot" id="wiz-dot-3"><b>3</b>Pay &amp; Save</span></div>' +
   '<form id="sale-form">' +
   /* STEP 1 customer */
   '<section class="wiz-step" data-wiz="1">' +
@@ -3065,15 +3099,16 @@ function saleForm(customerId,orderId){
     field('Empty bottles taken back','<input name="emptyReturned" id="sale-empty" type="number" step="1" min="0" value="'+startQty+'" />','Same as full bottles, automatically') +
     '<div class="calc-box blue" id="sale-bottle-note"></div>' +
     '<div class="calc-box" id="sale-load-note"></div>' +
-    '<div class="field-row">' +
+    '<details class="more-fields"><summary>Price &amp; date \u2014 filled for you</summary><div class="field-row">' +
       field('Price for 1 bottle (AED)','<input name="rate" id="sale-rate" type="number" step="0.25" min="0" value="'+(c?c.rate:S.settings.bottlePrice)+'" />','From the customer') +
       field('Date','<input name="date" id="sale-date" type="date" value="'+todayStr()+'" />','Today is ready') +
-    '</div>' +
+    '</div></details>' +
   '</section>' +
-  /* STEP 3 payment */
+  /* STEP 3 payment + save together (fewer taps) */
   '<section class="wiz-step" data-wiz="3" style="display:none">' +
-    '<p class="wiz-title">How will they pay?</p>' +
-    '<p class="wiz-sub">Tap one. The money fills in for you.</p>' +
+    '<p class="wiz-title">Pay &amp; save</p>' +
+    '<p class="wiz-sub">Tap how they pay. Money fills in. Then tap SAVE BILL.</p>' +
+    '<div class="selected-note" id="sale-cust-selected-4" style="display:none"></div>' +
     field('Payment','<div class="seg pay-seg" id="sale-payseg">' +
       [['Cash','Money now'],['Coupon','Use coupons'],['Credit','Pay later']].map(function(m){
         return '<button type="button" data-mode="'+m[0]+'" class="'+((c?c.payMode:'Cash')===m[0]?'active':'')+'">'+m[0]+'<small>'+m[1]+'</small></button>';
@@ -3082,12 +3117,6 @@ function saleForm(customerId,orderId){
     field('Coupons used','<input name="couponUsed" id="sale-coupons" type="number" step="1" min="0" value="0" />') +
     field('Money paid (AED)','<input name="paid" id="sale-paid" type="number" step="0.01" min="0" value="0" />') +
     '<div class="calc-box" id="sale-total-line"></div>' +
-  '</section>' +
-  /* STEP 4 save */
-  '<section class="wiz-step" data-wiz="4" style="display:none">' +
-    '<p class="wiz-title">Check and save</p>' +
-    '<p class="wiz-sub">If it looks right, tap the big SAVE BILL button.</p>' +
-    '<div class="selected-note" id="sale-cust-selected-4" style="display:none"></div>' +
     '<div class="summary-box" id="sale-summary"></div>' +
     '<details class="more-fields"><summary>More options (optional)</summary>' +
     '<div class="field-row">' +
@@ -3106,7 +3135,6 @@ function saleForm(customerId,orderId){
     '<button type="button" class="btn ghost" id="wiz-back">\u2190 Back</button>' +
     '<button type="button" class="btn magenta" id="wiz-next">Next \u2192</button>' +
     '<button class="btn magenta wiz-save" type="submit" name="action" value="save" id="wiz-save" style="display:none">SAVE BILL</button>' +
-    '<button class="btn blue" type="submit" name="action" value="pdf" id="wiz-save-pdf" style="display:none">SAVE &amp; PDF</button>' +
   '</div></form>');
   var emptyDirty=false, qtyDirty=false;
   var qtyEl=document.getElementById('sale-qty'), emptyEl=document.getElementById('sale-empty'),
@@ -3187,19 +3215,18 @@ function saleForm(customerId,orderId){
     });
   }
   function showStep(n){
-    wizStep=Math.max(1,Math.min(4,n));
+    wizStep=Math.max(1,Math.min(3,n));
     document.querySelectorAll('.wiz-step').forEach(function(sec){
       sec.style.display=(parseInt(sec.getAttribute('data-wiz'),10)===wizStep)?'':'none';
     });
-    [1,2,3,4].forEach(function(i){
+    [1,2,3].forEach(function(i){
       var d=document.getElementById('wiz-dot-'+i); if(!d) return;
       d.classList.toggle('active',i===wizStep);
       d.classList.toggle('done',i<wizStep);
     });
     document.getElementById('wiz-back').textContent=wizStep===1?'\u2715 Cancel':'\u2190 Back';
-    document.getElementById('wiz-next').style.display=wizStep<4?'':'none';
-    document.getElementById('wiz-save').style.display=wizStep===4?'':'none';
-    document.getElementById('wiz-save-pdf').style.display=wizStep===4?'':'none';
+    document.getElementById('wiz-next').style.display=wizStep<3?'':'none';
+    document.getElementById('wiz-save').style.display=wizStep===3?'':'none';
     updateSelected(); refresh(false);
     var sheet=document.querySelector('.sheet'); if(sheet) sheet.scrollTop=0;
   }
@@ -3307,8 +3334,6 @@ function showInvoice(saleId){
     '<div class="row-between"><span>Balance Due</span><b style="color:'+(s.balanceDue>0?'var(--red)':'var(--green)')+'">'+money(s.balanceDue)+'</b></div>' +
     '</div></div>' +
     '<div class="actions"><button class="btn magenta" onclick="invoicePdf(\''+s.id+'\',\'download\')">Download PDF</button>' +
-    '<button class="btn blue" onclick="invoicePdf(\''+s.id+'\',\'share\')">Share PDF</button></div>' +
-    '<div class="actions">' +
     (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,invoiceText(s))+'">WhatsApp Invoice</a>':'') +
 
     '<button class="btn ghost" onclick="closeSheet()">Close</button></div>';
@@ -3340,9 +3365,12 @@ function couponsHtml(){
         ' · Remaining: <b>'+(c?c.couponsRemaining||0:0)+'</b></div></div>' +
         '<div class="bal ok">'+money(x.total)+'</div></div>' +
         '<div class="actions"><button class="btn magenta" onclick="couponPdf(\''+x.id+'\',\'download\')">Receipt PDF</button>' +
-        '<button class="btn blue" onclick="couponPdf(\''+x.id+'\',\'share\')">Share PDF</button>' +
         (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,couponText(x))+'">WhatsApp</a>':'') +
-        '<button class="btn danger" onclick="deleteRecord(\'coupon\',\''+x.id+'\')">Delete</button></div></div>';
+        '</div>' +
+        '<details class="more-fields" style="margin:8px 0 0"><summary>More</summary><div class="actions">' +
+        '<button class="btn blue" onclick="couponPdf(\''+x.id+'\',\'share\')">Share PDF</button>' +
+        '<button class="btn danger" onclick="deleteRecord(\'coupon\',\''+x.id+'\')">Delete</button>' +
+        '</div></details></div>';
     }).join(''):'<div class="empty"><div class="big">No coupon sales in this period</div>'+esc(r.label)+' \u2014 change the date, or sell coupons now.<br><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
     '<div class="section-title">Coupons Used \u00b7 '+esc(r.label)+'</div>' +
     (used.periodList.length?used.periodList.map(function(x){
@@ -3466,9 +3494,12 @@ function collectionsHtml(){
         '<div class="meta">'+fmtDate(x.date)+' · '+esc(x.mode)+(x.chequeNo?' · Cheque '+esc(x.chequeNo):'')+(x.chequeDate?' · '+fmtDate(x.chequeDate):'')+(x.bank?' · '+esc(x.bank):'')+'</div></div>' +
         '<div class="bal ok">'+money(x.amount)+'</div></div>' +
         '<div class="actions"><button class="btn magenta pdf" onclick="collectionPdf(\''+x.id+'\',\'download\')">'+icon('pdf')+'Receipt PDF</button>' +
-        '<button class="btn blue pdf" onclick="collectionPdf(\''+x.id+'\',\'share\')">'+icon('pdf')+'Share PDF</button>' +
         (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,collectionText(x))+'">WhatsApp</a>':'') +
-        '<button class="btn danger" onclick="deleteRecord(\'collection\',\''+x.id+'\')">Delete</button></div></div>';
+        '</div>' +
+        '<details class="more-fields" style="margin:8px 0 0"><summary>More</summary><div class="actions">' +
+        '<button class="btn blue pdf" onclick="collectionPdf(\''+x.id+'\',\'share\')">'+icon('pdf')+'Share PDF</button>' +
+        '<button class="btn danger" onclick="deleteRecord(\'collection\',\''+x.id+'\')">Delete</button>' +
+        '</div></details></div>';
     }).join(''):'<div class="empty"><div class="big">No collections in this period</div>'+esc(r.label)+' \u2014 change the date, or collect a payment now.<br><button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>');
 }
 function collectionForm(customerId){
@@ -3480,20 +3511,15 @@ function collectionForm(customerId){
   openSheet('<h2>Take Money</h2><div class="sub" id="coll-balance">'+(c?'Balance due: '+money(c.balance||0):'Select a customer to see balance due.')+'</div>' +
   '<form id="coll-form">' +
     field('Who is paying? *','<select name="customerId" id="coll-customer" required>'+customerOptions(customerId)+'</select>') +
-    '<div class="field-row">' +
-      field('Money taken (AED) *','<input name="amount" type="number" step="0.01" min="0" value="'+(c&&c.balance>0?c.balance:'')+'" required />') +
-      field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
-    '</div>' +
-    '<div class="quick-amounts">' +
-      (c&&c.balance>0?'<button type="button" class="chip" onclick="document.querySelector(\'#coll-form [name=amount]\').value='+c.balance+'">Full balance '+money(c.balance)+'</button>':'') +
-      [50,100,200,500].map(function(a){return '<button type="button" class="chip" onclick="document.querySelector(\'#coll-form [name=amount]\').value='+a+'">AED '+a+'</button>';}).join('') +
-    '</div>' +
+    field('Money taken (AED) *','<input name="amount" type="number" step="0.01" min="0" value="'+(c&&c.balance>0?c.balance:'')+'" required />',
+      c&&c.balance>0?'Full balance is filled for you \u2014 change it only if they paid less':'') +
     field('How did they pay?','<select name="mode" id="coll-mode"><option>Cash</option><option>Cheque</option><option>Bank Transfer</option><option>Card</option></select>') +
     '<div id="cheque-fields" class="hidden"><div class="field-row">' +
       field('Cheque No','<input name="chequeNo" />') +
       field('Cheque Date','<input name="chequeDate" type="date" />') +
     '</div>'+field('Bank','<input name="bank" placeholder="Bank name" />')+'</div>' +
     '<details class="more-fields"><summary>More options (optional)</summary>' +
+    field('Date','<input name="date" type="date" value="'+todayStr()+'" />','Today is ready') +
     field('Collected By','<select name="collectedBy">'+nameOptions(staffNames(),'','Select salesman / driver')+'</select>') +
     field('Notes','<input name="notes" placeholder="Optional" />') + '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
@@ -3828,12 +3854,13 @@ function stockHtml(){
       '<div class="stat" style="text-align:center"><span class="label">Empty (Now)</span><span class="value blue" style="display:block;font-size:26px">'+S.stock.empty+'</span></div>' +
       '<div class="stat" style="text-align:center"><span class="label">Damaged (Now)</span><span class="value red" style="display:block;font-size:26px">'+S.stock.damaged+'</span></div>' +
     '</div>' +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="stockLoadForm(\'loading\')">LOAD</button>' +
-    '<button class="btn collect" onclick="stockLoadForm(\'unloading\')">UNLOAD</button>' +
-    '<button class="btn magenta" onclick="stockLoadForm(\'receive\')">Stock Receive</button></div>' +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn ghost" onclick="stockLoadForm(\'transfer\')">Stock Transfer</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="stockLoadForm(\'loading\')">LOAD BOTTLES</button>' +
+    '<button class="btn collect" onclick="stockLoadForm(\'unloading\')">UNLOAD</button></div>' +
+    '<details class="more-fields"><summary>More \u2014 receive, transfer, adjust\u2026</summary>' +
+    '<div class="actions"><button class="btn ghost" onclick="stockLoadForm(\'receive\')">Stock Receive</button>' +
+    '<button class="btn ghost" onclick="stockLoadForm(\'transfer\')">Stock Transfer</button>' +
     '<button class="btn ghost" onclick="stockMoveForm(\'adjust\')">Adjust Stock</button>' +
-    '<button class="btn ghost" onclick="go(\'products\')">Products &amp; Prices</button></div>' +
+    '<button class="btn ghost" onclick="go(\'products\')">Products &amp; Prices</button></div></details>' +
     (S.stockLoads.filter(function(d){return d.status==='pending';}).length
       ? '<div class="section-title">Waiting Approval ('+S.stockLoads.filter(function(d){return d.status==='pending';}).length+')</div>'+
         S.stockLoads.filter(function(d){return d.status==='pending';}).map(function(d){
@@ -3861,8 +3888,7 @@ function stockHtml(){
           '<div class="meta">'+fmtDate(d.date)+' · Full '+d.fullQty+' · Empty '+d.emptyQty+' · Damaged '+d.damagedQty+' · Other '+d.otherQty+
           (d.fromName?' · From '+esc(d.fromName):'')+(d.toName?' → '+esc(d.toName):'')+'</div></div>'+
           '<span class="status-badge '+(d.status==='approved'?'st-delivered':'st-pending')+'">'+esc(d.status)+'</span></div>'+
-          '<div class="actions"><button class="btn magenta small" onclick="stockLoadPdf(\''+d.id+'\',\'download\')">PDF</button>'+
-          '<button class="btn blue small" onclick="stockLoadPdf(\''+d.id+'\',\'share\')">Share PDF</button></div></div>';
+          '<div class="actions"><button class="btn magenta small" onclick="stockLoadPdf(\''+d.id+'\',\'download\')">PDF</button></div></div>';
       }).join(''):'<div class="empty"><div class="big">No loading/unloading in this period</div><button class="btn magenta" onclick="stockLoadForm(\'loading\')">Load Bottles</button><button class="btn ghost" onclick="stockLoadForm(\'unloading\')">Unload</button></div>') +
     '<div class="section-title">Stock Movements \u00b7 '+esc(r.label)+'</div>' +
     (moves.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th class="num">Full</th><th class="num">Empty</th><th class="num">Damaged</th></tr>'+
@@ -4042,9 +4068,11 @@ function reportData(type){
     var list=S.customers.filter(function(c){return c.balance>0;}).sort(function(a,b){return b.balance-a.balance;});
     return {title:'Credit Customers',range:{label:'Current balance \u00b7 Activity: '+r.label},head:['Customer','Area','Phone','Balance'],
       rows:list.map(function(c){return [c.name,c.area||'',c.phone||'',money(c.balance)];}),
-      totals:[['New Credit ('+r.short+')',money(sumBy(dfFilter(S.sales),function(x){return x.balanceDue||0;}))],
-              ['Collected ('+r.short+')',money(sumBy(dfFilter(S.collections),function(x){return x.amount;}))],
-              ['Total Credit Balance (Now)',money(totalCredit())]],
+      totals:[['Credit Given ('+r.short+')',money(creditGivenStats().total)],
+              ['Bottle Bills Due ('+r.short+')',money(creditGivenStats().bottleTotal)],
+              ['Coupon Credit ('+r.short+')',money(creditGivenStats().couponTotal)],
+              ['Money Taken ('+r.short+')',money(sumBy(dfFilter(S.collections),function(x){return x.amount;}))],
+              ['Total to Collect (Now)',money(totalCredit())]],
       csv:list.map(function(c){return [c.code,c.name,c.area,c.phone,c.balance];}),
       csvHead:['Code','Customer','Area','Phone','Balance']};
   }
@@ -4170,6 +4198,19 @@ function reportData(type){
                         ['Sales Today',money(saleToday)],['Sales This Month',money(saleMonth)]],
       csv:rows,csvHead:['Target','Goal','Achieved','Percent']};
   }
+  if(type==='customers'){
+    var clist=visibleCustomers().filter(function(c){return !c.deleted;})
+      .sort(function(a,b){return a.name.localeCompare(b.name);});
+    return {title:'Customers Report',range:{label:'All customers now \u00b7 Activity: '+r.label},
+      head:['Customer','Area','Rate','Bottles','Balance'],
+      rows:clist.map(function(c){return [c.name,c.area||'-',money(c.rate),c.bottlesHeld||0,money(c.balance||0)];}),
+      totals:[['Total Customers',String(clist.length)],
+              ['Customers Who Must Pay',String(clist.filter(function(c){return (c.balance||0)>0;}).length)],
+              ['Bottles With Customers',String(sumBy(clist,function(c){return Math.max(0,c.bottlesHeld||0);}))],
+              ['Total to Collect (Now)',money(sumBy(clist,function(c){return Math.max(0,c.balance||0);}))]],
+      csv:clist.map(function(c){return [c.code,c.name,c.area,c.phone,deliveryDaysLabel(c),c.rate,c.bottlesHeld||0,c.couponsRemaining||0,c.balance||0];}),
+      csvHead:['Code','Customer','Area','Phone','Delivery Days','Rate','Bottles','Coupons','Balance']};
+  }
   /* cash */
   var moves=S.cashMoves.filter(function(m){return inRange(m.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
   var run=sumBy(S.cashMoves.filter(function(m){return r.from&&m.date<r.from;}),function(m){return m.dir==='in'?m.amount:-m.amount;});
@@ -4182,27 +4223,177 @@ function reportData(type){
     csv:moves.map(function(m){return [m.date,m.category,m.notes,m.dir,m.amount];}),
     csvHead:['Date','Category','Notes','In/Out','Amount']};
 }
+/* ================= REPORTS EASY =================
+   Simple cards first (Sale, Money, Credit, Coupons, Bottles,
+   Customers) with big totals for the selected date. Tap a card for
+   plain details below. PDF / WhatsApp in 1 tap from the card itself.
+   Every other report stays under "More reports". */
+function reportPlainTitle(type,data){
+  var titles={sales:'Sale',collections:'Money Taken',credit:'Credit',
+    couponsUsed:'Coupons Used',bottles:'Bottles With Customers',customers:'Customers',
+    coupons:'Coupons Sold',do:'Orders',overview:'Profit',delivery:'Delivery',
+    area:'Sale by Area',driver:'Sale by Driver',expenses:'Expenses',
+    purchases:'Purchases',targets:'Targets',dispensers:'Dispensers With Customers',
+    stock:'Stock',cash:'Cash In / Out'};
+  return titles[type]||(data?data.title:'Report');
+}
+function reportCards(){
+  var r=dateRange();
+  var sales=dfFilter(S.sales), coll=dfFilter(S.collections);
+  var credit=creditGivenStats(), coupons=couponUsedStats();
+  var custs=visibleCustomers().filter(function(c){return !c.deleted;});
+  var mustPay=custs.filter(function(c){return (c.balance||0)>0;}).length;
+  return [
+    {type:'sales',icon:'delivery',cls:'magenta',label:'Sale',
+     big:moneyShort(sumBy(sales,function(x){return x.total;})),
+     headline:money(sumBy(sales,function(x){return x.total;})),
+     headlineLabel:'Total sale \u00b7 '+r.short,
+     sub:sales.length+' bill'+(sales.length===1?'':'s')+' \u00b7 '+
+       sumBy(sales,function(x){return x.qty||0;})+' bottles delivered'},
+    {type:'collections',icon:'collection',cls:'green',label:'Money Taken',bigCls:'green',
+     big:moneyShort(sumBy(coll,function(x){return x.amount;})),
+     headline:money(sumBy(coll,function(x){return x.amount;})),
+     headlineLabel:'Money taken \u00b7 '+r.short,
+     sub:coll.length+' payment'+(coll.length===1?'':'s')+' \u00b7 Cash in hand now '+moneyShort(cashInHand())},
+    {type:'credit',icon:'credit',cls:'red',label:'Credit Given',bigCls:'red',
+     big:moneyShort(credit.total),headline:money(credit.total),
+     headlineLabel:'Credit given \u00b7 '+r.short,
+     sub:credit.bills+' bill'+(credit.bills===1?'':'s')+' \u00b7 '+credit.customers+
+       ' customer'+(credit.customers===1?'':'s')+' \u00b7 To collect now '+moneyShort(credit.balanceNow)},
+    {type:'couponsUsed',icon:'coupon',cls:'amber',label:'Coupons Used',
+     big:String(coupons.period.count),
+     headline:coupons.period.count+' coupon'+(coupons.period.count===1?'':'s'),
+     headlineLabel:'Coupons used \u00b7 '+r.short+' \u00b7 '+money(coupons.period.value),
+     sub:moneyShort(coupons.period.value)+' value \u00b7 '+coupons.period.bills+
+       ' bill'+(coupons.period.bills===1?'':'s')+' \u00b7 Today '+coupons.today.count},
+    {type:'bottles',icon:'bottlesOut',cls:'blue',label:'Bottles',
+     big:String(bottlesOutTotal()),
+     headline:bottlesOutTotal()+' bottle'+(bottlesOutTotal()===1?'':'s'),
+     headlineLabel:'With customers now',
+     sub:'With customers now \u00b7 Delivered '+sumBy(sales,function(x){return x.qty||0;})+
+       ' \u00b7 Empty back '+sumBy(sales,function(x){return x.emptyReturned||0;})+' \u00b7 '+r.short},
+    {type:'customers',icon:'customers',cls:'teal',label:'Customers',
+     big:String(custs.length),
+     headline:custs.length+' customer'+(custs.length===1?'':'s'),
+     headlineLabel:'All customers now',
+     sub:mustPay+' must pay \u00b7 To collect '+moneyShort(totalCredit())}
+  ];
+}
+function selectReport(type){
+  reportFilter.type=type; render();
+  setTimeout(function(){
+    var el=document.getElementById('report-detail');
+    if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'});
+  },60);
+}
+function reportWhatsAppHref(type){
+  var data=reportData(type);
+  var lines=['*'+S.settings.business+' \u2014 '+reportPlainTitle(type,data)+' Report*',
+             data.range.label||'',''];
+  (data.totals||[]).forEach(function(t){ lines.push(t[0]+': '+t[1]); });
+  if(data.rows.length){
+    lines.push('');
+    data.rows.slice(0,30).forEach(function(row){
+      lines.push(row.filter(function(c){return c!==''&&c!=null;}).join(' \u00b7 '));
+    });
+    if(data.rows.length>30) lines.push('\u2026 and '+(data.rows.length-30)+' more. Full list is in the PDF.');
+  }else{
+    lines.push('','Nothing for this date.');
+  }
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+function reportRowHtml(head,row){
+  var mainNames=['Customer','Item','Target','Area','Driver','Supplier','Category'];
+  var mainIdx=-1,i;
+  for(i=0;i<mainNames.length&&mainIdx<0;i++) mainIdx=head.indexOf(mainNames[i]);
+  if(mainIdx<0) mainIdx=(head[0]==='Date'&&row.length>1)?1:0;
+  var amtNames=['Total','Amount','Balance','Value','Sales','Bottles','Coupons Used',
+                'Full','Quantity','Achieved','Deposit Held','Deposit','Due','%'];
+  var amtIdx=-1;
+  for(i=0;i<amtNames.length&&amtIdx<0;i++){
+    var j=head.indexOf(amtNames[i]);
+    if(j>=0&&j!==mainIdx) amtIdx=j;
+  }
+  if(amtIdx<0) amtIdx=row.length-1;
+  if(amtIdx===mainIdx) amtIdx=-1;
+  var meta=[];
+  row.forEach(function(cell,k){
+    if(k===mainIdx||k===amtIdx||cell===''||cell==null) return;
+    meta.push(head[k]+': '+cell);
+  });
+  return '<div class="report-row"><div style="min-width:0">' +
+    '<div class="rt">'+esc(row[mainIdx])+'</div>' +
+    (meta.length?'<div class="rm">'+esc(meta.join(' \u00b7 '))+'</div>':'') +
+    '</div>' +
+    (amtIdx>=0?'<div class="report-amt"><div class="k">'+esc(head[amtIdx])+'</div>' +
+      '<div class="v">'+esc(row[amtIdx])+'</div></div>':'') +
+    '</div>';
+}
 function reportsHtml(){
-  var types=[['sales','Sales Report'],['collections','Collection Report'],['coupons','Coupon Issue Report'],['couponsUsed','Coupons Used Report'],['do','Delivery Order Report'],
-             ['overview','Business Overview / Profit & Loss'],['delivery','Delivery'],['area','Area-wise Sales'],['driver','Driver-wise Sales'],
-             ['expenses','Expenses'],['purchases','Purchases'],['targets','Target Report'],
-             ['credit','Credit'],['bottles','Bottles Out'],['dispensers','Dispensers Out'],['stock','Stock'],['cash','Cash Statement']];
+  var cards=reportCards(), r=dateRange();
+  var card=null;
+  cards.forEach(function(c){ if(c.type===reportFilter.type) card=c; });
+  var more=[['coupons','Coupons Sold'],['do','Orders'],['overview','Profit'],
+            ['delivery','Delivery'],['area','Sale by Area'],['driver','Sale by Driver'],
+            ['expenses','Expenses'],['purchases','Purchases'],['targets','Targets'],
+            ['dispensers','Dispensers'],['stock','Stock'],['cash','Cash In / Out']];
+  var isMore=more.some(function(t){return t[0]===reportFilter.type;});
   var data=reportData(reportFilter.type);
-  return '<h1 class="view-title">Reports</h1>' + easySearchHtml() + helpHint('1. Pick the date.  2. Tap a report.  3. Tap Download PDF.') + dateFilterBar() +
-    '<div class="chips">'+types.map(function(t){
-      return '<button class="chip'+(reportFilter.type===t[0]?' active':'')+'" onclick="reportFilter.type=\''+t[0]+'\';render()">'+t[1]+'</button>';}).join('')+'</div>' +
-    '<div class="card"><div class="row-between"><div><div class="bold" style="font-size:16px">'+data.title+'</div>' +
-    '<div class="muted small">'+esc(data.range.label)+'</div></div></div>' +
-    '<div class="actions"><button class="btn magenta" onclick="reportPdf(\''+reportFilter.type+'\',\'download\')">Download PDF</button>' +
-    '<button class="btn blue" onclick="reportPdf(\''+reportFilter.type+'\',\'share\')">Share PDF</button>' +
-    '<button class="btn ghost" onclick="reportCsv(\''+reportFilter.type+'\')">Excel File</button></div></div>' +
+  var headline=card?card.headline:(data.totals.length?data.totals[0][1]:String(data.rows.length));
+  var headlineLabel=card?card.headlineLabel:(data.totals.length?data.totals[0][0]:'Records');
+  return '<h1 class="view-title">Reports</h1>' +
+    helpHint('1. Pick the date.  2. Tap a card.  3. Tap PDF or WhatsApp to send.') +
+    dateFilterBar() +
+    '<div class="report-grid">' + cards.map(function(c){
+      var active=reportFilter.type===c.type;
+      return '<div class="report-card'+(active?' active':'')+'">' +
+        '<button type="button" class="report-main" aria-pressed="'+(active?'true':'false')+'" ' +
+          'aria-label="'+esc(c.label)+' report, '+esc(r.label)+': '+esc(c.big)+'. '+esc(c.sub)+'. Tap to see details" ' +
+          'onclick="selectReport(\''+c.type+'\')">' +
+          '<span class="ic '+c.cls+'">'+icon(c.icon)+'</span>' +
+          '<span class="report-label">'+esc(c.label)+'</span>' +
+          '<span class="report-big'+(c.bigCls?' '+c.bigCls:'')+'">'+esc(c.big)+'</span>' +
+          '<span class="report-sub">'+esc(c.sub)+'</span>' +
+          '<span class="report-tap">'+(active?'Showing below \u2193':'Tap to see details \u203a')+'</span>' +
+        '</button></div>';
+    }).join('') + '</div>' +
+    '<details class="more-fields"'+(isMore?' open':'')+'>' +
+      '<summary>More reports \u2014 Profit, Expenses, Cash, Stock\u2026</summary>' +
+      '<div class="chips" style="margin:4px 0 10px">' + more.map(function(t){
+        return '<button type="button" class="chip'+(reportFilter.type===t[0]?' active':'')+
+          '" onclick="selectReport(\''+t[0]+'\')">'+t[1]+'</button>';
+      }).join('') + '</div></details>' +
+    easySearchHtml('Search below \u2014 name or amount\u2026') +
+    '<div class="card report-detail" id="report-detail">' +
+      '<div class="bold" style="font-size:17px">'+esc(reportPlainTitle(reportFilter.type,data))+'</div>' +
+      '<div class="muted small">'+esc(data.range.label||'')+' \u00b7 '+data.rows.length+
+        ' record'+(data.rows.length===1?'':'s')+'</div>' +
+      '<div class="small muted" style="font-weight:700;margin-top:10px">'+esc(headlineLabel)+'</div>' +
+      '<div class="report-headline'+(card&&card.bigCls==='red'?' red':'')+'">'+esc(headline)+'</div>' +
+      '<div class="report-send">' +
+        '<button type="button" class="btn magenta pdf" onclick="reportPdf(\''+reportFilter.type+'\',\'download\')">'+
+          icon('pdf')+'Download PDF</button>' +
+        '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(reportWhatsAppHref(reportFilter.type))+'">'+
+          icon('whatsapp')+'WhatsApp</a>' +
+      '</div>' +
+      '<details class="more-fields" style="margin-top:9px"><summary>More \u2014 Share PDF / Excel</summary>' +
+        '<div class="report-send2">' +
+        '<button type="button" class="btn ghost small" onclick="reportPdf(\''+reportFilter.type+'\',\'share\')">Share PDF</button>' +
+        '<button type="button" class="btn ghost small" onclick="reportCsv(\''+reportFilter.type+'\')">Excel File</button>' +
+        '</div></details>' +
+      (data.totals.length
+        ? '<div class="summary-box" style="margin:12px 0 0">' +
+          data.totals.map(function(t,i){
+            return '<div class="row-between'+(i===data.totals.length-1?' grand':'')+'"><span>'+
+              esc(t[0])+'</span><span>'+esc(t[1])+'</span></div>';
+          }).join('') + '</div>'
+        : '') +
+    '</div>' +
+    '<div class="section-title">Details</div>' +
     (data.rows.length
-      ? '<div class="table-wrap"><table><tr>'+data.head.map(function(h,i){return '<th'+(i>=2?' class="num"':'')+'>'+esc(h)+'</th>';}).join('')+'</tr>' +
-        data.rows.map(function(row){return '<tr>'+row.map(function(cell,i){return '<td'+(i>=2?' class="num"':'')+'>'+esc(cell)+'</td>';}).join('')+'</tr>';}).join('') +
-        '</table></div>'
-      : '<div class="empty"><div class="big">No records for this period</div>'+esc(data.range.label||'')+'<br><button class="btn magenta" onclick="setDatePreset(\'today\')">Show Today</button></div>') +
-    (data.totals.length?'<div class="summary-box" style="background:#fff;box-shadow:var(--shadow)">'+
-      data.totals.map(function(t,i){return '<div class="row-between'+(i===data.totals.length-1?' grand':'')+'"><span>'+esc(t[0])+'</span><span>'+esc(t[1])+'</span></div>';}).join('')+'</div>':'');
+      ? data.rows.map(function(row){ return reportRowHtml(data.head,row); }).join('')
+      : '<div class="empty"><div class="big">Nothing here for this date</div>'+esc(data.range.label||'')+
+        '<br><button type="button" class="btn magenta" onclick="setDatePreset(\'today\');render()">Show Today</button></div>');
 }
 function downloadFile(name, content, type){
   var blob=content instanceof Blob?content:new Blob([content],{type:type||'text/plain'});
@@ -4621,6 +4812,7 @@ function reportPdf(type,mode){
   var data=reportData(type);
   var widths=data.head.map(function(h,i){ return i===0?2.4:1.2; });
   if(type==='sales') widths=[1.1,0.7,2.2,0.7,0.8,1.1,1.1];
+  if(type==='customers') widths=[2.2,1.4,1,0.9,1.1];
   if(type==='cash') widths=[1.1,3,1.1,1.1,1.2];
   deliverPdf({title:data.title,subtitle:data.range.label,meta:[['Period',data.range.label],['Records',String(data.rows.length)]],
     head:data.head,widths:widths,rows:data.rows,totals:data.totals},
@@ -7298,16 +7490,12 @@ function stockLoadForm(kind){
       field(fullLabel,'<input name="fullQty" type="number" step="1" min="0" value="'+defFull+'" />') +
       field(emptyLabel,'<input name="emptyQty" type="number" step="1" min="0" value="'+defEmpty+'" />') +
     '</div>' +
-    '<div class="quick-amounts">' + [20,50,100,150,200].map(function(a){
-      var target=(kind==='unloading'?'emptyQty':'fullQty');
-      return '<button type="button" class="chip" onclick="document.querySelector(\'#stockload-form [name='+target+']\').value='+a+'">'+a+' bottles</button>';
-    }).join('') + '</div>' +
+    '<details class="more-fields"><summary>Vehicle, salesman &amp; date \u2014 filled for you</summary>' +
     '<div class="field-row">' +
       field('Vehicle','<select name="vehicle">'+nameOptions(vehicleNames(),defVehicle,'Select vehicle')+'</select>') +
       field('Salesman / Driver','<select name="salesman">'+nameOptions(staffNames(),defSalesman,'Select salesman')+'</select>') +
     '</div>' +
     field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
-    '<details class="more-fields"><summary>More details (optional)</summary>' +
     '<div class="field-row">' +
       field(kind==='transfer'?'Receive From':kind==='receive'?'Supplier / Plant':'Load From','<input name="fromName" placeholder="Warehouse / supplier" />') +
       field(kind==='unloading'?'Unload To':'Load To / Transfer To','<input name="toName" placeholder="Vehicle / warehouse" />') +
