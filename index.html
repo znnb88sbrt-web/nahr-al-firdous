@@ -412,6 +412,204 @@ nav.bottom button svg{width:26px;height:26px}
 @media(max-width:640px){.cust-facts{display:none}}
 @media(min-width:760px){.tiles{grid-template-columns:repeat(3,1fr)!important}}
 
+/* ---------- COMPACT: smaller cards & buttons, still easy to tap ---------- */
+:root{--radius:13px}
+body{font-size:14.5px}
+button,input,select,textarea{font-size:14.5px}
+main{padding:12px 12px calc(84px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.view-title{font-size:19px;margin:2px 0 9px}
+.section-title{font-size:15px;margin:14px 0 8px}
+.card{padding:12px;margin-bottom:9px}
+.grid2{gap:9px}.grid3{gap:8px}
+.hero{border-radius:16px;padding:14px;margin-bottom:9px}
+.hero .label{font-size:11px}
+.hero .amount{font-size:28px}
+.hero .meta{font-size:12.5px}
+.stat{padding:10px}
+.stat .label{font-size:10.5px}
+.stat .value{font-size:17px}
+.pill-row{gap:8px;margin-bottom:9px}
+.pill{padding:9px 6px}
+.pill .num{font-size:19px}
+.pill .lbl{font-size:10.5px}
+.coupon-today{gap:11px;border-radius:16px;padding:12px;margin-bottom:9px}
+.coupon-today .ic{width:42px;height:42px;border-radius:13px}
+.coupon-today .ic svg{width:23px;height:23px}
+.coupon-today .lbl{font-size:11px}
+.coupon-today .num{font-size:26px}
+.coupon-today .num small{font-size:12.5px}
+.coupon-today .sub2{font-size:11.5px}
+.coupon-today .chev{font-size:20px}
+.bottle-head{gap:9px;margin:12px 0 8px}
+.bottle-head .ic{width:36px;height:36px;border-radius:11px}
+.bottle-head .ic svg{width:20px;height:20px}
+.bottle-head .t{font-size:15px}
+.bottle-head .s{font-size:11.5px}
+.bottle-grid{gap:8px;margin-bottom:10px}
+.bottle-card{border-radius:16px;padding:12px;min-height:112px}
+.bottle-card .lbl{font-size:10.5px}
+.bottle-card .bic{width:30px;height:30px;border-radius:10px}
+.bottle-card .bic svg{width:17px;height:17px}
+.bottle-card .num{font-size:32px;margin-top:5px}
+.bottle-card .num small{font-size:12.5px}
+.bottle-card .sub{font-size:11.5px}
+.date-filter{border-radius:16px;padding:11px;margin-bottom:9px}
+.df-head{gap:9px;margin-bottom:9px}
+.df-ic{width:36px;height:36px;border-radius:11px}
+.df-ic svg{width:20px;height:20px}
+.df-title{font-size:14.5px}
+.df-showing{font-size:11.5px}
+.df-chips{gap:7px}
+.df-chip{padding:8px 10px;font-size:14.5px;min-height:44px}
+.df-range{gap:8px;margin-top:9px}
+.df-input{margin-top:9px}
+.df-input span{font-size:11.5px;margin-bottom:4px}
+.df-input input{padding:9px 11px;border-radius:11px;min-height:44px;font-size:16px}
+.trip-card{border-radius:16px;padding:13px;margin-bottom:9px}
+.trip-card .label{font-size:11px}
+.trip-card .big{font-size:16.5px;margin:2px 0 8px}
+.tiles{gap:9px}
+.tile{min-height:90px;padding:13px 6px 10px;border-radius:16px}
+.tile .ic{width:44px;height:44px;margin-bottom:6px;border-radius:13px}
+.tile .ic svg{width:23px;height:23px}
+.tile .t{font-size:14px}
+.tile .badge{top:6px;right:6px}
+.searchbar{gap:7px;margin-bottom:9px}
+.searchbar input{padding:10px 13px;border-radius:12px;min-height:48px;font-size:16px}
+.chips{gap:7px;margin-bottom:9px}
+.chip{padding:8px 13px;font-size:13.5px;min-height:40px}
+.day-picker{gap:7px}
+.day-chip{padding:8px 3px;border-radius:11px;font-size:13.5px;min-height:46px}
+.day-summary{margin-top:7px;font-size:12.5px;border-radius:10px;padding:7px 10px}
+.schedule-note{border-radius:12px;padding:10px 12px;font-size:12.5px;margin-bottom:9px}
+.list-row{padding:11px;margin-bottom:8px}
+.list-row .title{font-size:15px}
+.list-row .meta{font-size:12.5px}
+.actions{gap:7px;margin-top:9px}
+.btn{padding:10px 14px;border-radius:12px;font-size:14.5px;min-height:46px}
+.btn.small{padding:8px 12px;min-height:40px;font-size:13px}
+.btn.pdf svg{width:16px;height:16px}
+.pdf-bar{margin-bottom:9px}
+.empty{padding:22px 14px}
+.empty .big{font-size:16px}
+.total-banner{border-radius:16px;padding:13px;margin-bottom:9px}
+.total-banner .label{font-size:11px}
+.total-banner .amount{font-size:25px}
+table{font-size:13px}
+th{padding:6px 5px}
+td{padding:7px 5px}
+.table-wrap{padding:6px 10px;margin-bottom:9px}
+nav.bottom{padding:5px 8px calc(5px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+nav.bottom button{gap:1px;padding:6px 4px;border-radius:11px;font-size:12.5px;min-height:52px}
+nav.bottom button svg{width:22px;height:22px}
+.sheet{border-radius:18px 18px 0 0;padding:8px 14px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.sheet{border-radius:18px}}
+.sheet .grab{margin:2px auto 9px}
+.sheet h2{font-size:18px}
+.sheet .sub{font-size:13px;margin-bottom:11px}
+.field{margin-bottom:11px}
+.field label{font-size:14px;margin-bottom:5px}
+.field input,.field select,.field textarea{padding:10px 12px;border-radius:12px;min-height:48px;font-size:16px}
+.field .hint{font-size:12px;margin-top:4px}
+.field-row{gap:9px}
+.calc-box{border-radius:12px;padding:10px 12px;margin-bottom:11px;font-size:14.5px}
+.summary-box{border-radius:12px;padding:10px 12px;margin-bottom:11px;font-size:13.5px}
+.summary-box .grand{font-size:15.5px;padding-top:7px}
+.sticky-save{padding:8px 0 2px;gap:8px}
+.sticky-save .btn{padding:11px;font-size:15px;min-height:48px}
+.seg{gap:7px}
+.seg button{padding:10px 5px;border-radius:12px;font-size:14px;min-height:46px}
+.check-line{gap:9px;font-size:13.5px;padding:4px 0;min-height:36px}
+.auth-wrap{padding:16px 14px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.auth-card .logo{width:96px;height:96px;border-radius:22px}
+.auth-card h1{font-size:22px}
+.auth-card .arabic{font-size:17px}
+.auth-card .tag{margin-bottom:16px}
+.auth-card .form{border-radius:16px;padding:16px}
+.auth-card.pin-card .logo{width:80px;height:80px}
+.auth-card .form.pin-form{padding:18px 16px 14px}
+.pin-title{font-size:18px}
+.pin-dots{gap:12px;margin:16px 0 2px}
+.pin-dot{width:14px;height:14px}
+.pin-pad{gap:10px;max-width:272px;margin:10px auto 4px}
+.pin-key{height:56px;border-radius:15px;font-size:22px}
+.pin-link{padding:8px;min-height:40px}
+.note-box{border-radius:12px;padding:10px 12px;margin-bottom:9px}
+.toast{bottom:calc(82px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:10px 16px;font-size:13.5px}
+.menu-group{margin:12px 0 6px}
+.menu-item{gap:10px;border-radius:12px;padding:11px;margin-bottom:7px;min-height:56px}
+.menu-item .ic{width:36px;height:36px;border-radius:10px}
+.menu-item .ic svg{width:19px;height:19px}
+.menu-item .mt{font-size:15px}
+.menu-item .ms{font-size:12px}
+.alert-row{gap:10px;padding:11px;margin-bottom:8px}
+.alert-ic{width:36px;height:36px}
+.alert-ic svg{width:19px;height:19px}
+.step-row{gap:10px;padding:11px;margin-bottom:8px}
+.step-num{width:32px;height:32px}
+.tile-group{margin:14px 0 6px}
+.cust-facts{gap:6px;margin-top:9px}
+.cust-fact{border-radius:10px;padding:6px 9px}
+.cust-fact .v{font-size:13px}
+.detail-list{border-radius:12px;padding:4px 12px;margin-bottom:9px}
+.detail-row{gap:12px;padding:6px 0;font-size:13.5px}
+.quick-head{margin:2px 0 8px}
+.quick-head .qt{font-size:18px}
+.quick-head .qs{font-size:11.5px}
+.quick-grid{gap:8px;margin-bottom:9px}
+.qa-btn{gap:10px;border-radius:16px;padding:12px;min-height:68px}
+.qa-btn.primary{min-height:78px}
+.qa-ic{width:44px;height:44px;border-radius:13px}
+.qa-ic svg{width:24px;height:24px}
+.qa-t{font-size:15.5px}
+.qa-btn.primary .qa-t{font-size:19px}
+.qa-s{font-size:12px}
+.home-search{margin-bottom:9px}
+.more-btn{gap:10px;border-radius:16px;padding:12px;min-height:58px;margin-top:11px}
+.more-btn .mt{font-size:15px}
+.more-btn .ms{font-size:12px}
+details.more-fields{border-radius:12px;padding:2px 12px;margin-bottom:11px}
+details.more-fields>summary{font-size:14px;padding:10px 0;min-height:42px}
+.help-hint{gap:9px;border-radius:13px;padding:10px 12px;font-size:13.5px;margin-bottom:9px}
+.help-hint .hh-ic{width:26px;height:26px;font-size:15px}
+.flow-bar{gap:8px;margin-bottom:9px}
+.sheet-top{gap:8px;margin-bottom:9px}
+.sheet-top .btn{min-height:46px}
+.stepper{grid-template-columns:48px 1fr 48px;gap:7px}
+.step-btn{border-radius:12px;font-size:24px;min-height:48px}
+.recent-row{gap:7px;margin-bottom:11px}
+.recent-btn{border-radius:13px;padding:10px 13px;min-height:50px;font-size:14.5px}
+.recent-btn small{font-size:11.5px}
+.wiz-steps{gap:6px;margin:4px 0 12px}
+.wiz-dot{border-radius:11px;padding:8px 2px;font-size:12px}
+.wiz-dot b{font-size:16px}
+.wiz-title{font-size:19px}
+.wiz-sub{font-size:13.5px;margin-bottom:11px}
+.wiz-step input[type=number]{font-size:22px}
+.wiz-nav{padding:9px 0 2px;gap:8px}
+.wiz-nav .btn{min-height:52px;font-size:15.5px}
+.wiz-nav .btn.wiz-save{font-size:17px;min-height:56px}
+.cust-pick-list{gap:7px;max-height:300px;margin-bottom:9px}
+.cust-pick{gap:10px;border-radius:14px;padding:11px 13px;min-height:58px}
+.cust-pick .cp-name{font-size:15.5px}
+.cust-pick .cp-sub{font-size:12.5px}
+.cust-pick .cp-go{font-size:22px}
+.seg.pay-seg{gap:8px}
+.seg.pay-seg button{min-height:58px;font-size:16.5px;border-radius:14px;padding:10px 14px}
+.seg.pay-seg button small{font-size:12.5px}
+.quick-amounts{gap:7px;margin:-2px 0 11px}
+.selected-note{border-radius:12px;padding:10px 12px;font-size:14.5px;margin-bottom:9px}
+.chart{height:96px;gap:6px}
+.icon-btn{width:38px;height:38px;border-radius:10px}
+.icon-btn svg{width:20px;height:20px}
+header.topbar .logo{width:37px;height:37px;border-radius:10px}
+header.topbar .brand .name{font-size:15px}
+@media(max-width:380px){
+  header.topbar .logo{width:34px;height:34px}
+  header.topbar .brand .name{font-size:14px}
+  .icon-btn{width:36px;height:36px}
+}
+
 @media print{
   body>*{display:none!important}
   #print-area{display:block!important;padding:24px}
@@ -1282,7 +1480,7 @@ function showChangePin(){
       field('New PIN','<input name="next" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="4 to 6 digits" />') +
       field('New PIN Again','<input name="confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="Enter new PIN again" />') +
       '<div class="small bold" id="change-pin-msg" style="margin-bottom:10px"></div>' +
-      '<button class="btn magenta block" type="submit" id="change-pin-btn" style="padding:15px">CHANGE PIN</button>' +
+      '<button class="btn magenta block" type="submit" id="change-pin-btn" style="padding:11px">CHANGE PIN</button>' +
     '</form>' +
     '<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Cancel</button>');
   document.getElementById('change-pin-form').addEventListener('submit', function(e){
@@ -1405,7 +1603,7 @@ function showInstall(){
   if(isStandalone()){ openSheet('<h2>App Installed</h2><div class="sub">Nahr Al Firdous is already on your Home Screen and opening full-screen like an app.</div><button class="btn magenta block" onclick="closeSheet()">OK</button>'); return; }
   if(deferredInstall){
     openSheet('<h2>Install App</h2><div class="sub">Add Nahr Al Firdous to your Home Screen.</div>' +
-      '<button class="btn magenta block" style="padding:15px" onclick="doInstallPrompt()">INSTALL APP</button>');
+      '<button class="btn magenta block" style="padding:11px" onclick="doInstallPrompt()">INSTALL APP</button>');
     return;
   }
   var ua = navigator.userAgent, isIOS = /iPhone|iPad|iPod/.test(ua);
@@ -1567,7 +1765,7 @@ function bottleFlowCards(){
 /* One day's vehicle load note - for the Trip / Delivery screen */
 function vehicleLoadNoteHtml(date){
   var st=bottleFlowStats(date,date);
-  return '<div class="card" style="padding:13px 16px"><div class="bold">Vehicle Load \u00b7 '+esc(fmtDateDay(date))+'</div>' +
+  return '<div class="card" style="padding:10px 12px"><div class="bold">Vehicle Load \u00b7 '+esc(fmtDateDay(date))+'</div>' +
     '<div class="small muted" style="margin-top:3px">Loaded <b>'+st.loaded+'</b> full \u2212 Sold <b>'+st.sold+'</b> = ' +
     '<b style="color:'+(st.remainingFull<0?'var(--red)':'var(--green)')+'">'+st.remainingFull+' full remaining in vehicle</b>' +
     ' \u00b7 Empty returned '+st.emptyReturnedTotal+' \u2212 Unloaded '+st.unloaded+' = <b>'+st.emptyInVehicle+' empty in vehicle</b>' +
@@ -1784,7 +1982,7 @@ function statCard(label,value,cls,viewName){
 }
 function targetRow(label,done,target,cls){
   var pct=target?Math.min(100,Math.round(done/target*100)):0;
-  return '<div style="margin-bottom:12px"><div class="row-between"><span class="small bold">'+label+'</span><span class="small muted">'+moneyShort(done)+' / '+moneyShort(target)+' · '+pct+'%</span></div><div class="progress '+cls+'"><i style="width:'+pct+'%"></i></div></div>';
+  return '<div style="margin-bottom:9px"><div class="row-between"><span class="small bold">'+label+'</span><span class="small muted">'+moneyShort(done)+' / '+moneyShort(target)+' · '+pct+'%</span></div><div class="progress '+cls+'"><i style="width:'+pct+'%"></i></div></div>';
 }
 function saleRow(s){
   var c=custById(s.customerId);
@@ -2026,7 +2224,7 @@ function customersHtml(){
     helpHint('Recent customers are first. Tap Sell to sell, Take Money to collect.') +
     dateFilterBar() +
     '<details class="more-fields"><summary>Filter by day / area &amp; PDF \u2014 tap to open</summary>' +
-    '<div class="card" style="padding:13px 16px"><div class="bold">Activity \u00b7 '+esc(r.label)+'</div>' +
+    '<div class="card" style="padding:10px 12px"><div class="bold">Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Sales '+money(sumBy(dfFilter(S.sales),function(x){return x.total;}))+
     ' \u00b7 Collections '+money(sumBy(dfFilter(S.collections),function(x){return x.amount;}))+
     ' \u00b7 Coupons used '+couponUsedStats().period.count+
@@ -2190,7 +2388,7 @@ function customerDetail(id){
   var mapsUrl=(c.lat&&c.lng)?mapsLink(c.lat,c.lng):(c.locationUrl||'');
   openSheet('<h2>'+esc(c.name)+'</h2><div class="sub">'+esc(c.code||'')+' · '+esc(c.type==='office'?'Office':'Home')+
       ' · '+esc(custStatus(c))+(c.area?' · '+esc(c.area):'')+(phone?' · '+esc(phone):'')+'</div>' +
-    '<div class="schedule-note" style="margin-bottom:12px"><b>Delivery Days: '+esc(deliveryDaysLabel(c))+'</b>' +
+    '<div class="schedule-note" style="margin-bottom:9px"><b>Delivery Days: '+esc(deliveryDaysLabel(c))+'</b>' +
       deliveryDayBadges(c) +
       '<div style="margin-top:6px">'+(customerDueOn(c,todayStr())
         ? 'Today is '+weekdayFull(todayStr())+' \u2014 this customer will show in the Trip / Delivery list for today.'
@@ -2258,7 +2456,7 @@ function customerDetail(id){
       var pSales=dfFilter(S.sales).filter(function(x){return x.customerId===id;});
       var pColl=dfFilter(S.collections).filter(function(x){return x.customerId===id;});
       var pCoup=dfFilter(S.couponSales).filter(function(x){return x.customerId===id;});
-      return '<div class="card" style="padding:13px 16px;box-shadow:none;border:1px solid var(--line)">' +
+      return '<div class="card" style="padding:10px 12px;box-shadow:none;border:1px solid var(--line)">' +
         '<div class="bold">'+esc(c.name)+' \u00b7 '+esc(r.label)+'</div>' +
         '<div class="small muted" style="margin-top:3px">Sales '+money(sumBy(pSales,function(x){return x.total;}))+
         ' ('+pSales.length+' bills, '+sumBy(pSales,function(x){return x.qty;})+' bottles) \u00b7 Collections '+
@@ -2339,13 +2537,13 @@ function deliveryHtml(){
     helpHint(weekdayFull(target)+' customers only \u00b7 '+pend.length+' left to visit \u00b7 tap Sell on a customer.') +
     vehicleLoadNoteHtml(target) +
     '<details class="more-fields"><summary>Day summary, PDF &amp; orders \u2014 tap to open</summary>' +
-    '<div class="card" style="padding:13px 16px"><div class="bold">'+esc(r.label)+'</div>' +
+    '<div class="card" style="padding:10px 12px"><div class="bold">'+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">'+done.length+' delivered \u00b7 '+
     sumBy(done,function(x){return x.qty;})+' bottles \u00b7 Sales '+money(sumBy(done,function(x){return x.total;}))+
     ' \u00b7 Coupons used '+sumBy(done,function(x){return x.couponUsed||0;})+
     ' \u00b7 Skipped '+skipped.length+' \u00b7 Pending ('+weekdayCode(target)+') '+pend.length+'</div></div>' +
     pdfButtons("deliveryPdf(",'Delivery PDF \u00b7 '+esc(r.short)) +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn magenta" onclick="go(\'orders\')">Delivery Orders ('+S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length+' open)</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="go(\'orders\')">Delivery Orders ('+S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length+' open)</button>' +
     '<button class="btn ghost" onclick="orderForm()">+ Delivery Order</button>' +
     '<button class="btn ghost" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>' +
     '</details>' +
@@ -2721,7 +2919,7 @@ function couponsHtml(){
     '<p class="muted small">Amount is automatic: customer rate \u00d7 paid coupons. Free leaflets are not charged.</p>' +
     dateFilterBar() +
     couponsUsedTodayCard() +
-    '<div class="grid2" style="margin-bottom:12px">' +
+    '<div class="grid2" style="margin-bottom:9px">' +
       statCard('Coupons Sold \u00b7 '+esc(r.short),String(sumBy(list,function(x){return x.paidQty;})),'magenta','coupons') +
       statCard('Coupon Sales \u00b7 '+esc(r.short),money(sumBy(list,function(x){return x.total;})),'blue','coupons') +
       statCard('Coupons Sold (All Time)',String(sumBy(S.couponSales,function(x){return x.paidQty;})),'magenta','coupons') +
@@ -2843,7 +3041,7 @@ function collectionsHtml(){
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Collections</h1>' +
     '<button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>' +
     dateFilterBar() +
-    '<div class="grid2" style="margin-bottom:12px">' +
+    '<div class="grid2" style="margin-bottom:9px">' +
       statCard('Collected \u00b7 '+esc(r.short),money(sumBy(list,function(c){return c.amount;})),'green','collections') +
       statCard('Collections \u00b7 '+esc(r.short),String(list.length),'blue','collections') +
       statCard('Collected (All Time)',money(sumBy(S.collections,function(c){return c.amount;})),'green','collections') +
@@ -2922,10 +3120,10 @@ function creditHtml(){
   return '<h1 class="view-title">Credit Customers</h1>' + dateFilterBar() +
     '<div class="total-banner"><div class="label">TOTAL CREDIT BALANCE (NOW)</div><div class="amount">'+money(totalCredit())+'</div>' +
     '<div class="small" style="opacity:.92">'+list.length+' customers with balance due</div></div>' +
-    '<div class="card" style="padding:13px 16px"><div class="bold">Credit Activity \u00b7 '+esc(r.label)+'</div>' +
+    '<div class="card" style="padding:10px 12px"><div class="bold">Credit Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="row-between" style="padding:4px 0"><span>New credit (bills due + coupon credit)</span><b>'+money(creditSales)+'</b></div>' +
     '<div class="row-between" style="padding:4px 0"><span>Collected in this period</span><b>'+money(collected)+'</b></div></div>' +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn magenta" onclick="creditPdf(\'download\')">Credit List PDF \u00b7 '+esc(r.short)+'</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="creditPdf(\'download\')">Credit List PDF \u00b7 '+esc(r.short)+'</button>' +
     '<button class="btn blue" onclick="creditPdf(\'share\')">Share PDF</button></div>' +
     (list.length?list.map(function(c){
       var pSales=sumBy(dfFilter(S.sales).filter(function(x){return x.customerId===c.id;}),function(x){return x.total;});
@@ -2952,10 +3150,10 @@ function bottlesOutHtml(){
   return '<h1 class="view-title">Bottles Out</h1>' + dateFilterBar() +
     '<div class="total-banner"><div class="label">TOTAL BOTTLES WITH CUSTOMERS (NOW)</div><div class="amount">'+bottlesOutTotal()+'</div>' +
     '<div class="small" style="opacity:.92">'+list.length+' customers · Deposit held: '+money(sumBy(S.customers,function(c){return c.bottleDepositHeld||0;}))+'</div></div>' +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn sale" onclick="bottleTxForm(\'issue\')">ISSUE</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="bottleTxForm(\'issue\')">ISSUE</button>' +
     '<button class="btn collect" onclick="bottleTxForm(\'return\')">RETURN</button>' +
     '</div>' +
-    '<div class="card" style="padding:13px 16px"><div class="bold">Bottle Activity \u00b7 '+esc(r.label)+'</div>' +
+    '<div class="card" style="padding:10px 12px"><div class="bold">Bottle Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Issued '+issued+' \u00b7 Returned '+returned+
     ' \u00b7 Delivered on bills '+delivered+' \u00b7 Empty returned on bills '+empties+'</div></div>' +
     pdfButtons("bottlesOutPdf(",'Bottles Out PDF \u00b7 '+esc(r.short)) + pdfButtons("bottleHistoryPdf(",'Bottle Issue / Return PDF \u00b7 '+esc(r.short)) +
@@ -3051,10 +3249,10 @@ function dispensersOutHtml(){
   return '<h1 class="view-title">Dispensers Out</h1>' + dateFilterBar() +
     '<div class="total-banner"><div class="label">DISPENSERS WITH CUSTOMERS (NOW)</div><div class="amount">'+list.length+'</div>' +
     '<div class="small" style="opacity:.92">Deposit held: '+money(sumBy(list,function(d){return d.deposit||0;}))+'</div></div>' +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn sale" onclick="dispenserIssueForm()">ISSUE</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="dispenserIssueForm()">ISSUE</button>' +
     '<button class="btn collect" onclick="dispenserReturnForm()">RETURN</button>' +
     '</div>' +
-    '<div class="card" style="padding:13px 16px"><div class="bold">Dispenser Activity \u00b7 '+esc(r.label)+'</div>' +
+    '<div class="card" style="padding:10px 12px"><div class="bold">Dispenser Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Issued '+issuedList.length+' \u00b7 Returned '+returnedList.length+
     ' \u00b7 Service records '+S.dispenserServices.filter(function(x){return dfIn(x.serviceDate);}).length+'</div></div>' +
     pdfButtons("dispensersOutPdf(",'Dispensers Out PDF \u00b7 '+esc(r.short)) + pdfButtons("dispenserHistoryPdf(",'Dispenser Issue / Return PDF \u00b7 '+esc(r.short)) +
@@ -3217,10 +3415,10 @@ function stockHtml(){
       '<div class="stat" style="text-align:center"><span class="label">Empty (Now)</span><span class="value blue" style="display:block;font-size:26px">'+S.stock.empty+'</span></div>' +
       '<div class="stat" style="text-align:center"><span class="label">Damaged (Now)</span><span class="value red" style="display:block;font-size:26px">'+S.stock.damaged+'</span></div>' +
     '</div>' +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn sale" onclick="stockLoadForm(\'loading\')">LOAD</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="stockLoadForm(\'loading\')">LOAD</button>' +
     '<button class="btn collect" onclick="stockLoadForm(\'unloading\')">UNLOAD</button>' +
     '<button class="btn magenta" onclick="stockLoadForm(\'receive\')">Stock Receive</button></div>' +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn ghost" onclick="stockLoadForm(\'transfer\')">Stock Transfer</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn ghost" onclick="stockLoadForm(\'transfer\')">Stock Transfer</button>' +
     '<button class="btn ghost" onclick="stockMoveForm(\'adjust\')">Adjust Stock</button>' +
     '<button class="btn ghost" onclick="go(\'products\')">Products &amp; Prices</button></div>' +
     (S.stockLoads.filter(function(d){return d.status==='pending';}).length
@@ -3234,12 +3432,12 @@ function stockHtml(){
             '<button class="btn ghost" onclick="stockLoadPdf(\''+d.id+'\',\'download\')">PDF</button>'+
             '<button class="btn danger" onclick="deleteRecord(\'stockLoad\',\''+d.id+'\')">Delete</button></div></div>';
         }).join('') : '') +
-    '<div class="card" style="padding:13px 16px"><div class="bold">Vehicle Load \u00b7 '+esc(r.label)+'</div>' +
+    '<div class="card" style="padding:10px 12px"><div class="bold">Vehicle Load \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Loaded <b>'+bottleFlowStats().loaded+'</b> full \u2212 Sold <b>'+bottleFlowStats().sold+'</b> = ' +
     '<b style="color:'+(bottleFlowStats().remainingFull<0?'var(--red)':'var(--green)')+'">'+bottleFlowStats().remainingFull+' full remaining in vehicle</b>' +
     ' \u00b7 Empty returned '+bottleFlowStats().emptyReturnedTotal+' \u2212 Unloaded '+bottleFlowStats().unloaded+' = <b>'+bottleFlowStats().emptyInVehicle+' empty in vehicle</b>' +
     '<br>Every sale automatically reduces full bottles from the load; when empties come back, empty bottles in the vehicle increase.</div></div>' +
-    '<div class="card" style="padding:13px 16px"><div class="bold">Stock Activity \u00b7 '+esc(r.label)+'</div>' +
+    '<div class="card" style="padding:10px 12px"><div class="bold">Stock Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Documents '+loads.length+' \u00b7 Movements '+moves.length+
     ' \u00b7 Full moved '+sumBy(moves,function(m){return m.full||0;})+
     ' \u00b7 Empty moved '+sumBy(moves,function(m){return m.empty||0;})+
@@ -3315,15 +3513,15 @@ function cashHtml(){
     '</div>' + dateFilterBar() + pdfButtons("cashPdf(",'Cash Statement PDF \u00b7 '+esc(r.short)) +
     '<div class="total-banner" style="margin-top:12px"><div class="label">CASH IN HAND (NOW)</div><div class="amount">'+money(cashInHand())+'</div>' +
     '<div class="small" style="opacity:.92">'+esc(r.label)+' \u00b7 In: '+money(periodIn)+' \u00b7 Out: '+money(periodOut)+'</div></div>' +
-    '<div class="card" style="padding:13px 16px">' +
+    '<div class="card" style="padding:10px 12px">' +
     '<div class="row-between" style="padding:4px 0"><span>Opening balance'+(r.from?' (before '+fmtDate(r.from)+')':'')+'</span><b>'+money(opening)+'</b></div>' +
     '<div class="row-between" style="padding:4px 0"><span>Total in \u00b7 '+esc(r.short)+'</span><b>'+money(periodIn)+'</b></div>' +
     '<div class="row-between" style="padding:4px 0"><span>Total out \u00b7 '+esc(r.short)+'</span><b>'+money(periodOut)+'</b></div>' +
     '<div class="row-between" style="padding:4px 0"><span>Closing balance'+(r.to?' ('+fmtDate(r.to)+')':'')+'</span><b>'+money(running)+'</b></div></div>' +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn sale" onclick="cashMoveForm(\'in\')">Cash In</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="cashMoveForm(\'in\')">Cash In</button>' +
     '<button class="btn skip" onclick="go(\'expenses\')">Expenses</button>' +
     '<button class="btn ghost" onclick="cashMoveForm(\'opening\')">Opening Cash</button></div>' +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn magenta" onclick="reconcileForm()">Reconcile Driver Cash</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="reconcileForm()">Reconcile Driver Cash</button>' +
     '<button class="btn ghost" onclick="go(\'accounts\')">Accounts &amp; Invoices</button></div>' +
     (function(){
       var names={};
@@ -3615,7 +3813,7 @@ function reportCsv(type){
 function settingsHtml(){
   var st=S.settings;
   return '<h1 class="view-title">Settings</h1>' + pdfButtons("setupPdf(",'Settings / Setup Lists PDF') +
-  '<form id="settings-form"><div class="card"><div class="bold" style="margin-bottom:12px">Business</div>' +
+  '<form id="settings-form"><div class="card"><div class="bold" style="margin-bottom:9px">Business</div>' +
     field('Business Name','<input name="business" value="'+esc(st.business)+'" />') +
     '<div class="field-row">' +
       field('Phone','<input name="phone" type="tel" value="'+esc(st.phone)+'" placeholder="04 xxx xxxx" />') +
@@ -3649,7 +3847,7 @@ function settingsHtml(){
     field('Note Shown to Customers','<input name="deliveryNote" value="'+esc(st.deliveryNote||'')+'" placeholder="Shown on Customer Order screen" />') +
     field('Payment Terms (WhatsApp reminder)','<input name="paymentTerms" value="'+esc(st.paymentTerms||'')+'" placeholder="e.g. Please pay within 7 days" />') +
   '</div>' +
-  '<div class="card"><div class="bold" style="margin-bottom:12px">Alert Limits</div>' +
+  '<div class="card"><div class="bold" style="margin-bottom:9px">Alert Limits</div>' +
     '<div class="field-row">' +
       field('Low Stock Alert (full bottles)','<input name="lowStockThreshold" type="number" step="1" min="0" value="'+(st.lowStockThreshold||0)+'" />') +
       field('Inactive Customer (days)','<input name="inactiveDays" type="number" step="1" min="0" value="'+(st.inactiveDays||14)+'" />') +
@@ -3660,12 +3858,12 @@ function settingsHtml(){
     field('Dispenser Service Due (days)','<input name="serviceDueDays" type="number" step="1" min="0" value="'+(st.serviceDueDays||7)+'" />') +
     '<p class="muted small">The Alerts screen is built automatically from these limits — low stock, cheque, credit, service due, inactive customer.</p>' +
   '</div>' +
-  '<div class="card"><div class="bold" style="margin-bottom:12px">Areas, Vehicles &amp; Salesmen</div>' +
+  '<div class="card"><div class="bold" style="margin-bottom:9px">Areas, Vehicles &amp; Salesmen</div>' +
     field('Areas / Beats (one per line)','<textarea name="areas" rows="4" placeholder="Deira&#10;Bur Dubai&#10;Sharjah">'+esc(st.areas.join('\n'))+'</textarea>') +
     field('Vehicles (one per line)','<textarea name="vehicles" rows="3" placeholder="Pickup 12345">'+esc(st.vehicles.join('\n'))+'</textarea>') +
     field('Salesmen (one per line)','<textarea name="salesmen" rows="3" placeholder="Salesman name">'+esc(st.salesmen.join('\n'))+'</textarea>') +
     field('Salesman Logins (email | name | area, one per line)','<textarea name="salesmanUsers" rows="3" placeholder="ahmed@example.com | Ahmed | Deira">'+esc((st.salesmanUsers||[]).join('\n'))+'</textarea>','Salesmen who login with Supabase see only their area customers.') +
-    '<button class="btn magenta block" type="submit" style="padding:15px">SAVE SETTINGS</button>' +
+    '<button class="btn magenta block" type="submit" style="padding:11px">SAVE SETTINGS</button>' +
   '</div></form>' +
   '<div class="card"><div class="bold" style="margin-bottom:10px">Manage</div>' +
     '<div class="actions"><button class="btn ghost" onclick="go(\'setup\')">Setup Wizard</button>' +
@@ -5110,7 +5308,7 @@ function ordersHtml(){
     visibleOrders().filter(function(o){return o.approvalStatus==='pending_approval'&&o.status==='pending';}).length+' waiting approval</p>' +
     dateFilterBar() +
     pdfButtons("ordersPdf(",'Delivery Orders PDF \u00b7 '+esc(r.short)) +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn ghost" onclick="generateRecurring()">Generate Recurring</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn ghost" onclick="generateRecurring()">Generate Recurring</button>' +
     '<button class="btn sale" onclick="saleForm()">Other Sale</button>' +
     '<button class="btn collect" onclick="openCustomerMode()">Customer Order Mode</button></div>' +
     '<div class="card"><div class="bold">Other Sale Customers</div>' +
@@ -5468,7 +5666,7 @@ function customerOrderHtml(){
           field('Time Slot','<select name="slot">'+ORDER_SLOTS.map(function(s){return '<option>'+s+'</option>';}).join('')+'</select>') +
         '</div>' +
         field('Notes for the Rider','<input name="notes" placeholder="e.g. Call on arrival" />') +
-        '<button class="btn magenta block" type="submit" style="padding:15px">ORDER NOW</button></form>') +
+        '<button class="btn magenta block" type="submit" style="padding:11px">ORDER NOW</button></form>') +
     '</div>' +
     '<div class="form" style="text-align:left;margin-top:14px"><div class="bold">My Orders</div>' +
     '<p class="muted small">Enter your phone number to see your orders.</p>' +
@@ -5571,7 +5769,7 @@ function setupHtml(){
         '<span class="small muted">'+esc(s.sub)+'</span></span>' +
         '<button class="btn ghost small" onclick="'+s.action+'">'+esc(s.label)+'</button></div>';
     }).join('') +
-    '<div class="card"><div class="bold" style="margin-bottom:12px">Coupon Book Setup</div><form id="coupon-setup-form">' +
+    '<div class="card"><div class="bold" style="margin-bottom:9px">Coupon Book Setup</div><form id="coupon-setup-form">' +
     '<div class="field-row">' +
       field('Rate per Coupon (AED)','<input name="couponRate" type="number" step="0.25" min="0" value="'+st.couponRate+'" />') +
       field('Book Price (AED)','<input name="couponBookPrice" type="number" step="0.5" min="0" value="'+(st.couponBookPrice||0)+'" />','Optional') +
@@ -5822,7 +6020,7 @@ function staffHtml(){
     '<button class="btn magenta" onclick="staffForm()">+ Add Salesman</button></div>' +
     '<p class="muted small">Salesman login: give the salesman his email in Supabase, set the same email and beat here \u2014 he will see only his beat customers. Admin opens with PIN only.</p>' +
     dateFilterBar() + pdfButtons("staffPdf(",'Salesmen PDF \u00b7 '+esc(r.short)) +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn sale" onclick="tripStartForm()">Start Trip</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="tripStartForm()">Start Trip</button>' +
     '<button class="btn collect" onclick="tripEndForm()">End Trip</button>' +
     '<button class="btn ghost" onclick="go(\'beats\')">Beats &amp; Vehicles</button></div>' +
     (S.staff.length?S.staff.map(function(x){
@@ -5982,7 +6180,7 @@ function suppliersHtml(){
     '<div class="total-banner"><div class="label">SUPPLIER PAYABLE (NOW)</div><div class="amount">'+money(payable)+'</div>' +
     '<div class="small" style="opacity:.92">Purchases \u00b7 '+esc(r.label)+': '+money(sumBy(plist,function(x){return x.total||0;}))+' ('+plist.length+')</div></div>' +
     pdfButtons("suppliersPdf(",'Suppliers & Purchases PDF \u00b7 '+esc(r.short)) +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn sale" onclick="purchaseForm()">+ New Purchase / Refill</button></div>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="purchaseForm()">+ New Purchase / Refill</button></div>' +
     (S.suppliers.length?S.suppliers.map(function(s){
       var due=sumBy(S.purchases.filter(function(p){return p.supplierId===s.id;}),function(p){return Math.max(0,(p.total||0)-(p.paidAmount||0));});
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(s.name)+(s.active===false?' <span class="status-badge st-cancelled">Archived</span>':'')+'</div>' +
@@ -6189,7 +6387,7 @@ function serviceHtml(){
       statCard('Service Charges \u00b7 '+esc(r.short),money(sumBy(svcList,function(x){return x.charges||0;})),'blue','service') +
       statCard('Dispenser Service Due',String(dueSoon.length),'magenta','service') +
     '</div>' + pdfButtons("servicePdf(",'Service PDF \u00b7 '+esc(r.short)) +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn sale" onclick="dispenserServiceForm()">Dispenser Service</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="dispenserServiceForm()">Dispenser Service</button>' +
     '<button class="btn collect" onclick="go(\'dispensersOut\')">Dispensers Out</button></div>' +
     '<div class="section-title">Service Requests \u00b7 '+esc(r.label)+'</div>' +
     (reqList.length?reqList.map(function(r){
@@ -6405,7 +6603,7 @@ function accountsHtml(){
   var depList=dfFilter(S.deposits), chgList=dfFilter(S.charges);
   return '<h1 class="view-title">Collection &amp; Accounts</h1>' + dateFilterBar() +
     pdfButtons("accountsPdf(",'Accounts PDF \u00b7 '+esc(r.short)) +
-    '<div class="grid2" style="margin-bottom:12px">' +
+    '<div class="grid2" style="margin-bottom:9px">' +
       statCard('To Collect (Now)',money(totalCredit()),'red','credit') +
       statCard('Collected \u00b7 '+esc(r.short),money(sumBy(dfFilter(S.collections),function(x){return x.amount;})),'green','collections') +
       statCard('Collected This Month',money(sumBy(S.collections.filter(function(x){return x.date.indexOf(month)===0;}),function(x){return x.amount;})),'blue','collections') +
@@ -6413,7 +6611,7 @@ function accountsHtml(){
       statCard('Coupons Outstanding',String(sumBy(S.customers,function(c){return c.couponsRemaining||0;})),'blue','coupons') +
       statCard('Invoices Unpaid',String(S.invoices.filter(function(i){return i.status!=='paid';}).length),'red','accounts') +
     '</div>' +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn collect" onclick="collectionForm()">Collect</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn collect" onclick="collectionForm()">Collect</button>' +
     '<button class="btn magenta" onclick="generateInvoiceForm()">Generate Invoice</button>' +
     '<button class="btn ghost" onclick="reconcileForm()">Reconcile Driver Cash</button></div>' +
     '<div class="card"><div class="bold" style="margin-bottom:8px">Driver-wise Collection \u00b7 '+esc(r.label)+'</div>' +
@@ -6436,7 +6634,7 @@ function accountsHtml(){
         '<button class="btn danger small" onclick="deleteRecord(\'invoice\',\''+inv.id+'\')">Delete</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No invoices in this period</div>Generate a monthly invoice for a customer.</div>') +
     '<div class="section-title">Deposits &amp; Charges \u00b7 '+esc(r.label)+'</div>' +
-    '<div class="actions" style="margin-bottom:12px"><button class="btn ghost" onclick="depositForm()">Record Deposit</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn ghost" onclick="depositForm()">Record Deposit</button>' +
     '<button class="btn ghost" onclick="chargeForm()">Record Charge</button></div>' +
     ((depList.length||chgList.length)
       ? depList.slice().reverse().map(function(d){ var c=custById(d.customerId);
