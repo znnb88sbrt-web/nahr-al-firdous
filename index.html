@@ -634,7 +634,7 @@ function finishPinAuth(body, pin, toastMsg){
   storeSession(body, ADMIN_EMAIL);
   rememberPin(pin).then(function(){
     pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinNeedConfirm=false; pinAttempts=0;
-    S.loggedIn = true; save(); view='dashboard'; render();
+    S.loggedIn = true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
     toast(toastMsg || 'Welcome to Nahr Al Firdous');
     syncNow(false);
   });
@@ -728,7 +728,7 @@ function doPinReset(pin){
     if(res.ok){
       rememberPin(pin).then(function(){
         pinUnlocked=true; pinBusy=false; pinEntry=''; pinMsg=''; pinMode='login'; pinStep=1; pinAttempts=0;
-        S.loggedIn=true; save(); view='dashboard'; render();
+        S.loggedIn=true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
         toast('Naya PIN ban gaya! Ab app isi PIN se khulega');
         syncNow(false);
       });
@@ -840,17 +840,31 @@ function logout(){
 }
 function showSyncSheet(){
   var m=syncMeta(), u=currentUser();
+  var errHtml='';
+  if(m.lastError){
+    errHtml='<div class="note-box" style="margin-top:12px"><b>Sync kyun nahi hua:</b><br>'+esc(m.lastError)+
+      (m.lastErrorDetail?'<br><span class="small muted">'+esc(m.lastErrorDetail)+'</span>':'')+'</div>';
+  }
+  var fixHtml='';
+  if(supabaseConfigured()&&m.needsSql){
+    fixHtml='<p class="muted small" style="margin-top:10px">Fix: neeche wala SQL copy karke <b>Supabase &rarr; SQL Editor</b> mein paste karo, <b>Run</b> dabao (sirf ek dafa). Phir wapas aa kar <b>Sync Now</b> dabao. Tumhara data is phone par safe hai.</p>'+
+      '<button class="btn blue block" onclick="showSupabaseSql()">Fix SQL Dekho / Copy Karo</button>';
+  }
+  var conflictHtml = window.__pendingRemote
+    ? '<button class="btn blue block" style="margin-top:10px" onclick="showFirstSyncChoice()">Data Choose Karo \u2014 Phone ya Online</button>' : '';
   openSheet('<h2>Sync Status</h2><div class="sub">'+syncPillHtml().replace(/<[^>]+>/g,'')+'</div>' +
     '<div class="summary-box">' +
     '<div class="row-between"><span>Mode</span><b>'+(supabaseConfigured()?'Supabase Online':'Local Only (this phone)')+'</b></div>' +
     '<div class="row-between"><span>User</span><b>Admin (PIN login)</b></div>' +
     '<div class="row-between"><span>Last Synced</span><b>'+(m.lastSyncedAt?esc(m.lastSyncedAt.replace('T',' ').slice(0,16)):'Never')+'</b></div>' +
-    '<div class="row-between"><span>Pending Changes</span><b>'+(m.dirty?'Yes — will sync':'None')+'</b></div></div>' +
+    '<div class="row-between"><span>Pending Changes</span><b>'+(m.dirty?'Yes \u2014 will sync':'None')+'</b></div></div>' +
+    errHtml + fixHtml + conflictHtml +
     (supabaseConfigured()
-      ? '<button class="btn magenta block" onclick="closeSheet();syncNow(true)">Sync Now</button>'
+      ? '<button class="btn magenta block" style="margin-top:10px" onclick="closeSheet();syncNow(true)">Sync Now</button>'
       : '<p class="muted small">Data is saved on this phone only. Connect Supabase from Settings to sync online across all phones.</p><button class="btn magenta block" onclick="closeSheet();go(\'settings\')">Open Settings</button>') +
     '<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Close</button>');
 }
+
 
 /* ================= menu & install ================= */
 function showMenu(){
@@ -2869,7 +2883,7 @@ function sbSession(){ try{ return JSON.parse(localStorage.getItem(SB_SES_KEY)); 
 function sbSetSession(s){ if(s) localStorage.setItem(SB_SES_KEY,JSON.stringify(s)); else localStorage.removeItem(SB_SES_KEY); }
 function syncMeta(){ try{ return JSON.parse(localStorage.getItem(SB_META_KEY))||{baseVersion:0,lastSyncedAt:'',dirty:false}; }catch(e){ return {baseVersion:0,lastSyncedAt:'',dirty:false}; } }
 function setSyncMeta(m){ localStorage.setItem(SB_META_KEY,JSON.stringify(m)); }
-var syncState='local', syncTimer=null, syncBusy=false, suppressSync=false;
+var syncState='local', syncTimer=null, syncBusy=false, suppressSync=false, syncRun=0;
 function currentUser(){
   var ses=sbSession();
   if(supabaseConfigured()&&ses&&ses.email){
@@ -2902,41 +2916,91 @@ function syncPillHtml(){
   if(!sbSession()) return '<span style="color:var(--amber)">●</span> Login needed';
   if(syncState==='syncing') return '<span style="color:var(--blue)">●</span> Syncing…';
   if(syncState==='offline') return '<span style="color:var(--amber)">●</span> Offline — will sync';
+  if(syncState==='conflict') return '<span style="color:var(--amber)">●</span> Data choose karo';
   if(syncState==='error') return '<span style="color:var(--red)">●</span> Sync error';
   var m=syncMeta();
   return '<span style="color:var(--green)">●</span> Synced'+(m.lastSyncedAt?' · '+m.lastSyncedAt.slice(11,16):'');
 }
 function scheduleSync(){
-  if(suppressSync||!supabaseConfigured()||!sbSession()) return;
+  if(suppressSync||!supabaseConfigured()) return;
   var m=syncMeta(); m.dirty=true; m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+  if(!sbSession()){ setSyncState('login'); return; }
   if(!navigator.onLine){ setSyncState('offline'); return; }
   clearTimeout(syncTimer);
   syncTimer=setTimeout(function(){ syncNow(false); },1500);
 }
-function sbHeaders(extra){
+function sbHeaders(extra,path){
   var cfg=sbConfig(), ses=sbSession();
   var h={'apikey':cfg.key,'Content-Type':'application/json'};
-  h['Authorization']='Bearer '+((ses&&ses.access_token)||cfg.key);
+  var authPath=!!path && path.indexOf('/auth/v1/')===0;
+  var needsUserToken=!!path && (path.indexOf('/auth/v1/user')===0||path.indexOf('/auth/v1/logout')===0);
+  if(ses&&ses.access_token&&(!authPath||needsUserToken)){
+    h['Authorization']='Bearer '+ses.access_token;
+  }else if(cfg.key&&cfg.key.indexOf('eyJ')===0){
+    /* Purani anon key JWT hoti hai, woh Bearer mein jati hai. Nayi
+       sb_publishable_ key JWT nahi hai \u2014 woh sirf apikey header mein
+       jati hai; Bearer mein dalne se Supabase request reject kar deta hai. */
+    h['Authorization']='Bearer '+cfg.key;
+  }
   if(extra) for(var k in extra) h[k]=extra[k];
   return h;
 }
 function sbFetch(path,opts){
   var cfg=sbConfig();
-  opts=opts||{}; opts.headers=sbHeaders(opts.headers);
+  opts=opts||{}; opts.headers=sbHeaders(opts.headers,path);
   return fetch(cfg.url.replace(/\/+$/,'')+path,opts);
 }
-function ensureFreshToken(){
-  var ses=sbSession(); if(!ses) return Promise.resolve(false);
-  if(ses.expires_at&&Date.now()<ses.expires_at-60000) return Promise.resolve(true);
-  if(!ses.refresh_token) return Promise.resolve(false);
+function ensureFreshToken(force){
+  var ses=sbSession(); if(!ses||!ses.access_token) return Promise.resolve(false);
+  var stillValid=!ses.expires_at || Date.now()<ses.expires_at-60000;
+  if(stillValid&&!force) return Promise.resolve(true);
+  if(!ses.refresh_token) return Promise.resolve(stillValid&&!force);
   return sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:ses.refresh_token})})
     .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(d){ storeSession(d); return true; })
-    .catch(function(){ return false; });
+    .then(function(d){ if(!d.access_token) throw 0; storeSession(d,ses.email); return true; })
+    .catch(function(){ return stillValid&&!force; });
 }
 function storeSession(d,emailFallback){
   sbSetSession({access_token:d.access_token,refresh_token:d.refresh_token,
     email:(d.user&&d.user.email)||emailFallback||'',expires_at:Date.now()+((d.expires_in||3600)*1000)});
+}
+/* Asli Supabase error parho taake Sync Status mein wajah dikhe, sirf
+   "Sync error" nahi. Permission/table wale error par Fix SQL ka button aata hai. */
+function sbError(r){
+  return r.text().then(function(t){
+    var b={}; try{ b=t?JSON.parse(t):{}; }catch(e){}
+    var raw=String(b.message||b.msg||b.hint||b.details||t||'').slice(0,300);
+    var code=String(b.code||'');
+    var needsSql = r.status===404 || code==='PGRST205' || code==='42P01' || code==='42501' ||
+      /permission denied|does not exist|schema cache|row-level security/i.test(raw);
+    var msg;
+    if(needsSql) msg='Online data ki permission nahi mili (error '+r.status+'). Sync Status mein diya gaya Fix SQL ek dafa Supabase mein run karo, phir Sync Now dabao.';
+    else if(r.status===401) msg='Login session khatam ho gaya hai. Logout karke PIN dobara dalo, phir sync ho jayega.';
+    else msg='Sync nahi hua (error '+r.status+'). Internet check karke Sync Now dobara dabao.';
+    var err=new Error(msg); err.status=r.status; err.code=code; err.needsSql=needsSql;
+    err.detail=('HTTP '+r.status+(code?' \u00b7 '+code:'')+(raw?' \u00b7 '+raw:'')).slice(0,320);
+    return err;
+  }).catch(function(){
+    var err=new Error('Sync nahi hua (error '+r.status+'). Internet check karke Sync Now dobara dabao.');
+    err.status=r.status; return err;
+  });
+}
+function recordSyncError(err){
+  try{ var m=syncMeta();
+    m.lastError=(err&&err.message)||'Sync error';
+    m.lastErrorDetail=(err&&err.detail)||'';
+    m.lastErrorAt=new Date().toISOString();
+    m.needsSql=!!(err&&err.needsSql);
+    setSyncMeta(m);
+  }catch(e){}
+}
+function clearSyncError(m){ delete m.lastError; delete m.lastErrorDetail; delete m.lastErrorAt; m.needsSql=false; }
+/* Token reject (401) ho to ek dafa refresh karke dobara try karo. */
+function sbRest(path,opts){
+  return sbFetch(path,opts).then(function(r){
+    if(r.status!==401) return r;
+    return ensureFreshToken(true).then(function(ok){ return ok ? sbFetch(path,opts) : r; });
+  });
 }
 function syncPayload(){
   var copy=JSON.parse(JSON.stringify(S));
@@ -2950,44 +3014,54 @@ function applyRemote(remoteData,version){
   S=normalizeState(remoteData); S.auth=keepAuth; S.loggedIn=keepLogin||!!sbSession();
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
   suppressSync=false;
-  var m=syncMeta(); m.baseVersion=version; m.dirty=false; m.lastSyncedAt=new Date().toISOString(); setSyncMeta(m);
+  var m=syncMeta(); m.baseVersion=version; m.dirty=false; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
 }
 function localHasData(){ return S.customers.length||S.sales.length||S.collections.length||S.couponSales.length; }
+function remoteHasData(d){ return !!(d&&((d.customers||[]).length||(d.sales||[]).length||(d.collections||[]).length||(d.couponSales||[]).length)); }
+function showFirstSyncChoice(){
+  if(!window.__pendingRemote) return;
+  openSheet('<h2>Which data to keep?</h2><div class="sub">This phone has data and Supabase also has data. Choose one \u2014 the other will be replaced. Take a backup first if unsure.</div>' +
+    '<div class="actions" style="flex-direction:column;align-items:stretch">' +
+    '<button class="btn magenta block" onclick="resolveFirstSync(\'remote\')">Use Online (Supabase) Data</button>' +
+    '<button class="btn blue block" onclick="resolveFirstSync(\'local\')">Upload This Phone\'s Data</button>' +
+    '<button class="btn ghost block" onclick="closeSheet()">Decide Later</button></div>');
+}
 function syncNow(manual){
   if(!supabaseConfigured()||!sbSession()){ if(manual) toast('Pehle PIN dal kar login karo'); return Promise.resolve(); }
   if(syncBusy) return Promise.resolve();
-  if(!navigator.onLine){ setSyncState('offline'); if(manual) toast('Offline — changes will sync when internet returns'); return Promise.resolve(); }
-  syncBusy=true; setSyncState('syncing');
+  if(!navigator.onLine){ setSyncState('offline'); if(manual) toast('Offline \u2014 changes will sync when internet returns'); return Promise.resolve(); }
+  syncBusy=true; var myRun=++syncRun; setSyncState('syncing');
   return ensureFreshToken().then(function(ok){
-    if(!ok) throw new Error('Session expired — please login again');
-    return sbFetch('/rest/v1/app_state?id=eq.main&select=data,version,updated_at');
+    if(!ok){ var e=new Error('Login session khatam ho gaya hai. Logout karke PIN dobara dalo, phir sync ho jayega.'); e.status=401; throw e; }
+    return sbRest('/rest/v1/app_state?id=eq.main&select=data,version,updated_at');
   }).then(function(r){
-    if(r.status===404) throw new Error('app_state table not found — run the SQL script in Supabase first');
-    if(!r.ok) throw new Error('Supabase error '+r.status+' — check URL, key and SQL setup');
+    if(!r.ok) return sbError(r).then(function(e){ throw e; });
     return r.json();
   }).then(function(rows){
     var remote=rows&&rows[0], m=syncMeta();
     if(!remote){
-      return sbFetch('/rest/v1/app_state',{method:'POST',headers:{'Prefer':'return=representation'},
+      return sbRest('/rest/v1/app_state',{method:'POST',headers:{'Prefer':'return=representation'},
         body:JSON.stringify({id:'main',data:syncPayload(),version:1,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
-        .then(function(r){ if(!r.ok) throw new Error('Could not create online data ('+r.status+')');
-          m.baseVersion=1; m.dirty=false; m.lastSyncedAt=new Date().toISOString(); setSyncMeta(m);
-          setSyncState('synced'); if(manual) toast('Synced — data is now online'); });
+        .then(function(r){
+          if(!r.ok) return sbError(r).then(function(e){ throw e; });
+          m.baseVersion=1; m.dirty=false; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+          setSyncState('synced'); if(manual) toast('Synced \u2014 data is now online'); });
     }
-    if(m.baseVersion===0&&localHasData()&&remote.data&&(remote.data.customers||[]).length){
-      syncBusy=false; setSyncState('error');
-      openSheet('<h2>Which data to keep?</h2><div class="sub">This phone has data and Supabase also has data. Choose one — the other will be replaced. Take a backup first if unsure.</div>' +
-        '<div class="actions" style="flex-direction:column;align-items:stretch">' +
-        '<button class="btn magenta block" onclick="resolveFirstSync(\'remote\')">Use Online (Supabase) Data</button>' +
-        '<button class="btn blue block" onclick="resolveFirstSync(\'local\')">Upload This Phone\'s Data</button>' +
-        '<button class="btn ghost block" onclick="closeSheet()">Decide Later</button></div>');
-      window.__pendingRemote=remote;
+    if(!m.dirty&&remote.version===m.baseVersion){
+      /* Kuch change nahi hua aur online data bhi wahi hai \u2014 dobara upload mat karo. */
+      m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+      setSyncState('synced'); if(manual) toast('Synced \u2014 sab online hai');
       return;
     }
-    if(!m.dirty&&remote.version!==m.baseVersion){
+    if(m.baseVersion===0&&localHasData()&&remoteHasData(remote.data)){
+      /* Dono taraf data hai \u2014 ye error nahi, user ko choose karna hai. */
+      window.__pendingRemote=remote; setSyncState('conflict'); showFirstSyncChoice();
+      return;
+    }
+    if(remote.version!==m.baseVersion&&(!m.dirty||(m.baseVersion===0&&!localHasData()&&remoteHasData(remote.data)))){
       applyRemote(remote.data,remote.version);
-      if(manual) toast('Synced — latest online data loaded');
+      if(manual) toast('Synced \u2014 latest online data loaded');
       return;
     }
     if(m.dirty&&remote.version!==m.baseVersion){
@@ -2999,23 +3073,24 @@ function syncNow(manual){
       }
     }
     var newVersion=(remote.version||0)+1;
-    return sbFetch('/rest/v1/app_state?id=eq.main&version=eq.'+remote.version,{method:'PATCH',
+    return sbRest('/rest/v1/app_state?id=eq.main&version=eq.'+remote.version,{method:'PATCH',
       headers:{'Prefer':'return=representation'},
       body:JSON.stringify({data:syncPayload(),version:newVersion,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
-      .then(function(r){ if(!r.ok) throw new Error('Sync failed ('+r.status+')'); return r.json(); })
+      .then(function(r){ if(!r.ok) return sbError(r).then(function(e){ throw e; }); return r.json(); })
       .then(function(updated){
         if(!updated.length){ syncBusy=false; return syncNow(manual); }
-        m.baseVersion=newVersion; m.dirty=false; m.lastSyncedAt=new Date().toISOString(); setSyncMeta(m);
+        m.baseVersion=newVersion; m.dirty=false; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
         setSyncState('synced'); if(manual) toast('Synced');
         var pill=document.getElementById('sync-pill'); if(pill) pill.innerHTML=syncPillHtml();
       });
   }).catch(function(err){
+    recordSyncError(err);
     setSyncState(navigator.onLine?'error':'offline');
     if(manual) toast(err.message||'Sync error');
-  }).then(function(){ syncBusy=false; });
+  }).then(function(){ if(syncRun===myRun) syncBusy=false; });
 }
 function resolveFirstSync(choice){
-  var remote=window.__pendingRemote; closeSheet();
+  var remote=window.__pendingRemote; window.__pendingRemote=null; closeSheet();
   if(!remote) return;
   if(choice==='remote'){ applyRemote(remote.data,remote.version); toast('Online data loaded'); }
   else{
@@ -3058,6 +3133,13 @@ var SUPABASE_SQL = [
 'alter table public.app_backups enable row level security;',
 'alter table public.audit_log enable row level security;',
 '',
+'-- Table permissions (zaroori): naye Supabase projects mein ye alag se',
+'-- deni padti hain, warna app mein Sync error (403) aata hai.',
+'grant usage on schema public to anon, authenticated;',
+'grant select, insert, update on public.app_state to authenticated;',
+'grant select, insert on public.app_backups to authenticated;',
+'grant select, insert on public.audit_log to authenticated;',
+'',
 'drop policy if exists "authenticated read app_state" on public.app_state;',
 'drop policy if exists "authenticated insert app_state" on public.app_state;',
 'drop policy if exists "authenticated update app_state" on public.app_state;',
@@ -3081,6 +3163,8 @@ var SUPABASE_SQL = [
 '  for select to authenticated using (true);',
 'create policy "authenticated insert audit" on public.audit_log',
 '  for insert to authenticated with check (true);',
+'',
+'notify pgrst, \'reload schema\';',
 '',
 '-- No policies for anon/public: business data is private.',
 '-- Next: app kholo aur PIN banao. Admin account khud ban jayega.'
@@ -3125,7 +3209,9 @@ function testSupabaseConnection(url,key,msgEl){
     if(!r.ok) throw new Error('Connection failed ('+r.status+') — URL aur key check karo.');
     return fetch(base+'/rest/v1/app_state?select=id&limit=1',{headers:{'apikey':key,'Authorization':'Bearer '+key}});
   }).then(function(r){
-    if(r.status===404){ show('Connected to Supabase, lekin app_state table nahi mili — pehle SQL script run karo.',false); return true; }
+    if(r.status===404){ show('Connected to Supabase, lekin app_state table nahi mili \u2014 pehle SQL script run karo.',false); return true; }
+    if(r.status===401||r.status===403){ show('Supabase connect ho gaya aur app_state table mil gayi (data private hai, is liye bina login nahi khulta). PIN se login karke Sync Now dabao \u2014 asal sync wahi test hoga. Sync error aaye to Sync Status mein Fix SQL diya hoga.',true); return true; }
+    if(!r.ok){ show('Connection check nahi hua (error '+r.status+') \u2014 URL aur key check karo.',false); return false; }
     show('Connection successful! Ab PIN dal kar app kholo.',true);
     return true;
   }).catch(function(err){ show(err.message||'Connection failed — internet, URL aur key check karo.',false); return false; });
