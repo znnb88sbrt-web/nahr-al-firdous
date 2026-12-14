@@ -66,6 +66,14 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-a
 .pill .num{font-size:22px;font-weight:800}
 .pill .lbl{font-size:11.5px;font-weight:600;color:var(--muted)}
 .pill.pending .num{color:var(--amber)} .pill.skipped .num{color:var(--red)} .pill.unattended .num{color:var(--blue)}
+.coupon-today{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:linear-gradient(135deg,#FFF7EE,#F6E3D4);border:1.5px solid var(--gold-light);border-radius:20px;box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
+.coupon-today .ic{width:52px;height:52px;border-radius:16px;background:linear-gradient(135deg,var(--emerald),var(--navy));color:var(--gold-light);display:flex;align-items:center;justify-content:center;flex:none}
+.coupon-today .ic svg{width:28px;height:28px}
+.coupon-today .lbl{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.coupon-today .num{font-size:32px;font-weight:800;line-height:1.05;color:var(--navy)}
+.coupon-today .num small{font-size:14px;font-weight:700;color:var(--muted)}
+.coupon-today .sub2{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+.coupon-today .chev{margin-left:auto;font-size:24px;font-weight:700;color:var(--gold);flex:none}
 .progress{height:9px;background:#F1E9DF;border-radius:99px;overflow:hidden;margin-top:6px}
 .progress>i{display:block;height:100%;background:linear-gradient(90deg,var(--blue-light),var(--blue));border-radius:99px}
 .progress.magenta>i{background:linear-gradient(90deg,#D99A6C,var(--magenta))}
@@ -978,6 +986,77 @@ function totalCredit(){ return sumBy(S.customers.filter(function(c){return !c.de
 function bottlesOutTotal(){ return sumBy(S.customers.filter(function(c){return !c.deleted;}),function(c){return Math.max(0,c.bottlesHeld||0);}); }
 function dispensersOutList(){ return S.dispensers.filter(function(d){return d.status==='out';}); }
 function activeTrip(){ return S.trips.find(function(t){return t.status==='active';}); }
+/* coupons USED = redeemed against deliveries (sale.couponUsed), not coupon books sold */
+function visibleSales(){ var u=currentUser(); return S.sales.filter(function(s){return u.role!=='salesman' || !s.createdBy || s.createdBy===u.email;}); }
+function couponUsedValue(s){ return (s.couponUsed||0)*(s.rate||0); }
+function couponRedemptions(from,to){
+  return visibleSales().filter(function(s){return (s.couponUsed||0)>0 && inRange(s.date,from||'',to||'');})
+    .sort(function(a,b){ var ka=(a.createdAt||a.date+'T00:00'), kb=(b.createdAt||b.date+'T00:00');
+      return ka<kb?1:ka>kb?-1:(b.no||0)-(a.no||0); });
+}
+function couponUsedStats(){
+  var t=todayStr(), month=t.slice(0,7);
+  var today=couponRedemptions(t,t);
+  var thisMonth=visibleSales().filter(function(s){return (s.couponUsed||0)>0 && String(s.date||'').indexOf(month)===0;});
+  var all=visibleSales().filter(function(s){return (s.couponUsed||0)>0;});
+  function tot(list){ return {count:sumBy(list,function(s){return s.couponUsed||0;}),
+    value:sumBy(list,couponUsedValue), bills:list.length}; }
+  return {today:tot(today), month:tot(thisMonth), all:tot(all), todayList:today};
+}
+function couponSaleTime(s){
+  if(s.createdAt){ var d=new Date(s.createdAt);
+    if(!isNaN(d)) return d.toLocaleTimeString('en-GB',{hour:'numeric',minute:'2-digit',hour12:true}); }
+  return '';
+}
+function couponsUsedTodayCard(){
+  var st=couponUsedStats();
+  return '<button class="coupon-today" onclick="showCouponsUsedToday()" aria-label="Coupons used today — tap to see the list">' +
+    '<span class="ic">'+icon('coupon')+'</span><span style="min-width:0">' +
+    '<span class="lbl" style="display:block">Coupons Used Today</span>' +
+    '<span class="num" style="display:block">'+st.today.count+' <small>coupons · '+money(st.today.value)+'</small></span>' +
+    '<span class="sub2" style="display:block">This month '+st.month.count+' · All time '+st.all.count+' · Tap to see list</span>' +
+    '</span><span class="chev">›</span></button>';
+}
+function showCouponsUsedToday(){
+  var st=couponUsedStats(), t=todayStr();
+  var rows=st.todayList.map(function(s){
+    var c=custById(s.customerId), time=couponSaleTime(s);
+    var who=s.salesman||(c?c.salesman:'')||'';
+    return '<div class="list-row" style="box-shadow:none;border:1px solid var(--line)"><div class="head"><div>' +
+      '<div class="title">'+esc(c?c.name:'Customer')+'</div>' +
+      '<div class="meta">Bill #'+s.no+(time?' · '+time:'')+(who?' · '+esc(who):'')+
+      ' · '+s.qty+' bottle(s) · Remaining: <b>'+(c?c.couponsRemaining||0:0)+'</b></div></div>' +
+      '<div class="bal ok">'+(s.couponUsed||0)+' coupon'+((s.couponUsed||0)===1?'':'s')+
+      '<div class="small">'+money(couponUsedValue(s))+'</div></div></div></div>';
+  }).join('');
+  openSheet('<h2>Coupons Used Today</h2><div class="sub">'+fmtDate(t)+' · coupons redeemed against deliveries</div>' +
+    '<div class="summary-box">' +
+    '<div class="row-between grand" style="border-top:none;margin-top:0;padding-top:0"><span>Used today</span><span>'+st.today.count+' coupons · '+money(st.today.value)+'</span></div>' +
+    '<div class="row-between"><span>Customers / bills</span><b>'+st.today.bills+'</b></div>' +
+    '<div class="row-between"><span>Used this month</span><b>'+st.month.count+' coupons · '+money(st.month.value)+'</b></div>' +
+    '<div class="row-between"><span>Used all time</span><b>'+st.all.count+' coupons · '+money(st.all.value)+'</b></div></div>' +
+    (rows || '<div class="empty"><div class="big">No coupons used today yet</div>When a delivery is paid with coupons, it will show here.</div>') +
+    pdfButtons("couponsUsedTodayPdf(",'Coupons Used Today PDF') +
+    '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+}
+function couponsUsedTodayPdf(mode){
+  var st=couponUsedStats(), t=todayStr();
+  deliverPdf({title:'Coupons Used Today',subtitle:fmtDate(t),
+    meta:[['Date',fmtDate(t)],['Coupons Used Today',String(st.today.count)],
+          ['Value Today',money(st.today.value)],['Bills',String(st.today.bills)],
+          ['Used This Month',st.month.count+' ('+money(st.month.value)+')'],
+          ['Used All Time',st.all.count+' ('+money(st.all.value)+')']],
+    head:['Customer','Bill','Time','Salesman','Coupons Used','Value'],
+    widths:[2.3,0.8,1,1.4,1.2,1.2],align:['left','right','left','left','right','right'],
+    rows:pdfRowsOrEmpty(st.todayList.map(function(s){ var c=custById(s.customerId);
+      return [c?c.name:'Customer','#'+s.no,couponSaleTime(s)||'-',
+              s.salesman||(c?c.salesman:'')||'-',s.couponUsed||0,money(couponUsedValue(s))]; }),
+      6,'No coupons used today yet'),
+    totals:[['Coupons Used Today',String(st.today.count)],['Value Today',money(st.today.value)],
+            ['Coupons Used This Month',String(st.month.count)],
+            ['Coupons Used All Time',String(st.all.count)]]},
+    'NahrAlFirdous-CouponsUsedToday-'+t+'.pdf',mode);
+}
 
 /* ================= dashboard ================= */
 function dashboardHtml(){
@@ -999,6 +1078,7 @@ function dashboardHtml(){
   return '<div class="hero"><div class="label">TODAY\'S SALE · '+esc(fmtDate(t))+'</div>' +
     '<div class="amount">'+money(saleTotal)+'</div>' +
     '<div class="meta">'+todaySales.length+' bills · '+bottlesToday+' bottles delivered</div></div>' +
+    couponsUsedTodayCard() +
     pdfButtons("dashboardPdf(",'Dashboard PDF') +
     (computeAlerts().length?'<button class="alert-row" onclick="go(\'alerts\')"><span class="alert-ic high">'+icon('alert')+'</span>'+
       '<span style="flex:1"><span class="bold" style="display:block">'+computeAlerts().length+' alerts need attention</span>'+
@@ -1113,6 +1193,7 @@ function homeHtml(){
       ? '<div class="big">Trip in progress'+(trip.vehicle?' · '+esc(trip.vehicle):'')+(trip.salesman?' · '+esc(trip.salesman):'')+'</div><div class="small" style="opacity:.92;margin-bottom:12px">Started '+fmtDate(trip.date)+' '+esc(trip.startTime||'')+(trip.startMeter?' · Meter '+esc(trip.startMeter):'')+'</div><button class="btn" style="background:#fff;color:var(--blue)" onclick="tripEndForm()">END TRIP</button>'
       : '<div class="big">No trip started today</div><button class="btn" style="background:#fff;color:var(--blue)" onclick="tripStartForm()">START TRIP</button>') +
     '</div>' +
+    couponsUsedTodayCard() +
     '<div class="grid3" style="margin-bottom:14px">' +
       '<div class="stat"><span class="label">Today\'s Sale</span><span class="value magenta" style="display:block;font-size:16px">'+moneyShort(saleTotal)+'</span></div>' +
       '<div class="stat"><span class="label">Cash</span><span class="value green" style="display:block;font-size:16px">'+moneyShort(cashToday)+'</span></div>' +
@@ -1665,7 +1746,7 @@ function saleForm(customerId,orderId){
     var sale={id:uid(),no:S.counters.invoice,date:d.date||todayStr(),customerId:cust.id,qty:qty,emptyReturned:empty,
       rate:t.rate,amount:t.amount,vat:t.vat,roundOff:num(d.roundOff),total:t.total,payMode:d.payMode,
       paid:paid,couponUsed:couponUsed,balanceDue:due,notes:d.notes||'',createdBy:currentUser().email,
-      salesman:d.salesman||'',productName:d.productName||'Water Bottle',orderId:linkedOrder?linkedOrder.id:'',gps:null};
+      salesman:d.salesman||'',productName:d.productName||'Water Bottle',orderId:linkedOrder?linkedOrder.id:'',createdAt:new Date().toISOString(),gps:null};
     S.sales.push(sale);
     cust.bottlesHeld=(cust.bottlesHeld||0)+qty-empty;
     if(couponUsed) cust.couponsRemaining=Math.max(0,(cust.couponsRemaining||0)-couponUsed);
@@ -1729,6 +1810,7 @@ function couponsHtml(){
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Coupons</h1>' +
     '<button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>' +
     '<p class="muted small">Amount is automatic: customer rate × paid coupons. Free leaflets are not charged.</p>' +
+    couponsUsedTodayCard() +
     '<div class="grid2" style="margin-bottom:12px">' +
       statCard('Coupons Sold (All Time)',String(sumBy(S.couponSales,function(x){return x.paidQty;})),'magenta','coupons') +
       statCard('Coupon Sales (All Time)',money(sumBy(S.couponSales,function(x){return x.total;})),'blue','coupons') +
@@ -2304,7 +2386,7 @@ function reportData(type){
     var rows=S.sales.filter(function(s){return inRange(s.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
     return {title:'Sales Report',range:r,head:['Date','Bill','Customer','Full','Empty','Total','Due'],
       rows:rows.map(function(s){var c=custById(s.customerId);return [fmtDate(s.date),'#'+s.no,c?c.name:'',s.qty,s.emptyReturned,money(s.total),money(s.balanceDue)];}),
-      totals:[['Total Sales',money(sumBy(rows,function(s){return s.total;}))],['Bottles Delivered',String(sumBy(rows,function(s){return s.qty;}))],['Balance Due',money(sumBy(rows,function(s){return s.balanceDue;}))]],
+      totals:[['Total Sales',money(sumBy(rows,function(s){return s.total;}))],['Bottles Delivered',String(sumBy(rows,function(s){return s.qty;}))],['Coupons Used',String(sumBy(rows,function(s){return s.couponUsed||0;}))+' ('+money(sumBy(rows,couponUsedValue))+')'],['Balance Due',money(sumBy(rows,function(s){return s.balanceDue;}))]],
       csv:rows.map(function(s){var c=custById(s.customerId);return [s.date,s.no,c?c.name:'',s.qty,s.emptyReturned,s.rate,s.amount,s.vat,s.total,s.payMode,s.paid,s.balanceDue];}),
       csvHead:['Date','Bill','Customer','Full','Empty','Rate','Amount','VAT','Total','Payment','Paid','Due']};
   }
@@ -2320,9 +2402,23 @@ function reportData(type){
     var krows=S.couponSales.filter(function(x){return inRange(x.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
     return {title:'Coupon Issue Report',range:r,head:['Date','Customer','Paid','Free','Rate','Amount','Total'],
       rows:krows.map(function(x){var c=custById(x.customerId);return [fmtDate(x.date),c?c.name:'',x.paidQty,x.freeQty,money(x.rate),money(x.amount),money(x.total)];}),
-      totals:[['Coupons Sold',String(sumBy(krows,function(x){return x.paidQty;}))],['Total',money(sumBy(krows,function(x){return x.total;}))]],
+      totals:[['Coupons Sold',String(sumBy(krows,function(x){return x.paidQty;}))],['Coupons Used (this period)',String(sumBy(couponRedemptions(r.from,r.to),function(s){return s.couponUsed||0;}))],['Total',money(sumBy(krows,function(x){return x.total;}))]],
       csv:krows.map(function(x){var c=custById(x.customerId);return [x.date,c?c.name:'',x.paidQty,x.freeQty,x.rate,x.amount,x.vat,x.total,x.serialFrom,x.serialTo,x.payMode];}),
       csvHead:['Date','Customer','Paid','Free','Rate','Amount','VAT','Total','Serial From','Serial To','Payment']};
+  }
+  if(type==='couponsUsed'){
+    var urows=couponRedemptions(r.from,r.to).slice().reverse();
+    return {title:'Coupons Used Report',range:r,head:['Date','Customer','Bill','Salesman','Coupons Used','Value'],
+      rows:urows.map(function(s){var c=custById(s.customerId);
+        return [fmtDate(s.date),c?c.name:'','#'+s.no,s.salesman||(c?c.salesman:'')||'-',s.couponUsed||0,money(couponUsedValue(s))];}),
+      totals:[['Coupons Used',String(sumBy(urows,function(s){return s.couponUsed||0;}))],
+              ['Coupon Value Used',money(sumBy(urows,couponUsedValue))],
+              ['Coupons Used Today',String(couponUsedStats().today.count)],
+              ['Coupons Used This Month',String(couponUsedStats().month.count)],
+              ['Coupons Used All Time',String(couponUsedStats().all.count)]],
+      csv:urows.map(function(s){var c=custById(s.customerId);
+        return [s.date,c?c.name:'',s.no,s.salesman||'',s.couponUsed||0,s.rate,couponUsedValue(s)];}),
+      csvHead:['Date','Customer','Bill','Salesman','Coupons Used','Rate','Value']};
   }
   if(type==='delivery'){
     var drows=S.sales.filter(function(s){return inRange(s.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
@@ -2384,11 +2480,14 @@ function reportData(type){
     return {title:'Business Overview — Profit & Loss',range:r,head:['Item','Amount'],
       rows:[['Sales',money(salesTotal)],['Coupon sales',money(couponTotal)],['Charges & service',money(chargesTotal)],
             ['Purchases / refills','-'+money(purchasesTotal)],['Expenses','-'+money(expensesTotal)],
-            ['Collections (all methods)',money(collTotal)],['Outstanding credit',money(totalCredit())],
+            ['Collections (all methods)',money(collTotal)],
+            ['Coupons used',String(sumBy(couponRedemptions(r.from,r.to),function(s){return s.couponUsed||0;}))+' ('+money(sumBy(couponRedemptions(r.from,r.to),couponUsedValue))+')'],
+            ['Coupons used today',String(couponUsedStats().today.count)+' ('+money(couponUsedStats().today.value)+')'],
+            ['Outstanding credit',money(totalCredit())],
             ['Bottles out',String(bottlesOutTotal())],['Dispensers out',String(dispensersOutList().length)],
             ['Full stock',String(S.stock.full)],['Empty stock',String(S.stock.empty)]],
       totals:[['Profit / Loss',money(profit)]],
-      csv:[['Sales',salesTotal],['Coupon sales',couponTotal],['Charges',chargesTotal],['Purchases',purchasesTotal],['Expenses',expensesTotal],['Profit/Loss',profit]],
+      csv:[['Sales',salesTotal],['Coupon sales',couponTotal],['Coupons used',sumBy(couponRedemptions(r.from,r.to),function(s){return s.couponUsed||0;})],['Coupon value used',sumBy(couponRedemptions(r.from,r.to),couponUsedValue)],['Charges',chargesTotal],['Purchases',purchasesTotal],['Expenses',expensesTotal],['Profit/Loss',profit]],
       csvHead:['Item','Amount']};
   }
   if(type==='area'||type==='driver'){
@@ -2457,7 +2556,7 @@ function reportData(type){
     csvHead:['Date','Category','Notes','In/Out','Amount']};
 }
 function reportsHtml(){
-  var types=[['sales','Sales Report'],['collections','Collection Report'],['coupons','Coupon Issue Report'],['do','Delivery Order Report'],
+  var types=[['sales','Sales Report'],['collections','Collection Report'],['coupons','Coupon Issue Report'],['couponsUsed','Coupons Used Report'],['do','Delivery Order Report'],
              ['overview','Business Overview / Profit & Loss'],['delivery','Delivery'],['area','Area-wise Sales'],['driver','Driver-wise Sales'],
              ['expenses','Expenses'],['purchases','Purchases'],['targets','Target Report'],
              ['credit','Credit'],['bottles','Bottles Out'],['dispensers','Dispensers Out'],['stock','Stock'],['cash','Cash Statement']];
@@ -2879,6 +2978,9 @@ function dashboardPdf(mode){
     totals:[["Today's Sale",money(saleTotal)],
             ['Cash Received Today',money(sumBy(S.cashMoves.filter(function(m){return m.date===t&&m.dir==='in';}),function(m){return m.amount;}))],
             ['Collections Today',money(sumBy(S.collections.filter(function(c){return c.date===t;}),function(c){return c.amount;}))],
+            ['Coupons Used Today',String(couponUsedStats().today.count)+' ('+money(couponUsedStats().today.value)+')'],
+            ['Coupons Used This Month',String(couponUsedStats().month.count)],
+            ['Coupons Used All Time',String(couponUsedStats().all.count)],
             ['Credit Balance',money(totalCredit())],['Bottles Out',String(bottlesOutTotal())],
             ['Dispensers Out',String(dispensersOutList().length)],
             ['Total Sales (All Time)',money(sumBy(S.sales,function(x){return x.total;}))]]},
@@ -2895,6 +2997,9 @@ function homePdf(mode){
     rows:[["Today's sale",money(sumBy(salesOn(t),function(x){return x.total;}))],
           ['Cash received today',money(sumBy(S.cashMoves.filter(function(m){return m.date===t&&m.dir==='in';}),function(m){return m.amount;}))],
           ['Collections today',money(sumBy(S.collections.filter(function(c){return c.date===t;}),function(c){return c.amount;}))],
+          ['Coupons used today',couponUsedStats().today.count+' ('+money(couponUsedStats().today.value)+')'],
+          ['Coupons used this month',couponUsedStats().month.count],
+          ['Coupons used all time',couponUsedStats().all.count],
           ['Pending customers',pendingCustomers().length],['Skipped today',skippedToday().length],
           ['Unattended customers',unattendedCustomers().length],['Customers',S.customers.length],
           ['Credit customers',S.customers.filter(function(c){return c.balance>0;}).length],
@@ -2973,6 +3078,7 @@ function deliveryPdf(mode){
     rows:pdfRowsOrEmpty(rows,6,'No customers'),
     totals:[['Bottles Delivered',String(sumBy(done,function(x){return x.qty;}))],
             ['Empty Returned',String(sumBy(done,function(x){return x.emptyReturned;}))],
+            ['Coupons Used Today',String(couponUsedStats().today.count)+' ('+money(couponUsedStats().today.value)+')'],
             ["Today's Sale",money(sumBy(done,function(x){return x.total;}))]]},
     'NahrAlFirdous-Delivery-'+t+'.pdf',mode);
 }
@@ -4083,7 +4189,7 @@ function deliverOrderForm(orderId){
       var sale={id:uid(),no:S.counters.invoice,date:todayStr(),customerId:c.id,qty:qty,emptyReturned:empty,
         rate:o.rate,amount:amount,vat:vat,roundOff:0,total:total,payMode:d.payMode,paid:paid,couponUsed:coupons,
         balanceDue:due,notes:'DO #'+o.no,createdBy:currentUser().email,orderId:o.id,salesman:d.collectedBy||o.salesman||'',
-        productName:o.productName||'Water Bottle',gps:gps||null};
+        productName:o.productName||'Water Bottle',createdAt:new Date().toISOString(),gps:gps||null};
       S.sales.push(sale);
       c.bottlesHeld=(c.bottlesHeld||0)+qty-empty;
       if(coupons) c.couponsRemaining=Math.max(0,(c.couponsRemaining||0)-coupons);
