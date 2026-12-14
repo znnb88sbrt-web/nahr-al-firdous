@@ -92,6 +92,39 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-a
 .credit-today .num{font-size:29px;color:#8F1D12}
 .credit-today .chev{color:#B42318}
 .credit-today:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+/* ---------- daily closing / night summary + average rate ---------- */
+.closing-card{background:linear-gradient(135deg,var(--emerald),var(--navy));border:1.5px solid var(--navy);border-bottom:3px solid var(--gold);border-radius:20px;box-shadow:0 8px 22px rgba(6,59,59,.30);padding:15px;margin-bottom:12px;color:#fff}
+.closing-main{display:block;width:100%;text-align:left;background:none;border:none;padding:0;color:#fff;cursor:pointer}
+.closing-main:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:12px}
+.closing-top{display:flex;align-items:center;gap:8px}
+.closing-top .lbl{flex:1;min-width:0;font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--gold-light);line-height:1.35}
+.closing-top .chev{font-size:24px;font-weight:700;color:var(--gold-light);flex:none}
+.closing-cash-lbl{display:block;font-size:13px;font-weight:700;opacity:.92;margin-top:8px}
+.closing-cash{display:block;font-size:36px;font-weight:800;line-height:1.1}
+.closing-formula{display:block;font-size:12.5px;font-weight:600;line-height:1.45;color:#DDEEEC;margin-top:3px;overflow-wrap:anywhere}
+.closing-avg{display:block;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:14px;padding:10px 12px;margin-top:11px}
+.closing-avg b{display:block;font-size:19px;line-height:1.25}
+.closing-avg small{display:block;font-size:12.5px;font-weight:600;line-height:1.45;color:#DDEEEC;margin-top:2px;overflow-wrap:anywhere}
+.closing-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.closing-grid .mini{background:rgba(255,255,255,.10);border-radius:12px;padding:8px 10px;min-width:0}
+.closing-grid .mini .k{display:block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--gold-light)}
+.closing-grid .mini .v{display:block;font-size:16px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.closing-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:11px}
+.closing-actions .btn{width:100%;justify-content:center}
+.closing-actions .btn svg{width:18px;height:18px;flex:none}
+@media(max-width:420px){.closing-card{border-radius:16px;padding:13px}.closing-cash{font-size:31px}.closing-avg b{font-size:17px}}
+/* ---------- monthly sale account + daily rows ---------- */
+.month-nav{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.month-nav .btn{flex:none;padding:10px 13px}
+.month-nav input{flex:1;min-width:0;font-size:17px;font-weight:800;text-align:center;padding:11px 6px;border:1.5px solid var(--line);border-radius:14px;background:#fff;color:var(--navy)}
+.month-day{display:block;width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:9px;cursor:pointer;color:inherit}
+.month-day:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.month-day.today{border-color:var(--gold);background:#FFF7EE}
+.month-day .md-top{display:flex;align-items:baseline;gap:8px}
+.month-day .md-date{flex:1;min-width:0;font-weight:800;font-size:16px;color:var(--navy)}
+.month-day .md-sale{font-weight:800;font-size:18px;color:var(--navy);white-space:nowrap}
+.month-day .md-meta{display:block;font-size:13px;font-weight:600;line-height:1.55;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.month-day .md-meta b{color:var(--navy)}
 /* ---------- full delivered / empty returned (dashboard + home) ---------- */
 .bottle-head{display:flex;align-items:center;gap:11px;margin:16px 0 10px}
 .bottle-head .ic{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--emerald),var(--navy));color:var(--gold-light);display:flex;align-items:center;justify-content:center;flex:none}
@@ -1981,6 +2014,8 @@ function showMenu(){
       (badge?'<span class="mbadge">'+badge+'</span>':'')+'</button>'};
   }
   var items=[
+    item('Daily work','cash','green','Daily Closing — Night Summary','Cash in hand, average rate per bottle, full day hisaab — PDF / WhatsApp','showDailyClosing()'),
+    item('Daily work','reports','magenta','Monthly Sale Account','Month ka pura hisaab + har din ki line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
     item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';go('customers')"),
     item('Daily work','orders','magenta','Delivery Orders',openOrders+' open orders',"go('orders')",openOrders||''),
     item('Daily work','delivery','magenta','Sales & Delivery',pendingCustomers().length+' pending \u00b7 '+weekdayFull(todayStr())+' customers',"go('delivery')",pendingCustomers().length||''),
@@ -2260,10 +2295,11 @@ function couponsUsedTodayPdf(mode){
    selected period: bottle bills' balance due (full credit or part-paid)
    + coupon books sold on credit. Same total as Credit screen
    "New credit". Total credit balance (now) is separate, shown small. */
-function creditGivenStats(){
-  var r=dateRange(), u=currentUser();
-  var sales=dfFilter(visibleSales()).filter(function(s){return (s.balanceDue||0)>0;});
-  var coupons=dfFilter(S.couponSales).filter(function(x){
+function creditGivenStats(from,to){
+  var r=(from!==undefined)?{from:from,to:to,label:fmtDate(from)+' to '+fmtDate(to),short:fmtDate(from)}:dateRange(), u=currentUser();
+  function inP(list){ return (list||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);}); }
+  var sales=inP(visibleSales()).filter(function(s){return (s.balanceDue||0)>0;});
+  var coupons=inP(S.couponSales).filter(function(x){
     return x.payMode!=='Cash' && (u.role!=='salesman' || !x.createdBy || x.createdBy===u.email); });
   var entries=sales.map(function(s){ return {kind:'sale',id:s.id,date:s.date,createdAt:s.createdAt||'',
       customerId:s.customerId,no:s.no,qty:s.qty,total:s.total||0,paid:s.paid||0,
@@ -2280,7 +2316,7 @@ function creditGivenStats(){
     couponTotal:sumBy(coupons,function(x){return x.total||0;}),
     bills:entries.length, bottleBills:sales.length, couponBills:coupons.length,
     customers:Object.keys(custIds).length,
-    collected:sumBy(dfFilter(S.collections),function(c){return c.amount;}),
+    collected:sumBy(inP(S.collections),function(c){return c.amount;}),
     balanceNow:totalCredit(),
     balanceCustomers:S.customers.filter(function(c){return !c.deleted&&(c.balance||0)>0;}).length};
 }
@@ -2354,6 +2390,560 @@ function creditGivenPdf(mode){
             ['Collected ('+r.short+')',money(st.collected)],
             ['Total Credit Balance (Now)',money(st.balanceNow)]]},
     'NahrAlFirdous-CreditGiven-'+todayStr()+'.pdf',mode);
+}
+
+
+/* ================= DAILY CLOSING — NIGHT SUMMARY (automatic) =================
+   Raat ka pura hisaab, khud ban jata hai — no manual calculation.
+   Average Rate Per Bottle =
+     (Cash Sale Value + Used Coupon Value + Credit Given) / Bottles Delivered
+   Cash Sale Value = cash paid on bottle bills (old-due excess is a
+   collection, not sale, so it is capped at the bill total).
+   Credit Given here = bottle-bill credit (balance due). Coupon-book
+   credit is shown separately in the closing and is NOT counted in the
+   per-bottle rate. Cheque/bank/card paid on bills, if any, is shown as
+   its own part so the formula still adds up.
+   Cash Remaining in Hand =
+     Opening + Cash In (cash sale + cash collections + coupon cash sale
+     + other cash in) - Cash Out (cash expenses + other cash out)
+     - Handed Over (recorded in Reconcile Driver Cash).
+   Total Cash Balance (before handed over) is shown too, so both
+   numbers are always clear. Follows Today / From-To everywhere. */
+function dailyClosingStats(from,to){
+  var r=(from!==undefined)?{from:from,to:to,label:from===to?fmtDate(from):fmtDate(from)+' to '+fmtDate(to),short:from===to?fmtDate(from):fmtDate(from)+' – '+fmtDate(to)}:dateRange();
+  function inP(list){ return (list||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);}); }
+  var sales=inP(visibleSales());
+  var credit=creditGivenStats(r.from,r.to);
+  var bottlesDelivered=sumBy(sales,function(x){return x.qty||0;});
+  function paidOnBill(x){ return Math.min(Math.max(0,x.paid||0),Math.max(0,x.total||0)); }
+  var cashSaleValue=sumBy(sales.filter(function(x){return x.payMode==='Cash';}),paidOnBill);
+  var otherPaidValue=sumBy(sales.filter(function(x){
+    return ['Cash','Coupon','Credit'].indexOf(x.payMode||'Cash')<0; }),paidOnBill);
+  var couponUsedCount=sumBy(sales,function(x){return x.couponUsed||0;});
+  var couponUsedVal=sumBy(sales,couponUsedValue);
+  var creditBottle=credit.bottleTotal;
+  var avgNumerator=cashSaleValue+otherPaidValue+couponUsedVal+creditBottle;
+  var collections=inP(S.collections);
+  var couponSales=inP(S.couponSales);
+  var expenses=inP(S.expenses);
+  var purchases=inP(S.purchases);
+  /* Bottles purchased / refill from company supplier: stock-adding
+     purchases, or item named refill/bottle/water. */
+  var refillPurchases=purchases.filter(function(x){
+    return x.addsStock===true||/refill|bottle|water/i.test(x.itemName||''); });
+  var purchaseQty=sumBy(refillPurchases,function(x){return x.qty||0;});
+  var purchaseCost=sumBy(refillPurchases,function(x){return x.total||0;});
+  var supplierPaid=sumBy(refillPurchases,function(x){return x.paidAmount||0;});
+  var supplierPaidCash=sumBy(refillPurchases.filter(function(x){return x.method==='Cash';}),
+    function(x){return x.paidAmount||0;});
+  var supplierPayablePeriod=sumBy(refillPurchases,function(x){
+    return Math.max(0,(x.total||0)-(x.paidAmount||0)); });
+  var supplierPayableNow=sumBy(S.purchases,function(x){
+    return Math.max(0,(x.total||0)-(x.paidAmount||0)); });
+  var expensesTotal=sumBy(expenses,function(x){return x.amount||0;});
+  var totalSaleValue=sumBy(sales,function(x){return x.total||0;});
+  /* Net Profit/Loss = Total Sale Value - Refill Purchase - Expenses */
+  var netProfit=totalSaleValue-purchaseCost-expensesTotal;
+  var moves=inP(S.cashMoves);
+  var openingLedger=sumBy(S.cashMoves.filter(function(m){return r.from&&m.date<r.from;}),
+    function(m){return m.dir==='in'?m.amount:-m.amount;});
+  var handedBefore=sumBy(S.reconciliations.filter(function(x){return r.from&&x.date<r.from;}),
+    function(x){return x.actualCash||0;});
+  /* Cash handed over on earlier days must not come back in opening. */
+  var opening=openingLedger-handedBefore;
+  var cashIn=sumBy(moves.filter(function(m){return m.dir==='in';}),function(m){return m.amount;});
+  var cashOut=sumBy(moves.filter(function(m){return m.dir==='out';}),function(m){return m.amount;});
+  var cashCollections=sumBy(collections.filter(function(x){return x.mode==='Cash';}),
+    function(x){return x.amount||0;});
+  var couponCashSale=sumBy(couponSales.filter(function(x){return x.payMode==='Cash';}),
+    function(x){return x.total||0;});
+  var cashExpenses=sumBy(expenses.filter(function(x){return x.method==='Cash';}),
+    function(x){return x.amount||0;});
+  var handedOver=sumBy(inP(S.reconciliations),function(x){return x.actualCash||0;});
+  var handedTotalAll=sumBy(S.reconciliations,function(x){return x.actualCash||0;});
+  var closingLedger=openingLedger+cashIn-cashOut;
+  var flow=bottleFlowStats(r.from,r.to);
+  var trips=inP(S.trips).slice().sort(function(a,b){
+    return (a.date+(a.endTime||a.startTime||''))<(b.date+(b.endTime||b.startTime||''))?-1:1; });
+  return {range:r,sales:sales,bills:sales.length,
+    totalSaleValue:totalSaleValue,
+    bottlesDelivered:bottlesDelivered,
+    emptyReturnedBills:sumBy(sales,function(x){return x.emptyReturned||0;}),
+    cashSaleValue:cashSaleValue,otherPaidValue:otherPaidValue,
+    couponUsedCount:couponUsedCount,couponUsedValue:couponUsedVal,
+    creditBottle:creditBottle,creditCouponBook:credit.couponTotal,
+    creditGiven:credit.total,creditBills:credit.bills,creditCustomers:credit.customers,
+    avgNumerator:avgNumerator,
+    averageRate:bottlesDelivered>0?avgNumerator/bottlesDelivered:0,
+    collectionsTotal:sumBy(collections,function(x){return x.amount||0;}),
+    collectionsCount:collections.length,cashCollections:cashCollections,
+    otherCollections:sumBy(collections,function(x){return x.amount||0;})-cashCollections,
+    couponsSold:sumBy(couponSales,function(x){return x.paidQty||0;}),
+    couponsFree:sumBy(couponSales,function(x){return x.freeQty||0;}),
+    couponSaleValue:sumBy(couponSales,function(x){return x.total||0;}),
+    couponCashSale:couponCashSale,
+    couponCreditSale:sumBy(couponSales.filter(function(x){return x.payMode!=='Cash';}),
+      function(x){return x.total||0;}),
+    expensesTotal:expensesTotal,
+    expensesCount:expenses.length,cashExpenses:cashExpenses,
+    otherExpenses:expensesTotal-cashExpenses,
+    purchases:purchases,refillPurchases:refillPurchases,
+    purchaseQty:purchaseQty,purchaseCost:purchaseCost,
+    purchaseCount:refillPurchases.length,
+    supplierPaid:supplierPaid,supplierPaidCash:supplierPaidCash,
+    supplierPayablePeriod:supplierPayablePeriod,supplierPayableNow:supplierPayableNow,
+    netProfit:netProfit,
+    opening:opening,openingLedger:openingLedger,handedBefore:handedBefore,
+    handedTotalAll:handedTotalAll,cashIn:cashIn,cashOut:cashOut,
+    otherCashIn:cashIn-cashSaleValue-cashCollections-couponCashSale,
+    otherCashOut:cashOut-cashExpenses-supplierPaidCash,
+    handedOver:handedOver,closingLedger:closingLedger,
+    cashRemaining:opening+cashIn-cashOut-handedOver,
+    cashNow:cashInHand()-handedTotalAll,cashLedgerNow:cashInHand(),
+    creditBalanceNow:credit.balanceNow,creditBalanceCustomers:credit.balanceCustomers,
+    flow:flow,bottlesOutNow:bottlesOutTotal(),
+    skipped:inP(S.skips).length,lastTrip:trips.length?trips[trips.length-1]:null};
+}
+function averageFormulaText(st){
+  if(!st.bottlesDelivered) return 'No bottles delivered yet — average rate will show here automatically';
+  return '(Cash Sale '+money(st.cashSaleValue)+
+    (st.otherPaidValue>0?' + Other Paid '+money(st.otherPaidValue):'')+
+    ' + Used Coupons '+money(st.couponUsedValue)+
+    ' + Credit Given '+money(st.creditBottle)+') ÷ '+
+    st.bottlesDelivered+' bottles = '+money(st.averageRate)+' / bottle';
+}
+function profitFormulaText(st){
+  return 'Total Sale '+money(st.totalSaleValue)+' \u2212 Refill Purchase '+money(st.purchaseCost)+
+    ' \u2212 Expenses '+money(st.expensesTotal)+' = '+
+    (st.netProfit<0?'Loss ':'Profit ')+money(Math.abs(st.netProfit));
+}
+function profitBoxHtml(st,title){
+  return '<div class="bold" style="margin:4px 0 7px">'+esc(title)+'</div><div class="summary-box">' +
+    closingRow('Step 1 \u00b7 Total sale value ('+st.bills+' bills \u00b7 '+st.bottlesDelivered+' bottles delivered)',money(st.totalSaleValue),'green') +
+    closingRow('Step 2 \u00b7 Minus: Bottles purchased / refill from supplier ('+st.purchaseQty+' bottles)',money(st.purchaseCost),'red') +
+    closingRow('Refill purchase cost ('+st.purchaseCount+' purchase'+(st.purchaseCount===1?'':'s')+')',money(st.purchaseCost)) +
+    closingRow('Paid to supplier',money(st.supplierPaid),'green') +
+    closingRow('Supplier payable remaining (this period)',money(st.supplierPayablePeriod),'red') +
+    closingRow('Supplier payable remaining (now, all time)',money(st.supplierPayableNow),'red') +
+    closingRow('Step 3 \u00b7 Minus: Expenses total ('+st.expensesCount+')',money(st.expensesTotal),'red') +
+    '<div class="row-between grand"><span>Net '+(st.netProfit<0?'Loss':'Profit')+'</span>' +
+      '<span style="color:var(--'+(st.netProfit<0?'red':'green')+')">'+money(st.netProfit)+'</span></div>' +
+    '<div class="small muted" style="margin-top:5px">'+esc(profitFormulaText(st))+'</div></div>';
+}
+function dailyClosingCard(){
+  var st=dailyClosingStats(), r=st.range;
+  function mini(k,v){ return '<span class="mini"><span class="k">'+k+'</span><span class="v">'+v+'</span></span>'; }
+  return '<div class="closing-card">' +
+    '<button type="button" class="closing-main" onclick="showDailyClosing()" ' +
+      'aria-label="Daily Closing, '+esc(r.label)+'. Cash remaining in hand '+money(st.cashRemaining)+
+      '. Average rate per bottle '+money(st.averageRate)+'. Tap for full hisaab">' +
+      '<span class="closing-top"><span class="lbl">Daily Closing · Night Summary · '+esc(r.short)+'</span>' +
+      '<span class="chev">›</span></span>' +
+      '<span class="closing-cash-lbl">Cash Remaining in Hand</span>' +
+      '<span class="closing-cash"'+(st.cashRemaining<0?' style="color:#FFB3A7"':'')+'>'+money(st.cashRemaining)+'</span>' +
+      '<span class="closing-formula">Opening '+money(st.opening)+' + Received '+money(st.cashIn)+
+        ' (cash sale + collections + coupon sale) − Paid Out '+money(st.cashOut)+
+        ' (expenses + supplier + other) − Handed Over '+money(st.handedOver)+'</span>' +
+      '<span class="closing-avg"><b>Average Rate / Bottle: '+money(st.averageRate)+'</b>' +
+        '<small>'+esc(averageFormulaText(st))+'</small>' +
+        '<small><b>Net '+(st.netProfit<0?'Loss':'Profit')+': '+money(st.netProfit)+'</b> \u00b7 '+esc(profitFormulaText(st))+'</small></span>' +
+      '<span class="closing-grid">' +
+        mini('Total Sale',money(st.totalSaleValue)) +
+        mini('Bottles Delivered',String(st.bottlesDelivered)+' · '+st.flow.remainingFull+' full left') +
+        mini('Credit Given',money(st.creditGiven)) +
+        mini('Collections',money(st.collectionsTotal)) +
+        mini('Refill Purchase',st.purchaseQty+' bottles \u00b7 '+money(st.purchaseCost)) +
+        mini('Expenses',money(st.expensesTotal)) +
+        mini('Supplier Payable (Now)',money(st.supplierPayableNow)) +
+        mini('Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)) +
+      '</span>' +
+      '<span class="closing-formula" style="margin-top:9px">Tap for full hisaab — sale, refill, expenses, profit, credit, collections, cash</span>' +
+    '</button>' +
+    '<div class="closing-actions">' +
+      '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'PDF</button>' +
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a>' +
+    '</div></div>';
+}
+function closingRow(label,value,cls){
+  return '<div class="row-between" style="padding:4px 0"><span>'+esc(label)+'</span>' +
+    '<b'+(cls?' style="color:var(--'+cls+')"':'')+'>'+esc(value)+'</b></div>';
+}
+function showDailyClosing(note){
+  var st=dailyClosingStats(), r=st.range, f=st.flow;
+  var trip=st.lastTrip;
+  openSheet('<h2>Daily Closing — Night Summary</h2>' +
+    '<div class="sub">'+esc(r.label)+' · pura hisaab automatic'+(note?' · '+esc(note):'')+'</div>' +
+    dateFilterBar('showDailyClosing()') +
+    '<div class="closing-card" style="margin-bottom:12px">' +
+      '<span class="closing-cash-lbl" style="margin-top:0">Cash Remaining in Hand</span>' +
+      '<span class="closing-cash"'+(st.cashRemaining<0?' style="color:#FFB3A7"':'')+'>'+money(st.cashRemaining)+'</span>' +
+      '<span class="closing-formula">Opening '+money(st.opening)+' + Received '+money(st.cashIn)+
+        ' − Paid Out '+money(st.cashOut)+' − Handed Over '+money(st.handedOver)+
+        ' = '+money(st.cashRemaining)+'</span>' +
+      '<span class="closing-avg"><b>Average Rate / Bottle: '+money(st.averageRate)+'</b>' +
+        '<small>'+esc(averageFormulaText(st))+'</small></span></div>' +
+    '<div class="bold" style="margin:4px 0 7px">Sale &amp; Average Rate</div><div class="summary-box">' +
+      closingRow('Total sale value ('+st.bills+' bills)',money(st.totalSaleValue)) +
+      closingRow('Cash sale value (paid on bottle bills)',money(st.cashSaleValue),'green') +
+      (st.otherPaidValue>0?closingRow('Other paid on bills (cheque / bank / card)',money(st.otherPaidValue)):'') +
+      closingRow('Used coupons value ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
+      closingRow('Credit given — bottles',money(st.creditBottle),'red') +
+      closingRow('Bottles delivered',String(st.bottlesDelivered)) +
+      '<div class="row-between grand"><span>Average rate / bottle</span><span>'+money(st.averageRate)+'</span></div>' +
+      '<div class="small muted" style="margin-top:5px">'+esc(averageFormulaText(st))+'</div></div>' +
+    profitBoxHtml(st,'Profit / Loss — Step by Step') +
+    '<div class="bold" style="margin:4px 0 7px">Money — Cash in Hand</div><div class="summary-box">' +
+      closingRow('Opening cash'+(st.handedBefore>0?' (after earlier handed over '+money(st.handedBefore)+')':''),money(st.opening)) +
+      closingRow('+ Cash sale',money(st.cashSaleValue),'green') +
+      closingRow('+ Collections — cash ('+st.collectionsCount+' payments, total '+money(st.collectionsTotal)+')',money(st.cashCollections),'green') +
+      closingRow('+ Coupon sale — cash',money(st.couponCashSale),'green') +
+      closingRow('+ Other cash in',money(st.otherCashIn)) +
+      closingRow('− Expenses — cash (total expenses '+money(st.expensesTotal)+')',money(st.cashExpenses),'red') +
+      closingRow('− Paid to supplier — cash (total paid '+money(st.supplierPaid)+')',money(st.supplierPaidCash),'red') +
+      closingRow('− Other cash out',money(st.otherCashOut),'red') +
+      closingRow('− Handed over (recorded)',money(st.handedOver),'red') +
+      '<div class="row-between grand"><span>Cash remaining in hand</span><span>'+money(st.cashRemaining)+'</span></div>' +
+      closingRow('Supplier payable remaining (now)',money(st.supplierPayableNow),'red') +
+      closingRow('Total cash balance (before handed over)',money(st.closingLedger)) +
+      closingRow('Cash in hand now (all time, after all handed over)',money(st.cashNow)) + '</div>' +
+    '<div class="bold" style="margin:4px 0 7px">Credit, Coupons &amp; Collections</div><div class="summary-box">' +
+      closingRow('Credit given — total ('+st.creditBills+' bills · '+st.creditCustomers+' customers)',money(st.creditGiven),'red') +
+      closingRow('Credit given — bottles',money(st.creditBottle)) +
+      closingRow('Credit given — coupon books',money(st.creditCouponBook)) +
+      closingRow('Total balance to collect now'+(st.creditBalanceCustomers?' ('+st.creditBalanceCustomers+' customers)':''),money(st.creditBalanceNow),'red') +
+      closingRow('Collections — total taken',money(st.collectionsTotal),'green') +
+      closingRow('Collections — cash / other',money(st.cashCollections)+' / '+money(st.otherCollections)) +
+      closingRow('Coupons used',st.couponUsedCount+' · '+money(st.couponUsedValue)) +
+      closingRow('Coupons sold',st.couponsSold+' paid'+(st.couponsFree?' + '+st.couponsFree+' free':'')+' · '+money(st.couponSaleValue)) +
+      closingRow('Coupon sale — cash / credit',money(st.couponCashSale)+' / '+money(st.couponCreditSale)) +
+      closingRow('Expenses — total ('+st.expensesCount+')',money(st.expensesTotal),'red') + '</div>' +
+    '<div class="bold" style="margin:4px 0 7px">Bottles</div><div class="summary-box">' +
+      closingRow('Full bottles loaded',String(f.loaded)) +
+      closingRow('Bottles delivered (bills)',String(st.bottlesDelivered)) +
+      (f.issued>0?closingRow('Bottles issued (extra)',String(f.issued)):'') +
+      closingRow('Full remaining in vehicle',String(f.remainingFull),f.remainingFull<0?'red':'green') +
+      closingRow('Empty bottles returned',String(f.emptyReturnedTotal)) +
+      closingRow('Empty bottles unloaded',String(f.unloaded)) +
+      closingRow('Empty in vehicle',String(f.emptyInVehicle)) +
+      closingRow('Bottles with customers now',String(st.bottlesOutNow)) +
+      closingRow('Skipped customers',String(st.skipped)) +
+      (trip?closingRow('Trip'+(trip.vehicle?' · '+trip.vehicle:'')+(trip.salesman?' · '+trip.salesman:''),
+        (trip.startTime||'-')+' to '+(trip.endTime||'running')+
+        (trip.startMeter||trip.endMeter?' · Meter '+(trip.startMeter||'-')+' to '+(trip.endMeter||'-')+
+          (trip.startMeter&&trip.endMeter?' ('+(num(trip.endMeter)-num(trip.startMeter))+' km)':''):'')):'') +
+      '</div>' +
+    '<div class="report-send">' +
+      '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="showMonthlyAccount()">Monthly Sale Account — month + daily hisaab</button>' +
+    '<div class="actions" style="margin-top:10px">' +
+      '<button type="button" class="btn ghost" onclick="closeSheet();expenseForm()">+ Add Expense</button>' +
+      '<button type="button" class="btn ghost" onclick="purchaseForm()">+ Refill Purchase</button></div>' +
+    '<div class="actions" style="margin-top:10px">' +
+      '<button type="button" class="btn ghost" onclick="closeSheet();collectionForm()">Take Money</button>' +
+      '<button type="button" class="btn ghost" onclick="closeSheet();go(\'suppliers\')">Suppliers</button></div>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Close</button>');
+}
+function dailyClosingRows(st){
+  var f=st.flow, trip=st.lastTrip;
+  var rows=[
+    ['Total sale value ('+st.bills+' bills)',money(st.totalSaleValue)],
+    ['Cash sale value (paid on bottle bills)',money(st.cashSaleValue)]];
+  if(st.otherPaidValue>0) rows.push(['Other paid on bills (cheque / bank / card)',money(st.otherPaidValue)]);
+  rows.push(
+    ['Used coupons value ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)],
+    ['Credit given - bottles',money(st.creditBottle)],
+    ['Bottles delivered',String(st.bottlesDelivered)],
+    ['Cash sale + Used coupons + Credit given',money(st.avgNumerator)],
+    ['Average rate / bottle',money(st.averageRate)],
+    ['Average formula',averageFormulaText(st)],
+    ['Step 1 - Total sale value',money(st.totalSaleValue)],
+    ['Step 2 - Minus refill purchase ('+st.purchaseQty+' bottles from supplier)',money(st.purchaseCost)],
+    ['Paid to supplier',money(st.supplierPaid)],
+    ['Supplier payable remaining (this period)',money(st.supplierPayablePeriod)],
+    ['Supplier payable remaining (now, all time)',money(st.supplierPayableNow)],
+    ['Step 3 - Minus expenses total',money(st.expensesTotal)],
+    ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
+    ['Profit formula',profitFormulaText(st)],
+    ['Opening cash'+(st.handedBefore>0?' (after earlier handed over '+money(st.handedBefore)+')':''),money(st.opening)],
+    ['+ Cash sale',money(st.cashSaleValue)],
+    ['+ Collections - cash (total taken '+money(st.collectionsTotal)+')',money(st.cashCollections)],
+    ['+ Coupon sale - cash',money(st.couponCashSale)],
+    ['+ Other cash in',money(st.otherCashIn)],
+    ['- Expenses - cash (total expenses '+money(st.expensesTotal)+')',money(st.cashExpenses)],
+    ['- Paid to supplier - cash (total paid '+money(st.supplierPaid)+')',money(st.supplierPaidCash)],
+    ['- Other cash out',money(st.otherCashOut)],
+    ['- Handed over (recorded)',money(st.handedOver)],
+    ['Cash remaining in hand',money(st.cashRemaining)],
+    ['Total cash balance (before handed over)',money(st.closingLedger)],
+    ['Cash in hand now (all time, after all handed over)',money(st.cashNow)],
+    ['Credit given - total ('+st.creditBills+' bills, '+st.creditCustomers+' customers)',money(st.creditGiven)],
+    ['Credit given - coupon books',money(st.creditCouponBook)],
+    ['Total balance to collect now',money(st.creditBalanceNow)],
+    ['Collections - total taken',money(st.collectionsTotal)],
+    ['Coupons used',st.couponUsedCount+' ('+money(st.couponUsedValue)+')'],
+    ['Coupons sold',st.couponsSold+' paid'+(st.couponsFree?' + '+st.couponsFree+' free':'')+' ('+money(st.couponSaleValue)+')'],
+    ['Expenses - total',money(st.expensesTotal)],
+    ['Full bottles loaded',String(f.loaded)],
+    ['Bottles delivered (bills)',String(st.bottlesDelivered)]);
+  if(f.issued>0) rows.push(['Bottles issued (extra)',String(f.issued)]);
+  rows.push(
+    ['Full remaining in vehicle',String(f.remainingFull)],
+    ['Empty bottles returned',String(f.emptyReturnedTotal)],
+    ['Empty bottles unloaded',String(f.unloaded)],
+    ['Empty in vehicle',String(f.emptyInVehicle)],
+    ['Bottles with customers now',String(st.bottlesOutNow)],
+    ['Skipped customers',String(st.skipped)]);
+  if(trip) rows.push(['Trip'+(trip.vehicle?' - '+trip.vehicle:'')+(trip.salesman?' - '+trip.salesman:''),
+    (trip.startTime||'-')+' to '+(trip.endTime||'running')+
+    (trip.startMeter||trip.endMeter?' - Meter '+(trip.startMeter||'-')+' to '+(trip.endMeter||'-'):'' )]);
+  return rows;
+}
+function dailyClosingWhatsAppHref(){
+  var st=dailyClosingStats();
+  var lines=['*'+S.settings.business+' — Daily Closing / Night Summary*',st.range.label,'',
+    '*Cash Remaining in Hand: '+money(st.cashRemaining)+'*',
+    '*Net '+(st.netProfit<0?'Loss':'Profit')+': '+money(st.netProfit)+'*',
+    profitFormulaText(st),
+    '*Average Rate / Bottle: '+money(st.averageRate)+'*',
+    averageFormulaText(st),''];
+  dailyClosingRows(st).forEach(function(row){ lines.push(row[0]+': '+row[1]); });
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+function dailyClosingPdf(mode){
+  var st=dailyClosingStats(), r=st.range;
+  deliverPdf({title:'Daily Closing — Night Summary',subtitle:r.label,
+    meta:[['Period',r.label],['Cash Remaining in Hand',money(st.cashRemaining)],
+          ['Average Rate / Bottle',money(st.averageRate)],
+          ['Bottles Delivered',String(st.bottlesDelivered)],
+          ['Total Sale Value',money(st.totalSaleValue)],
+          ['Refill Purchase',st.purchaseQty+' bottles ('+money(st.purchaseCost)+')'],
+          ['Expenses Total',money(st.expensesTotal)],
+          ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
+          ['Credit Given',money(st.creditGiven)],
+          ['Supplier Payable (Now)',money(st.supplierPayableNow)]],
+    head:['Item','Amount / Count'],widths:[3.2,1.7],align:['left','right'],
+    rows:dailyClosingRows(st),
+    totals:[['Cash Remaining in Hand',money(st.cashRemaining)],
+            ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
+            ['Average Rate / Bottle',money(st.averageRate)],
+            ['Supplier Payable Remaining (Now)',money(st.supplierPayableNow)],
+            ['Total Balance to Collect Now',money(st.creditBalanceNow)]]},
+    'NahrAlFirdous-DailyClosing-'+todayStr()+'.pdf',mode);
+}
+
+/* ================= MONTHLY SALE ACCOUNT + DAILY ACCOUNT =================
+   Month ka pura hisaab automatic, har din ki ek line ke saath.
+   Same formula as Daily Closing, so month total = daily lines total:
+   Average Rate = (Cash Sale + Used Coupons + Credit Given) / Bottles.
+   Cash Remaining = Opening + Received - Paid Out - Handed Over.
+   Tap any day = that day's Daily Closing (daily account). */
+var monthlyAccountMonth='';
+function monthLabel(key){
+  var names=['January','February','March','April','May','June','July','August','September','October','November','December'];
+  return names[parseInt(key.slice(5,7),10)-1]+' '+key.slice(0,4);
+}
+function shiftMonth(key,n){
+  var d=new Date(parseInt(key.slice(0,4),10),parseInt(key.slice(5,7),10)-1+n,1);
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+}
+function monthlyAccountStats(key){
+  key=/^\d{4}-\d{2}$/.test(key||'')?key:todayStr().slice(0,7);
+  var from=key+'-01';
+  var last=new Date(parseInt(key.slice(0,4),10),parseInt(key.slice(5,7),10),0).getDate();
+  var to=key+'-'+String(last).padStart(2,'0');
+  var upto=(key===todayStr().slice(0,7))?todayStr():to;
+  var totals=dailyClosingStats(from,upto);
+  totals.range={from:from,to:upto,label:monthLabel(key),short:monthLabel(key)};
+  var days=[];
+  for(var d=from;d<=upto;d=addDays(d,1)){
+    var st=dailyClosingStats(d,d); st.date=d; days.push(st);
+  }
+  return {key:key,label:monthLabel(key),from:from,to:to,totals:totals,days:days};
+}
+function monthlyAccountCard(){
+  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
+  function mini(k,v){ return '<span class="mini"><span class="k">'+k+'</span><span class="v">'+v+'</span></span>'; }
+  return '<div class="closing-card">' +
+    '<button type="button" class="closing-main" onclick="showMonthlyAccount()" ' +
+      'aria-label="Monthly Sale Account, '+esc(m.label)+'. Total sale '+money(st.totalSaleValue)+
+      '. Cash remaining '+money(st.cashRemaining)+'. Average rate per bottle '+money(st.averageRate)+
+      '. Tap for month and daily hisaab">' +
+      '<span class="closing-top"><span class="lbl">Monthly Sale Account · '+esc(m.label)+'</span>' +
+      '<span class="chev">›</span></span>' +
+      '<span class="closing-cash-lbl">Total Sale This Month</span>' +
+      '<span class="closing-cash">'+money(st.totalSaleValue)+'</span>' +
+      '<span class="closing-formula">Cash sale '+money(st.cashSaleValue)+' + Used coupons '+money(st.couponUsedValue)+
+        ' + Credit given '+money(st.creditBottle)+' · '+st.bottlesDelivered+' bottles delivered</span>' +
+      '<span class="closing-avg"><b>Average Rate / Bottle: '+money(st.averageRate)+'</b>' +
+        '<small>'+esc(averageFormulaText(st))+'</small>' +
+        '<small><b>Net '+(st.netProfit<0?'Loss':'Profit')+': '+money(st.netProfit)+'</b> \u00b7 '+esc(profitFormulaText(st))+'</small></span>' +
+      '<span class="closing-grid">' +
+        mini('Cash Remaining',money(st.cashRemaining)) +
+        mini('Collections Taken',money(st.collectionsTotal)) +
+        mini('Credit Given',money(st.creditGiven)) +
+        mini('Refill Purchase',st.purchaseQty+' bottles \u00b7 '+money(st.purchaseCost)) +
+        mini('Expenses',money(st.expensesTotal)) +
+        mini('Supplier Payable (Now)',money(st.supplierPayableNow)) +
+        mini('Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)) +
+        mini('Paid to Supplier',money(st.supplierPaid)) +
+      '</span>' +
+      '<span class="closing-formula" style="margin-top:9px">Tap for month total + har din ki line — kisi din par tap karo, us din ka pura hisaab khul jayega</span>' +
+    '</button>' +
+    '<div class="closing-actions">' +
+      '<button type="button" class="btn magenta pdf" onclick="monthlyAccountPdf(\'download\')">'+icon('pdf')+'PDF</button>' +
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(monthlyAccountWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a>' +
+    '</div></div>';
+}
+function setMonthlyAccountMonth(key){ monthlyAccountMonth=key; showMonthlyAccount(); }
+function openDayAccount(date){
+  dateFilter.preset='range'; dateFilter.from=date; dateFilter.to=date;
+  showDailyClosing();
+}
+function showMonthlyAccount(){
+  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals, t=todayStr();
+  var dayRows=m.days.slice().reverse().map(function(d){
+    var active=d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost;
+    return '<button type="button" class="month-day'+(d.date===t?' today':'')+'" onclick="openDayAccount(\''+d.date+'\')" ' +
+      'aria-label="'+esc(fmtDateDay(d.date))+'. Sale '+money(d.totalSaleValue)+', '+d.bottlesDelivered+
+      ' bottles. Tap for this day full hisaab">' +
+      '<span class="md-top"><span class="md-date">'+esc(fmtDateDay(d.date))+(d.date===t?' · Today':'')+'</span>' +
+      '<span class="md-sale">'+money(d.totalSaleValue)+'</span></span>' +
+      '<span class="md-meta">'+(active
+        ? d.bottlesDelivered+' bottles · Cash sale <b>'+money(d.cashSaleValue)+'</b> · Coupons used <b>'+d.couponUsedCount+' ('+money(d.couponUsedValue)+')</b> · Credit <b>'+money(d.creditGiven)+'</b><br>' +
+          'Collections <b>'+money(d.collectionsTotal)+'</b> · Refill <b>'+d.purchaseQty+' bottles ('+money(d.purchaseCost)+')</b> · Paid supplier <b>'+money(d.supplierPaid)+'</b><br>' +
+          'Expenses <b>'+money(d.expensesTotal)+'</b> · Net '+(d.netProfit<0?'Loss':'Profit')+' <b>'+money(d.netProfit)+'</b> · Avg rate <b>'+money(d.averageRate)+'/bottle</b><br>' +
+          'Cash remaining (day end) <b>'+money(d.cashRemaining)+'</b> · Tap for full day hisaab ›'
+        : 'No sale this day · Cash remaining <b>'+money(d.cashRemaining)+'</b> · Tap to see ›') +
+      '</span></button>';
+  }).join('');
+  openSheet('<h2>Monthly Sale Account</h2>' +
+    '<div class="sub">'+esc(m.label)+' · month total + har din ka hisaab, sab automatic</div>' +
+    '<div class="month-nav">' +
+      '<button type="button" class="btn ghost" aria-label="Previous month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,-1)+'\')">‹ Prev</button>' +
+      '<input type="month" aria-label="Select month" value="'+esc(m.key)+'" onchange="if(this.value)setMonthlyAccountMonth(this.value)" />' +
+      '<button type="button" class="btn ghost" aria-label="Next month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,1)+'\')">Next ›</button></div>' +
+    '<div class="closing-card" style="margin-bottom:12px">' +
+      '<span class="closing-cash-lbl" style="margin-top:0">Cash Remaining in Hand · '+esc(m.label)+'</span>' +
+      '<span class="closing-cash"'+(st.cashRemaining<0?' style="color:#FFB3A7"':'')+'>'+money(st.cashRemaining)+'</span>' +
+      '<span class="closing-formula">Opening '+money(st.opening)+' + Received '+money(st.cashIn)+
+        ' − Paid Out '+money(st.cashOut)+' − Handed Over '+money(st.handedOver)+' = '+money(st.cashRemaining)+'</span>' +
+      '<span class="closing-avg"><b>Average Rate / Bottle: '+money(st.averageRate)+'</b>' +
+        '<small>'+esc(averageFormulaText(st))+'</small></span></div>' +
+    '<div class="bold" style="margin:4px 0 7px">Month Total · '+esc(m.label)+'</div><div class="summary-box">' +
+      closingRow('Total sale value ('+st.bills+' bills)',money(st.totalSaleValue)) +
+      closingRow('Cash sale value (paid on bottle bills)',money(st.cashSaleValue),'green') +
+      (st.otherPaidValue>0?closingRow('Other paid on bills (cheque / bank / card)',money(st.otherPaidValue)):'') +
+      closingRow('Used coupons value ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
+      closingRow('Credit given — total ('+st.creditBills+' bills · '+st.creditCustomers+' customers)',money(st.creditGiven),'red') +
+      closingRow('Credit given — bottles (average mein)',money(st.creditBottle)) +
+      closingRow('Bottles delivered',String(st.bottlesDelivered)) +
+      '<div class="row-between grand"><span>Average rate / bottle</span><span>'+money(st.averageRate)+'</span></div>' +
+      '<div class="small muted" style="margin-top:5px">'+esc(averageFormulaText(st))+'</div></div>' +
+    profitBoxHtml(st,'Month Profit / Loss — Step by Step') +
+    '<div class="bold" style="margin:4px 0 7px">Money · '+esc(m.label)+'</div><div class="summary-box">' +
+      closingRow('Opening cash',money(st.opening)) +
+      closingRow('+ Cash sale',money(st.cashSaleValue),'green') +
+      closingRow('+ Collections — cash (total taken '+money(st.collectionsTotal)+')',money(st.cashCollections),'green') +
+      closingRow('+ Coupon sale — cash (sold '+st.couponsSold+' coupons · '+money(st.couponSaleValue)+')',money(st.couponCashSale),'green') +
+      closingRow('+ Other cash in',money(st.otherCashIn)) +
+      closingRow('− Expenses — cash (total expenses '+money(st.expensesTotal)+')',money(st.cashExpenses),'red') +
+      closingRow('− Paid to supplier — cash (total paid '+money(st.supplierPaid)+')',money(st.supplierPaidCash),'red') +
+      closingRow('− Other cash out',money(st.otherCashOut),'red') +
+      closingRow('− Handed over (recorded)',money(st.handedOver),'red') +
+      '<div class="row-between grand"><span>Cash remaining in hand</span><span>'+money(st.cashRemaining)+'</span></div>' +
+      closingRow('Supplier payable remaining (now)',money(st.supplierPayableNow),'red') +
+      closingRow('Total balance to collect now',money(st.creditBalanceNow),'red') + '</div>' +
+    '<div class="report-send">' +
+      '<button type="button" class="btn magenta pdf" onclick="monthlyAccountPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(monthlyAccountWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
+    '<div class="actions" style="margin-top:10px">' +
+      '<button type="button" class="btn ghost" onclick="purchaseForm()">+ Refill Purchase</button>' +
+      '<button type="button" class="btn ghost" onclick="closeSheet();expenseForm()">+ Add Expense</button></div>' +
+    '<div class="bold" style="margin:14px 0 7px">Daily Account · '+esc(m.label)+'</div>' +
+    '<div class="small muted" style="margin-bottom:9px">Har din ki ek line. Kisi din par tap karo — us din ka Daily Closing khul jayega.</div>' +
+    (dayRows||'<div class="empty"><div class="big">No days yet in this month</div></div>') +
+    '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Close</button>');
+}
+function monthlyAccountWhatsAppHref(){
+  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
+  var lines=['*'+S.settings.business+' — Monthly Sale Account*',m.label,'',
+    '*Total Sale: '+money(st.totalSaleValue)+'* ('+st.bills+' bills, '+st.bottlesDelivered+' bottles)',
+    'Cash Sale: '+money(st.cashSaleValue),
+    'Used Coupons: '+st.couponUsedCount+' ('+money(st.couponUsedValue)+')',
+    'Credit Given: '+money(st.creditGiven),
+    '*Average Rate / Bottle: '+money(st.averageRate)+'*',
+    averageFormulaText(st),
+    'Collections Taken: '+money(st.collectionsTotal),
+    'Bottles Purchased / Refill: '+st.purchaseQty+' bottles ('+money(st.purchaseCost)+')',
+    'Paid to Supplier: '+money(st.supplierPaid),
+    'Supplier Payable Remaining (Now): '+money(st.supplierPayableNow),
+    'Expenses: '+money(st.expensesTotal),
+    '*Net '+(st.netProfit<0?'Loss':'Profit')+': '+money(st.netProfit)+'*',
+    profitFormulaText(st),
+    '*Cash Remaining in Hand: '+money(st.cashRemaining)+'*',
+    'Opening '+money(st.opening)+' + Received '+money(st.cashIn)+' - Paid Out '+money(st.cashOut)+' - Handed Over '+money(st.handedOver),
+    'Balance to Collect Now: '+money(st.creditBalanceNow),'','*Daily Account*'];
+  m.days.forEach(function(d){
+    if(!(d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost)) return;
+    lines.push(fmtDate(d.date)+' · Sale '+money(d.totalSaleValue)+' · '+d.bottlesDelivered+' bottles · Cash '+money(d.cashSaleValue)+
+      ' · Coupon '+money(d.couponUsedValue)+' · Credit '+money(d.creditGiven)+
+      ' · Collections '+money(d.collectionsTotal)+
+      ' · Refill '+d.purchaseQty+' bottles ('+money(d.purchaseCost)+', paid '+money(d.supplierPaid)+')'+
+      ' · Expenses '+money(d.expensesTotal)+' · Net '+(d.netProfit<0?'Loss ':'Profit ')+money(d.netProfit)+
+      ' · Avg '+money(d.averageRate)+' · Cash left '+money(d.cashRemaining));
+  });
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+function monthlyAccountPdf(mode){
+  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
+  deliverPdf({landscape:true,title:'Monthly Sale Account',subtitle:m.label+' · month total + daily account',
+    meta:[['Month',m.label],['Total Sale Value',money(st.totalSaleValue)],
+          ['Cash Sale Value',money(st.cashSaleValue)],
+          ['Used Coupons',st.couponUsedCount+' ('+money(st.couponUsedValue)+')'],
+          ['Credit Given',money(st.creditGiven)],
+          ['Bottles Delivered',String(st.bottlesDelivered)],
+          ['Average Rate / Bottle',money(st.averageRate)],
+          ['Average Formula','(Cash Sale + Used Coupons + Credit) / Bottles'],
+          ['Collections Taken',money(st.collectionsTotal)],
+          ['Refill Purchase',st.purchaseQty+' bottles ('+money(st.purchaseCost)+')'],
+          ['Paid to Supplier',money(st.supplierPaid)],
+          ['Supplier Payable (Now)',money(st.supplierPayableNow)],
+          ['Expenses',money(st.expensesTotal)],
+          ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
+          ['Cash Remaining in Hand',money(st.cashRemaining)]],
+    head:['Date','Sale','Bottles','Cash Sale','Coupon Used','Credit','Collections','Refill Qty','Refill Cost','Paid Supplier','Expenses','Net Profit','Avg Rate','Cash Left'],
+    note:'All amounts in AED. Net Profit = Total Sale - Refill Purchase - Expenses. Average = (Cash Sale + Used Coupons + Credit) / Bottles. Cash Left = cash remaining at day end.',
+    widths:[1.05,0.9,0.75,0.95,1.05,0.85,1.05,0.85,0.95,1.05,0.9,0.95,0.85,0.95],
+    align:['left','right','right','right','right','right','right','right','right','right','right','right','right','right'],
+    rows:pdfRowsOrEmpty(m.days.map(function(d){
+      function n(x){ return num(x).toFixed(2); }
+      return [fmtDate(d.date).replace(/ \d{4}$/,''),n(d.totalSaleValue),d.bottlesDelivered,n(d.cashSaleValue),
+              d.couponUsedCount+' ('+n(d.couponUsedValue)+')',n(d.creditGiven),
+              n(d.collectionsTotal),d.purchaseQty,n(d.purchaseCost),n(d.supplierPaid),
+              n(d.expensesTotal),n(d.netProfit),n(d.averageRate),n(d.cashRemaining)]; }),
+      14,'No days in this month'),
+    totals:[['Total Sale - '+m.label,money(st.totalSaleValue)],
+            ['Cash Sale Value',money(st.cashSaleValue)],
+            ['Used Coupons Value ('+st.couponUsedCount+')',money(st.couponUsedValue)],
+            ['Credit Given',money(st.creditGiven)],
+            ['Bottles Delivered',String(st.bottlesDelivered)],
+            ['Average Rate / Bottle',money(st.averageRate)],
+            ['Collections Taken',money(st.collectionsTotal)],
+            ['Step 1 - Total Sale Value',money(st.totalSaleValue)],
+            ['Step 2 - Minus Refill Purchase ('+st.purchaseQty+' bottles)',money(st.purchaseCost)],
+            ['Paid to Supplier',money(st.supplierPaid)],
+            ['Supplier Payable Remaining (This Month)',money(st.supplierPayablePeriod)],
+            ['Supplier Payable Remaining (Now)',money(st.supplierPayableNow)],
+            ['Step 3 - Minus Expenses',money(st.expensesTotal)],
+            ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
+            ['Opening Cash',money(st.opening)],
+            ['Cash Received',money(st.cashIn)],
+            ['Cash Paid Out',money(st.cashOut)],
+            ['Handed Over',money(st.handedOver)],
+            ['Cash Remaining in Hand',money(st.cashRemaining)],
+            ['Balance to Collect Now',money(st.creditBalanceNow)]]},
+    'NahrAlFirdous-MonthlyAccount-'+m.key+'.pdf',mode);
 }
 
 /* Chart buckets follow the selected date/range */
@@ -2835,7 +3425,10 @@ function dashboardHtml(){
     '<div class="hero"><div class="label">SALE \u00b7 '+esc(r.label.toUpperCase())+'</div>' +
     '<div class="amount">'+money(saleTotal)+'</div>' +
     '<div class="meta">'+periodSales.length+' bills \u00b7 '+bottlesPeriod+' bottles delivered \u00b7 Money taken '+money(collPeriod)+
-    ' \u00b7 Credit given '+money(creditGivenStats().total)+'</div></div>' +
+    ' \u00b7 Credit given '+money(creditGivenStats().total)+
+    '<br>Average rate / bottle: <b>'+money(dailyClosingStats().averageRate)+'</b></div></div>' +
+    dailyClosingCard() +
+    monthlyAccountCard() +
     creditGivenCard() +
     bottleFlowCards() +
     couponsUsedTodayCard() +
@@ -2954,6 +3547,7 @@ function homeHtml(){
         : '<button class="btn" style="background:#fff;color:var(--blue)" onclick="tripStartForm()">START TRIP</button>') +
       '<button class="btn" style="background:var(--gold);color:#fff" onclick="go(\'delivery\')">'+weekdayCode(tripTarget)+' Customers ('+pendingCustomersFor(tripTarget).length+')</button>' +
     '</div></div>' +
+    dailyClosingCard() +
     bottleFlowCards() +
     creditGivenCard() +
     couponsUsedTodayCard() +
@@ -3003,16 +3597,9 @@ function tripEndForm(){
     trip.endMeter=d.endMeter; trip.status='ended';
     trip.endTime=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
     logAudit('Ended','Trip',(trip.salesman||'Salesman')+' · meter '+trip.startMeter+' → '+trip.endMeter);
-    save(); render(); toast('Trip ended');
+    save(); render(); toast('Trip ended — Daily Closing ready');
     if(d.gps) getGps(function(gps){ if(gps){ trip.endGps=gps; save(); } });
-    receiptSheet('Trip Summary',(trip.vehicle||'')+(trip.salesman?' · '+trip.salesman:''),[['Date',fmtDate(trip.date)],['Start',trip.startTime||'-'],['End',trip.endTime||'-'],['Meter',(trip.startMeter||'-')+' to '+(trip.endMeter||'-')]],
-      {title:'Trip Summary',subtitle:fmtDate(trip.date),meta:[['Vehicle',trip.vehicle||'-'],['Salesman',trip.salesman||'-'],['Start Time',trip.startTime||'-'],['End Time',trip.endTime||'-']],
-       head:['Detail','Value'],widths:[3,1.6],align:['left','right'],
-       rows:[['Start meter',trip.startMeter||'-'],['End meter',trip.endMeter||'-'],
-             ['Distance',(trip.startMeter&&trip.endMeter)?String(num(trip.endMeter)-num(trip.startMeter))+' km':'-'],
-             ['Today sale',money(sumBy(salesOn(todayStr()),function(x){return x.total;}))]],
-       totals:[['Today Sale',money(sumBy(salesOn(todayStr()),function(x){return x.total;}))]]},
-      'NahrAlFirdous-Trip-'+trip.date+'.pdf');
+    setDatePreset('today'); showDailyClosing('Trip ended');
   });
 }
 /* ================= customers ================= */
@@ -4503,7 +5090,16 @@ function reportData(type){
     var rows=S.sales.filter(function(s){return inRange(s.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
     return {title:'Sales Report',range:r,head:['Date','Bill','Customer','Full','Empty','Total','Due'],
       rows:rows.map(function(s){var c=custById(s.customerId);return [fmtDate(s.date),'#'+s.no,c?c.name:'',s.qty,s.emptyReturned,money(s.total),money(s.balanceDue)];}),
-      totals:[['Total Sales',money(sumBy(rows,function(s){return s.total;}))],['Bottles Delivered',String(sumBy(rows,function(s){return s.qty;}))],['Coupons Used',String(sumBy(rows,function(s){return s.couponUsed||0;}))+' ('+money(sumBy(rows,couponUsedValue))+')'],['Balance Due',money(sumBy(rows,function(s){return s.balanceDue;}))]],
+      totals:(function(){ var dc=dailyClosingStats();
+        var paidBill=function(x){return Math.min(Math.max(0,x.paid||0),Math.max(0,x.total||0));};
+        var part={cashSaleValue:sumBy(rows.filter(function(x){return x.payMode==='Cash';}),paidBill),
+          otherPaidValue:sumBy(rows.filter(function(x){return ['Cash','Coupon','Credit'].indexOf(x.payMode||'Cash')<0;}),paidBill),
+          couponUsedCount:sumBy(rows,function(x){return x.couponUsed||0;}),
+          couponUsedValue:sumBy(rows,couponUsedValue),
+          creditBottle:sumBy(rows,function(x){return x.balanceDue||0;}),
+          bottlesDelivered:sumBy(rows,function(x){return x.qty||0;})};
+        part.averageRate=part.bottlesDelivered?(part.cashSaleValue+part.otherPaidValue+part.couponUsedValue+part.creditBottle)/part.bottlesDelivered:0;
+        return [['Total Sales',money(sumBy(rows,function(x){return x.total||0;}))],['Bottles Delivered',String(part.bottlesDelivered)],['Cash Sale Value',money(part.cashSaleValue)],['Used Coupons Value',part.couponUsedCount+' ('+money(part.couponUsedValue)+')'],['Credit Given (bottles)',money(part.creditBottle)],['Average Rate / Bottle',money(part.averageRate)],['Average Formula',averageFormulaText(part)],['Cash Remaining in Hand',money(dc.cashRemaining)]]; })(),
       csv:rows.map(function(s){var c=custById(s.customerId);return [s.date,s.no,c?c.name:'',s.qty,s.emptyReturned,s.rate,s.amount,s.vat,s.total,s.payMode,s.paid,s.balanceDue];}),
       csvHead:['Date','Bill','Customer','Full','Empty','Rate','Amount','VAT','Total','Payment','Paid','Due']};
   }
@@ -4730,7 +5326,7 @@ function reportCards(){
      headline:money(sumBy(sales,function(x){return x.total;})),
      headlineLabel:'Total sale \u00b7 '+r.short,
      sub:sales.length+' bill'+(sales.length===1?'':'s')+' \u00b7 '+
-       sumBy(sales,function(x){return x.qty||0;})+' bottles delivered'},
+       sumBy(sales,function(x){return x.qty||0;})+' bottles \u00b7 Avg '+money(dailyClosingStats().averageRate)+'/bottle'},
     {type:'collections',icon:'collection',cls:'green',label:'Money Taken',bigCls:'green',
      big:moneyShort(sumBy(coll,function(x){return x.amount;})),
      headline:money(sumBy(coll,function(x){return x.amount;})),
@@ -4823,8 +5419,10 @@ function reportsHtml(){
   var headline=card?card.headline:(data.totals.length?data.totals[0][1]:String(data.rows.length));
   var headlineLabel=card?card.headlineLabel:(data.totals.length?data.totals[0][0]:'Records');
   return '<h1 class="view-title">Reports</h1>' +
-    helpHint('Pick the date, then tap PDF or WhatsApp on any card. Tap a card for details.') +
+    helpHint('Daily Closing and Monthly Sale Account are automatic. Tap a card, or PDF / WhatsApp in 1 tap.') +
     dateFilterBar() +
+    dailyClosingCard() +
+    monthlyAccountCard() +
     '<div class="report-grid">' + cards.map(function(c){
       var active=reportFilter.type===c.type;
       return '<div class="report-card'+(active?' active':'')+'">' +
@@ -5057,7 +5655,7 @@ function pdfText(s){
 }
 function buildPdf(doc, logo){
   /* doc: {title, subtitle, meta:[[k,v]..], head:[], rows:[[]], widths:[fractions], totals:[[k,v]..], note} */
-  var W=595,H=842,M=42,CW=W-M*2;
+  var W=doc.landscape?842:595,H=doc.landscape?595:842,M=42,CW=W-M*2;
   var pages=[], ops=[], y=0;
   function rgb(hex){ var n=parseInt(hex.slice(1),16); return (((n>>16)&255)/255).toFixed(3)+' '+(((n>>8)&255)/255).toFixed(3)+' '+((n&255)/255).toFixed(3); }
   function text(x,yy,str,size,bold,color,align){
@@ -5344,6 +5942,9 @@ function dashboardPdf(mode){
     head:['Date / Month','Bills','Bottles','Sales'],widths:[2,1,1,1.4],align:['left','right','right','right'],
     rows:rows,
     totals:[['Sales ('+r.short+')',money(saleTotal)],
+            ['Average Rate / Bottle ('+r.short+')',money(dailyClosingStats().averageRate)],
+            ['Average Formula',averageFormulaText(dailyClosingStats())],
+            ['Cash Remaining in Hand ('+r.short+')',money(dailyClosingStats().cashRemaining)],
             ['Full Loaded - Sold = Remaining in Vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
             ['Empty in Vehicle (Returned - Unloaded) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Cash Received ('+r.short+')',money(sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
@@ -5367,7 +5968,10 @@ function homePdf(mode){
           ['Trip Started',trip?(fmtDate(trip.date)+' '+(trip.startTime||'')):'-'],
           ['Start Meter',trip?trip.startMeter||'-':'-']],
     head:['Item','Count / Amount'],widths:[3,1.6],align:['left','right'],
-    rows:[['Sale ('+r.short+')',money(sumBy(dfFilter(visibleSales()),function(x){return x.total;}))],
+    rows:[['Daily Closing - Cash Remaining in Hand ('+r.short+')',money(dailyClosingStats().cashRemaining)],
+          ['Average Rate / Bottle ('+r.short+')',money(dailyClosingStats().averageRate)],
+          ['Average Formula',averageFormulaText(dailyClosingStats())],
+          ['Sale ('+r.short+')',money(sumBy(dfFilter(visibleSales()),function(x){return x.total;}))],
           ['Bills ('+r.short+')',dfFilter(visibleSales()).length],
           ['Full loaded - sold = remaining in vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
           ['Empty in vehicle (returned - unloaded) ('+r.short+')',bottleFlowStats().emptyInVehicle],
