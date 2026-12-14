@@ -817,6 +817,8 @@ header.topbar .brand .name{font-size:15px}
   #print-area{display:block!important;padding:24px}
 }
 #print-area{display:none}
+.help-hint,.hint,.wiz-sub,.report-tap,.sheet .sub:empty{display:none!important}
+.empty{padding:22px 16px}
 </style>
 </head>
 <body>
@@ -935,7 +937,7 @@ function dateFilterBar(refresh){
   var r=dateRange();
   var presets=[['today','Today'],['range','From \u2013 To']];
   return '<div class="date-filter" role="group" aria-label="Select date">' +
-    '<div class="df-row"><div class="df-showing">Showing: <b>'+esc(r.label)+'</b></div>' +
+    '<div class="df-row"><div class="df-showing"><b>'+esc(r.label)+'</b></div>' +
     '<div class="df-chips">'+presets.map(function(p){
       return '<button type="button" class="df-chip'+(dateFilter.preset===p[0]?' active':'')+
         '" onclick="setDatePreset(\''+p[0]+'\');'+refresh+'">'+p[1]+'</button>';
@@ -1025,17 +1027,15 @@ function scheduledCustomersFor(dateStr){
 function deliveryDayBadges(c,highlightDate){
   var p=customerSchedule(c), today=weekdayCode(highlightDate||todayStr());
   if(p.every) return '<div class="day-badges"><span class="day-badge every">Delivery: Every Day</span></div>';
-  if(p.unset) return '<div class="day-badges"><span class="day-badge unset">Delivery: Every Day \u00b7 no day set</span></div>';
+  if(p.unset) return '<div class="day-badges"><span class="day-badge unset">Delivery: Every Day</span></div>';
   return '<div class="day-badges">'+p.days.map(function(d){
     return '<span class="day-badge'+(d===today?' today':'')+'">'+d+'</span>';
   }).join('')+'</div>';
 }
 function deliveryDaysSummary(value){
   var p=parseDeliveryDays(value);
-  if(p.every) return 'Selected: Every Day \u2014 customer will show in Trip / Delivery every day.';
-  if(p.unset) return 'No day selected \u2014 customer will show every day (Every Day). Select days to show the customer only on those days.';
-  return 'Selected: '+p.days.join(', ')+' \u2014 Trip / Delivery on '+p.days.map(function(d){return DELIVERY_DAY_FULL[d];}).join(' and ')+
-    ' only, not on other days.';
+  if(p.every||p.unset) return 'Every Day';
+  return p.days.join(', ');
 }
 function dayPickerHtml(c){
   var p=c?customerSchedule(c):{every:true,unset:false,days:DELIVERY_DAYS.slice()};
@@ -1056,7 +1056,7 @@ function dayPickerHtml(c){
     '</div>' +
     '<input type="hidden" name="deliveryDays" id="cust-delivery-days" value="'+esc(value)+'" />' +
     '<div class="day-summary" id="day-summary">'+esc(deliveryDaysSummary(value))+'</div>' +
-    '<div class="hint">Only customers scheduled for that day will show in Trip / Delivery \u2014 customers for other days will not. All Customers shows everyone with their delivery days.</div></div>';
+    '</div>';
 }
 function toggleDeliveryDay(btn){
   var picker=document.getElementById('day-picker'); if(!picker) return;
@@ -1213,34 +1213,8 @@ function goBack(){
   else goHome();
 }
 function goHome(){ navStack=[]; view='home'; viewParam=null; closeSheet(); render(); }
-var VIEW_HINTS={
-  customers:'Tap SALE to sell bottles. Tap a name search to find a customer fast.',
-  delivery:'Only today\u2019s customers are here. Tap SALE, then follow the steps.',
-  pending:'These customers still need a visit. Tap SALE to deliver.',
-  collections:'Tap Collect Money, pick the customer, check the amount, tap Save.',
-  credit:'Customers who must pay. Tap Take Money.',
-  coupons:'Tap Sell Coupons. The amount is made for you automatically.',
-  bottlesOut:'Bottles with customers. Tap ISSUE to give, RETURN to take back.',
-  dispensersOut:'Tap ISSUE to give a dispenser, RETURN to take one back.',
-  stock:'Tap Loading to load full bottles. Use + and \u2212, no typing needed.',
-  cash:'Money in and money out. Check the date at the top.',
-  orders:'Open orders first. Tap an order to deliver it.',
-  alerts:'Tap an alert to fix it. Red means urgent.',
-  settings:'Search a setting, change it, tap Save Settings at the top.',
-  setup:'Follow the steps one by one. You can stop and come back.',
-  export:'Tap Download Full Backup at the top and keep the file safe.',
-  expenses:'Tap Add Expense for fuel, salary and other costs.',
-  service:'Complaints and service jobs. Tap one to update it.',
-  products:'Products and prices used in bills.',
-  accounts:'Collection and cash statement for the date you pick.',
-  staff:'Salesmen and their trips.',
-  beats:'Areas and vehicles.',
-  suppliers:'Suppliers and purchases.',
-  audit:'History — who added, changed or deleted things.'
-};
-function helpHint(text){
-  return '<div class="help-hint"><span class="hh-ic">?</span><span>'+esc(text)+'</span></div>';
-}
+var VIEW_HINTS={};
+function helpHint(){ return ''; }
 function flowBarHtml(){
   /* Back + search in ONE row, no hint block: content starts right away,
      less scrolling on every screen. */
@@ -1344,7 +1318,7 @@ function easySearchHtml(placeholder,compact){
     staff:'Search salesman, area, vehicle...',beats:'Search area or vehicle...',
     suppliers:'Search supplier or purchase...',settings:'Search settings - e.g. price, PIN, backup...',
     setup:'Search setup steps...',export:'Search download, backup, statement...',
-    reports:'Search below \u2014 name or amount\u2026'
+    reports:'Search'
   }[view]||'Search this screen...');
   return '<div class="easy-search"><div class="searchbar">' +
     '<input type="search" aria-label="Search this screen" placeholder="'+esc(ph)+'" autocomplete="off" ' +
@@ -1563,7 +1537,7 @@ function openSheet(html){
 }
 function closeSheet(){ document.getElementById('sheet-root').innerHTML=''; }
 function field(label, inner, hint){
-  return '<div class="field"><label>'+label+'</label>'+inner+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>';
+  return '<div class="field"><label>'+label+'</label>'+inner+'</div>';
 }
 function customerOptions(selectedId){
   var list=visibleCustomers().filter(function(c){return !c.deleted;});
@@ -1663,12 +1637,12 @@ function pinFriendlyError(body){
 }
 function pinTitles(){
   if(pinMode==='set') return pinStep===1
-    ? ['Create Your PIN', 'Choose a 6-digit PIN. The app opens with this PIN only — no email or password needed. Do not share your PIN with anyone.']
-    : ['Enter PIN Again', 'Enter the same PIN once more to confirm.'];
+    ? ['Create PIN','6-digit PIN']
+    : ['PIN Again',''];
   if(pinMode==='reset') return pinStep===1
-    ? ['Create New PIN', 'Choose a new 6-digit PIN. The app will open with this new PIN.']
-    : ['Enter New PIN Again', 'Enter the same new PIN once more to confirm.'];
-  return ['Enter PIN', 'Enter your PIN to open the app.'];
+    ? ['New PIN','6-digit PIN']
+    : ['New PIN Again',''];
+  return ['Enter PIN',''];
 }
 function pinHtml(){
   var t = pinTitles(), dots = '', i;
@@ -1690,8 +1664,8 @@ function pinHtml(){
         (pinNeedConfirm ? '<button type="button" class="pin-link" onclick="resendConfirmEmail()">Resend confirmation email</button>' : '') +
         ((pinMode==='login' || (pinMode==='set' && pinStep===1))
           ? '<button type="button" class="pin-link" onclick="forgotPin()">Forgot PIN</button>' : '') +
-        '<button type="button" class="pin-link muted-link" onclick="showInstall()">Install App — Add to Home Screen</button>' +
-        '<button type="button" class="pin-link" onclick="openCustomerMode()">Customer Order — Order Water</button>' +
+        '<button type="button" class="pin-link muted-link" onclick="showInstall()">Install App</button>' +
+        '<button type="button" class="pin-link" onclick="openCustomerMode()">Customer Order</button>' +
       '</div>' +
     '</div></div></div>';
 }
@@ -1924,11 +1898,10 @@ function handleAuthHash(){
 /* ----- settings: change PIN ----- */
 function pinSettingsHtml(){
   return '<div class="card"><div class="bold" style="margin-bottom:6px">PIN Code</div>' +
-    '<p class="muted small">The app opens with your PIN only — no email or password needed. Do not share your PIN with anyone.</p>' +
     '<button class="btn magenta block" onclick="showChangePin()">Change PIN</button></div>';
 }
 function showChangePin(){
-  openSheet('<h2>Change PIN</h2><div class="sub">Enter your current PIN and a new PIN (4 to 6 digits).</div>' +
+  openSheet('<h2>Change PIN</h2>' +
     '<form id="change-pin-form">' +
       field('Current PIN','<input name="current" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="Current PIN" />') +
       field('New PIN','<input name="next" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="4 to 6 digits" />') +
@@ -2009,12 +1982,13 @@ function showMenu(){
   var openOrders=S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length;
   function item(group,iconName,cls,label,sub,action,badge,adminOnly){
     if(adminOnly&&!admin) return '';
+    var showSub=/^(\d|AED)/.test(String(sub||''))?sub:'';
     return {group:group,html:'<button class="menu-item" onclick="closeSheet();'+action+'"><span class="ic '+cls+'">'+icon(iconName)+'</span>'+
-      '<span style="flex:1;min-width:0"><span class="mt" style="display:block">'+label+'</span><span class="ms">'+sub+'</span></span>'+
+      '<span style="flex:1;min-width:0"><span class="mt" style="display:block">'+label+'</span>'+(showSub?'<span class="ms">'+showSub+'</span>':'')+'</span>'+
       (badge?'<span class="mbadge">'+badge+'</span>':'')+'</button>'};
   }
   var items=[
-    item('Daily work','cash','green','Daily Closing — Night Summary','Cash in hand, average rate per bottle, full day hisaab — PDF / WhatsApp','showDailyClosing()'),
+    item('Daily work','cash','green','Daily Closing','Cash in hand, average rate per bottle, full day hisaab — PDF / WhatsApp','showDailyClosing()'),
     item('Daily work','reports','magenta','Monthly Sale Account','Month ka pura hisaab + har din ki line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
     item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';go('customers')"),
     item('Daily work','orders','magenta','Delivery Orders',openOrders+' open orders',"go('orders')",openOrders||''),
@@ -2047,15 +2021,15 @@ function showMenu(){
   ].filter(Boolean);
   var groups=[]; items.forEach(function(i){ if(groups.indexOf(i.group)<0) groups.push(i.group); });
   openSheet('<h2>More \u2014 All Features</h2><div class="sub">'+esc(S.settings.business)+' \u00b7 '+esc(u.name)+(u.beat?' · Area: '+esc(u.beat):'')+'</div>' +
-    '<div class="searchbar"><input id="menu-search" type="search" aria-label="Search features" placeholder="Search here — e.g. expense, bottle, backup" autocomplete="off" oninput="menuSearch(this.value)" /></div>' +
+    '<div class="searchbar"><input id="menu-search" type="search" aria-label="Search features" placeholder="Search" autocomplete="off" oninput="menuSearch(this.value)" /></div>' +
     '<div id="menu-list">' +
     groups.map(function(g){
       return '<div class="menu-group">'+g+'</div>'+items.filter(function(i){return i.group===g;}).map(function(i){return i.html;}).join('');
     }).join('') +
     '<div class="menu-group">App</div>' +
-    '<button class="menu-item" onclick="showInstall()"><span class="ic teal">'+icon('install')+'</span><span><span class="mt" style="display:block">Install App</span><span class="ms">Add to Home Screen — full screen, Nahr Al Firdous icon</span></span></button>' +
-    '<button class="menu-item" onclick="logout()"><span class="ic red">'+icon('back')+'</span><span><span class="mt" style="display:block">Logout</span><span class="ms">Back to PIN screen</span></span></button>' +
-    '</div><div class="note-box" style="margin-top:14px">The app opens with your PIN only. Data saves online and also stays on this phone.</div>');
+    '<button class="menu-item" onclick="showInstall()"><span class="ic teal">'+icon('install')+'</span><span><span class="mt" style="display:block">Install App</span></span></button>' +
+    '<button class="menu-item" onclick="logout()"><span class="ic red">'+icon('back')+'</span><span><span class="mt" style="display:block">Logout</span></span></button>' +
+    '</div>');
 }
 function menuSearch(q){
   q=String(q||'').trim().toLowerCase();
@@ -2154,11 +2128,11 @@ function couponSaleTime(s){
 }
 function couponsUsedTodayCard(){
   var st=couponUsedStats(), r=st.range;
-  return '<button class="coupon-today" onclick="showCouponsUsedToday()" aria-label="Coupons used \u2014 tap to see the list">' +
+  return '<button class="coupon-today" onclick="showCouponsUsedToday()" aria-label="Coupons used">' +
     '<span class="ic">'+icon('coupon')+'</span><span style="min-width:0">' +
     '<span class="lbl" style="display:block">Coupons Used \u00b7 '+esc(r.short)+'</span>' +
     '<span class="num" style="display:block">'+st.period.count+' <small>coupons \u00b7 '+money(st.period.value)+'</small></span>' +
-    '<span class="sub2" style="display:block">'+esc(r.label)+' \u00b7 Today '+st.today.count+' \u00b7 This month '+st.month.count+' \u00b7 All time '+st.all.count+' \u00b7 Tap to see list</span>' +
+    '<span class="sub2" style="display:block">'+esc(r.label)+' \u00b7 Today '+st.today.count+' \u00b7 This month '+st.month.count+' \u00b7 All time '+st.all.count+'</span>' +
     '</span><span class="chev">\u203a</span></button>';
 }
 /* Vehicle load - every sale automatically REDUCES the full-bottle load.
@@ -2209,28 +2183,25 @@ function bottleFlowStats(from,to){
 function bottleFlowCards(){
   var st=bottleFlowStats(), r=st.range;
   var over=st.remainingFull<0;
-  var fullSub='Loaded '+st.loaded+' \u2212 Sold '+st.sold+' = '+st.remainingFull+' remaining'+
-    (st.issued>0?' (incl. issue '+st.issued+')':'')+
-    (st.pendingLoaded>0?' \u00b7 '+st.pendingLoaded+' pending approval':'')+
-    (over?' \u00b7 Warning: sold is more than loaded, check the load entry':' \u00b7 Every sale reduces the load automatically');
-  var emptySub='Empty returned '+st.emptyReturnedTotal+' \u2212 Unloaded '+st.unloaded+' = '+st.emptyInVehicle+' in vehicle'+
-    (st.pendingUnloaded>0?' \u00b7 '+st.pendingUnloaded+' pending approval':'')+
-    ' \u00b7 Tap to see list';
+  var fullSub=st.loaded+' \u2212 '+st.sold+' = '+st.remainingFull+
+    (st.pendingLoaded>0?' \u00b7 '+st.pendingLoaded+' pending':'');
+  var emptySub=st.emptyReturnedTotal+' \u2212 '+st.unloaded+' = '+st.emptyInVehicle+
+    (st.pendingUnloaded>0?' \u00b7 '+st.pendingUnloaded+' pending':'');
   return '<div class="bottle-head"><span class="ic">'+icon('bottle')+'</span>' +
-    '<div style="min-width:0"><div class="t">Vehicle Load \u00b7 Reduced by Sales</div>' +
-    '<div class="s">Showing: <b>'+esc(r.label)+'</b> \u00b7 Full remaining = Loaded \u2212 Sold</div></div></div>' +
+    '<div style="min-width:0"><div class="t">Vehicle Load</div>' +
+    '<div class="s"><b>'+esc(r.label)+'</b></div></div></div>' +
     '<div class="bottle-grid">' +
     '<button type="button" class="bottle-card delivered" onclick="go(\'stock\')" ' +
       'aria-label="Full bottles remaining in vehicle, '+esc(r.label)+': '+st.remainingFull+
-      ' (loaded '+st.loaded+', sold '+st.sold+'). Tap to see load entries">' +
-      '<span class="top"><span class="lbl">Full Bottles<br/>Remaining in Vehicle</span>' +
+      ' (loaded '+st.loaded+', sold '+st.sold+')">' +
+      '<span class="top"><span class="lbl">Full Remaining</span>' +
       '<span class="bic">'+icon('load')+'</span></span>' +
-      '<span class="num"'+(over?' style="color:#FFB3A7"':'')+'>'+st.remainingFull+' <small>full left</small></span>' +
+      '<span class="num"'+(over?' style="color:#FFB3A7"':'')+'>'+st.remainingFull+' <small>full</small></span>' +
       '<span class="sub">'+esc(r.short)+' \u00b7 '+esc(fullSub)+'</span></button>' +
     '<button type="button" class="bottle-card returned" onclick="go(\'bottlesOut\')" ' +
       'aria-label="Empty bottles in vehicle, '+esc(r.label)+': '+st.emptyInVehicle+
-      ' (empty returned '+st.emptyReturnedTotal+', unloaded '+st.unloaded+'). Tap to see the list">' +
-      '<span class="top"><span class="lbl">Empty Bottles<br/>In Vehicle</span>' +
+      ' (empty returned '+st.emptyReturnedTotal+', unloaded '+st.unloaded+')">' +
+      '<span class="top"><span class="lbl">Empty in Vehicle</span>' +
       '<span class="bic">'+icon('bottleReturn')+'</span></span>' +
       '<span class="num">'+st.emptyInVehicle+' <small>empty</small></span>' +
       '<span class="sub">'+esc(r.short)+' \u00b7 '+esc(emptySub)+'</span></button>' +
@@ -2242,7 +2213,7 @@ function vehicleLoadNoteHtml(date){
   return '<div class="card" style="padding:10px 12px"><div class="bold">Vehicle Load \u00b7 '+esc(fmtDateDay(date))+'</div>' +
     '<div class="small muted" style="margin-top:3px">Loaded <b>'+st.loaded+'</b> full \u2212 Sold <b>'+st.sold+'</b> = ' +
     '<b style="color:'+(st.remainingFull<0?'var(--red)':'var(--green)')+'">'+st.remainingFull+' full remaining in vehicle</b>' +
-    ' \u00b7 Empty returned '+st.emptyReturnedTotal+' \u2212 Unloaded '+st.unloaded+' = <b>'+st.emptyInVehicle+' empty in vehicle</b>' +
+    ' \u00b7 '+st.emptyReturnedTotal+' \u2212 '+st.unloaded+' = <b>'+st.emptyInVehicle+' empty</b>' +
     (st.remainingFull<0?'<br><b style="color:var(--red)">Warning: sold is more than loaded \u2014 check the load entry.</b>':'') +
     '</div></div>';
 }
@@ -2258,15 +2229,15 @@ function showCouponsUsedToday(){
       '<div class="bal ok">'+(s.couponUsed||0)+' coupon'+((s.couponUsed||0)===1?'':'s')+
       '<div class="small">'+money(couponUsedValue(s))+'</div></div></div></div>';
   }).join('');
-  openSheet('<h2>Coupons Used</h2><div class="sub">'+esc(st.range.label)+' \u00b7 coupons redeemed against deliveries</div>' +
+  openSheet('<h2>Coupons Used</h2><div class="sub">'+esc(st.range.label)+'</div>' +
     dateFilterBar('showCouponsUsedToday()') +
     '<div class="summary-box">' +
     '<div class="row-between grand" style="border-top:none;margin-top:0;padding-top:0"><span>Used \u00b7 '+esc(st.range.short)+'</span><span>'+st.period.count+' coupons \u00b7 '+money(st.period.value)+'</span></div>' +
-    '<div class="row-between"><span>Customers / bills</span><b>'+st.period.bills+'</b></div>' +
+    '<div class="row-between"><span>Bills</span><b>'+st.period.bills+'</b></div>' +
     '<div class="row-between"><span>Used today</span><b>'+st.today.count+' coupons \u00b7 '+money(st.today.value)+'</b></div>' +
     '<div class="row-between"><span>Used this month</span><b>'+st.month.count+' coupons · '+money(st.month.value)+'</b></div>' +
     '<div class="row-between"><span>Used all time</span><b>'+st.all.count+' coupons · '+money(st.all.value)+'</b></div></div>' +
-    (rows || '<div class="empty"><div class="big">No coupons used in this period</div>'+esc(st.range.label)+' \u2014 when a delivery is paid with coupons, it will show here.</div>') +
+    (rows || '<div class="empty"><div class="big">No coupons used in this period</div>'+esc(st.range.label)+'</div>') +
     pdfButtons("couponsUsedTodayPdf(",'Coupons Used PDF') +
     '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
 }
@@ -2324,13 +2295,13 @@ function creditGivenCard(){
   var st=creditGivenStats(), r=st.range;
   return '<button type="button" class="coupon-today credit-today" onclick="showCreditGiven()" ' +
     'aria-label="Credit given '+esc(r.label)+': '+money(st.total)+', '+st.bills+' bills, '+st.customers+
-    ' customers. Total credit balance now '+money(st.balanceNow)+'. Tap to see the list">' +
+    ' customers. To collect '+money(st.balanceNow)+'">' +
     '<span class="ic">'+icon('credit')+'</span><span style="min-width:0">' +
     '<span class="lbl" style="display:block">Credit Given \u00b7 '+esc(r.short)+'</span>' +
     '<span class="num" style="display:block">'+money(st.total)+'</span>' +
     '<span class="sub2" style="display:block">'+st.bills+' bill'+(st.bills===1?'':'s')+' \u00b7 '+
-      st.customers+' customer'+(st.customers===1?'':'s')+' \u00b7 Tap to see list</span>' +
-    '<span class="sub2" style="display:block">Total credit balance now: <b>'+money(st.balanceNow)+'</b>'+
+      st.customers+' customer'+(st.customers===1?'':'s')+'</span>' +
+    '<span class="sub2" style="display:block">To collect: <b>'+money(st.balanceNow)+'</b>'+
       (st.balanceCustomers?' ('+st.balanceCustomers+' customer'+(st.balanceCustomers===1?'':'s')+')':'')+'</span>' +
     '</span><span class="chev">\u203a</span></button>';
 }
@@ -2353,17 +2324,17 @@ function showCreditGiven(){
       (c&&(c.balance||0)>0?'<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take Money</button>':'') +
       '</div></div>';
   }).join('');
-  openSheet('<h2>Credit Given</h2><div class="sub">'+esc(r.label)+' \u00b7 pay-later amount added to customer balance</div>' +
+  openSheet('<h2>Credit Given</h2><div class="sub">'+esc(r.label)+'</div>' +
     dateFilterBar('showCreditGiven()') +
     '<div class="summary-box">' +
     '<div class="row-between grand" style="border-top:none;margin-top:0;padding-top:0"><span>Credit given \u00b7 '+esc(r.short)+'</span><span>'+money(st.total)+'</span></div>' +
     '<div class="row-between"><span>Bills / customers</span><b>'+st.bills+' bills \u00b7 '+st.customers+' customers</b></div>' +
-    '<div class="row-between"><span>Bottle bills due ('+st.bottleBills+')</span><b>'+money(st.bottleTotal)+'</b></div>' +
+    '<div class="row-between"><span>Bottles ('+st.bottleBills+')</span><b>'+money(st.bottleTotal)+'</b></div>' +
     '<div class="row-between"><span>Coupon credit ('+st.couponBills+')</span><b>'+money(st.couponTotal)+'</b></div>' +
     '<div class="row-between"><span>Collected \u00b7 '+esc(r.short)+'</span><b>'+money(st.collected)+'</b></div>' +
-    '<div class="row-between"><span>Total credit balance (now)</span><b style="color:var(--red)">'+money(st.balanceNow)+'</b></div></div>' +
+    '<div class="row-between"><span>To Collect</span><b style="color:var(--red)">'+money(st.balanceNow)+'</b></div></div>' +
     (rows || '<div class="empty"><div class="big">No credit given in this period</div>'+esc(r.label)+
-      ' \u2014 when a sale is on credit (pay later), it will show here.<br><button class="btn magenta" onclick="saleForm()">Sell Bottles</button></div>') +
+      '<br><button class="btn magenta" onclick="saleForm()">Sell Bottles</button></div>') +
     pdfButtons("creditGivenPdf(",'Credit Given PDF \u00b7 '+esc(r.short)) +
     '<button class="btn ghost block" onclick="closeSheet();go(\'credit\')">All Credit Customers</button>' +
     '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
@@ -2396,14 +2367,14 @@ function creditGivenPdf(mode){
 /* ================= DAILY CLOSING — NIGHT SUMMARY (automatic) =================
    Raat ka pura hisaab, khud ban jata hai — no manual calculation.
    Average Rate Per Bottle =
-     (Cash Sale Value + Used Coupon Value + Credit Given) / Bottles Delivered
-   Cash Sale Value = cash paid on bottle bills (old-due excess is a
+     (Cash Sale + Used Coupon Value + Credit Given) / Bottles Delivered
+   Cash Sale = cash paid on bottle bills (old-due excess is a
    collection, not sale, so it is capped at the bill total).
    Credit Given here = bottle-bill credit (balance due). Coupon-book
    credit is shown separately in the closing and is NOT counted in the
    per-bottle rate. Cheque/bank/card paid on bills, if any, is shown as
    its own part so the formula still adds up.
-   Cash Remaining in Hand =
+   Cash Remaining =
      Opening + Cash In (cash sale + cash collections + coupon cash sale
      + other cash in) - Cash Out (cash expenses + other cash out)
      - Handed Over (recorded in Reconcile Driver Cash).
@@ -2442,7 +2413,7 @@ function dailyClosingStats(from,to){
     return Math.max(0,(x.total||0)-(x.paidAmount||0)); });
   var expensesTotal=sumBy(expenses,function(x){return x.amount||0;});
   var totalSaleValue=sumBy(sales,function(x){return x.total||0;});
-  /* Net Profit/Loss = Total Sale Value - Refill Purchase - Expenses */
+  /* Net Profit/Loss = Total Sale - Refill Purchase - Expenses */
   var netProfit=totalSaleValue-purchaseCost-expensesTotal;
   var moves=inP(S.cashMoves);
   var openingLedger=sumBy(S.cashMoves.filter(function(m){return r.from&&m.date<r.from;}),
@@ -2505,27 +2476,22 @@ function dailyClosingStats(from,to){
     skipped:inP(S.skips).length,lastTrip:trips.length?trips[trips.length-1]:null};
 }
 function averageFormulaText(st){
-  if(!st.bottlesDelivered) return 'No bottles delivered yet — average rate will show here automatically';
-  return '(Cash Sale '+money(st.cashSaleValue)+
-    (st.otherPaidValue>0?' + Other Paid '+money(st.otherPaidValue):'')+
-    ' + Used Coupons '+money(st.couponUsedValue)+
-    ' + Credit Given '+money(st.creditBottle)+') ÷ '+
-    st.bottlesDelivered+' bottles = '+money(st.averageRate)+' / bottle';
+  return '('+money(st.cashSaleValue)+
+    (st.otherPaidValue>0?' + '+money(st.otherPaidValue):'')+
+    ' + '+money(st.couponUsedValue)+' + '+money(st.creditBottle)+') \u00f7 '+
+    st.bottlesDelivered+' = '+money(st.averageRate);
 }
 function profitFormulaText(st){
-  return 'Total Sale '+money(st.totalSaleValue)+' \u2212 Refill Purchase '+money(st.purchaseCost)+
-    ' \u2212 Expenses '+money(st.expensesTotal)+' = '+
-    (st.netProfit<0?'Loss ':'Profit ')+money(Math.abs(st.netProfit));
+  return money(st.totalSaleValue)+' \u2212 '+money(st.purchaseCost)+
+    ' \u2212 '+money(st.expensesTotal)+' = '+money(st.netProfit);
 }
 function profitBoxHtml(st,title){
   return '<div class="bold" style="margin:4px 0 7px">'+esc(title)+'</div><div class="summary-box">' +
-    closingRow('Step 1 \u00b7 Total sale value ('+st.bills+' bills \u00b7 '+st.bottlesDelivered+' bottles delivered)',money(st.totalSaleValue),'green') +
-    closingRow('Step 2 \u00b7 Minus: Bottles purchased / refill from supplier ('+st.purchaseQty+' bottles)',money(st.purchaseCost),'red') +
-    closingRow('Refill purchase cost ('+st.purchaseCount+' purchase'+(st.purchaseCount===1?'':'s')+')',money(st.purchaseCost)) +
-    closingRow('Paid to supplier',money(st.supplierPaid),'green') +
-    closingRow('Supplier payable remaining (this period)',money(st.supplierPayablePeriod),'red') +
-    closingRow('Supplier payable remaining (now, all time)',money(st.supplierPayableNow),'red') +
-    closingRow('Step 3 \u00b7 Minus: Expenses total ('+st.expensesCount+')',money(st.expensesTotal),'red') +
+    closingRow('Total Sale ('+st.bills+' bills \u00b7 '+st.bottlesDelivered+' bottles)',money(st.totalSaleValue),'green') +
+    closingRow('\u2212 Refill ('+st.purchaseQty+' bottles)',money(st.purchaseCost),'red') +
+    closingRow('Paid Supplier',money(st.supplierPaid),'green') +
+    closingRow('Payable',money(st.supplierPayableNow),'red') +
+    closingRow('\u2212 Expenses ('+st.expensesCount+')',money(st.expensesTotal),'red') +
     '<div class="row-between grand"><span>Net '+(st.netProfit<0?'Loss':'Profit')+'</span>' +
       '<span style="color:var(--'+(st.netProfit<0?'red':'green')+')">'+money(st.netProfit)+'</span></div>' +
     '<div class="small muted" style="margin-top:5px">'+esc(profitFormulaText(st))+'</div></div>';
@@ -2535,29 +2501,27 @@ function dailyClosingCard(){
   function mini(k,v){ return '<span class="mini"><span class="k">'+k+'</span><span class="v">'+v+'</span></span>'; }
   return '<div class="closing-card">' +
     '<button type="button" class="closing-main" onclick="showDailyClosing()" ' +
-      'aria-label="Daily Closing, '+esc(r.label)+'. Cash remaining in hand '+money(st.cashRemaining)+
-      '. Average rate per bottle '+money(st.averageRate)+'. Tap for full hisaab">' +
+      'aria-label="Daily Closing, '+esc(r.label)+'. Cash Remaining '+money(st.cashRemaining)+
+      '. Average rate '+money(st.averageRate)+'">' +
       '<span class="closing-top"><span class="lbl">Daily Closing · Night Summary · '+esc(r.short)+'</span>' +
       '<span class="chev">›</span></span>' +
-      '<span class="closing-cash-lbl">Cash Remaining in Hand</span>' +
+      '<span class="closing-cash-lbl">Cash Remaining</span>' +
       '<span class="closing-cash"'+(st.cashRemaining<0?' style="color:#FFB3A7"':'')+'>'+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-formula">Opening '+money(st.opening)+' + Received '+money(st.cashIn)+
-        ' (cash sale + collections + coupon sale) − Paid Out '+money(st.cashOut)+
-        ' (expenses + supplier + other) − Handed Over '+money(st.handedOver)+'</span>' +
-      '<span class="closing-avg"><b>Average Rate / Bottle: '+money(st.averageRate)+'</b>' +
+      '<span class="closing-formula">'+money(st.opening)+' + '+money(st.cashIn)+
+        ' \u2212 '+money(st.cashOut)+' \u2212 '+money(st.handedOver)+' = '+money(st.cashRemaining)+'</span>' +
+      '<span class="closing-avg"><b>Average Rate: '+money(st.averageRate)+'</b>' +
         '<small>'+esc(averageFormulaText(st))+'</small>' +
         '<small><b>Net '+(st.netProfit<0?'Loss':'Profit')+': '+money(st.netProfit)+'</b> \u00b7 '+esc(profitFormulaText(st))+'</small></span>' +
       '<span class="closing-grid">' +
         mini('Total Sale',money(st.totalSaleValue)) +
-        mini('Bottles Delivered',String(st.bottlesDelivered)+' · '+st.flow.remainingFull+' full left') +
+        mini('Bottles',String(st.bottlesDelivered)+' · '+st.flow.remainingFull+' left') +
         mini('Credit Given',money(st.creditGiven)) +
         mini('Collections',money(st.collectionsTotal)) +
-        mini('Refill Purchase',st.purchaseQty+' bottles \u00b7 '+money(st.purchaseCost)) +
+        mini('Refill',st.purchaseQty+' \u00b7 '+money(st.purchaseCost)) +
         mini('Expenses',money(st.expensesTotal)) +
-        mini('Supplier Payable (Now)',money(st.supplierPayableNow)) +
+        mini('Payable',money(st.supplierPayableNow)) +
         mini('Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)) +
       '</span>' +
-      '<span class="closing-formula" style="margin-top:9px">Tap for full hisaab — sale, refill, expenses, profit, credit, collections, cash</span>' +
     '</button>' +
     '<div class="closing-actions">' +
       '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'PDF</button>' +
@@ -2571,61 +2535,61 @@ function closingRow(label,value,cls){
 function showDailyClosing(note){
   var st=dailyClosingStats(), r=st.range, f=st.flow;
   var trip=st.lastTrip;
-  openSheet('<h2>Daily Closing — Night Summary</h2>' +
-    '<div class="sub">'+esc(r.label)+' · pura hisaab automatic'+(note?' · '+esc(note):'')+'</div>' +
+  openSheet('<h2>Daily Closing</h2>' +
+    '<div class="sub">'+esc(r.label)+(note?' · '+esc(note):'')+'</div>' +
     dateFilterBar('showDailyClosing()') +
     '<div class="closing-card" style="margin-bottom:12px">' +
-      '<span class="closing-cash-lbl" style="margin-top:0">Cash Remaining in Hand</span>' +
+      '<span class="closing-cash-lbl" style="margin-top:0">Cash Remaining</span>' +
       '<span class="closing-cash"'+(st.cashRemaining<0?' style="color:#FFB3A7"':'')+'>'+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-formula">Opening '+money(st.opening)+' + Received '+money(st.cashIn)+
-        ' − Paid Out '+money(st.cashOut)+' − Handed Over '+money(st.handedOver)+
+      '<span class="closing-formula">'+money(st.opening)+' + '+money(st.cashIn)+
+        ' \u2212 '+money(st.cashOut)+' \u2212 '+money(st.handedOver)+
         ' = '+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-avg"><b>Average Rate / Bottle: '+money(st.averageRate)+'</b>' +
+      '<span class="closing-avg"><b>Average Rate: '+money(st.averageRate)+'</b>' +
         '<small>'+esc(averageFormulaText(st))+'</small></span></div>' +
-    '<div class="bold" style="margin:4px 0 7px">Sale &amp; Average Rate</div><div class="summary-box">' +
-      closingRow('Total sale value ('+st.bills+' bills)',money(st.totalSaleValue)) +
-      closingRow('Cash sale value (paid on bottle bills)',money(st.cashSaleValue),'green') +
-      (st.otherPaidValue>0?closingRow('Other paid on bills (cheque / bank / card)',money(st.otherPaidValue)):'') +
-      closingRow('Used coupons value ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
-      closingRow('Credit given — bottles',money(st.creditBottle),'red') +
-      closingRow('Bottles delivered',String(st.bottlesDelivered)) +
-      '<div class="row-between grand"><span>Average rate / bottle</span><span>'+money(st.averageRate)+'</span></div>' +
+    '<div class="bold" style="margin:4px 0 7px">Sale</div><div class="summary-box">' +
+      closingRow('Total Sale ('+st.bills+' bills)',money(st.totalSaleValue)) +
+      closingRow('Cash Sale',money(st.cashSaleValue),'green') +
+      (st.otherPaidValue>0?closingRow('Other Paid',money(st.otherPaidValue)):'') +
+      closingRow('Coupons Used ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
+      closingRow('Credit — Bottles',money(st.creditBottle),'red') +
+      closingRow('Bottles Delivered',String(st.bottlesDelivered)) +
+      '<div class="row-between grand"><span>Average Rate</span><span>'+money(st.averageRate)+'</span></div>' +
       '<div class="small muted" style="margin-top:5px">'+esc(averageFormulaText(st))+'</div></div>' +
-    profitBoxHtml(st,'Profit / Loss — Step by Step') +
-    '<div class="bold" style="margin:4px 0 7px">Money — Cash in Hand</div><div class="summary-box">' +
-      closingRow('Opening cash'+(st.handedBefore>0?' (after earlier handed over '+money(st.handedBefore)+')':''),money(st.opening)) +
-      closingRow('+ Cash sale',money(st.cashSaleValue),'green') +
-      closingRow('+ Collections — cash ('+st.collectionsCount+' payments, total '+money(st.collectionsTotal)+')',money(st.cashCollections),'green') +
-      closingRow('+ Coupon sale — cash',money(st.couponCashSale),'green') +
-      closingRow('+ Other cash in',money(st.otherCashIn)) +
-      closingRow('− Expenses — cash (total expenses '+money(st.expensesTotal)+')',money(st.cashExpenses),'red') +
-      closingRow('− Paid to supplier — cash (total paid '+money(st.supplierPaid)+')',money(st.supplierPaidCash),'red') +
-      closingRow('− Other cash out',money(st.otherCashOut),'red') +
-      closingRow('− Handed over (recorded)',money(st.handedOver),'red') +
-      '<div class="row-between grand"><span>Cash remaining in hand</span><span>'+money(st.cashRemaining)+'</span></div>' +
-      closingRow('Supplier payable remaining (now)',money(st.supplierPayableNow),'red') +
-      closingRow('Total cash balance (before handed over)',money(st.closingLedger)) +
-      closingRow('Cash in hand now (all time, after all handed over)',money(st.cashNow)) + '</div>' +
-    '<div class="bold" style="margin:4px 0 7px">Credit, Coupons &amp; Collections</div><div class="summary-box">' +
-      closingRow('Credit given — total ('+st.creditBills+' bills · '+st.creditCustomers+' customers)',money(st.creditGiven),'red') +
-      closingRow('Credit given — bottles',money(st.creditBottle)) +
-      closingRow('Credit given — coupon books',money(st.creditCouponBook)) +
-      closingRow('Total balance to collect now'+(st.creditBalanceCustomers?' ('+st.creditBalanceCustomers+' customers)':''),money(st.creditBalanceNow),'red') +
-      closingRow('Collections — total taken',money(st.collectionsTotal),'green') +
-      closingRow('Collections — cash / other',money(st.cashCollections)+' / '+money(st.otherCollections)) +
+    profitBoxHtml(st,'Profit') +
+    '<div class="bold" style="margin:4px 0 7px">Cash</div><div class="summary-box">' +
+      closingRow('Opening Cash',money(st.opening)) +
+      closingRow('+ Cash Sale',money(st.cashSaleValue),'green') +
+      closingRow('+ Collections ('+st.collectionsCount+' payments, total '+money(st.collectionsTotal)+')',money(st.cashCollections),'green') +
+      closingRow('+ Coupon Sale',money(st.couponCashSale),'green') +
+      closingRow('+ Other Cash In',money(st.otherCashIn)) +
+      closingRow('− Expenses ('+money(st.expensesTotal)+')',money(st.cashExpenses),'red') +
+      closingRow('− Paid Supplier ('+money(st.supplierPaid)+')',money(st.supplierPaidCash),'red') +
+      closingRow('− Other Cash Out',money(st.otherCashOut),'red') +
+      closingRow('− Handed Over',money(st.handedOver),'red') +
+      '<div class="row-between grand"><span>Cash Remaining</span><span>'+money(st.cashRemaining)+'</span></div>' +
+      closingRow('Payable',money(st.supplierPayableNow),'red') +
+      closingRow('Cash Balance',money(st.closingLedger)) +
+      closingRow('Cash in Hand',money(st.cashNow)) + '</div>' +
+    '<div class="bold" style="margin:4px 0 7px">Credit · Coupons</div><div class="summary-box">' +
+      closingRow('Credit ('+st.creditBills+' bills · '+st.creditCustomers+' customers)',money(st.creditGiven),'red') +
+      closingRow('Credit — Bottles',money(st.creditBottle)) +
+      closingRow('Credit — Coupons',money(st.creditCouponBook)) +
+      closingRow('To Collect'+(st.creditBalanceCustomers?' ('+st.creditBalanceCustomers+' customers)':''),money(st.creditBalanceNow),'red') +
+      closingRow('Collections',money(st.collectionsTotal),'green') +
+      closingRow('Collections Cash / Other',money(st.cashCollections)+' / '+money(st.otherCollections)) +
       closingRow('Coupons used',st.couponUsedCount+' · '+money(st.couponUsedValue)) +
       closingRow('Coupons sold',st.couponsSold+' paid'+(st.couponsFree?' + '+st.couponsFree+' free':'')+' · '+money(st.couponSaleValue)) +
-      closingRow('Coupon sale — cash / credit',money(st.couponCashSale)+' / '+money(st.couponCreditSale)) +
-      closingRow('Expenses — total ('+st.expensesCount+')',money(st.expensesTotal),'red') + '</div>' +
+      closingRow('Coupon Cash / Credit',money(st.couponCashSale)+' / '+money(st.couponCreditSale)) +
+      closingRow('Expenses ('+st.expensesCount+')',money(st.expensesTotal),'red') + '</div>' +
     '<div class="bold" style="margin:4px 0 7px">Bottles</div><div class="summary-box">' +
       closingRow('Full bottles loaded',String(f.loaded)) +
-      closingRow('Bottles delivered (bills)',String(st.bottlesDelivered)) +
-      (f.issued>0?closingRow('Bottles issued (extra)',String(f.issued)):'') +
-      closingRow('Full remaining in vehicle',String(f.remainingFull),f.remainingFull<0?'red':'green') +
+      closingRow('Bottles Delivered',String(st.bottlesDelivered)) +
+      (f.issued>0?closingRow('Bottles Issued',String(f.issued)):'') +
+      closingRow('Full Remaining',String(f.remainingFull),f.remainingFull<0?'red':'green') +
       closingRow('Empty bottles returned',String(f.emptyReturnedTotal)) +
       closingRow('Empty bottles unloaded',String(f.unloaded)) +
       closingRow('Empty in vehicle',String(f.emptyInVehicle)) +
-      closingRow('Bottles with customers now',String(st.bottlesOutNow)) +
+      closingRow('Bottles Out',String(st.bottlesOutNow)) +
       closingRow('Skipped customers',String(st.skipped)) +
       (trip?closingRow('Trip'+(trip.vehicle?' · '+trip.vehicle:'')+(trip.salesman?' · '+trip.salesman:''),
         (trip.startTime||'-')+' to '+(trip.endTime||'running')+
@@ -2635,64 +2599,57 @@ function showDailyClosing(note){
     '<div class="report-send">' +
       '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
-    '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="showMonthlyAccount()">Monthly Sale Account — month + daily hisaab</button>' +
-    '<div class="actions" style="margin-top:10px">' +
-      '<button type="button" class="btn ghost" onclick="closeSheet();expenseForm()">+ Add Expense</button>' +
-      '<button type="button" class="btn ghost" onclick="purchaseForm()">+ Refill Purchase</button></div>' +
-    '<div class="actions" style="margin-top:10px">' +
-      '<button type="button" class="btn ghost" onclick="closeSheet();collectionForm()">Take Money</button>' +
-      '<button type="button" class="btn ghost" onclick="closeSheet();go(\'suppliers\')">Suppliers</button></div>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="showMonthlyAccount()">Monthly Sale Account</button>' +
     '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Close</button>');
 }
 function dailyClosingRows(st){
   var f=st.flow, trip=st.lastTrip;
   var rows=[
-    ['Total sale value ('+st.bills+' bills)',money(st.totalSaleValue)],
-    ['Cash sale value (paid on bottle bills)',money(st.cashSaleValue)]];
-  if(st.otherPaidValue>0) rows.push(['Other paid on bills (cheque / bank / card)',money(st.otherPaidValue)]);
+    ['Total Sale ('+st.bills+' bills)',money(st.totalSaleValue)],
+    ['Cash Sale',money(st.cashSaleValue)]];
+  if(st.otherPaidValue>0) rows.push(['Other Paid',money(st.otherPaidValue)]);
   rows.push(
-    ['Used coupons value ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)],
+    ['Coupons Used ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)],
     ['Credit given - bottles',money(st.creditBottle)],
     ['Bottles delivered',String(st.bottlesDelivered)],
-    ['Cash sale + Used coupons + Credit given',money(st.avgNumerator)],
-    ['Average rate / bottle',money(st.averageRate)],
-    ['Average formula',averageFormulaText(st)],
-    ['Step 1 - Total sale value',money(st.totalSaleValue)],
-    ['Step 2 - Minus refill purchase ('+st.purchaseQty+' bottles from supplier)',money(st.purchaseCost)],
-    ['Paid to supplier',money(st.supplierPaid)],
-    ['Supplier payable remaining (this period)',money(st.supplierPayablePeriod)],
-    ['Supplier payable remaining (now, all time)',money(st.supplierPayableNow)],
-    ['Step 3 - Minus expenses total',money(st.expensesTotal)],
+    ['Total',money(st.avgNumerator)],
+    ['Average Rate',money(st.averageRate)],
+    ['Average',averageFormulaText(st)],
+    ['Total Sale',money(st.totalSaleValue)],
+    ['Refill ('+st.purchaseQty+' bottles)',money(st.purchaseCost)],
+    ['Paid Supplier',money(st.supplierPaid)],
+    ['Payable',money(st.supplierPayableNow)],
+    ['Expenses',money(st.expensesTotal)],
     ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
-    ['Profit formula',profitFormulaText(st)],
-    ['Opening cash'+(st.handedBefore>0?' (after earlier handed over '+money(st.handedBefore)+')':''),money(st.opening)],
-    ['+ Cash sale',money(st.cashSaleValue)],
-    ['+ Collections - cash (total taken '+money(st.collectionsTotal)+')',money(st.cashCollections)],
-    ['+ Coupon sale - cash',money(st.couponCashSale)],
+    ['Profit',profitFormulaText(st)],
+    ['Opening Cash',money(st.opening)],
+    ['+ Cash Sale',money(st.cashSaleValue)],
+    ['+ Collections ('+money(st.collectionsTotal)+')',money(st.cashCollections)],
+    ['+ Coupon Sale',money(st.couponCashSale)],
     ['+ Other cash in',money(st.otherCashIn)],
-    ['- Expenses - cash (total expenses '+money(st.expensesTotal)+')',money(st.cashExpenses)],
-    ['- Paid to supplier - cash (total paid '+money(st.supplierPaid)+')',money(st.supplierPaidCash)],
+    ['- Expenses ('+money(st.expensesTotal)+')',money(st.cashExpenses)],
+    ['- Paid Supplier ('+money(st.supplierPaid)+')',money(st.supplierPaidCash)],
     ['- Other cash out',money(st.otherCashOut)],
-    ['- Handed over (recorded)',money(st.handedOver)],
-    ['Cash remaining in hand',money(st.cashRemaining)],
-    ['Total cash balance (before handed over)',money(st.closingLedger)],
-    ['Cash in hand now (all time, after all handed over)',money(st.cashNow)],
-    ['Credit given - total ('+st.creditBills+' bills, '+st.creditCustomers+' customers)',money(st.creditGiven)],
-    ['Credit given - coupon books',money(st.creditCouponBook)],
-    ['Total balance to collect now',money(st.creditBalanceNow)],
-    ['Collections - total taken',money(st.collectionsTotal)],
+    ['- Handed Over',money(st.handedOver)],
+    ['Cash Remaining',money(st.cashRemaining)],
+    ['Cash Balance',money(st.closingLedger)],
+    ['Cash in Hand',money(st.cashNow)],
+    ['Credit ('+st.creditBills+' bills, '+st.creditCustomers+' customers)',money(st.creditGiven)],
+    ['Credit - Coupons',money(st.creditCouponBook)],
+    ['To Collect',money(st.creditBalanceNow)],
+    ['Collections',money(st.collectionsTotal)],
     ['Coupons used',st.couponUsedCount+' ('+money(st.couponUsedValue)+')'],
     ['Coupons sold',st.couponsSold+' paid'+(st.couponsFree?' + '+st.couponsFree+' free':'')+' ('+money(st.couponSaleValue)+')'],
-    ['Expenses - total',money(st.expensesTotal)],
+    ['Expenses',money(st.expensesTotal)],
     ['Full bottles loaded',String(f.loaded)],
-    ['Bottles delivered (bills)',String(st.bottlesDelivered)]);
-  if(f.issued>0) rows.push(['Bottles issued (extra)',String(f.issued)]);
+    ['Bottles Delivered',String(st.bottlesDelivered)]);
+  if(f.issued>0) rows.push(['Bottles Issued',String(f.issued)]);
   rows.push(
-    ['Full remaining in vehicle',String(f.remainingFull)],
+    ['Full Remaining',String(f.remainingFull)],
     ['Empty bottles returned',String(f.emptyReturnedTotal)],
     ['Empty bottles unloaded',String(f.unloaded)],
     ['Empty in vehicle',String(f.emptyInVehicle)],
-    ['Bottles with customers now',String(st.bottlesOutNow)],
+    ['Bottles Out',String(st.bottlesOutNow)],
     ['Skipped customers',String(st.skipped)]);
   if(trip) rows.push(['Trip'+(trip.vehicle?' - '+trip.vehicle:'')+(trip.salesman?' - '+trip.salesman:''),
     (trip.startTime||'-')+' to '+(trip.endTime||'running')+
@@ -2702,32 +2659,32 @@ function dailyClosingRows(st){
 function dailyClosingWhatsAppHref(){
   var st=dailyClosingStats();
   var lines=['*'+S.settings.business+' — Daily Closing / Night Summary*',st.range.label,'',
-    '*Cash Remaining in Hand: '+money(st.cashRemaining)+'*',
+    '*Cash Remaining: '+money(st.cashRemaining)+'*',
     '*Net '+(st.netProfit<0?'Loss':'Profit')+': '+money(st.netProfit)+'*',
     profitFormulaText(st),
-    '*Average Rate / Bottle: '+money(st.averageRate)+'*',
+    '*Average Rate: '+money(st.averageRate)+'*',
     averageFormulaText(st),''];
   dailyClosingRows(st).forEach(function(row){ lines.push(row[0]+': '+row[1]); });
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 function dailyClosingPdf(mode){
   var st=dailyClosingStats(), r=st.range;
-  deliverPdf({title:'Daily Closing — Night Summary',subtitle:r.label,
-    meta:[['Period',r.label],['Cash Remaining in Hand',money(st.cashRemaining)],
-          ['Average Rate / Bottle',money(st.averageRate)],
+  deliverPdf({title:'Daily Closing',subtitle:r.label,
+    meta:[['Period',r.label],['Cash Remaining',money(st.cashRemaining)],
+          ['Average Rate',money(st.averageRate)],
           ['Bottles Delivered',String(st.bottlesDelivered)],
-          ['Total Sale Value',money(st.totalSaleValue)],
+          ['Total Sale',money(st.totalSaleValue)],
           ['Refill Purchase',st.purchaseQty+' bottles ('+money(st.purchaseCost)+')'],
           ['Expenses Total',money(st.expensesTotal)],
           ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
           ['Credit Given',money(st.creditGiven)],
-          ['Supplier Payable (Now)',money(st.supplierPayableNow)]],
+          ['Payable',money(st.supplierPayableNow)]],
     head:['Item','Amount / Count'],widths:[3.2,1.7],align:['left','right'],
     rows:dailyClosingRows(st),
-    totals:[['Cash Remaining in Hand',money(st.cashRemaining)],
+    totals:[['Cash Remaining',money(st.cashRemaining)],
             ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
-            ['Average Rate / Bottle',money(st.averageRate)],
-            ['Supplier Payable Remaining (Now)',money(st.supplierPayableNow)],
+            ['Average Rate',money(st.averageRate)],
+            ['Payable',money(st.supplierPayableNow)],
             ['Total Balance to Collect Now',money(st.creditBalanceNow)]]},
     'NahrAlFirdous-DailyClosing-'+todayStr()+'.pdf',mode);
 }
@@ -2768,27 +2725,24 @@ function monthlyAccountCard(){
     '<button type="button" class="closing-main" onclick="showMonthlyAccount()" ' +
       'aria-label="Monthly Sale Account, '+esc(m.label)+'. Total sale '+money(st.totalSaleValue)+
       '. Cash remaining '+money(st.cashRemaining)+'. Average rate per bottle '+money(st.averageRate)+
-      '. Tap for month and daily hisaab">' +
+      '">' +
       '<span class="closing-top"><span class="lbl">Monthly Sale Account · '+esc(m.label)+'</span>' +
       '<span class="chev">›</span></span>' +
-      '<span class="closing-cash-lbl">Total Sale This Month</span>' +
+      '<span class="closing-cash-lbl">Total Sale</span>' +
       '<span class="closing-cash">'+money(st.totalSaleValue)+'</span>' +
-      '<span class="closing-formula">Cash sale '+money(st.cashSaleValue)+' + Used coupons '+money(st.couponUsedValue)+
-        ' + Credit given '+money(st.creditBottle)+' · '+st.bottlesDelivered+' bottles delivered</span>' +
-      '<span class="closing-avg"><b>Average Rate / Bottle: '+money(st.averageRate)+'</b>' +
+      '<span class="closing-avg"><b>Average Rate: '+money(st.averageRate)+'</b>' +
         '<small>'+esc(averageFormulaText(st))+'</small>' +
         '<small><b>Net '+(st.netProfit<0?'Loss':'Profit')+': '+money(st.netProfit)+'</b> \u00b7 '+esc(profitFormulaText(st))+'</small></span>' +
       '<span class="closing-grid">' +
         mini('Cash Remaining',money(st.cashRemaining)) +
-        mini('Collections Taken',money(st.collectionsTotal)) +
+        mini('Collections',money(st.collectionsTotal)) +
         mini('Credit Given',money(st.creditGiven)) +
-        mini('Refill Purchase',st.purchaseQty+' bottles \u00b7 '+money(st.purchaseCost)) +
+        mini('Refill',st.purchaseQty+' \u00b7 '+money(st.purchaseCost)) +
         mini('Expenses',money(st.expensesTotal)) +
-        mini('Supplier Payable (Now)',money(st.supplierPayableNow)) +
+        mini('Payable',money(st.supplierPayableNow)) +
         mini('Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)) +
         mini('Paid to Supplier',money(st.supplierPaid)) +
       '</span>' +
-      '<span class="closing-formula" style="margin-top:9px">Tap for month total + har din ki line — kisi din par tap karo, us din ka pura hisaab khul jayega</span>' +
     '</button>' +
     '<div class="closing-actions">' +
       '<button type="button" class="btn magenta pdf" onclick="monthlyAccountPdf(\'download\')">'+icon('pdf')+'PDF</button>' +
@@ -2806,62 +2760,58 @@ function showMonthlyAccount(){
     var active=d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost;
     return '<button type="button" class="month-day'+(d.date===t?' today':'')+'" onclick="openDayAccount(\''+d.date+'\')" ' +
       'aria-label="'+esc(fmtDateDay(d.date))+'. Sale '+money(d.totalSaleValue)+', '+d.bottlesDelivered+
-      ' bottles. Tap for this day full hisaab">' +
+      ' bottles">' +
       '<span class="md-top"><span class="md-date">'+esc(fmtDateDay(d.date))+(d.date===t?' · Today':'')+'</span>' +
       '<span class="md-sale">'+money(d.totalSaleValue)+'</span></span>' +
       '<span class="md-meta">'+(active
         ? d.bottlesDelivered+' bottles · Cash sale <b>'+money(d.cashSaleValue)+'</b> · Coupons used <b>'+d.couponUsedCount+' ('+money(d.couponUsedValue)+')</b> · Credit <b>'+money(d.creditGiven)+'</b><br>' +
           'Collections <b>'+money(d.collectionsTotal)+'</b> · Refill <b>'+d.purchaseQty+' bottles ('+money(d.purchaseCost)+')</b> · Paid supplier <b>'+money(d.supplierPaid)+'</b><br>' +
           'Expenses <b>'+money(d.expensesTotal)+'</b> · Net '+(d.netProfit<0?'Loss':'Profit')+' <b>'+money(d.netProfit)+'</b> · Avg rate <b>'+money(d.averageRate)+'/bottle</b><br>' +
-          'Cash remaining (day end) <b>'+money(d.cashRemaining)+'</b> · Tap for full day hisaab ›'
-        : 'No sale this day · Cash remaining <b>'+money(d.cashRemaining)+'</b> · Tap to see ›') +
+          'Cash <b>'+money(d.cashRemaining)+'</b>'
+        : 'Cash <b>'+money(d.cashRemaining)+'</b>') +
       '</span></button>';
   }).join('');
   openSheet('<h2>Monthly Sale Account</h2>' +
-    '<div class="sub">'+esc(m.label)+' · month total + har din ka hisaab, sab automatic</div>' +
+    '<div class="sub">'+esc(m.label)+'</div>' +
     '<div class="month-nav">' +
       '<button type="button" class="btn ghost" aria-label="Previous month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,-1)+'\')">‹ Prev</button>' +
       '<input type="month" aria-label="Select month" value="'+esc(m.key)+'" onchange="if(this.value)setMonthlyAccountMonth(this.value)" />' +
       '<button type="button" class="btn ghost" aria-label="Next month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,1)+'\')">Next ›</button></div>' +
     '<div class="closing-card" style="margin-bottom:12px">' +
-      '<span class="closing-cash-lbl" style="margin-top:0">Cash Remaining in Hand · '+esc(m.label)+'</span>' +
+      '<span class="closing-cash-lbl" style="margin-top:0">Cash Remaining · '+esc(m.label)+'</span>' +
       '<span class="closing-cash"'+(st.cashRemaining<0?' style="color:#FFB3A7"':'')+'>'+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-formula">Opening '+money(st.opening)+' + Received '+money(st.cashIn)+
-        ' − Paid Out '+money(st.cashOut)+' − Handed Over '+money(st.handedOver)+' = '+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-avg"><b>Average Rate / Bottle: '+money(st.averageRate)+'</b>' +
+      '<span class="closing-formula">'+money(st.opening)+' + '+money(st.cashIn)+
+        ' \u2212 '+money(st.cashOut)+' \u2212 '+money(st.handedOver)+' = '+money(st.cashRemaining)+'</span>' +
+      '<span class="closing-avg"><b>Average Rate: '+money(st.averageRate)+'</b>' +
         '<small>'+esc(averageFormulaText(st))+'</small></span></div>' +
-    '<div class="bold" style="margin:4px 0 7px">Month Total · '+esc(m.label)+'</div><div class="summary-box">' +
-      closingRow('Total sale value ('+st.bills+' bills)',money(st.totalSaleValue)) +
-      closingRow('Cash sale value (paid on bottle bills)',money(st.cashSaleValue),'green') +
-      (st.otherPaidValue>0?closingRow('Other paid on bills (cheque / bank / card)',money(st.otherPaidValue)):'') +
-      closingRow('Used coupons value ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
-      closingRow('Credit given — total ('+st.creditBills+' bills · '+st.creditCustomers+' customers)',money(st.creditGiven),'red') +
-      closingRow('Credit given — bottles (average mein)',money(st.creditBottle)) +
-      closingRow('Bottles delivered',String(st.bottlesDelivered)) +
-      '<div class="row-between grand"><span>Average rate / bottle</span><span>'+money(st.averageRate)+'</span></div>' +
+    '<div class="bold" style="margin:4px 0 7px">Sale</div><div class="summary-box">' +
+      closingRow('Total Sale ('+st.bills+' bills)',money(st.totalSaleValue)) +
+      closingRow('Cash Sale',money(st.cashSaleValue),'green') +
+      (st.otherPaidValue>0?closingRow('Other Paid',money(st.otherPaidValue)):'') +
+      closingRow('Coupons Used ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
+      closingRow('Credit ('+st.creditBills+' bills · '+st.creditCustomers+' customers)',money(st.creditGiven),'red') +
+      closingRow('Credit — Bottles',money(st.creditBottle)) +
+      closingRow('Bottles Delivered',String(st.bottlesDelivered)) +
+      '<div class="row-between grand"><span>Average Rate</span><span>'+money(st.averageRate)+'</span></div>' +
       '<div class="small muted" style="margin-top:5px">'+esc(averageFormulaText(st))+'</div></div>' +
-    profitBoxHtml(st,'Month Profit / Loss — Step by Step') +
-    '<div class="bold" style="margin:4px 0 7px">Money · '+esc(m.label)+'</div><div class="summary-box">' +
+    profitBoxHtml(st,'Profit') +
+    '<div class="bold" style="margin:4px 0 7px">Cash</div><div class="summary-box">' +
       closingRow('Opening cash',money(st.opening)) +
-      closingRow('+ Cash sale',money(st.cashSaleValue),'green') +
-      closingRow('+ Collections — cash (total taken '+money(st.collectionsTotal)+')',money(st.cashCollections),'green') +
-      closingRow('+ Coupon sale — cash (sold '+st.couponsSold+' coupons · '+money(st.couponSaleValue)+')',money(st.couponCashSale),'green') +
-      closingRow('+ Other cash in',money(st.otherCashIn)) +
-      closingRow('− Expenses — cash (total expenses '+money(st.expensesTotal)+')',money(st.cashExpenses),'red') +
-      closingRow('− Paid to supplier — cash (total paid '+money(st.supplierPaid)+')',money(st.supplierPaidCash),'red') +
-      closingRow('− Other cash out',money(st.otherCashOut),'red') +
-      closingRow('− Handed over (recorded)',money(st.handedOver),'red') +
-      '<div class="row-between grand"><span>Cash remaining in hand</span><span>'+money(st.cashRemaining)+'</span></div>' +
-      closingRow('Supplier payable remaining (now)',money(st.supplierPayableNow),'red') +
-      closingRow('Total balance to collect now',money(st.creditBalanceNow),'red') + '</div>' +
+      closingRow('+ Cash Sale',money(st.cashSaleValue),'green') +
+      closingRow('+ Collections (total taken '+money(st.collectionsTotal)+')',money(st.cashCollections),'green') +
+      closingRow('+ Coupon Sale ('+st.couponsSold+' coupons · '+money(st.couponSaleValue)+')',money(st.couponCashSale),'green') +
+      closingRow('+ Other Cash In',money(st.otherCashIn)) +
+      closingRow('− Expenses ('+money(st.expensesTotal)+')',money(st.cashExpenses),'red') +
+      closingRow('− Paid Supplier ('+money(st.supplierPaid)+')',money(st.supplierPaidCash),'red') +
+      closingRow('− Other Cash Out',money(st.otherCashOut),'red') +
+      closingRow('− Handed Over',money(st.handedOver),'red') +
+      '<div class="row-between grand"><span>Cash Remaining</span><span>'+money(st.cashRemaining)+'</span></div>' +
+      closingRow('Payable',money(st.supplierPayableNow),'red') +
+      closingRow('To Collect',money(st.creditBalanceNow),'red') + '</div>' +
     '<div class="report-send">' +
       '<button type="button" class="btn magenta pdf" onclick="monthlyAccountPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(monthlyAccountWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
-    '<div class="actions" style="margin-top:10px">' +
-      '<button type="button" class="btn ghost" onclick="purchaseForm()">+ Refill Purchase</button>' +
-      '<button type="button" class="btn ghost" onclick="closeSheet();expenseForm()">+ Add Expense</button></div>' +
-    '<div class="bold" style="margin:14px 0 7px">Daily Account · '+esc(m.label)+'</div>' +
-    '<div class="small muted" style="margin-bottom:9px">Har din ki ek line. Kisi din par tap karo — us din ka Daily Closing khul jayega.</div>' +
+    '<div class="bold" style="margin:14px 0 7px">Daily</div>' +
     (dayRows||'<div class="empty"><div class="big">No days yet in this month</div></div>') +
     '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Close</button>');
 }
@@ -2872,17 +2822,17 @@ function monthlyAccountWhatsAppHref(){
     'Cash Sale: '+money(st.cashSaleValue),
     'Used Coupons: '+st.couponUsedCount+' ('+money(st.couponUsedValue)+')',
     'Credit Given: '+money(st.creditGiven),
-    '*Average Rate / Bottle: '+money(st.averageRate)+'*',
+    '*Average Rate: '+money(st.averageRate)+'*',
     averageFormulaText(st),
-    'Collections Taken: '+money(st.collectionsTotal),
-    'Bottles Purchased / Refill: '+st.purchaseQty+' bottles ('+money(st.purchaseCost)+')',
+    'Collections: '+money(st.collectionsTotal),
+    'Refill: '+st.purchaseQty+' bottles ('+money(st.purchaseCost)+')',
     'Paid to Supplier: '+money(st.supplierPaid),
-    'Supplier Payable Remaining (Now): '+money(st.supplierPayableNow),
+    'Payable: '+money(st.supplierPayableNow),
     'Expenses: '+money(st.expensesTotal),
     '*Net '+(st.netProfit<0?'Loss':'Profit')+': '+money(st.netProfit)+'*',
     profitFormulaText(st),
-    '*Cash Remaining in Hand: '+money(st.cashRemaining)+'*',
-    'Opening '+money(st.opening)+' + Received '+money(st.cashIn)+' - Paid Out '+money(st.cashOut)+' - Handed Over '+money(st.handedOver),
+    '*Cash Remaining: '+money(st.cashRemaining)+'*',
+    money(st.opening)+' + '+money(st.cashIn)+' - '+money(st.cashOut)+' - '+money(st.handedOver)+' = '+money(st.cashRemaining),
     'Balance to Collect Now: '+money(st.creditBalanceNow),'','*Daily Account*'];
   m.days.forEach(function(d){
     if(!(d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost)) return;
@@ -2897,23 +2847,23 @@ function monthlyAccountWhatsAppHref(){
 }
 function monthlyAccountPdf(mode){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
-  deliverPdf({landscape:true,title:'Monthly Sale Account',subtitle:m.label+' · month total + daily account',
-    meta:[['Month',m.label],['Total Sale Value',money(st.totalSaleValue)],
-          ['Cash Sale Value',money(st.cashSaleValue)],
+  deliverPdf({landscape:true,title:'Monthly Sale Account',subtitle:m.label,
+    meta:[['Month',m.label],['Total Sale',money(st.totalSaleValue)],
+          ['Cash Sale',money(st.cashSaleValue)],
           ['Used Coupons',st.couponUsedCount+' ('+money(st.couponUsedValue)+')'],
           ['Credit Given',money(st.creditGiven)],
           ['Bottles Delivered',String(st.bottlesDelivered)],
-          ['Average Rate / Bottle',money(st.averageRate)],
+          ['Average Rate',money(st.averageRate)],
           ['Average Formula','(Cash Sale + Used Coupons + Credit) / Bottles'],
-          ['Collections Taken',money(st.collectionsTotal)],
+          ['Collections',money(st.collectionsTotal)],
           ['Refill Purchase',st.purchaseQty+' bottles ('+money(st.purchaseCost)+')'],
           ['Paid to Supplier',money(st.supplierPaid)],
-          ['Supplier Payable (Now)',money(st.supplierPayableNow)],
+          ['Payable',money(st.supplierPayableNow)],
           ['Expenses',money(st.expensesTotal)],
           ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
-          ['Cash Remaining in Hand',money(st.cashRemaining)]],
+          ['Cash Remaining',money(st.cashRemaining)]],
     head:['Date','Sale','Bottles','Cash Sale','Coupon Used','Credit','Collections','Refill Qty','Refill Cost','Paid Supplier','Expenses','Net Profit','Avg Rate','Cash Left'],
-    note:'All amounts in AED. Net Profit = Total Sale - Refill Purchase - Expenses. Average = (Cash Sale + Used Coupons + Credit) / Bottles. Cash Left = cash remaining at day end.',
+    note:'',
     widths:[1.05,0.9,0.75,0.95,1.05,0.85,1.05,0.85,0.95,1.05,0.9,0.95,0.85,0.95],
     align:['left','right','right','right','right','right','right','right','right','right','right','right','right','right'],
     rows:pdfRowsOrEmpty(m.days.map(function(d){
@@ -2924,24 +2874,24 @@ function monthlyAccountPdf(mode){
               n(d.expensesTotal),n(d.netProfit),n(d.averageRate),n(d.cashRemaining)]; }),
       14,'No days in this month'),
     totals:[['Total Sale - '+m.label,money(st.totalSaleValue)],
-            ['Cash Sale Value',money(st.cashSaleValue)],
-            ['Used Coupons Value ('+st.couponUsedCount+')',money(st.couponUsedValue)],
+            ['Cash Sale',money(st.cashSaleValue)],
+            ['Coupons Used ('+st.couponUsedCount+')',money(st.couponUsedValue)],
             ['Credit Given',money(st.creditGiven)],
             ['Bottles Delivered',String(st.bottlesDelivered)],
-            ['Average Rate / Bottle',money(st.averageRate)],
-            ['Collections Taken',money(st.collectionsTotal)],
-            ['Step 1 - Total Sale Value',money(st.totalSaleValue)],
-            ['Step 2 - Minus Refill Purchase ('+st.purchaseQty+' bottles)',money(st.purchaseCost)],
+            ['Average Rate',money(st.averageRate)],
+            ['Collections',money(st.collectionsTotal)],
+            ['Total Sale',money(st.totalSaleValue)],
+            ['Refill ('+st.purchaseQty+' bottles)',money(st.purchaseCost)],
             ['Paid to Supplier',money(st.supplierPaid)],
-            ['Supplier Payable Remaining (This Month)',money(st.supplierPayablePeriod)],
-            ['Supplier Payable Remaining (Now)',money(st.supplierPayableNow)],
-            ['Step 3 - Minus Expenses',money(st.expensesTotal)],
+            ['Payable (Month)',money(st.supplierPayablePeriod)],
+            ['Payable',money(st.supplierPayableNow)],
+            ['Expenses',money(st.expensesTotal)],
             ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
             ['Opening Cash',money(st.opening)],
             ['Cash Received',money(st.cashIn)],
             ['Cash Paid Out',money(st.cashOut)],
             ['Handed Over',money(st.handedOver)],
-            ['Cash Remaining in Hand',money(st.cashRemaining)],
+            ['Cash Remaining',money(st.cashRemaining)],
             ['Balance to Collect Now',money(st.creditBalanceNow)]]},
     'NahrAlFirdous-MonthlyAccount-'+m.key+'.pdf',mode);
 }
@@ -3014,7 +2964,7 @@ function quickActionsHtml(){
 function homeSearchHtml(){
   return '<form class="home-search" onsubmit="return homeSearchSubmit(event,this)" role="search">' +
     '<div class="searchbar"><input type="search" aria-label="Search customer" ' +
-    'placeholder="Search customer \u2014 tap a name to sell" autocomplete="off" oninput="homeSearchLive(this)" /></div>' +
+    'placeholder="Search" autocomplete="off" oninput="homeSearchLive(this)" /></div>' +
     '<div class="live-results" id="home-live"></div></form>';
 }
 function homeSearchSubmit(e,form){
@@ -3030,17 +2980,17 @@ function homeSearchSubmit(e,form){
    Today's pending first for Sell, biggest due first for Take Money,
    recent first for everything else. Search filters as you type. ---- */
 var PICKER_TITLES={
-  sell:['Sell Bottles','Tap a customer \u2014 usual sale is ready, just CONFIRM'],
-  money:['Take Money','Tap a customer \u2014 full due amount is ready'],
-  coupon:['Sell Coupons','Tap a customer \u2014 amount is automatic from their rate'],
-  'bottle-issue':['Give Bottles','Tap a customer'],
-  'bottle-return':['Bottle Return','Tap a customer'],
-  dispenser:['Give Dispenser','Tap a customer'],
-  order:['Delivery Order','Tap a customer \u2014 rate and usual qty fill in'],
-  'disp-service':['Dispenser Service','Tap a customer'],
-  deposit:['Record Deposit','Tap a customer'],
-  charge:['Record Charge','Tap a customer'],
-  invoice:['Generate Invoice','Tap a customer']
+  sell:['Sell Bottles',''],
+  money:['Take Money',''],
+  coupon:['Sell Coupons',''],
+  'bottle-issue':['Give Bottles',''],
+  'bottle-return':['Bottle Return',''],
+  dispenser:['Give Dispenser',''],
+  order:['Delivery Order',''],
+  'disp-service':['Dispenser Service',''],
+  deposit:['Record Deposit',''],
+  charge:['Record Charge',''],
+  invoice:['Generate Invoice','']
 };
 function pickerList(mode){
   var list=visibleCustomers().filter(function(c){return c.active!==false&&!c.deleted;});
@@ -3058,10 +3008,10 @@ function pickerSub(c,mode){
   if((c.balance||0)>0) bits.push('Due '+money(c.balance));
   if(mode==='bottle-return'||mode==='bottle-issue') bits.push((c.bottlesHeld||0)+' bottles with customer');
   if(mode==='coupon') bits.push((c.couponsRemaining||0)+' coupons left \u00b7 Rate '+money(c.rate));
-  return bits.join(' \u00b7 ')||'Tap to continue';
+  return bits.join(' \u00b7 ');
 }
 function customerPicker(mode){
-  var t=PICKER_TITLES[mode]||['Choose Customer','Tap a name'];
+  var t=PICKER_TITLES[mode]||['Choose Customer',''];
   var list=pickerList(mode);
   if(!list.length){
     openSheet('<h2>'+t[0]+'</h2><div class="sub">Add a customer first.</div>'+
@@ -3069,7 +3019,7 @@ function customerPicker(mode){
     return;
   }
   openSheet('<h2>'+t[0]+'</h2><div class="sub">'+t[1]+'</div>' +
-    '<div class="searchbar"><input type="search" aria-label="Search customer" placeholder="Search name, phone or area" autocomplete="off" oninput="filterPicker(this.value)" /></div>' +
+    '<div class="searchbar"><input type="search" aria-label="Search customer" placeholder="Search" autocomplete="off" oninput="filterPicker(this.value)" /></div>' +
     '<div id="picker-list">' + list.map(function(c){
       var hay=(c.name+' '+(c.phone||'')+' '+(c.area||'')).toLowerCase();
       return '<button type="button" class="picker-btn" data-search="'+esc(hay)+'" onclick="pickerPick(\''+mode+'\',\''+c.id+'\')">' +
@@ -3254,11 +3204,11 @@ function qcSellHtml(){
         return '<button type="button" class="'+(st.mode===m[0]?'active':'')+'" onclick="qcSellMode(\''+m[0]+'\')">'+
           m[0]+'<small>'+m[1]+'</small></button>';
       }).join('') + '</div>' +
-    (couponShort?'<div class="qc-warn">Warning: customer has only '+(c.couponsRemaining||0)+' coupon(s) left, but this sale needs '+st.qty+'. Choose Cash or Credit, sell fewer bottles, or tap CONFIRM ANYWAY.</div>':'') +
+    (couponShort?'<div class="qc-warn">Coupons left: '+(c.couponsRemaining||0)+' \u00b7 Need: '+st.qty+'</div>':'') +
     (dueAmt>0
       ? '<button type="button" class="qc-due'+(takeDue?' on':'')+'" aria-pressed="'+(takeDue?'true':'false')+'" onclick="qcSellDue()">' +
         '<span class="tick">\u2713</span><span>Also take old due '+money(dueAmt)+
-        '<small>'+(takeDue?'Yes \u2014 sale + due, one CONFIRM. Tap to turn off.':'Tap to collect the due together with this sale.')+'</small></span></button>'
+        '</span></button>'
       : '') +
     '<div class="qc-total">'+money(t.total)+'</div>' +
     '<div class="qc-line" style="text-align:center">'+payLine+'</div>' +
@@ -3426,7 +3376,7 @@ function dashboardHtml(){
     '<div class="amount">'+money(saleTotal)+'</div>' +
     '<div class="meta">'+periodSales.length+' bills \u00b7 '+bottlesPeriod+' bottles delivered \u00b7 Money taken '+money(collPeriod)+
     ' \u00b7 Credit given '+money(creditGivenStats().total)+
-    '<br>Average rate / bottle: <b>'+money(dailyClosingStats().averageRate)+'</b></div></div>' +
+    '<br>Average Rate: <b>'+money(dailyClosingStats().averageRate)+'</b></div></div>' +
     dailyClosingCard() +
     monthlyAccountCard() +
     creditGivenCard() +
@@ -3436,9 +3386,7 @@ function dashboardHtml(){
       '<span style="flex:1"><span class="bold" style="display:block">'+computeAlerts().length+' alerts need attention</span>'+
       '<span class="small muted">'+esc(computeAlerts()[0].title)+'</span></span></button>':'') +
     (!isSalesman()&&(S.customers.length===0||S.products.length===0||beatNames().length===0||S.staff.length===0)
-      ? '<div class="card"><div class="bold">Set up Nahr Al Firdous</div>'+
-        '<p class="muted small">Business, prices, coupons, areas, salesmen and customers \u2014 step by step.</p>'+
-        '<button class="btn magenta block" onclick="go(\'setup\')">Open First Setup</button></div>' : '') +
+      ? '<div class="card"><button class="btn magenta block" onclick="go(\'setup\')">First Setup</button></div>' : '') +
     (isToday
       ? '<div class="pill-row" style="margin-top:12px">' +
         '<button class="pill pending" onclick="go(\'pending\',\'pending\')"><div class="num">'+pendingCustomers().length+'</div><div class="lbl">Pending \u00b7 '+weekdayCode(todayStr())+'</div></button>' +
@@ -3450,19 +3398,19 @@ function dashboardHtml(){
         '<button class="pill skipped" onclick="go(\'pending\',\'skipped\')"><div class="num">'+dfFilter(S.skips).length+'</div><div class="lbl">Skipped \u00b7 '+esc(r.short)+'</div></button>' +
         '<button class="pill unattended" onclick="showCouponsUsedToday()"><div class="num">'+couponUsedStats().period.count+'</div><div class="lbl">Coupons Used</div></button>' +
         '</div>') +
-    '<details class="more-fields"><summary>More numbers &amp; PDF \u2014 tap to open</summary>' +
+    '<details class="more-fields"><summary>More</summary>' +
     '<div class="grid2">' +
-      statCard('Cash Received \u00b7 '+esc(r.short),money(cashPeriod),'green','cash') +
+      statCard('Cash \u00b7 '+esc(r.short),money(cashPeriod),'green','cash') +
       statCard('Money Taken \u00b7 '+esc(r.short),money(collPeriod),'blue','collections') +
       statCard('Credit Given \u00b7 '+esc(r.short),money(creditGivenStats().total),'red','credit') +
-      statCard('Credit Balance (Now)',money(credit),'red','credit') +
-      statCard('Cash in Hand (Now)',money(cashHand),'magenta','cash') +
+      statCard('To Collect',money(credit),'red','credit') +
+      statCard('Cash in Hand',money(cashHand),'magenta','cash') +
     '</div>' +
     (isToday
       ? (targetSale||targetColl ? '<div class="card"><div class="bold" style="margin-bottom:10px">Today\'s Targets</div>' +
           (targetSale?targetRow('Sales',saleTotal,targetSale,'magenta'):'') +
           (targetColl?targetRow('Collections',collPeriod,targetColl,''):'') + '</div>'
-        : '<div class="card"><div class="bold">Targets</div><p class="muted small" style="margin:4px 0 10px">Set daily sales and collection targets in Settings to track progress here.</p><button class="btn ghost" onclick="go(\'settings\')">Open Settings</button></div>')
+        : '')
       : '<div class="card"><div class="bold" style="margin-bottom:8px">Summary \u00b7 '+esc(r.label)+'</div>' +
         '<div class="row-between" style="padding:4px 0"><span>Sales</span><b>'+money(saleTotal)+'</b></div>' +
         '<div class="row-between" style="padding:4px 0"><span>Collections</span><b>'+money(collPeriod)+'</b></div>' +
@@ -3471,20 +3419,20 @@ function dashboardHtml(){
         '<div class="row-between" style="padding:4px 0"><span>Cash in / out</span><b>'+money(cashPeriod)+' / '+money(cashOutPeriod)+'</b></div>' +
         '<div class="row-between" style="padding:4px 0"><span>Expenses</span><b>'+money(expPeriod)+'</b></div>' +
         '<div class="row-between" style="padding:4px 0"><span>Coupons used</span><b>'+couponUsedStats().period.count+' ('+money(couponUsedStats().period.value)+')</b></div>' +
-        '<div class="row-between" style="padding:4px 0"><span>Full loaded \u2212 sold = remaining in vehicle</span><b>'+bottleFlowStats().loaded+' \u2212 '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull+'</b></div>' +
-        '<div class="row-between" style="padding:4px 0"><span>Empty in vehicle (returned \u2212 unloaded)</span><b>'+bottleFlowStats().emptyInVehicle+'</b></div></div>') +
+        '<div class="row-between" style="padding:4px 0"><span>Full Remaining</span><b>'+bottleFlowStats().loaded+' \u2212 '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull+'</b></div>' +
+        '<div class="row-between" style="padding:4px 0"><span>Empty in Vehicle</span><b>'+bottleFlowStats().emptyInVehicle+'</b></div></div>') +
     '<div class="card"><div class="bold">'+esc(sb.title)+'</div><div class="chart">'+chart+'</div></div>' +
-    '<div class="section-title">All Time / Current</div><div class="grid2">' +
-      statCard('Total Sales (All Time)',money(sumBy(S.sales,function(x){return x.total;})),'magenta','reports') +
-      statCard('Total Collections (All Time)',money(sumBy(S.collections,function(c){return c.amount;})),'blue','reports') +
-      statCard('Bottles Delivered (All Time)',String(sumBy(S.sales,function(x){return x.qty;})),'green','bottlesOut') +
+    '<div class="section-title">All Time</div><div class="grid2">' +
+      statCard('Total Sale',money(sumBy(S.sales,function(x){return x.total;})),'magenta','reports') +
+      statCard('Collections',money(sumBy(S.collections,function(c){return c.amount;})),'blue','reports') +
+      statCard('Bottles Delivered',String(sumBy(S.sales,function(x){return x.qty;})),'green','bottlesOut') +
       statCard('Customers',String(S.customers.length),'blue','customers') +
-      statCard('Dispensers Out (Now)',String(dispensersOutList().length),'blue','dispensersOut') +
+      statCard('Dispensers Out',String(dispensersOutList().length),'blue','dispensersOut') +
     '</div>' +
     pdfButtons("dashboardPdf(",'Dashboard PDF \u00b7 '+esc(r.short)) + '</details>' +
     '<div class="section-title">Sales \u00b7 '+esc(r.label)+'</div>' +
     (recent.length? recent.map(saleRow).join('')
-      : '<div class="empty"><div class="big">No sales yet</div>Tap Sell Bottles to make your first sale.<br><button class="btn magenta" onclick="saleForm()">Sell Bottles</button></div>');
+      : '<div class="empty"><div class="big">No sales yet</div><button class="btn magenta" onclick="saleForm()">Sell Bottles</button></div>');
 }
 function statCard(label,value,cls,viewName){
   return '<div class="stat"><button onclick="go(\''+viewName+'\')"><span class="label">'+label+'</span><span class="value '+cls+'" style="display:block">'+value+'</span></button></div>';
@@ -3528,19 +3476,19 @@ function homeHtml(){
     }).join('') + '</div>' +
     '<button type="button" class="more-btn" onclick="showMenu()">' +
       '<span class="qa-ic ic teal">'+icon('menu')+'</span>' +
-      '<span style="flex:1;min-width:0"><span class="mt">More — All Features</span>' +
-      '<span class="ms">Bottles, dispensers, expenses, reports, settings and everything else</span></span>' +
+      '<span style="flex:1;min-width:0"><span class="mt">More</span>' +
+      '</span>' +
       '<span style="font-size:24px;font-weight:700;color:var(--gold)">\u203a</span></button>';
   var tripTarget=deliveryTargetDate();
   return quickActionsHtml() + homeSearchHtml() + dateFilterBar() + '<div class="trip-card"><div class="label">TRIP \u00b7 '+esc(fmtDateDay(tripTarget).toUpperCase())+(tripTarget===t?' \u00b7 TODAY':'')+'</div>' +
     (trip
       ? '<div class="big">Trip in progress'+(trip.vehicle?' · '+esc(trip.vehicle):'')+(trip.salesman?' · '+esc(trip.salesman):'')+'</div><div class="small" style="opacity:.92;margin-bottom:6px">Started '+fmtDate(trip.date)+' '+esc(trip.startTime||'')+(trip.startMeter?' · Meter '+esc(trip.startMeter):'')+'</div>'
       : '<div class="big">No trip started today</div>') +
-    '<div class="small" style="opacity:.95;margin-bottom:6px">Vehicle load: Loaded '+bottleFlowStats(tripTarget,tripTarget).loaded+
-      ' full \u2212 Sold '+bottleFlowStats(tripTarget,tripTarget).sold+' = <b>'+bottleFlowStats(tripTarget,tripTarget).remainingFull+' full remaining</b>'+
-      ' \u00b7 '+bottleFlowStats(tripTarget,tripTarget).emptyInVehicle+' empty in vehicle</div>' +
-    '<div class="small" style="opacity:.95;margin-bottom:12px">'+scheduledCustomersFor(tripTarget).length+' '+weekdayFull(tripTarget)+
-      ' customer(s) scheduled \u00b7 '+pendingCustomersFor(tripTarget).length+' pending \u2014 only customers scheduled for this day will appear in the Trip.</div>' +
+    '<div class="small" style="opacity:.95;margin-bottom:6px">'+bottleFlowStats(tripTarget,tripTarget).loaded+
+      ' \u2212 '+bottleFlowStats(tripTarget,tripTarget).sold+' = <b>'+bottleFlowStats(tripTarget,tripTarget).remainingFull+' full</b>'+
+      ' \u00b7 '+bottleFlowStats(tripTarget,tripTarget).emptyInVehicle+' empty</div>' +
+    '<div class="small" style="opacity:.95;margin-bottom:12px">'+scheduledCustomersFor(tripTarget).length+
+      ' customers \u00b7 '+pendingCustomersFor(tripTarget).length+' pending</div>' +
     '<div class="actions" style="margin-top:0">' +
       (trip
         ? '<button class="btn" style="background:#fff;color:var(--blue)" onclick="tripEndForm()">END TRIP</button>'
@@ -3552,14 +3500,14 @@ function homeHtml(){
     creditGivenCard() +
     couponsUsedTodayCard() +
     tilesHtml +
-    '<details class="more-fields" style="margin-top:14px"><summary>More numbers, PDF &amp; Install \u2014 tap to open</summary>' +
+    '<details class="more-fields" style="margin-top:14px"><summary>More</summary>' +
     '<div class="grid3" style="margin-bottom:14px">' +
       '<div class="stat"><span class="label">Sale \u00b7 '+esc(r.short)+'</span><span class="value magenta" style="display:block;font-size:16px">'+moneyShort(saleTotal)+'</span></div>' +
       '<div class="stat"><span class="label">Cash \u00b7 '+esc(r.short)+'</span><span class="value green" style="display:block;font-size:16px">'+moneyShort(cashToday)+'</span></div>' +
       '<div class="stat"><span class="label">Collections \u00b7 '+esc(r.short)+'</span><span class="value blue" style="display:block;font-size:16px">'+moneyShort(collToday)+'</span></div>' +
     '</div>' +
     pdfButtons("homePdf(",'Home PDF \u00b7 '+esc(r.short)) +
-    '<button class="btn ghost block" style="margin-top:12px" onclick="showInstall()">Install App — Add to Home Screen</button>' + '</details>';
+    '<button class="btn ghost block" style="margin-top:12px" onclick="showInstall()">Install App</button>' + '</details>';
 }
 function tileAction(a){
   return {'__bottleIssue':'bottleTxForm(\'issue\')','__bottleReturn':'bottleTxForm(\'return\')',
@@ -3722,16 +3670,16 @@ function customersHtml(){
   return '<div class="row-between"><h1 class="view-title" style="margin:0">All Customers</h1>' +
     '<button class="btn magenta" onclick="customerForm()">+ Add Customer</button></div>' +
     '<p class="muted small">Showing '+list.length+' of '+dayBase.length+' customers \u00b7 Bottles out: '+bottlesOutTotal()+' \u00b7 Credit: '+money(totalCredit())+'</p>' +
-    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, phone, area or address" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
     (custFilter.q?'<button class="btn ghost" onclick="custFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
     dateFilterBar() +
-    '<details class="more-fields"><summary>Filter by day / area &amp; PDF \u2014 tap to open</summary>' +
+    '<details class="more-fields"><summary>Filter</summary>' +
     '<div class="card" style="padding:10px 12px"><div class="bold">Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Sales '+money(sumBy(dfFilter(S.sales),function(x){return x.total;}))+
     ' \u00b7 Collections '+money(sumBy(dfFilter(S.collections),function(x){return x.amount;}))+
     ' \u00b7 Coupons used '+couponUsedStats().period.count+
     ' \u00b7 New customers '+S.customers.filter(function(c){return dfIn(c.created);}).length+
-    '<br>Tap a customer \u2014 their history will show for this date.</div></div>' +
+    '</div></div>' +
     '<div class="chips"><button class="chip'+(!custFilter.archived?' active':'')+'" onclick="custFilter.archived=false;render()">Active</button>'+
     '<button class="chip'+(custFilter.archived?' active':'')+'" onclick="custFilter.archived=true;render()">Archived ('+S.customers.filter(function(c){return c.active===false&&!c.deleted;}).length+')</button></div>' +
     '<div class="filter-label">Delivery Day Filter</div>' +
@@ -3744,8 +3692,8 @@ function customersHtml(){
     '</details>' +
     (list.length? list.map(customerRow).join('') :
       (dayBase.length
-        ? '<div class="empty"><div class="big">No customers match this filter</div>Try changing the delivery day, area or search.<br><button class="btn ghost" style="margin-top:14px" onclick="custFilter.day=\'all\';custFilter.area=\'\';custFilter.q=\'\';render()">Show All Customers</button></div>'
-        : '<div class="empty"><div class="big">No customers yet</div>Tap \u201cAdd Customer\u201d to add your first customer and select their delivery days.<br><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ Add Customer</button></div>'));
+        ? '<div class="empty"><div class="big">No customers match this filter</div><button class="btn ghost" style="margin-top:14px" onclick="custFilter.day=\'all\';custFilter.area=\'\';custFilter.q=\'\';render()">Show All Customers</button></div>'
+        : '<div class="empty"><div class="big">No customers yet</div><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ Add Customer</button></div>'));
 }
 /* Big Rate | Bottles with customer | Dispenser with customer — on every
    customer card and in the customer detail header. */
@@ -3887,11 +3835,9 @@ function customerDetail(id){
       ' · '+esc(custStatus(c))+(c.area?' · '+esc(c.area):'')+(phone?' · '+esc(phone):'')+'</div>' +
     '<div class="schedule-note" style="margin-bottom:9px"><b>Delivery Days: '+esc(deliveryDaysLabel(c))+'</b>' +
       deliveryDayBadges(c) +
-      '<div style="margin-top:6px">'+(customerDueOn(c,todayStr())
-        ? 'Today is '+weekdayFull(todayStr())+' \u2014 this customer will show in the Trip / Delivery list for today.'
-        : 'Today is '+weekdayFull(todayStr())+' \u2014 this customer will not appear in the Trip list today, only on their selected days.')+'</div></div>' +
+      '</div>' +
     ((c.creditLimit||0)>0&&(c.balance||0)>c.creditLimit
-      ? '<div class="note-box"><b>Over credit limit:</b> balance '+money(c.balance)+' is above the '+money(c.creditLimit)+' limit.</div>':'') +
+      ? '<div class="note-box"><b>Over limit:</b> '+money(c.balance)+' / '+money(c.creditLimit)+' limit.</div>':'') +
     custKeyStats(c, st) +
     '<div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:9px">' +
       '<div class="stat"><span class="label">Balance Due</span><span class="value '+(c.balance>0?'red':'green')+'" style="display:block">'+money(c.balance||0)+'</span></div>' +
@@ -4027,7 +3973,7 @@ function deliveryHtml(){
     dateFilterBar() +
     helpHint(weekdayFull(target)+' customers only \u00b7 '+pend.length+' left to visit \u00b7 tap Sell on a customer.') +
     vehicleLoadNoteHtml(target) +
-    '<details class="more-fields"><summary>Day summary, PDF &amp; orders \u2014 tap to open</summary>' +
+    '<details class="more-fields"><summary>More</summary>' +
     '<div class="card" style="padding:10px 12px"><div class="bold">'+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">'+done.length+' delivered \u00b7 '+
     sumBy(done,function(x){return x.qty;})+' bottles \u00b7 Sales '+money(sumBy(done,function(x){return x.total;}))+
@@ -4038,15 +3984,15 @@ function deliveryHtml(){
     '<button class="btn ghost" onclick="orderForm()">+ Delivery Order</button>' +
     '<button class="btn ghost" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>' +
     '</details>' +
-    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search trip customers" placeholder="Search name or phone" value="'+esc(deliverySearch)+'" oninput="deliverySearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search trip customers" placeholder="Search" value="'+esc(deliverySearch)+'" oninput="deliverySearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
     (deliverySearch?'<button class="btn ghost" onclick="deliverySearch=\'\';render()">Clear</button>':'') + '</div>' +
     '<div class="section-title">Trip Customers \u00b7 '+esc(fmtDateDay(target))+' \u00b7 Pending '+pend.length+'</div>' +
     (pendShown.length?pendShown.map(customerRow).join('')
       :deliverySearch&&pend.length
-        ? '<div class="empty"><div class="big">No customer matches your search</div>Try a different name, phone or area.<br><button class="btn ghost" onclick="deliverySearch=\'\';render()">Clear Search</button></div>'
+        ? '<div class="empty"><div class="big">No customer matches your search</div><button class="btn ghost" onclick="deliverySearch=\'\';render()">Clear Search</button></div>'
       :scheduled.length
         ? '<div class="empty"><div class="big">All '+weekdayFull(target)+' customers visited</div>'+scheduled.length+' scheduled customer(s) \u2014 nothing pending for '+esc(fmtDateDay(target))+'.</div>'
-        : '<div class="empty"><div class="big">No customers scheduled for '+weekdayFull(target)+'</div>No customer has this day selected for delivery. Add or edit a customer and select '+weekdayCode(target)+' in Delivery Days, or view All Customers.<br><button class="btn magenta" style="margin-top:14px" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>') +
+        : '<div class="empty"><div class="big">No customers scheduled for '+weekdayFull(target)+'</div><button class="btn magenta" style="margin-top:14px" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>') +
     '<div class="section-title">Delivered \u00b7 '+esc(r.short)+'</div>' +
     (done.length?done.map(saleRow).join('')
       :'<div class="empty"><div class="big">No deliveries in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="saleForm()">+ New Sale</button></div>') +
@@ -4079,18 +4025,16 @@ function pendingHtml(kind){
   }
   return '<h1 class="view-title">'+title+'</h1>' + dateFilterBar() +
     (kind!=='skipped'
-      ? '<div class="schedule-note"><b>'+esc(fmtDateDay(target))+(target===todayStr()?' (Today)':'')+'</b> \u2014 only <b>'+
-        weekdayFull(target)+'</b> customers are shown here (those whose delivery day is '+weekdayCode(target)+', plus Every Day customers). '+
-        'Customers for other days will not appear here.</div>'
+      ? '<div class="schedule-note"><b>'+esc(fmtDateDay(target))+(target===todayStr()?' (Today)':'')+'</b></div>'
       : '') +
     '<p class="muted small">'+list.length+' customers'+(note?' \u00b7 '+esc(note):' \u00b7 '+esc(r.label))+'</p>' +
     pdfButtons("pendingPdf('"+kind+"',",title+' PDF \u00b7 '+esc(r.short)) +
     (list.length?list.map(function(c){return (c._reason?'<div class="note-box" style="margin-bottom:6px">Skip reason: '+esc(c._reason)+'</div>':'')+customerRow(c);}).join('')
-      :'<div class="empty"><div class="big">Nothing here</div>All clear for '+esc(kind==='skipped'?r.label:fmtDateDay(target))+'.<br><button class="btn magenta" onclick="go(\'delivery\')">Today\'s Customers</button></div>');
+      :'<div class="empty"><div class="big">Nothing here</div><button class="btn magenta" onclick="go(\'delivery\')">Today\'s Customers</button></div>');
 }
 function skipFormFull(customerId){
   var c=custById(customerId);
-  openSheet('<h2>Skip Customer</h2><div class="sub">'+esc(c?c.name:'')+' \u2014 tap SKIP. They stay for next time.</div><form id="skip-form">' +
+  openSheet('<h2>Skip Customer</h2><div class="sub">'+esc(c?c.name:'')+'</div><form id="skip-form">' +
     field('Reason','<select name="reason"><option>Customer not available</option><option>Shop / office closed</option><option>Has enough stock</option><option>Will order later</option><option>Other</option></select>') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn skip" type="submit" style="background:var(--red);color:#fff">SKIP</button></div></form>');
   document.getElementById('skip-form').addEventListener('submit',function(e){
@@ -4113,7 +4057,7 @@ function saleFormFull(customerId,orderId){
   var pickList=sortRecentCustomers(visibleCustomers().filter(function(x){return x.active!==false&&!x.deleted;}));
   if(c&&!pickList.some(function(x){return x.id===c.id;})) pickList=[c].concat(pickList);
   openSheet('<h2>Sell Bottles'+(linkedOrder?' · Order #'+linkedOrder.no:'')+'</h2>' +
-  '<div class="sub">Tap a customer, then SAVE BILL. Everything fills in for you.</div>' +
+  
   '<div class="wiz-steps" aria-label="Sale steps">' +
     '<span class="wiz-dot" id="wiz-dot-1"><b>1</b>Customer</span>' +
     '<span class="wiz-dot" id="wiz-dot-2"><b>2</b>Bottles, Pay &amp; Save</span></div>' +
@@ -4121,8 +4065,7 @@ function saleFormFull(customerId,orderId){
   /* STEP 1 customer */
   '<section class="wiz-step" data-wiz="1">' +
     '<p class="wiz-title">Who is the customer?</p>' +
-    '<p class="wiz-sub">Recent customers are first. Tap a name \u2014 or search by name or phone.</p>' +
-    '<div class="searchbar"><input id="sale-cust-search" type="search" aria-label="Search customer" placeholder="Search name or phone" autocomplete="off" /></div>' +
+    '<div class="searchbar"><input id="sale-cust-search" type="search" aria-label="Search customer" placeholder="Search" autocomplete="off" /></div>' +
     '<div class="cust-pick-list" id="sale-cust-list">' +
       pickList.map(function(x){
         var search=(x.name+' '+(x.phone||'')+' '+(x.whatsapp||'')+' '+(x.area||'')).toLowerCase();
@@ -4143,10 +4086,9 @@ function saleFormFull(customerId,orderId){
   /* STEP 2 bottles + payment + save on one screen (fewer taps) */
   '<section class="wiz-step" data-wiz="2" style="display:none">' +
     '<p class="wiz-title">Bottles, pay &amp; save</p>' +
-    '<p class="wiz-sub">Usual bottles and payment are filled for you. Check, then tap SAVE BILL.</p>' +
     '<div class="selected-note" id="sale-cust-selected-2" style="display:none"></div>' +
     field('Full bottles given *','<input name="qty" id="sale-qty" type="number" step="1" min="0" value="'+startQty+'" required />') +
-    field('Empty bottles taken back','<input name="emptyReturned" id="sale-empty" type="number" step="1" min="0" value="'+startQty+'" />','Same as full bottles, automatically') +
+    field('Empty bottles taken back','<input name="emptyReturned" id="sale-empty" type="number" step="1" min="0" value="'+startQty+'" />','') +
     '<div class="calc-box blue" id="sale-bottle-note"></div>' +
     '<div class="calc-box" id="sale-load-note"></div>' +
     '<details class="more-fields"><summary>Price &amp; date \u2014 filled for you</summary><div class="field-row">' +
@@ -4194,9 +4136,9 @@ function saleFormFull(customerId,orderId){
   function refresh(autoPaid){
     var t=totals(), empty=num(emptyEl.value), diff=t.qty-empty;
     document.getElementById('sale-bottle-note').textContent =
-      diff===0 ? t.qty+' full → '+empty+' empty returned automatically · bottles with customer unchanged'
-      : diff>0 ? t.qty+' full, '+empty+' empty → '+diff+' extra bottle(s) stay with customer'
-               : t.qty+' full, '+empty+' empty → '+Math.abs(diff)+' extra empty returned';
+      diff===0 ? t.qty+' full \u2192 '+empty+' empty'
+      : diff>0 ? t.qty+' full, '+empty+' empty \u2192 +'+diff+' with customer'
+               : t.qty+' full, '+empty+' empty \u2192 +'+Math.abs(diff)+' empty';
     var saleDate=(document.getElementById('sale-date')||{}).value||todayStr();
     var vf=bottleFlowStats(saleDate,saleDate), afterFull=vf.remainingFull-t.qty;
     var loadNote=document.getElementById('sale-load-note');
@@ -4204,8 +4146,8 @@ function saleFormFull(customerId,orderId){
       loadNote.style.color=afterFull<0?'var(--red)':'';
       loadNote.style.borderColor=afterFull<0?'var(--red)':'';
       loadNote.textContent=(afterFull<0?'Warning: this sale is more than the loaded quantity! ':'')+
-        'Vehicle load '+fmtDate(saleDate)+': Loaded '+vf.loaded+' \u2212 Sold '+vf.sold+' = '+vf.remainingFull+
-        ' full remaining \u2192 after this sale '+afterFull+' full will remain \u00b7 Empty in vehicle '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+empty);
+        fmtDate(saleDate)+': '+vf.loaded+' \u2212 '+vf.sold+' = '+vf.remainingFull+
+        ' full \u2192 '+afterFull+' \u00b7 Empty '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+empty);
     }
     if(autoPaid){
       if(modeEl.value==='Cash'){ paidEl.value=t.total.toFixed(2); coupEl.value=0; }
@@ -4223,7 +4165,7 @@ function saleFormFull(customerId,orderId){
     var tl=document.getElementById('sale-total-line');
     var cc2=custById(custEl.value), oldBal=cc2?Math.max(0,cc2.balance||0):0;
     if(tl) tl.textContent='Total '+money(t.total)+(due>0?' \u00b7 Due '+money(due):' \u00b7 Nothing due')+
-      (oldBal>0?' \u00b7 Old due '+money(oldBal)+' \u2014 pay extra above and it clears automatically':'');
+      (oldBal>0?' \u00b7 Old due '+money(oldBal):'');
   }
   document.getElementById('sale-date').addEventListener('change',function(){ refresh(false); });
   qtyEl.addEventListener('input',function(){ qtyDirty=true; if(!emptyDirty) emptyEl.value=qtyEl.value; refresh(true); });
@@ -4377,7 +4319,7 @@ function showInvoice(saleId){
     '<div class="row-between"><span>Full bottles delivered</span><b>'+s.qty+'</b></div>' +
     '<div class="row-between"><span>Empty bottles returned</span><b>'+s.emptyReturned+'</b></div>' +
     '<div class="row-between"><span>Bottles now with customer</span><b>'+(c?c.bottlesHeld||0:s.bottlesWithCustomer||0)+'</b></div>' +
-    '<div class="row-between"><span>Full remaining in vehicle ('+fmtDate(s.date)+')</span><b>'+bottleFlowStats(s.date,s.date).remainingFull+' (loaded '+bottleFlowStats(s.date,s.date).loaded+' \u2212 sold '+bottleFlowStats(s.date,s.date).sold+')</b></div>' +
+    '<div class="row-between"><span>Full Remaining ('+fmtDate(s.date)+')</span><b>'+bottleFlowStats(s.date,s.date).remainingFull+' (loaded '+bottleFlowStats(s.date,s.date).loaded+' \u2212 sold '+bottleFlowStats(s.date,s.date).sold+')</b></div>' +
     '<div class="row-between"><span>Empty in vehicle</span><b>'+bottleFlowStats(s.date,s.date).emptyInVehicle+'</b></div>' +
     '<div class="row-between"><span>VAT</span><span>'+money(s.vat)+'</span></div>' +
     '<div class="row-between"><span>Round Off</span><span>'+money(s.roundOff)+'</span></div>' +
@@ -4399,7 +4341,6 @@ function couponsHtml(){
   var used=couponUsedStats();
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Coupons</h1>' +
     '<button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>' +
-    '<p class="muted small">Amount is automatic: customer rate \u00d7 paid coupons. Free leaflets are not charged.</p>' +
     dateFilterBar() +
     couponsUsedTodayCard() +
     '<div class="grid2" style="margin-bottom:9px">' +
@@ -4424,7 +4365,7 @@ function couponsHtml(){
         '<button class="btn blue" onclick="couponPdf(\''+x.id+'\',\'share\')">Share PDF</button>' +
         '<button class="btn danger" onclick="deleteRecord(\'coupon\',\''+x.id+'\')">Delete</button>' +
         '</div></details></div>';
-    }).join(''):'<div class="empty"><div class="big">No coupon sales in this period</div>'+esc(r.label)+' \u2014 change the date, or sell coupons now.<br><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
+    }).join(''):'<div class="empty"><div class="big">No coupon sales in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
     '<div class="section-title">Coupons Used \u00b7 '+esc(r.label)+'</div>' +
     (used.periodList.length?used.periodList.map(function(x){
       var c=custById(x.customerId);
@@ -4433,7 +4374,7 @@ function couponsHtml(){
         '<div class="bal ok">'+(x.couponUsed||0)+' coupon'+((x.couponUsed||0)===1?'':'s')+
         '<div class="small">'+money(couponUsedValue(x))+'</div></div></div></div>';
     }).join('')
-    :'<div class="empty"><div class="big">No coupons used in this period</div>When a delivery is paid with coupons, it will show here.<br><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
+    :'<div class="empty"><div class="big">No coupons used in this period</div><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
     pdfButtons("couponsUsedTodayPdf(",'Coupons Used PDF \u00b7 '+esc(r.short));
 }
 function couponForm(customerId){
@@ -4541,7 +4482,7 @@ function collectionsHtml(){
       statCard('Collected \u00b7 '+esc(r.short),money(sumBy(list,function(c){return c.amount;})),'green','collections') +
       statCard('Collections \u00b7 '+esc(r.short),String(list.length),'blue','collections') +
       statCard('Collected (All Time)',money(sumBy(S.collections,function(c){return c.amount;})),'green','collections') +
-      statCard('Credit Balance (Now)',money(totalCredit()),'red','credit') +
+      statCard('To Collect',money(totalCredit()),'red','credit') +
     '</div>' + pdfButtons("collectionsListPdf(",'Collections PDF \u00b7 '+esc(r.short)) +
     '<div class="section-title">Collections \u00b7 '+esc(r.label)+'</div>' +
     (list.length?list.map(function(x){
@@ -4556,7 +4497,7 @@ function collectionsHtml(){
         '<button class="btn blue pdf" onclick="collectionPdf(\''+x.id+'\',\'share\')">'+icon('pdf')+'Share PDF</button>' +
         '<button class="btn danger" onclick="deleteRecord(\'collection\',\''+x.id+'\')">Delete</button>' +
         '</div></details></div>';
-    }).join(''):'<div class="empty"><div class="big">No collections in this period</div>'+esc(r.label)+' \u2014 change the date, or collect a payment now.<br><button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>');
+    }).join(''):'<div class="empty"><div class="big">No collections in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>');
 }
 function collectionFormFull(customerId){
   if(!S.customers.length){
@@ -4574,7 +4515,7 @@ function collectionFormFull(customerId){
         '<span style="min-width:0"><span class="cp-name">'+esc(x.name)+'</span>' +
         '<span class="cp-sub">'+(x.area?esc(x.area)+' \u00b7 ':'')+'Due '+money(x.balance)+'</span></span>' +
         '<span class="cp-go">\u203a</span></button>';
-    }).join('')+'</div><p class="wiz-sub">Other customer, cheque or bank? Use the form below.</p>':'') +
+    }).join('')+'</div>':'') +
   '<form id="coll-form">' +
     field('Who is paying? *','<select name="customerId" id="coll-customer" required>'+customerOptions(customerId)+'</select>') +
     field('Money taken (AED) *','<input name="amount" type="number" step="0.01" min="0" value="'+(c&&c.balance>0?c.balance:'')+'" required />',
@@ -4641,7 +4582,7 @@ function creditHtml(){
         '<div class="actions"><button class="btn collect" onclick="collectionForm(\''+c.id+'\')">COLLECT</button>' +
         (c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,reminderText(c))+'">WhatsApp Reminder</a>':'') +
         '<button class="btn ghost" onclick="statementPdfForm(\''+c.id+'\')">Statement PDF</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No credit balance</div>All customers are clear.<br><button class="btn magenta" onclick="saleForm()">Sell Bottles</button><button class="btn ghost" onclick="go(\'customers\')">All Customers</button></div>');
+    }).join(''):'<div class="empty"><div class="big">No credit balance</div><button class="btn magenta" onclick="saleForm()">Sell Bottles</button><button class="btn ghost" onclick="go(\'customers\')">All Customers</button></div>');
 }
 /* ================= bottles ================= */
 function bottlesOutHtml(){
@@ -4669,7 +4610,7 @@ function bottlesOutHtml(){
         '<div class="bal" style="color:var(--magenta)">'+(c.bottlesHeld||0)+'<div class="small">bottles</div></div></div>' +
         '<div class="actions"><button class="btn sale" onclick="bottleTxForm(\'issue\',\''+c.id+'\')">ISSUE</button>' +
         '<button class="btn collect" onclick="bottleTxForm(\'return\',\''+c.id+'\')">RETURN</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No bottles out</div>Bottles issued to customers will appear here.<br><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue Bottles</button></div>') +
+    }).join(''):'<div class="empty"><div class="big">No bottles out</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue Bottles</button></div>') +
     '<div class="section-title">Issue / Return \u00b7 '+esc(r.label)+'</div>' +
     (tx.length?tx.map(function(x){ var c=custById(x.customerId);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
@@ -4773,7 +4714,7 @@ function dispensersOutHtml(){
           return svc?'<div class="meta">Next service due: <b style="color:'+(svc.nextServiceDate<todayStr()?'var(--red)':'var(--green)')+'">'+fmtDate(svc.nextServiceDate)+'</b></div>':''; })() +
         '<div class="actions"><button class="btn collect" onclick="dispenserReturnForm(\''+d.id+'\')">RETURN</button>' +
         '<button class="btn ghost" onclick="dispenserServiceForm(\''+d.customerId+'\')">Service</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No dispensers out</div>Dispensers issued to customers will appear here.<br><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>') +
+    }).join(''):'<div class="empty"><div class="big">No dispensers out</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>') +
     '<div class="section-title">Issued / Returned \u00b7 '+esc(r.label)+'</div>' +
     ((issuedList.length||returnedList.length)
       ? issuedList.map(function(d){ var c=custById(d.customerId);
@@ -4794,7 +4735,7 @@ function dispenserIssueForm(customerId){
     return;
   }
   var cust=customerId?custById(customerId):null;
-  openSheet('<h2>Dispenser Issue</h2><div class="sub">'+(cust?'Issue a dispenser to '+esc(cust.name)+'.':'Give a dispenser to a customer with deposit.')+'</div><form id="disp-form">' +
+  openSheet('<h2>Dispenser Issue</h2><div class="sub">'+(cust?esc(cust.name):'')+'</div><form id="disp-form">' +
     field('Customer *','<select name="customerId" required>'+customerOptions(customerId)+'</select>') +
     '<div class="field-row">' +
       field('Type','<select name="type"><option>Hot &amp; Cold</option><option>Cold Only</option><option>Normal</option><option>Bottom Loading</option></select>') +
@@ -4847,7 +4788,7 @@ function dispenserReturnForm(dispenserId, customerId){
     return;
   }
   var selected=list.filter(function(d){return d.id===dispenserId;})[0]||list[0];
-  openSheet('<h2>Dispenser Return</h2><div class="sub">'+(cust?'Take a dispenser back from '+esc(cust.name)+'.':'Take a dispenser back from a customer.')+'</div><form id="disp-ret-form">' +
+  openSheet('<h2>Dispenser Return</h2><div class="sub">'+(cust?esc(cust.name):'')+'</div><form id="disp-ret-form">' +
     field(cust?'Dispenser Held by '+esc(cust.name)+' *':'Dispenser *','<select name="dispenserId" id="dr-select" required>'+list.map(function(d){
       var c=custById(d.customerId);
       return '<option value="'+d.id+'"'+(d.id===selected.id?' selected':'')+'>'+(cust?'':esc(c?c.name:'')+' · ')+esc(d.type)+(d.brand?' · '+esc(d.brand):'')+(d.serial?' · '+esc(d.serial):'')+' · Issued '+fmtDate(d.issueDate)+' · Deposit '+money(d.deposit||0)+'</option>';
@@ -4916,7 +4857,6 @@ function stockHtml(){
   var loads=dfFilter(S.stockLoads).slice().sort(function(a,b){return a.date<b.date?1:-1;});
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Stock</h1>' +
     '</div>' + dateFilterBar() + pdfButtons("stockPdf(",'Stock PDF \u00b7 '+esc(r.short)) +
-    '<p class="muted small" style="margin:0 0 4px">Stock quantities below are current (now). Movements and documents follow the selected date.</p>' +
     '<div class="grid3" style="margin:12px 0">' +
       '<div class="stat" style="text-align:center"><span class="label">Full (Now)</span><span class="value magenta" style="display:block;font-size:26px">'+S.stock.full+'</span></div>' +
       '<div class="stat" style="text-align:center"><span class="label">Empty (Now)</span><span class="value blue" style="display:block;font-size:26px">'+S.stock.empty+'</span></div>' +
@@ -4941,16 +4881,16 @@ function stockHtml(){
             '<button class="btn danger" onclick="deleteRecord(\'stockLoad\',\''+d.id+'\')">Delete</button></div></div>';
         }).join('') : '') +
     '<div class="card" style="padding:10px 12px"><div class="bold">Vehicle Load \u00b7 '+esc(r.label)+'</div>' +
-    '<div class="small muted" style="margin-top:3px">Loaded <b>'+bottleFlowStats().loaded+'</b> full \u2212 Sold <b>'+bottleFlowStats().sold+'</b> = ' +
-    '<b style="color:'+(bottleFlowStats().remainingFull<0?'var(--red)':'var(--green)')+'">'+bottleFlowStats().remainingFull+' full remaining in vehicle</b>' +
-    ' \u00b7 Empty returned '+bottleFlowStats().emptyReturnedTotal+' \u2212 Unloaded '+bottleFlowStats().unloaded+' = <b>'+bottleFlowStats().emptyInVehicle+' empty in vehicle</b>' +
-    '<br>Every sale automatically reduces full bottles from the load; when empties come back, empty bottles in the vehicle increase.</div></div>' +
+    '<div class="small muted" style="margin-top:3px"><b>'+bottleFlowStats().loaded+'</b> \u2212 <b>'+bottleFlowStats().sold+'</b> = ' +
+    '<b style="color:'+(bottleFlowStats().remainingFull<0?'var(--red)':'var(--green)')+'">'+bottleFlowStats().remainingFull+' full</b>' +
+    ' \u00b7 '+bottleFlowStats().emptyReturnedTotal+' \u2212 '+bottleFlowStats().unloaded+' = <b>'+bottleFlowStats().emptyInVehicle+' empty</b>' +
+    '</div></div>' +
     '<div class="card" style="padding:10px 12px"><div class="bold">Stock Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Documents '+loads.length+' \u00b7 Movements '+moves.length+
     ' \u00b7 Full moved '+sumBy(moves,function(m){return m.full||0;})+
     ' \u00b7 Empty moved '+sumBy(moves,function(m){return m.empty||0;})+
     ' \u00b7 Damaged moved '+sumBy(moves,function(m){return m.damaged||0;})+'</div></div>' +
-    (loads.length?'<div class="section-title">Loading / Unloading Documents \u00b7 '+esc(r.short)+'</div>'+
+    (loads.length?'<div class="section-title">Documents \u00b7 '+esc(r.short)+'</div>'+
       loads.map(function(d){
         return '<div class="list-row"><div class="head"><div><div class="title">'+esc(d.docNo)+' · '+esc(d.kind)+'</div>'+
           '<div class="meta">'+fmtDate(d.date)+' · Full '+d.fullQty+' · Empty '+d.emptyQty+' · Damaged '+d.damagedQty+' · Other '+d.otherQty+
@@ -4965,7 +4905,7 @@ function stockHtml(){
 }
 function stockMoveForm(type){
   var title=type==='load'?'Load Bottles':type==='unload'?'Unload Bottles':'Adjust Stock';
-  openSheet('<h2>'+title+'</h2><div class="sub">'+(type==='load'?'Full bottles loaded on the vehicle / into store.':type==='unload'?'Empty and damaged bottles unloaded from the vehicle.':'Set the correct stock quantities.')+'</div><form id="stock-form">' +
+  openSheet('<h2>'+title+'</h2><div class="sub">'+''+'</div><form id="stock-form">' +
     '<div class="field-row">' +
       field('Full Bottles','<input name="full" type="number" step="1" value="'+(type==='adjust'?S.stock.full:0)+'" />') +
       field('Empty Bottles','<input name="empty" type="number" step="1" value="'+(type==='adjust'?S.stock.empty:0)+'" />') +
@@ -4989,7 +4929,7 @@ function stockMoveForm(type){
     save(); render(); toast(title+' saved');
     receiptSheet(title+' Receipt',fmtDate(date),[['Full',String(full)],['Empty',String(empty)],['Damaged',String(damaged)],['Vehicle',d.vehicle||'-']]
       .concat(type==='load'
-        ? [['Full remaining in vehicle \u00b7 '+fmtDate(date),String(bottleFlowStats(date,date).remainingFull)+' (loaded '+bottleFlowStats(date,date).loaded+' \u2212 sold '+bottleFlowStats(date,date).sold+')']]
+        ? [['Full Remaining \u00b7 '+fmtDate(date),String(bottleFlowStats(date,date).remainingFull)+' (loaded '+bottleFlowStats(date,date).loaded+' \u2212 sold '+bottleFlowStats(date,date).sold+')']]
         : type==='unload'
         ? [['Empty in vehicle \u00b7 '+fmtDate(date),String(bottleFlowStats(date,date).emptyInVehicle)]]
         : []),
@@ -5052,7 +4992,7 @@ function cashHtml(){
     })() +
     '<div class="section-title">Cash Entries \u00b7 '+esc(r.label)+'</div>' +
     (rows.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Detail</th><th class="num">Amount</th><th class="num">Balance</th></tr>'+rows.join('')+'</table></div>'
-      :'<div class="empty"><div class="big">No cash entries in this period</div>'+esc(r.label)+' \u2014 change the date, or add cash in.<br><button class="btn magenta" onclick="cashMoveForm(\'in\')">+ Cash In</button></div>');
+      :'<div class="empty"><div class="big">No cash entries in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="cashMoveForm(\'in\')">+ Cash In</button></div>');
 }
 function cashMoveForm(kind){
   var title=kind==='in'?'Cash In':kind==='expense'?'Add Expense':'Opening Cash';
@@ -5099,7 +5039,7 @@ function reportData(type){
           creditBottle:sumBy(rows,function(x){return x.balanceDue||0;}),
           bottlesDelivered:sumBy(rows,function(x){return x.qty||0;})};
         part.averageRate=part.bottlesDelivered?(part.cashSaleValue+part.otherPaidValue+part.couponUsedValue+part.creditBottle)/part.bottlesDelivered:0;
-        return [['Total Sales',money(sumBy(rows,function(x){return x.total||0;}))],['Bottles Delivered',String(part.bottlesDelivered)],['Cash Sale Value',money(part.cashSaleValue)],['Used Coupons Value',part.couponUsedCount+' ('+money(part.couponUsedValue)+')'],['Credit Given (bottles)',money(part.creditBottle)],['Average Rate / Bottle',money(part.averageRate)],['Average Formula',averageFormulaText(part)],['Cash Remaining in Hand',money(dc.cashRemaining)]]; })(),
+        return [['Total Sales',money(sumBy(rows,function(x){return x.total||0;}))],['Bottles Delivered',String(part.bottlesDelivered)],['Cash Sale',money(part.cashSaleValue)],['Used Coupons Value',part.couponUsedCount+' ('+money(part.couponUsedValue)+')'],['Credit Given (bottles)',money(part.creditBottle)],['Average Rate',money(part.averageRate)],['Average Formula',averageFormulaText(part)],['Cash Remaining',money(dc.cashRemaining)]]; })(),
       csv:rows.map(function(s){var c=custById(s.customerId);return [s.date,s.no,c?c.name:'',s.qty,s.emptyReturned,s.rate,s.amount,s.vat,s.total,s.payMode,s.paid,s.balanceDue];}),
       csvHead:['Date','Bill','Customer','Full','Empty','Rate','Amount','VAT','Total','Payment','Paid','Due']};
   }
@@ -5427,13 +5367,12 @@ function reportsHtml(){
       var active=reportFilter.type===c.type;
       return '<div class="report-card'+(active?' active':'')+'">' +
         '<button type="button" class="report-main" aria-pressed="'+(active?'true':'false')+'" ' +
-          'aria-label="'+esc(c.label)+' report, '+esc(r.label)+': '+esc(c.big)+'. '+esc(c.sub)+'. Tap to see details" ' +
+          'aria-label="'+esc(c.label)+' report, '+esc(r.label)+': '+esc(c.big)+'. '+esc(c.sub)+'" ' +
           'onclick="selectReport(\''+c.type+'\')">' +
           '<span class="ic '+c.cls+'">'+icon(c.icon)+'</span>' +
           '<span class="report-label">'+esc(c.label)+'</span>' +
           '<span class="report-big'+(c.bigCls?' '+c.bigCls:'')+'">'+esc(c.big)+'</span>' +
           '<span class="report-sub">'+esc(c.sub)+'</span>' +
-          '<span class="report-tap">'+(active?'Showing below \u2193':'Tap to see details \u203a')+'</span>' +
         '</button>' +
         '<div class="report-actions">' +
           '<button type="button" class="ra-pdf" aria-label="'+esc(c.label)+' PDF" onclick="reportPdf(\''+c.type+'\',\'download\')">'+icon('pdf')+'PDF</button>' +
@@ -5441,12 +5380,12 @@ function reportsHtml(){
         '</div></div>';
     }).join('') + '</div>' +
     '<details class="more-fields"'+(isMore?' open':'')+'>' +
-      '<summary>More reports \u2014 Profit, Expenses, Cash, Stock\u2026</summary>' +
+      '<summary>More Reports</summary>' +
       '<div class="chips" style="margin:4px 0 10px">' + more.map(function(t){
         return '<button type="button" class="chip'+(reportFilter.type===t[0]?' active':'')+
           '" onclick="selectReport(\''+t[0]+'\')">'+t[1]+'</button>';
       }).join('') + '</div></details>' +
-    easySearchHtml('Search below \u2014 name or amount\u2026') +
+    easySearchHtml('Search') +
     '<div class="card report-detail" id="report-detail">' +
       '<div class="bold" style="font-size:17px">'+esc(reportPlainTitle(reportFilter.type,data))+'</div>' +
       '<div class="muted small">'+esc(data.range.label||'')+' \u00b7 '+data.rows.length+
@@ -5459,7 +5398,7 @@ function reportsHtml(){
         '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(reportWhatsAppHref(reportFilter.type))+'">'+
           icon('whatsapp')+'WhatsApp</a>' +
       '</div>' +
-      '<details class="more-fields" style="margin-top:9px"><summary>More \u2014 Share PDF / Excel</summary>' +
+      '<details class="more-fields" style="margin-top:9px"><summary>Share / Excel</summary>' +
         '<div class="report-send2">' +
         '<button type="button" class="btn ghost small" onclick="reportPdf(\''+reportFilter.type+'\',\'share\')">Share PDF</button>' +
         '<button type="button" class="btn ghost small" onclick="reportCsv(\''+reportFilter.type+'\')">Excel File</button>' +
@@ -5546,7 +5485,6 @@ function settingsHtml(){
       field('Pending Collection (days)','<input name="pendingCollectionDays" type="number" step="1" min="0" value="'+(st.pendingCollectionDays||7)+'" />') +
     '</div>' +
     field('Dispenser Service Due (days)','<input name="serviceDueDays" type="number" step="1" min="0" value="'+(st.serviceDueDays||7)+'" />') +
-    '<p class="muted small">The Alerts screen is built automatically from these limits — low stock, cheque, credit, service due, inactive customer.</p>' +
   '</div>' +
   '<div class="card"><div class="bold" style="margin-bottom:9px">Areas, Vehicles &amp; Salesmen</div>' +
     field('Areas (one per line)','<textarea name="areas" rows="4" placeholder="Deira&#10;Bur Dubai&#10;Sharjah">'+esc(st.areas.join('\n'))+'</textarea>') +
@@ -5572,7 +5510,6 @@ function settingsHtml(){
     '<div class="actions"><button class="btn ghost" onclick="customersCsv()">Customers Excel File</button>' +
     '<button class="btn ghost" onclick="showInstall()">Install App</button></div></div>' +
   '<div class="card"><div class="bold" style="margin-bottom:6px">Add to Home Screen</div>' +
-    '<p class="muted small">Open this link in Safari (iPhone) or Chrome (Android), then add it to the Home Screen to use it like an app.</p>' +
     '<button class="btn magenta block" onclick="showInstall()">Install / Add to Home Screen</button></div>';
 }
 function bindSettings(){
@@ -5942,9 +5879,9 @@ function dashboardPdf(mode){
     head:['Date / Month','Bills','Bottles','Sales'],widths:[2,1,1,1.4],align:['left','right','right','right'],
     rows:rows,
     totals:[['Sales ('+r.short+')',money(saleTotal)],
-            ['Average Rate / Bottle ('+r.short+')',money(dailyClosingStats().averageRate)],
+            ['Average Rate ('+r.short+')',money(dailyClosingStats().averageRate)],
             ['Average Formula',averageFormulaText(dailyClosingStats())],
-            ['Cash Remaining in Hand ('+r.short+')',money(dailyClosingStats().cashRemaining)],
+            ['Cash Remaining ('+r.short+')',money(dailyClosingStats().cashRemaining)],
             ['Full Loaded - Sold = Remaining in Vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
             ['Empty in Vehicle (Returned - Unloaded) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Cash Received ('+r.short+')',money(sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
@@ -5968,8 +5905,8 @@ function homePdf(mode){
           ['Trip Started',trip?(fmtDate(trip.date)+' '+(trip.startTime||'')):'-'],
           ['Start Meter',trip?trip.startMeter||'-':'-']],
     head:['Item','Count / Amount'],widths:[3,1.6],align:['left','right'],
-    rows:[['Daily Closing - Cash Remaining in Hand ('+r.short+')',money(dailyClosingStats().cashRemaining)],
-          ['Average Rate / Bottle ('+r.short+')',money(dailyClosingStats().averageRate)],
+    rows:[['Daily Closing - Cash Remaining ('+r.short+')',money(dailyClosingStats().cashRemaining)],
+          ['Average Rate ('+r.short+')',money(dailyClosingStats().averageRate)],
           ['Average Formula',averageFormulaText(dailyClosingStats())],
           ['Sale ('+r.short+')',money(sumBy(dfFilter(visibleSales()),function(x){return x.total;}))],
           ['Bills ('+r.short+')',dfFilter(visibleSales()).length],
@@ -6035,7 +5972,7 @@ function customersPdf(mode){
     widths:[0.7,2,1.1,1.4,1.2,0.8,0.7,0.8,1],
     align:['left','left','left','left','left','right','right','right','right'],
     rows:pdfRowsOrEmpty(list.map(function(c){return [c.code,c.name,c.area||'-',deliveryDaysLabel(c),c.phone||'-',money(c.rate),c.bottlesHeld||0,c.couponsRemaining||0,money(c.balance||0)];}),9,'No customers'),
-    note:'The Trip / Delivery list shows only customers scheduled for that day. This is the All Customers list - delivery days are shown for each customer.',
+    note:'',
     totals:[['Total Customers',String(list.length)],
             ['Total Credit Balance',money(sumBy(list,function(c){return Math.max(0,c.balance||0);} ))]]},
     'NahrAlFirdous-Customers-'+todayStr()+'.pdf',mode);
@@ -6100,7 +6037,7 @@ function deliveryPdf(mode){
     head:['Date','Status','Customer','Area','Delivery Days','Full','Empty','Amount / Note'],widths:[1,1,2,1.1,1.3,0.6,0.7,1.3],
     align:['left','left','left','left','left','right','right','right'],
     rows:pdfRowsOrEmpty(rows,8,'No deliveries in this period'),
-    note:'The Pending list shows only '+weekdayFull(target)+' scheduled customers (plus Every Day customers). Customers for other days do not appear in this Trip list.',
+    note:'',
     totals:[['Bottles Delivered',String(sumBy(done,function(x){return x.qty;}))],
             ['Empty Returned',String(sumBy(done,function(x){return x.emptyReturned;}))],
             ['Coupons Used ('+r.short+')',String(sumBy(done,function(x){return x.couponUsed||0;}))],
@@ -6129,7 +6066,7 @@ function pendingPdf(kind,mode){
     head:['Customer','Area','Delivery Days','Phone','Balance','Bottles','Note'],widths:[2,1.1,1.3,1.2,1,0.7,1.9],
     align:['left','left','left','left','right','right','left'],
     rows:pdfRowsOrEmpty(list.map(function(x){return [x.c.name,x.c.area||'-',deliveryDaysLabel(x.c),x.c.phone||'-',money(x.c.balance||0),x.c.bottlesHeld||0,x.note||''];}),7,'Nothing here - all clear'),
-    note:kind==='skipped'?'':'This list shows only '+weekdayFull(target)+' scheduled customers (plus Every Day customers). Customers for other days do not appear.',
+    note:'',
     totals:[['Total Customers',String(list.length)],
             ['Total Balance',money(sumBy(list,function(x){return Math.max(0,x.c.balance||0);} ))]]},
     'NahrAlFirdous-'+title.replace(/\s+/g,'')+'-'+todayStr()+'.pdf',mode);
@@ -6152,7 +6089,7 @@ function couponsListPdf(mode){
     totals:[['Paid Coupons ('+r.short+')',String(sumBy(list,function(x){return x.paidQty;}))],
             ['Coupons Used ('+r.short+')',String(couponUsedStats().period.count)],
             ['Total Coupon Sales ('+r.short+')',money(sumBy(list,function(x){return x.total;}))]],
-    note:'Amount = customer rate x paid coupons. Free leaflets are not charged.'},
+    note:'',},
     'NahrAlFirdous-Coupons-'+todayStr()+'.pdf',mode);
 }
 function collectionsListPdf(mode){
@@ -6952,7 +6889,7 @@ function computeAlerts(){
     var age=st.lastBackupAt?Math.floor((Date.now()-new Date(st.lastBackupAt))/864e5):null;
     if(hasData&&(age===null||age>=30))
       push('Backup',age!==null&&age>=60?'high':'medium',age===null?'No backup taken yet':'Last backup was '+age+' days ago',
-        'Download a full backup from Export & Backup so all-time data is safe.','go(\'export\')');
+        '','go(\'export\')');
     var payable=sumBy(S.purchases,function(p){return Math.max(0,(p.total||0)-(p.paidAmount||0));});
     if(payable>0) push('Supplier payable','medium','Supplier payable '+money(payable),
       'Unpaid supplier / refill purchases','go(\'suppliers\')');
@@ -6966,8 +6903,8 @@ function alertsHtml(){
   var kinds=['All']; alerts.forEach(function(a){ if(kinds.indexOf(a.kind)<0) kinds.push(a.kind); });
   var list=alertFilter==='All'?alerts:alerts.filter(function(a){return a.kind===alertFilter;});
   return '<div class="total-banner"><div class="label">ALERTS</div><div class="amount">'+alerts.length+'</div>' +
-    '<div class="small" style="opacity:.92">'+(alerts.length===0?'Everything looks fine — no alerts right now.':
-      alerts.filter(function(a){return a.severity==='high';}).length+' urgent · tap any alert to open it. Limits are set in Settings.')+'</div></div>' +
+    '<div class="small" style="opacity:.92">'+(alerts.length===0?'':
+      alerts.filter(function(a){return a.severity==='high';}).length+' urgent')+'</div></div>' +
     pdfButtons("alertsPdf(",'Alerts PDF') +
     (kinds.length>2?'<div class="chips">'+kinds.map(function(k){
       return '<button class="chip'+(alertFilter===k?' active':'')+'" onclick="alertFilter=this.dataset.k;render()" data-k="'+esc(k)+'">'+esc(k)+(k!=='All'?' ('+alerts.filter(function(a){return a.kind===k;}).length+')':'')+'</button>';
@@ -6978,7 +6915,7 @@ function alertsHtml(){
         '<span class="bold" style="display:block">'+esc(a.title)+'</span>' +
         '<span class="small muted">'+esc(a.sub)+'</span></span></button>';
     }).join('')
-    :'<div class="empty"><div class="big">No alerts</div>Low stock, cheque due dates, credit limits, dispenser service due, inactive customers, pending collections and unfinished trips will appear here automatically.<br><button class="btn magenta" onclick="goHome()">Go Home</button></div>');
+    :'<div class="empty"><div class="big">No alerts</div><button class="btn magenta" onclick="goHome()">Go Home</button></div>');
 }
 function alertsPdf(mode){
   var alerts=computeAlerts();
@@ -7028,12 +6965,11 @@ function ordersHtml(){
     '<button class="btn sale" onclick="saleForm()">Other Sale</button>' +
     '<button class="btn collect" onclick="openCustomerMode()">Customer Order Mode</button></div>' +
     '<div class="card"><div class="bold">Other Sale Customers</div>' +
-    '<p class="muted small" style="margin:4px 0 10px">Walk-in or one-time sale — pick a customer and tap SALE.</p>' +
     (other.length?'<div class="chips" style="margin:0">'+other.map(function(c){
       return '<button class="chip" onclick="saleForm(\''+c.id+'\')">SALE · '+esc(c.name)+'</button>'; }).join('')+'</div>'
       :'<p class="muted small">No customers yet. <button class="bold" style="color:var(--magenta)" onclick="customerForm()">Add customer</button></p>') +
     '</div>' +
-    '<div class="searchbar"><input id="list-search" placeholder="Search customer, phone or area" value="'+esc(orderSearch)+'" oninput="orderSearch=this.value;viewParam={keepSearch:true,q:this.value};render()" /></div>' +
+    '<div class="searchbar"><input id="list-search" placeholder="Search" value="'+esc(orderSearch)+'" oninput="orderSearch=this.value;viewParam={keepSearch:true,q:this.value};render()" /></div>' +
     '<div class="chips">'+filters.map(function(f){
       return '<button class="chip'+(orderFilter===f[0]?' active':'')+'" onclick="orderFilter=\''+f[0]+'\';render()">'+f[1]+'</button>'; }).join('')+'</div>' +
     '<div class="card"><div class="row-between"><div class="bold">Daily Route Sheet</div>' +
@@ -7063,7 +6999,7 @@ function ordersHtml(){
     '</div>' +
     '<div class="section-title">Orders \u00b7 '+esc(r.label)+' ('+list.length+')</div>' +
     (list.length?list.map(orderCard).join('')
-      :'<div class="empty"><div class="big">No orders in this period</div>'+esc(r.label)+' \u2014 change the date, or create a new order.<br><button class="btn magenta" style="margin-top:14px" onclick="orderForm()">+ Create Order</button></div>');
+      :'<div class="empty"><div class="big">No orders in this period</div>'+esc(r.label)+'<br><button class="btn magenta" style="margin-top:14px" onclick="orderForm()">+ Create Order</button></div>');
 }
 function orderCard(o){
   var c=custById(o.customerId);
@@ -7221,7 +7157,7 @@ function deliverOrderForm(orderId){
     '<div class="field-row">' +
       field('Coupons Redeemed (has '+(c.couponsRemaining||0)+')','<input name="couponUsed" id="dl-coupons" type="number" step="1" min="0" value="'+couponDefault+'" />') +
       field('Payment Collected (AED)','<input name="paid" id="dl-paid" type="number" step="0.01" min="0" value="'+Math.max(0,o.total-couponDefault*o.rate).toFixed(2)+'" />',
-        (c.balance||0)>0?'Old due '+money(c.balance)+' \u2014 add it here and it clears automatically':'') +
+        (c.balance||0)>0?'Old due '+money(c.balance):'') +
     '</div>' +
     '<div class="field-row">' +
       field('Payment Mode','<select name="payMode"><option>Cash</option><option>Coupon</option><option>Credit</option><option>Cheque</option><option>Bank Transfer</option><option>Card</option></select>') +
@@ -7466,27 +7402,27 @@ function setupSteps(){
      sub:S.products.length?S.products.map(function(p){return p.name+' '+money(p.price);}).join(' · '):'Bottle price '+money(st.bottlePrice)+' · deposit '+money(st.bottleDeposit),
      label:'Add Product',action:'productForm()'},
     {title:'Coupon book',done:st.couponLeaflets>0&&st.couponRate>0,
-     sub:money(st.couponRate)+' per coupon · '+st.couponLeaflets+' paid + '+(st.couponFreeLeaflets||0)+' free leaflets · Amount = customer rate × paid leaflets',
+     sub:money(st.couponRate)+' per coupon · '+st.couponLeaflets+' paid + '+(st.couponFreeLeaflets||0)+' free leaflets',
      label:'Sell Coupons',action:'couponForm()'},
     {title:'Areas',done:beatNames().length>0,
-     sub:beatNames().length?beatNames().join(' · '):'Create a beat for each delivery area',
+     sub:beatNames().length?beatNames().join(' · ') :'',
      label:'Add Area',action:'routeForm()'},
     {title:'Vehicles',done:S.vehicleRecords.length>0,
-     sub:S.vehicleRecords.length?S.vehicleRecords.map(function(v){return v.name+(v.plate?' ('+v.plate+')':'');}).join(' · '):'Add your pickup/van with plate number',
+     sub:S.vehicleRecords.length?S.vehicleRecords.map(function(v){return v.name+(v.plate?' ('+v.plate+')':'');}).join(' · ') :'',
      label:'Add Vehicle',action:'vehicleForm()'},
     {title:'Salesmen & login',done:S.staff.length>0,
-     sub:S.staff.length?S.staff.map(function(x){return x.name+(x.beat?' · '+x.beat:'');}).join(' · '):'Add salesmen with email and beat — they see only their beat',
+     sub:S.staff.length?S.staff.map(function(x){return x.name+(x.beat?' · '+x.beat:'');}).join(' · ') :'',
      label:'Add Salesman',action:'staffForm()'},
     {title:'Customers',done:S.customers.length>0,
-     sub:S.customers.length?S.customers.length+' customer(s) added':'Add customers one by one or import from Excel below',
+     sub:S.customers.length?S.customers.length+' customers' :'',
      label:'Add Customer',action:'customerForm()'}
   ];
 }
 function setupHtml(){
   var steps=setupSteps(), done=steps.filter(function(s){return s.done;}).length, st=S.settings;
-  return '<div class="total-banner"><div class="label">SETUP WIZARD</div><div class="amount">'+done+' of '+steps.length+' done</div>' +
+  return '<div class="total-banner"><div class="label">SETUP</div><div class="amount">'+done+' of '+steps.length+' done</div>' +
     '<div class="progress" style="background:rgba(255,255,255,.3)"><i style="width:'+Math.round(done/steps.length*100)+'%;background:#fff"></i></div>' +
-    '<div class="small" style="opacity:.92;margin-top:8px">Enter your own real details step by step — nothing is filled in for you.</div></div>' +
+    '</div>' +
     pdfButtons("setupWizardPdf(",'First Setup PDF') +
     steps.map(function(s,i){
       return '<div class="step-row"><span class="step-num'+(s.done?' done':'')+'">'+(s.done?'✓':(i+1))+'</span>' +
@@ -7502,10 +7438,8 @@ function setupHtml(){
       field('Paid Leaflets','<input name="couponLeaflets" type="number" step="1" min="0" value="'+st.couponLeaflets+'" />') +
       field('Free Leaflets','<input name="couponFreeLeaflets" type="number" step="1" min="0" value="'+(st.couponFreeLeaflets||0)+'" />') +
     '</div>' +
-    '<p class="muted small">Example: customer rate AED 5 × 20 paid leaflets = AED 100. Free leaflets are not charged.</p>' +
     '<button class="btn magenta block" type="submit">SAVE COUPON SETUP</button></form></div>' +
     '<div class="card"><div class="bold" style="margin-bottom:6px">Import Customers from Excel</div>' +
-    '<p class="muted small">Columns: name, phone, whatsapp, area, address, type (home/office), price, payment_mode (cash/credit/coupon), credit_limit, bottles_held, opening_balance, code, delivery_days (e.g. "Mon, Wed, Fri" or Every Day). Customers whose phone already exists are skipped.</p>' +
     '<div class="actions"><button class="btn ghost" onclick="downloadFile(\'nahr-al-firdous-customers-template.csv\',CUSTOMER_CSV_TEMPLATE,\'text/csv;charset=utf-8\')">Download Template</button>' +
     '<button class="btn blue" onclick="document.getElementById(\'csv-file\').click()">Choose CSV File</button></div>' +
     '<input type="file" id="csv-file" accept=".csv,text/csv" class="hidden" onchange="readCustomerCsv(this)" />' +
@@ -7659,30 +7593,28 @@ function exportHtml(){
     ['audit','Audit Log CSV',S.auditLog.filter(function(x){return dfIn(String(x.createdAt||'').slice(0,10));}).length+' entries \u00b7 '+r.label]
   ];
   return '<h1 class="view-title">Export &amp; Backup</h1>' +
-  '<div class="top-save"><button class="btn magenta" onclick="backupDownload()">Download Full Backup</button>' +
+  '<div class="top-save"><button class="btn magenta" onclick="backupDownload()">Download Backup</button>' +
   '<button class="btn blue" onclick="document.getElementById(\'restore-file2\').click()">Restore Backup</button></div>' +
   dateFilterBar() +
     '<p class="muted small">CSV reports download for the selected date. For all data, select an old From date in <b>From \u2013 To</b>. A full backup is always all-time.</p>' +
     pdfButtons("exportPdf(",'Export Summary PDF \u00b7 '+esc(r.short)) +
-    '<div class="card"><div class="bold" style="margin-bottom:10px">Reports Download (CSV — opens in Excel)</div>' +
+    '<div class="card"><div class="bold" style="margin-bottom:10px">Reports (Excel)</div>' +
     items.map(function(x){
       return '<button class="menu-item" onclick="exportCsv(\''+x[0]+'\')"><span class="ic blue">'+icon('export')+'</span>' +
         '<span><span class="mt" style="display:block">'+esc(x[1])+'</span><span class="ms">'+esc(x[2])+'</span></span></button>';
     }).join('') + '</div>' +
     '<div class="card"><div class="bold" style="margin-bottom:6px">Customer Statement</div>' +
-    '<p class="muted small">Pick a customer for a statement PDF or WhatsApp statement.</p>' +
     field('Customer','<select id="export-customer">'+customerOptions('')+'</select>') +
     '<div class="actions"><button class="btn magenta" onclick="var id=document.getElementById(\'export-customer\').value;if(id)statementPdfForm(id);else toast(\'Select a customer\')">Statement PDF</button>' +
     '<button class="btn wa" onclick="exportWaStatement()">WhatsApp Statement</button></div></div>' +
     '<div class="card" id="backup-section"><div class="bold" style="margin-bottom:6px">Full Backup &amp; Restore</div>' +
     '<div class="'+(age===null||age>=30?'note-box':'summary-box')+'">'+
-      (age===null?'Last backup: never. Download a backup now so your all-time data is safe even if the phone is lost.'
-        :'Last backup: '+esc(st.lastBackupAt.replace('T',' ').slice(0,16))+' ('+(age===0?'today':age+' day(s) ago')+')'+(age>=30?' — please take a fresh backup.':''))+'</div>' +
-    '<p class="muted small">Data syncs online to Supabase and stays on this phone. The backup file is your extra copy — restore it on any phone to bring all data back.</p>' +
-    '<div class="actions"><button class="btn magenta" onclick="backupDownload()">Download Full Backup (JSON)</button>' +
+      (age===null?'Last backup: never'
+        :'Last backup: '+esc(st.lastBackupAt.replace('T',' ').slice(0,16))+' ('+(age===0?'today':age+' day(s) ago')+')')+'</div>' +
+    '<div class="actions"><button class="btn magenta" onclick="backupDownload()">Download Backup</button>' +
     '<button class="btn blue" onclick="document.getElementById(\'restore-file2\').click()">Restore Backup</button></div>' +
     '<input type="file" id="restore-file2" accept=".json,application/json" class="hidden" onchange="backupRestore(this)" />' +
-    '<p class="small" style="color:var(--red);font-weight:600">Restore replaces ALL current data with the backup file. You will be asked to confirm first.</p></div>';
+    '</div>';
 }
 function exportWaStatement(){
   var id=document.getElementById('export-customer').value, c=custById(id);
@@ -7719,7 +7651,7 @@ function auditHtml(){
     '<div class="total-banner"><div class="label">AUDIT LOG \u00b7 '+esc(r.label.toUpperCase())+'</div><div class="amount">'+rows.length+' entries</div>' +
     '<div class="small" style="opacity:.92">Who created, edited or deleted sales, collections, customers, stock and settings.</div></div>' +
     pdfButtons("auditPdf(",'Audit Log PDF \u00b7 '+esc(r.short)) +
-    '<div class="searchbar"><input id="list-search" placeholder="Search person, action or record" value="'+esc(auditSearch)+'" oninput="auditSearch=this.value;viewParam={keepSearch:true,q:this.value};render()" /></div>' +
+    '<div class="searchbar"><input id="list-search" placeholder="Search" value="'+esc(auditSearch)+'" oninput="auditSearch=this.value;viewParam={keepSearch:true,q:this.value};render()" /></div>' +
     (rows.length?rows.slice(0,200).map(function(x){
       return '<div class="list-row"><div class="head"><div><span class="bold">'+esc(x.actorName||'Unknown')+'</span> ' +
         '<span class="status-badge st-out">'+esc(x.actorRole||'user')+'</span> ' +
@@ -7746,7 +7678,6 @@ function staffHtml(){
   var trips=dfFilter(S.trips).slice().sort(function(a,b){return a.date<b.date?1:-1;});
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Salesmen &amp; Trips</h1>' +
     '<button class="btn magenta" onclick="staffForm()">+ Add Salesman</button></div>' +
-    '<p class="muted small">Salesman login: give the salesman his email in Supabase, set the same email and beat here \u2014 he will see only his beat customers. Admin opens with PIN only.</p>' +
     dateFilterBar() + pdfButtons("staffPdf(",'Salesmen PDF \u00b7 '+esc(r.short)) +
     '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="tripStartForm()">Start Trip</button>' +
     '<button class="btn collect" onclick="tripEndForm()">End Trip</button>' +
@@ -7766,7 +7697,7 @@ function staffHtml(){
         '<div class="actions"><button class="btn ghost small" onclick="staffForm(\''+x.id+'\')">Edit</button>' +
         (x.phone?'<a class="btn wa small" target="_blank" rel="noopener" href="'+waLink(x.phone,'Assalamu alaikum '+x.name+', this is '+S.settings.business+'.')+'">WhatsApp</a>':'') +
         '<button class="btn danger small" onclick="archiveRecord(\'staff\',\''+x.id+'\')">'+(x.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No salesmen yet</div>Add salesmen with beat, vehicle and target.<br><button class="btn magenta" onclick="staffForm()">+ Add Salesman</button></div>') +
+    }).join(''):'<div class="empty"><div class="big">No salesmen yet</div><button class="btn magenta" onclick="staffForm()">+ Add Salesman</button></div>') +
     '<div class="section-title">Trips \u00b7 '+esc(r.label)+'</div>' +
     (trips.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Salesman</th><th>Vehicle / Beat</th><th>Meter</th><th>Status</th><th>GPS</th></tr>'+
       trips.map(function(t){
@@ -7833,7 +7764,7 @@ function beatsHtml(){
         '<div class="meta">'+S.customers.filter(function(c){return c.area===r.name;}).length+' customers in this beat</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="routeForm(\''+r.id+'\')">Edit</button>' +
         '<button class="btn danger small" onclick="archiveRecord(\'route\',\''+r.id+'\')">'+(r.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No beats yet</div>Create a beat for each delivery area.<br><button class="btn magenta" onclick="routeForm()">+ Add Beat</button></div>') +
+    }).join(''):'<div class="empty"><div class="big">No beats yet</div><button class="btn magenta" onclick="routeForm()">+ Add Beat</button></div>') +
     '<div class="row-between" style="margin-top:20px"><div class="section-title" style="margin:0">Vehicles</div>' +
     '<button class="btn magenta small" onclick="vehicleForm()">+ Add Vehicle</button></div>' +
     (S.vehicleRecords.length?S.vehicleRecords.map(function(v){
@@ -7841,7 +7772,7 @@ function beatsHtml(){
         '<div class="meta">'+esc(v.type||'')+(v.plate?' · Plate '+esc(v.plate):'')+(v.notes?' · '+esc(v.notes):'')+'</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="vehicleForm(\''+v.id+'\')">Edit</button>' +
         '<button class="btn danger small" onclick="archiveRecord(\'vehicle\',\''+v.id+'\')">'+(v.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No vehicles yet</div>Add your pickup/van with plate number.<br><button class="btn magenta" onclick="vehicleForm()">+ Add Vehicle</button></div>');
+    }).join(''):'<div class="empty"><div class="big">No vehicles yet</div><button class="btn magenta" onclick="vehicleForm()">+ Add Vehicle</button></div>');
 }
 function routeForm(id){
   var r=id?S.routes.find(function(x){return x.id===id;}):null;
@@ -7917,7 +7848,7 @@ function suppliersHtml(){
         '<div class="actions"><button class="btn ghost small" onclick="supplierForm(\''+s.id+'\')">Edit</button>' +
         '<button class="btn collect small" style="flex:none" onclick="purchaseForm(\''+s.id+'\')">Purchase</button>' +
         '<button class="btn danger small" onclick="archiveRecord(\'supplier\',\''+s.id+'\')">'+(s.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No suppliers yet</div>Add your refill plant supplier.<br><button class="btn magenta" onclick="supplierForm()">+ Add Supplier</button></div>') +
+    }).join(''):'<div class="empty"><div class="big">No suppliers yet</div><button class="btn magenta" onclick="supplierForm()">+ Add Supplier</button></div>') +
     '<div class="section-title">Purchases &amp; Refills \u00b7 '+esc(r.label)+'</div>' +
     (plist.length?plist.map(function(p){
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(p.itemName||'Purchase')+'</div>' +
@@ -7949,7 +7880,7 @@ function supplierForm(id){
 }
 function purchaseForm(supplierId){
   var lastPur=S.purchases.slice(-1)[0]||{};
-  openSheet('<h2>New Purchase / Refill</h2><div class="sub">'+(lastPur.qty?'Last purchase filled for you \u2014 check and Save.':'Bottle purchase adds to full stock automatically.')+'</div><form id="purchase-form">' +
+  openSheet('<h2>New Purchase / Refill</h2><div class="sub">'+''+'</div><form id="purchase-form">' +
     field('Supplier','<select name="supplierId"><option value="">Select supplier</option>'+
       S.suppliers.filter(function(s){return s.active!==false;}).map(function(s){
         return '<option value="'+s.id+'"'+(s.id===(supplierId||lastPur.supplierId)?' selected':'')+'>'+esc(s.name)+'</option>'; }).join('')+'</select>') +
@@ -8009,7 +7940,7 @@ function suppliersPdf(mode){
   genericPdf('Suppliers & Purchases - '+r.label,['Date','Supplier','Item','Qty','Rate','Total','Paid','Payable'],
     [1,1.8,1.8,0.7,0.9,1.1,1.1,1.1],['left','left','left','right','right','right','right','right'],rows,
     [['Total Purchases ('+r.short+')',money(sumBy(plist,function(p){return p.total||0;}))],
-     ['Supplier Payable (Now)',money(sumBy(S.purchases,function(p){return Math.max(0,(p.total||0)-(p.paidAmount||0));}))]],
+     ['Payable',money(sumBy(S.purchases,function(p){return Math.max(0,(p.total||0)-(p.paidAmount||0));}))]],
     'NahrAlFirdous-SuppliersPurchases-'+todayStr()+'.pdf',mode,
     [['Period',r.label],['Purchases',String(plist.length)]]);
 }
@@ -8039,13 +7970,13 @@ function expensesHtml(){
         '<div class="actions"><button class="btn ghost small" onclick="expenseForm(\''+e.id+'\')">Edit</button>' +
         '<button class="btn magenta small" onclick="expensePdf(\''+e.id+'\',\'download\')">PDF</button>' +
         '<button class="btn danger small" onclick="deleteRecord(\'expense\',\''+e.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No expenses in this period</div>'+esc(r.label)+' \u2014 change the date, or add an expense now.<br><button class="btn magenta" onclick="expenseForm()">+ Add Expense</button></div>');
+    }).join(''):'<div class="empty"><div class="big">No expenses in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="expenseForm()">+ Add Expense</button></div>');
 }
 function expenseForm(id){
   var e=id?S.expenses.find(function(x){return x.id===id;}):null;
   var lastExp=e?null:S.expenses.slice(-1)[0];
   var def=lastExp||{};
-  openSheet('<h2>'+(e?'Edit Expense':'Add Expense')+'</h2><div class="sub">'+(lastExp?'Last expense filled for you \u2014 change anything, then Save.':'Cash expenses appear in the cash statement automatically.')+'</div><form id="expense-form">' +
+  openSheet('<h2>'+(e?'Edit Expense':'Add Expense')+'</h2><div class="sub">'+''+'</div><form id="expense-form">' +
     '<div class="field-row">' +
       field('Category','<select name="category">'+EXPENSE_CATS.map(function(c){return '<option'+(((e&&e.category===c)||(!e&&def.category===c))?' selected':'')+'>'+c+'</option>';}).join('')+'</select>') +
       field('Amount (AED) *','<input name="amount" type="number" step="0.01" min="0" required value="'+(e?e.amount:(def.amount||''))+'" placeholder="e.g. 120" />') +
@@ -8130,7 +8061,7 @@ function serviceHtml(){
         '<div class="actions"><button class="btn ghost small" onclick="serviceForm(\''+r.id+'\')">Edit</button>' +
         (r.status!=='done'?'<button class="btn sale small" style="flex:none" onclick="setServiceStatus(\''+r.id+'\',\'done\')">Mark Done</button>':'') +
         '<button class="btn danger small" onclick="deleteRecord(\'service\',\''+r.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No service requests</div>Complaints, dispenser service and new connections will appear here.<br><button class="btn magenta" onclick="serviceForm()">+ New Request</button></div>') +
+    }).join(''):'<div class="empty"><div class="big">No service requests</div><button class="btn magenta" onclick="serviceForm()">+ New Request</button></div>') +
     '<div class="section-title">Dispenser Service Records \u00b7 '+esc(r.label)+'</div>' +
     (svcList.length?svcList.map(function(x){
       var c=custById(x.customerId);
@@ -8273,7 +8204,7 @@ function productsHtml(){
         '<div class="meta">Stock — Full: <b>'+(p.stockFull||0)+'</b> · Empty: '+(p.stockEmpty||0)+' · Damaged: '+(p.stockDamaged||0)+(p.lowStockAlert?' · Low alert at '+p.lowStockAlert:'')+'</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="productForm(\''+p.id+'\')">Edit</button>' +
         '<button class="btn danger small" onclick="archiveRecord(\'product\',\''+p.id+'\')">'+(p.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No products yet</div>Add your 5 gallon bottle, price and deposit.<br><button class="btn magenta" onclick="productForm()">+ Add Product</button></div>');
+    }).join(''):'<div class="empty"><div class="big">No products yet</div><button class="btn magenta" onclick="productForm()">+ Add Product</button></div>');
 }
 function productForm(id){
   var p=id?S.products.find(function(x){return x.id===id;}):null;
@@ -8364,7 +8295,7 @@ function accountsHtml(){
         (inv.status==='draft'?'<button class="btn ghost small" onclick="setInvoiceStatus(\''+inv.id+'\',\'sent\')">Mark Sent</button>':'') +
         (inv.status!=='paid'?'<button class="btn sale small" style="flex:none" onclick="setInvoiceStatus(\''+inv.id+'\',\'paid\')">Mark Paid</button>':'') +
         '<button class="btn danger small" onclick="deleteRecord(\'invoice\',\''+inv.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No invoices in this period</div>Generate a monthly invoice for a customer.<br><button class="btn magenta" onclick="generateInvoiceForm()">Generate Invoice</button></div>') +
+    }).join(''):'<div class="empty"><div class="big">No invoices in this period</div><button class="btn magenta" onclick="generateInvoiceForm()">Generate Invoice</button></div>') +
     '<div class="section-title">Deposits &amp; Charges \u00b7 '+esc(r.label)+'</div>' +
     '<div class="actions" style="margin-bottom:9px"><button class="btn ghost" onclick="depositForm()">Record Deposit</button>' +
     '<button class="btn ghost" onclick="chargeForm()">Record Charge</button></div>' +
@@ -8599,9 +8530,7 @@ function stockLoadForm(kind){
   var defSalesman=(trip&&trip.salesman)||lastAny.salesman||'';
   var fullLabel=kind==='unloading'?'Full Bottles Returned':kind==='receive'?'Full Bottles Received':'Full Bottles to Load';
   var emptyLabel=kind==='unloading'?'Empty Bottles to Unload':'Empty Bottles';
-  var sub=kind==='loading'?'Check the number, then tap Save. Last load is filled for you.'
-    :kind==='unloading'?'Empty bottles in the vehicle are filled for you. Check, then tap Save.'
-    :'Enter the quantities, then tap Save.';
+  var sub='';
   if(isSalesman()) sub+=' Admin will approve this document.';
   var saveLabel=kind==='loading'?'SAVE LOADING':kind==='unloading'?'SAVE UNLOADING':'SAVE DOCUMENT';
   openSheet('<h2>'+titles[kind]+'</h2><div class="sub">'+sub+'</div><form id="stockload-form">' +
@@ -8644,7 +8573,7 @@ function stockLoadForm(kind){
     receiptSheet(titles[kind]+' Document',doc.docNo,
       [['Date',fmtDate(doc.date)],['Full',String(doc.fullQty)],['Empty',String(doc.emptyQty)],['Damaged',String(doc.damagedQty)],['Status',doc.status]]
         .concat(kind==='loading'
-          ? [['Full remaining in vehicle \u00b7 '+fmtDate(doc.date),String(bottleFlowStats(doc.date,doc.date).remainingFull)+' (loaded '+bottleFlowStats(doc.date,doc.date).loaded+' \u2212 sold '+bottleFlowStats(doc.date,doc.date).sold+')']]
+          ? [['Full Remaining \u00b7 '+fmtDate(doc.date),String(bottleFlowStats(doc.date,doc.date).remainingFull)+' (loaded '+bottleFlowStats(doc.date,doc.date).loaded+' \u2212 sold '+bottleFlowStats(doc.date,doc.date).sold+')']]
           : kind==='unloading'
           ? [['Empty in vehicle \u00b7 '+fmtDate(doc.date),String(bottleFlowStats(doc.date,doc.date).emptyInVehicle)]]
           : []),
