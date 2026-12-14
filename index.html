@@ -85,6 +85,13 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-a
 .coupon-today .num small{font-size:14px;font-weight:700;color:var(--muted)}
 .coupon-today .sub2{font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
 .coupon-today .chev{margin-left:auto;font-size:24px;font-weight:700;color:var(--gold);flex:none}
+.credit-today{background:linear-gradient(135deg,#FFF3F1,#FBE3DE);border-color:#F0B8AC;padding:13px 15px;gap:12px}
+.credit-today .ic{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,#B42318,#7A1F16);color:#FFE3DC}
+.credit-today .ic svg{width:25px;height:25px}
+.credit-today .lbl{color:#B42318}
+.credit-today .num{font-size:29px;color:#8F1D12}
+.credit-today .chev{color:#B42318}
+.credit-today:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 /* ---------- full delivered / empty returned (dashboard + home) ---------- */
 .bottle-head{display:flex;align-items:center;gap:11px;margin:16px 0 10px}
 .bottle-head .ic{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--emerald),var(--navy));color:var(--gold-light);display:flex;align-items:center;justify-content:center;flex:none}
@@ -2123,6 +2130,106 @@ function couponsUsedTodayPdf(mode){
     'NahrAlFirdous-CouponsUsed-'+todayStr()+'.pdf',mode);
 }
 
+/* Credit given = pay-later amount added to customer balance in the
+   selected period: bottle bills' balance due (full credit or part-paid)
+   + coupon books sold on credit. Same total as Credit screen
+   "New credit". Total credit balance (now) is separate, shown small. */
+function creditGivenStats(){
+  var r=dateRange(), u=currentUser();
+  var sales=dfFilter(visibleSales()).filter(function(s){return (s.balanceDue||0)>0;});
+  var coupons=dfFilter(S.couponSales).filter(function(x){
+    return x.payMode!=='Cash' && (u.role!=='salesman' || !x.createdBy || x.createdBy===u.email); });
+  var entries=sales.map(function(s){ return {kind:'sale',id:s.id,date:s.date,createdAt:s.createdAt||'',
+      customerId:s.customerId,no:s.no,qty:s.qty,total:s.total||0,paid:s.paid||0,
+      amount:s.balanceDue||0,payMode:s.payMode||'Credit',salesman:s.salesman||''}; })
+    .concat(coupons.map(function(x){ return {kind:'coupon',id:x.id,date:x.date,createdAt:x.createdAt||'',
+      customerId:x.customerId,no:'',qty:x.paidQty||0,total:x.total||0,paid:0,
+      amount:x.total||0,payMode:x.payMode||'Credit',salesman:x.collectedBy||''}; }))
+    .sort(function(a,b){ var ka=(a.createdAt||a.date+'T00:00'), kb=(b.createdAt||b.date+'T00:00');
+      return ka<kb?1:ka>kb?-1:(b.no||0)-(a.no||0); });
+  var custIds={}; entries.forEach(function(e){ custIds[e.customerId]=1; });
+  return {range:r,entries:entries,
+    total:sumBy(entries,function(e){return e.amount;}),
+    bottleTotal:sumBy(sales,function(s){return s.balanceDue||0;}),
+    couponTotal:sumBy(coupons,function(x){return x.total||0;}),
+    bills:entries.length, bottleBills:sales.length, couponBills:coupons.length,
+    customers:Object.keys(custIds).length,
+    collected:sumBy(dfFilter(S.collections),function(c){return c.amount;}),
+    balanceNow:totalCredit(),
+    balanceCustomers:S.customers.filter(function(c){return !c.deleted&&(c.balance||0)>0;}).length};
+}
+function creditGivenCard(){
+  var st=creditGivenStats(), r=st.range;
+  return '<button type="button" class="coupon-today credit-today" onclick="showCreditGiven()" ' +
+    'aria-label="Credit given '+esc(r.label)+': '+money(st.total)+', '+st.bills+' bills, '+st.customers+
+    ' customers. Total credit balance now '+money(st.balanceNow)+'. Tap to see the list">' +
+    '<span class="ic">'+icon('credit')+'</span><span style="min-width:0">' +
+    '<span class="lbl" style="display:block">Credit Given \u00b7 '+esc(r.short)+'</span>' +
+    '<span class="num" style="display:block">'+money(st.total)+'</span>' +
+    '<span class="sub2" style="display:block">'+st.bills+' bill'+(st.bills===1?'':'s')+' \u00b7 '+
+      st.customers+' customer'+(st.customers===1?'':'s')+' \u00b7 Tap to see list</span>' +
+    '<span class="sub2" style="display:block">Total credit balance now: <b>'+money(st.balanceNow)+'</b>'+
+      (st.balanceCustomers?' ('+st.balanceCustomers+' customer'+(st.balanceCustomers===1?'':'s')+')':'')+'</span>' +
+    '</span><span class="chev">\u203a</span></button>';
+}
+function showCreditGiven(){
+  var st=creditGivenStats(), r=st.range;
+  var rows=st.entries.map(function(e){
+    var c=custById(e.customerId), time=couponSaleTime(e);
+    var detail=e.kind==='sale'
+      ? 'Bill #'+e.no+' \u00b7 '+e.qty+' bottle(s) \u00b7 Bill '+money(e.total)+
+        (e.paid>0?' \u00b7 Paid '+money(e.paid):' \u00b7 '+esc(e.payMode))
+      : 'Coupon book \u00b7 '+e.qty+' paid coupon(s) \u00b7 '+esc(e.payMode);
+    return '<div class="list-row" style="box-shadow:none;border:1px solid var(--line)"><div class="head"><div style="min-width:0">' +
+      '<div class="title">'+esc(c?c.name:'Customer')+'</div>' +
+      '<div class="meta">'+fmtDate(e.date)+(time?' \u00b7 '+time:'')+' \u00b7 '+detail+
+      (e.salesman?' \u00b7 '+esc(e.salesman):'')+'</div>' +
+      '<div class="meta">Balance now: <b>'+money(c?c.balance||0:0)+'</b>'+(c&&c.area?' \u00b7 '+esc(c.area):'')+'</div></div>' +
+      '<div class="bal">'+money(e.amount)+'<div class="small">credit</div></div></div>' +
+      '<div class="actions">' +
+      (e.kind==='sale'?'<button class="btn ghost" onclick="showInvoice(\''+e.id+'\')">Invoice</button>':'') +
+      (c&&(c.balance||0)>0?'<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take Money</button>':'') +
+      '</div></div>';
+  }).join('');
+  openSheet('<h2>Credit Given</h2><div class="sub">'+esc(r.label)+' \u00b7 pay-later amount added to customer balance</div>' +
+    dateFilterBar('showCreditGiven()') +
+    '<div class="summary-box">' +
+    '<div class="row-between grand" style="border-top:none;margin-top:0;padding-top:0"><span>Credit given \u00b7 '+esc(r.short)+'</span><span>'+money(st.total)+'</span></div>' +
+    '<div class="row-between"><span>Bills / customers</span><b>'+st.bills+' bills \u00b7 '+st.customers+' customers</b></div>' +
+    '<div class="row-between"><span>Bottle bills due ('+st.bottleBills+')</span><b>'+money(st.bottleTotal)+'</b></div>' +
+    '<div class="row-between"><span>Coupon credit ('+st.couponBills+')</span><b>'+money(st.couponTotal)+'</b></div>' +
+    '<div class="row-between"><span>Collected \u00b7 '+esc(r.short)+'</span><b>'+money(st.collected)+'</b></div>' +
+    '<div class="row-between"><span>Total credit balance (now)</span><b style="color:var(--red)">'+money(st.balanceNow)+'</b></div></div>' +
+    (rows || '<div class="empty"><div class="big">No credit given in this period</div>'+esc(r.label)+
+      ' \u2014 when a sale is on credit (pay later), it will show here.<br><button class="btn magenta" onclick="saleForm()">Sell Bottles</button></div>') +
+    pdfButtons("creditGivenPdf(",'Credit Given PDF \u00b7 '+esc(r.short)) +
+    '<button class="btn ghost block" onclick="closeSheet();go(\'credit\')">All Credit Customers</button>' +
+    '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+}
+function creditGivenPdf(mode){
+  var st=creditGivenStats(), r=st.range;
+  deliverPdf({title:'Credit Given',subtitle:r.label,
+    meta:[['Period',r.label],['Credit Given',money(st.total)],
+          ['Bills',String(st.bills)],['Customers',String(st.customers)],
+          ['Collected ('+r.short+')',money(st.collected)],
+          ['Total Credit Balance (Now)',money(st.balanceNow)]],
+    head:['Date','Customer','Bill / Type','Qty','Bill Total','Paid','Credit Given','Balance Now'],
+    widths:[1,1.9,1.1,0.6,1,0.9,1.1,1.1],
+    align:['left','left','left','right','right','right','right','right'],
+    rows:pdfRowsOrEmpty(st.entries.map(function(e){ var c=custById(e.customerId);
+      return [fmtDate(e.date),c?c.name:'Customer',
+              e.kind==='sale'?'Bill #'+e.no:'Coupon book',e.qty,
+              money(e.total),money(e.paid),money(e.amount),money(c?c.balance||0:0)]; }),
+      8,'No credit given in this period'),
+    totals:[['Credit Given - '+r.short,money(st.total)],
+            ['Bottle Bills Due ('+st.bottleBills+')',money(st.bottleTotal)],
+            ['Coupon Credit ('+st.couponBills+')',money(st.couponTotal)],
+            ['Bills / Customers',st.bills+' / '+st.customers],
+            ['Collected ('+r.short+')',money(st.collected)],
+            ['Total Credit Balance (Now)',money(st.balanceNow)]]},
+    'NahrAlFirdous-CreditGiven-'+todayStr()+'.pdf',mode);
+}
+
 /* Chart buckets follow the selected date/range */
 function salesBuckets(){
   var r=dateRange(), out=[], i, ds;
@@ -2230,7 +2337,9 @@ function dashboardHtml(){
   return quickActionsHtml() + homeSearchHtml() + dateFilterBar() +
     '<div class="hero"><div class="label">SALE \u00b7 '+esc(r.label.toUpperCase())+'</div>' +
     '<div class="amount">'+money(saleTotal)+'</div>' +
-    '<div class="meta">'+periodSales.length+' bills \u00b7 '+bottlesPeriod+' bottles delivered \u00b7 Collections '+money(collPeriod)+'</div></div>' +
+    '<div class="meta">'+periodSales.length+' bills \u00b7 '+bottlesPeriod+' bottles delivered \u00b7 Collections '+money(collPeriod)+
+    ' \u00b7 Credit given '+money(creditGivenStats().total)+'</div></div>' +
+    creditGivenCard() +
     bottleFlowCards() +
     couponsUsedTodayCard() +
     (computeAlerts().length?'<button class="alert-row" onclick="go(\'alerts\')"><span class="alert-ic high">'+icon('alert')+'</span>'+
@@ -2255,6 +2364,7 @@ function dashboardHtml(){
     '<div class="grid2">' +
       statCard('Cash Received \u00b7 '+esc(r.short),money(cashPeriod),'green','cash') +
       statCard('Collections \u00b7 '+esc(r.short),money(collPeriod),'blue','collections') +
+      statCard('Credit Given \u00b7 '+esc(r.short),money(creditGivenStats().total),'red','credit') +
       statCard('Credit Balance (Now)',money(credit),'red','credit') +
       statCard('Cash in Hand (Now)',money(cashHand),'magenta','cash') +
     '</div>' +
@@ -2266,6 +2376,8 @@ function dashboardHtml(){
       : '<div class="card"><div class="bold" style="margin-bottom:8px">Summary \u00b7 '+esc(r.label)+'</div>' +
         '<div class="row-between" style="padding:4px 0"><span>Sales</span><b>'+money(saleTotal)+'</b></div>' +
         '<div class="row-between" style="padding:4px 0"><span>Collections</span><b>'+money(collPeriod)+'</b></div>' +
+        '<div class="row-between" style="padding:4px 0"><span>Credit given ('+creditGivenStats().bills+' bills \u00b7 '+creditGivenStats().customers+' customers)</span><b>'+money(creditGivenStats().total)+'</b></div>' +
+        '<div class="row-between" style="padding:4px 0"><span>Total credit balance (now)</span><b>'+money(credit)+'</b></div>' +
         '<div class="row-between" style="padding:4px 0"><span>Cash in / out</span><b>'+money(cashPeriod)+' / '+money(cashOutPeriod)+'</b></div>' +
         '<div class="row-between" style="padding:4px 0"><span>Expenses</span><b>'+money(expPeriod)+'</b></div>' +
         '<div class="row-between" style="padding:4px 0"><span>Coupons used</span><b>'+couponUsedStats().period.count+' ('+money(couponUsedStats().period.value)+')</b></div>' +
@@ -2347,6 +2459,7 @@ function homeHtml(){
       '<button class="btn" style="background:var(--gold);color:#fff" onclick="go(\'delivery\')">'+weekdayCode(tripTarget)+' Customers ('+pendingCustomersFor(tripTarget).length+')</button>' +
     '</div></div>' +
     bottleFlowCards() +
+    creditGivenCard() +
     couponsUsedTodayCard() +
     tilesHtml +
     '<details class="more-fields" style="margin-top:14px"><summary>More numbers, PDF &amp; Install \u2014 tap to open</summary>' +
@@ -4545,6 +4658,7 @@ function dashboardPdf(mode){
             ['Empty in Vehicle (Returned - Unloaded) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Cash Received ('+r.short+')',money(sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
             ['Collections ('+r.short+')',money(sumBy(dfFilter(S.collections),function(c){return c.amount;}))],
+            ['Credit Given ('+r.short+')',money(creditGivenStats().total)+' ('+creditGivenStats().bills+' bills, '+creditGivenStats().customers+' customers)'],
             ['Expenses ('+r.short+')',money(sumBy(dfFilter(S.expenses),function(e){return e.amount;}))],
             ['Coupons Used ('+r.short+')',String(couponUsedStats().period.count)+' ('+money(couponUsedStats().period.value)+')'],
             ['Coupons Used Today',String(couponUsedStats().today.count)],
@@ -4569,6 +4683,8 @@ function homePdf(mode){
           ['Empty in vehicle (returned - unloaded) ('+r.short+')',bottleFlowStats().emptyInVehicle],
           ['Cash received ('+r.short+')',money(sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
           ['Collections ('+r.short+')',money(sumBy(dfFilter(S.collections),function(c){return c.amount;}))],
+          ['Credit given ('+r.short+')',money(creditGivenStats().total)+' ('+creditGivenStats().bills+' bills, '+creditGivenStats().customers+' customers)'],
+          ['Total credit balance (now)',money(totalCredit())],
           ['Expenses ('+r.short+')',money(sumBy(dfFilter(S.expenses),function(e){return e.amount;}))],
           ['Coupons used ('+r.short+')',couponUsedStats().period.count+' ('+money(couponUsedStats().period.value)+')'],
           ['Coupons used today',couponUsedStats().today.count+' ('+money(couponUsedStats().today.value)+')'],
