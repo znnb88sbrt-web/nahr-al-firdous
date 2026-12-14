@@ -42,21 +42,21 @@ header.topbar .brand .sub{font-size:9.5px;color:var(--gold-light);letter-spacing
 .sync-pill{flex:none;display:inline-flex;align-items:center;gap:4px;background:#fff;color:var(--navy);
   border-radius:99px;padding:5px 8px;min-height:28px;font-size:10.5px;font-weight:700;line-height:1;white-space:nowrap}
 .sync-pill .dot{font-size:8px;line-height:1}
-.icon-btn{width:37px;height:37px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:var(--gold-light);flex:none}
+.icon-btn{width:42px;height:42px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.14);color:var(--gold-light);flex:none}
 @media(max-width:380px){
   header.topbar{padding-left:8px;padding-right:8px;gap:5px}
   header.topbar .logo{width:36px;height:36px;border-radius:10px}
   header.topbar .brand .name{font-size:14.5px}
   header.topbar .brand .sub{font-size:8.5px;letter-spacing:.04em}
   .sync-pill{padding:5px 6px;font-size:10px}
-  .icon-btn{width:34px;height:34px;border-radius:10px}
+  .icon-btn{width:38px;height:38px;border-radius:10px}
 }
 .icon-btn.blue{background:rgba(255,255,255,.14);color:#fff}
 .icon-btn svg{width:22px;height:22px}
 /* ---------- layout ---------- */
 main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
-.view-title{font-size:20px;font-weight:700;margin:2px 0 12px}
-.section-title{font-size:15px;font-weight:700;margin:20px 0 10px}
+.view-title{font-size:22px;font-weight:700;margin:2px 0 12px}
+.section-title{font-size:16.5px;font-weight:700;margin:20px 0 10px}
 .card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);padding:16px;margin-bottom:12px}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
@@ -110,7 +110,7 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-a
 .bottle-card.returned .lbl{color:var(--gold)} .bottle-card.returned .num{color:var(--navy)}
 .bottle-card.returned .num small,.bottle-card.returned .sub{color:var(--muted)}
 .bottle-card.returned .bic{background:#fff;color:var(--gold)}
-/* ---------- date filter (har screen par) ---------- */
+/* ---------- date filter (on every screen) ---------- */
 .date-filter{background:#fff;border:1.5px solid var(--gold-light);border-radius:20px;box-shadow:var(--shadow);padding:14px;margin-bottom:12px}
 .df-head{display:flex;align-items:center;gap:11px;margin-bottom:11px}
 .df-ic{width:42px;height:42px;border-radius:13px;background:linear-gradient(135deg,var(--emerald),var(--navy));color:var(--gold-light);display:flex;align-items:center;justify-content:center;flex:none}
@@ -119,7 +119,7 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-a
 .df-showing{font-size:12.5px;color:var(--muted);font-weight:600}
 .df-showing b{color:var(--gold)}
 .df-chips{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.df-chip{padding:10px 13px;border-radius:99px;background:#FAF4ED;border:1.5px solid var(--line);font-weight:700;font-size:14px;min-height:44px;color:var(--ink)}
+.df-chip{padding:11px 13px;border-radius:99px;background:#FAF4ED;border:1.5px solid var(--line);font-weight:700;font-size:15px;min-height:50px;color:var(--ink)}
 .df-chip.active{background:linear-gradient(135deg,var(--emerald),var(--navy));border-color:var(--navy);color:#fff}
 .df-range{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
 .df-input{display:block;margin-top:12px}
@@ -143,20 +143,20 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-a
 .trip-card .label{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--gold-light)}
 .trip-card .big{font-size:19px;font-weight:700;margin:2px 0 10px}
 .tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
-.tile{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 6px 12px;text-align:center;position:relative;width:100%}
+.tile{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:16px 6px 12px;text-align:center;position:relative;width:100%;min-height:104px}
 .tile .ic{width:46px;height:46px;margin:0 auto 8px;border-radius:14px;display:flex;align-items:center;justify-content:center}
 .tile .ic svg{width:24px;height:24px}
-.tile .t{font-size:12.5px;font-weight:600;line-height:1.25}
+.tile .t{font-size:13.5px;font-weight:600;line-height:1.25}
 .tile .badge{position:absolute;top:8px;right:8px;background:var(--gold);color:#fff;font-size:11px;font-weight:700;min-width:20px;height:20px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 5px}
 .ic.magenta{background:#DDEEEC;color:var(--magenta)} .ic.blue{background:#F6E3D4;color:var(--blue)}
 .ic.green{background:#E2F4E7;color:var(--green)} .ic.amber{background:#FEF3DC;color:#B97A06}
 .ic.red{background:#FDE7E7;color:var(--red)} .ic.teal{background:#DDEEEC;color:#0A5C5C}
 /* ---------- lists ---------- */
 .searchbar{display:flex;gap:8px;margin-bottom:12px}
-.searchbar input{flex:1;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;background:#fff;outline:none;min-height:46px}
+.searchbar input{flex:1;min-width:0;padding:14px 16px;border:2px solid #BFDCD8;border-radius:14px;background:#fff;outline:none;min-height:54px;font-size:16px;font-weight:600}
 .searchbar input:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(10,92,92,.15)}
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
-.chip{padding:8px 14px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:13px;min-height:38px}
+.chip{padding:10px 16px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:14px;min-height:44px}
 .chip.active{background:var(--magenta);border-color:var(--magenta);color:#fff}
 /* ---------- delivery days schedule ---------- */
 .day-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -173,13 +173,13 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-a
 .schedule-note{background:#DDEEEC;border:1.5px solid #BFDCD8;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:12px;line-height:1.5}
 .list-row{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
 .list-row .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-.list-row .title{font-weight:700;font-size:15.5px}
+.list-row .title{font-weight:700;font-size:16px}
 .list-row .code{font-size:11.5px;color:var(--muted);font-weight:600}
 .list-row .bal{font-weight:800;color:var(--red);white-space:nowrap;text-align:right}
 .list-row .bal.ok{color:var(--green)}
-.list-row .meta{font-size:12.5px;color:var(--muted);margin-top:2px}
+.list-row .meta{font-size:13px;color:var(--muted);margin-top:2px}
 .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:11px 18px;border-radius:12px;font-weight:700;font-size:14px;min-height:44px;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:13px 18px;border-radius:13px;font-weight:700;font-size:15px;min-height:50px;text-decoration:none}
 .btn.sale{background:var(--green);color:#fff;flex:1}
 .btn.skip{background:var(--red);color:#fff;flex:1}
 .btn.collect{background:var(--blue);color:#fff;flex:1}
@@ -194,7 +194,7 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-a
 .btn:active{transform:scale(.98)}
 .btn:disabled{opacity:.55;cursor:wait}
 .empty{text-align:center;color:var(--muted);padding:34px 16px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow)}
-.empty .big{font-size:16px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.empty .big{font-size:17.5px;font-weight:700;color:var(--ink);margin-bottom:4px}
 .total-banner{background:linear-gradient(135deg,var(--emerald),var(--navy));color:#fff;border-radius:20px;border-bottom:3px solid var(--gold);padding:18px;margin-bottom:12px}
 .total-banner .label{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--gold-light)}
 .total-banner .amount{font-size:30px;font-weight:800}
@@ -207,7 +207,7 @@ td.num,th.num{text-align:right;white-space:nowrap}
 nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:#fff;border-top:1px solid var(--line);
   padding:6px 10px calc(6px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 nav.bottom .inner{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;color:var(--muted);font-size:12px;font-weight:600;min-height:52px}
+nav.bottom button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px;border-radius:12px;color:var(--muted);font-size:13px;font-weight:700;min-height:56px}
 nav.bottom button svg{width:23px;height:23px}
 nav.bottom button.active{color:var(--navy);background:#DDEEEC;box-shadow:inset 0 3px 0 var(--gold)}
 /* ---------- sheet / forms ---------- */
@@ -215,14 +215,14 @@ nav.bottom button.active{color:var(--navy);background:#DDEEEC;box-shadow:inset 0
 .sheet{background:#fff;width:100%;max-width:620px;max-height:92dvh;overflow-y:auto;border-radius:22px 22px 0 0;padding:10px 18px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
 @media(min-width:700px){.overlay{align-items:center}.sheet{border-radius:22px}}
 .sheet .grab{width:44px;height:5px;border-radius:99px;background:#D8C9B8;margin:4px auto 12px}
-.sheet h2{font-size:18px;margin:0 0 4px}
-.sheet .sub{color:var(--muted);font-size:13px;margin-bottom:14px}
+.sheet h2{font-size:20px;margin:0 0 4px}
+.sheet .sub{color:var(--muted);font-size:14px;margin-bottom:14px}
 .field{margin-bottom:14px}
-.field label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
-.field input,.field select,.field textarea{width:100%;padding:12px 14px;border:1.5px solid #C9BCA9;border-radius:12px;background:#fff;outline:none;min-height:48px;appearance:none}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.field input,.field select,.field textarea{width:100%;padding:13px 14px;border:1.5px solid #C9BCA9;border-radius:13px;background:#fff;outline:none;min-height:54px;appearance:none;font-size:16px}
 .field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%235C6B7E' stroke-width='2.5'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:38px}
 .field input:focus,.field select:focus,.field textarea:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(10,92,92,.15)}
-.field .hint{font-size:12px;color:var(--muted);margin-top:5px}
+.field .hint{font-size:12.5px;color:var(--muted);margin-top:5px}
 .field-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .calc-box{background:#DDEEEC;border:1.5px dashed var(--magenta);border-radius:14px;padding:13px 15px;margin-bottom:14px;font-weight:700;color:var(--magenta-dark);text-align:center;font-size:16px}
 .calc-box.blue{background:#F6E3D4;border-color:var(--blue);color:var(--blue)}
@@ -230,9 +230,9 @@ nav.bottom button.active{color:var(--navy);background:#DDEEEC;box-shadow:inset 0
 .summary-box .row-between{padding:3px 0}
 .summary-box .grand{font-weight:800;font-size:17px;border-top:1px solid var(--line);margin-top:6px;padding-top:9px}
 .sticky-save{position:sticky;bottom:0;background:#fff;padding:10px 0 2px;display:flex;gap:10px}
-.sticky-save .btn{flex:1;padding:15px;font-size:15.5px;letter-spacing:.03em}
+.sticky-save .btn{flex:1;padding:16px;font-size:16px;letter-spacing:.03em;min-height:56px}
 .seg{display:grid;grid-auto-flow:column;gap:8px}
-.seg button{padding:12px 6px;border:1.5px solid #C9BCA9;border-radius:12px;font-weight:700;font-size:13.5px;background:#fff;min-height:48px}
+.seg button{padding:13px 6px;border:1.5px solid #C9BCA9;border-radius:13px;font-weight:700;font-size:14.5px;background:#fff;min-height:54px}
 .seg button.active{background:var(--magenta);border-color:var(--magenta);color:#fff}
 .seg button.active.blue{background:var(--blue);border-color:var(--blue)}
 .check-line{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;padding:6px 0;min-height:40px}
@@ -278,10 +278,10 @@ nav.bottom button.active{color:var(--navy);background:#DDEEEC;box-shadow:inset 0
 .invoice .inv-head img{width:74px;height:74px;object-fit:cover;margin:0 auto;border-radius:16px}
 .hidden{display:none!important}
 .menu-group{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:16px 0 8px}
-.menu-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 14px;margin-bottom:8px}
+.menu-item{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:8px;min-height:64px}
 .menu-item .ic{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
 .menu-item .ic svg{width:22px;height:22px}
-.menu-item .mt{font-weight:700;font-size:14.5px}
+.menu-item .mt{font-weight:700;font-size:15.5px}
 .menu-item .ms{font-size:12.5px;color:var(--muted)}
 .menu-item .mbadge{margin-left:auto;background:var(--gold);color:#fff;font-size:11.5px;font-weight:700;min-width:22px;height:22px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 6px;flex:none}
 .status-badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:11.5px;font-weight:700}
@@ -297,7 +297,7 @@ nav.bottom button.active{color:var(--navy);background:#DDEEEC;box-shadow:inset 0
 .step-num.done{background:#E2F4E7;color:var(--green)}
 .tile-group{font-size:11.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:18px 0 8px}
 .btn.danger{background:#FDE7E7;color:var(--red)}
-.btn.small{padding:8px 13px;min-height:38px;font-size:13px}
+.btn.small{padding:10px 14px;min-height:44px;font-size:13.5px}
 .sev{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 .cust-facts{display:grid;grid-template-columns:repeat(2,1fr);gap:7px;margin-top:11px}
 @media(min-width:640px){.cust-facts{grid-template-columns:repeat(4,1fr)}}
@@ -314,6 +314,29 @@ nav.bottom button.active{color:var(--navy);background:#DDEEEC;box-shadow:inset 0
 .detail-row .v.red{color:var(--red)} .detail-row .v.green{color:var(--green)}
 .quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}
 .quick-grid .btn{padding:11px 4px;font-size:13px;text-align:center}
+/* ---------- quick actions + easy use ---------- */
+.quick-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 0 10px}
+.quick-head .qt{font-size:19px;font-weight:800;color:var(--navy)}
+.quick-head .qs{font-size:12.5px;color:var(--muted);font-weight:600;text-align:right}
+.quick-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.qa-btn{display:flex;align-items:center;gap:12px;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:14px;min-height:76px;width:100%}
+.qa-btn.primary{grid-column:1/-1;background:linear-gradient(135deg,var(--emerald),var(--navy));border-color:var(--navy);border-bottom:3px solid var(--gold);color:#fff;min-height:84px}
+.qa-ic{width:48px;height:48px;border-radius:15px;display:flex;align-items:center;justify-content:center;flex:none}
+.qa-ic svg{width:26px;height:26px}
+.qa-btn.primary .qa-ic{background:rgba(255,255,255,.16);color:var(--gold-light)}
+.qa-t{display:block;font-size:16px;font-weight:800;line-height:1.2}
+.qa-btn.primary .qa-t{font-size:19px}
+.qa-s{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.3}
+.qa-btn.primary .qa-s{color:#DDEEEC}
+.home-search{margin-bottom:12px}
+.home-search .searchbar{margin-bottom:0}
+.more-btn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:#fff;border:1.5px solid var(--gold-light);border-radius:18px;box-shadow:var(--shadow);padding:16px;min-height:72px;margin-top:14px}
+.more-btn .mt{display:block;font-size:16px;font-weight:800;color:var(--navy)}
+.more-btn .ms{display:block;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:2px}
+details.more-fields{border:1.5px dashed #C9BCA9;border-radius:14px;padding:4px 14px;margin-bottom:14px;background:#FBF6F0}
+details.more-fields>summary{cursor:pointer;font-weight:700;font-size:14.5px;color:var(--navy);padding:12px 0;min-height:48px;display:flex;align-items:center}
+.empty .btn{margin-top:14px}
+.btn:focus-visible,.tile:focus-visible,.qa-btn:focus-visible,.menu-item:focus-visible,.more-btn:focus-visible,nav.bottom button:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media print{
   body>*{display:none!important}
   #print-area{display:block!important;padding:24px}
@@ -350,7 +373,7 @@ function defaultState(){
     counters:{customer:0, invoice:0, order:0, doc:0}
   };
 }
-/* Delivery-day constants loadState se pehle chahiye (normalizeState inhein use karta hai) */
+/* Delivery-day constants are needed before loadState (normalizeState uses them) */
 var DELIVERY_DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
 var DELIVERY_DAY_FULL={Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'};
 var DELIVERY_DAY_ALIAS={mon:'Mon',monday:'Mon',tue:'Tue',tues:'Tue',tuesday:'Tue',wed:'Wed',wednesday:'Wed',
@@ -397,11 +420,11 @@ function cashInHand(){ return S.cashMoves.reduce(function(a,m){ return a + (m.di
 function sumBy(arr, fn){ return arr.reduce(function(a,x){return a+fn(x);},0); }
 function inRange(date, from, to){ return (!from || date>=from) && (!to || date<=to); }
 
-/* ================= DATE FILTER — kisi bhi date ka data =================
-   Ek hi filter poori app mein chalta hai: Dashboard, Home, Reports,
+/* ================= DATE FILTER — data for any date =================
+   One filter runs across the whole app: Dashboard, Home, Reports,
    Delivery, Collections, Coupons, Credit, Bottles, Dispensers, Stock,
-   Cash, Expenses, Orders aur customer history — sab isi date/range ko
-   follow karte hain, totals aur PDF bhi. Default: Today. */
+   Cash, Expenses, Orders and customer history — all follow this
+   date/range, including totals and PDFs. Default: Today. */
 var dateFilter = {preset:'today', from:'', to:''};
 function dateRange(){
   var t=todayStr();
@@ -448,13 +471,13 @@ function dateFilterBar(refresh){
 }
 
 /* ================= DELIVERY DAYS — schedule-wise trip =================
-   Customer ke delivery din select hote hain (Mon–Sun ya Every Day).
-   Trip / Delivery / Pending mein SIRF usi din ke customers show hote hain;
-   doosre din wale wahan nahi aate. All Customers mein sab dikhte hain.
-   Purane customers jinka koi din set nahi, woh roz show hote hain
-   (label: "Every Day · no day set") taake koi gayab na ho.
-   Storage purani string hi hai: "Mon, Wed, Fri" / "Every Day" / "" —
-   is liye sync, backup aur purana data bilkul waisa hi chalta hai. */
+   Customer delivery days are selected (Mon-Sun or Every Day).
+   Trip / Delivery / Pending show ONLY that day's customers;
+   other days' customers do not appear there. All Customers shows everyone.
+   Older customers with no day set show every day
+   (label: "Every Day - no day set") so nobody disappears.
+   Storage is still the old string: "Mon, Wed, Fri" / "Every Day" / "" -
+   so sync, backup and old data keep working exactly as before. */
 function parseDeliveryDays(value){
   var raw=Array.isArray(value)?value.join(', '):String(value==null?'':value);
   var lower=raw.toLowerCase();
@@ -504,9 +527,9 @@ function customerDueOnDay(c,code){
   return p.every||p.unset||p.days.indexOf(code)>=0;
 }
 function customerDueOn(c,dateStr){ return customerDueOnDay(c,weekdayCode(dateStr)); }
-/* Trip kis din ki list dikhaye: Today preset = aaj; From–To mein ek hi
-   date ho to wohi date; lambi range mein aaj (agar range mein hai)
-   warna From wali date. Heading mein din hamesha saaf likha hota hai. */
+/* Which day's list the Trip shows: Today preset = today; a single
+   From-To date means that date; a long range means today (if in range)
+   otherwise the From date. The heading always states the day clearly. */
 function deliveryTargetDate(){
   var r=dateRange(), t=todayStr();
   if(dateFilter.preset!=='range') return t;
@@ -529,10 +552,10 @@ function deliveryDayBadges(c,highlightDate){
 }
 function deliveryDaysSummary(value){
   var p=parseDeliveryDays(value);
-  if(p.every) return 'Selected: Every Day \u2014 customer roz Trip / Delivery mein show hoga.';
-  if(p.unset) return 'No day selected \u2014 customer roz show hoga (Every Day). Din select karne se sirf unhi dinon mein show hoga.';
-  return 'Selected: '+p.days.join(', ')+' \u2014 sirf '+p.days.map(function(d){return DELIVERY_DAY_FULL[d];}).join(' aur ')+
-    ' ko Trip / Delivery mein show hoga, baqi din nahi.';
+  if(p.every) return 'Selected: Every Day \u2014 customer will show in Trip / Delivery every day.';
+  if(p.unset) return 'No day selected \u2014 customer will show every day (Every Day). Select days to show the customer only on those days.';
+  return 'Selected: '+p.days.join(', ')+' \u2014 Trip / Delivery on '+p.days.map(function(d){return DELIVERY_DAY_FULL[d];}).join(' and ')+
+    ' only, not on other days.';
 }
 function dayPickerHtml(c){
   var p=c?customerSchedule(c):{every:true,unset:false,days:DELIVERY_DAYS.slice()};
@@ -549,7 +572,7 @@ function dayPickerHtml(c){
     '</div>' +
     '<input type="hidden" name="deliveryDays" id="cust-delivery-days" value="'+esc(value)+'" />' +
     '<div class="day-summary" id="day-summary">'+esc(deliveryDaysSummary(value))+'</div>' +
-    '<div class="hint">Trip / Delivery mein sirf selected din wale customers show honge \u2014 doosre din wale nahi. All Customers mein sab customers apne dinon ke saath dikhenge.</div></div>';
+    '<div class="hint">Only customers scheduled for that day will show in Trip / Delivery \u2014 customers for other days will not. All Customers shows everyone with their delivery days.</div></div>';
 }
 function toggleDeliveryDay(btn){
   var picker=document.getElementById('day-picker'); if(!picker) return;
@@ -676,7 +699,7 @@ function render(){
       '<div class="sub">نهر الفردوس · DRINKING WATER</div></div>' +
       '<button id="sync-pill" class="sync-pill" onclick="showSyncSheet()" aria-label="Sync status">'+syncPillHtml(true)+'</button>' +
       '<button class="icon-btn" style="position:relative" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+(computeAlerts().length?'<span class="badge" style="position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 4px">'+computeAlerts().length+'</span>':'')+'</button>' +
-      '<button class="icon-btn blue" onclick="showMenu()" aria-label="Menu">'+icon('menu')+'</button>' +
+      '<button class="icon-btn blue" onclick="showMenu()" aria-label="More - all features">'+icon('menu')+'</button>' +
     '</header>' +
     '<main>'+body+'</main>' +
     '<nav class="bottom"><div class="inner">' +
@@ -724,8 +747,8 @@ function areaOptions(selected){
 }
 function formData(form){ var d={}, fd=new FormData(form); fd.forEach(function(v,k){ d[k]=v; }); return d; }
 /* ================= PIN-only login =================
-   Jawad sirf PIN dalta hai. Peeche admin account khud ban/login hota hai;
-   email/password ki fields kabhi nahi dikhti. */
+   Jawad only enters a PIN. Behind it the admin account is created /
+   logged in automatically; email/password fields are never shown. */
 var ADMIN_EMAIL = 'jali98562@gmail.com';
 var PIN_KEY = 'nahr-al-firdous-pin';
 var pinUnlocked = false;
@@ -736,7 +759,7 @@ var pinAttempts = 0;
 function pinStore(){ try{ return JSON.parse(localStorage.getItem(PIN_KEY))||{}; }catch(e){ return {}; } }
 function pinStoreSave(obj){ try{ localStorage.setItem(PIN_KEY, JSON.stringify(obj)); }catch(e){} }
 function pinPassword(pin){
-  /* PIN se mazboot derived password (PBKDF2, 120k rounds) — seedha PIN kabhi nahi jata. */
+  /* Strong derived password from the PIN (PBKDF2, 120k rounds) - the raw PIN is never sent. */
   if(window.crypto && crypto.subtle && window.TextEncoder){
     var enc = new TextEncoder();
     return crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveBits'])
@@ -783,7 +806,7 @@ function ensureOnlineConfig(){
   if(cfg.localOnly){ cfg.localOnly = false; if(!cfg.url) cfg.url = SB_DEFAULT.url; if(!cfg.key) cfg.key = SB_DEFAULT.key; sbSaveConfig(cfg); }
 }
 function appRedirectUrl(){
-  /* Email link hamesha live app par wapas aaye. */
+  /* Email links always return to the live app. */
   return 'https://znnb88sbrt-web.github.io/nahr-al-firdous/';
 }
 function sbAuthRequest(path, method, bodyObj){
@@ -799,10 +822,10 @@ function sbRawError(body){
 function pinFriendlyError(body){
   var raw = sbRawError(body);
   if(raw.indexOf('rate limit')>=0 || raw.indexOf('too many')>=0)
-    return 'Bohat zyada koshishein ho gayi hain. Kuch minute ruk kar dobara try karo.';
+    return 'Too many attempts. Please wait a few minutes and try again.';
   if(raw.indexOf('signups not allowed')>=0 || raw.indexOf('signup_disabled')>=0)
-    return 'Naya account banana abhi band hai. Thodi dair baad dobara try karo.';
-  return 'Kuch masla ho gaya — internet check karke dobara try karo.';
+    return 'New account creation is currently disabled. Please try again later.';
+  return 'Something went wrong — check your internet and try again.';
 }
 function pinTitles(){
   if(pinMode==='set') return pinStep===1
@@ -826,7 +849,7 @@ function pinHtml(){
     '<h1>'+esc(S.settings.business)+'</h1><div class="arabic">نهر الفردوس</div><div class="tag">DRINKING WATER</div>' +
     '<div class="form pin-form" id="pin-form">' +
       '<h2 class="pin-title">'+t[0]+'</h2><p class="pin-sub">'+t[1]+'</p>' +
-      '<div class="pin-dots" id="pin-dots" role="img" aria-label="PIN ke '+pinEntry.length+' number dalay hain">'+dots+'</div>' +
+      '<div class="pin-dots" id="pin-dots" role="img" aria-label="PIN digits entered: '+pinEntry.length+'">'+dots+'</div>' +
       '<div class="pin-msg '+pinMsgType+'" id="pin-msg" aria-live="polite">'+esc(pinMsg)+'</div>' +
       '<div class="pin-pad">'+pad+'</div>' +
       '<div class="pin-links">' +
@@ -854,7 +877,7 @@ function updatePinUi(){
   var dots = document.querySelectorAll('.pin-dot');
   Array.prototype.forEach.call(dots, function(d,i){ d.classList.toggle('filled', i<pinEntry.length); });
   var dotsWrap = document.getElementById('pin-dots');
-  if(dotsWrap && dotsWrap.setAttribute) dotsWrap.setAttribute('aria-label', 'PIN ke '+pinEntry.length+' number dalay hain');
+  if(dotsWrap && dotsWrap.setAttribute) dotsWrap.setAttribute('aria-label', 'PIN digits entered: '+pinEntry.length+'');
   var ok = document.getElementById('pin-ok');
   if(ok) ok.disabled = !(pinEntry.length===6 && !pinBusy);
   var msg = document.getElementById('pin-msg');
@@ -869,7 +892,7 @@ function pinLockedSeconds(){
 function pinKey(k){
   if(pinBusy) return;
   var locked = pinLockedSeconds();
-  if(locked>0){ pinMsg = 'Bohat dafa ghalat PIN dala. '+locked+' second ruk kar dobara try karo.'; pinMsgType='error'; updatePinUi(); return; }
+  if(locked>0){ pinMsg = 'Too many wrong PIN attempts. Wait '+locked+' seconds and try again.'; pinMsgType='error'; updatePinUi(); return; }
   if(k==='back'){ pinEntry = pinEntry.slice(0,-1); updatePinUi(); return; }
   if(k==='ok'){ if(pinEntry.length===6) submitPin(); return; }
   if(/^[0-9]$/.test(k) && pinEntry.length<6){ pinEntry += k; updatePinUi(); }
@@ -883,9 +906,9 @@ function wrongPin(){
   pinEntry = ''; pinBusy = false;
   if(pinAttempts>=5){
     var st = pinStore(); st.lockUntil = Date.now()+30000; pinStoreSave(st); pinAttempts = 0;
-    pinMsg = 'Bohat dafa ghalat PIN dala. 30 second ruk kar dobara try karo.';
+    pinMsg = 'Too many wrong PIN attempts. Wait 30 seconds and try again.';
   }else{
-    pinMsg = 'PIN ghalat hai. Dobara sahi PIN dalo.';
+    pinMsg = 'Wrong PIN. Enter the correct PIN again.';
   }
   pinMsgType = 'error'; updatePinUi(); shakePin();
 }
@@ -898,7 +921,7 @@ function submitPin(){
     if(pinStep===1){ pinFirst = pin; pinEntry=''; pinStep=2; pinMsg=''; render(); return; }
     if(pin !== pinFirst){
       pinFirst=''; pinEntry=''; pinStep=1;
-      pinMsg = 'Dono PIN ek jaise nahi hain. Dobara PIN banao.'; pinMsgType='error';
+      pinMsg = 'The two PINs do not match. Create your PIN again.'; pinMsgType='error';
       render(); shakePin(); return;
     }
     pinFirst='';
@@ -921,7 +944,7 @@ function finishPinAuth(body, pin, toastMsg){
 function unlockOffline(){
   pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinAttempts=0;
   S.loggedIn = true; view='dashboard'; render(); setSyncState('offline');
-  toast('Internet band hai — data phone par save hoga, internet aate hi sync ho jayega');
+  toast('No internet — data will save on this phone and sync when internet returns');
 }
 function pinLoginRequest(pin){
   return pinPassword(pin).then(function(pw){
@@ -931,49 +954,49 @@ function pinLoginRequest(pin){
 }
 function doPinSet(pin){
   ensureOnlineConfig();
-  pinBusyMsg('PIN ban raha hai…');
+  pinBusyMsg('Creating PIN…');
   var redir = appRedirectUrl();
   pinPassword(pin).then(function(pw){
     return sbAuthRequest('/auth/v1/signup' + (redir ? '?redirect_to='+encodeURIComponent(redir) : ''), 'POST',
       {email:ADMIN_EMAIL, password:pw});
   })
   .then(function(res){
-    if(res.ok && res.body.access_token){ finishPinAuth(res.body, pin, 'PIN ban gaya! Ab app sirf isi PIN se khulega'); return; }
+    if(res.ok && res.body.access_token){ finishPinAuth(res.body, pin, 'PIN created! The app will now open with this PIN only'); return; }
     var raw = sbRawError(res.body);
     var user = res.body && (res.body.user || (res.body.id ? res.body : null));
     if(res.ok && user){
       /* Email confirmation required: PIN is set, confirm link must be tapped once. */
       rememberPin(pin).then(function(){
         pinBusy=false; pinEntry=''; pinMode='login'; pinStep=1; pinNeedConfirm=true;
-        pinMsg = 'PIN ban gaya hai! Ab apna Gmail kholo, confirm wali email mein link tap karo, phir wapas aa kar yahi PIN dalo. Email na mile to Spam folder bhi check karo.';
+        pinMsg = 'Your PIN is created! Open your Gmail, tap the link in the confirmation email, then come back and enter this PIN. If you do not see the email, check your Spam folder.';
         pinMsgType='success'; render();
       });
       return;
     }
     if(raw.indexOf('already')>=0 || raw.indexOf('user_already_exists')>=0){
-      /* Account pehle se hai: wahi PIN hai to seedha login ho jayega. */
+      /* Account already exists: if the PIN matches, log in directly. */
       return pinLoginRequest(pin).then(function(lres){
         if(lres.ok && lres.body.access_token){ finishPinAuth(lres.body, pin, 'Welcome to Nahr Al Firdous'); return; }
         var st = pinStore(); st.set = true; pinStoreSave(st);
         pinBusy=false; pinEntry=''; pinMode='login'; pinStep=1;
-        pinMsg = 'Is account ka PIN pehle se bana hai aur ye PIN us se match nahi hua. Apna purana PIN dalo, ya neeche “PIN bhool gaya” dabao.';
+        pinMsg = 'A PIN already exists for this account and this PIN did not match. Enter your existing PIN, or tap “Forgot PIN” below.';
         pinMsgType='error'; render(); shakePin();
       });
     }
     pinFailMsg(pinFriendlyError(res.body));
   })
-  .catch(function(){ pinFailMsg('Internet nahi mil raha. Internet on karke dobara PIN banao.'); });
+  .catch(function(){ pinFailMsg('No internet connection. Turn on internet and create your PIN again.'); });
 }
 function doPinLogin(pin){
   ensureOnlineConfig();
-  pinBusyMsg('PIN check ho raha hai…');
+  pinBusyMsg('Checking PIN…');
   pinMatchesLocal(pin).then(function(localMatch){
     if(!navigator.onLine){
       if(localMatch){ unlockOffline(); return; }
       pinBusy=false; pinEntry='';
       pinMsg = pinStore().hash
-        ? 'PIN ghalat hai, ya internet band hai. Sahi PIN dalo ya internet on karo.'
-        : 'Internet band hai. Pehli dafa PIN ke liye internet on karo.';
+        ? 'Wrong PIN, or no internet. Enter the correct PIN or turn on internet.'
+        : 'No internet. Turn on internet for first-time PIN setup.';
       pinMsgType='error'; render(); shakePin(); return;
     }
     pinLoginRequest(pin).then(function(res){
@@ -981,26 +1004,26 @@ function doPinLogin(pin){
       var raw = sbRawError(res.body);
       if(raw.indexOf('email not confirmed')>=0 || raw.indexOf('email_not_confirmed')>=0){
         pinBusy=false; pinEntry=''; pinNeedConfirm=true;
-        pinMsg = 'Email abhi confirm nahi hua. Apna Gmail kholo, confirm wali email mein link tap karo, phir yahi PIN dalo.';
+        pinMsg = 'Email is not confirmed yet. Open your Gmail, tap the link in the confirmation email, then enter this PIN.';
         pinMsgType='error'; render(); return;
       }
       if(localMatch){
         var st = pinStore(); delete st.hash; pinStoreSave(st);
-        pinFailMsg('PIN badal gaya lagta hai. Apna naya PIN dalo, ya “PIN bhool gaya” dabao.');
+        pinFailMsg('Your PIN seems to have changed. Enter your new PIN, or tap “Forgot PIN”.');
         return;
       }
       wrongPin();
     }).catch(function(){
       if(localMatch){ unlockOffline(); return; }
-      pinFailMsg('Internet nahi mil raha. Internet check karke dobara PIN dalo.');
+      pinFailMsg('No internet connection. Check your internet and enter your PIN again.');
     });
   });
 }
 function doPinReset(pin){
   ensureOnlineConfig();
   if(!sbSession()){ pinMode='login'; pinStep=1; pinEntry='';
-    pinMsg='Reset link purana ho gaya hai. Neeche “PIN bhool gaya” daba kar naya link mangwao.'; pinMsgType='error'; render(); return; }
-  pinBusyMsg('Naya PIN ban raha hai…');
+    pinMsg='This reset link has expired. Tap “Forgot PIN” below to get a new link.'; pinMsgType='error'; render(); return; }
+  pinBusyMsg('Creating new PIN…');
   ensureFreshToken().then(function(){ return pinPassword(pin); })
   .then(function(pw){ return sbAuthRequest('/auth/v1/user', 'PUT', {password:pw}); })
   .then(function(res){
@@ -1008,29 +1031,29 @@ function doPinReset(pin){
       rememberPin(pin).then(function(){
         pinUnlocked=true; pinBusy=false; pinEntry=''; pinMsg=''; pinMode='login'; pinStep=1; pinAttempts=0;
         S.loggedIn=true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
-        toast('Naya PIN ban gaya! Ab app isi PIN se khulega');
+        toast('New PIN created! The app will now open with this PIN');
         syncNow(false);
       });
       return;
     }
-    pinFailMsg('Naya PIN nahi bana. Reset link purana ho sakta hai — “PIN bhool gaya” se naya link mangwao.');
+    pinFailMsg('New PIN could not be created. The reset link may have expired — tap “Forgot PIN” to get a new link.');
     pinMode='login'; pinStep=1;
-  }).catch(function(){ pinFailMsg('Internet nahi mil raha. Internet on karke dobara try karo.'); });
+  }).catch(function(){ pinFailMsg('No internet connection. Turn on internet and try again.'); });
 }
 function forgotPin(){
   ensureOnlineConfig();
-  pinMsg = 'Reset link bhej raha hoon…'; pinMsgType='info'; updatePinUi();
+  pinMsg = 'Sending reset link…'; pinMsgType='info'; updatePinUi();
   var redir = appRedirectUrl();
   sbFetch('/auth/v1/recover' + (redir ? '?redirect_to='+encodeURIComponent(redir) : ''),
     {method:'POST', body:JSON.stringify({email:ADMIN_EMAIL})})
   .then(function(r){
     pinMsg = r.ok
-      ? 'Reset link tumhare Gmail par bhej diya hai. Gmail kholo, link tap karo — app khul jayega aur wahan naya PIN bana loge. Email na mile to Spam folder bhi check karo.'
-      : 'Reset link nahi gaya. Internet check karke dobara “PIN bhool gaya” dabao.';
+      ? 'Reset link sent to your Gmail. Open Gmail and tap the link — the app will open and you can create a new PIN there. If you do not see the email, check your Spam folder.'
+      : 'Reset link could not be sent. Check your internet and tap “Forgot PIN” again.';
     pinMsgType = r.ok ? 'success' : 'error'; updatePinUi();
   })
   .catch(function(){
-    pinMsg = 'Internet nahi mil raha. Internet on karke dobara try karo.'; pinMsgType='error'; updatePinUi();
+    pinMsg = 'No internet connection. Turn on internet and try again.'; pinMsgType='error'; updatePinUi();
   });
 }
 function resendConfirmEmail(){
@@ -1040,11 +1063,11 @@ function resendConfirmEmail(){
     {method:'POST', body:JSON.stringify({type:'signup', email:ADMIN_EMAIL})})
   .then(function(r){
     pinMsg = r.ok
-      ? 'Confirm email dobara bhej diya hai. Gmail kholo, link tap karo, phir yahi PIN dalo.'
-      : 'Email nahi gaya. Thodi dair ruk kar dobara try karo.';
+      ? 'Confirmation email sent again. Open Gmail, tap the link, then enter this PIN.'
+      : 'Email could not be sent. Wait a moment and try again.';
     pinMsgType = r.ok ? 'success' : 'error'; updatePinUi();
   })
-  .catch(function(){ pinMsg='Internet nahi mil raha. Internet on karke dobara try karo.'; pinMsgType='error'; updatePinUi(); });
+  .catch(function(){ pinMsg='No internet connection. Turn on internet and try again.'; pinMsgType='error'; updatePinUi(); });
 }
 function handleAuthHash(){
   if(!location.hash || location.hash.length<2) return;
@@ -1058,36 +1081,36 @@ function handleAuthHash(){
   pinEntry=''; pinStep=1;
   if(p.get('type')==='recovery'){
     pinMode='reset';
-    pinMsg='Email confirm ho gaya. Ab apna naya PIN banao.'; pinMsgType='success';
+    pinMsg='Email confirmed. Now create your new PIN.'; pinMsgType='success';
   }else{
     pinMode = pinStore().set ? 'login' : 'set';
-    pinMsg='Email confirm ho gaya hai. Ab apna PIN dalo.'; pinMsgType='success';
+    pinMsg='Email confirmed. Now enter your PIN.'; pinMsgType='success';
   }
 }
-/* ----- settings: PIN badlo ----- */
+/* ----- settings: change PIN ----- */
 function pinSettingsHtml(){
   return '<div class="card"><div class="bold" style="margin-bottom:6px">PIN Code</div>' +
-    '<p class="muted small">App sirf tumhare PIN se khulta hai — email ya password nahi lagta. PIN kisi ko mat batao.</p>' +
-    '<button class="btn magenta block" onclick="showChangePin()">PIN Badlo</button></div>';
+    '<p class="muted small">The app opens with your PIN only — no email or password needed. Do not share your PIN with anyone.</p>' +
+    '<button class="btn magenta block" onclick="showChangePin()">Change PIN</button></div>';
 }
 function showChangePin(){
-  openSheet('<h2>PIN Badlo</h2><div class="sub">Purana PIN aur naya PIN (4 se 6 number) dalo.</div>' +
+  openSheet('<h2>Change PIN</h2><div class="sub">Enter your current PIN and a new PIN (4 to 6 digits).</div>' +
     '<form id="change-pin-form">' +
-      field('Purana PIN','<input name="current" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="Purana PIN" />') +
-      field('Naya PIN','<input name="next" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="4 se 6 number" />') +
-      field('Naya PIN dobara','<input name="confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="Naya PIN dobara" />') +
+      field('Current PIN','<input name="current" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="Current PIN" />') +
+      field('New PIN','<input name="next" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="4 to 6 digits" />') +
+      field('New PIN Again','<input name="confirm" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="off" required placeholder="Enter new PIN again" />') +
       '<div class="small bold" id="change-pin-msg" style="margin-bottom:10px"></div>' +
-      '<button class="btn magenta block" type="submit" id="change-pin-btn" style="padding:15px">PIN BADLO</button>' +
+      '<button class="btn magenta block" type="submit" id="change-pin-btn" style="padding:15px">CHANGE PIN</button>' +
     '</form>' +
     '<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Cancel</button>');
   document.getElementById('change-pin-form').addEventListener('submit', function(e){
     e.preventDefault();
     var d = formData(e.target), msg = document.getElementById('change-pin-msg'), btn = document.getElementById('change-pin-btn');
     function fail(text){ msg.textContent = text; msg.style.color='var(--red)'; btn.disabled=false; }
-    if(!/^\d{4,6}$/.test(d.next||'')){ fail('Naya PIN 4 se 6 number ka rakho.'); return; }
-    if(d.next !== d.confirm){ fail('Dono naye PIN ek jaise nahi hain.'); return; }
-    if(!navigator.onLine || !sbSession()){ fail('PIN badalne ke liye internet on rakho, taake online bhi badal jaye.'); return; }
-    btn.disabled = true; msg.textContent='PIN badal raha hai…'; msg.style.color='var(--muted)';
+    if(!/^\d{4,6}$/.test(d.next||'')){ fail('New PIN must be 4 to 6 digits.'); return; }
+    if(d.next !== d.confirm){ fail('The two new PINs do not match.'); return; }
+    if(!navigator.onLine || !sbSession()){ fail('Keep internet on while changing your PIN so it also updates online.'); return; }
+    btn.disabled = true; msg.textContent='Changing PIN…'; msg.style.color='var(--muted)';
     ensureOnlineConfig();
     pinMatchesLocal(d.current).then(function(localMatch){
       var verify = localMatch ? Promise.resolve(true)
@@ -1096,15 +1119,15 @@ function showChangePin(){
             return false;
           }).catch(function(){ return false; });
       return verify.then(function(ok){
-        if(!ok){ fail('Purana PIN ghalat hai.'); return; }
+        if(!ok){ fail('Current PIN is wrong.'); return; }
         return ensureFreshToken().then(function(){ return pinPassword(d.next); })
         .then(function(pw){ return sbAuthRequest('/auth/v1/user', 'PUT', {password:pw}); })
         .then(function(res){
-          if(!res.ok){ fail('PIN nahi badla. Internet check karke dobara try karo.'); return; }
-          rememberPin(d.next).then(function(){ closeSheet(); toast('PIN badal gaya! Ab naya PIN lagega'); });
+          if(!res.ok){ fail('PIN could not be changed. Check your internet and try again.'); return; }
+          rememberPin(d.next).then(function(){ closeSheet(); toast('PIN changed! Use the new PIN from now on'); });
         });
       });
-    }).catch(function(){ fail('Internet nahi mil raha. Dobara try karo.'); });
+    }).catch(function(){ fail('No internet connection. Please try again.'); });
   });
 }
 function logout(){
@@ -1115,22 +1138,22 @@ function logout(){
   if(supabaseConfigured() && sbSession()){
     sbFetch('/auth/v1/logout', {method:'POST'}).catch(function(){}).then(function(){ sbSetSession(null); });
   }
-  closeSheet(); render(); toast('Logout ho gaya — PIN dal kar dobara kholo');
+  closeSheet(); render(); toast('Logged out — enter your PIN to open again');
 }
 function showSyncSheet(){
   var m=syncMeta(), u=currentUser();
   var errHtml='';
   if(m.lastError){
-    errHtml='<div class="note-box" style="margin-top:12px"><b>Sync kyun nahi hua:</b><br>'+esc(m.lastError)+
+    errHtml='<div class="note-box" style="margin-top:12px"><b>Why sync failed:</b><br>'+esc(m.lastError)+
       (m.lastErrorDetail?'<br><span class="small muted">'+esc(m.lastErrorDetail)+'</span>':'')+'</div>';
   }
   var fixHtml='';
   if(supabaseConfigured()&&m.needsSql){
-    fixHtml='<p class="muted small" style="margin-top:10px">Fix: neeche wala SQL copy karke <b>Supabase &rarr; SQL Editor</b> mein paste karo, <b>Run</b> dabao (sirf ek dafa). Phir wapas aa kar <b>Sync Now</b> dabao. Tumhara data is phone par safe hai.</p>'+
-      '<button class="btn blue block" onclick="showSupabaseSql()">Fix SQL Dekho / Copy Karo</button>';
+    fixHtml='<p class="muted small" style="margin-top:10px">Fix: copy the SQL below, paste it in <b>Supabase &rarr; SQL Editor</b> and tap <b>Run</b> (only once). Then come back and tap <b>Sync Now</b>. Your data is safe on this phone.</p>'+
+      '<button class="btn blue block" onclick="showSupabaseSql()">View / Copy Fix SQL</button>';
   }
   var conflictHtml = window.__pendingRemote
-    ? '<button class="btn blue block" style="margin-top:10px" onclick="showFirstSyncChoice()">Data Choose Karo \u2014 Phone ya Online</button>' : '';
+    ? '<button class="btn blue block" style="margin-top:10px" onclick="showFirstSyncChoice()">Choose Data \u2014 Phone or Online</button>' : '';
   openSheet('<h2>Sync Status</h2><div class="sub">'+syncPillHtml().replace(/<[^>]+>/g,'')+'</div>' +
     '<div class="summary-box">' +
     '<div class="row-between"><span>Mode</span><b>'+(supabaseConfigured()?'Supabase Online':'Local Only (this phone)')+'</b></div>' +
@@ -1157,10 +1180,10 @@ function showMenu(){
       (badge?'<span class="mbadge">'+badge+'</span>':'')+'</button>'};
   }
   var items=[
-    item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 delivery days ke saath',"custFilter.day='all';go('customers')"),
+    item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';go('customers')"),
     item('Daily work','orders','magenta','Delivery Orders',openOrders+' open orders',"go('orders')",openOrders||''),
-    item('Daily work','delivery','magenta','Sales & Delivery',pendingCustomers().length+' pending \u00b7 '+weekdayFull(todayStr())+' wale customers',"go('delivery')",pendingCustomers().length||''),
-    item('Daily work','store','amber','Other Sale Customers','Walk-in or one-time sale',"go('orders')"),
+    item('Daily work','delivery','magenta','Sales & Delivery',pendingCustomers().length+' pending \u00b7 '+weekdayFull(todayStr())+' customers',"go('delivery')",pendingCustomers().length||''),
+    item('Daily work','store','amber','Walk-in / One-Time Sale','Sale without a regular customer',"go('orders')"),
     item('Daily work','cart','green','Customer Order','Order screen for customers','openCustomerMode()'),
     item('Daily work','alert','red','Alerts',alerts+' alerts need attention',"go('alerts')",alerts||''),
     item('Money','collection','green','Collection & Cash Statement',money(totalCredit())+' to collect',"go('accounts')",'',true),
@@ -1183,11 +1206,11 @@ function showMenu(){
     item('Admin control','setup','green','Setup Wizard','Business, prices, coupons, beats, customers, CSV import',"go('setup')",'',true),
     item('Admin control','export','blue','Export & Backup','CSV reports, statements, JSON backup & restore',"go('export')",'',true),
     item('Admin control','audit','magenta','Audit Log','Who created, edited or deleted records',"go('audit')",'',true),
-    item('Admin control','reports','magenta','Reports','Sales, collection, coupon, DO, profit & loss \u2014 kisi bhi date ka',"go('reports')"),
+    item('Admin control','reports','magenta','Reports','Sales, collection, coupon, delivery orders, profit & loss \u2014 for any date',"go('reports')"),
     item('Admin control','settings','blue','Settings','TRN, VAT, targets, alert limits, PIN, Supabase',"go('settings')",'',true)
   ].filter(Boolean);
   var groups=[]; items.forEach(function(i){ if(groups.indexOf(i.group)<0) groups.push(i.group); });
-  openSheet('<h2>Menu</h2><div class="sub">'+esc(S.settings.business)+' · '+esc(u.name)+(u.beat?' · Beat: '+esc(u.beat):'')+'</div>' +
+  openSheet('<h2>All Features</h2><div class="sub">'+esc(S.settings.business)+' · '+esc(u.name)+(u.beat?' · Beat: '+esc(u.beat):'')+'</div>' +
     groups.map(function(g){
       return '<div class="menu-group">'+g+'</div>'+items.filter(function(i){return i.group===g;}).map(function(i){return i.html;}).join('');
     }).join('') +
@@ -1226,8 +1249,8 @@ function visitedOn(dateStr){
   return set;
 }
 function visitedToday(){ return visitedOn(todayStr()); }
-/* Pending = us din ke scheduled customers jo abhi visit nahi hue.
-   Doosre dinon ke customers yahan bilkul nahi aate. */
+/* Pending = that day's scheduled customers not visited yet.
+   Other days' customers never appear here. */
 function pendingCustomersFor(dateStr){
   var v=visitedOn(dateStr);
   return scheduledCustomersFor(dateStr).filter(function(c){return !v[c.id];});
@@ -1284,18 +1307,18 @@ function couponsUsedTodayCard(){
     '<span class="sub2" style="display:block">'+esc(r.label)+' \u00b7 Today '+st.today.count+' \u00b7 This month '+st.month.count+' \u00b7 All time '+st.all.count+' \u00b7 Tap to see list</span>' +
     '</span><span class="chev">\u203a</span></button>';
 }
-/* Vehicle load — sale hote hi full bottle loading se automatically LESS.
+/* Vehicle load - every sale automatically REDUCES the full-bottle load.
    Remaining Full = Loaded (loading documents + direct Load entries)
-                    - Sold/Delivered (bills par sale.qty + Bottle Issue).
-   Empty in Vehicle = Empty Returned (bills par emptyReturned + Bottle
+                    - Sold/Delivered (sale.qty on bills + Bottle Issue).
+   Empty in Vehicle = Empty Returned (emptyReturned on bills + Bottle
                     Return/Issue empties) - Unloaded (unloading documents
                     + direct Unload entries).
-   Sale save/edit/delete par ye numbers khud adjust ho jate hain kyunke
-   ye hamesha sales list se dobara ginne jate hain.
-   Loading document pending ho tab bhi foran ginna hai — Jawad load dale to
-   Dashboard par usi waqt show ho. Approved document ki stockMove dobara
-   nahi ginte (wohi entry hai), is liye stockMoves mein sirf direct
-   'load'/'unload' ginte hain, 'loading'/'unloading' nahi. */
+   On sale save/edit/delete these numbers adjust automatically because
+   they are always recalculated from the sales list.
+   Count a loading document immediately even while pending - when Jawad
+   enters a load it shows on the Dashboard at once. Do not recount an
+   approved document's stockMove (same entry), so in stockMoves count
+   only direct 'load'/'unload', not 'loading'/'unloading'. */
 function bottleFlowStats(from,to){
   var r=dateRange(), hasRange=(from!==undefined);
   var f=hasRange?from:r.from, t=hasRange?to:r.to;
@@ -1335,12 +1358,12 @@ function bottleFlowCards(){
   var fullSub='Loaded '+st.loaded+' \u2212 Sold '+st.sold+' = '+st.remainingFull+' remaining'+
     (st.issued>0?' (incl. issue '+st.issued+')':'')+
     (st.pendingLoaded>0?' \u00b7 '+st.pendingLoaded+' pending approval':'')+
-    (over?' \u00b7 Warning: sold loaded se zyada hai, load entry check karo':' \u00b7 Sale hote hi loading se less ho jata hai');
+    (over?' \u00b7 Warning: sold is more than loaded, check the load entry':' \u00b7 Every sale reduces the load automatically');
   var emptySub='Empty returned '+st.emptyReturnedTotal+' \u2212 Unloaded '+st.unloaded+' = '+st.emptyInVehicle+' in vehicle'+
     (st.pendingUnloaded>0?' \u00b7 '+st.pendingUnloaded+' pending approval':'')+
     ' \u00b7 Tap to see list';
   return '<div class="bottle-head"><span class="ic">'+icon('bottle')+'</span>' +
-    '<div style="min-width:0"><div class="t">Vehicle Load \u00b7 Sale se Less</div>' +
+    '<div style="min-width:0"><div class="t">Vehicle Load \u00b7 Reduced by Sales</div>' +
     '<div class="s">Showing: <b>'+esc(r.label)+'</b> \u00b7 Full remaining = Loaded \u2212 Sold</div></div></div>' +
     '<div class="bottle-grid">' +
     '<button type="button" class="bottle-card delivered" onclick="go(\'stock\')" ' +
@@ -1359,14 +1382,14 @@ function bottleFlowCards(){
       '<span class="sub">'+esc(r.short)+' \u00b7 '+esc(emptySub)+'</span></button>' +
     '</div>';
 }
-/* Ek din ka vehicle load note — Trip / Delivery screen ke liye */
+/* One day's vehicle load note - for the Trip / Delivery screen */
 function vehicleLoadNoteHtml(date){
   var st=bottleFlowStats(date,date);
   return '<div class="card" style="padding:13px 16px"><div class="bold">Vehicle Load \u00b7 '+esc(fmtDateDay(date))+'</div>' +
     '<div class="small muted" style="margin-top:3px">Loaded <b>'+st.loaded+'</b> full \u2212 Sold <b>'+st.sold+'</b> = ' +
     '<b style="color:'+(st.remainingFull<0?'var(--red)':'var(--green)')+'">'+st.remainingFull+' full remaining in vehicle</b>' +
     ' \u00b7 Empty returned '+st.emptyReturnedTotal+' \u2212 Unloaded '+st.unloaded+' = <b>'+st.emptyInVehicle+' empty in vehicle</b>' +
-    (st.remainingFull<0?'<br><b style="color:var(--red)">Warning: sold loaded se zyada hai \u2014 load entry check karo.</b>':'') +
+    (st.remainingFull<0?'<br><b style="color:var(--red)">Warning: sold is more than loaded \u2014 check the load entry.</b>':'') +
     '</div></div>';
 }
 function showCouponsUsedToday(){
@@ -1453,6 +1476,38 @@ function salesBuckets(){
   return {title:'Sales by Month \u00b7 '+r.short,buckets:out};
 }
 
+/* ================= quick actions + search (easy start) ================= */
+function quickActionsHtml(){
+  function qa(ic,cls,title,sub,action,primary){
+    return '<button type="button" class="qa-btn'+(primary?' primary':'')+'" onclick="'+action+'">' +
+      '<span class="qa-ic ic '+cls+'">'+icon(ic)+'</span>' +
+      '<span style="min-width:0"><span class="qa-t">'+title+'</span><span class="qa-s">'+sub+'</span></span></button>';
+  }
+  return '<div class="quick-head"><span class="qt">Quick Actions</span>' +
+    '<span class="qs">Tap one to start</span></div>' +
+    '<div class="quick-grid">' +
+    qa('delivery','magenta','New Sale','Deliver bottles and make a bill','saleForm()',true) +
+    qa('customers','blue','Add Customer','New home or office','customerForm()') +
+    qa('load','green','Loading','Load full bottles','stockLoadForm(\'loading\')') +
+    qa('collection','green','Collect Money','Customer payment','collectionForm()') +
+    qa('coupon','amber','Sell Coupons','Coupon book sale','couponForm()') +
+    '</div>';
+}
+function homeSearchHtml(){
+  return '<form class="home-search" onsubmit="return homeSearchSubmit(event)" role="search">' +
+    '<div class="searchbar"><input id="home-search" type="search" aria-label="Search customer" ' +
+    'placeholder="Search customer by name, phone or area" autocomplete="off" />' +
+    '<button class="btn magenta" type="submit">'+icon('search')+'Search</button></div></form>';
+}
+function homeSearchSubmit(e){
+  if(e&&e.preventDefault) e.preventDefault();
+  var input=document.getElementById('home-search');
+  custFilter.q=input?input.value.trim():'';
+  custFilter.day='all'; custFilter.area='';
+  go('customers');
+  return false;
+}
+
 /* ================= dashboard ================= */
 function dashboardHtml(){
   var r=dateRange(), t=todayStr();
@@ -1473,7 +1528,7 @@ function dashboardHtml(){
   var recent=periodSales.slice().sort(function(a,b){
     return a.date<b.date?1:a.date>b.date?-1:(b.no||0)-(a.no||0); }).slice(0,8);
   var isToday=dateFilter.preset==='today';
-  return dateFilterBar() +
+  return quickActionsHtml() + homeSearchHtml() + dateFilterBar() +
     '<div class="hero"><div class="label">SALE \u00b7 '+esc(r.label.toUpperCase())+'</div>' +
     '<div class="amount">'+money(saleTotal)+'</div>' +
     '<div class="meta">'+periodSales.length+' bills \u00b7 '+bottlesPeriod+' bottles delivered \u00b7 Collections '+money(collPeriod)+'</div></div>' +
@@ -1497,7 +1552,7 @@ function dashboardHtml(){
       ? '<div class="pill-row" style="margin-top:12px">' +
         '<button class="pill pending" onclick="go(\'pending\',\'pending\')"><div class="num">'+pendingCustomers().length+'</div><div class="lbl">Pending \u00b7 '+weekdayCode(todayStr())+'</div></button>' +
         '<button class="pill skipped" onclick="go(\'pending\',\'skipped\')"><div class="num">'+skippedToday().length+'</div><div class="lbl">Skipped</div></button>' +
-        '<button class="pill unattended" onclick="go(\'pending\',\'unattended\')"><div class="num">'+unattendedCustomers().length+'</div><div class="lbl">Unattended \u00b7 '+weekdayCode(todayStr())+'</div></button>' +
+        '<button class="pill unattended" onclick="go(\'pending\',\'unattended\')"><div class="num">'+unattendedCustomers().length+'</div><div class="lbl">Not Visited \u00b7 '+weekdayCode(todayStr())+'</div></button>' +
         '</div>'
       : '<div class="pill-row" style="margin-top:12px">' +
         '<button class="pill pending" onclick="go(\'delivery\')"><div class="num">'+periodSales.length+'</div><div class="lbl">Bills \u00b7 '+esc(r.short)+'</div></button>' +
@@ -1527,7 +1582,7 @@ function dashboardHtml(){
     '</div>' +
     '<div class="section-title">Sales \u00b7 '+esc(r.label)+'</div>' +
     (recent.length? recent.map(saleRow).join('')
-      : '<div class="empty"><div class="big">No sales in this period</div>'+esc(r.label)+' \u2014 From \u2013 To select karke doosri dates ka data dekho.</div>');
+      : '<div class="empty"><div class="big">No sales in this period</div>'+esc(r.label)+' \u2014 select From \u2013 To to see data for other dates, or make a new sale.<br><button class="btn magenta" onclick="saleForm()">+ New Sale</button></div>');
 }
 function statCard(label,value,cls,viewName){
   return '<div class="stat"><button onclick="go(\''+viewName+'\')"><span class="label">'+label+'</span><span class="value '+cls+'" style="display:block">'+value+'</span></button></div>';
@@ -1556,55 +1611,29 @@ function homeHtml(){
   var collToday=sumBy(dfFilter(S.collections),function(c){return c.amount;});
   var openOrders=S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length;
   var alertsCount=computeAlerts().length;
-  /* [icon,label,action,color,badge,group,adminOnly] */
+  /* Home shows daily work only. Every other feature stays in More / All Features. */
   var tiles=[
-    ['customers','Customers',"go('customers')",'blue','','Daily work'],
-    ['delivery','Delivery',"go('delivery')",'magenta',pendingCustomers().length||'','Daily work'],
-    ['orders','Delivery Order','orderForm()','magenta',openOrders||'','Daily work'],
-    ['clock','Pending',"go('pending','pending')",'amber',pendingCustomers().length||'','Daily work'],
-    ['skip','Skipped',"go('pending','skipped')",'red',skippedToday().length||'','Daily work'],
-    ['customers','Unattended',"go('pending','unattended')",'blue',unattendedCustomers().length||'','Daily work'],
-    ['store','Other Sale Customers',"go('orders')",'amber','','Daily work'],
-    ['cart','Customer Order','openCustomerMode()','green','','Daily work'],
-    ['load','Load',"stockLoadForm('loading')",'green','','Stock'],
-    ['unload','Unload',"stockLoadForm('unloading')",'amber','','Stock'],
-    ['stock','Stock',"go('stock')",'blue',S.stockLoads.filter(function(d){return d.status==='pending';}).length||'','Stock'],
-    ['collection','Collection',"go('collections')",'green','','Money'],
-    ['coupon','Coupons',"go('coupons')",'amber','','Money'],
-    ['credit','Credit Customers',"go('credit')",'red',S.customers.filter(function(c){return (c.balance||0)>0;}).length||'','Money'],
-    ['cash','Cash Statement',"go('cash')",'green','','Money'],
-    ['expense','Expenses',"go('expenses')",'red','','Money'],
-    ['alert','Alerts',"go('alerts')",'red',alertsCount||'','Money'],
-    ['bottle','Bottle Issue',"bottleTxForm('issue')",'blue','','Bottles & dispensers'],
-    ['bottleReturn','Bottle Return',"bottleTxForm('return')",'teal','','Bottles & dispensers'],
-    ['bottlesOut','Bottles Out',"go('bottlesOut')",'magenta',bottlesOutTotal()||'','Bottles & dispensers'],
-    ['dispenser','Dispenser Issue','dispenserIssueForm()','blue','','Bottles & dispensers'],
-    ['bottleReturn','Dispenser Return','dispenserReturnForm()','teal','','Bottles & dispensers'],
-    ['dispenser','Dispensers Out',"go('dispensersOut')",'magenta',dispensersOutList().length||'','Bottles & dispensers'],
-    ['service','Dispenser Service','dispenserServiceForm()','amber',computeAlerts().filter(function(a){return a.kind==='Dispenser service';}).length||'','Bottles & dispensers'],
-    ['service','Complaints & Service',"go('service')",'blue',S.serviceRequests.filter(function(r){return r.status!=='done';}).length||'','Admin'],
-    ['staff','Salesmen & Trips',"go('staff')",'blue','','Admin',1],
-    ['route','Beats & Vehicles',"go('beats')",'teal','','Admin'],
-    ['product','Products & Prices',"go('products')",'magenta','','Admin',1],
-    ['supplier','Suppliers & Purchases',"go('suppliers')",'amber','','Admin',1],
-    ['setup','Setup Wizard',"go('setup')",'green','','Admin',1],
-    ['export','Export & Backup',"go('export')",'blue','','Admin',1],
-    ['audit','Audit Log',"go('audit')",'magenta','','Admin',1],
-    ['reports','Reports',"go('reports')",'magenta','','Admin'],
-    ['settings','Settings',"go('settings')",'blue','','Admin',1]
+    ['customers','Customers',"go('customers')",'blue',''],
+    ['delivery','Delivery',"go('delivery')",'magenta',pendingCustomers().length||''],
+    ['clock','Pending',"go('pending','pending')",'amber',pendingCustomers().length||''],
+    ['orders','Delivery Orders',"go('orders')",'magenta',openOrders||''],
+    ['collection','Collection',"go('collections')",'green',''],
+    ['coupon','Coupons',"go('coupons')",'amber',''],
+    ['stock','Stock & Loading',"go('stock')",'blue',S.stockLoads.filter(function(d){return d.status==='pending';}).length||''],
+    ['alert','Alerts',"go('alerts')",'red',alertsCount||'']
   ];
-  if(isSalesman()) tiles=tiles.filter(function(x){return !x[6]&&x[1]!=='Cash Statement';});
-  var tileGroups=['Daily work','Bottles & dispensers','Money','Stock','Admin'];
-  var tilesHtml=tileGroups.map(function(g){
-    var group=tiles.filter(function(x){return x[5]===g;});
-    if(!group.length) return '';
-    return '<div class="tile-group">'+g+'</div><div class="tiles">'+group.map(function(x){
-      return '<button class="tile" onclick="'+x[2]+'">'+(x[4]!==''?'<span class="badge">'+x[4]+'</span>':'')+
+  var tilesHtml='<div class="tile-group">Daily Work</div><div class="tiles">' +
+    tiles.map(function(x){
+      return '<button class="tile" onclick="'+x[2]+'">'+(x[4]!==''?'<span class="badge">'+x[4]+'</span>':'') +
         '<span class="ic '+x[3]+'">'+icon(x[0])+'</span><span class="t">'+x[1]+'</span></button>';
-    }).join('')+'</div>';
-  }).join('');
+    }).join('') + '</div>' +
+    '<button type="button" class="more-btn" onclick="showMenu()">' +
+      '<span class="qa-ic ic teal">'+icon('menu')+'</span>' +
+      '<span style="flex:1;min-width:0"><span class="mt">More — All Features</span>' +
+      '<span class="ms">Bottles, dispensers, expenses, reports, settings and everything else</span></span>' +
+      '<span style="font-size:24px;font-weight:700;color:var(--gold)">\u203a</span></button>';
   var tripTarget=deliveryTargetDate();
-  return dateFilterBar() + '<div class="trip-card"><div class="label">TRIP \u00b7 '+esc(fmtDateDay(tripTarget).toUpperCase())+(tripTarget===t?' \u00b7 TODAY':'')+'</div>' +
+  return quickActionsHtml() + homeSearchHtml() + dateFilterBar() + '<div class="trip-card"><div class="label">TRIP \u00b7 '+esc(fmtDateDay(tripTarget).toUpperCase())+(tripTarget===t?' \u00b7 TODAY':'')+'</div>' +
     (trip
       ? '<div class="big">Trip in progress'+(trip.vehicle?' · '+esc(trip.vehicle):'')+(trip.salesman?' · '+esc(trip.salesman):'')+'</div><div class="small" style="opacity:.92;margin-bottom:6px">Started '+fmtDate(trip.date)+' '+esc(trip.startTime||'')+(trip.startMeter?' · Meter '+esc(trip.startMeter):'')+'</div>'
       : '<div class="big">No trip started today</div>') +
@@ -1612,7 +1641,7 @@ function homeHtml(){
       ' full \u2212 Sold '+bottleFlowStats(tripTarget,tripTarget).sold+' = <b>'+bottleFlowStats(tripTarget,tripTarget).remainingFull+' full remaining</b>'+
       ' \u00b7 '+bottleFlowStats(tripTarget,tripTarget).emptyInVehicle+' empty in vehicle</div>' +
     '<div class="small" style="opacity:.95;margin-bottom:12px">'+scheduledCustomersFor(tripTarget).length+' '+weekdayFull(tripTarget)+
-      ' customer(s) scheduled \u00b7 '+pendingCustomersFor(tripTarget).length+' pending \u2014 sirf isi din wale customers Trip mein aayenge.</div>' +
+      ' customer(s) scheduled \u00b7 '+pendingCustomersFor(tripTarget).length+' pending \u2014 only customers scheduled for this day will appear in the Trip.</div>' +
     '<div class="actions" style="margin-top:0">' +
       (trip
         ? '<button class="btn" style="background:#fff;color:var(--blue)" onclick="tripEndForm()">END TRIP</button>'
@@ -1628,7 +1657,7 @@ function homeHtml(){
     '</div>' +
     pdfButtons("homePdf(",'Home PDF \u00b7 '+esc(r.short)) +
     tilesHtml +
-    '<button class="btn magenta block" style="margin-top:14px;padding:15px" onclick="showInstall()">Install App — Add to Home Screen</button>';
+    '<button class="btn ghost block" style="margin-top:12px" onclick="showInstall()">Install App — Add to Home Screen</button>';
 }
 function tileAction(a){
   return {'__bottleIssue':'bottleTxForm(\'issue\')','__bottleReturn':'bottleTxForm(\'return\')',
@@ -1796,17 +1825,18 @@ function customersHtml(){
   return '<div class="row-between"><h1 class="view-title" style="margin:0">All Customers</h1>' +
     '<button class="btn magenta" onclick="customerForm()">+ Add Customer</button></div>' +
     '<p class="muted small">Showing '+list.length+' of '+dayBase.length+' customers \u00b7 Bottles out: '+bottlesOutTotal()+' \u00b7 Credit: '+money(totalCredit())+'</p>' +
-    '<div class="schedule-note">Yahan <b>sab customers</b> apne delivery dinon ke saath dikhte hain. <b>Trip / Delivery</b> mein sirf usi din wale customers aayenge jis din ki delivery select ki hai \u2014 doosre din wale wahan nahi dikhenge. Aaj <b>'+weekdayFull(todayStr())+'</b> hai: '+scheduledCustomersFor(todayStr()).length+' customer(s) aaj ki delivery par hain.</div>' +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, phone, area or address" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    (custFilter.q?'<button class="btn ghost" onclick="custFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
+    '<div class="schedule-note"><b>All customers</b> are shown here with their delivery days. <b>Trip / Delivery</b> shows only customers scheduled for that day \u2014 customers for other days will not appear there. Today is <b>'+weekdayFull(todayStr())+'</b>: '+scheduledCustomersFor(todayStr()).length+' customer(s) are scheduled for delivery today.</div>' +
     dateFilterBar() +
     '<div class="card" style="padding:13px 16px"><div class="bold">Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Sales '+money(sumBy(dfFilter(S.sales),function(x){return x.total;}))+
     ' \u00b7 Collections '+money(sumBy(dfFilter(S.collections),function(x){return x.amount;}))+
     ' \u00b7 Coupons used '+couponUsedStats().period.count+
     ' \u00b7 New customers '+S.customers.filter(function(c){return dfIn(c.created);}).length+
-    '<br>Customer par tap karo \u2014 uski history isi date ke hisaab se dikhegi.</div></div>' +
+    '<br>Tap a customer \u2014 their history will show for this date.</div></div>' +
     '<div class="chips"><button class="chip'+(!custFilter.archived?' active':'')+'" onclick="custFilter.archived=false;render()">Active</button>'+
     '<button class="chip'+(custFilter.archived?' active':'')+'" onclick="custFilter.archived=true;render()">Archived ('+S.customers.filter(function(c){return c.active===false&&!c.deleted;}).length+')</button></div>' +
-    '<div class="searchbar"><input id="list-search" placeholder="Search name, code, phone, area, address, delivery day" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" /></div>' +
     '<div class="filter-label">Delivery Day Filter</div>' +
     '<div class="chips">' + dayChip('all','All Customers') + dayChip(todayCode,'Today \u00b7 '+todayCode) +
       DELIVERY_DAYS.map(function(d){ return dayChip(d,d); }).join('') +
@@ -1816,7 +1846,7 @@ function customersHtml(){
       S.settings.areas.map(function(a){return '<button class="chip'+(custFilter.area===a?' active':'')+'" onclick="custFilter.area=this.dataset.a;render()" data-a="'+esc(a)+'">'+esc(a)+'</button>';}).join('')+'</div>':'') +
     (list.length? list.map(customerRow).join('') :
       (dayBase.length
-        ? '<div class="empty"><div class="big">No customers match this filter</div>Delivery day, area ya search change karke dekho.<br><button class="btn ghost" style="margin-top:14px" onclick="custFilter.day=\'all\';custFilter.area=\'\';custFilter.q=\'\';render()">Show All Customers</button></div>'
+        ? '<div class="empty"><div class="big">No customers match this filter</div>Try changing the delivery day, area or search.<br><button class="btn ghost" style="margin-top:14px" onclick="custFilter.day=\'all\';custFilter.area=\'\';custFilter.q=\'\';render()">Show All Customers</button></div>'
         : '<div class="empty"><div class="big">No customers yet</div>Tap \u201cAdd Customer\u201d to add your first customer and select their delivery days.<br><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ Add Customer</button></div>'));
 }
 function customerRow(c){
@@ -1857,7 +1887,7 @@ function customerRow(c){
 }
 function customerForm(id){
   var c = id?custById(id):null;
-  openSheet('<h2>'+(c?'Edit Customer':'Add Customer')+'</h2><div class="sub">Customer rate bills aur coupon sales mein auto use hota hai. Neeche <b>Delivery Days</b> select karo \u2014 customer sirf unhi dinon mein Trip / Delivery mein show hoga.</div><form id="cust-form">' +
+  openSheet('<h2>'+(c?'Edit Customer':'Add Customer')+'</h2><div class="sub">Only the name is required. Everything else can be added later.</div><form id="cust-form">' +
     field('Customer Name *','<input name="name" required value="'+esc(c?c.name:'')+'" placeholder="e.g. Ahmed Trading LLC" />') +
     '<div class="field-row">' +
       field('Phone / WhatsApp','<input name="phone" type="tel" value="'+esc(c?c.phone:'')+'" placeholder="05x xxx xxxx" />') +
@@ -1866,10 +1896,12 @@ function customerForm(id){
     field('Address','<input name="address" value="'+esc(c?c.address:'')+'" placeholder="Building, street" />') +
     '<div class="field-row">' +
       field('Rate per Bottle / Coupon (AED)','<input name="rate" type="number" step="0.25" min="0" value="'+(c?c.rate:S.settings.couponRate)+'" />','Example: rate AED 5 × 20 coupons = AED 100') +
-      field('Credit Limit (AED)','<input name="creditLimit" type="number" step="1" min="0" value="'+(c?c.creditLimit||0:0)+'" />') +
-    '</div>' +
-    '<div class="field-row">' +
       field('Payment Mode','<select name="payMode">'+['Cash','Coupon','Credit'].map(function(m){return '<option'+(c&&c.payMode===m?' selected':'')+'>'+m+'</option>';}).join('')+'</select>') +
+    '</div>' +
+    dayPickerHtml(c) +
+    '<details class="more-fields"><summary>More details (optional)</summary>' +
+    '<div class="field-row">' +
+      field('Credit Limit (AED)','<input name="creditLimit" type="number" step="1" min="0" value="'+(c?c.creditLimit||0:0)+'" />') +
       field('Opening Balance (AED)','<input name="balance" type="number" step="0.01" value="'+(c?c.balance||0:0)+'" />') +
     '</div>' +
     '<div class="field-row">' +
@@ -1885,28 +1917,28 @@ function customerForm(id){
       field('WhatsApp Number','<input name="whatsapp" type="tel" value="'+esc(c?c.whatsapp||'':'')+'" placeholder="Same as phone if blank" />') +
     '</div>' +
     '<div class="field-row">' +
-      field('Usual Quantity','<input name="usualQty" type="number" step="1" min="1" value="'+(c?c.usualQty||1:1)+'" />') +
+      field('Usual Quantity','<input name="usualQty" type="number" step="1" min="1" value="'+(c?c.usualQty||1:1)+'" />','Used as the default in New Sale') +
       field('Delivery Frequency','<select name="frequency"><option value="">Select frequency</option>'+['Daily','Alternate Days','Twice a Week','Weekly','Every 2 Weeks','Monthly','On Call'].map(function(m){return '<option'+(c&&c.frequency===m?' selected':'')+'>'+m+'</option>';}).join('')+'</select>') +
     '</div>' +
-    dayPickerHtml(c) +
     field('Reference','<input name="reference" value="'+esc(c?c.reference||'':'')+'" placeholder="Who referred this customer" />') +
     '<div class="field-row">' +
       field('Customer TRN','<input name="trn" value="'+esc(c?c.trn||'':'')+'" placeholder="Optional" />') +
       field('Pause Delivery Until','<input name="pausedUntil" type="date" value="'+esc(c?c.pausedUntil||'':'')+'" />') +
     '</div>' +
     field('Location Link (Google Maps)','<input name="locationUrl" value="'+esc(c?c.locationUrl||'':'')+'" placeholder="Paste maps link" />') +
-    '<div class="actions" style="margin-bottom:14px"><button type="button" class="btn ghost" id="cust-gps-btn">Capture GPS Location</button>'+
+    '<div class="actions" style="margin-bottom:14px"><button type="button" class="btn ghost" id="cust-gps-btn">Capture GPS Location</button>' +
     '<span class="small muted" id="cust-gps-label">'+(c&&c.lat?'GPS: '+c.lat+', '+c.lng:'No GPS saved')+'</span></div>' +
+    field('Remarks / Notes','<textarea name="notes" rows="2" placeholder="Delivery day, timings...">'+esc(c?c.notes||'':'')+'</textarea>') +
+    '</details>' +
     '<input type="hidden" name="lat" id="cust-lat" value="'+(c&&c.lat?c.lat:'')+'" />' +
     '<input type="hidden" name="lng" id="cust-lng" value="'+(c&&c.lng?c.lng:'')+'" />' +
-    field('Remarks / Notes','<textarea name="notes" rows="2" placeholder="Delivery day, timings...">'+esc(c?c.notes||'':'')+'</textarea>') +
-    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn magenta" type="submit">SAVE CUSTOMER</button></div></form>');
   document.getElementById('cust-gps-btn').addEventListener('click',function(){
-    var label=document.getElementById('cust-gps-label'); label.textContent='GPS dhoond raha hai…';
+    var label=document.getElementById('cust-gps-label'); label.textContent='Finding GPS location…';
     getGps(function(gps){
       if(gps){ document.getElementById('cust-lat').value=gps.lat; document.getElementById('cust-lng').value=gps.lng;
         label.textContent='GPS: '+gps.lat+', '+gps.lng; }
-      else label.textContent='GPS nahi mila — location permission check karo';
+      else label.textContent='GPS not found — check location permission';
     });
   });
   document.getElementById('cust-form').addEventListener('submit',function(e){
@@ -1963,8 +1995,8 @@ function customerDetail(id){
     '<div class="schedule-note" style="margin-bottom:12px"><b>Delivery Days: '+esc(deliveryDaysLabel(c))+'</b>' +
       deliveryDayBadges(c) +
       '<div style="margin-top:6px">'+(customerDueOn(c,todayStr())
-        ? 'Aaj '+weekdayFull(todayStr())+' hai \u2014 ye customer aaj ki Trip / Delivery list mein show hoga.'
-        : 'Aaj '+weekdayFull(todayStr())+' hai \u2014 ye customer aaj ki Trip list mein nahi aayega, sirf apne selected dinon mein aayega.')+'</div></div>' +
+        ? 'Today is '+weekdayFull(todayStr())+' \u2014 this customer will show in the Trip / Delivery list for today.'
+        : 'Today is '+weekdayFull(todayStr())+' \u2014 this customer will not appear in the Trip list today, only on their selected days.')+'</div></div>' +
     ((c.creditLimit||0)>0&&(c.balance||0)>c.creditLimit
       ? '<div class="note-box"><b>Over credit limit:</b> balance '+money(c.balance)+' is above the '+money(c.creditLimit)+' limit.</div>':'') +
     '<div class="grid2" style="grid-template-columns:1fr 1fr">' +
@@ -2037,7 +2069,7 @@ function customerDetail(id){
         ' \u00b7 Records '+pe.length+'</div></div>' +
         (pe.length?'<div class="table-wrap" style="box-shadow:none;border:1px solid var(--line)"><table><tr><th>Date</th><th>Detail</th><th class="num">Amount</th></tr>'+
           pe.map(function(ev){return '<tr><td style="white-space:nowrap">'+fmtDate(ev.date)+'</td><td>'+esc(ev.text)+'</td><td class="num">'+(ev.amount?money(ev.amount):'\u2014')+'</td></tr>';}).join('')+'</table></div>'
-          :'<p class="muted">No transactions in this period \u2014 '+esc(r.label)+'. From \u2013 To select karke dekho.</p>');
+          :'<p class="muted">No transactions in this period \u2014 '+esc(r.label)+'. Select From \u2013 To to view.</p>');
     })() +
     pdfButtons("customerDetailPdf('"+c.id+"',",'Customer History PDF \u00b7 '+esc(dateRange().short)) +
     '<button class="btn ghost block" onclick="closeSheet();render()">Close</button>');
@@ -2089,6 +2121,7 @@ function statementText(c){
 }
 
 /* ================= delivery / pending / skip ================= */
+var deliverySearch='';
 function deliveryHtml(){
   var r=dateRange(), t=todayStr();
   var done=dfFilter(visibleSales()).slice().sort(function(a,b){
@@ -2098,12 +2131,16 @@ function deliveryHtml(){
   var target=deliveryTargetDate();
   var scheduled=scheduledCustomersFor(target);
   var pend=pendingCustomersFor(target);
+  var pendShown=deliverySearch?pend.filter(function(c){
+    return (c.name+' '+(c.phone||'')+' '+(c.area||'')+' '+(c.address||'')).toLowerCase()
+      .indexOf(deliverySearch.toLowerCase())>=0;
+  }):pend;
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Delivery / Sale</h1>' +
     '<button class="btn magenta" onclick="saleForm()">+ New Sale</button></div>' +
     dateFilterBar() +
     '<div class="schedule-note"><b>Trip \u00b7 '+esc(fmtDateDay(target))+(target===t?' (Today)':'')+'</b><br>' +
-    'Yahan sirf <b>'+weekdayFull(target)+'</b> wale customers show honge \u2014 jin ka delivery day '+weekdayCode(target)+
-    ' select hai, plus Every Day wale. Doosre dinon ke customers yahan nahi aayenge; woh <b>All Customers</b> mein dikhenge.<br>' +
+    'Only <b>'+weekdayFull(target)+'</b> customers will show here \u2014 those whose delivery day is '+weekdayCode(target)+
+    ', plus Every Day customers. Customers for other days will not appear here; they are shown in <b>All Customers</b>.<br>' +
     scheduled.length+' scheduled \u00b7 '+pend.length+' pending \u00b7 '+(scheduled.length-pend.length)+' visited</div>' +
     vehicleLoadNoteHtml(target) +
     '<div class="card" style="padding:13px 16px"><div class="bold">'+esc(r.label)+'</div>' +
@@ -2115,14 +2152,18 @@ function deliveryHtml(){
     '<div class="actions" style="margin-bottom:12px"><button class="btn magenta" onclick="go(\'orders\')">Delivery Orders ('+S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length+' open)</button>' +
     '<button class="btn ghost" onclick="orderForm()">+ Delivery Order</button>' +
     '<button class="btn ghost" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>' +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search trip customers" placeholder="Search trip customer by name, phone or area" value="'+esc(deliverySearch)+'" oninput="deliverySearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    (deliverySearch?'<button class="btn ghost" onclick="deliverySearch=\'\';render()">Clear</button>':'') + '</div>' +
     '<div class="section-title">Trip Customers \u00b7 '+esc(fmtDateDay(target))+' \u00b7 Pending '+pend.length+'</div>' +
-    (pend.length?pend.map(customerRow).join('')
+    (pendShown.length?pendShown.map(customerRow).join('')
+      :deliverySearch&&pend.length
+        ? '<div class="empty"><div class="big">No customer matches your search</div>Try a different name, phone or area.<br><button class="btn ghost" onclick="deliverySearch=\'\';render()">Clear Search</button></div>'
       :scheduled.length
         ? '<div class="empty"><div class="big">All '+weekdayFull(target)+' customers visited</div>'+scheduled.length+' scheduled customer(s) \u2014 nothing pending for '+esc(fmtDateDay(target))+'.</div>'
-        : '<div class="empty"><div class="big">No customers scheduled for '+weekdayFull(target)+'</div>Is din kisi customer ka delivery day select nahi hai. Customer add/edit karke Delivery Days mein '+weekdayCode(target)+' select karo, ya All Customers dekho.<br><button class="btn magenta" style="margin-top:14px" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>') +
+        : '<div class="empty"><div class="big">No customers scheduled for '+weekdayFull(target)+'</div>No customer has this day selected for delivery. Add or edit a customer and select '+weekdayCode(target)+' in Delivery Days, or view All Customers.<br><button class="btn magenta" style="margin-top:14px" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>') +
     '<div class="section-title">Delivered \u00b7 '+esc(r.short)+'</div>' +
     (done.length?done.map(saleRow).join('')
-      :'<div class="empty"><div class="big">No deliveries in this period</div>'+esc(r.label)+'</div>') +
+      :'<div class="empty"><div class="big">No deliveries in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="saleForm()">+ New Sale</button></div>') +
     (skipped.length
       ? '<div class="section-title">Skipped \u00b7 '+esc(r.short)+'</div>' +
         skipped.map(function(x){ var c=custById(x.customerId);
@@ -2140,10 +2181,10 @@ function pendingHtml(kind){
       .map(function(x){var c=custById(x.customerId);
         return c?Object.assign({},c,{_reason:(x.reason||'')+' \u00b7 '+fmtDateDay(x.date)}):null;}).filter(Boolean);
     note=r.label;
-  } else if(kind==='unattended'){ title='Unattended Customers';
+  } else if(kind==='unattended'){ title='Not Visited Customers';
     var visited={};
     dfFilter(S.sales).forEach(function(x){ visited[x.customerId]=1; });
-    /* Sirf us din ke scheduled customers \u2014 doosre din wale nahi */
+    /* Only that day's scheduled customers - not other days' */
     list=scheduledCustomersFor(target).filter(function(c){ return !visited[c.id]; });
     note=weekdayFull(target)+' scheduled \u00b7 no delivery in: '+r.label;
   } else { title='Pending Customers';
@@ -2152,9 +2193,9 @@ function pendingHtml(kind){
   }
   return '<h1 class="view-title">'+title+'</h1>' + dateFilterBar() +
     (kind!=='skipped'
-      ? '<div class="schedule-note"><b>'+esc(fmtDateDay(target))+(target===todayStr()?' (Today)':'')+'</b> \u2014 yahan sirf <b>'+
-        weekdayFull(target)+'</b> wale customers hain (jin ka delivery day '+weekdayCode(target)+' hai, plus Every Day wale). '+
-        'Doosre dinon ke customers yahan nahi dikhenge.</div>'
+      ? '<div class="schedule-note"><b>'+esc(fmtDateDay(target))+(target===todayStr()?' (Today)':'')+'</b> \u2014 only <b>'+
+        weekdayFull(target)+'</b> customers are shown here (those whose delivery day is '+weekdayCode(target)+', plus Every Day customers). '+
+        'Customers for other days will not appear here.</div>'
       : '') +
     '<p class="muted small">'+list.length+' customers'+(note?' \u00b7 '+esc(note):' \u00b7 '+esc(r.label))+'</p>' +
     pdfButtons("pendingPdf('"+kind+"',",title+' PDF \u00b7 '+esc(r.short)) +
@@ -2182,14 +2223,15 @@ function saleForm(customerId,orderId){
     return;
   }
   var c = customerId?custById(customerId):null;
-  openSheet('<h2>Sale Bill'+(linkedOrder?' · DO #'+linkedOrder.no:'')+'</h2><div class="sub">Empty bottles match full bottles automatically — change the number only if the customer returns fewer or more.</div>' +
+  var startQty=linkedOrder?linkedOrder.qty:(c&&c.usualQty?c.usualQty:1);
+  openSheet('<h2>New Sale'+(linkedOrder?' · Delivery Order #'+linkedOrder.no:'')+'</h2><div class="sub">Select the customer and bottles. Empty bottles, rate and payment fill in automatically.</div>' +
   '<form id="sale-form">' +
     field('Customer *','<select name="customerId" id="sale-customer" required>'+customerOptions(customerId)+'</select>') +
     '<div class="field-row">' +
-      field('Full Bottles Delivered *','<input name="qty" id="sale-qty" type="number" step="1" min="0" value="'+(linkedOrder?linkedOrder.qty:1)+'" required />') +
-      field('Empty Bottles Returned','<input name="emptyReturned" id="sale-empty" type="number" step="1" min="0" value="'+(linkedOrder?linkedOrder.qty:1)+'" />','Auto = full bottles') +
+      field('Full Bottles Delivered *','<input name="qty" id="sale-qty" type="number" step="1" min="0" value="'+startQty+'" required />') +
+      field('Empty Bottles Returned','<input name="emptyReturned" id="sale-empty" type="number" step="1" min="0" value="'+startQty+'" />','Auto = full bottles') +
     '</div>' +
-    '<div class="calc-box blue" id="sale-bottle-note">1 full → 1 empty returned automatically</div>' +
+    '<div class="calc-box blue" id="sale-bottle-note"></div>' +
     '<div class="calc-box" id="sale-load-note"></div>' +
     '<div class="field-row">' +
       field('Rate (AED)','<input name="rate" id="sale-rate" type="number" step="0.25" min="0" value="'+(c?c.rate:S.settings.bottlePrice)+'" />','Auto from customer') +
@@ -2202,21 +2244,23 @@ function saleForm(customerId,orderId){
       field('Coupons Used','<input name="couponUsed" id="sale-coupons" type="number" step="1" min="0" value="0" />') +
       field('Amount Paid (AED)','<input name="paid" id="sale-paid" type="number" step="0.01" min="0" value="0" />') +
     '</div>' +
+    '<div class="summary-box" id="sale-summary"></div>' +
+    '<details class="more-fields"><summary>More options (optional)</summary>' +
     '<div class="field-row">' +
       field('VAT %','<input name="vatRate" id="sale-vat" type="number" step="0.5" min="0" value="'+S.settings.vatRate+'" />') +
       field('Round Off (AED)','<input name="roundOff" id="sale-round" type="number" step="0.25" value="0" />') +
     '</div>' +
-    '<div class="summary-box" id="sale-summary"></div>' +
     '<div class="field-row">' +
       field('Salesman / Driver','<select name="salesman">'+nameOptions(staffNames(),linkedOrder?linkedOrder.salesman:'','Select salesman')+'</select>') +
       field('Product','<select name="productName"><option>Water Bottle</option>'+S.products.filter(function(x){return x.active!==false;}).map(function(x){return '<option>'+esc(x.name)+'</option>';}).join('')+'</select>') +
     '</div>' +
     '<label class="check-line"><input type="checkbox" name="gps" checked /> Capture GPS location</label>' +
     field('Notes','<input name="notes" placeholder="Optional" />') +
+    '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
     '<button class="btn blue" type="submit" name="action" value="pdf">SAVE &amp; PDF</button>' +
-    '<button class="btn magenta" type="submit" name="action" value="save">SAVE</button></div></form>');
-  var emptyDirty=false;
+    '<button class="btn magenta" type="submit" name="action" value="save">SAVE BILL</button></div></form>');
+  var emptyDirty=false, qtyDirty=false;
   var qtyEl=document.getElementById('sale-qty'), emptyEl=document.getElementById('sale-empty'),
       rateEl=document.getElementById('sale-rate'), custEl=document.getElementById('sale-customer'),
       paidEl=document.getElementById('sale-paid'), coupEl=document.getElementById('sale-coupons'),
@@ -2239,9 +2283,9 @@ function saleForm(customerId,orderId){
     if(loadNote){
       loadNote.style.color=afterFull<0?'var(--red)':'';
       loadNote.style.borderColor=afterFull<0?'var(--red)':'';
-      loadNote.textContent=(afterFull<0?'Warning: loaded se zyada sale ho rahi hai! ':'')+
+      loadNote.textContent=(afterFull<0?'Warning: this sale is more than the loaded quantity! ':'')+
         'Vehicle load '+fmtDate(saleDate)+': Loaded '+vf.loaded+' \u2212 Sold '+vf.sold+' = '+vf.remainingFull+
-        ' full remaining \u2192 is sale ke baad '+afterFull+' full bachegi \u00b7 Empty in vehicle '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+empty);
+        ' full remaining \u2192 after this sale '+afterFull+' full will remain \u00b7 Empty in vehicle '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+empty);
     }
     if(autoPaid){
       if(modeEl.value==='Cash'){ paidEl.value=t.total.toFixed(2); coupEl.value=0; }
@@ -2258,7 +2302,7 @@ function saleForm(customerId,orderId){
       '<div class="row-between"><span>Balance Due</span><span class="bold" style="color:'+(due>0?'var(--red)':'var(--green)')+'">'+money(due)+'</span></div>';
   }
   document.getElementById('sale-date').addEventListener('change',function(){ refresh(false); });
-  qtyEl.addEventListener('input',function(){ if(!emptyDirty) emptyEl.value=qtyEl.value; refresh(true); });
+  qtyEl.addEventListener('input',function(){ qtyDirty=true; if(!emptyDirty) emptyEl.value=qtyEl.value; refresh(true); });
   emptyEl.addEventListener('input',function(){ emptyDirty=true; refresh(false); });
   [rateEl,paidEl,coupEl].forEach(function(el){ el.addEventListener('input',function(){refresh(false);}); });
   document.getElementById('sale-vat').addEventListener('input',function(){refresh(true);});
@@ -2267,6 +2311,7 @@ function saleForm(customerId,orderId){
     var opt=custEl.options[custEl.selectedIndex];
     if(opt && opt.dataset.rate) rateEl.value=opt.dataset.rate;
     var cc=custById(custEl.value);
+    if(cc && cc.usualQty && !qtyDirty && !linkedOrder){ qtyEl.value=cc.usualQty; if(!emptyDirty) emptyEl.value=cc.usualQty; }
     if(cc && cc.payMode){ modeEl.value=cc.payMode;
       document.querySelectorAll('#sale-payseg button').forEach(function(b){b.classList.toggle('active',b.dataset.mode===cc.payMode);}); }
     refresh(true);
@@ -2289,7 +2334,7 @@ function saleForm(customerId,orderId){
     if(qty>vf.remainingFull){
       var sig=(d.date||'')+'|'+qty+'|'+vf.remainingFull;
       if(overWarned!==sig){ overWarned=sig;
-        toast('Warning: vehicle mein sirf '+vf.remainingFull+' full bachi hain (loaded '+vf.loaded+' \u2212 sold '+vf.sold+'), sale '+qty+' ki hai \u2014 load check karo, ya confirm karne ke liye phir SAVE dabao');
+        toast('Warning: only '+vf.remainingFull+' full bottles remain in the vehicle (loaded '+vf.loaded+' \u2212 sold '+vf.sold+'), but this sale is for '+qty+' \u2014 check the load, or tap SAVE again to confirm');
         refresh(false); return; }
     }
     var paid=num(d.paid), couponUsed=num(d.couponUsed);
@@ -2314,7 +2359,7 @@ function saleForm(customerId,orderId){
     var action=(e.submitter&&e.submitter.value)||'save';
     showInvoice(sale.id);
     if(action==='pdf') invoicePdf(sale.id,'download');
-    toast('Bill #'+sale.no+' saved \u00b7 Vehicle mein '+bottleFlowStats(sale.date,sale.date).remainingFull+' full bachi, '+bottleFlowStats(sale.date,sale.date).emptyInVehicle+' empty');
+    toast('Bill #'+sale.no+' saved \u00b7 In vehicle: '+bottleFlowStats(sale.date,sale.date).remainingFull+' full remaining, '+bottleFlowStats(sale.date,sale.date).emptyInVehicle+' empty');
   });
 }
 function invoiceText(s){
@@ -2386,7 +2431,7 @@ function couponsHtml(){
         '<div class="actions"><button class="btn magenta" onclick="couponPdf(\''+x.id+'\',\'download\')">Receipt PDF</button>' +
         '<button class="btn blue" onclick="couponPdf(\''+x.id+'\',\'share\')">Share PDF</button>' +
         '<button class="btn danger" onclick="deleteRecord(\'coupon\',\''+x.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No coupon sales in this period</div>'+esc(r.label)+' \u2014 date change karo ya \u201cSell Coupons\u201d tap karo.</div>') +
+    }).join(''):'<div class="empty"><div class="big">No coupon sales in this period</div>'+esc(r.label)+' \u2014 change the date, or sell coupons now.<br><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
     '<div class="section-title">Coupons Used \u00b7 '+esc(r.label)+'</div>' +
     (used.periodList.length?used.periodList.map(function(x){
       var c=custById(x.customerId);
@@ -2404,7 +2449,7 @@ function couponForm(customerId){
     return;
   }
   var c=customerId?custById(customerId):null;
-  openSheet('<h2>Sell Coupons</h2><div class="sub">Rate comes from the customer. Amount = rate × paid coupons, automatically.</div>' +
+  openSheet('<h2>Sell Coupons</h2><div class="sub">Select the customer. Amount = customer rate × paid coupons, automatically.</div>' +
   '<form id="coupon-form">' +
     field('Customer *','<select name="customerId" id="cp-customer" required>'+customerOptions(customerId)+'</select>') +
     '<div class="field-row">' +
@@ -2416,18 +2461,18 @@ function couponForm(customerId){
       field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
     '</div>' +
     '<div class="calc-box" id="cp-calc"></div>' +
+    field('Payment','<select name="payMode"><option>Cash</option><option>Credit</option></select>') +
+    '<div class="summary-box" id="cp-summary"></div>' +
+    '<details class="more-fields"><summary>More options (optional)</summary>' +
     '<div class="field-row">' +
       field('Serial From','<input name="serialFrom" id="cp-serial" type="number" step="1" placeholder="e.g. 1001" />') +
       field('Serial To','<input name="serialTo" id="cp-serial-to" type="number" step="1" readonly />','Auto') +
     '</div>' +
-    '<div class="field-row">' +
-      field('Payment','<select name="payMode"><option>Cash</option><option>Credit</option></select>') +
-      field('VAT %','<input name="vatRate" id="cp-vat" type="number" step="0.5" min="0" value="'+S.settings.vatRate+'" />') +
-    '</div>' +
+    field('VAT %','<input name="vatRate" id="cp-vat" type="number" step="0.5" min="0" value="'+S.settings.vatRate+'" />') +
     field('Collected By','<select name="collectedBy">'+nameOptions(staffNames(),'','Select salesman')+'</select>') +
-    '<div class="summary-box" id="cp-summary"></div>' +
+    '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+    '<button class="btn magenta" type="submit">SAVE COUPON SALE</button></div></form>');
   var custEl=document.getElementById('cp-customer'), qtyEl=document.getElementById('cp-qty'),
       freeEl=document.getElementById('cp-free'), rateEl=document.getElementById('cp-rate');
   function refresh(){
@@ -2490,7 +2535,7 @@ function collectionsHtml(){
   var r=dateRange();
   var list=dfFilter(S.collections).slice().sort(function(a,b){return a.date<b.date?1:-1;});
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Collections</h1>' +
-    '<button class="btn magenta" onclick="collectionForm()">+ Collect</button></div>' +
+    '<button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>' +
     dateFilterBar() +
     '<div class="grid2" style="margin-bottom:12px">' +
       statCard('Collected \u00b7 '+esc(r.short),money(sumBy(list,function(c){return c.amount;})),'green','collections') +
@@ -2507,7 +2552,7 @@ function collectionsHtml(){
         '<div class="actions"><button class="btn magenta pdf" onclick="collectionPdf(\''+x.id+'\',\'download\')">'+icon('pdf')+'Receipt PDF</button>' +
         '<button class="btn blue pdf" onclick="collectionPdf(\''+x.id+'\',\'share\')">'+icon('pdf')+'Share PDF</button>' +
         '<button class="btn danger" onclick="deleteRecord(\'collection\',\''+x.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No collections in this period</div>'+esc(r.label)+' \u2014 date change karo ya \u201cCollect\u201d tap karo.</div>');
+    }).join(''):'<div class="empty"><div class="big">No collections in this period</div>'+esc(r.label)+' \u2014 change the date, or collect a payment now.<br><button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>');
 }
 function collectionForm(customerId){
   if(!S.customers.length){
@@ -2779,7 +2824,7 @@ function dispenserReturnForm(dispenserId, customerId){
   var cust=customerId?custById(customerId):null;
   var list=dispensersOutList().filter(function(d){return !customerId||d.customerId===customerId;});
   if(!list.length){
-    openSheet('<h2>Dispenser Return</h2><div class="sub">'+(cust?esc(cust.name)+' ke paas abhi koi dispenser nahi hai.':'No dispensers are out with customers.')+'</div>' +
+    openSheet('<h2>Dispenser Return</h2><div class="sub">'+(cust?esc(cust.name)+' does not have a dispenser right now.':'No dispensers are out with customers.')+'</div>' +
       (cust?'<button class="btn magenta block" onclick="dispenserIssueForm(\''+cust.id+'\')">Issue Dispenser</button>' +
             '<button class="btn ghost block" style="margin-top:10px" onclick="customerDetail(\''+cust.id+'\')">Back to Customer</button>'
           :'<button class="btn magenta block" onclick="closeSheet()">OK</button>'));
@@ -2820,10 +2865,10 @@ function dispenserReturnForm(dispenserId, customerId){
     var disp=S.dispensers.find(function(x){return x.id===d.dispenserId;}); if(!disp) return;
     var cust=custById(disp.customerId), date=d.date||todayStr();
     var charge=num(d.charge), refund=num(d.refund), deposit=disp.deposit||0;
-    if(charge<0||refund<0){ toast('Amount ghalat hai'); return; }
-    if(refund>deposit){ toast('Refund deposit se zyada nahi ho sakta ('+money(deposit)+')'); return; }
-    /* Charge pehle deposit se kat-ta hai; deposit se zyada charge customer balance mein jata hai.
-       Refund cash out hota hai. */
+    if(charge<0||refund<0){ toast('Invalid amount'); return; }
+    if(refund>deposit){ toast('Refund cannot be more than the deposit ('+money(deposit)+')'); return; }
+    /* Charge is taken from the deposit first; any charge above the deposit goes to the customer balance.
+       Refund is cash out. */
     var extra=Math.max(0,charge-(deposit-refund));
     disp.status='returned'; disp.returnDate=date; disp.returnCondition=d.condition;
     disp.charge=charge; disp.refund=refund; disp.balanceAdded=extra;
@@ -2882,7 +2927,7 @@ function stockHtml(){
     '<div class="small muted" style="margin-top:3px">Loaded <b>'+bottleFlowStats().loaded+'</b> full \u2212 Sold <b>'+bottleFlowStats().sold+'</b> = ' +
     '<b style="color:'+(bottleFlowStats().remainingFull<0?'var(--red)':'var(--green)')+'">'+bottleFlowStats().remainingFull+' full remaining in vehicle</b>' +
     ' \u00b7 Empty returned '+bottleFlowStats().emptyReturnedTotal+' \u2212 Unloaded '+bottleFlowStats().unloaded+' = <b>'+bottleFlowStats().emptyInVehicle+' empty in vehicle</b>' +
-    '<br>Sale hote hi full bottle loading se automatically less ho jati hai; empty wapas aane par vehicle empty barh jata hai.</div></div>' +
+    '<br>Every sale automatically reduces full bottles from the load; when empties come back, empty bottles in the vehicle increase.</div></div>' +
     '<div class="card" style="padding:13px 16px"><div class="bold">Stock Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Documents '+loads.length+' \u00b7 Movements '+moves.length+
     ' \u00b7 Full moved '+sumBy(moves,function(m){return m.full||0;})+
@@ -2991,7 +3036,7 @@ function cashHtml(){
     })() +
     '<div class="section-title">Cash Entries \u00b7 '+esc(r.label)+'</div>' +
     (rows.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Detail</th><th class="num">Amount</th><th class="num">Balance</th></tr>'+rows.join('')+'</table></div>'
-      :'<div class="empty"><div class="big">No cash entries in this period</div>'+esc(r.label)+' \u2014 date change karke dekho.</div>');
+      :'<div class="empty"><div class="big">No cash entries in this period</div>'+esc(r.label)+' \u2014 change the date, or add cash in.<br><button class="btn magenta" onclick="cashMoveForm(\'in\')">+ Cash In</button></div>');
 }
 function cashMoveForm(kind){
   var title=kind==='in'?'Cash In':kind==='expense'?'Add Expense':'Opening Cash';
@@ -3242,7 +3287,7 @@ function downloadFile(name, content, type){
   var url=URL.createObjectURL(blob), a=document.createElement('a');
   a.href=url; a.download=name; a.rel='noopener';
   document.body.appendChild(a); a.click();
-  /* Anchor aur URL thodi dair zinda rakho — kuch phones par foran hatane se download cancel ho jata hai. */
+  /* Keep the anchor and URL alive briefly - removing them at once cancels the download on some phones. */
   setTimeout(function(){ a.remove(); },1000);
   setTimeout(function(){ URL.revokeObjectURL(url); },60000);
 }
@@ -3302,7 +3347,7 @@ function settingsHtml(){
       field('Pending Collection (days)','<input name="pendingCollectionDays" type="number" step="1" min="0" value="'+(st.pendingCollectionDays||7)+'" />') +
     '</div>' +
     field('Dispenser Service Due (days)','<input name="serviceDueDays" type="number" step="1" min="0" value="'+(st.serviceDueDays||7)+'" />') +
-    '<p class="muted small">Alerts screen in limits se khud banta hai — low stock, cheque, credit, service due, inactive customer.</p>' +
+    '<p class="muted small">The Alerts screen is built automatically from these limits — low stock, cheque, credit, service due, inactive customer.</p>' +
   '</div>' +
   '<div class="card"><div class="bold" style="margin-bottom:12px">Areas, Vehicles &amp; Salesmen</div>' +
     field('Areas / Beats (one per line)','<textarea name="areas" rows="4" placeholder="Deira&#10;Bur Dubai&#10;Sharjah">'+esc(st.areas.join('\n'))+'</textarea>') +
@@ -3530,12 +3575,12 @@ function buildPdf(doc, logo){
   push('trailer\n<< /Size '+(objects.length+1)+' /Root '+catalogId+' 0 R >>\nstartxref\n'+xrefPos+'\n%%EOF');
   return new Blob(chunks,{type:'application/pdf'});
 }
-/* PDF delivery: sab kuch tap ke andar hi (synchronous) hota hai.
-   Pehle logo fetch ka wait hota tha, jis se iPhone share/download ko
-   tap ka hissa nahi samajhta tha aur chup chaap block kar deta tha —
-   is liye sare PDF options kaam nahi kar rahe thay. Logo ab app
-   khulte hi preload ho jata hai; na mila ho to PDF baghair logo ke
-   ban jata hai, lekin banta zaroor hai. */
+/* PDF delivery: everything happens inside the tap (synchronous).
+   Previously it waited for the logo fetch, so iPhone did not treat
+   share/download as part of the tap and silently blocked it -
+   that is why all PDF options were failing. The logo now preloads
+   when the app opens; if it is missing the PDF is made without it,
+   but it is always created. */
 var pdfReady=null;
 function isIOSDevice(){
   return /iPad|iPhone|iPod/.test(navigator.userAgent||'') ||
@@ -3548,14 +3593,14 @@ function canSharePdfFile(){
 function deliverPdf(doc, filename, mode){
   var blob;
   try{ blob=buildPdf(doc,logoBytesCache); }
-  catch(e){ toast('PDF nahi ban saka — dobara try karo'); return; }
+  catch(e){ toast('PDF could not be created — please try again'); return; }
   if(!logoBytesCache) fetchLogo();
   var file=null;
   try{ file=new File([blob],filename,{type:'application/pdf'}); }catch(e){}
   pdfReady={blob:blob,file:file,filename:filename,title:doc.title||'PDF'};
-  /* iPhone par blob download aksar chup chaap fail hota hai (khaas kar
-     Home Screen app mein) — wahan share sheet hi pakka rasta hai,
-     usi mein "Save to Files" aur WhatsApp dono milte hain. */
+  /* Blob downloads often fail silently on iPhone (especially in the
+     Home Screen app) - there the share sheet is the reliable route,
+     with both "Save to Files" and WhatsApp in it. */
   if(mode==='share' || isIOSDevice()){
     if(canSharePdfFile()){ sharePdfReady(); return; }
     showPdfReadySheet();
@@ -3568,26 +3613,26 @@ function sharePdfReady(){
   Promise.resolve(navigator.share({files:[pdfReady.file],title:pdfReady.title}))
     .then(function(){ closeSheet(); })
     .catch(function(err){
-      if(err && err.name==='AbortError') return; /* user ne khud band kiya */
+      if(err && err.name==='AbortError') return; /* user closed it themselves */
       showPdfReadySheet();
     });
 }
 function downloadPdfReady(){
   if(!pdfReady) return;
   downloadFile(pdfReady.filename,pdfReady.blob);
-  toast('PDF download ho raha hai');
+  toast('PDF is downloading');
 }
 function openPdfReady(){
   if(!pdfReady) return;
   var url=URL.createObjectURL(pdfReady.blob);
   var win=window.open(url,'_blank');
-  if(!win) toast('PDF khul nahi saka — Share ya Download dabao');
+  if(!win) toast('PDF could not be opened — tap Share or Download');
   setTimeout(function(){ URL.revokeObjectURL(url); },60000);
 }
 function showPdfReadySheet(){
   if(!pdfReady) return;
-  openSheet('<h2>PDF Ready Hai</h2><div class="sub">'+esc(pdfReady.title)+' · '+esc(pdfReady.filename)+'</div>' +
-    '<p class="muted small" style="margin:0 0 14px">iPhone par PDF save karne ke liye <b>Share PDF</b> dabao, phir <b>Save to Files</b> ya WhatsApp choose karo.</p>' +
+  openSheet('<h2>PDF Ready</h2><div class="sub">'+esc(pdfReady.title)+' · '+esc(pdfReady.filename)+'</div>' +
+    '<p class="muted small" style="margin:0 0 14px">To save the PDF on iPhone, tap <b>Share PDF</b>, then choose <b>Save to Files</b> or WhatsApp.</p>' +
     (canSharePdfFile()
       ? '<button class="btn magenta pdf block" style="margin-bottom:10px" onclick="sharePdfReady()">'+icon('pdf')+'Share PDF — Save to Files / WhatsApp</button>' : '') +
     '<div class="actions" style="margin-top:0">' +
@@ -3729,8 +3774,8 @@ function homePdf(mode){
     'NahrAlFirdous-Home-'+todayStr()+'.pdf',mode);
 }
 function filteredCustomers(){
-  /* PDF bilkul screen wali list follow karta hai: beat, archived,
-     delivery-day filter, area aur search — sab same. */
+  /* The PDF follows exactly the on-screen list: beat, archived,
+     delivery-day filter, area and search - all the same. */
   return S.customers.filter(function(c){
     if(c.deleted) return false;
     if(isSalesman()){ var u=currentUser(); if(u.beat&&(c.area||'').toLowerCase()!==u.beat.toLowerCase()) return false; }
@@ -3768,7 +3813,7 @@ function customersPdf(mode){
     widths:[0.7,2,1.1,1.4,1.2,0.8,0.7,0.8,1],
     align:['left','left','left','left','left','right','right','right','right'],
     rows:pdfRowsOrEmpty(list.map(function(c){return [c.code,c.name,c.area||'-',deliveryDaysLabel(c),c.phone||'-',money(c.rate),c.bottlesHeld||0,c.couponsRemaining||0,money(c.balance||0)];}),9,'No customers'),
-    note:'Trip / Delivery list mein sirf us din ke scheduled customers aate hain. Ye All Customers list hai - har customer ke delivery days saath likhe hain.',
+    note:'The Trip / Delivery list shows only customers scheduled for that day. This is the All Customers list - delivery days are shown for each customer.',
     totals:[['Total Customers',String(list.length)],
             ['Total Credit Balance',money(sumBy(list,function(c){return Math.max(0,c.balance||0);} ))]]},
     'NahrAlFirdous-Customers-'+todayStr()+'.pdf',mode);
@@ -3833,7 +3878,7 @@ function deliveryPdf(mode){
     head:['Date','Status','Customer','Area','Delivery Days','Full','Empty','Amount / Note'],widths:[1,1,2,1.1,1.3,0.6,0.7,1.3],
     align:['left','left','left','left','left','right','right','right'],
     rows:pdfRowsOrEmpty(rows,8,'No deliveries in this period'),
-    note:'Pending list mein sirf '+weekdayFull(target)+' ke scheduled customers hain (plus Every Day wale). Doosre dinon ke customers is Trip list mein nahi aate.',
+    note:'The Pending list shows only '+weekdayFull(target)+' scheduled customers (plus Every Day customers). Customers for other days do not appear in this Trip list.',
     totals:[['Bottles Delivered',String(sumBy(done,function(x){return x.qty;}))],
             ['Empty Returned',String(sumBy(done,function(x){return x.emptyReturned;}))],
             ['Coupons Used ('+r.short+')',String(sumBy(done,function(x){return x.couponUsed||0;}))],
@@ -3847,7 +3892,7 @@ function pendingPdf(kind,mode){
     list=dfFilter(S.skips).filter(function(x){return !isSalesman()||visibleIds[x.customerId];})
       .map(function(x){var c=custById(x.customerId);
         return c?{c:c,note:(x.reason||'')+' - '+fmtDateDay(x.date)}:null;}).filter(Boolean);
-  } else if(kind==='unattended'){ title='Unattended Customers';
+  } else if(kind==='unattended'){ title='Not Visited Customers';
     var visited={}; dfFilter(S.sales).forEach(function(x){visited[x.customerId]=1;});
     list=scheduledCustomersFor(target).filter(function(c){return !visited[c.id];})
       .map(function(c){return {c:c,note:weekdayFull(target)+' scheduled - no delivery in: '+r.label};});
@@ -3862,7 +3907,7 @@ function pendingPdf(kind,mode){
     head:['Customer','Area','Delivery Days','Phone','Balance','Bottles','Note'],widths:[2,1.1,1.3,1.2,1,0.7,1.9],
     align:['left','left','left','left','right','right','left'],
     rows:pdfRowsOrEmpty(list.map(function(x){return [x.c.name,x.c.area||'-',deliveryDaysLabel(x.c),x.c.phone||'-',money(x.c.balance||0),x.c.bottlesHeld||0,x.note||''];}),7,'Nothing here - all clear'),
-    note:kind==='skipped'?'':'Is list mein sirf '+weekdayFull(target)+' ke scheduled customers hain (plus Every Day wale). Doosre dinon ke customers nahi aate.',
+    note:kind==='skipped'?'':'This list shows only '+weekdayFull(target)+' scheduled customers (plus Every Day customers). Customers for other days do not appear.',
     totals:[['Total Customers',String(list.length)],
             ['Total Balance',money(sumBy(list,function(x){return Math.max(0,x.c.balance||0);} ))]]},
     'NahrAlFirdous-'+title.replace(/\s+/g,'')+'-'+todayStr()+'.pdf',mode);
@@ -4098,13 +4143,13 @@ function setSyncState(state){
   if(pill) pill.innerHTML=syncPillHtml(true);
 }
 function syncPillHtml(compact){
-  /* compact = header ki choti pill (naam pura dikhe); full text sync sheet mein */
+  /* compact = small header pill (full name stays visible); full text in the sync sheet */
   var dot=function(color){ return '<span class="'+(compact?'dot':'')+'" style="color:'+color+'">\u25cf</span> '; };
   if(!supabaseConfigured()) return dot('var(--amber)')+(compact?'Local':'Local only');
   if(!sbSession()) return dot('var(--amber)')+(compact?'Login':'Login needed');
   if(syncState==='syncing') return dot('var(--blue)')+'Syncing\u2026';
   if(syncState==='offline') return dot('var(--amber)')+(compact?'Offline':'Offline \u2014 will sync');
-  if(syncState==='conflict') return dot('var(--amber)')+(compact?'Choose':'Data choose karo');
+  if(syncState==='conflict') return dot('var(--amber)')+(compact?'Choose':'Choose data');
   if(syncState==='error') return dot('var(--red)')+(compact?'Error':'Sync error');
   var m=syncMeta();
   return dot('var(--green)')+'Synced'+(m.lastSyncedAt?' '+(compact?'':'\u00b7 ')+m.lastSyncedAt.slice(11,16):'');
@@ -4125,9 +4170,9 @@ function sbHeaders(extra,path){
   if(ses&&ses.access_token&&(!authPath||needsUserToken)){
     h['Authorization']='Bearer '+ses.access_token;
   }else if(cfg.key&&cfg.key.indexOf('eyJ')===0){
-    /* Purani anon key JWT hoti hai, woh Bearer mein jati hai. Nayi
-       sb_publishable_ key JWT nahi hai \u2014 woh sirf apikey header mein
-       jati hai; Bearer mein dalne se Supabase request reject kar deta hai. */
+    /* The old anon key is a JWT, so it goes in the Authorization header. The new
+       sb_publishable_ key is not a JWT - it goes only in the apikey header;
+       sending it as a bearer token makes Supabase reject the request. */
     h['Authorization']='Bearer '+cfg.key;
   }
   if(extra) for(var k in extra) h[k]=extra[k];
@@ -4152,8 +4197,8 @@ function storeSession(d,emailFallback){
   sbSetSession({access_token:d.access_token,refresh_token:d.refresh_token,
     email:(d.user&&d.user.email)||emailFallback||'',expires_at:Date.now()+((d.expires_in||3600)*1000)});
 }
-/* Asli Supabase error parho taake Sync Status mein wajah dikhe, sirf
-   "Sync error" nahi. Permission/table wale error par Fix SQL ka button aata hai. */
+/* Read the real Supabase error so Sync Status shows the reason, not
+   just "Sync error". Permission/table errors show the Fix SQL button. */
 function sbError(r){
   return r.text().then(function(t){
     var b={}; try{ b=t?JSON.parse(t):{}; }catch(e){}
@@ -4162,14 +4207,14 @@ function sbError(r){
     var needsSql = r.status===404 || code==='PGRST205' || code==='42P01' || code==='42501' ||
       /permission denied|does not exist|schema cache|row-level security/i.test(raw);
     var msg;
-    if(needsSql) msg='Online data ki permission nahi mili (error '+r.status+'). Sync Status mein diya gaya Fix SQL ek dafa Supabase mein run karo, phir Sync Now dabao.';
-    else if(r.status===401) msg='Login session khatam ho gaya hai. Logout karke PIN dobara dalo, phir sync ho jayega.';
-    else msg='Sync nahi hua (error '+r.status+'). Internet check karke Sync Now dobara dabao.';
+    if(needsSql) msg='No permission for online data (error '+r.status+'). Run the Fix SQL given in Sync Status once in Supabase, then tap Sync Now.';
+    else if(r.status===401) msg='Login session has expired. Log out, enter your PIN again, then sync will work.';
+    else msg='Sync failed (error '+r.status+'). Check your internet and tap Sync Now again.';
     var err=new Error(msg); err.status=r.status; err.code=code; err.needsSql=needsSql;
     err.detail=('HTTP '+r.status+(code?' \u00b7 '+code:'')+(raw?' \u00b7 '+raw:'')).slice(0,320);
     return err;
   }).catch(function(){
-    var err=new Error('Sync nahi hua (error '+r.status+'). Internet check karke Sync Now dobara dabao.');
+    var err=new Error('Sync failed (error '+r.status+'). Check your internet and tap Sync Now again.');
     err.status=r.status; return err;
   });
 }
@@ -4183,7 +4228,7 @@ function recordSyncError(err){
   }catch(e){}
 }
 function clearSyncError(m){ delete m.lastError; delete m.lastErrorDetail; delete m.lastErrorAt; m.needsSql=false; }
-/* Token reject (401) ho to ek dafa refresh karke dobara try karo. */
+/* If the token is rejected (401), refresh once and try again. */
 function sbRest(path,opts){
   return sbFetch(path,opts).then(function(r){
     if(r.status!==401) return r;
@@ -4216,12 +4261,12 @@ function showFirstSyncChoice(){
     '<button class="btn ghost block" onclick="closeSheet()">Decide Later</button></div>');
 }
 function syncNow(manual){
-  if(!supabaseConfigured()||!sbSession()){ if(manual) toast('Pehle PIN dal kar login karo'); return Promise.resolve(); }
+  if(!supabaseConfigured()||!sbSession()){ if(manual) toast('Enter your PIN and log in first'); return Promise.resolve(); }
   if(syncBusy) return Promise.resolve();
   if(!navigator.onLine){ setSyncState('offline'); if(manual) toast('Offline \u2014 changes will sync when internet returns'); return Promise.resolve(); }
   syncBusy=true; var myRun=++syncRun; setSyncState('syncing');
   return ensureFreshToken().then(function(ok){
-    if(!ok){ var e=new Error('Login session khatam ho gaya hai. Logout karke PIN dobara dalo, phir sync ho jayega.'); e.status=401; throw e; }
+    if(!ok){ var e=new Error('Login session has expired. Log out, enter your PIN again, then sync will work.'); e.status=401; throw e; }
     return sbRest('/rest/v1/app_state?id=eq.main&select=data,version,updated_at');
   }).then(function(r){
     if(!r.ok) return sbError(r).then(function(e){ throw e; });
@@ -4237,13 +4282,13 @@ function syncNow(manual){
           setSyncState('synced'); if(manual) toast('Synced \u2014 data is now online'); });
     }
     if(!m.dirty&&remote.version===m.baseVersion){
-      /* Kuch change nahi hua aur online data bhi wahi hai \u2014 dobara upload mat karo. */
+      /* Nothing changed and online data is the same - do not upload again. */
       m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
-      setSyncState('synced'); if(manual) toast('Synced \u2014 sab online hai');
+      setSyncState('synced'); if(manual) toast('Synced \u2014 everything is online');
       return;
     }
     if(m.baseVersion===0&&localHasData()&&remoteHasData(remote.data)){
-      /* Dono taraf data hai \u2014 ye error nahi, user ko choose karna hai. */
+      /* Data exists on both sides - not an error, the user must choose. */
       window.__pendingRemote=remote; setSyncState('conflict'); showFirstSyncChoice();
       return;
     }
@@ -4321,8 +4366,8 @@ var SUPABASE_SQL = [
 'alter table public.app_backups enable row level security;',
 'alter table public.audit_log enable row level security;',
 '',
-'-- Table permissions (zaroori): naye Supabase projects mein ye alag se',
-'-- deni padti hain, warna app mein Sync error (403) aata hai.',
+'-- Table permissions (required): in new Supabase projects these must be',
+'-- granted separately, otherwise the app shows a Sync error (403).',
 'grant usage on schema public to anon, authenticated;',
 'grant select, insert, update on public.app_state to authenticated;',
 'grant select, insert on public.app_backups to authenticated;',
@@ -4355,27 +4400,27 @@ var SUPABASE_SQL = [
 'notify pgrst, \'reload schema\';',
 '',
 '-- No policies for anon/public: business data is private.',
-'-- Next: app kholo aur PIN banao. Admin account khud ban jayega.'
+'-- Next: open the app and create your PIN. The admin account is created automatically.'
 ].join('\n');
 
 function supabaseGuideHtml(){
-  return '<h2>Supabase Setup Guide</h2><div class="sub">Ek dafa setup karo, phir data har phone par online sync hoga — all time save.</div>' +
+  return '<h2>Supabase Setup Guide</h2><div class="sub">Set up once, then data syncs online on every phone — saved all the time.</div>' +
   '<ol class="install-steps" style="line-height:1.65">' +
-  '<li><b>supabase.com</b> par free account banao.</li>' +
-  '<li><b>New Project</b> banao — name: <b>nahr-al-firdous</b>, ek strong database password rakho aur apne paas save kar lo, region UAE ke qareeb wala chuno (e.g. <b>Mumbai</b>).</li>' +
-  '<li>Left menu mein <b>SQL Editor</b> kholo, neeche wala <b>SQL script copy</b> karke paste karo, phir <b>Run</b> dabao.</li>' +
-  '<li>Admin user khud ban jata hai — app sirf <b>PIN</b> se khulta hai, email/password dalna nahi padta.</li>' +
-  '<li><b>Project Settings → API</b> se <b>Project URL</b> aur <b>Publishable / Anon Key</b> copy karo.</li>' +
-  '<li>Is app mein woh URL aur key paste karke <b>Test Connection</b> dabao, phir PIN dal kar app kholo.</li>' +
+  '<li>Create a free account at <b>supabase.com</b>.</li>' +
+  '<li>Create a <b>New Project</b> — name: <b>nahr-al-firdous</b>, set a strong database password and save it safely, choose a region near the UAE (e.g. <b>Mumbai</b>).</li>' +
+  '<li>Open <b>SQL Editor</b> in the left menu, copy the <b>SQL script</b> below, paste it, then tap <b>Run</b>.</li>' +
+  '<li>The admin user is created automatically — the app opens with a <b>PIN</b> only, no email/password needed.</li>' +
+  '<li>Copy the <b>Project URL</b> and <b>Publishable / Anon Key</b> from <b>Project Settings → API</b>.</li>' +
+  '<li>Paste that URL and key in this app, tap <b>Test Connection</b>, then enter your PIN to open the app.</li>' +
   '</ol>' +
-  '<div class="note-box"><b>Warning:</b> <b>service_role / secret key</b> aur <b>database password</b> kabhi kisi ko mat do aur is app mein mat daalo. App ko sirf Publishable/Anon key chahiye.</div>' +
+  '<div class="note-box"><b>Warning:</b> never share the <b>service_role / secret key</b> or <b>database password</b> with anyone, and never enter them in this app. The app only needs the Publishable/Anon key.</div>' +
   '<div class="actions"><button class="btn magenta" onclick="showSupabaseSql()">View / Copy SQL Script</button>' +
   '<button class="btn blue" onclick="downloadFile(\'nahr-al-firdous-supabase-setup.sql\',SUPABASE_SQL,\'text/sql\')">Download .sql</button></div>' +
   '<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Close</button>';
 }
 function showSupabaseGuide(){ openSheet(supabaseGuideHtml()); }
 function showSupabaseSql(){
-  openSheet('<h2>SQL Setup Script</h2><div class="sub">Copy this and paste it in Supabase → SQL Editor → Run. Sirf ek dafa.</div>' +
+  openSheet('<h2>SQL Setup Script</h2><div class="sub">Copy this and paste it in Supabase → SQL Editor → Run. Only once.</div>' +
     '<div class="field"><textarea id="sql-text" rows="14" readonly style="font-family:monospace;font-size:12px">'+esc(SUPABASE_SQL)+'</textarea></div>' +
     '<div class="actions"><button class="btn magenta" onclick="copySql()">Copy SQL</button>' +
     '<button class="btn blue" onclick="downloadFile(\'nahr-al-firdous-supabase-setup.sql\',SUPABASE_SQL,\'text/sql\')">Download .sql</button>' +
@@ -4389,34 +4434,34 @@ function copySql(){
 }
 function testSupabaseConnection(url,key,msgEl){
   function show(msg,ok){ if(msgEl){ msgEl.textContent=msg; msgEl.style.color=ok?'var(--green)':'var(--red)'; } else toast(msg); }
-  if(!url||!key){ show('Pehle Project URL aur Publishable/Anon Key daalo.',false); return Promise.resolve(false); }
-  if(/service_role|secret/i.test(key)){ show('Ye secret key lagti hai — sirf Publishable/Anon key daalo, service_role kabhi nahi.',false); return Promise.resolve(false); }
+  if(!url||!key){ show('Enter the Project URL and Publishable/Anon Key first.',false); return Promise.resolve(false); }
+  if(/service_role|secret/i.test(key)){ show('This looks like a secret key — enter only the Publishable/Anon key, never service_role.',false); return Promise.resolve(false); }
   show('Testing connection…',true);
   var base=url.replace(/\/+$/,'');
   return fetch(base+'/auth/v1/health',{headers:{'apikey':key}}).then(function(r){
-    if(!r.ok) throw new Error('Connection failed ('+r.status+') — URL aur key check karo.');
+    if(!r.ok) throw new Error('Connection failed ('+r.status+') — check the URL and key.');
     return fetch(base+'/rest/v1/app_state?select=id&limit=1',{headers:{'apikey':key,'Authorization':'Bearer '+key}});
   }).then(function(r){
-    if(r.status===404){ show('Connected to Supabase, lekin app_state table nahi mili \u2014 pehle SQL script run karo.',false); return true; }
-    if(r.status===401||r.status===403){ show('Supabase connect ho gaya aur app_state table mil gayi (data private hai, is liye bina login nahi khulta). PIN se login karke Sync Now dabao \u2014 asal sync wahi test hoga. Sync error aaye to Sync Status mein Fix SQL diya hoga.',true); return true; }
-    if(!r.ok){ show('Connection check nahi hua (error '+r.status+') \u2014 URL aur key check karo.',false); return false; }
-    show('Connection successful! Ab PIN dal kar app kholo.',true);
+    if(r.status===404){ show('Connected to Supabase, but the app_state table was not found \u2014 run the SQL script first.',false); return true; }
+    if(r.status===401||r.status===403){ show('Connected to Supabase and the app_state table was found (data is private, so it does not open without login). Log in with your PIN and tap Sync Now \u2014 that is the real sync test. If a sync error appears, the Fix SQL is given in Sync Status.',true); return true; }
+    if(!r.ok){ show('Connection check failed (error '+r.status+') \u2014 check the URL and key.',false); return false; }
+    show('Connection successful! Now enter your PIN to open the app.',true);
     return true;
-  }).catch(function(err){ show(err.message||'Connection failed — internet, URL aur key check karo.',false); return false; });
+  }).catch(function(err){ show(err.message||'Connection failed — check internet, URL and key.',false); return false; });
 }
 function supabaseSettingsHtml(){
   var cfg=sbConfig(), ses=sbSession(), m=syncMeta(), u=currentUser();
   return '<div class="card" id="supabase-section"><div class="bold" style="margin-bottom:6px">Supabase Connection (Online Sync)</div>' +
     '<p class="muted small">Status: <b id="sb-status">'+syncPillHtml().replace(/<[^>]+>/g,'')+'</b>' +
-    (ses?'<br>Admin login hai (PIN se)':'') +
+    (ses?'<br>Admin logged in (with PIN)':'') +
     (m.lastSyncedAt?'<br>Last synced: '+esc(m.lastSyncedAt.replace('T',' ').slice(0,16)):'') +
     '<br>Data syncs online to Supabase so admin and salesman phones share the same data, saved all time. Offline changes queue and sync when internet returns.</p>' +
     field('Project URL','<input id="sb-url" value="'+esc(cfg.url||'')+'" placeholder="https://xxxx.supabase.co" autocomplete="off" />') +
-    field('Publishable / Anon Key','<input id="sb-key" type="password" value="'+esc(cfg.key||'')+'" placeholder="sb_publishable_… or anon key" autocomplete="off" />','Sirf publishable/anon key. service_role / secret key kabhi mat daalo.') +
+    field('Publishable / Anon Key','<input id="sb-key" type="password" value="'+esc(cfg.key||'')+'" placeholder="sb_publishable_… or anon key" autocomplete="off" />','Publishable/anon key only. Never enter the service_role / secret key.') +
     '<div class="small bold" id="sb-msg" style="margin-bottom:10px"></div>' +
     '<div class="actions"><button class="btn magenta" id="sb-save-test">Save &amp; Test Connection</button>' +
     '<button class="btn blue" onclick="syncNow(true)">Sync Now</button></div>' +
-    '<div class="actions"><button class="btn ghost" onclick="showSupabaseGuide()">Setup Guide (Roman Urdu)</button>' +
+    '<div class="actions"><button class="btn ghost" onclick="showSupabaseGuide()">Setup Guide</button>' +
     '<button class="btn ghost" onclick="showSupabaseSql()">SQL Script</button></div>' +
     (ses?'<div class="actions"><button class="btn ghost" onclick="supabaseSignOut()">Sign Out (Supabase)</button></div>':'') +
     (supabaseConfigured()?'<div class="actions"><button class="btn ghost" onclick="supabaseDisconnect()">Disconnect Supabase</button></div>':'') +
@@ -4462,8 +4507,8 @@ function normalizeState(st){
   st.customers=st.customers.filter(function(c){ return c&&c.id&&c.name; });
   st.customers.forEach(function(c){
     if(c.active===undefined) c.active=true;
-    /* Purana free-text schedule ("Monday, Wednesday") saaf format mein;
-       khaali = no day set = roz show (purane customers gayab nahi honge). */
+    /* Old free-text schedule ("Monday, Wednesday") into a clean format;
+       empty = no day set = show daily (old customers will not disappear). */
     var normalized=normalizeDeliveryDaysValue(c.deliveryDays);
     if(normalized) c.deliveryDays=normalized;
     else if(c.deliveryDays===undefined) c.deliveryDays='';
@@ -4793,7 +4838,7 @@ function ordersHtml(){
     '</div>' +
     '<div class="section-title">Orders \u00b7 '+esc(r.label)+' ('+list.length+')</div>' +
     (list.length?list.map(orderCard).join('')
-      :'<div class="empty"><div class="big">No orders in this period</div>'+esc(r.label)+' \u2014 date change karo, ya naya order banao.<br><button class="btn magenta" style="margin-top:14px" onclick="orderForm()">+ Create Order</button></div>');
+      :'<div class="empty"><div class="big">No orders in this period</div>'+esc(r.label)+' \u2014 change the date, or create a new order.<br><button class="btn magenta" style="margin-top:14px" onclick="orderForm()">+ Create Order</button></div>');
 }
 function orderCard(o){
   var c=custById(o.customerId);
@@ -4965,9 +5010,9 @@ function deliverOrderForm(orderId){
     var vf=bottleFlowStats(todayStr(),todayStr()), afterFull=vf.remainingFull-num(qtyEl.value);
     var ln=document.getElementById('dl-load-note');
     if(ln){ ln.style.color=afterFull<0?'var(--red)':''; ln.style.borderColor=afterFull<0?'var(--red)':'';
-      ln.textContent=(afterFull<0?'Warning: loaded se zyada delivery ho rahi hai! ':'')+
-        'Vehicle load aaj: Loaded '+vf.loaded+' \u2212 Sold '+vf.sold+' = '+vf.remainingFull+
-        ' full remaining \u2192 is delivery ke baad '+afterFull+' full bachegi \u00b7 Empty in vehicle '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+num(emptyEl.value)); }
+      ln.textContent=(afterFull<0?'Warning: this delivery is more than the loaded quantity! ':'')+
+        'Vehicle load today: Loaded '+vf.loaded+' \u2212 Sold '+vf.sold+' = '+vf.remainingFull+
+        ' full remaining \u2192 after this delivery '+afterFull+' full will remain \u00b7 Empty in vehicle '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+num(emptyEl.value)); }
     document.getElementById('dl-note').textContent=diff===0
       ? 'Equal exchange: '+qtyEl.value+' full given, '+emptyEl.value+' empty back — bottles with customer stay '+(c.bottlesHeld||0)+'.'
       : diff>0 ? diff+' bottle(s) extra with customer — held '+(c.bottlesHeld||0)+' → '+((c.bottlesHeld||0)+diff)+'.'
@@ -4984,7 +5029,7 @@ function deliverOrderForm(orderId){
     if(qty>vf.remainingFull){
       var sig=qty+'|'+vf.remainingFull;
       if(dlOverWarned!==sig){ dlOverWarned=sig;
-        toast('Warning: vehicle mein sirf '+vf.remainingFull+' full bachi hain (loaded '+vf.loaded+' \u2212 sold '+vf.sold+'), delivery '+qty+' ki hai \u2014 load check karo, ya confirm karne ke liye phir CONFIRM dabao');
+        toast('Warning: only '+vf.remainingFull+' full bottles remain in the vehicle (loaded '+vf.loaded+' \u2212 sold '+vf.sold+'), but this delivery is for '+qty+' \u2014 check the load, or tap CONFIRM again to confirm');
         refresh(); return; }
     }
     var amount=qty*o.rate, vat=amount*S.settings.vatRate/100, total=amount+vat;
@@ -5007,7 +5052,7 @@ function deliverOrderForm(orderId){
       o.deliveredAt=new Date().toISOString(); if(gps){o.lat=gps.lat;o.lng=gps.lng;}
       logAudit('Delivered','Delivery order','DO #'+o.no+' · '+c.name+' · Bill #'+sale.no+' · '+money(total));
       save(); render(); showInvoice(sale.id);
-      toast('Delivered \u00b7 Bill #'+sale.no+' \u00b7 Vehicle mein '+bottleFlowStats(sale.date,sale.date).remainingFull+' full bachi, '+bottleFlowStats(sale.date,sale.date).emptyInVehicle+' empty');
+      toast('Delivered \u00b7 Bill #'+sale.no+' \u00b7 In vehicle: '+bottleFlowStats(sale.date,sale.date).remainingFull+' full remaining, '+bottleFlowStats(sale.date,sale.date).emptyInVehicle+' empty');
     }
     if(d.gps) getGps(finish); else finish(null);
   });
@@ -5016,9 +5061,9 @@ function generateRecurring(){
   var date=routeSheetDate||todayStr();
   var created=0;
   visibleCustomers().filter(function(c){return c.active!==false&&!c.deleted;}).forEach(function(c){
-    /* Recurring order sirf explicit schedule par: selected din ya Every Day.
-       Jinka din set nahi (purane customers) unke liye auto order nahi banta,
-       lekin woh Trip list mein roz show hote hain. */
+    /* Recurring orders only on an explicit schedule: selected days or Every Day.
+       Customers with no day set (older customers) get no auto order,
+       but they show in the Trip list every day. */
     var sched=customerSchedule(c);
     if(sched.unset||!customerDueOn(c,date)) return;
     if(c.pausedUntil&&c.pausedUntil>=date) return;
@@ -5380,7 +5425,7 @@ function exportHtml(){
     ['audit','Audit Log CSV',S.auditLog.filter(function(x){return dfIn(String(x.createdAt||'').slice(0,10));}).length+' entries \u00b7 '+r.label]
   ];
   return '<h1 class="view-title">Export &amp; Backup</h1>' + dateFilterBar() +
-    '<p class="muted small">CSV reports selected date ke hisaab se download honge. Poora data chahiye to <b>From \u2013 To</b> mein purani From date select karo. Full backup hamesha all-time hota hai.</p>' +
+    '<p class="muted small">CSV reports download for the selected date. For all data, select an old From date in <b>From \u2013 To</b>. A full backup is always all-time.</p>' +
     pdfButtons("exportPdf(",'Export Summary PDF \u00b7 '+esc(r.short)) +
     '<div class="card"><div class="bold" style="margin-bottom:10px">Reports Download (CSV — opens in Excel)</div>' +
     items.map(function(x){
@@ -5756,7 +5801,7 @@ function expensesHtml(){
         '<div class="actions"><button class="btn ghost small" onclick="expenseForm(\''+e.id+'\')">Edit</button>' +
         '<button class="btn magenta small" onclick="expensePdf(\''+e.id+'\',\'download\')">PDF</button>' +
         '<button class="btn danger small" onclick="deleteRecord(\'expense\',\''+e.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No expenses in this period</div>'+esc(r.label)+' \u2014 date change karo ya expense add karo.</div>');
+    }).join(''):'<div class="empty"><div class="big">No expenses in this period</div>'+esc(r.label)+' \u2014 change the date, or add an expense now.<br><button class="btn magenta" onclick="expenseForm()">+ Add Expense</button></div>');
 }
 function expenseForm(id){
   var e=id?S.expenses.find(function(x){return x.id===id;}):null;
@@ -6300,29 +6345,39 @@ function reconcileForm(){
 }
 /* ---------- stock loading / unloading / receive / transfer + approval ---------- */
 function stockLoadForm(kind){
-  var titles={loading:'Load Bottles',unloading:'Unload Bottles',receive:'Stock Receive',transfer:'Stock Transfer'};
-  openSheet('<h2>'+titles[kind]+'</h2><div class="sub">Document goes for admin approval — stock changes after approval.</div><form id="stockload-form">' +
+  var titles={loading:'Loading — Load Bottles',unloading:'Unloading — Return Bottles',receive:'Stock Receive',transfer:'Stock Transfer'};
+  var trip=activeTrip();
+  var fullLabel=kind==='unloading'?'Full Bottles Returned':kind==='receive'?'Full Bottles Received':'Full Bottles to Load';
+  var emptyLabel=kind==='unloading'?'Empty Bottles to Unload':'Empty Bottles';
+  var sub=kind==='loading'?'Enter how many full bottles you are loading, then tap Save.'
+    :kind==='unloading'?'Enter how many empty bottles you are unloading, then tap Save.'
+    :'Enter the quantities, then tap Save.';
+  if(isSalesman()) sub+=' Admin will approve this document.';
+  var saveLabel=kind==='loading'?'SAVE LOADING':kind==='unloading'?'SAVE UNLOADING':'SAVE DOCUMENT';
+  openSheet('<h2>'+titles[kind]+'</h2><div class="sub">'+sub+'</div><form id="stockload-form">' +
+    '<div class="field-row">' +
+      field(fullLabel,'<input name="fullQty" type="number" step="1" min="0" value="0" />') +
+      field(emptyLabel,'<input name="emptyQty" type="number" step="1" min="0" value="0" />') +
+    '</div><div class="field-row">' +
+      field('Vehicle','<select name="vehicle">'+nameOptions(vehicleNames(),trip?trip.vehicle:'','Select vehicle')+'</select>') +
+      field('Salesman / Driver','<select name="salesman">'+nameOptions(staffNames(),trip?trip.salesman:'','Select salesman')+'</select>') +
+    '</div>' +
+    field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
+    '<details class="more-fields"><summary>More details (optional)</summary>' +
     '<div class="field-row">' +
       field(kind==='transfer'?'Receive From':kind==='receive'?'Supplier / Plant':'Load From','<input name="fromName" placeholder="Warehouse / supplier" />') +
       field(kind==='unloading'?'Unload To':'Load To / Transfer To','<input name="toName" placeholder="Vehicle / warehouse" />') +
     '</div><div class="field-row">' +
       field('Document No.','<input name="docNo" placeholder="Auto if blank" />') +
-      field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
-    '</div><div class="field-row">' +
-      field('Beat / Route','<select name="beat">'+nameOptions(beatNames(),'','Select beat')+'</select>') +
-      field('Vehicle','<select name="vehicle">'+nameOptions(vehicleNames(),'','Select vehicle')+'</select>') +
-    '</div>' +
-    field('Salesman / Driver','<select name="salesman">'+nameOptions(staffNames(),'','Select salesman')+'</select>') +
-    '<div class="field-row">' +
-      field('Full Bottles','<input name="fullQty" type="number" step="1" min="0" value="0" />') +
-      field('Empty Bottles','<input name="emptyQty" type="number" step="1" min="0" value="0" />') +
+      field('Beat / Route','<select name="beat">'+nameOptions(beatNames(),trip?trip.beat:'','Select beat')+'</select>') +
     '</div><div class="field-row">' +
       field('Damaged','<input name="damagedQty" type="number" step="1" min="0" value="0" />') +
       field('Other Company','<input name="otherQty" type="number" step="1" min="0" value="0" />') +
     '</div>' +
-    field('Narration','<input name="narration" placeholder="Any note for this document" />') +
+    field('Notes','<input name="narration" placeholder="Any note for this document" />') +
+    '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE DOCUMENT</button></div></form>');
+    '<button class="btn magenta" type="submit">'+saveLabel+'</button></div></form>');
   document.getElementById('stockload-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
     S.counters.doc++;
@@ -6378,7 +6433,7 @@ function stockLoadPdf(id,mode){
 /* ================= init ================= */
 pinMode = pinStore().set ? 'login' : 'set';
 handleAuthHash();
-fetchLogo(); /* PDF ke liye logo pehle se tayyar rakho taake tap par wait na ho */
+fetchLogo(); /* Keep the logo ready for PDFs so taps never wait */
 render();
 </script>
 </body>
