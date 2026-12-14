@@ -158,6 +158,19 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-a
 .chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .chip{padding:8px 14px;border-radius:99px;background:#fff;border:1.5px solid var(--line);font-weight:600;font-size:13px;min-height:38px}
 .chip.active{background:var(--magenta);border-color:var(--magenta);color:#fff}
+/* ---------- delivery days schedule ---------- */
+.day-picker{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.day-chip{padding:10px 4px;border-radius:12px;background:#FAF4ED;border:1.5px solid #C9BCA9;font-weight:700;font-size:13.5px;min-height:52px;color:var(--ink);line-height:1.2}
+.day-chip.active{background:linear-gradient(135deg,var(--emerald),var(--navy));border-color:var(--navy);color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+.day-chip:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.day-summary{margin-top:9px;font-size:13px;font-weight:700;color:var(--navy);background:#DDEEEC;border:1px solid #BFDCD8;border-radius:11px;padding:9px 12px;line-height:1.45}
+.day-badges{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.day-badge{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:#DDEEEC;color:var(--navy);border:1px solid #BFDCD8;white-space:nowrap}
+.day-badge.today{background:var(--gold);border-color:var(--gold);color:#fff}
+.day-badge.every{background:#F6E3D4;color:#8A4B1D;border-color:var(--gold-light)}
+.day-badge.unset{background:#FFF8E6;color:#8A6D10;border-color:#F5D98B}
+.filter-label{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:2px 0 8px}
+.schedule-note{background:#DDEEEC;border:1.5px solid #BFDCD8;border-radius:14px;padding:12px 14px;font-size:13px;font-weight:600;color:var(--navy);margin-bottom:12px;line-height:1.5}
 .list-row{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:14px;margin-bottom:10px}
 .list-row .head{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
 .list-row .title{font-weight:700;font-size:15.5px}
@@ -337,6 +350,11 @@ function defaultState(){
     counters:{customer:0, invoice:0, order:0, doc:0}
   };
 }
+/* Delivery-day constants loadState se pehle chahiye (normalizeState inhein use karta hai) */
+var DELIVERY_DAYS=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+var DELIVERY_DAY_FULL={Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday',Fri:'Friday',Sat:'Saturday',Sun:'Sunday'};
+var DELIVERY_DAY_ALIAS={mon:'Mon',monday:'Mon',tue:'Tue',tues:'Tue',tuesday:'Tue',wed:'Wed',wednesday:'Wed',
+  thu:'Thu',thur:'Thu',thurs:'Thu',thursday:'Thu',fri:'Fri',friday:'Fri',sat:'Sat',saturday:'Sat',sun:'Sun',sunday:'Sun'};
 var S = loadState();
 function loadState(){
   try{
@@ -427,6 +445,134 @@ function dateFilterBar(refresh){
         '" onchange="dateFilter.to=this.value;dateFilter.preset=\'range\';'+refresh+'" /></label></div>'
       : '') +
     '</div>';
+}
+
+/* ================= DELIVERY DAYS — schedule-wise trip =================
+   Customer ke delivery din select hote hain (Mon–Sun ya Every Day).
+   Trip / Delivery / Pending mein SIRF usi din ke customers show hote hain;
+   doosre din wale wahan nahi aate. All Customers mein sab dikhte hain.
+   Purane customers jinka koi din set nahi, woh roz show hote hain
+   (label: "Every Day · no day set") taake koi gayab na ho.
+   Storage purani string hi hai: "Mon, Wed, Fri" / "Every Day" / "" —
+   is liye sync, backup aur purana data bilkul waisa hi chalta hai. */
+function parseDeliveryDays(value){
+  var raw=Array.isArray(value)?value.join(', '):String(value==null?'':value);
+  var lower=raw.toLowerCase();
+  if(/\bevery\s*day\b|\beveryday\b|\bdaily\b|\ball\s+days\b/.test(lower))
+    return {every:true,unset:false,days:DELIVERY_DAYS.slice()};
+  var found={}, m;
+  var rangeRe=/(monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|sunday|sun)\s*(?:-|–|—|\bto\b)\s*(monday|mon|tuesday|tues|tue|wednesday|wed|thursday|thurs|thur|thu|friday|fri|saturday|sat|sunday|sun)/g;
+  while((m=rangeRe.exec(lower))!==null){
+    var a=DELIVERY_DAYS.indexOf(DELIVERY_DAY_ALIAS[m[1]]), b=DELIVERY_DAYS.indexOf(DELIVERY_DAY_ALIAS[m[2]]);
+    if(a<0||b<0) continue;
+    if(a<=b){ for(var i=a;i<=b;i++) found[DELIVERY_DAYS[i]]=1; }
+    else{ for(var j=a;j<7;j++) found[DELIVERY_DAYS[j]]=1; for(var k=0;k<=b;k++) found[DELIVERY_DAYS[k]]=1; }
+  }
+  lower.replace(/[^a-z]+/g,' ').split(' ').forEach(function(w){
+    if(DELIVERY_DAY_ALIAS[w]) found[DELIVERY_DAY_ALIAS[w]]=1;
+  });
+  var days=DELIVERY_DAYS.filter(function(d){return found[d];});
+  if(days.length===7) return {every:true,unset:false,days:days};
+  return {every:false,unset:days.length===0,days:days};
+}
+function customerSchedule(c){
+  var p=parseDeliveryDays(c?c.deliveryDays:'');
+  if(p.unset&&c&&String(c.frequency||'').toLowerCase()==='daily')
+    return {every:true,unset:false,days:DELIVERY_DAYS.slice()};
+  return p;
+}
+function deliveryDaysLabel(c){
+  var p=customerSchedule(c);
+  if(p.every) return 'Every Day';
+  if(p.unset) return 'Every Day (no day set)';
+  return p.days.join(', ');
+}
+function normalizeDeliveryDaysValue(raw){
+  var p=parseDeliveryDays(raw);
+  if(p.every) return 'Every Day';
+  return p.days.join(', ');
+}
+function weekdayCode(dateStr){
+  var d=new Date((dateStr||todayStr())+'T00:00:00');
+  if(isNaN(d)) d=new Date();
+  return ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][d.getDay()];
+}
+function weekdayFull(dateStr){ return DELIVERY_DAY_FULL[weekdayCode(dateStr)]; }
+function fmtDateDay(ds){ return weekdayFull(ds)+' \u00b7 '+fmtDate(ds); }
+function customerDueOnDay(c,code){
+  var p=customerSchedule(c);
+  return p.every||p.unset||p.days.indexOf(code)>=0;
+}
+function customerDueOn(c,dateStr){ return customerDueOnDay(c,weekdayCode(dateStr)); }
+/* Trip kis din ki list dikhaye: Today preset = aaj; From–To mein ek hi
+   date ho to wohi date; lambi range mein aaj (agar range mein hai)
+   warna From wali date. Heading mein din hamesha saaf likha hota hai. */
+function deliveryTargetDate(){
+  var r=dateRange(), t=todayStr();
+  if(dateFilter.preset!=='range') return t;
+  if(r.from&&r.from===r.to) return r.from;
+  if(dfIn(t)) return t;
+  return r.from||r.to||t;
+}
+function scheduledCustomersFor(dateStr){
+  return visibleCustomers().filter(function(c){
+    return c.active!==false&&!c.deleted&&customerDueOn(c,dateStr);
+  }).sort(function(a,b){return a.name.localeCompare(b.name);});
+}
+function deliveryDayBadges(c,highlightDate){
+  var p=customerSchedule(c), today=weekdayCode(highlightDate||todayStr());
+  if(p.every) return '<div class="day-badges"><span class="day-badge every">Delivery: Every Day</span></div>';
+  if(p.unset) return '<div class="day-badges"><span class="day-badge unset">Delivery: Every Day \u00b7 no day set</span></div>';
+  return '<div class="day-badges">'+p.days.map(function(d){
+    return '<span class="day-badge'+(d===today?' today':'')+'">'+d+'</span>';
+  }).join('')+'</div>';
+}
+function deliveryDaysSummary(value){
+  var p=parseDeliveryDays(value);
+  if(p.every) return 'Selected: Every Day \u2014 customer roz Trip / Delivery mein show hoga.';
+  if(p.unset) return 'No day selected \u2014 customer roz show hoga (Every Day). Din select karne se sirf unhi dinon mein show hoga.';
+  return 'Selected: '+p.days.join(', ')+' \u2014 sirf '+p.days.map(function(d){return DELIVERY_DAY_FULL[d];}).join(' aur ')+
+    ' ko Trip / Delivery mein show hoga, baqi din nahi.';
+}
+function dayPickerHtml(c){
+  var p=c?customerSchedule(c):{every:true,unset:false,days:DELIVERY_DAYS.slice()};
+  var everyActive=p.every||p.unset;
+  var value=everyActive?'Every Day':p.days.join(', ');
+  function chip(day,label,active){
+    return '<button type="button" class="day-chip'+(active?' active':'')+'" data-day="'+day+
+      '" aria-pressed="'+(active?'true':'false')+'" onclick="toggleDeliveryDay(this)">'+label+'</button>';
+  }
+  return '<div class="field"><label>Delivery Days *</label>' +
+    '<div class="day-picker" id="day-picker" role="group" aria-label="Select delivery days">' +
+    chip('Every','Every Day',everyActive) +
+    DELIVERY_DAYS.map(function(d){ return chip(d,d,!everyActive&&p.days.indexOf(d)>=0); }).join('') +
+    '</div>' +
+    '<input type="hidden" name="deliveryDays" id="cust-delivery-days" value="'+esc(value)+'" />' +
+    '<div class="day-summary" id="day-summary">'+esc(deliveryDaysSummary(value))+'</div>' +
+    '<div class="hint">Trip / Delivery mein sirf selected din wale customers show honge \u2014 doosre din wale nahi. All Customers mein sab customers apne dinon ke saath dikhenge.</div></div>';
+}
+function toggleDeliveryDay(btn){
+  var picker=document.getElementById('day-picker'); if(!picker) return;
+  var chips=Array.prototype.slice.call(picker.querySelectorAll('.day-chip'));
+  var everyChip=chips[0], dayChips=chips.slice(1);
+  function setActive(chip,on){ chip.classList.toggle('active',!!on); chip.setAttribute('aria-pressed',on?'true':'false'); }
+  if(btn.getAttribute('data-day')==='Every'){
+    setActive(everyChip,true);
+    dayChips.forEach(function(ch){ setActive(ch,false); });
+  }else{
+    setActive(everyChip,false);
+    setActive(btn,!btn.classList.contains('active'));
+    var active=dayChips.filter(function(ch){return ch.classList.contains('active');});
+    if(!active.length||active.length===7){
+      setActive(everyChip,true);
+      dayChips.forEach(function(ch){ setActive(ch,false); });
+    }
+  }
+  var value=everyChip.classList.contains('active')?'Every Day':
+    dayChips.filter(function(ch){return ch.classList.contains('active');})
+      .map(function(ch){return ch.getAttribute('data-day');}).join(', ');
+  document.getElementById('cust-delivery-days').value=value;
+  document.getElementById('day-summary').textContent=deliveryDaysSummary(value);
 }
 
 /* ================= icons ================= */
@@ -563,9 +709,12 @@ function field(label, inner, hint){
   return '<div class="field"><label>'+label+'</label>'+inner+(hint?'<div class="hint">'+hint+'</div>':'')+'</div>';
 }
 function customerOptions(selectedId){
-  if(!S.customers.length) return '<option value="">— No customers yet —</option>';
-  return '<option value="">Select customer</option>' + S.customers.filter(function(c){return !c.deleted;}).slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(c){
-    return '<option value="'+c.id+'" data-rate="'+c.rate+'"'+(c.id===selectedId?' selected':'')+'>'+esc(c.name)+(c.area?' · '+esc(c.area):'')+'</option>';
+  var list=visibleCustomers().filter(function(c){return !c.deleted;});
+  var selected=selectedId?custById(selectedId):null;
+  if(selected&&!selected.deleted&&!list.some(function(c){return c.id===selected.id;})) list=list.concat([selected]);
+  if(!list.length) return '<option value="">— No customers yet —</option>';
+  return '<option value="">Select customer</option>' + list.slice().sort(function(a,b){return a.name.localeCompare(b.name);}).map(function(c){
+    return '<option value="'+c.id+'" data-rate="'+c.rate+'"'+(c.id===selectedId?' selected':'')+'>'+esc(c.name)+(c.area?' · '+esc(c.area):'')+' · '+esc(deliveryDaysLabel(c))+'</option>';
   }).join('');
 }
 function areaOptions(selected){
@@ -1008,9 +1157,9 @@ function showMenu(){
       (badge?'<span class="mbadge">'+badge+'</span>':'')+'</button>'};
   }
   var items=[
-    item('Daily work','customers','blue','Customers',S.customers.filter(function(c){return c.active!==false;}).length+' customers',"go('customers')"),
+    item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 delivery days ke saath',"custFilter.day='all';go('customers')"),
     item('Daily work','orders','magenta','Delivery Orders',openOrders+' open orders',"go('orders')",openOrders||''),
-    item('Daily work','delivery','magenta','Sales & Delivery',pendingCustomers().length+' pending today',"go('delivery')",pendingCustomers().length||''),
+    item('Daily work','delivery','magenta','Sales & Delivery',pendingCustomers().length+' pending \u00b7 '+weekdayFull(todayStr())+' wale customers',"go('delivery')",pendingCustomers().length||''),
     item('Daily work','store','amber','Other Sale Customers','Walk-in or one-time sale',"go('orders')"),
     item('Daily work','cart','green','Customer Order','Order screen for customers','openCustomerMode()'),
     item('Daily work','alert','red','Alerts',alerts+' alerts need attention',"go('alerts')",alerts||''),
@@ -1070,22 +1219,34 @@ function doInstallPrompt(){
 
 /* ================= derived figures ================= */
 function salesOn(date){ var u=currentUser(); return S.sales.filter(function(s){return s.date===date && (u.role!=='salesman' || !s.createdBy || s.createdBy===u.email);}); }
-function visitedToday(){
-  var t=todayStr(), set={};
-  S.sales.forEach(function(s){ if(s.date===t) set[s.customerId]=1; });
-  S.skips.forEach(function(s){ if(s.date===t) set[s.customerId]=1; });
+function visitedOn(dateStr){
+  var set={};
+  S.sales.forEach(function(s){ if(s.date===dateStr) set[s.customerId]=1; });
+  S.skips.forEach(function(s){ if(s.date===dateStr) set[s.customerId]=1; });
   return set;
 }
-function pendingCustomers(){ var v=visitedToday(); return visibleCustomers().filter(function(c){return !v[c.id];}); }
+function visitedToday(){ return visitedOn(todayStr()); }
+/* Pending = us din ke scheduled customers jo abhi visit nahi hue.
+   Doosre dinon ke customers yahan bilkul nahi aate. */
+function pendingCustomersFor(dateStr){
+  var v=visitedOn(dateStr);
+  return scheduledCustomersFor(dateStr).filter(function(c){return !v[c.id];});
+}
+function pendingCustomers(){ return pendingCustomersFor(todayStr()); }
 function skippedToday(){ var t=todayStr(); return S.skips.filter(function(s){return s.date===t;}); }
-function unattendedCustomers(){
-  var cutoff = todayStr(new Date(Date.now()-7*864e5));
-  return visibleCustomers().filter(function(c){
-    var last = null;
-    S.sales.forEach(function(s){ if(s.customerId===c.id && (!last || s.date>last)) last=s.date; });
-    return !last || last < cutoff;
+function unattendedCustomersFor(dateStr){
+  var base=new Date((dateStr||todayStr())+'T00:00:00');
+  if(isNaN(base)) base=new Date();
+  var cutoff=todayStr(new Date(base.getTime()-7*864e5));
+  return scheduledCustomersFor(dateStr).filter(function(c){
+    var last=null;
+    S.sales.forEach(function(s){
+      if(s.customerId===c.id&&s.date<=dateStr&&(!last||s.date>last)) last=s.date;
+    });
+    return !last||last<cutoff;
   });
 }
+function unattendedCustomers(){ return unattendedCustomersFor(todayStr()); }
 function totalCredit(){ return sumBy(S.customers.filter(function(c){return !c.deleted;}),function(c){return Math.max(0,c.balance||0);}); }
 function bottlesOutTotal(){ return sumBy(S.customers.filter(function(c){return !c.deleted;}),function(c){return Math.max(0,c.bottlesHeld||0);}); }
 function dispensersOutList(){ return S.dispensers.filter(function(d){return d.status==='out';}); }
@@ -1317,9 +1478,9 @@ function dashboardHtml(){
     '</div>' +
     (isToday
       ? '<div class="pill-row" style="margin-top:12px">' +
-        '<button class="pill pending" onclick="go(\'pending\',\'pending\')"><div class="num">'+pendingCustomers().length+'</div><div class="lbl">Pending</div></button>' +
+        '<button class="pill pending" onclick="go(\'pending\',\'pending\')"><div class="num">'+pendingCustomers().length+'</div><div class="lbl">Pending \u00b7 '+weekdayCode(todayStr())+'</div></button>' +
         '<button class="pill skipped" onclick="go(\'pending\',\'skipped\')"><div class="num">'+skippedToday().length+'</div><div class="lbl">Skipped</div></button>' +
-        '<button class="pill unattended" onclick="go(\'pending\',\'unattended\')"><div class="num">'+unattendedCustomers().length+'</div><div class="lbl">Unattended</div></button>' +
+        '<button class="pill unattended" onclick="go(\'pending\',\'unattended\')"><div class="num">'+unattendedCustomers().length+'</div><div class="lbl">Unattended \u00b7 '+weekdayCode(todayStr())+'</div></button>' +
         '</div>'
       : '<div class="pill-row" style="margin-top:12px">' +
         '<button class="pill pending" onclick="go(\'delivery\')"><div class="num">'+periodSales.length+'</div><div class="lbl">Bills \u00b7 '+esc(r.short)+'</div></button>' +
@@ -1425,11 +1586,19 @@ function homeHtml(){
         '<span class="ic '+x[3]+'">'+icon(x[0])+'</span><span class="t">'+x[1]+'</span></button>';
     }).join('')+'</div>';
   }).join('');
-  return dateFilterBar() + '<div class="trip-card"><div class="label">TRIP</div>' +
+  var tripTarget=deliveryTargetDate();
+  return dateFilterBar() + '<div class="trip-card"><div class="label">TRIP \u00b7 '+esc(fmtDateDay(tripTarget).toUpperCase())+(tripTarget===t?' \u00b7 TODAY':'')+'</div>' +
     (trip
-      ? '<div class="big">Trip in progress'+(trip.vehicle?' · '+esc(trip.vehicle):'')+(trip.salesman?' · '+esc(trip.salesman):'')+'</div><div class="small" style="opacity:.92;margin-bottom:12px">Started '+fmtDate(trip.date)+' '+esc(trip.startTime||'')+(trip.startMeter?' · Meter '+esc(trip.startMeter):'')+'</div><button class="btn" style="background:#fff;color:var(--blue)" onclick="tripEndForm()">END TRIP</button>'
-      : '<div class="big">No trip started today</div><button class="btn" style="background:#fff;color:var(--blue)" onclick="tripStartForm()">START TRIP</button>') +
-    '</div>' +
+      ? '<div class="big">Trip in progress'+(trip.vehicle?' · '+esc(trip.vehicle):'')+(trip.salesman?' · '+esc(trip.salesman):'')+'</div><div class="small" style="opacity:.92;margin-bottom:6px">Started '+fmtDate(trip.date)+' '+esc(trip.startTime||'')+(trip.startMeter?' · Meter '+esc(trip.startMeter):'')+'</div>'
+      : '<div class="big">No trip started today</div>') +
+    '<div class="small" style="opacity:.95;margin-bottom:12px">'+scheduledCustomersFor(tripTarget).length+' '+weekdayFull(tripTarget)+
+      ' customer(s) scheduled \u00b7 '+pendingCustomersFor(tripTarget).length+' pending \u2014 sirf isi din wale customers Trip mein aayenge.</div>' +
+    '<div class="actions" style="margin-top:0">' +
+      (trip
+        ? '<button class="btn" style="background:#fff;color:var(--blue)" onclick="tripEndForm()">END TRIP</button>'
+        : '<button class="btn" style="background:#fff;color:var(--blue)" onclick="tripStartForm()">START TRIP</button>') +
+      '<button class="btn" style="background:var(--gold);color:#fff" onclick="go(\'delivery\')">'+weekdayCode(tripTarget)+' Customers ('+pendingCustomersFor(tripTarget).length+')</button>' +
+    '</div></div>' +
     bottleFlowCards() +
     couponsUsedTodayCard() +
     '<div class="grid3" style="margin-bottom:14px">' +
@@ -1489,7 +1658,7 @@ function tripEndForm(){
   });
 }
 /* ================= customers ================= */
-var custFilter = {q:'', area:'', archived:false};
+var custFilter = {q:'', area:'', archived:false, day:''};
 function custWhatsApp(c){ return c.whatsapp||c.phone||''; }
 function custStatus(c){
   if(c.deleted) return 'Deleted';
@@ -1550,8 +1719,8 @@ function customerDetailRows(c){
     ['Rate / Price', money(c.rate)+' per bottle / coupon'],
     ['Payment Mode', c.payMode||'-'],
     ['Usual Quantity', String(c.usualQty||1)+' bottles'],
-    ['Frequency', c.frequency||(c.deliveryDays?'Scheduled days':'-')],
-    ['Delivery Days', c.deliveryDays||'-'],
+    ['Frequency', c.frequency||(customerSchedule(c).every?'Daily':customerSchedule(c).unset?'Every day (no day set)':'Scheduled days')],
+    ['Delivery Days', deliveryDaysLabel(c)],
     ['Credit Limit', (c.creditLimit||0)>0?money(c.creditLimit):'No limit set'],
     ['Outstanding Balance', money(c.balance||0)],
     ['Credit Available', (c.creditLimit||0)>0?money(Math.max(0,c.creditLimit-(c.balance||0))):'-'],
@@ -1580,13 +1749,34 @@ function customersHtml(){
     if(custFilter.archived) return c.active===false;
     return c.active!==false;
   }).filter(function(c){
-    return (!custFilter.q || (c.name+' '+(c.code||'')+' '+(c.phone||'')+' '+(c.whatsapp||'')+' '+(c.area||'')+' '+(c.address||'')+' '+(c.salesman||'')+' '+(c.reference||'')).toLowerCase().indexOf(custFilter.q.toLowerCase())>=0) &&
-           (!custFilter.area || c.area===custFilter.area);
+    var dayOk=!custFilter.day||custFilter.day==='all'||
+      (custFilter.day==='Every'?customerSchedule(c).every:
+       custFilter.day==='Unset'?customerSchedule(c).unset:
+       customerDueOnDay(c,custFilter.day));
+    return dayOk &&
+      (!custFilter.q || (c.name+' '+(c.code||'')+' '+(c.phone||'')+' '+(c.whatsapp||'')+' '+(c.area||'')+' '+(c.address||'')+' '+(c.salesman||'')+' '+(c.reference||'')+' '+deliveryDaysLabel(c)).toLowerCase().indexOf(custFilter.q.toLowerCase())>=0) &&
+      (!custFilter.area || c.area===custFilter.area);
   }).sort(function(a,b){return a.name.localeCompare(b.name);});
-  var r=dateRange();
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Customers</h1>' +
+  var r=dateRange(), todayCode=weekdayCode(todayStr());
+  var dayBase=S.customers.filter(function(c){
+    if(c.deleted) return false;
+    if(isSalesman()){ var u=currentUser(); if(u.beat&&(c.area||'').toLowerCase()!==u.beat.toLowerCase()) return false; }
+    return custFilter.archived?c.active===false:c.active!==false;
+  });
+  function dayCount(day){
+    return dayBase.filter(function(c){
+      return day==='all'?true:day==='Every'?customerSchedule(c).every:
+        day==='Unset'?customerSchedule(c).unset:customerDueOnDay(c,day);
+    }).length;
+  }
+  function dayChip(day,label){
+    return '<button class="chip'+((custFilter.day||'all')===day?' active':'')+
+      '" onclick="custFilter.day=\''+day+'\';render()">'+label+' ('+dayCount(day)+')</button>';
+  }
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">All Customers</h1>' +
     '<button class="btn magenta" onclick="customerForm()">+ Add Customer</button></div>' +
-    '<p class="muted small">'+S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 Bottles out: '+bottlesOutTotal()+' \u00b7 Credit: '+money(totalCredit())+'</p>' +
+    '<p class="muted small">Showing '+list.length+' of '+dayBase.length+' customers \u00b7 Bottles out: '+bottlesOutTotal()+' \u00b7 Credit: '+money(totalCredit())+'</p>' +
+    '<div class="schedule-note">Yahan <b>sab customers</b> apne delivery dinon ke saath dikhte hain. <b>Trip / Delivery</b> mein sirf usi din wale customers aayenge jis din ki delivery select ki hai \u2014 doosre din wale wahan nahi dikhenge. Aaj <b>'+weekdayFull(todayStr())+'</b> hai: '+scheduledCustomersFor(todayStr()).length+' customer(s) aaj ki delivery par hain.</div>' +
     dateFilterBar() +
     '<div class="card" style="padding:13px 16px"><div class="bold">Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Sales '+money(sumBy(dfFilter(S.sales),function(x){return x.total;}))+
@@ -1596,12 +1786,18 @@ function customersHtml(){
     '<br>Customer par tap karo \u2014 uski history isi date ke hisaab se dikhegi.</div></div>' +
     '<div class="chips"><button class="chip'+(!custFilter.archived?' active':'')+'" onclick="custFilter.archived=false;render()">Active</button>'+
     '<button class="chip'+(custFilter.archived?' active':'')+'" onclick="custFilter.archived=true;render()">Archived ('+S.customers.filter(function(c){return c.active===false&&!c.deleted;}).length+')</button></div>' +
-    '<div class="searchbar"><input id="list-search" placeholder="Search name, code, phone, area, address" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" /></div>' +
+    '<div class="searchbar"><input id="list-search" placeholder="Search name, code, phone, area, address, delivery day" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" /></div>' +
+    '<div class="filter-label">Delivery Day Filter</div>' +
+    '<div class="chips">' + dayChip('all','All Customers') + dayChip(todayCode,'Today \u00b7 '+todayCode) +
+      DELIVERY_DAYS.map(function(d){ return dayChip(d,d); }).join('') +
+      dayChip('Every','Every Day') + dayChip('Unset','No Day Set') + '</div>' +
     pdfButtons("customersPdf(",'Customers PDF') +
     (S.settings.areas.length?'<div class="chips"><button class="chip'+(!custFilter.area?' active':'')+'" onclick="custFilter.area=\'\';render()">All Areas</button>'+
       S.settings.areas.map(function(a){return '<button class="chip'+(custFilter.area===a?' active':'')+'" onclick="custFilter.area=this.dataset.a;render()" data-a="'+esc(a)+'">'+esc(a)+'</button>';}).join('')+'</div>':'') +
     (list.length? list.map(customerRow).join('') :
-      '<div class="empty"><div class="big">No customers yet</div>Tap “Add Customer” to add your first customer.<br><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ Add Customer</button></div>');
+      (dayBase.length
+        ? '<div class="empty"><div class="big">No customers match this filter</div>Delivery day, area ya search change karke dekho.<br><button class="btn ghost" style="margin-top:14px" onclick="custFilter.day=\'all\';custFilter.area=\'\';custFilter.q=\'\';render()">Show All Customers</button></div>'
+        : '<div class="empty"><div class="big">No customers yet</div>Tap \u201cAdd Customer\u201d to add your first customer and select their delivery days.<br><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ Add Customer</button></div>'));
 }
 function customerRow(c){
   var st=customerStats(c), wa=custWhatsApp(c), phone=c.phone||wa;
@@ -1613,8 +1809,9 @@ function customerRow(c){
     '<div class="meta">'+(phone?'Phone '+esc(phone):'No phone')+(wa&&wa!==phone?' · WhatsApp '+esc(wa):'')+
       ' · Rate '+money(c.rate)+' · '+esc(c.payMode||'Cash')+'</div>' +
     '<div class="meta">'+(st.salesman?'Salesman '+esc(st.salesman)+' · ':'')+
-      esc(c.frequency||(c.deliveryDays?'Scheduled days':'No schedule'))+(c.deliveryDays?' · '+esc(c.deliveryDays):'')+
-      ' · Usual '+(c.usualQty||1)+' bottles</div></div>' +
+      'Delivery: '+esc(deliveryDaysLabel(c))+
+      ' · Usual '+(c.usualQty||1)+' bottles</div>' +
+    deliveryDayBadges(c) + '</div>' +
     '<div class="bal '+(c.balance>0?'':'ok')+'">'+(c.balance>0?money(c.balance):'Clear')+(c.balance>0?'<div class="small">balance due</div>':'')+'</div></div>' +
     '<div class="cust-facts">' +
       fact('Bottles Held', (c.bottlesHeld||0)+' · '+money(c.bottleDepositHeld||0)+' deposit','magenta') +
@@ -1640,7 +1837,7 @@ function customerRow(c){
 }
 function customerForm(id){
   var c = id?custById(id):null;
-  openSheet('<h2>'+(c?'Edit Customer':'Add Customer')+'</h2><div class="sub">Customer rate is used automatically on bills and coupon sales.</div><form id="cust-form">' +
+  openSheet('<h2>'+(c?'Edit Customer':'Add Customer')+'</h2><div class="sub">Customer rate bills aur coupon sales mein auto use hota hai. Neeche <b>Delivery Days</b> select karo \u2014 customer sirf unhi dinon mein Trip / Delivery mein show hoga.</div><form id="cust-form">' +
     field('Customer Name *','<input name="name" required value="'+esc(c?c.name:'')+'" placeholder="e.g. Ahmed Trading LLC" />') +
     '<div class="field-row">' +
       field('Phone / WhatsApp','<input name="phone" type="tel" value="'+esc(c?c.phone:'')+'" placeholder="05x xxx xxxx" />') +
@@ -1669,12 +1866,10 @@ function customerForm(id){
     '</div>' +
     '<div class="field-row">' +
       field('Usual Quantity','<input name="usualQty" type="number" step="1" min="1" value="'+(c?c.usualQty||1:1)+'" />') +
-      field('Regular Delivery Days','<input name="deliveryDays" value="'+esc(c?c.deliveryDays||'':'')+'" placeholder="e.g. Mon, Wed, Fri" />','For recurring orders') +
-    '</div>' +
-    '<div class="field-row">' +
       field('Delivery Frequency','<select name="frequency"><option value="">Select frequency</option>'+['Daily','Alternate Days','Twice a Week','Weekly','Every 2 Weeks','Monthly','On Call'].map(function(m){return '<option'+(c&&c.frequency===m?' selected':'')+'>'+m+'</option>';}).join('')+'</select>') +
-      field('Reference','<input name="reference" value="'+esc(c?c.reference||'':'')+'" placeholder="Who referred this customer" />') +
     '</div>' +
+    dayPickerHtml(c) +
+    field('Reference','<input name="reference" value="'+esc(c?c.reference||'':'')+'" placeholder="Who referred this customer" />') +
     '<div class="field-row">' +
       field('Customer TRN','<input name="trn" value="'+esc(c?c.trn||'':'')+'" placeholder="Optional" />') +
       field('Pause Delivery Until','<input name="pausedUntil" type="date" value="'+esc(c?c.pausedUntil||'':'')+'" />') +
@@ -1696,7 +1891,8 @@ function customerForm(id){
   });
   document.getElementById('cust-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
-    var extra={type:d.type,whatsapp:d.whatsapp.trim(),usualQty:num(d.usualQty)||1,deliveryDays:d.deliveryDays,
+    var extra={type:d.type,whatsapp:d.whatsapp.trim(),usualQty:num(d.usualQty)||1,
+      deliveryDays:normalizeDeliveryDaysValue(d.deliveryDays)||'Every Day',
       frequency:d.frequency||'',reference:(d.reference||'').trim(),salesman:d.salesman||'',
       bottleDepositHeld:num(d.bottleDepositHeld),
       trn:d.trn,pausedUntil:d.pausedUntil,locationUrl:d.locationUrl,
@@ -1704,14 +1900,14 @@ function customerForm(id){
     if(c){ Object.assign(c,{name:d.name.trim(),phone:d.phone.trim(),area:d.area,address:d.address,rate:num(d.rate),
       creditLimit:num(d.creditLimit),payMode:d.payMode,balance:num(d.balance),bottlesHeld:num(d.bottlesHeld),
       couponsRemaining:num(d.couponsRemaining),notes:d.notes},extra);
-      logAudit('Edited','Customer',c.name); }
+      logAudit('Edited','Customer',c.name+' · Delivery: '+deliveryDaysLabel(c)); }
     else{ S.counters.customer++;
       S.customers.push(Object.assign({id:uid(),code:'C'+String(S.counters.customer).padStart(3,'0'),name:d.name.trim(),phone:d.phone.trim(),
         area:d.area,address:d.address,rate:num(d.rate),creditLimit:num(d.creditLimit),payMode:d.payMode,
         balance:num(d.balance),bottlesHeld:num(d.bottlesHeld),couponsRemaining:num(d.couponsRemaining),
         notes:d.notes,created:todayStr(),active:true},extra));
-      logAudit('Created','Customer',d.name.trim()+(d.area?' · '+d.area:'')); }
-    save(); closeSheet(); render(); toast('Customer saved');
+      logAudit('Created','Customer',d.name.trim()+(d.area?' · '+d.area:'')+' · Delivery: '+extra.deliveryDays); }
+    save(); closeSheet(); render(); toast('Customer saved · Delivery: '+extra.deliveryDays);
   });
 }
 function customerDetail(id){
@@ -1744,6 +1940,11 @@ function customerDetail(id){
   var mapsUrl=(c.lat&&c.lng)?mapsLink(c.lat,c.lng):(c.locationUrl||'');
   openSheet('<h2>'+esc(c.name)+'</h2><div class="sub">'+esc(c.code||'')+' · '+esc(c.type==='office'?'Office':'Home')+
       ' · '+esc(custStatus(c))+(c.area?' · '+esc(c.area):'')+(phone?' · '+esc(phone):'')+'</div>' +
+    '<div class="schedule-note" style="margin-bottom:12px"><b>Delivery Days: '+esc(deliveryDaysLabel(c))+'</b>' +
+      deliveryDayBadges(c) +
+      '<div style="margin-top:6px">'+(customerDueOn(c,todayStr())
+        ? 'Aaj '+weekdayFull(todayStr())+' hai \u2014 ye customer aaj ki Trip / Delivery list mein show hoga.'
+        : 'Aaj '+weekdayFull(todayStr())+' hai \u2014 ye customer aaj ki Trip list mein nahi aayega, sirf apne selected dinon mein aayega.')+'</div></div>' +
     ((c.creditLimit||0)>0&&(c.balance||0)>c.creditLimit
       ? '<div class="note-box"><b>Over credit limit:</b> balance '+money(c.balance)+' is above the '+money(c.creditLimit)+' limit.</div>':'') +
     '<div class="grid2" style="grid-template-columns:1fr 1fr">' +
@@ -1872,24 +2073,32 @@ function deliveryHtml(){
   var r=dateRange(), t=todayStr();
   var done=dfFilter(visibleSales()).slice().sort(function(a,b){
     return a.date<b.date?1:a.date>b.date?-1:(b.no||0)-(a.no||0); });
-  var skipped=dfFilter(S.skips);
-  var includesToday=dfIn(t);
-  var pend=includesToday?pendingCustomers():[];
+  var visibleIds={}; visibleCustomers().forEach(function(c){visibleIds[c.id]=1;});
+  var skipped=dfFilter(S.skips).filter(function(x){return !isSalesman()||visibleIds[x.customerId];});
+  var target=deliveryTargetDate();
+  var scheduled=scheduledCustomersFor(target);
+  var pend=pendingCustomersFor(target);
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Delivery / Sale</h1>' +
     '<button class="btn magenta" onclick="saleForm()">+ New Sale</button></div>' +
     dateFilterBar() +
+    '<div class="schedule-note"><b>Trip \u00b7 '+esc(fmtDateDay(target))+(target===t?' (Today)':'')+'</b><br>' +
+    'Yahan sirf <b>'+weekdayFull(target)+'</b> wale customers show honge \u2014 jin ka delivery day '+weekdayCode(target)+
+    ' select hai, plus Every Day wale. Doosre dinon ke customers yahan nahi aayenge; woh <b>All Customers</b> mein dikhenge.<br>' +
+    scheduled.length+' scheduled \u00b7 '+pend.length+' pending \u00b7 '+(scheduled.length-pend.length)+' visited</div>' +
     '<div class="card" style="padding:13px 16px"><div class="bold">'+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">'+done.length+' delivered \u00b7 '+
     sumBy(done,function(x){return x.qty;})+' bottles \u00b7 Sales '+money(sumBy(done,function(x){return x.total;}))+
     ' \u00b7 Coupons used '+sumBy(done,function(x){return x.couponUsed||0;})+
-    ' \u00b7 Skipped '+skipped.length+(includesToday?' \u00b7 Pending today '+pend.length:'')+'</div></div>' +
+    ' \u00b7 Skipped '+skipped.length+' \u00b7 Pending ('+weekdayCode(target)+') '+pend.length+'</div></div>' +
     pdfButtons("deliveryPdf(",'Delivery PDF \u00b7 '+esc(r.short)) +
     '<div class="actions" style="margin-bottom:12px"><button class="btn magenta" onclick="go(\'orders\')">Delivery Orders ('+S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length+' open)</button>' +
-    '<button class="btn ghost" onclick="orderForm()">+ Delivery Order</button></div>' +
-    (includesToday
-      ? '<div class="section-title">Pending Customers (Today)</div>' +
-        (pend.length?pend.map(customerRow).join(''):'<div class="empty"><div class="big">All customers visited today</div>Nothing pending.</div>')
-      : '') +
+    '<button class="btn ghost" onclick="orderForm()">+ Delivery Order</button>' +
+    '<button class="btn ghost" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>' +
+    '<div class="section-title">Trip Customers \u00b7 '+esc(fmtDateDay(target))+' \u00b7 Pending '+pend.length+'</div>' +
+    (pend.length?pend.map(customerRow).join('')
+      :scheduled.length
+        ? '<div class="empty"><div class="big">All '+weekdayFull(target)+' customers visited</div>'+scheduled.length+' scheduled customer(s) \u2014 nothing pending for '+esc(fmtDateDay(target))+'.</div>'
+        : '<div class="empty"><div class="big">No customers scheduled for '+weekdayFull(target)+'</div>Is din kisi customer ka delivery day select nahi hai. Customer add/edit karke Delivery Days mein '+weekdayCode(target)+' select karo, ya All Customers dekho.<br><button class="btn magenta" style="margin-top:14px" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>') +
     '<div class="section-title">Delivered \u00b7 '+esc(r.short)+'</div>' +
     (done.length?done.map(saleRow).join('')
       :'<div class="empty"><div class="big">No deliveries in this period</div>'+esc(r.label)+'</div>') +
@@ -1897,34 +2106,39 @@ function deliveryHtml(){
       ? '<div class="section-title">Skipped \u00b7 '+esc(r.short)+'</div>' +
         skipped.map(function(x){ var c=custById(x.customerId);
           return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-            '<div class="meta">'+fmtDate(x.date)+' \u00b7 '+esc(x.reason||'')+'</div></div>' +
+            '<div class="meta">'+esc(fmtDateDay(x.date))+' \u00b7 '+esc(x.reason||'')+(c?' \u00b7 Delivery: '+esc(deliveryDaysLabel(c)):'')+'</div>'+
+            (c?deliveryDayBadges(c,x.date):'')+'</div>' +
             '<span class="status-badge st-skipped">Skipped</span></div></div>'; }).join('')
       : '');
 }
 function pendingHtml(kind){
-  var r=dateRange(), title, list, note='';
+  var r=dateRange(), title, list, note='', target=deliveryTargetDate();
+  var visibleIds={}; visibleCustomers().forEach(function(c){visibleIds[c.id]=1;});
   if(kind==='skipped'){ title='Skipped Customers';
-    list=dfFilter(S.skips).map(function(x){var c=custById(x.customerId);
-      return c?Object.assign({},c,{_reason:(x.reason||'')+' \u00b7 '+fmtDate(x.date)}):null;}).filter(Boolean);
+    list=dfFilter(S.skips).filter(function(x){return !isSalesman()||visibleIds[x.customerId];})
+      .map(function(x){var c=custById(x.customerId);
+        return c?Object.assign({},c,{_reason:(x.reason||'')+' \u00b7 '+fmtDateDay(x.date)}):null;}).filter(Boolean);
+    note=r.label;
   } else if(kind==='unattended'){ title='Unattended Customers';
     var visited={};
     dfFilter(S.sales).forEach(function(x){ visited[x.customerId]=1; });
-    list=visibleCustomers().filter(function(c){ return !visited[c.id]; });
-    note='No delivery in: '+r.label;
+    /* Sirf us din ke scheduled customers \u2014 doosre din wale nahi */
+    list=scheduledCustomersFor(target).filter(function(c){ return !visited[c.id]; });
+    note=weekdayFull(target)+' scheduled \u00b7 no delivery in: '+r.label;
   } else { title='Pending Customers';
-    if(dfIn(todayStr())){ list=pendingCustomers(); note='Not visited today \u00b7 '+fmtDate(todayStr()); }
-    else { var seen={};
-      dfFilter(S.sales).forEach(function(x){ seen[x.customerId]=1; });
-      dfFilter(S.skips).forEach(function(x){ seen[x.customerId]=1; });
-      list=visibleCustomers().filter(function(c){ return !seen[c.id]; });
-      note='Not visited in: '+r.label;
-    }
+    list=pendingCustomersFor(target);
+    note=weekdayFull(target)+' scheduled \u00b7 not visited \u00b7 '+fmtDateDay(target);
   }
   return '<h1 class="view-title">'+title+'</h1>' + dateFilterBar() +
+    (kind!=='skipped'
+      ? '<div class="schedule-note"><b>'+esc(fmtDateDay(target))+(target===todayStr()?' (Today)':'')+'</b> \u2014 yahan sirf <b>'+
+        weekdayFull(target)+'</b> wale customers hain (jin ka delivery day '+weekdayCode(target)+' hai, plus Every Day wale). '+
+        'Doosre dinon ke customers yahan nahi dikhenge.</div>'
+      : '') +
     '<p class="muted small">'+list.length+' customers'+(note?' \u00b7 '+esc(note):' \u00b7 '+esc(r.label))+'</p>' +
     pdfButtons("pendingPdf('"+kind+"',",title+' PDF \u00b7 '+esc(r.short)) +
     (list.length?list.map(function(c){return (c._reason?'<div class="note-box" style="margin-bottom:6px">Skip reason: '+esc(c._reason)+'</div>':'')+customerRow(c);}).join('')
-      :'<div class="empty"><div class="big">Nothing here</div>All clear for '+esc(r.label)+'.</div>');
+      :'<div class="empty"><div class="big">Nothing here</div>All clear for '+esc(kind==='skipped'?r.label:fmtDateDay(target))+'.</div>');
 }
 function skipForm(customerId){
   var c=custById(customerId);
@@ -3116,8 +3330,8 @@ function backupRestore(input){
   reader.readAsText(file);
 }
 function customersCsv(){
-  var rows=[['Code','Name','Phone','Area','Address','Rate','Balance','Bottles Held','Coupons Remaining']].concat(
-    S.customers.map(function(c){return [c.code,c.name,c.phone,c.area,c.address,c.rate,c.balance,c.bottlesHeld,c.couponsRemaining];}));
+  var rows=[['Code','Name','Phone','Area','Address','Delivery Days','Rate','Balance','Bottles Held','Coupons Remaining']].concat(
+    S.customers.map(function(c){return [c.code,c.name,c.phone,c.area,c.address,deliveryDaysLabel(c),c.rate,c.balance,c.bottlesHeld,c.couponsRemaining];}));
   downloadFile('NahrAlFirdous-Customers-'+todayStr()+'.csv','\ufeff'+rows.map(function(r){
     return r.map(function(cell){var s=String(cell==null?'':cell);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');
   }).join('\n'),'text/csv;charset=utf-8');
@@ -3415,8 +3629,8 @@ function dashboardPdf(mode){
   var rows=sb.buckets.map(function(b){ return [b.label,String(b.bills),String(b.bottles),money(b.total)]; });
   deliverPdf({title:'Dashboard Summary',subtitle:r.label,
     meta:[['Period',r.label],['Customers',String(S.customers.length)],
-          ['Pending Today',String(pendingCustomers().length)],['Skipped ('+r.short+')',String(dfFilter(S.skips).length)],
-          ['Unattended',String(unattendedCustomers().length)],['Cash in Hand (Now)',money(cashInHand())]],
+          ['Pending Today ('+weekdayFull(todayStr())+' scheduled)',String(pendingCustomers().length)],['Scheduled Today',String(scheduledCustomersFor(todayStr()).length)],['Skipped ('+r.short+')',String(dfFilter(S.skips).length)],
+          ['Unattended ('+weekdayCode(todayStr())+' scheduled)',String(unattendedCustomers().length)],['Cash in Hand (Now)',money(cashInHand())]],
     head:['Date / Month','Bills','Bottles','Sales'],widths:[2,1,1,1.4],align:['left','right','right','right'],
     rows:rows,
     totals:[['Sales ('+r.short+')',money(saleTotal)],
@@ -3453,9 +3667,9 @@ function homePdf(mode){
           ['Coupons used today',couponUsedStats().today.count+' ('+money(couponUsedStats().today.value)+')'],
           ['Coupons used this month',couponUsedStats().month.count],
           ['Coupons used all time',couponUsedStats().all.count],
-          ['Pending customers (today)',pendingCustomers().length],
+          ['Pending customers (today, '+weekdayFull(todayStr())+' scheduled)',pendingCustomers().length],['Scheduled customers (today)',scheduledCustomersFor(todayStr()).length],
           ['Skipped ('+r.short+')',dfFilter(S.skips).length],
-          ['Unattended customers',unattendedCustomers().length],['Customers',S.customers.length],
+          ['Unattended customers ('+weekdayCode(todayStr())+' scheduled)',unattendedCustomers().length],['Customers',S.customers.length],
           ['Credit customers',S.customers.filter(function(c){return c.balance>0;}).length],
           ['Bottles out (now)',bottlesOutTotal()],['Dispensers out (now)',dispensersOutList().length],
           ['Full stock (now)',S.stock.full],['Empty stock (now)',S.stock.empty],['Damaged stock (now)',S.stock.damaged],
@@ -3465,25 +3679,46 @@ function homePdf(mode){
     'NahrAlFirdous-Home-'+todayStr()+'.pdf',mode);
 }
 function filteredCustomers(){
-  return visibleCustomers().filter(function(c){
-    return (!custFilter.q || (c.name+' '+(c.code||'')+' '+(c.phone||'')+' '+(c.whatsapp||'')+' '+(c.area||'')+' '+(c.address||'')+' '+(c.salesman||'')+' '+(c.reference||'')).toLowerCase().indexOf(custFilter.q.toLowerCase())>=0) &&
-           (!custFilter.area || c.area===custFilter.area);
+  /* PDF bilkul screen wali list follow karta hai: beat, archived,
+     delivery-day filter, area aur search — sab same. */
+  return S.customers.filter(function(c){
+    if(c.deleted) return false;
+    if(isSalesman()){ var u=currentUser(); if(u.beat&&(c.area||'').toLowerCase()!==u.beat.toLowerCase()) return false; }
+    if(custFilter.archived) return c.active===false;
+    return c.active!==false;
+  }).filter(function(c){
+    var dayOk=!custFilter.day||custFilter.day==='all'||
+      (custFilter.day==='Every'?customerSchedule(c).every:
+       custFilter.day==='Unset'?customerSchedule(c).unset:
+       customerDueOnDay(c,custFilter.day));
+    return dayOk &&
+      (!custFilter.q || (c.name+' '+(c.code||'')+' '+(c.phone||'')+' '+(c.whatsapp||'')+' '+(c.area||'')+' '+(c.address||'')+' '+(c.salesman||'')+' '+(c.reference||'')+' '+deliveryDaysLabel(c)).toLowerCase().indexOf(custFilter.q.toLowerCase())>=0) &&
+      (!custFilter.area || c.area===custFilter.area);
   }).sort(function(a,b){return a.name.localeCompare(b.name);});
+}
+function custDayFilterLabel(){
+  if(!custFilter.day||custFilter.day==='all') return 'All Customers (all delivery days)';
+  if(custFilter.day==='Every') return 'Delivery: Every Day';
+  if(custFilter.day==='Unset') return 'Delivery: No day set (shows every day)';
+  return 'Delivery day: '+DELIVERY_DAY_FULL[custFilter.day]+' ('+custFilter.day+' + Every Day)';
 }
 function customersPdf(mode){
   var r=dateRange(), list=filteredCustomers();
-  var filterLabel=(custFilter.area?custFilter.area:'All Areas')+(custFilter.q?' - search: '+custFilter.q:'');
-  deliverPdf({title:'Customers List',subtitle:filterLabel+' - '+r.label,
+  var filterLabel=custDayFilterLabel()+' - '+(custFilter.area?custFilter.area:'All Areas')+
+    (custFilter.archived?' - Archived':' - Active')+(custFilter.q?' - search: '+custFilter.q:'');
+  deliverPdf({title:'All Customers List',subtitle:filterLabel+' - '+r.label,
     meta:[['Filter',filterLabel],['Period',r.label],['Customers Shown',String(list.length)],
+          ['Scheduled Today ('+weekdayFull(todayStr())+')',String(scheduledCustomersFor(todayStr()).length)],
           ['Sales in Period',money(sumBy(dfFilter(S.sales),function(x){return x.total;}))],
           ['Collections in Period',money(sumBy(dfFilter(S.collections),function(x){return x.amount;}))],
           ['Coupons Used in Period',String(couponUsedStats().period.count)],
           ['Bottles Out',String(sumBy(list,function(c){return Math.max(0,c.bottlesHeld||0);}))],
           ['Credit Shown',money(sumBy(list,function(c){return Math.max(0,c.balance||0);}))]],
-    head:['Code','Customer','Area','Phone','Rate','Bottles','Coupons','Balance'],
-    widths:[0.8,2.2,1.2,1.3,0.9,0.8,0.9,1.1],
-    align:['left','left','left','left','right','right','right','right'],
-    rows:pdfRowsOrEmpty(list.map(function(c){return [c.code,c.name,c.area||'-',c.phone||'-',money(c.rate),c.bottlesHeld||0,c.couponsRemaining||0,money(c.balance||0)];}),8,'No customers'),
+    head:['Code','Customer','Area','Delivery Days','Phone','Rate','Bottles','Coupons','Balance'],
+    widths:[0.7,2,1.1,1.4,1.2,0.8,0.7,0.8,1],
+    align:['left','left','left','left','left','right','right','right','right'],
+    rows:pdfRowsOrEmpty(list.map(function(c){return [c.code,c.name,c.area||'-',deliveryDaysLabel(c),c.phone||'-',money(c.rate),c.bottlesHeld||0,c.couponsRemaining||0,money(c.balance||0)];}),9,'No customers'),
+    note:'Trip / Delivery list mein sirf us din ke scheduled customers aate hain. Ye All Customers list hai - har customer ke delivery days saath likhe hain.',
     totals:[['Total Customers',String(list.length)],
             ['Total Credit Balance',money(sumBy(list,function(c){return Math.max(0,c.balance||0);} ))]]},
     'NahrAlFirdous-Customers-'+todayStr()+'.pdf',mode);
@@ -3515,6 +3750,7 @@ function customerDetailPdf(customerId,mode){
   events.forEach(function(ev){ rows.push(ev); });
   deliverPdf({title:'Customer Detail',subtitle:(c.code||'')+' - '+r.label,
     meta:[['Customer',c.name],['Code',c.code||'-'],['Area / Beat',c.area||'-'],['Status',custStatus(c)],
+          ['Delivery Days',deliveryDaysLabel(c)],
           ['History Period',r.label],['Records in Period',String(events.length)]],
     head:['Detail','Value'],widths:[1.5,3.6],align:['left','left'],
     rows:rows,
@@ -3528,21 +3764,26 @@ function customerDetailPdf(customerId,mode){
     'NahrAlFirdous-Customer-'+(c.code||'detail')+'.pdf',mode);
 }
 function deliveryPdf(mode){
-  var r=dateRange();
+  var r=dateRange(), target=deliveryTargetDate();
   var done=dfFilter(visibleSales()).slice().sort(function(a,b){return a.date<b.date?-1:1;});
-  var skipped=dfFilter(S.skips);
-  var pend=dfIn(todayStr())?pendingCustomers():[];
+  var visibleIds={}; visibleCustomers().forEach(function(c){visibleIds[c.id]=1;});
+  var skipped=dfFilter(S.skips).filter(function(x){return !isSalesman()||visibleIds[x.customerId];});
+  var scheduled=scheduledCustomersFor(target);
+  var pend=pendingCustomersFor(target);
   var rows=done.map(function(x){var c=custById(x.customerId);
-    return [fmtDate(x.date),'Delivered',c?c.name:'',c?c.area||'-':'-',x.qty,x.emptyReturned,money(x.total)];})
+    return [fmtDate(x.date),'Delivered',c?c.name:'',c?c.area||'-':'-',c?deliveryDaysLabel(c):'-',x.qty,x.emptyReturned,money(x.total)];})
     .concat(skipped.map(function(x){var c=custById(x.customerId);
-      return [fmtDate(x.date),'Skipped',c?c.name:'',c?c.area||'-':'-','','',x.reason||''];}))
-    .concat(pend.map(function(c){return [fmtDate(todayStr()),'Pending',c.name,c.area||'-','','',money(c.balance||0)];}));
-  deliverPdf({title:'Delivery / Sale',subtitle:r.label,
-    meta:[['Period',r.label],['Delivered',String(done.length)],['Skipped',String(skipped.length)],
-          ['Pending Today',String(pend.length)]],
-    head:['Date','Status','Customer','Area','Full','Empty','Amount / Note'],widths:[1.1,1.1,2.2,1.2,0.7,0.8,1.4],
-    align:['left','left','left','left','right','right','right'],
-    rows:pdfRowsOrEmpty(rows,7,'No deliveries in this period'),
+      return [fmtDate(x.date),'Skipped',c?c.name:'',c?c.area||'-':'-',c?deliveryDaysLabel(c):'-','','',x.reason||''];}))
+    .concat(pend.map(function(c){return [fmtDate(target),'Pending',c.name,c.area||'-',deliveryDaysLabel(c),'','',money(c.balance||0)];}));
+  deliverPdf({title:'Delivery / Sale - Trip '+weekdayFull(target),subtitle:fmtDateDay(target)+' - '+r.label,
+    meta:[['Trip Day',fmtDateDay(target)],['Period',r.label],
+          ['Scheduled ('+weekdayCode(target)+')',String(scheduled.length)],
+          ['Pending ('+weekdayCode(target)+')',String(pend.length)],
+          ['Delivered',String(done.length)],['Skipped',String(skipped.length)]],
+    head:['Date','Status','Customer','Area','Delivery Days','Full','Empty','Amount / Note'],widths:[1,1,2,1.1,1.3,0.6,0.7,1.3],
+    align:['left','left','left','left','left','right','right','right'],
+    rows:pdfRowsOrEmpty(rows,8,'No deliveries in this period'),
+    note:'Pending list mein sirf '+weekdayFull(target)+' ke scheduled customers hain (plus Every Day wale). Doosre dinon ke customers is Trip list mein nahi aate.',
     totals:[['Bottles Delivered',String(sumBy(done,function(x){return x.qty;}))],
             ['Empty Returned',String(sumBy(done,function(x){return x.emptyReturned;}))],
             ['Coupons Used ('+r.short+')',String(sumBy(done,function(x){return x.couponUsed||0;}))],
@@ -3550,28 +3791,28 @@ function deliveryPdf(mode){
     'NahrAlFirdous-Delivery-'+todayStr()+'.pdf',mode);
 }
 function pendingPdf(kind,mode){
-  var r=dateRange(), title,list;
+  var r=dateRange(), title,list,target=deliveryTargetDate();
+  var visibleIds={}; visibleCustomers().forEach(function(c){visibleIds[c.id]=1;});
   if(kind==='skipped'){ title='Skipped Customers';
-    list=dfFilter(S.skips).map(function(x){var c=custById(x.customerId);
-      return c?{c:c,note:(x.reason||'')+' - '+fmtDate(x.date)}:null;}).filter(Boolean);
+    list=dfFilter(S.skips).filter(function(x){return !isSalesman()||visibleIds[x.customerId];})
+      .map(function(x){var c=custById(x.customerId);
+        return c?{c:c,note:(x.reason||'')+' - '+fmtDateDay(x.date)}:null;}).filter(Boolean);
   } else if(kind==='unattended'){ title='Unattended Customers';
     var visited={}; dfFilter(S.sales).forEach(function(x){visited[x.customerId]=1;});
-    list=visibleCustomers().filter(function(c){return !visited[c.id];})
-      .map(function(c){return {c:c,note:'No delivery in: '+r.label};});
+    list=scheduledCustomersFor(target).filter(function(c){return !visited[c.id];})
+      .map(function(c){return {c:c,note:weekdayFull(target)+' scheduled - no delivery in: '+r.label};});
   } else { title='Pending Customers';
-    if(dfIn(todayStr())) list=pendingCustomers().map(function(c){return {c:c,note:'Not visited today'};});
-    else { var seen={};
-      dfFilter(S.sales).forEach(function(x){seen[x.customerId]=1;});
-      dfFilter(S.skips).forEach(function(x){seen[x.customerId]=1;});
-      list=visibleCustomers().filter(function(c){return !seen[c.id];})
-        .map(function(c){return {c:c,note:'Not visited in: '+r.label};});
-    }
+    list=pendingCustomersFor(target)
+      .map(function(c){return {c:c,note:weekdayFull(target)+' scheduled - not visited '+fmtDate(target)};});
   }
-  deliverPdf({title:title,subtitle:r.label,
-    meta:[['Period',r.label],['Customers',String(list.length)]],
-    head:['Customer','Area','Phone','Balance','Bottles','Note'],widths:[2.2,1.2,1.3,1.1,0.8,2],
-    align:['left','left','left','right','right','left'],
-    rows:pdfRowsOrEmpty(list.map(function(x){return [x.c.name,x.c.area||'-',x.c.phone||'-',money(x.c.balance||0),x.c.bottlesHeld||0,x.note||''];}),6,'Nothing here - all clear'),
+  deliverPdf({title:title+(kind==='skipped'?'':' - '+weekdayFull(target)),
+    subtitle:(kind==='skipped'?r.label:fmtDateDay(target)+' - '+r.label),
+    meta:[['Trip Day',fmtDateDay(target)],['Period',r.label],['Customers',String(list.length)],
+          ['Scheduled ('+weekdayCode(target)+')',String(scheduledCustomersFor(target).length)]],
+    head:['Customer','Area','Delivery Days','Phone','Balance','Bottles','Note'],widths:[2,1.1,1.3,1.2,1,0.7,1.9],
+    align:['left','left','left','left','right','right','left'],
+    rows:pdfRowsOrEmpty(list.map(function(x){return [x.c.name,x.c.area||'-',deliveryDaysLabel(x.c),x.c.phone||'-',money(x.c.balance||0),x.c.bottlesHeld||0,x.note||''];}),7,'Nothing here - all clear'),
+    note:kind==='skipped'?'':'Is list mein sirf '+weekdayFull(target)+' ke scheduled customers hain (plus Every Day wale). Doosre dinon ke customers nahi aate.',
     totals:[['Total Customers',String(list.length)],
             ['Total Balance',money(sumBy(list,function(x){return Math.max(0,x.c.balance||0);} ))]]},
     'NahrAlFirdous-'+title.replace(/\s+/g,'')+'-'+todayStr()+'.pdf',mode);
@@ -4169,7 +4410,14 @@ function normalizeState(st){
     if(!Array.isArray(st[a])) st[a]=[];
   });
   st.customers=st.customers.filter(function(c){ return c&&c.id&&c.name; });
-  st.customers.forEach(function(c){ if(c.active===undefined) c.active=true; });
+  st.customers.forEach(function(c){
+    if(c.active===undefined) c.active=true;
+    /* Purana free-text schedule ("Monday, Wednesday") saaf format mein;
+       khaali = no day set = roz show (purane customers gayab nahi honge). */
+    var normalized=normalizeDeliveryDaysValue(c.deliveryDays);
+    if(normalized) c.deliveryDays=normalized;
+    else if(c.deliveryDays===undefined) c.deliveryDays='';
+  });
   /* migrate old plain lists into records (once) */
   if(!st.staff.length && (st.settings.salesmen||[]).length){
     st.settings.salesmen.forEach(function(name){ st.staff.push({id:uid(),name:name,phone:'',role:'sales',email:'',beat:'',vehicle:'',creditLimit:0,dailyTarget:0,monthlyTarget:0,salary:0,active:true,notes:''}); });
@@ -4700,11 +4948,13 @@ function deliverOrderForm(orderId){
 }
 function generateRecurring(){
   var date=routeSheetDate||todayStr();
-  var dayName=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(date+'T00:00:00').getDay()];
   var created=0;
-  visibleCustomers().filter(function(c){return c.active!==false;}).forEach(function(c){
-    var days=String(c.deliveryDays||'').split(/[,\s]+/).filter(Boolean);
-    if(!days.length||days.indexOf(dayName)<0) return;
+  visibleCustomers().filter(function(c){return c.active!==false&&!c.deleted;}).forEach(function(c){
+    /* Recurring order sirf explicit schedule par: selected din ya Every Day.
+       Jinka din set nahi (purane customers) unke liye auto order nahi banta,
+       lekin woh Trip list mein roz show hote hain. */
+    var sched=customerSchedule(c);
+    if(sched.unset||!customerDueOn(c,date)) return;
     if(c.pausedUntil&&c.pausedUntil>=date) return;
     if(S.orders.some(function(o){return o.customerId===c.id&&o.deliveryDate===date&&o.status!=='cancelled';})) return;
     S.counters.order++;
@@ -4818,7 +5068,8 @@ function placeCustomerOrder(form){
     cust={id:uid(),code:'C'+String(S.counters.customer).padStart(3,'0'),name:d.name.trim(),phone:d.phone.trim(),
       area:d.area||'',address:d.address||'',rate:S.settings.bottlePrice,creditLimit:0,payMode:'Cash',
       balance:0,bottlesHeld:0,bottleDepositHeld:0,couponsRemaining:0,notes:'Customer order mode',created:todayStr(),
-      active:true,type:'home',usualQty:num(d.qty)||1,deliveryDays:''};
+      active:true,type:'home',usualQty:num(d.qty)||1,
+      deliveryDays:weekdayCode(d.deliveryDate||todayStr())};
     S.customers.push(cust);
     logAudit('Created','Customer (order mode)',cust.name+' · '+cust.phone);
   }else{
@@ -4839,7 +5090,7 @@ function placeCustomerOrder(form){
 
 /* ---------- setup wizard + customer CSV import ---------- */
 var importPreview=null, importFileName='', importResultMsg='';
-var CUSTOMER_CSV_TEMPLATE='name,phone,whatsapp,area,address,type,price,payment_mode,credit_limit,bottles_held,opening_balance,code\r\nAhmed Khan,0501234567,0501234567,Al Barsha,Building 1 Flat 101,home,10,credit,500,2,120,C001\r\n';
+var CUSTOMER_CSV_TEMPLATE='name,phone,whatsapp,area,address,type,price,payment_mode,credit_limit,bottles_held,opening_balance,code,delivery_days\r\nAhmed Khan,0501234567,0501234567,Al Barsha,Building 1 Flat 101,home,10,credit,500,2,120,C001,"Mon, Wed, Fri"\r\n';
 function parseCsv(text){
   var rows=[],row=[],cell='',quoted=false,src=String(text||'').replace(/^\ufeff/,'');
   for(var i=0;i<src.length;i++){
@@ -4909,7 +5160,7 @@ function setupHtml(){
     '<p class="muted small">Example: customer rate AED 5 × 20 paid leaflets = AED 100. Free leaflets are not charged.</p>' +
     '<button class="btn magenta block" type="submit">SAVE COUPON SETUP</button></form></div>' +
     '<div class="card"><div class="bold" style="margin-bottom:6px">Import Customers (CSV / Excel)</div>' +
-    '<p class="muted small">Columns: name, phone, whatsapp, area, address, type (home/office), price, payment_mode (cash/credit/coupon), credit_limit, bottles_held, opening_balance, code. Customers whose phone already exists are skipped.</p>' +
+    '<p class="muted small">Columns: name, phone, whatsapp, area, address, type (home/office), price, payment_mode (cash/credit/coupon), credit_limit, bottles_held, opening_balance, code, delivery_days (e.g. "Mon, Wed, Fri" or Every Day). Customers whose phone already exists are skipped.</p>' +
     '<div class="actions"><button class="btn ghost" onclick="downloadFile(\'nahr-al-firdous-customers-template.csv\',CUSTOMER_CSV_TEMPLATE,\'text/csv;charset=utf-8\')">Download Template</button>' +
     '<button class="btn blue" onclick="document.getElementById(\'csv-file\').click()">Choose CSV File</button></div>' +
     '<input type="file" id="csv-file" accept=".csv,text/csv" class="hidden" onchange="readCustomerCsv(this)" />' +
@@ -4943,7 +5194,7 @@ function readCustomerCsv(input){
         type:col('type','customertype'),price:col('price','priceperbottle','rate'),
         mode:col('paymentmode','paymenttype','accounttype','mode'),credit:col('creditlimit'),
         bottles:col('bottlesheld','bottles','openingbottles'),balance:col('openingbalance','balance'),
-        code:col('code','customercode')};
+        code:col('code','customercode'),deliveryDays:col('deliverydays','deliveryday','days','schedule')};
       if(idx.name<0){ toast("CSV must have a 'name' column — download the template"); return; }
       function get(r,i){ return i>=0?(r[i]||''):''; }
       function getNum(r,i){ var v=parseFloat(String(get(r,i)).replace(/[^0-9.\-]/g,'')); return isNaN(v)?null:v; }
@@ -4953,7 +5204,8 @@ function readCustomerCsv(input){
           address:get(r,idx.address),type:get(r,idx.type)||'home',price:getNum(r,idx.price),
           payMode:modeRaw==='credit'?'Credit':modeRaw==='coupon'?'Coupon':'Cash',
           creditLimit:getNum(r,idx.credit)||0,bottlesHeld:Math.max(0,Math.round(getNum(r,idx.bottles)||0)),
-          balance:getNum(r,idx.balance)||0,code:get(r,idx.code)};
+          balance:getNum(r,idx.balance)||0,code:get(r,idx.code),
+          deliveryDays:normalizeDeliveryDaysValue(get(r,idx.deliveryDays))};
       }).filter(function(r){return r.name||r.phone;});
       importFileName=file.name; importResultMsg='';
       if(!importPreview.length){ toast('No customer rows found in this file'); importPreview=null; }
@@ -4976,7 +5228,7 @@ function runCustomerImport(){
       phone:r.phone,whatsapp:r.whatsapp,area:r.area,address:r.address,type:r.type,
       rate:r.price!==null?r.price:S.settings.couponRate,creditLimit:r.creditLimit,payMode:r.payMode,
       balance:r.balance,bottlesHeld:r.bottlesHeld,bottleDepositHeld:0,couponsRemaining:0,notes:'',
-      created:todayStr(),active:true,usualQty:1,deliveryDays:''});
+      created:todayStr(),active:true,usualQty:1,deliveryDays:r.deliveryDays||''});
     if(r.area&&S.settings.areas.indexOf(r.area)<0) S.settings.areas.push(r.area);
     created++;
   });
@@ -5004,8 +5256,8 @@ function csvDownload(filename,rows){
 function exportCsv(kind){
   var t=todayStr();
   if(kind==='customers') csvDownload('customers-'+t+'.csv',
-    [['Code','Name','Phone','WhatsApp','Type','Area','Address','Rate','Payment Mode','Credit Limit','Balance','Bottles Held','Dispensers Held','Coupons Remaining','Deposit Held','Active']]
-    .concat(S.customers.map(function(c){return [c.code,c.name,c.phone,c.whatsapp||'',c.type||'home',c.area,c.address,c.rate,c.payMode,c.creditLimit,c.balance||0,c.bottlesHeld||0,
+    [['Code','Name','Phone','WhatsApp','Type','Area','Address','Delivery Days','Rate','Payment Mode','Credit Limit','Balance','Bottles Held','Dispensers Held','Coupons Remaining','Deposit Held','Active']]
+    .concat(S.customers.map(function(c){return [c.code,c.name,c.phone,c.whatsapp||'',c.type||'home',c.area,c.address,deliveryDaysLabel(c),c.rate,c.payMode,c.creditLimit,c.balance||0,c.bottlesHeld||0,
       S.dispensers.filter(function(d){return d.customerId===c.id&&d.status==='out';}).length,c.couponsRemaining||0,c.bottleDepositHeld||0,c.active===false?'No':'Yes'];})));
   else if(kind==='credit') csvDownload('credit-customers-'+t+'.csv',
     [['Code','Name','Phone','Area','Balance','Credit Limit','Over Limit']]
