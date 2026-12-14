@@ -819,6 +819,324 @@ header.topbar .brand .name{font-size:15px}
 #print-area{display:none}
 .help-hint,.hint,.wiz-sub,.report-tap,.sheet .sub:empty{display:none!important}
 .empty{padding:22px 16px}
+
+/* ---------- SMALL: everything compact, more on screen, still easy to tap ---------- */
+:root{--radius:11px}
+body{font-size:13.5px;line-height:1.4}
+button,input,select,textarea{font-size:13.5px}
+.small{font-size:11.5px}
+main{padding:9px 10px calc(70px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.view-title{font-size:17px;margin:1px 0 7px}
+.section-title{font-size:14px;margin:11px 0 6px}
+.card{padding:10px;margin-bottom:7px}
+.grid2{gap:7px}.grid3{gap:6px}
+header.topbar{padding:calc(env(safe-area-inset-top,0px) + 6px) 8px 6px;gap:6px}
+header.topbar .logo{width:32px;height:32px;border-radius:9px}
+header.topbar .brand .name{font-size:13.5px}
+header.topbar .brand .sub{font-size:8px}
+.sync-pill{padding:4px 7px;min-height:24px;font-size:9.5px}
+.icon-btn{width:34px;height:34px;border-radius:9px}
+.icon-btn svg{width:18px;height:18px}
+.hero{border-radius:14px;padding:11px;margin-bottom:7px}
+.hero .label{font-size:10px}
+.hero .amount{font-size:23px}
+.hero .meta{font-size:11.5px}
+.stat{padding:8px}
+.stat .label{font-size:9.5px}
+.stat .value{font-size:15px!important}
+.pill-row{gap:6px;margin-bottom:7px}
+.pill{padding:7px 5px}
+.pill .num{font-size:16px}
+.pill .lbl{font-size:9.5px}
+.coupon-today{gap:9px;border-radius:14px;padding:10px;margin-bottom:7px}
+.coupon-today .ic{width:36px;height:36px;border-radius:11px}
+.coupon-today .ic svg{width:20px;height:20px}
+.coupon-today .lbl{font-size:10px}
+.coupon-today .num{font-size:21px}
+.coupon-today .num small{font-size:11.5px}
+.coupon-today .sub2{font-size:11px}
+.coupon-today .chev{font-size:17px}
+.credit-today{padding:9px 11px;gap:9px}
+.credit-today .ic{width:34px;height:34px;border-radius:11px}
+.credit-today .num{font-size:20px}
+.closing-card{border-radius:14px;padding:11px;margin-bottom:7px}
+.closing-top .lbl{font-size:11px}
+.closing-top .chev{font-size:19px}
+.closing-cash-lbl{font-size:12px;margin-top:5px}
+.closing-cash{font-size:25px}
+.closing-formula{font-size:11.5px}
+.closing-avg{border-radius:11px;padding:8px 10px;margin-top:8px}
+.closing-avg b{font-size:15px}
+.closing-avg small{font-size:11.5px}
+.closing-grid{gap:6px;margin-top:7px}
+.closing-grid .mini{border-radius:10px;padding:6px 8px}
+.closing-grid .mini .k{font-size:10px}
+.closing-grid .mini .v{font-size:14px}
+.closing-actions{gap:7px;margin-top:8px}
+.month-nav{gap:6px;margin-bottom:8px}
+.month-nav .btn{padding:8px 11px}
+.month-nav input{font-size:15px;padding:8px 6px;border-radius:11px}
+.month-day{border-radius:12px;padding:9px 11px;margin-bottom:6px}
+.month-day .md-date{font-size:14px}
+.month-day .md-sale{font-size:15.5px}
+.month-day .md-meta{font-size:12px;line-height:1.45;margin-top:2px}
+.bottle-head{gap:8px;margin:10px 0 6px}
+.bottle-head .ic{width:32px;height:32px;border-radius:10px}
+.bottle-head .ic svg{width:18px;height:18px}
+.bottle-head .t{font-size:14px}
+.bottle-head .s{font-size:11px}
+.bottle-grid{gap:7px;margin-bottom:8px}
+.bottle-card{border-radius:14px;padding:10px;min-height:86px}
+.bottle-card .lbl{font-size:9.5px}
+.bottle-card .bic{width:26px;height:26px;border-radius:8px}
+.bottle-card .bic svg{width:15px;height:15px}
+.bottle-card .num{font-size:25px;margin-top:4px}
+.bottle-card .num small{font-size:11.5px}
+.bottle-card .sub{font-size:11px}
+.date-filter{border-radius:14px;padding:8px 10px;margin-bottom:7px}
+.df-head{gap:8px;margin-bottom:7px}
+.df-ic{width:32px;height:32px;border-radius:10px}
+.df-ic svg{width:18px;height:18px}
+.df-title{font-size:13.5px}
+.df-showing{font-size:11.5px}
+.df-row{gap:7px}
+.df-chips{gap:6px}
+.df-chip{padding:6px 12px;font-size:13px;min-height:36px}
+.df-range{gap:7px;margin-top:7px}
+.df-input{margin-top:7px}
+.df-input span{font-size:11px;margin-bottom:3px}
+.df-input input{padding:7px 10px;border-radius:10px;min-height:40px;font-size:15px}
+.progress{height:7px}
+.trip-card{border-radius:14px;padding:11px;margin-bottom:7px}
+.trip-card .label{font-size:10px}
+.trip-card .big{font-size:15px;margin:1px 0 7px}
+.tiles{grid-template-columns:repeat(3,1fr);gap:7px}
+@media(min-width:760px){.tiles{grid-template-columns:repeat(5,1fr)!important}}
+.tile{min-height:68px;padding:10px 4px 8px;border-radius:13px}
+.tile .ic{width:34px;height:34px;margin-bottom:4px;border-radius:10px}
+.tile .ic svg{width:19px;height:19px}
+.tile .t{font-size:11.5px;line-height:1.2}
+.tile .badge{top:5px;right:5px;font-size:10px;min-width:17px;height:17px}
+.searchbar{gap:6px;margin-bottom:7px}
+.searchbar input{padding:8px 11px;border-radius:11px;min-height:42px;font-size:15px}
+.chips{gap:6px;margin-bottom:7px}
+.chip{padding:6px 11px;font-size:12.5px;min-height:34px}
+.easy-chips{gap:5px;margin:5px 0 2px}
+.easy-chips .chip,.day-presets .chip{min-height:32px;padding:5px 10px;font-size:12px}
+.easy-label{font-size:11px}
+.select-search{padding:8px 11px;border-radius:11px;min-height:40px;font-size:15px;margin-bottom:6px}
+.day-picker{gap:6px}
+.day-chip{padding:6px 3px;border-radius:10px;font-size:12.5px;min-height:40px}
+.day-summary{margin-top:6px;font-size:12px;border-radius:9px;padding:6px 9px}
+.day-badges{gap:4px;margin-top:5px}
+.day-badge{font-size:10px;padding:2px 7px}
+.schedule-note{border-radius:11px;padding:8px 10px;font-size:12px;margin-bottom:7px}
+.list-row{padding:9px;margin-bottom:6px}
+.list-row .title{font-size:14px}
+.list-row .code{font-size:10.5px}
+.list-row .meta{font-size:12px}
+.actions{gap:6px;margin-top:7px}
+.btn{padding:8px 11px;border-radius:11px;font-size:13.5px;min-height:40px;gap:5px}
+.btn svg{width:16px;height:16px}
+.btn.small{padding:6px 10px;min-height:34px;font-size:12.5px}
+.pdf-bar{margin-bottom:7px}
+.empty{padding:16px 12px}
+.empty .big{font-size:14.5px}
+.total-banner{border-radius:14px;padding:11px;margin-bottom:7px}
+.total-banner .label{font-size:10px}
+.total-banner .amount{font-size:21px}
+table{font-size:12px}
+th{font-size:10.5px;padding:5px 4px}
+td{padding:5px 4px}
+.table-wrap{padding:5px 8px;margin-bottom:7px}
+nav.bottom{padding:4px 8px calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+nav.bottom .inner{gap:5px}
+nav.bottom button{gap:1px;padding:4px;border-radius:10px;font-size:11.5px;min-height:44px}
+nav.bottom button svg{width:19px;height:19px}
+.sheet{border-radius:16px 16px 0 0;padding:6px 12px calc(12px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.sheet{border-radius:16px}}
+.sheet .grab{width:36px;margin:0 auto 6px}
+.sheet h2{font-size:16.5px}
+.sheet .sub{font-size:12.5px;margin-bottom:9px}
+.field{margin-bottom:9px}
+.field label{font-size:13px;margin-bottom:4px}
+.field input,.field select,.field textarea{padding:8px 11px;border-radius:11px;min-height:42px;font-size:15px}
+.field .hint{font-size:11.5px;margin-top:3px}
+.field-row{gap:7px}
+.calc-box{border-radius:11px;padding:8px 10px;margin-bottom:9px;font-size:13.5px}
+.summary-box{border-radius:11px;padding:8px 10px;margin-bottom:9px;font-size:12.5px}
+.summary-box .grand{font-size:14.5px;padding-top:6px}
+.sticky-save{padding:7px 0 2px;gap:7px}
+.sticky-save .btn{padding:9px;font-size:14px;min-height:42px}
+.seg{gap:6px}
+.seg button{padding:8px 5px;border-radius:11px;font-size:13px;min-height:40px}
+.check-line{gap:8px;font-size:13px;padding:3px 0;min-height:32px}
+.check-line input{width:17px;height:17px}
+.auth-wrap{padding:14px 12px calc(14px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.auth-card{max-width:380px}
+.auth-card .logo{width:76px;height:76px;border-radius:18px;margin-bottom:8px}
+.auth-card h1{font-size:19px}
+.auth-card .arabic{font-size:15px}
+.auth-card .tag{font-size:10.5px;margin-bottom:13px}
+.auth-card .form{border-radius:14px;padding:14px}
+.auth-card.pin-card .logo{width:64px;height:64px}
+.auth-card.pin-card .tag{margin-bottom:10px}
+.auth-card .form.pin-form{padding:14px 14px 11px}
+.pin-title{font-size:16.5px}
+.pin-sub{font-size:12px}
+.pin-dots{gap:10px;margin:13px 0 2px}
+.pin-dot{width:12px;height:12px}
+.pin-msg{min-height:19px;font-size:12.5px;margin:8px 0 1px}
+.pin-pad{gap:8px;max-width:240px;margin:8px auto 3px}
+.pin-key{height:48px;border-radius:13px;font-size:20px}
+.pin-key.back{font-size:18px}
+.pin-key.ok{font-size:14px}
+.pin-links{margin-top:9px}
+.pin-link{font-size:13px;padding:6px;min-height:36px}
+.note-box{border-radius:11px;padding:8px 10px;font-size:12.5px;margin-bottom:7px}
+.install-steps{font-size:13.5px;line-height:1.7}
+.toast{bottom:calc(68px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));padding:8px 13px;font-size:12.5px;gap:7px}
+.toast .toast-undo{padding:6px 11px;font-size:12.5px;min-height:34px}
+.toast .toast-next{font-size:14px;min-height:42px;padding:8px 14px}
+.menu-group{font-size:10.5px;margin:10px 0 5px}
+.menu-item{gap:9px;border-radius:11px;padding:9px;margin-bottom:6px;min-height:46px}
+.menu-item .ic{width:32px;height:32px;border-radius:9px}
+.menu-item .ic svg{width:17px;height:17px}
+.menu-item .mt{font-size:13.5px}
+.menu-item .ms{font-size:11.5px}
+.alert-row{gap:9px;padding:9px;margin-bottom:6px}
+.alert-ic{width:32px;height:32px}
+.alert-ic svg{width:17px;height:17px}
+.step-row{gap:9px;padding:9px;margin-bottom:6px}
+.step-num{width:28px;height:28px;font-size:12.5px}
+.tile-group{font-size:10.5px;margin:11px 0 5px}
+.cust-facts{gap:5px;margin-top:7px}
+.cust-fact{border-radius:9px;padding:5px 8px}
+.cust-fact .k{font-size:9.5px}
+.cust-fact .v{font-size:12.5px}
+.detail-list{border-radius:11px;padding:3px 10px;margin-bottom:7px}
+.detail-row{gap:10px;padding:5px 0;font-size:12.5px}
+.cust-key{gap:6px;margin-top:7px}
+.cust-key .ck{border-radius:10px;padding:6px 4px 5px}
+.cust-key .ck .k{font-size:9px}
+.cust-key .ck .v{font-size:18px}
+.cust-key .ck-rate .v{font-size:15px}
+.cust-key .ck .s{font-size:9px}
+.quick-head{margin:1px 0 6px}
+.quick-head .qt{font-size:16px}
+.quick-head .qs{font-size:11px}
+.quick-grid{gap:7px;margin-bottom:7px}
+.qa-btn{gap:9px;border-radius:14px;padding:10px;min-height:54px}
+.qa-btn.primary{min-height:60px}
+.qa-ic{width:36px;height:36px;border-radius:11px}
+.qa-ic svg{width:20px;height:20px}
+.qa-t{font-size:14px}
+.qa-btn.primary .qa-t{font-size:16.5px}
+.qa-s{font-size:11.5px}
+.home-search{margin-bottom:7px}
+.more-btn{gap:9px;border-radius:14px;padding:10px;min-height:50px;margin-top:9px}
+.more-btn .mt{font-size:13.5px}
+.more-btn .ms{font-size:11.5px}
+details.more-fields{border-radius:11px;padding:2px 10px;margin-bottom:9px}
+details.more-fields>summary{font-size:13px;padding:8px 0;min-height:38px}
+.flow-bar{gap:7px;margin-bottom:7px}
+.sheet-top{gap:7px;margin-bottom:2px}
+.sheet-top .btn{min-height:36px;padding:5px 12px;font-size:12.5px}
+.detail-link{font-size:12px;padding:6px 11px;min-height:34px}
+.stepper{grid-template-columns:42px 1fr 42px;gap:6px}
+.step-btn{border-radius:11px;font-size:20px;min-height:42px}
+.recent-row{gap:6px;margin-bottom:9px}
+.recent-btn{border-radius:11px;padding:8px 11px;min-height:42px;font-size:13.5px}
+.recent-btn small{font-size:11px}
+.wiz-steps{gap:5px;margin:3px 0 10px}
+.wiz-dot{border-radius:10px;padding:6px 2px;font-size:11px}
+.wiz-dot b{font-size:14px}
+.wiz-title{font-size:17px}
+.wiz-step input[type=number]{font-size:19px}
+.wiz-nav{padding:8px 0 2px;gap:7px}
+.wiz-nav .btn{min-height:46px;font-size:14.5px}
+.wiz-nav .btn.wiz-save{font-size:15.5px;min-height:50px}
+.cust-pick-list{gap:6px;max-height:260px;margin-bottom:7px}
+.cust-pick{gap:9px;border-radius:12px;padding:9px 11px;min-height:48px}
+.cust-pick .cp-name{font-size:14.5px}
+.cust-pick .cp-sub{font-size:12px}
+.cust-pick .cp-go{font-size:19px}
+.seg.pay-seg{gap:7px}
+.seg.pay-seg button{min-height:48px;font-size:15px;border-radius:12px;padding:8px 12px}
+.seg.pay-seg button small{font-size:12px}
+.quick-amounts{gap:6px;margin:-2px 0 9px}
+.selected-note{border-radius:11px;padding:8px 10px;font-size:13.5px;margin-bottom:7px}
+.chart{height:76px;gap:5px}
+.report-grid{gap:7px;margin-bottom:9px}
+.report-card{border-radius:13px}
+.report-main{padding:9px}
+.report-main .ic{width:34px;height:34px;border-radius:10px}
+.report-main .ic svg{width:19px;height:19px}
+.report-label{font-size:13.5px;margin-top:6px}
+.report-big{font-size:19px}
+.report-sub{font-size:11.5px}
+.report-actions button,.report-actions a{min-height:38px;font-size:12px}
+.report-actions svg{width:15px;height:15px}
+.report-headline{font-size:24px}
+.report-send{gap:7px;margin-top:9px}
+.report-send .btn{min-height:44px;font-size:14px}
+.report-send2{gap:7px;margin-top:7px}
+.report-row{padding:9px 10px;margin-bottom:6px;gap:10px}
+.report-row .rt{font-size:13.5px}
+.report-row .rm{font-size:12px}
+.report-amt .k{font-size:9.5px}
+.report-amt .v{font-size:15px}
+.qc-name{font-size:19px}
+.qc-line{font-size:13.5px}
+.qc-total{font-size:26px;margin:8px 0 1px}
+.qc-step{grid-template-columns:52px 1fr 52px;gap:7px;margin:10px 0}
+.qc-step button{border-radius:12px;font-size:26px;min-height:54px}
+.qc-step .qty{border-radius:12px}
+.qc-step .qty b{font-size:26px}
+.qc-step .qty span{font-size:11px}
+.qc-empty{gap:8px;border-radius:12px;padding:6px 8px 6px 11px;margin-bottom:8px;font-size:13.5px}
+.qc-empty .stepper{gap:6px}
+.qc-empty .stepper button{width:38px;height:38px;border-radius:10px;font-size:20px}
+.qc-empty .stepper b{font-size:18px;min-width:22px}
+.qc-modes{gap:7px;margin:8px 0}
+.qc-modes button{border-radius:12px;min-height:48px;font-size:14.5px;padding:6px 3px}
+.qc-modes button small{font-size:10.5px}
+.qc-warn,.qc-info{border-radius:12px;font-size:13.5px;padding:8px 10px;margin:8px 0}
+.qc-confirm{border-radius:13px;font-size:17.5px;min-height:54px;padding:9px 7px;margin-top:10px}
+.qc-row{gap:7px;margin-top:7px}
+.qc-row button{border-radius:12px;font-size:14px;min-height:44px;padding:7px 5px}
+.qc-amt{gap:6px;margin:8px 0}
+.qc-amt button{border-radius:11px;min-height:42px;font-size:13.5px}
+.qc-due{gap:9px;border-radius:12px;padding:9px 11px;margin:8px 0;font-size:14px;min-height:48px}
+.qc-due small{font-size:12px}
+.qc-due .tick{width:26px;height:26px;font-size:16px}
+.qc-cash{font-size:16px}
+.next-card{border-radius:14px;padding:11px;margin-bottom:9px}
+.next-card .nc-lbl{font-size:10.5px}
+.next-card .nc-name{font-size:17.5px}
+.next-card .nc-sub{font-size:12px;margin-bottom:8px}
+.picker-btn{gap:9px;border-radius:12px;padding:9px 11px;margin-bottom:6px;min-height:48px}
+.picker-btn .pb-name{font-size:14px}
+.picker-btn .pb-sub{font-size:11.5px}
+.picker-btn .pb-right{font-size:13.5px}
+.live-results{margin-top:6px}
+.live-results .picker-btn{margin-bottom:6px}
+.top-save{gap:7px;margin-bottom:7px}
+.status-badge{padding:2px 8px;font-size:10.5px}
+.invoice{font-size:13px}
+.invoice .inv-head img{width:56px;height:56px;border-radius:12px}
+@media(max-width:420px){.closing-card{border-radius:14px;padding:11px}.closing-cash{font-size:25px}.closing-avg b{font-size:15px}}
+@media(max-width:380px){
+  header.topbar .logo{width:30px;height:30px}
+  header.topbar .brand .name{font-size:13px}
+  .icon-btn{width:32px;height:32px}
+}
+@media(max-width:360px){
+  .cust-key{gap:5px}
+  .cust-key .ck .v{font-size:16px}
+  .cust-key .ck-rate .v{font-size:13.5px}
+  .report-big{font-size:17px}.report-headline{font-size:21px}
+}
 </style>
 </head>
 <body>
