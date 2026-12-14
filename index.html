@@ -112,6 +112,9 @@ main{max-width:1080px;margin:0 auto;padding:16px 14px calc(96px + max(env(safe-a
 .btn.blue{background:var(--blue);color:#fff}
 .btn.ghost{background:#EEF1F7;color:var(--ink)}
 .btn.wa{background:#25D366;color:#fff}
+.btn.pdf svg{width:18px;height:18px}
+.pdf-bar{margin:0 0 12px}
+.pdf-bar .btn{flex:1}
 .btn.block{width:100%}
 .btn:active{transform:scale(.98)}
 .empty{text-align:center;color:var(--muted);padding:34px 16px;background:#fff;border-radius:var(--radius);box-shadow:var(--shadow)}
@@ -265,6 +268,7 @@ var ICONS = {
   search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
   plus:'<path d="M12 5v14M5 12h14" stroke-linecap="round"/>',
   back:'<path d="m14 6-6 6 6 6" stroke-linecap="round" stroke-linejoin="round"/>',
+  pdf:'<path d="M6 2h9l5 5v15H6z" stroke-linejoin="round"/><path d="M14 2v6h6"/><path d="M9 17v-4h2a1.8 1.8 0 0 1 0 3.6H9"/>',
   whatsapp:'<path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" stroke-linejoin="round"/><path d="M9 9.5c.5 2.5 3 5 5.5 5.5l1-1.5 2.5 1c-.3 1.6-1.4 2.5-3 2.4C10.6 16.6 7.4 13.4 7.1 9c-.1-1.6.8-2.7 2.4-3l1 2.5z" stroke-linejoin="round"/>'
 };
 function icon(name){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">'+(ICONS[name]||'')+'</svg>'; }
@@ -319,6 +323,11 @@ function navBtn(v,label,ic){
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
 function go(v,param){ view=v; viewParam=param||null; render(); }
+/* PDF buttons for every screen: callPrefix ends with '(' or ',' e.g. pdfButtons("customersPdf(") */
+function pdfButtons(callPrefix,label){
+  return '<div class="actions pdf-bar"><button class="btn magenta pdf" onclick="'+callPrefix+'\'download\')">'+icon('pdf')+(label||'Download PDF')+'</button>' +
+    '<button class="btn blue pdf" onclick="'+callPrefix+'\'share\')">'+icon('pdf')+'Share PDF</button></div>';
+}
 
 /* ================= sheet ================= */
 function openSheet(html){
@@ -461,6 +470,7 @@ function dashboardHtml(){
   return '<div class="hero"><div class="label">TODAY\'S SALE · '+esc(fmtDate(t))+'</div>' +
     '<div class="amount">'+money(saleTotal)+'</div>' +
     '<div class="meta">'+todaySales.length+' bills · '+bottlesToday+' bottles delivered</div></div>' +
+    pdfButtons("dashboardPdf(",'Dashboard PDF') +
     '<div class="grid2">' +
       statCard('Cash Received Today',money(cashToday),'green','cash') +
       statCard('Collections Today',money(collToday),'blue','collections') +
@@ -543,6 +553,7 @@ function homeHtml(){
       '<div class="stat"><span class="label">Cash</span><span class="value green" style="display:block;font-size:16px">'+moneyShort(cashToday)+'</span></div>' +
       '<div class="stat"><span class="label">Collections</span><span class="value blue" style="display:block;font-size:16px">'+moneyShort(collToday)+'</span></div>' +
     '</div>' +
+    pdfButtons("homePdf(",'Home / Trip PDF') +
     '<div class="tiles">' + tiles.map(function(x){
       var action = x[2].indexOf('__')===0 ? tileAction(x[2]) : 'go(\''+x[2]+'\')';
       return '<button class="tile" onclick="'+action+'">'+(x[4]!==''?'<span class="badge">'+x[4]+'</span>':'')+
@@ -578,7 +589,15 @@ function tripEndForm(){
     e.preventDefault(); var d=formData(e.target), now=new Date();
     trip.endMeter=d.endMeter; trip.status='ended';
     trip.endTime=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-    save(); closeSheet(); render(); toast('Trip ended');
+    save(); render(); toast('Trip ended');
+    receiptSheet('Trip Summary',(trip.vehicle||'')+(trip.salesman?' · '+trip.salesman:''),[['Date',fmtDate(trip.date)],['Start',trip.startTime||'-'],['End',trip.endTime||'-'],['Meter',(trip.startMeter||'-')+' to '+(trip.endMeter||'-')]],
+      {title:'Trip Summary',subtitle:fmtDate(trip.date),meta:[['Vehicle',trip.vehicle||'-'],['Salesman',trip.salesman||'-'],['Start Time',trip.startTime||'-'],['End Time',trip.endTime||'-']],
+       head:['Detail','Value'],widths:[3,1.6],align:['left','right'],
+       rows:[['Start meter',trip.startMeter||'-'],['End meter',trip.endMeter||'-'],
+             ['Distance',(trip.startMeter&&trip.endMeter)?String(num(trip.endMeter)-num(trip.startMeter))+' km':'-'],
+             ['Today sale',money(sumBy(salesOn(todayStr()),function(x){return x.total;}))]],
+       totals:[['Today Sale',money(sumBy(salesOn(todayStr()),function(x){return x.total;}))]]},
+      'NahrAlFirdous-Trip-'+trip.date+'.pdf');
   });
 }
 /* ================= customers ================= */
@@ -592,6 +611,7 @@ function customersHtml(){
     '<button class="btn magenta" onclick="customerForm()">+ Add Customer</button></div>' +
     '<p class="muted small">'+S.customers.length+' customers · Bottles out: '+bottlesOutTotal()+' · Credit: '+money(totalCredit())+'</p>' +
     '<div class="searchbar"><input id="list-search" placeholder="Search name, phone or area" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" /></div>' +
+    pdfButtons("customersPdf(",'Customers PDF') +
     (S.settings.areas.length?'<div class="chips"><button class="chip'+(!custFilter.area?' active':'')+'" onclick="custFilter.area=\'\';render()">All Areas</button>'+
       S.settings.areas.map(function(a){return '<button class="chip'+(custFilter.area===a?' active':'')+'" onclick="custFilter.area=this.dataset.a;render()" data-a="'+esc(a)+'">'+esc(a)+'</button>';}).join('')+'</div>':'') +
     (list.length? list.map(customerRow).join('') :
@@ -666,6 +686,7 @@ function customerDetail(id){
     '<div class="actions"><button class="btn sale" onclick="saleForm(\''+c.id+'\')">SALE</button>' +
     '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">COLLECT</button>' +
     '<button class="btn magenta" onclick="statementPdfForm(\''+c.id+'\')">Statement PDF</button></div>' +
+    pdfButtons("customerDetailPdf('"+c.id+"',",'Customer Detail PDF') +
     (c.phone?'<div class="actions"><a class="btn wa block" target="_blank" rel="noopener" href="'+waLink(c.phone,statementText(c))+'">Send Statement on WhatsApp</a></div>':'') +
     '<div class="section-title">History (All Time)</div>' +
     (events.length?'<div class="table-wrap" style="box-shadow:none;border:1px solid var(--line)"><table><tr><th>Date</th><th>Detail</th><th class="num">Amount</th></tr>'+
@@ -683,6 +704,7 @@ function deliveryHtml(){
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Delivery / Sale</h1>' +
     '<button class="btn magenta" onclick="saleForm()">+ New Sale</button></div>' +
     '<p class="muted small">'+fmtDate(t)+' · '+done.length+' delivered · '+pend.length+' pending</p>' +
+    pdfButtons("deliveryPdf(",'Delivery PDF') +
     '<div class="section-title">Pending Customers</div>' +
     (pend.length?pend.map(customerRow).join(''):'<div class="empty"><div class="big">All customers visited today</div>Nothing pending.</div>') +
     '<div class="section-title">Delivered Today</div>' +
@@ -695,6 +717,7 @@ function pendingHtml(kind){
   } else if(kind==='unattended'){ title='Unattended Customers'; list=unattendedCustomers(); }
   else { title='Pending Customers'; list=pendingCustomers(); }
   return '<h1 class="view-title">'+title+'</h1><p class="muted small">'+list.length+' customers</p>' +
+    pdfButtons("pendingPdf('"+kind+"',",title+' PDF') +
     (list.length?list.map(function(c){return (c._reason?'<div class="note-box" style="margin-bottom:6px">Skip reason: '+esc(c._reason)+'</div>':'')+customerRow(c);}).join('')
       :'<div class="empty"><div class="big">Nothing here</div>All clear.</div>');
 }
@@ -870,7 +893,7 @@ function couponsHtml(){
     '<div class="grid2" style="margin-bottom:12px">' +
       statCard('Coupons Sold (All Time)',String(sumBy(S.couponSales,function(x){return x.paidQty;})),'magenta','coupons') +
       statCard('Coupon Sales (All Time)',money(sumBy(S.couponSales,function(x){return x.total;})),'blue','coupons') +
-    '</div>' +
+    '</div>' + pdfButtons("couponsListPdf(",'Coupons List PDF') +
     (list.length?list.map(function(x){
       var c=custById(x.customerId);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
@@ -977,12 +1000,14 @@ function collectionsHtml(){
     '<div class="grid2" style="margin-bottom:12px">' +
       statCard('Collected Today',money(sumBy(S.collections.filter(function(c){return c.date===t;}),function(c){return c.amount;})),'green','collections') +
       statCard('Credit Balance',money(totalCredit()),'red','credit') +
-    '</div>' +
+    '</div>' + pdfButtons("collectionsListPdf(",'Collections PDF') +
     (list.length?list.map(function(x){
       var c=custById(x.customerId);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
         '<div class="meta">'+fmtDate(x.date)+' · '+esc(x.mode)+(x.chequeNo?' · Cheque '+esc(x.chequeNo):'')+(x.chequeDate?' · '+fmtDate(x.chequeDate):'')+(x.bank?' · '+esc(x.bank):'')+'</div></div>' +
-        '<div class="bal ok">'+money(x.amount)+'</div></div></div>';
+        '<div class="bal ok">'+money(x.amount)+'</div></div>' +
+        '<div class="actions"><button class="btn magenta pdf" onclick="collectionPdf(\''+x.id+'\',\'download\')">'+icon('pdf')+'Receipt PDF</button>' +
+        '<button class="btn blue pdf" onclick="collectionPdf(\''+x.id+'\',\'share\')">'+icon('pdf')+'Share PDF</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No collections yet</div>Tap “Collect” to record a payment.</div>');
 }
 function collectionForm(customerId){
@@ -1022,7 +1047,13 @@ function collectionForm(customerId){
       chequeNo:d.chequeNo||'',chequeDate:d.chequeDate||'',bank:d.bank||'',notes:d.notes||'',createdBy:currentUser().email});
     cust.balance=(cust.balance||0)-amount;
     if(d.mode==='Cash') addCash(d.date||todayStr(),'in',amount,'Collection',cust.name);
-    save(); closeSheet(); render(); toast('Collection saved · Balance '+money(cust.balance));
+    save(); render(); toast('Collection saved · Balance '+money(cust.balance));
+    receiptSheet('Collection Receipt',cust.name,[['Date',fmtDate(d.date||todayStr())],['Mode',d.mode],['Amount',money(amount)],['Balance Due',money(cust.balance||0)]],
+      {title:'Collection Receipt',subtitle:fmtDate(d.date||todayStr()),meta:[['Customer',cust.name],['Area',cust.area||'-'],['Mode',d.mode],['Phone',cust.phone||'-']],
+       head:['Detail','Amount'],widths:[3,1.4],align:['left','right'],
+       rows:[['Payment received'+(d.chequeNo?' - Cheque '+d.chequeNo:''),money(amount)]],
+       totals:[['Amount Received',money(amount)],['Balance Due',money(cust.balance||0)]],note:'Thank you for your payment.'},
+      'NahrAlFirdous-CollectionReceipt-'+todayStr()+'.pdf');
   });
 }
 function creditHtml(){
@@ -1050,7 +1081,7 @@ function bottlesOutHtml(){
     '<div class="small" style="opacity:.92">'+list.length+' customers · Deposit held: '+money(sumBy(S.customers,function(c){return c.bottleDepositHeld||0;}))+'</div></div>' +
     '<div class="actions" style="margin-bottom:12px"><button class="btn sale" onclick="bottleTxForm(\'issue\')">ISSUE</button>' +
     '<button class="btn collect" onclick="bottleTxForm(\'return\')">RETURN</button>' +
-    '<button class="btn magenta" onclick="bottlesOutPdf(\'download\')">PDF</button></div>' +
+    '</div>' + pdfButtons("bottlesOutPdf(",'Bottles Out PDF') + pdfButtons("bottleHistoryPdf(",'Bottle Issue / Return PDF') +
     (list.length?list.map(function(c){
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c.name)+'</div>' +
         '<div class="meta">'+esc(c.area||'')+(c.phone?' · '+esc(c.phone):'')+' · Deposit held '+money(c.bottleDepositHeld||0)+'</div></div>' +
@@ -1112,7 +1143,15 @@ function bottleTxForm(type,customerId){
       if(charge) addCash(date,'in',charge,'Bottle Charge',cust.name+' · '+d.returnType);
       if(refund) addCash(date,'out',refund,'Deposit Refund',cust.name);
     }
-    save(); closeSheet(); render(); toast('Bottle '+type+' saved');
+    save(); render(); toast('Bottle '+type+' saved');
+    receiptSheet('Bottle '+(type==='issue'?'Issue':'Return')+' Receipt',cust.name,
+      [['Date',fmtDate(date)],['Quantity',String(qty)],['Bottles Now Held',String(cust.bottlesHeld||0)],['Deposit Held',money(cust.bottleDepositHeld||0)]],
+      {title:'Bottle '+(type==='issue'?'Issue':'Return')+' Receipt',subtitle:fmtDate(date),
+       meta:[['Customer',cust.name],['Area',cust.area||'-'],['Type',type==='issue'?'Issue':'Return'],['Phone',cust.phone||'-']],
+       head:['Detail','Quantity'],widths:[3,1.2],align:['left','right'],
+       rows:[['Bottles '+(type==='issue'?'issued':'returned'),qty],['Bottles now with customer',cust.bottlesHeld||0]],
+       totals:[['Deposit Held',money(cust.bottleDepositHeld||0)]],note:'Thank you.'},
+      'NahrAlFirdous-Bottle'+(type==='issue'?'Issue':'Return')+'-'+todayStr()+'.pdf');
   });
 }
 
@@ -1124,7 +1163,7 @@ function dispensersOutHtml(){
     '<div class="small" style="opacity:.92">Deposit held: '+money(sumBy(list,function(d){return d.deposit||0;}))+'</div></div>' +
     '<div class="actions" style="margin-bottom:12px"><button class="btn sale" onclick="dispenserIssueForm()">ISSUE</button>' +
     '<button class="btn collect" onclick="dispenserReturnForm()">RETURN</button>' +
-    '<button class="btn magenta" onclick="dispensersOutPdf(\'download\')">PDF</button></div>' +
+    '</div>' + pdfButtons("dispensersOutPdf(",'Dispensers Out PDF') + pdfButtons("dispenserHistoryPdf(",'Dispenser Issue / Return PDF') +
     (list.length?list.map(function(d){
       var c=custById(d.customerId);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
@@ -1162,7 +1201,13 @@ function dispenserIssueForm(customerId){
     S.dispensers.push({id:uid(),customerId:cust.id,type:d.type,brand:d.brand,serial:d.serial,deposit:deposit,
       rent:num(d.rent),condition:d.condition,issueDate:date,status:'out',returnDate:'',charge:0,refund:0});
     if(deposit) addCash(date,'in',deposit,'Dispenser Deposit',cust.name);
-    save(); closeSheet(); render(); toast('Dispenser issued');
+    save(); render(); toast('Dispenser issued');
+    receiptSheet('Dispenser Issue Receipt',cust.name,[['Date',fmtDate(date)],['Type',d.type],['Serial',d.serial||'-'],['Deposit',money(deposit)]],
+      {title:'Dispenser Issue Receipt',subtitle:fmtDate(date),meta:[['Customer',cust.name],['Area',cust.area||'-'],['Type',d.type],['Serial',d.serial||'-']],
+       head:['Detail','Amount'],widths:[3,1.4],align:['left','right'],
+       rows:[['Dispenser issued - '+d.type+(d.brand?' '+d.brand:''),money(deposit)]],
+       totals:[['Deposit Received',money(deposit)],['Monthly Rent',money(num(d.rent))]],note:'Thank you.'},
+      'NahrAlFirdous-DispenserIssue-'+todayStr()+'.pdf');
   });
 }
 function dispenserReturnForm(dispenserId){
@@ -1194,7 +1239,13 @@ function dispenserReturnForm(dispenserId){
     disp.charge=num(d.charge); disp.refund=num(d.refund);
     if(disp.charge) addCash(date,'in',disp.charge,'Dispenser Charge',cust?cust.name:'');
     if(disp.refund) addCash(date,'out',disp.refund,'Dispenser Deposit Refund',cust?cust.name:'');
-    save(); closeSheet(); render(); toast('Dispenser returned');
+    save(); render(); toast('Dispenser returned');
+    receiptSheet('Dispenser Return Receipt',cust?cust.name:'',[['Date',fmtDate(date)],['Type',disp.type],['Serial',disp.serial||'-'],['Condition',d.condition]],
+      {title:'Dispenser Return Receipt',subtitle:fmtDate(date),meta:[['Customer',cust?cust.name:''],['Type',disp.type],['Serial',disp.serial||'-'],['Condition',d.condition]],
+       head:['Detail','Amount'],widths:[3,1.4],align:['left','right'],
+       rows:[['Damage / lost charge',money(disp.charge)],['Deposit refund',money(disp.refund)]],
+       totals:[['Charge',money(disp.charge)],['Refund',money(disp.refund)]],note:'Thank you.'},
+      'NahrAlFirdous-DispenserReturn-'+todayStr()+'.pdf');
   });
 }
 
@@ -1202,7 +1253,7 @@ function dispenserReturnForm(dispenserId){
 function stockHtml(){
   var moves=S.stockMoves.slice().reverse().slice(0,30);
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Stock</h1>' +
-    '<button class="btn magenta" onclick="stockPdf(\'download\')">Stock PDF</button></div>' +
+    '</div>' + pdfButtons("stockPdf(",'Stock PDF') +
     '<div class="grid3" style="margin:12px 0">' +
       '<div class="stat" style="text-align:center"><span class="label">Full</span><span class="value magenta" style="display:block;font-size:26px">'+S.stock.full+'</span></div>' +
       '<div class="stat" style="text-align:center"><span class="label">Empty</span><span class="value blue" style="display:block;font-size:26px">'+S.stock.empty+'</span></div>' +
@@ -1238,7 +1289,14 @@ function stockMoveForm(type){
     else if(type==='unload'){ S.stock.full-=full; S.stock.empty-=empty; S.stock.damaged-=damaged; }
     else { S.stock={full:full,empty:empty,damaged:damaged}; }
     S.stockMoves.push({id:uid(),date:date,type:type,full:full,empty:empty,damaged:damaged,vehicle:d.vehicle||'',notes:d.notes||''});
-    save(); closeSheet(); render(); toast(title+' saved');
+    save(); render(); toast(title+' saved');
+    receiptSheet(title+' Receipt',fmtDate(date),[['Full',String(full)],['Empty',String(empty)],['Damaged',String(damaged)],['Vehicle',d.vehicle||'-']],
+      {title:title+' Receipt',subtitle:fmtDate(date),meta:[['Date',fmtDate(date)],['Vehicle',d.vehicle||'-']],
+       head:['Item','Quantity'],widths:[3,1.2],align:['left','right'],
+       rows:[['Full bottles',full],['Empty bottles',empty],['Damaged bottles',damaged],
+             ['Stock now - Full',S.stock.full],['Stock now - Empty',S.stock.empty],['Stock now - Damaged',S.stock.damaged]],
+       totals:[['Full Stock Now',String(S.stock.full)]],note:d.notes||''},
+      'NahrAlFirdous-'+title.replace(/\s+/g,'')+'-'+todayStr()+'.pdf');
   });
 }
 
@@ -1252,7 +1310,7 @@ function cashHtml(){
       '<td class="num"><b>'+money(running)+'</b></td></tr>'; }).reverse();
   var t=todayStr();
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Cash Statement</h1>' +
-    '<button class="btn magenta" onclick="cashPdf(\'download\')">PDF</button></div>' +
+    '</div>' + pdfButtons("cashPdf(",'Cash Statement PDF') +
     '<div class="total-banner" style="margin-top:12px"><div class="label">CASH IN HAND</div><div class="amount">'+money(cashInHand())+'</div>' +
     '<div class="small" style="opacity:.92">Today in: '+money(sumBy(S.cashMoves.filter(function(m){return m.date===t&&m.dir==='in';}),function(m){return m.amount;}))+
     ' · Today out: '+money(sumBy(S.cashMoves.filter(function(m){return m.date===t&&m.dir==='out';}),function(m){return m.amount;}))+'</div></div>' +
@@ -1278,7 +1336,13 @@ function cashMoveForm(kind){
     e.preventDefault(); var d=formData(e.target), amount=num(d.amount);
     if(amount<=0){ toast('Enter amount'); return; }
     addCash(d.date||todayStr(), kind==='expense'?'out':'in', amount, d.category, d.notes);
-    save(); closeSheet(); render(); toast(title+' saved');
+    save(); render(); toast(title+' saved');
+    receiptSheet(title+' Receipt',d.category,[['Date',fmtDate(d.date||todayStr())],['Amount',money(amount)],['Cash in Hand',money(cashInHand())]],
+      {title:title+' Receipt',subtitle:fmtDate(d.date||todayStr()),meta:[['Category',d.category],['Notes',d.notes||'-']],
+       head:['Detail','Amount'],widths:[3,1.4],align:['left','right'],
+       rows:[[d.category+(d.notes?' - '+d.notes:''),money(amount)]],
+       totals:[['Amount',money(amount)],['Cash in Hand',money(cashInHand())]]},
+      'NahrAlFirdous-'+title.replace(/\s+/g,'')+'-'+todayStr()+'.pdf');
   });
 }
 /* ================= reports ================= */
@@ -1408,7 +1472,7 @@ function reportCsv(type){
 /* ================= settings & backup ================= */
 function settingsHtml(){
   var st=S.settings;
-  return '<h1 class="view-title">Settings</h1>' +
+  return '<h1 class="view-title">Settings</h1>' + pdfButtons("setupPdf(",'Settings / Setup Lists PDF') +
   '<form id="settings-form"><div class="card"><div class="bold" style="margin-bottom:12px">Business</div>' +
     field('Business Name','<input name="business" value="'+esc(st.business)+'" />') +
     '<div class="field-row">' +
@@ -1532,7 +1596,7 @@ function buildPdf(doc, logo){
       doc.meta.forEach(function(pair,i){
         var col=i%2, row=Math.floor(i/2), x=M+col*(CW/2);
         text(x,y+row*17,pair[0]+':',9.5,true,'#6B7280');
-        text(x+92,y+row*17,String(pair[1]),9.5,false,'#1B2340');
+        text(x+92,y+row*17,cellText(pair[1],CW/2-100,9.5),9.5,false,'#1B2340');
       });
       y+=Math.ceil(doc.meta.length/2)*17+8;
     }
@@ -1557,7 +1621,7 @@ function buildPdf(doc, logo){
     if(!doc.head||!doc.head.length) return;
     rect(M,y,CW,24,'#1565C0');
     doc.head.forEach(function(h,i){
-      var align=i===0?'left':'right';
+      var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
       text(align==='left'?colX[i]+7:colX[i]+colW[i]-7,y+16,h,9,true,'#FFFFFF',align);
     });
     y+=24;
@@ -1567,7 +1631,7 @@ function buildPdf(doc, logo){
     if(y>H-90){ newPage(); }
     if(ri%2===1) rect(M,y,CW,21,'#F4F6FA');
     row.forEach(function(cell,i){
-      var align=i===0?'left':'right';
+      var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
       text(align==='left'?colX[i]+7:colX[i]+colW[i]-7,y+15,cellText(cell,colW[i]-12,9.5),9.5,false,'#1B2340',align);
     });
     y+=21; line(M,y,W-M,'#EFF2F8');
@@ -1680,8 +1744,24 @@ function couponPdf(recId,mode){
 function creditPdf(mode){ reportPdf('credit',mode); }
 function bottlesOutPdf(mode){ reportPdf('bottles',mode); }
 function dispensersOutPdf(mode){ reportPdf('dispensers',mode); }
-function stockPdf(mode){ reportPdf('stock',mode); }
-function cashPdf(mode){ reportPdf('cash',mode); }
+function stockPdf(mode){
+  var moves=S.stockMoves.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  deliverPdf({title:'Stock Report',subtitle:'As of '+fmtDate(todayStr()),
+    meta:[['Full Bottles',String(S.stock.full)],['Empty Bottles',String(S.stock.empty)],
+          ['Damaged',String(S.stock.damaged)],['Bottles With Customers',String(bottlesOutTotal())],
+          ['Dispensers Out',String(dispensersOutList().length)],['Movements',String(moves.length)]],
+    head:['Date','Movement','Vehicle','Full','Empty','Damaged'],widths:[1.1,1.4,1.4,0.8,0.8,1],
+    align:['left','left','left','right','right','right'],
+    rows:moves.length?moves.map(function(m){return [fmtDate(m.date),m.type,m.vehicle||'-',m.full,m.empty,m.damaged];})
+                      :[['-','No stock movements yet','','','','']],
+    totals:[['Full Stock',String(S.stock.full)],['Empty Stock',String(S.stock.empty)],['Damaged Stock',String(S.stock.damaged)]]},
+    'NahrAlFirdous-StockReport-'+todayStr()+'.pdf',mode);
+}
+function cashPdf(mode){
+  var keep={period:reportFilter.period,from:reportFilter.from,to:reportFilter.to};
+  reportFilter.period='all'; reportFilter.from=''; reportFilter.to='';
+  try{ reportPdf('cash',mode); }finally{ reportFilter.period=keep.period; reportFilter.from=keep.from; reportFilter.to=keep.to; }
+}
 function reportPdf(type,mode){
   var data=reportData(type);
   var widths=data.head.map(function(h,i){ return i===0?2.4:1.2; });
@@ -1691,6 +1771,227 @@ function reportPdf(type,mode){
     head:data.head,widths:widths,rows:data.rows,totals:data.totals},
     'NahrAlFirdous-'+data.title.replace(/\s+/g,'')+'-'+todayStr()+'.pdf',mode);
 }
+
+/* ---- PDF for every screen / feature ---- */
+var lastReceipt=null;
+function receiptSheet(title,sub,summaryRows,doc,filename){
+  lastReceipt={doc:doc,filename:filename};
+  openSheet('<h2>'+esc(title)+'</h2><div class="sub">'+esc(sub||'')+'</div>' +
+    '<div class="summary-box">'+summaryRows.map(function(r){
+      return '<div class="row-between"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>';}).join('')+'</div>' +
+    pdfButtons("lastReceiptPdf(",'Download PDF') +
+    '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+}
+function lastReceiptPdf(mode){ if(lastReceipt) deliverPdf(lastReceipt.doc,lastReceipt.filename,mode); }
+function pdfRowsOrEmpty(rows,cols,msg){
+  if(rows.length) return rows;
+  var r=[msg||'No records']; while(r.length<cols) r.push(''); return [r];
+}
+function dashboardPdf(mode){
+  var t=todayStr(), todaySales=salesOn(t);
+  var saleTotal=sumBy(todaySales,function(x){return x.total;});
+  var days=[],i,d;
+  for(i=6;i>=0;i--){ d=new Date(Date.now()-i*864e5); var ds=todayStr(d);
+    days.push([fmtDate(ds),String(salesOn(ds).length),String(sumBy(salesOn(ds),function(x){return x.qty;})),money(sumBy(salesOn(ds),function(x){return x.total;}))]); }
+  deliverPdf({title:'Dashboard Summary',subtitle:fmtDate(t),
+    meta:[['Date',fmtDate(t)],['Customers',String(S.customers.length)],
+          ['Pending',String(pendingCustomers().length)],['Skipped Today',String(skippedToday().length)],
+          ['Unattended',String(unattendedCustomers().length)],['Cash in Hand',money(cashInHand())]],
+    head:['Date','Bills','Bottles','Sales'],widths:[2,1,1,1.4],align:['left','right','right','right'],
+    rows:days,
+    totals:[["Today's Sale",money(saleTotal)],
+            ['Cash Received Today',money(sumBy(S.cashMoves.filter(function(m){return m.date===t&&m.dir==='in';}),function(m){return m.amount;}))],
+            ['Collections Today',money(sumBy(S.collections.filter(function(c){return c.date===t;}),function(c){return c.amount;}))],
+            ['Credit Balance',money(totalCredit())],['Bottles Out',String(bottlesOutTotal())],
+            ['Dispensers Out',String(dispensersOutList().length)],
+            ['Total Sales (All Time)',money(sumBy(S.sales,function(x){return x.total;}))]]},
+    'NahrAlFirdous-Dashboard-'+t+'.pdf',mode);
+}
+function homePdf(mode){
+  var t=todayStr(), trip=activeTrip();
+  deliverPdf({title:'Home / Trip Summary',subtitle:fmtDate(t),
+    meta:[['Date',fmtDate(t)],['Trip',trip?'In progress':'No active trip'],
+          ['Vehicle',trip?trip.vehicle||'-':'-'],['Salesman',trip?trip.salesman||'-':'-'],
+          ['Trip Started',trip?(fmtDate(trip.date)+' '+(trip.startTime||'')):'-'],
+          ['Start Meter',trip?trip.startMeter||'-':'-']],
+    head:['Item','Count / Amount'],widths:[3,1.6],align:['left','right'],
+    rows:[["Today's sale",money(sumBy(salesOn(t),function(x){return x.total;}))],
+          ['Cash received today',money(sumBy(S.cashMoves.filter(function(m){return m.date===t&&m.dir==='in';}),function(m){return m.amount;}))],
+          ['Collections today',money(sumBy(S.collections.filter(function(c){return c.date===t;}),function(c){return c.amount;}))],
+          ['Pending customers',pendingCustomers().length],['Skipped today',skippedToday().length],
+          ['Unattended customers',unattendedCustomers().length],['Customers',S.customers.length],
+          ['Credit customers',S.customers.filter(function(c){return c.balance>0;}).length],
+          ['Bottles out',bottlesOutTotal()],['Dispensers out',dispensersOutList().length],
+          ['Full stock',S.stock.full],['Empty stock',S.stock.empty],['Damaged stock',S.stock.damaged],
+          ['Cash in hand',money(cashInHand())]],
+    totals:[["Today's Sale",money(sumBy(salesOn(t),function(x){return x.total;}))],['Cash in Hand',money(cashInHand())]]},
+    'NahrAlFirdous-Home-'+t+'.pdf',mode);
+}
+function filteredCustomers(){
+  return visibleCustomers().filter(function(c){
+    return (!custFilter.q || (c.name+' '+(c.phone||'')+' '+(c.area||'')).toLowerCase().indexOf(custFilter.q.toLowerCase())>=0) &&
+           (!custFilter.area || c.area===custFilter.area);
+  }).sort(function(a,b){return a.name.localeCompare(b.name);});
+}
+function customersPdf(mode){
+  var list=filteredCustomers();
+  var filterLabel=(custFilter.area?custFilter.area:'All Areas')+(custFilter.q?' - search: '+custFilter.q:'');
+  deliverPdf({title:'Customers List',subtitle:filterLabel,
+    meta:[['Filter',filterLabel],['Customers Shown',String(list.length)],
+          ['Bottles Out',String(sumBy(list,function(c){return Math.max(0,c.bottlesHeld||0);}))],
+          ['Credit Shown',money(sumBy(list,function(c){return Math.max(0,c.balance||0);}))]],
+    head:['Code','Customer','Area','Phone','Rate','Bottles','Coupons','Balance'],
+    widths:[0.8,2.2,1.2,1.3,0.9,0.8,0.9,1.1],
+    align:['left','left','left','left','right','right','right','right'],
+    rows:pdfRowsOrEmpty(list.map(function(c){return [c.code,c.name,c.area||'-',c.phone||'-',money(c.rate),c.bottlesHeld||0,c.couponsRemaining||0,money(c.balance||0)];}),8,'No customers'),
+    totals:[['Total Customers',String(list.length)],
+            ['Total Credit Balance',money(sumBy(list,function(c){return Math.max(0,c.balance||0);} ))]]},
+    'NahrAlFirdous-Customers-'+todayStr()+'.pdf',mode);
+}
+function customerDetailPdf(customerId,mode){
+  var c=custById(customerId); if(!c) return;
+  var events=[];
+  S.sales.filter(function(x){return x.customerId===customerId;}).forEach(function(x){events.push([fmtDate(x.date),'Sale Bill #'+x.no+' - '+x.qty+' full, '+x.emptyReturned+' empty ('+x.payMode+')',money(x.total)]);});
+  S.collections.filter(function(x){return x.customerId===customerId;}).forEach(function(x){events.push([fmtDate(x.date),'Collection - '+x.mode,money(-x.amount)]);});
+  S.couponSales.filter(function(x){return x.customerId===customerId;}).forEach(function(x){events.push([fmtDate(x.date),'Coupons '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate),money(x.total)]);});
+  S.bottleTx.filter(function(x){return x.customerId===customerId;}).forEach(function(x){events.push([fmtDate(x.date),'Bottle '+(x.type==='issue'?'issued':'returned')+' x '+x.qty,'-']);});
+  S.dispensers.filter(function(x){return x.customerId===customerId;}).forEach(function(x){events.push([fmtDate(x.issueDate),'Dispenser issued - '+x.type+(x.serial?' '+x.serial:'')+' ('+x.status+')',money(x.deposit||0)]);});
+  deliverPdf({title:'Customer Detail',subtitle:c.code,
+    meta:[['Customer',c.name],['Area',c.area||'-'],['Phone',c.phone||'-'],['Address',c.address||'-'],
+          ['Rate',money(c.rate)],['Payment Mode',c.payMode||'-']],
+    head:['Date','History','Amount'],widths:[1.2,4,1.3],align:['left','left','right'],
+    rows:pdfRowsOrEmpty(events,3,'No transactions yet'),
+    totals:[['Balance Due',money(c.balance||0)],['Bottles Held',String(c.bottlesHeld||0)],
+            ['Coupons Remaining',String(c.couponsRemaining||0)],
+            ['Dispensers Held',String(S.dispensers.filter(function(d){return d.customerId===c.id&&d.status==='out';}).length)]]},
+    'NahrAlFirdous-Customer-'+c.code+'.pdf',mode);
+}
+function deliveryPdf(mode){
+  var t=todayStr(), pend=pendingCustomers(), done=salesOn(t);
+  var rows=done.map(function(x){var c=custById(x.customerId);
+    return ['Delivered',c?c.name:'',c?c.area||'-':'-',x.qty,x.emptyReturned,money(x.total)];})
+    .concat(pend.map(function(c){return ['Pending',c.name,c.area||'-','','',money(c.balance||0)];}));
+  deliverPdf({title:'Delivery / Sale - '+fmtDate(t),subtitle:done.length+' delivered, '+pend.length+' pending',
+    meta:[['Date',fmtDate(t)],['Delivered',String(done.length)],['Pending',String(pend.length)],
+          ['Skipped',String(skippedToday().length)]],
+    head:['Status','Customer','Area','Full','Empty','Amount / Balance'],widths:[1.1,2.4,1.2,0.8,0.8,1.4],
+    align:['left','left','left','right','right','right'],
+    rows:pdfRowsOrEmpty(rows,6,'No customers'),
+    totals:[['Bottles Delivered',String(sumBy(done,function(x){return x.qty;}))],
+            ['Empty Returned',String(sumBy(done,function(x){return x.emptyReturned;}))],
+            ["Today's Sale",money(sumBy(done,function(x){return x.total;}))]]},
+    'NahrAlFirdous-Delivery-'+t+'.pdf',mode);
+}
+function pendingPdf(kind,mode){
+  var title,list;
+  if(kind==='skipped'){ title='Skipped Today';
+    list=skippedToday().map(function(x){var c=custById(x.customerId);return c?{c:c,note:x.reason}:null;}).filter(Boolean);
+  } else if(kind==='unattended'){ title='Unattended Customers';
+    list=unattendedCustomers().map(function(c){return {c:c,note:'No delivery in last 7 days'};});
+  } else { title='Pending Customers';
+    list=pendingCustomers().map(function(c){return {c:c,note:'Not visited today'};}); }
+  deliverPdf({title:title,subtitle:fmtDate(todayStr()),
+    meta:[['Date',fmtDate(todayStr())],['Customers',String(list.length)]],
+    head:['Customer','Area','Phone','Balance','Bottles','Note'],widths:[2.2,1.2,1.3,1.1,0.8,2],
+    align:['left','left','left','right','right','left'],
+    rows:pdfRowsOrEmpty(list.map(function(x){return [x.c.name,x.c.area||'-',x.c.phone||'-',money(x.c.balance||0),x.c.bottlesHeld||0,x.note||''];}),6,'Nothing here - all clear'),
+    totals:[['Total Customers',String(list.length)],
+            ['Total Balance',money(sumBy(list,function(x){return Math.max(0,x.c.balance||0);} ))]]},
+    'NahrAlFirdous-'+title.replace(/\s+/g,'')+'-'+todayStr()+'.pdf',mode);
+}
+function couponsListPdf(mode){
+  var list=S.couponSales.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  deliverPdf({title:'Coupons List (All Time)',subtitle:list.length+' sales',
+    meta:[['Coupon Sales',String(list.length)],
+          ['Paid Coupons',String(sumBy(list,function(x){return x.paidQty;}))],
+          ['Free Leaflets',String(sumBy(list,function(x){return x.freeQty||0;}))],
+          ['Total Amount',money(sumBy(list,function(x){return x.total;}))]],
+    head:['Date','Customer','Paid','Free','Rate','Amount','Total','Serial'],
+    widths:[1.1,2.2,0.7,0.7,0.9,1.1,1.1,1.2],
+    align:['left','left','right','right','right','right','right','left'],
+    rows:pdfRowsOrEmpty(list.map(function(x){var c=custById(x.customerId);
+      return [fmtDate(x.date),c?c.name:'',x.paidQty,x.freeQty||0,money(x.rate),money(x.amount),money(x.total),
+              x.serialFrom?(x.serialFrom+'-'+x.serialTo):'-'];}),8,'No coupon sales yet'),
+    totals:[['Paid Coupons',String(sumBy(list,function(x){return x.paidQty;}))],
+            ['Total Coupon Sales',money(sumBy(list,function(x){return x.total;}))]],
+    note:'Amount = customer rate x paid coupons. Free leaflets are not charged.'},
+    'NahrAlFirdous-Coupons-'+todayStr()+'.pdf',mode);
+}
+function collectionsListPdf(mode){
+  var list=S.collections.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  var t=todayStr();
+  deliverPdf({title:'Collections List (All Time)',subtitle:list.length+' collections',
+    meta:[['Collections',String(list.length)],
+          ['Collected Today',money(sumBy(list.filter(function(x){return x.date===t;}),function(x){return x.amount;}))],
+          ['Credit Balance',money(totalCredit())],['Total Collected',money(sumBy(list,function(x){return x.amount;}))]],
+    head:['Date','Customer','Mode','Cheque / Bank','Amount'],widths:[1.1,2.4,1.3,1.8,1.3],
+    align:['left','left','left','left','right'],
+    rows:pdfRowsOrEmpty(list.map(function(x){var c=custById(x.customerId);
+      return [fmtDate(x.date),c?c.name:'',x.mode,(x.chequeNo||'')+(x.bank?' '+x.bank:''),money(x.amount)];}),5,'No collections yet'),
+    totals:[['Total Collected',money(sumBy(list,function(x){return x.amount;}))]]},
+    'NahrAlFirdous-Collections-'+todayStr()+'.pdf',mode);
+}
+function collectionPdf(id,mode){
+  var x=S.collections.find(function(r){return r.id===id;}); if(!x) return;
+  var c=custById(x.customerId);
+  deliverPdf({title:'Collection Receipt',subtitle:fmtDate(x.date),
+    meta:[['Customer',c?c.name:''],['Area',c?c.area||'-':'-'],['Mode',x.mode],['Phone',c?c.phone||'-':'-']],
+    head:['Detail','Amount'],widths:[3,1.4],align:['left','right'],
+    rows:[['Payment received'+(x.chequeNo?' - Cheque '+x.chequeNo:'')+(x.bank?' - '+x.bank:''),money(x.amount)]],
+    totals:[['Amount Received',money(x.amount)],['Balance Due Now',money(c?c.balance||0:0)]],
+    note:'Thank you for your payment.'},
+    'NahrAlFirdous-CollectionReceipt-'+x.date+'.pdf',mode);
+}
+function bottleHistoryPdf(mode){
+  var list=S.bottleTx.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  deliverPdf({title:'Bottle Issue / Return History',subtitle:list.length+' entries',
+    meta:[['Entries',String(list.length)],['Bottles Out Now',String(bottlesOutTotal())],
+          ['Issued',String(sumBy(list.filter(function(x){return x.type==='issue';}),function(x){return x.qty;}))],
+          ['Returned',String(sumBy(list.filter(function(x){return x.type==='return';}),function(x){return x.qty;}))]],
+    head:['Date','Customer','Type','Qty','Deposit / Charge','Refund'],widths:[1.1,2.4,1.1,0.8,1.5,1.1],
+    align:['left','left','left','right','right','right'],
+    rows:pdfRowsOrEmpty(list.map(function(x){var c=custById(x.customerId);
+      return [fmtDate(x.date),c?c.name:'',x.type==='issue'?'Issue':'Return'+(x.returnType?' ('+x.returnType+')':''),x.qty,
+              money((x.deposit||0)+(x.charge||0)),money(x.refund||0)];}),6,'No bottle issue/return yet'),
+    totals:[['Bottles Out Now',String(bottlesOutTotal())]]},
+    'NahrAlFirdous-BottleIssueReturn-'+todayStr()+'.pdf',mode);
+}
+function dispenserHistoryPdf(mode){
+  var list=S.dispensers.slice().sort(function(a,b){return a.issueDate<b.issueDate?-1:1;});
+  deliverPdf({title:'Dispenser Issue / Return History',subtitle:list.length+' dispensers',
+    meta:[['Dispensers',String(list.length)],['Out Now',String(dispensersOutList().length)],
+          ['Returned',String(list.filter(function(d){return d.status==='returned';}).length)],
+          ['Deposit Held (Out)',money(sumBy(dispensersOutList(),function(d){return d.deposit||0;}))]],
+    head:['Customer','Type','Serial','Issued','Status','Returned','Deposit'],
+    widths:[2.2,1.4,1.1,1.1,1,1.1,1.1],
+    align:['left','left','left','left','left','left','right'],
+    rows:pdfRowsOrEmpty(list.map(function(d){var c=custById(d.customerId);
+      return [c?c.name:'',d.type,d.serial||'-',fmtDate(d.issueDate),d.status,
+              d.returnDate?fmtDate(d.returnDate):'-',money(d.deposit||0)];}),7,'No dispensers yet'),
+    totals:[['Dispensers Out Now',String(dispensersOutList().length)]]},
+    'NahrAlFirdous-DispenserIssueReturn-'+todayStr()+'.pdf',mode);
+}
+function setupPdf(mode){
+  var st=S.settings, rows=[];
+  rows.push(['Business',st.business]); rows.push(['Phone',st.phone||'-']); rows.push(['TRN',st.trn||'-']);
+  rows.push(['VAT %',String(st.vatRate)]); rows.push(['Bottle Price',money(st.bottlePrice)]);
+  rows.push(['Bottle Deposit',money(st.bottleDeposit)]); rows.push(['Default Coupon Rate',money(st.couponRate)]);
+  rows.push(['Leaflets per Coupon Book',String(st.couponLeaflets)]);
+  rows.push(['Daily Sales Target',money(st.targetSale)]); rows.push(['Daily Collection Target',money(st.targetCollection)]);
+  (st.areas||[]).forEach(function(a){rows.push(['Area / Beat',a]);});
+  (st.vehicles||[]).forEach(function(v){rows.push(['Vehicle',v]);});
+  (st.salesmen||[]).forEach(function(v){rows.push(['Salesman',v]);});
+  (st.salesmanUsers||[]).forEach(function(v){rows.push(['Salesman Login',v]);});
+  deliverPdf({title:'Settings / Setup Lists',subtitle:fmtDate(todayStr()),
+    meta:[['Business',st.business],['Areas',String((st.areas||[]).length)],
+          ['Vehicles',String((st.vehicles||[]).length)],['Salesmen',String((st.salesmen||[]).length)]],
+    head:['Setting','Value'],widths:[2.4,3.4],align:['left','left'],
+    rows:rows,
+    totals:[['Customers',String(S.customers.length)],['Areas',String((st.areas||[]).length)]],
+    note:'Passwords and secret keys are never included in this PDF.'},
+    'NahrAlFirdous-Settings-'+todayStr()+'.pdf',mode);
+}
+
 function statementPdfForm(customerId){
   var c=custById(customerId); if(!c) return;
   openSheet('<h2>Customer Statement PDF</h2><div class="sub">'+esc(c.name)+' · Balance '+money(c.balance||0)+'</div>' +
@@ -1752,7 +2053,15 @@ function statementPdf(c,from,to,label,mode){
    local cache works offline, changes queue and push when back online,
    latest updated_at wins with a version check so nothing is silently lost. */
 var SB_CFG_KEY='nahr-al-firdous-supabase', SB_SES_KEY='nahr-al-firdous-session', SB_META_KEY='nahr-al-firdous-syncmeta';
-function sbConfig(){ var d={url:'https://gqgqplophrxstcuabprw.supabase.co',key:'sb_publishable_0MSS_6APtw2oAmPkt1VEig_igj4wx3Q'}; try{ var c=JSON.parse(localStorage.getItem(SB_CFG_KEY))||{}; if(!c.url||!c.key) return d; return c; }catch(e){ return d; } }
+var SB_DEFAULT={url:'https://gqgqplophrxstcuabprw.supabase.co',key:'sb_publishable_0MSS_6APtw2oAmPkt1VEig_igj4wx3Q'};
+function sbConfig(){
+  var cfg={};
+  try{ cfg=JSON.parse(localStorage.getItem(SB_CFG_KEY))||{}; }catch(e){ cfg={}; }
+  if(cfg.localOnly) return cfg;
+  if(!cfg.url) cfg.url=SB_DEFAULT.url;
+  if(!cfg.key) cfg.key=SB_DEFAULT.key;
+  return cfg;
+}
 function sbSaveConfig(cfg){ localStorage.setItem(SB_CFG_KEY,JSON.stringify(cfg)); }
 function supabaseConfigured(){ var c=sbConfig(); return !!(c.url&&c.key); }
 function sbSession(){ try{ return JSON.parse(localStorage.getItem(SB_SES_KEY)); }catch(e){ return null; } }
