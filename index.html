@@ -707,6 +707,34 @@ header.topbar .brand .name{font-size:15px}
 .report-amt .v{font-size:17px;font-weight:800;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
 @media(max-width:360px){.report-big{font-size:21px}.report-headline{font-size:26px}}
 
+/* ---------- EASY 1-TAP CONFIRM: usual sale / take money, pre-filled ---------- */
+.qc-name{font-size:24px;font-weight:800;line-height:1.2;color:var(--navy);overflow-wrap:anywhere}
+.qc-line{font-size:15.5px;font-weight:600;color:var(--muted);line-height:1.5;margin-top:4px}
+.qc-total{font-size:34px;font-weight:800;color:var(--navy);text-align:center;line-height:1.15;margin:10px 0 2px;overflow-wrap:anywhere}
+.qc-step{display:grid;grid-template-columns:64px 1fr 64px;gap:9px;align-items:stretch;margin:12px 0}
+.qc-step button{background:linear-gradient(135deg,var(--emerald),var(--navy));color:#fff;border-radius:14px;font-size:32px;font-weight:800;min-height:68px;line-height:1}
+.qc-step .qty{background:#DDEEEC;border:2px solid #BFDCD8;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--navy);padding:5px 2px}
+.qc-step .qty b{font-size:34px;line-height:1.05}
+.qc-step .qty span{font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:.04em}
+.qc-empty{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#EFF6F5;border:1.5px solid #BFDCD8;border-radius:14px;padding:8px 10px 8px 14px;margin:0 0 10px;font-size:15px;font-weight:700;color:var(--navy)}
+.qc-empty .stepper{display:flex;align-items:center;gap:8px;flex:none}
+.qc-empty .stepper button{width:46px;height:46px;border-radius:12px;background:#fff;border:2px solid var(--emerald);color:var(--navy);font-size:24px;font-weight:800;line-height:1}
+.qc-empty .stepper b{font-size:22px;min-width:26px;text-align:center}
+.qc-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}
+.qc-modes button{background:#fff;border:2px solid #BFDCD8;color:var(--navy);border-radius:14px;min-height:60px;font-size:16.5px;font-weight:800;padding:7px 3px;line-height:1.2}
+.qc-modes button small{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px}
+.qc-modes button.active{background:linear-gradient(135deg,var(--emerald),var(--navy));border-color:var(--navy);color:#fff}
+.qc-modes button.active small{color:var(--gold-light)}
+.qc-warn{background:#FDECEC;color:#A51212;border:2px solid var(--red);border-radius:14px;font-size:15px;font-weight:700;line-height:1.45;padding:10px 12px;margin:10px 0}
+.qc-info{background:#EFF6F5;color:var(--navy);border:1.5px solid #BFDCD8;border-radius:14px;font-size:15px;font-weight:600;line-height:1.5;padding:10px 12px;margin:10px 0;text-align:center}
+.qc-confirm{width:100%;border-radius:16px;color:#fff;font-size:21px;font-weight:800;min-height:68px;padding:11px 8px;line-height:1.2;margin-top:12px}
+.qc-confirm.green{background:var(--green)} .qc-confirm.navy{background:linear-gradient(135deg,var(--emerald),var(--navy))}
+.qc-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.qc-row button{border-radius:14px;background:#fff;color:var(--navy);border:2px solid #BFDCD8;font-size:15.5px;font-weight:800;min-height:54px;padding:8px 6px}
+.qc-amt{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
+.qc-amt button{background:#FFF7EE;border:2px solid var(--gold-light);color:var(--navy);border-radius:13px;min-height:52px;font-size:15px;font-weight:800;padding:5px 2px}
+.qc-confirm:focus-visible,.qc-row button:focus-visible,.qc-modes button:focus-visible,.qc-step button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.toast .toast-undo{flex:none;background:#fff;color:var(--navy);border-radius:99px;padding:7px 14px;font-weight:800;font-size:13.5px;min-height:38px}
 @media print{
   body>*{display:none!important}
   #print-area{display:block!important;padding:24px}
@@ -2319,10 +2347,10 @@ function quickActionsHtml(){
   return '<div class="quick-head"><span class="qt">What do you want to do?</span>' +
     '<span class="qs">Only daily work \u2014 tap one</span></div>' +
     '<div class="quick-grid">' +
-    qa('delivery','magenta','Sell Bottles','New sale \u2014 step by step, very easy','saleForm()',true) +
+    qa('delivery','magenta','Sell Bottles','Tap a customer, then CONFIRM \u2014 all auto-filled','saleForm()',true) +
     qa('clock','amber','Today\u2019s Customers',left+' left to visit today',"go('delivery')") +
-    qa('load','green','Load Bottles','Full bottles into the vehicle',"stockLoadForm('loading')") +
-    qa('collection','green','Take Money','Collect payment from a customer','collectionForm()') +
+    qa('load','green','Load Bottles','Last load filled for you \u2014 check and Save',"stockLoadForm('loading')") +
+    qa('collection','green','Take Money','Tap a name \u2014 full due amount is ready','collectionForm()') +
     '</div>' +
     (recent.length&&S.sales.length
       ? '<div class="quick-head"><span class="qt" style="font-size:17px">Sell again \u2014 tap a name</span>' +
@@ -2346,6 +2374,183 @@ function homeSearchSubmit(e,form){
   custFilter.day='all'; custFilter.area=''; custFilter.archived=false;
   closeSheet(); go('customers');
   return false;
+}
+
+/* ================= EASY: 1-TAP USUAL ACTIONS =================
+   Sell / Take Money on a customer open one pre-filled confirm sheet:
+   usual bottles, empty = full (automatic), customer's payment type,
+   full due amount. One tap on CONFIRM saves. The full form is one
+   tap away for special cases (date, cheque, notes...). Skip is
+   1 tap with Undo. No typing needed for daily work. */
+var qcSale=null, qcMoney=null, lastSkipId=null, lastMoneyId=null;
+function qcPayMode(c){ return ['Cash','Coupon','Credit'].indexOf(c.payMode)>=0?c.payMode:'Cash'; }
+function qcTotals(c,qty){
+  var rate=num(c.rate), amount=qty*rate, vat=amount*num(S.settings.vatRate)/100;
+  return {qty:qty,rate:rate,amount:amount,vat:vat,total:amount+vat};
+}
+function toastAction(msg,label,action){
+  var r=document.getElementById('toast-root'); if(!r){ toast(msg); return; }
+  r.innerHTML='<div class="toast ok" role="status"><span class="toast-ic">\u2713</span><span>'+esc(msg)+'</span>' +
+    '<button type="button" class="toast-undo" onclick="'+action+'">'+esc(label)+'</button></div>';
+  clearTimeout(_toastTimer); _toastTimer=setTimeout(function(){r.innerHTML='';},7000);
+}
+/* ---- Sell: tap Sell -> CONFIRM (usual sale, all auto-filled) ---- */
+function saleForm(customerId,orderId){
+  var c=customerId?custById(customerId):null;
+  if(c&&!orderId){ qcSell(c.id); return; }
+  saleFormFull(customerId,orderId);
+}
+function qcSell(id){
+  var c=custById(id); if(!c){ saleFormFull(); return; }
+  qcSale={id:id,qty:c.usualQty||1,empty:c.usualQty||1,emptyTouched:false,
+    mode:qcPayMode(c),overWarned:false,couponWarned:false};
+  openSheet(qcSellHtml());
+}
+function qcSellHtml(){
+  var st=qcSale, c=custById(st.id), t=qcTotals(c,st.qty);
+  var vf=bottleFlowStats(todayStr(),todayStr()), over=st.qty>vf.remainingFull;
+  var couponShort=st.mode==='Coupon'&&st.qty>(c.couponsRemaining||0);
+  var payLine=st.mode==='Cash'?'Take '+money(t.total)+' cash now'
+    : st.mode==='Coupon'?'Use '+st.qty+' coupon(s) \u00b7 '+(c.couponsRemaining||0)+' left'
+    : 'Pay later \u00b7 '+money(t.total)+' added to due';
+  return '<div class="qc-name">Sell \u2014 '+esc(c.name)+'</div>' +
+    '<div class="qc-line">'+esc(c.area||'No area')+' \u00b7 Rate '+money(c.rate)+' \u00b7 Bottles with customer '+(c.bottlesHeld||0)+
+      ((c.balance||0)>0?' \u00b7 Due '+money(c.balance):'')+'</div>' +
+    '<div class="qc-step"><button type="button" aria-label="One bottle less" onclick="qcSellQty(-1)">\u2212</button>' +
+      '<div class="qty"><b>'+st.qty+'</b><span>Full bottles</span></div>' +
+      '<button type="button" aria-label="One bottle more" onclick="qcSellQty(1)">+</button></div>' +
+    '<div class="qc-empty"><span>Empty bottles taken back<br/><small style="color:var(--muted);font-weight:600">Same as full, automatic</small></span>' +
+      '<span class="stepper"><button type="button" aria-label="One empty less" onclick="qcSellEmpty(-1)">\u2212</button>' +
+      '<b>'+st.empty+'</b><button type="button" aria-label="One empty more" onclick="qcSellEmpty(1)">+</button></span></div>' +
+    (over?'<div class="qc-warn">Warning: only '+vf.remainingFull+' full bottle(s) left in the vehicle, but this sale is '+st.qty+'. Check the load first.</div>'
+      :'<div class="qc-info">Full bottles left in vehicle: <b>'+vf.remainingFull+'</b> \u2192 after sale <b>'+(vf.remainingFull-st.qty)+'</b></div>') +
+    '<div class="qc-modes">' +
+      [['Cash','Money now'],['Coupon','Use coupons'],['Credit','Pay later']].map(function(m){
+        return '<button type="button" class="'+(st.mode===m[0]?'active':'')+'" onclick="qcSellMode(\''+m[0]+'\')">'+
+          m[0]+'<small>'+m[1]+'</small></button>';
+      }).join('') + '</div>' +
+    (couponShort?'<div class="qc-warn">Warning: customer has only '+(c.couponsRemaining||0)+' coupon(s) left, but this sale needs '+st.qty+'. Choose Cash or Credit, sell fewer bottles, or tap CONFIRM ANYWAY.</div>':'') +
+    '<div class="qc-total">'+money(t.total)+'</div>' +
+    '<div class="qc-line" style="text-align:center">'+payLine+'</div>' +
+    '<button type="button" class="qc-confirm green" onclick="qcConfirmSale()">'+
+      ((over&&st.overWarned)||(couponShort&&st.couponWarned)?'CONFIRM ANYWAY':'CONFIRM SALE')+'</button>' +
+    '<div class="qc-row"><button type="button" onclick="closeSheet()">Cancel</button>' +
+      '<button type="button" onclick="saleFormFull(\''+c.id+'\')">Full Sale Form</button></div>';
+}
+function qcSellQty(d){
+  qcSale.qty=Math.max(1,Math.min(99,qcSale.qty+d));
+  if(!qcSale.emptyTouched) qcSale.empty=qcSale.qty;
+  qcSale.overWarned=false; qcSale.couponWarned=false; openSheet(qcSellHtml());
+}
+function qcSellEmpty(d){
+  qcSale.empty=Math.max(0,Math.min(99,qcSale.empty+d));
+  qcSale.emptyTouched=true; openSheet(qcSellHtml());
+}
+function qcSellMode(m){ qcSale.mode=m; qcSale.couponWarned=false; openSheet(qcSellHtml()); }
+function qcConfirmSale(){
+  var st=qcSale, cust=custById(st.id); if(!cust){ closeSheet(); return; }
+  var t=qcTotals(cust,st.qty), qty=st.qty, empty=st.empty, date=todayStr();
+  var vf=bottleFlowStats(date,date);
+  if(qty>vf.remainingFull&&!st.overWarned){
+    st.overWarned=true; openSheet(qcSellHtml());
+    toast('Warning: only '+vf.remainingFull+' full bottles left in the vehicle \u2014 tap CONFIRM ANYWAY if this is correct');
+    return;
+  }
+  if(st.mode==='Coupon'&&qty>(cust.couponsRemaining||0)&&!st.couponWarned){
+    st.couponWarned=true; openSheet(qcSellHtml());
+    toast('Warning: only '+(cust.couponsRemaining||0)+' coupon(s) left, this sale needs '+qty+' \u2014 choose Cash/Credit or tap CONFIRM ANYWAY');
+    return;
+  }
+  var paid=st.mode==='Cash'?t.total:0, couponUsed=st.mode==='Coupon'?qty:0;
+  var due=st.mode==='Credit'?t.total:0;
+  S.counters.invoice++;
+  var sale={id:uid(),no:S.counters.invoice,date:date,customerId:cust.id,qty:qty,emptyReturned:empty,
+    rate:t.rate,amount:t.amount,vat:t.vat,roundOff:0,total:t.total,payMode:st.mode,
+    paid:paid,couponUsed:couponUsed,balanceDue:due,notes:'',createdBy:currentUser().email,
+    salesman:'',productName:'Water Bottle',orderId:'',createdAt:new Date().toISOString(),gps:null};
+  S.sales.push(sale);
+  cust.bottlesHeld=(cust.bottlesHeld||0)+qty-empty;
+  if(couponUsed) cust.couponsRemaining=Math.max(0,(cust.couponsRemaining||0)-couponUsed);
+  if(due>0) cust.balance=(cust.balance||0)+due;
+  S.stock.full-=qty; S.stock.empty+=empty;
+  if(paid>0) addCash(date,'in',paid,'Sale','Bill #'+sale.no+' · '+cust.name);
+  sale.bottlesWithCustomer=cust.bottlesHeld; sale.customerBalance=cust.balance||0;
+  logAudit('Created','Sale','Bill #'+sale.no+' · '+cust.name+' · '+qty+' bottles · '+money(t.total));
+  save(); closeSheet(); render();
+  getGps(function(gps){ if(gps){ sale.gps=gps; save(); } });
+  toastAction('Bill #'+sale.no+' saved \u00b7 '+cust.name,'Invoice',"showInvoice('"+sale.id+"')");
+}
+/* ---- Skip: 1 tap, with Undo ---- */
+function skipForm(customerId){
+  var c=custById(customerId); if(!c) return;
+  var rec={id:uid(),date:todayStr(),customerId:customerId,reason:'Customer not available'};
+  S.skips.push(rec); lastSkipId=rec.id;
+  logAudit('Skipped','Customer',c.name+' · Customer not available');
+  save(); closeSheet(); render();
+  toastAction(c.name+' skipped for today','Undo','undoSkip()');
+}
+function undoSkip(){
+  if(!lastSkipId) return;
+  S.skips=S.skips.filter(function(s){return s.id!==lastSkipId;});
+  lastSkipId=null; save(); render(); toast('Skip removed \u2014 customer is back');
+}
+/* ---- Take Money: tap -> CONFIRM (full due, cash, pre-filled) ---- */
+function collectionForm(customerId){
+  var c=customerId?custById(customerId):null;
+  if(c){ qcMoneyOpen(c.id); return; }
+  collectionFormFull(customerId);
+}
+function qcMoneyOpen(id){
+  var c=custById(id); if(!c){ collectionFormFull(); return; }
+  var amount=(c.balance||0)>0?Math.round(c.balance*100)/100
+    :Math.round(qcTotals(c,c.usualQty||1).total*100)/100;
+  qcMoney={id:id,amount:amount};
+  openSheet(qcMoneyHtml());
+}
+function qcMoneyHtml(){
+  var st=qcMoney, c=custById(st.id);
+  return '<div class="qc-name">Take Money \u2014 '+esc(c.name)+'</div>' +
+    '<div class="qc-line">'+((c.balance||0)>0?'Money due: <b>'+money(c.balance)+'</b> \u2014 full amount is ready'
+      :'No money due \u2014 this will be an advance payment')+'</div>' +
+    '<div class="qc-total">'+money(st.amount)+'</div>' +
+    '<div class="qc-amt">' +
+      [-5,-1,1,5].map(function(d){
+        return '<button type="button" onclick="qcMoneyDelta('+d+')">'+(d<0?'\u2212':'+')+' AED '+Math.abs(d)+'</button>';
+      }).join('') + '</div>' +
+    '<div class="qc-info">Cash payment. Cheque or bank? Tap Full Form.</div>' +
+    '<button type="button" class="qc-confirm navy" onclick="qcConfirmMoney()">CONFIRM MONEY</button>' +
+    '<div class="qc-row"><button type="button" onclick="closeSheet()">Cancel</button>' +
+      '<button type="button" onclick="collectionFormFull(\''+c.id+'\')">Full Form</button></div>';
+}
+function qcMoneyDelta(d){
+  qcMoney.amount=Math.max(0,Math.round((qcMoney.amount+d)*100)/100);
+  openSheet(qcMoneyHtml());
+}
+function qcConfirmMoney(){
+  var st=qcMoney, cust=custById(st.id); if(!cust){ closeSheet(); return; }
+  if(st.amount<=0){ toast('Enter amount \u2014 tap + AED 5'); return; }
+  var rec={id:uid(),date:todayStr(),customerId:cust.id,amount:st.amount,mode:'Cash',
+    chequeNo:'',chequeDate:'',bank:'',notes:'',createdBy:currentUser().email,collectedBy:''};
+  S.collections.push(rec); lastMoneyId=rec.id;
+  cust.balance=(cust.balance||0)-st.amount;
+  addCash(todayStr(),'in',st.amount,'Collection',cust.name);
+  logAudit('Created','Collection',cust.name+' · '+money(st.amount)+' · Cash');
+  save(); closeSheet(); render();
+  toastAction('Money saved \u00b7 Balance '+money(cust.balance||0),'Undo','undoMoney()');
+}
+function undoMoney(){
+  var rec=S.collections.find(function(x){return x.id===lastMoneyId;});
+  if(!rec) return;
+  var cust=custById(rec.customerId);
+  S.collections=S.collections.filter(function(x){return x.id!==rec.id;});
+  if(cust) cust.balance=(cust.balance||0)+rec.amount;
+  for(var i=S.cashMoves.length-1;i>=0;i--){
+    var m=S.cashMoves[i];
+    if(m.category==='Collection'&&m.amount===rec.amount&&m.date===rec.date){ S.cashMoves.splice(i,1); break; }
+  }
+  lastMoneyId=null;
+  logAudit('Deleted','Collection',(cust?cust.name:'')+' · '+money(rec.amount)+' · Undo');
+  save(); render(); toast('Money removed \u2014 balance is back');
 }
 
 /* ================= dashboard ================= */
@@ -2722,7 +2927,7 @@ function customerRow(c){
     custKeyStats(c, st) +
     '<div class="actions"><button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell</button>' +
     '<button class="btn skip" onclick="skipForm(\''+c.id+'\')">Skip</button>' +
-    '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take Money</button></div>' +
+    '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">'+((c.balance||0)>0?'Take '+money(c.balance):'Take Money')+'</button></div>' +
     '<div class="actions"><button class="btn ghost block small" onclick="customerDetail(\''+c.id+'\')">Full Detail \u203a</button></div>' +
     '</div>';
 }
@@ -3037,7 +3242,7 @@ function pendingHtml(kind){
     (list.length?list.map(function(c){return (c._reason?'<div class="note-box" style="margin-bottom:6px">Skip reason: '+esc(c._reason)+'</div>':'')+customerRow(c);}).join('')
       :'<div class="empty"><div class="big">Nothing here</div>All clear for '+esc(kind==='skipped'?r.label:fmtDateDay(target))+'.<br><button class="btn magenta" onclick="go(\'delivery\')">Today\'s Customers</button></div>');
 }
-function skipForm(customerId){
+function skipFormFull(customerId){
   var c=custById(customerId);
   openSheet('<h2>Skip Customer</h2><div class="sub">'+esc(c?c.name:'')+' \u2014 tap SKIP. They stay for next time.</div><form id="skip-form">' +
     field('Reason','<select name="reason"><option>Customer not available</option><option>Shop / office closed</option><option>Has enough stock</option><option>Will order later</option><option>Other</option></select>') +
@@ -3051,7 +3256,7 @@ function skipForm(customerId){
 }
 
 /* ================= sale bill ================= */
-function saleForm(customerId,orderId){
+function saleFormFull(customerId,orderId){
   var linkedOrder=orderId?S.orders.find(function(x){return x.id===orderId;}):null;
   if(!S.customers.length){
     openSheet('<h2>Sell Bottles</h2><div class="sub">Add a customer first. Then selling is step by step.</div><button class="btn magenta block" onclick="customerForm()">+ Add Customer</button>');
@@ -3062,11 +3267,10 @@ function saleForm(customerId,orderId){
   var pickList=sortRecentCustomers(visibleCustomers().filter(function(x){return x.active!==false&&!x.deleted;}));
   if(c&&!pickList.some(function(x){return x.id===c.id;})) pickList=[c].concat(pickList);
   openSheet('<h2>Sell Bottles'+(linkedOrder?' · Order #'+linkedOrder.no:'')+'</h2>' +
-  '<div class="sub">3 easy steps. Most things fill in for you.</div>' +
+  '<div class="sub">Tap a customer, then SAVE BILL. Everything fills in for you.</div>' +
   '<div class="wiz-steps" aria-label="Sale steps">' +
     '<span class="wiz-dot" id="wiz-dot-1"><b>1</b>Customer</span>' +
-    '<span class="wiz-dot" id="wiz-dot-2"><b>2</b>Bottles</span>' +
-    '<span class="wiz-dot" id="wiz-dot-3"><b>3</b>Pay &amp; Save</span></div>' +
+    '<span class="wiz-dot" id="wiz-dot-2"><b>2</b>Bottles, Pay &amp; Save</span></div>' +
   '<form id="sale-form">' +
   /* STEP 1 customer */
   '<section class="wiz-step" data-wiz="1">' +
@@ -3090,10 +3294,10 @@ function saleForm(customerId,orderId){
       field('Customer','<select name="customerId" id="sale-customer">'+customerOptions(customerId)+'</select>') +
     '</details>' +
   '</section>' +
-  /* STEP 2 bottles */
+  /* STEP 2 bottles + payment + save on one screen (fewer taps) */
   '<section class="wiz-step" data-wiz="2" style="display:none">' +
-    '<p class="wiz-title">How many bottles?</p>' +
-    '<p class="wiz-sub">Use + and \u2212. Empty bottles fill in by themselves.</p>' +
+    '<p class="wiz-title">Bottles, pay &amp; save</p>' +
+    '<p class="wiz-sub">Usual bottles and payment are filled for you. Check, then tap SAVE BILL.</p>' +
     '<div class="selected-note" id="sale-cust-selected-2" style="display:none"></div>' +
     field('Full bottles given *','<input name="qty" id="sale-qty" type="number" step="1" min="0" value="'+startQty+'" required />') +
     field('Empty bottles taken back','<input name="emptyReturned" id="sale-empty" type="number" step="1" min="0" value="'+startQty+'" />','Same as full bottles, automatically') +
@@ -3103,12 +3307,6 @@ function saleForm(customerId,orderId){
       field('Price for 1 bottle (AED)','<input name="rate" id="sale-rate" type="number" step="0.25" min="0" value="'+(c?c.rate:S.settings.bottlePrice)+'" />','From the customer') +
       field('Date','<input name="date" id="sale-date" type="date" value="'+todayStr()+'" />','Today is ready') +
     '</div></details>' +
-  '</section>' +
-  /* STEP 3 payment + save together (fewer taps) */
-  '<section class="wiz-step" data-wiz="3" style="display:none">' +
-    '<p class="wiz-title">Pay &amp; save</p>' +
-    '<p class="wiz-sub">Tap how they pay. Money fills in. Then tap SAVE BILL.</p>' +
-    '<div class="selected-note" id="sale-cust-selected-4" style="display:none"></div>' +
     field('Payment','<div class="seg pay-seg" id="sale-payseg">' +
       [['Cash','Money now'],['Coupon','Use coupons'],['Credit','Pay later']].map(function(m){
         return '<button type="button" data-mode="'+m[0]+'" class="'+((c?c.payMode:'Cash')===m[0]?'active':'')+'">'+m[0]+'<small>'+m[1]+'</small></button>';
@@ -3215,24 +3413,23 @@ function saleForm(customerId,orderId){
     });
   }
   function showStep(n){
-    wizStep=Math.max(1,Math.min(3,n));
+    wizStep=Math.max(1,Math.min(2,n));
     document.querySelectorAll('.wiz-step').forEach(function(sec){
       sec.style.display=(parseInt(sec.getAttribute('data-wiz'),10)===wizStep)?'':'none';
     });
-    [1,2,3].forEach(function(i){
+    [1,2].forEach(function(i){
       var d=document.getElementById('wiz-dot-'+i); if(!d) return;
       d.classList.toggle('active',i===wizStep);
       d.classList.toggle('done',i<wizStep);
     });
     document.getElementById('wiz-back').textContent=wizStep===1?'\u2715 Cancel':'\u2190 Back';
-    document.getElementById('wiz-next').style.display=wizStep<3?'':'none';
-    document.getElementById('wiz-save').style.display=wizStep===3?'':'none';
+    document.getElementById('wiz-next').style.display=wizStep<2?'':'none';
+    document.getElementById('wiz-save').style.display=wizStep===2?'':'none';
     updateSelected(); refresh(false);
     var sheet=document.querySelector('.sheet'); if(sheet) sheet.scrollTop=0;
   }
   document.getElementById('wiz-next').addEventListener('click',function(){
     if(wizStep===1&&!custEl.value){ toast('Tap a customer first'); return; }
-    if(wizStep===2&&num(qtyEl.value)<=0){ toast('How many full bottles? Tap +'); return; }
     showStep(wizStep+1);
   });
   document.getElementById('wiz-back').addEventListener('click',function(){
@@ -3240,7 +3437,9 @@ function saleForm(customerId,orderId){
   });
   document.querySelectorAll('.cust-pick').forEach(function(b){
     b.addEventListener('click',function(){
-      custEl.value=b.getAttribute('data-cust');
+      var pickedId=b.getAttribute('data-cust');
+      if(!linkedOrder){ qcSell(pickedId); return; } /* usual sale, pre-filled: just CONFIRM */
+      custEl.value=pickedId;
       custEl.dispatchEvent(new Event('change',{bubbles:true}));
       updateSelected();
       showStep(2);
@@ -3502,13 +3701,23 @@ function collectionsHtml(){
         '</div></details></div>';
     }).join(''):'<div class="empty"><div class="big">No collections in this period</div>'+esc(r.label)+' \u2014 change the date, or collect a payment now.<br><button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>');
 }
-function collectionForm(customerId){
+function collectionFormFull(customerId){
   if(!S.customers.length){
     openSheet('<h2>Collect Payment</h2><div class="sub">Add a customer first.</div><button class="btn magenta block" onclick="customerForm()">+ Add Customer</button>');
     return;
   }
   var c=customerId?custById(customerId):null;
-  openSheet('<h2>Take Money</h2><div class="sub" id="coll-balance">'+(c?'Balance due: '+money(c.balance||0):'Select a customer to see balance due.')+'</div>' +
+  var dueList=c?[]:visibleCustomers().filter(function(x){return x.active!==false&&!x.deleted&&(x.balance||0)>0;})
+    .sort(function(a,b){return b.balance-a.balance;}).slice(0,8);
+  openSheet('<h2>Take Money</h2><div class="sub" id="coll-balance">'+(c?'Balance due: '+money(c.balance||0)
+      :dueList.length?'Tap a name \u2014 full due amount is ready. Then tap CONFIRM MONEY.'
+      :'Select a customer to see balance due.')+'</div>' +
+  (dueList.length?'<div class="cust-pick-list">'+dueList.map(function(x){
+      return '<button type="button" class="cust-pick" onclick="qcMoneyOpen(\''+x.id+'\')">' +
+        '<span style="min-width:0"><span class="cp-name">'+esc(x.name)+'</span>' +
+        '<span class="cp-sub">'+(x.area?esc(x.area)+' \u00b7 ':'')+'Due '+money(x.balance)+'</span></span>' +
+        '<span class="cp-go">\u203a</span></button>';
+    }).join('')+'</div><p class="wiz-sub">Other customer, cheque or bank? Use the form below.</p>':'') +
   '<form id="coll-form">' +
     field('Who is paying? *','<select name="customerId" id="coll-customer" required>'+customerOptions(customerId)+'</select>') +
     field('Money taken (AED) *','<input name="amount" type="number" step="0.01" min="0" value="'+(c&&c.balance>0?c.balance:'')+'" required />',
