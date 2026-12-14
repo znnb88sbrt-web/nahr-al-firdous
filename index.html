@@ -1524,7 +1524,7 @@ function uid(){ return Date.now().toString(36) + Math.random().toString(36).slic
 function todayStr(d){ d = d || new Date(); var m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0'); return d.getFullYear()+'-'+m+'-'+day; }
 function defaultState(){
   return {
-    version:1, auth:null, loggedIn:false,
+    version:1, auth:null, loggedIn:false, dataResetId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
       targetSale:0, targetCollection:0, monthlyTarget:0, openingCash:0,
@@ -1561,6 +1561,31 @@ function loadState(){
   }catch(e){ return defaultState(); }
 }
 function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ toast('Storage full — please take a backup'); } if(typeof scheduleSync==='function') scheduleSync(); }
+/* One-time full data reset (owner confirmed 15 Dec 2026: "sara data 0 kar do").
+   Clears ALL business data on this phone and marks sync so the empty state
+   overwrites Supabase app_state on next login. PIN login, logo, theme and
+   basic settings (name, rates, contact) are kept. The dataResetId flag is
+   saved in the state itself, so new data entered after the reset is never
+   cleared again. */
+var DATA_RESET_ID='zero-2026-12-15-v1';
+var dataJustReset=false; /* toast after PIN login, not over the PIN screen */
+function applyOneTimeDataReset(){
+  if(!S || S.dataResetId===DATA_RESET_ID) return;
+  var keepSettings=S.settings||{}, keepAuth=S.auth, keepLogin=S.loggedIn;
+  var fresh=defaultState();
+  fresh.settings=keepSettings;
+  fresh.settings.openingCash=0; fresh.settings.targetSale=0;
+  fresh.settings.targetCollection=0; fresh.settings.monthlyTarget=0;
+  fresh.settings.lastBackupAt='';
+  fresh.settings.areas=[]; fresh.settings.vehicles=[]; fresh.settings.salesmen=[];
+  fresh.auth=keepAuth; fresh.loggedIn=keepLogin;
+  fresh.dataResetId=DATA_RESET_ID;
+  S=normalizeState(fresh);
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+  var m=syncMeta(); m.dirty=true; m.pendingResetId=DATA_RESET_ID;
+  m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+  dataJustReset=true;
+}
 function hashPw(p){ var h=5381; for(var i=0;i<p.length;i++){ h=((h<<5)+h+p.charCodeAt(i))>>>0; } return 'h'+h.toString(36); }
 
 /* ================= helpers ================= */
@@ -2440,6 +2465,7 @@ function finishPinAuth(body, pin, toastMsg){
   rememberPin(pin).then(function(){
     pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinNeedConfirm=false; pinAttempts=0;
     S.loggedIn = true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
+    if(dataJustReset){ dataJustReset=false; toastMsg='All data cleared — fresh start'; }
     toast(toastMsg || 'Welcome to Nahr Al Firdous');
     syncNow(false);
   });
@@ -2447,7 +2473,8 @@ function finishPinAuth(body, pin, toastMsg){
 function unlockOffline(){
   pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinAttempts=0;
   S.loggedIn = true; view='dashboard'; render(); setSyncState('offline');
-  toast('No internet — data will save on this phone and sync when internet returns');
+  if(dataJustReset){ dataJustReset=false; toast('All data cleared — online data will clear when internet returns'); }
+  else toast('No internet — data will save on this phone and sync when internet returns');
 }
 function pinLoginRequest(pin){
   return pinPassword(pin).then(function(pw){
@@ -6361,6 +6388,7 @@ function backupRestore(input){
         'Restore — Replace All',function(){
           var keepAuth=S.auth, keepLogin=S.loggedIn;
           S=normalizeState(data); if(!S.auth) S.auth=keepAuth; S.loggedIn=keepLogin;
+          S.dataResetId=DATA_RESET_ID; /* a restored backup must not be wiped by the one-time reset */
           logAudit('Restored','Full backup',data.customers.length+' customers, '+data.sales.length+' sales');
           save(); render(); toast('Backup restored — all data loaded');
         });
@@ -7203,7 +7231,9 @@ function applyRemote(remoteData,version){
   S=normalizeState(remoteData); S.auth=keepAuth; S.loggedIn=keepLogin||!!sbSession();
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
   suppressSync=false;
-  var m=syncMeta(); m.baseVersion=version; m.dirty=false; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+  var m=syncMeta(); m.baseVersion=version; m.dirty=false;
+  if(S.dataResetId===DATA_RESET_ID) m.pendingResetId='';
+  m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
 }
 function localHasData(){ return S.customers.length||S.sales.length||S.collections.length||S.couponSales.length; }
@@ -7234,26 +7264,37 @@ function syncNow(manual){
         body:JSON.stringify({id:'main',data:syncPayload(),version:1,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
         .then(function(r){
           if(!r.ok) return sbError(r).then(function(e){ throw e; });
-          m.baseVersion=1; m.dirty=false; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+          m.baseVersion=1; m.dirty=false; m.pendingResetId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
           setSyncState('synced'); if(manual) toast('Synced \u2014 data is now online'); });
     }
-    if(!m.dirty&&remote.version===m.baseVersion){
+    /* One-time reset pending: the zeroed state must overwrite the old online
+       data — never pull the old data back, and never ask "which to keep".
+       If another phone already uploaded the reset and this phone has no new
+       entries, take the online state instead (it may hold new data). */
+    var resetPending=(m.pendingResetId===DATA_RESET_ID&&S.dataResetId===DATA_RESET_ID);
+    if(resetPending&&remote.data&&remote.data.dataResetId===DATA_RESET_ID&&!localHasData()){
+      m.pendingResetId=''; setSyncMeta(m);
+      applyRemote(remote.data,remote.version);
+      if(manual) toast('Synced');
+      return;
+    }
+    if(!resetPending&&!m.dirty&&remote.version===m.baseVersion){
       /* Nothing changed and online data is the same - do not upload again. */
       m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
       setSyncState('synced'); if(manual) toast('Synced \u2014 everything is online');
       return;
     }
-    if(m.baseVersion===0&&localHasData()&&remoteHasData(remote.data)){
+    if(!resetPending&&m.baseVersion===0&&localHasData()&&remoteHasData(remote.data)){
       /* Data exists on both sides - not an error, the user must choose. */
       window.__pendingRemote=remote; setSyncState('conflict'); showFirstSyncChoice();
       return;
     }
-    if(remote.version!==m.baseVersion&&(!m.dirty||(m.baseVersion===0&&!localHasData()&&remoteHasData(remote.data)))){
+    if(!resetPending&&remote.version!==m.baseVersion&&(!m.dirty||(m.baseVersion===0&&!localHasData()&&remoteHasData(remote.data)))){
       applyRemote(remote.data,remote.version);
       if(manual) toast('Synced \u2014 latest online data loaded');
       return;
     }
-    if(m.dirty&&remote.version!==m.baseVersion){
+    if(!resetPending&&m.dirty&&remote.version!==m.baseVersion){
       var localTime=m.localUpdatedAt||'', remoteTime=remote.updated_at||'';
       if(remoteTime>localTime){
         applyRemote(remote.data,remote.version);
@@ -7268,8 +7309,8 @@ function syncNow(manual){
       .then(function(r){ if(!r.ok) return sbError(r).then(function(e){ throw e; }); return r.json(); })
       .then(function(updated){
         if(!updated.length){ syncBusy=false; return syncNow(manual); }
-        m.baseVersion=newVersion; m.dirty=false; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
-        setSyncState('synced'); if(manual) toast('Synced');
+        m.baseVersion=newVersion; m.dirty=false; m.pendingResetId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+        setSyncState('synced'); if(manual) toast('Synced'); else if(resetPending) toast('All data cleared online too — fresh start');
         var pill=document.getElementById('sync-pill'); if(pill) pill.innerHTML=syncPillHtml(true);
       });
   }).catch(function(err){
@@ -9408,6 +9449,7 @@ function stockLoadPdf(id,mode){
 }
 
 /* ================= init ================= */
+applyOneTimeDataReset();
 pinMode = pinStore().set ? 'login' : 'set';
 handleAuthHash();
 fetchLogo(); /* Keep the logo ready for PDFs so taps never wait */
