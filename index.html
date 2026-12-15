@@ -2033,6 +2033,59 @@ nav.bottom button:focus-visible,.chip:focus-visible,.d-act:focus-visible,.d-row:
 .db-month .v{display:block;font-size:15.5px;font-weight:700;color:var(--navy);line-height:1.3;
   margin-top:2px;overflow-wrap:anywhere}
 .db-month .v.red{color:var(--red)} .db-month .v.green{color:var(--green)}
+
+/* monthly bottle target card (tap = set / change target) */
+.db-target{width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-bottom:3px solid var(--gold);border-radius:16px 16px 16px 5px;
+  box-shadow:var(--shadow);padding:12px 14px 13px;margin-top:9px;display:block}
+.db-target:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.db-target-head{display:flex;align-items:center;gap:9px}
+.db-target-head .ic{width:36px;height:36px;border-radius:10px 4px 10px 10px;background:#063B3B;
+  color:var(--gold-light);display:flex;align-items:center;justify-content:center;flex:none}
+.db-target-head .ic svg{width:20px;height:20px}
+.db-target-head .t{flex:1;min-width:0;font-size:14.5px;font-weight:700;color:var(--navy);line-height:1.25}
+.db-target-head .t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.db-target-head .pct{font-size:13px;font-weight:800;color:#fff;background:linear-gradient(140deg,#CD8F57,#A8642A);
+  border-radius:8px 3px 8px 8px;padding:4px 9px;flex:none}
+.db-target.done .db-target-head .pct{background:var(--green)}
+.db-target-head .chev{color:var(--gold);font-size:19px;font-weight:800;line-height:1;flex:none}
+.db-target-main{display:flex;align-items:baseline;gap:8px;margin-top:9px;flex-wrap:wrap}
+.db-target-main .done-num{font-family:'IBM Plex Mono',ui-monospace,monospace;font-size:30px;
+  font-weight:700;color:var(--navy);line-height:1.1;letter-spacing:-.02em}
+.db-target-main .of{font-size:14px;font-weight:700;color:var(--muted)}
+.db-target-main .left{margin-left:auto;font-size:15px;font-weight:800;color:var(--gold);white-space:nowrap}
+.db-target.done .db-target-main .left{color:var(--green)}
+.db-target-bar{height:10px;background:#E3ECEA;border-radius:99px;overflow:hidden;margin-top:8px}
+.db-target-bar>i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,var(--gold-light),var(--gold))}
+.db-target.done .db-target-bar>i{background:linear-gradient(90deg,#3FA85C,var(--green))}
+.db-target-sub{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:7px;line-height:1.4}
+.db-target-sub b{color:var(--navy)}
+@media(max-width:380px){.db-target-main .done-num{font-size:26px}.db-target-main .left{font-size:13.5px}}
+
+/* sale graph: daily (7 days) + monthly (6 months), one card */
+.db-graph{background:#fff;border:1px solid var(--line);border-bottom:3px solid var(--gold);
+  border-radius:16px 16px 16px 5px;box-shadow:var(--shadow);padding:12px 14px 10px;margin-top:9px}
+.db-graph-head{display:flex;align-items:center;gap:9px}
+.db-graph-head .ic{width:36px;height:36px;border-radius:10px 4px 10px 10px;background:#063B3B;
+  color:var(--gold-light);display:flex;align-items:center;justify-content:center;flex:none}
+.db-graph-head .ic svg{width:20px;height:20px}
+.db-graph-head .t{flex:1;min-width:0;font-size:14.5px;font-weight:700;color:var(--navy);line-height:1.25}
+.db-graph-head .t small{display:block;font-size:11.5px;font-weight:600;color:var(--muted)}
+.sg-head{display:flex;align-items:baseline;gap:8px;margin-top:12px}
+.sg-head .k{font-size:11px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--gold)}
+.sg-head .tot{margin-left:auto;font-size:12.5px;font-weight:700;color:var(--navy);white-space:nowrap}
+.sg-head .tot small{color:var(--muted);font-weight:600}
+.sg-chart .chart{height:78px;padding-top:4px;gap:6px}
+.sg-chart .chart .col{background:none;border:none;padding:0;cursor:pointer;min-width:0}
+.sg-chart .chart .col:focus-visible{outline:3px solid var(--gold);outline-offset:1px;border-radius:8px}
+.sg-chart .chart .bar{background:linear-gradient(180deg,#2A8A8A,#0A5C5C);border-radius:5px 5px 2px 2px}
+.sg-chart .chart .col:last-child .bar{background:linear-gradient(180deg,var(--gold-light),var(--gold))}
+.sg-chart .chart .val{font-size:10px;font-weight:700;color:var(--muted);white-space:nowrap}
+.sg-chart .chart .col:last-child .val{color:var(--gold)}
+.sg-chart .chart .day{font-size:10.5px;white-space:nowrap}
+.sg-chart .chart .col:last-child .day{color:var(--gold);font-weight:800}
+.sg-div{border-top:1px solid #E7EEEC;margin-top:8px}
 .dash .d-sales{position:relative;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
 .dash .d-sales::before{content:"";position:absolute;left:29px;top:16px;bottom:16px;width:2px;
   background:linear-gradient(180deg,var(--gold-light),#DDEEEC);border-radius:99px}
@@ -2467,7 +2520,7 @@ function defaultState(){
     version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
-      targetSale:0, targetCollection:0, monthlyTarget:0, openingCash:0,
+      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, openingCash:0,
       address:'', email:'', deliveryNote:'', paymentTerms:'', banks:'',
       lowStockThreshold:20, inactiveDays:14, chequeDueDays:7, pendingCollectionDays:7, serviceDueDays:7,
       lastBackupAt:'',
@@ -2516,6 +2569,7 @@ function applyOneTimeDataReset(){
   fresh.settings=keepSettings;
   fresh.settings.openingCash=0; fresh.settings.targetSale=0;
   fresh.settings.targetCollection=0; fresh.settings.monthlyTarget=0;
+  fresh.settings.monthlyBottleTarget=0;
   fresh.settings.lastBackupAt='';
   fresh.settings.areas=[]; fresh.settings.vehicles=[]; fresh.settings.salesmen=[];
   fresh.auth=keepAuth; fresh.loggedIn=keepLogin;
@@ -4422,6 +4476,84 @@ function monthlyAccountCard(){
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(monthlyAccountWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a>' +
     '</div></div>';
 }
+/* ================= MONTHLY BOTTLE TARGET =================
+   Mahina bottle target: is month kitni bottles deliver huin,
+   kitni bachi, roz kitni chahiye. Tap card = target set/change.
+   Done = bottles delivered this month (same count as Monthly
+   Sale Account). Days left includes today. */
+function fmtCount(x){ return num(x).toLocaleString('en-US',{maximumFractionDigits:0}); }
+function monthlyBottleTargetStats(){
+  var now=new Date(), key=todayStr().slice(0,7);
+  var done=sumBy(visibleSales().filter(function(x){return x.date&&x.date.indexOf(key)===0;}),
+    function(x){return x.qty||0;});
+  var target=Math.max(0,Math.round(num(S.settings.monthlyBottleTarget)));
+  var left=Math.max(0,target-done);
+  var daysInMonth=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();
+  var daysLeft=daysInMonth-now.getDate()+1;
+  return {key:key,label:monthLabel(key),done:done,target:target,left:left,
+    extra:Math.max(0,done-target),
+    pct:target?Math.min(100,Math.round(done/target*100)):0,
+    daysLeft:daysLeft,perDay:left>0?Math.ceil(left/daysLeft):0};
+}
+function monthlyBottleTargetCard(){
+  var t=monthlyBottleTargetStats(), done=t.target>0&&t.left===0;
+  var head='<span class="db-target-head"><span class="ic">'+icon('target')+'</span>' +
+    '<span class="t">Monthly Bottle Target<small>'+esc(t.label)+'</small></span>' +
+    (t.target?'<span class="pct">'+t.pct+'%</span>':'') +
+    '<span class="chev">›</span></span>';
+  if(!t.target){
+    return '<button type="button" class="db-target" onclick="setMonthlyBottleTarget()" ' +
+      'aria-label="Monthly Bottle Target, '+esc(t.label)+'. '+fmtCount(t.done)+
+      ' bottles delivered this month. Tap to set target">' + head +
+      '<span class="db-target-main"><span class="done-num">'+fmtCount(t.done)+'</span>' +
+      '<span class="of">bottles this month</span>' +
+      '<span class="left">Set Target ›</span></span>' +
+      '<span class="db-target-sub">Tap to set this month\u2019s target — bottles left and per-day needed show here.</span></button>';
+  }
+  return '<button type="button" class="db-target'+(done?' done':'')+'" onclick="setMonthlyBottleTarget()" ' +
+    'aria-label="Monthly Bottle Target, '+esc(t.label)+'. '+fmtCount(t.done)+' of '+fmtCount(t.target)+
+    ' bottles, '+t.pct+' percent. '+(done?'Target complete.':fmtCount(t.left)+' bottles left, '+
+    fmtCount(t.perDay)+' per day needed.')+' Tap to change target">' + head +
+    '<span class="db-target-main"><span class="done-num">'+fmtCount(t.done)+'</span>' +
+    '<span class="of">/ '+fmtCount(t.target)+' bottles</span>' +
+    '<span class="left">'+(done?'Complete ✓':fmtCount(t.left)+' left')+'</span></span>' +
+    '<span class="db-target-bar" aria-hidden="true"><i style="width:'+t.pct+'%"></i></span>' +
+    '<span class="db-target-sub">'+(done
+      ? '<b>Target complete ✓</b>'+(t.extra?' · '+fmtCount(t.extra)+' bottles extra':'')
+      : '<b>'+fmtCount(t.perDay)+' bottles/day</b> needed · '+t.daysLeft+' days left (including today)') +
+    '</span></button>';
+}
+function setMonthlyBottleTarget(){
+  var t=monthlyBottleTargetStats();
+  var chips=[500,1000,1500,2000,3000,5000].map(function(v){
+    return '<button type="button" class="chip" onclick="document.getElementById(\'mbt-input\').value='+v+'">'+fmtCount(v)+'</button>';
+  }).join('');
+  openSheet('<h2>Monthly Bottle Target</h2>' +
+    '<div class="sub">'+esc(t.label)+' · '+fmtCount(t.done)+' bottles delivered' +
+    (t.target?' · '+fmtCount(t.left)+' left':'')+'</div>' +
+    '<form id="mbt-form">' +
+    field('Target — bottles in 1 month',
+      '<input name="monthlyBottleTarget" id="mbt-input" class="no-step" type="number" step="1" min="0" inputmode="numeric" value="'+(t.target||'')+'" placeholder="e.g. 3000" />') +
+    '<div class="easy-chips" style="margin:0 0 14px">'+chips+'</div>' +
+    '<div class="sticky-save"><button type="submit" class="btn magenta">SAVE TARGET</button></div>' +
+    (t.target?'<button type="button" class="btn danger block" style="margin-top:9px" onclick="saveMonthlyBottleTarget(0)">Remove Target</button>':'') +
+    '</form>');
+  document.getElementById('mbt-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    saveMonthlyBottleTarget(num(formData(e.target).monthlyBottleTarget));
+  });
+  var inp=document.getElementById('mbt-input');
+  if(inp) setTimeout(function(){ try{ inp.focus(); inp.select(); }catch(e){} },60);
+}
+function saveMonthlyBottleTarget(value){
+  S.settings.monthlyBottleTarget=Math.max(0,Math.round(num(value)));
+  logAudit('Saved','Monthly Bottle Target',
+    S.settings.monthlyBottleTarget?fmtCount(S.settings.monthlyBottleTarget)+' bottles / month':'Target removed');
+  save(); closeSheet(); render();
+  toast(S.settings.monthlyBottleTarget
+    ? 'Monthly target: '+fmtCount(S.settings.monthlyBottleTarget)+' bottles ✓'
+    : 'Monthly bottle target removed');
+}
 function setMonthlyAccountMonth(key){ monthlyAccountMonth=key; showMonthlyAccount(); }
 function openDayAccount(date){
   dateFilter.preset='range'; dateFilter.from=date; dateFilter.to=date;
@@ -4429,6 +4561,7 @@ function openDayAccount(date){
 }
 function showMonthlyAccount(){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals, t=todayStr();
+  var bt=(m.key===t.slice(0,7))?monthlyBottleTargetStats():null;
   var dayRows=m.days.slice().reverse().map(function(d){
     var active=d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost;
     return '<button type="button" class="month-day'+(d.date===t?' today':'')+'" onclick="openDayAccount(\''+d.date+'\')" ' +
@@ -4460,7 +4593,8 @@ function showMonthlyAccount(){
       nzRow('Other Paid',st.otherPaidValue,money(st.otherPaidValue)) +
       closingRow('Used Coupon Money ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
       closingRow('Credit Money',money(st.creditBottle),'red') +
-      '<div class="row-between grand"><span>Average Rate</span><span>'+money(st.averageRate)+'</span></div>') +
+      '<div class="row-between grand"><span>Average Rate</span><span>'+money(st.averageRate)+'</span></div>' +
+      (bt&&bt.target?closingRow('Bottle Target',fmtCount(bt.done)+' / '+fmtCount(bt.target)+' · '+bt.pct+'% · '+(bt.left?fmtCount(bt.left)+' left · '+fmtCount(bt.perDay)+'/day':'Complete ✓')):'')) +
     profitBoxHtml(st,'Profit') +
     sectionBox('Cash',
       closingRow('Opening Cash',money(st.opening)) +
@@ -4484,8 +4618,12 @@ function showMonthlyAccount(){
 }
 function monthlyAccountWhatsAppHref(){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
+  var bt=(m.key===todayStr().slice(0,7))?monthlyBottleTargetStats():null;
   var lines=['*'+S.settings.business+' — Monthly Sale Account*',m.label,'',
-    '*Total Sale: '+money(st.totalSaleValue)+'* ('+st.bills+' bills, '+st.bottlesDelivered+' bottles)',
+    '*Total Sale: '+money(st.totalSaleValue)+'* ('+st.bills+' bills, '+st.bottlesDelivered+' bottles)']
+    .concat(bt&&bt.target?['*Bottle Target: '+fmtCount(bt.done)+' / '+fmtCount(bt.target)+' ('+bt.pct+'%)* · '+
+      (bt.left?fmtCount(bt.left)+' left · '+fmtCount(bt.perDay)+'/day needed':'Complete ✓')]:[])
+    .concat([
     'Cash Sale: '+money(st.cashSaleValue),
     'Used Coupons: '+st.couponUsedCount+' ('+money(st.couponUsedValue)+')',
     'Credit Given: '+money(st.creditGiven),
@@ -4500,7 +4638,7 @@ function monthlyAccountWhatsAppHref(){
     profitFormulaText(st),
     '*Cash Remaining: '+money(st.cashRemaining)+'*',
     money(st.opening)+' + '+money(st.cashIn)+' - '+money(st.cashOut)+' - '+money(st.handedOver)+' = '+money(st.cashRemaining),
-    'Balance to Collect Now: '+money(st.creditBalanceNow),'','*Daily Account*'];
+    'Balance to Collect Now: '+money(st.creditBalanceNow),'','*Daily Account*']);
   m.days.forEach(function(d){
     if(!(d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost)) return;
     lines.push(fmtDate(d.date)+' · Sale '+money(d.totalSaleValue)+' · '+d.bottlesDelivered+' bottles · Cash '+money(d.cashSaleValue)+
@@ -4514,6 +4652,7 @@ function monthlyAccountWhatsAppHref(){
 }
 function monthlyAccountPdf(mode){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
+  var bt=(m.key===todayStr().slice(0,7))?monthlyBottleTargetStats():null;
   deliverPdf({landscape:true,title:'Monthly Sale Account',subtitle:m.label,
     meta:[['Month',m.label],['Total Sale',money(st.totalSaleValue)],
           ['Cash Sale',money(st.cashSaleValue)],
@@ -4528,7 +4667,9 @@ function monthlyAccountPdf(mode){
           ['Payable',money(st.supplierPayableNow)],
           ['Expenses',money(st.expensesTotal)],
           ['Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)],
-          ['Cash Remaining',money(st.cashRemaining)]],
+          ['Cash Remaining',money(st.cashRemaining)]]
+      .concat(bt&&bt.target?[['Bottle Target',fmtCount(bt.done)+' / '+fmtCount(bt.target)+' ('+bt.pct+'%) · '+
+        (bt.left?fmtCount(bt.left)+' left · '+fmtCount(bt.perDay)+'/day':'Complete')]]:[]),
     head:['Date','Sale','Bottles','Cash Sale','Coupon Used','Credit','Collections','Refill Qty','Refill Cost','Paid Supplier','Expenses','Net Profit','Avg Rate','Cash Left'],
     note:'',
     widths:[1.05,0.9,0.75,0.95,1.05,0.85,1.05,0.85,0.95,1.05,0.9,0.95,0.85,0.95],
@@ -4600,6 +4741,66 @@ function salesBuckets(){
     var b=months[k]; b.label=names[parseInt(k.slice(5,7),10)-1]+' '+k.slice(2,4); return b; });
   if(!out.length) out=[{label:'-',total:0,bills:0,bottles:0}];
   return {title:'Sales by Month \u00b7 '+r.short,buckets:out};
+}
+
+/* ================= SALE GRAPH — DAILY + MONTHLY, ONE PLACE =================
+   Upar Daily: pichle 7 din (aaj copper). Neeche Monthly: pichle
+   6 mahine (ye mahina copper). Bar tap = us din / mahine ka hisaab. */
+function graphVal(v){
+  v=Math.round(num(v));
+  if(!v) return '';
+  return v>=100000?Math.round(v/1000)+'k':fmtCount(v);
+}
+function saleGraphCard(){
+  var t=todayStr(), i, ds, list;
+  var dayNames=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var daily=[], dailyTotal=0, dailyBottles=0;
+  for(i=6;i>=0;i--){
+    ds=addDays(t,-i); list=salesOn(ds);
+    var dTotal=sumBy(list,function(x){return x.total||0;});
+    var dBottles=sumBy(list,function(x){return x.qty||0;});
+    dailyTotal+=dTotal; dailyBottles+=dBottles;
+    daily.push({date:ds,total:dTotal,bottles:dBottles,
+      label:dayNames[new Date(ds+'T00:00:00').getDay()]+' '+parseInt(ds.slice(8,10),10)});
+  }
+  var monthNames=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  var curMonth=t.slice(0,7), monthly=[], monthlyTotal=0, monthlyBottles=0;
+  for(i=5;i>=0;i--){
+    var key=shiftMonth(curMonth,-i);
+    list=visibleSales().filter(function(x){return x.date&&x.date.indexOf(key)===0;});
+    var mTotal=sumBy(list,function(x){return x.total||0;});
+    var mBottles=sumBy(list,function(x){return x.qty||0;});
+    monthlyTotal+=mTotal; monthlyBottles+=mBottles;
+    monthly.push({key:key,total:mTotal,bottles:mBottles,
+      label:monthNames[parseInt(key.slice(5,7),10)-1]});
+  }
+  function cols(buckets,action,aria){
+    var max=Math.max.apply(null,buckets.map(function(x){return x.total;}).concat([1]));
+    return buckets.map(function(b){
+      return '<button type="button" class="col" onclick="'+action(b)+'" aria-label="'+esc(aria(b))+'">' +
+        '<span class="val">'+graphVal(b.total)+'</span>' +
+        '<span class="bar" style="height:'+Math.max(3,Math.round(b.total/max*46))+'px"></span>' +
+        '<span class="day">'+esc(b.label)+'</span></button>';
+    }).join('');
+  }
+  return '<div class="db-graph">' +
+    '<div class="db-graph-head"><span class="ic">'+icon('profit')+'</span>' +
+    '<span class="t">Sale Graph<small>Daily + Monthly · tap a bar for full hisaab</small></span></div>' +
+    '<div class="sg-head"><span class="k">Daily · 7 Days</span>' +
+      '<span class="tot">'+moneyShort(dailyTotal)+' <small>· '+fmtCount(dailyBottles)+' bottles</small></span></div>' +
+    '<div class="sg-chart"><div class="chart">' +
+      cols(daily,
+        function(b){return "openDayAccount('"+b.date+"')";},
+        function(b){return fmtDateDay(b.date)+'. Sale '+money(b.total)+', '+b.bottles+' bottles';}) +
+    '</div></div>' +
+    '<div class="sg-div"></div>' +
+    '<div class="sg-head"><span class="k">Monthly · 6 Months</span>' +
+      '<span class="tot">'+moneyShort(monthlyTotal)+' <small>· '+fmtCount(monthlyBottles)+' bottles</small></span></div>' +
+    '<div class="sg-chart"><div class="chart">' +
+      cols(monthly,
+        function(b){return "setMonthlyAccountMonth('"+b.key+"')";},
+        function(b){return monthLabel(b.key)+'. Sale '+money(b.total)+', '+b.bottles+' bottles';}) +
+    '</div></div></div>';
 }
 
 /* ================= quick actions + search (easy start) ================= */
@@ -5257,6 +5458,10 @@ function dashboardHtml(){
         '<span class="col"><span class="k">Avg Rate</span><span class="v">'+money(mst.averageRate)+'</span></span>' +
       '</span></button>' +
     '</div>' +
+    /* ---- monthly bottle target: done / target / left / per day ---- */
+    monthlyBottleTargetCard() +
+    /* ---- sale graph: daily 7 days + monthly 6 months, one card ---- */
+    saleGraphCard() +
     /* ---- recent sales timeline ---- */
     '<div class="d-head"><span class="t">Sales · '+esc(r.label)+'</span>' +
       '<button type="button" class="d-link" onclick="go(\'delivery\')">All ›</button></div>' +
@@ -7311,10 +7516,14 @@ function reportData(type){
     var saleToday=sumBy(salesOn(t),function(x){return x.total;});
     var saleMonth=sumBy(S.sales.filter(function(x){return x.date.indexOf(month)===0;}),function(x){return x.total;});
     var collToday=sumBy(S.collections.filter(function(x){return x.date===t;}),function(x){return x.amount;});
+    var bt=monthlyBottleTargetStats();
     var rows=[['Daily sales target',money(S.settings.targetSale||0),money(saleToday),
         S.settings.targetSale?Math.min(100,Math.round(saleToday/S.settings.targetSale*100))+'%':'-'],
       ['Monthly sales target',money(S.settings.monthlyTarget||0),money(saleMonth),
         S.settings.monthlyTarget?Math.min(100,Math.round(saleMonth/S.settings.monthlyTarget*100))+'%':'-'],
+      ['Monthly bottle target',bt.target?fmtCount(bt.target)+' bottles':'-',
+        fmtCount(bt.done)+' bottles'+(bt.target?(bt.left?' · '+fmtCount(bt.left)+' left':' · Complete ✓'):''),
+        bt.target?bt.pct+'%':'-'],
       ['Daily collection target',money(S.settings.targetCollection||0),money(collToday),
         S.settings.targetCollection?Math.min(100,Math.round(collToday/S.settings.targetCollection*100))+'%':'-']];
     S.staff.filter(function(x){return x.active!==false&&(x.dailyTarget||x.monthlyTarget);}).forEach(function(x){
@@ -7586,9 +7795,10 @@ function settingsHtml(){
       field('Monthly Sales Target (AED)','<input name="monthlyTarget" type="number" step="1" min="0" value="'+(st.monthlyTarget||0)+'" />') +
     '</div>' +
     '<div class="field-row">' +
-      field('Opening Cash (AED)','<input name="openingCash" type="number" step="0.01" value="'+(st.openingCash||0)+'" />') +
+      field('Monthly Bottle Target (bottles)','<input name="monthlyBottleTarget" type="number" step="1" min="0" inputmode="numeric" value="'+(st.monthlyBottleTarget||0)+'" />') +
       field('Free Leaflets per Book','<input name="couponFreeLeaflets" type="number" step="1" min="0" value="'+(st.couponFreeLeaflets||0)+'" />') +
     '</div>' +
+    field('Opening Cash (AED)','<input name="openingCash" type="number" step="0.01" value="'+(st.openingCash||0)+'" />') +
     field('Business Address','<input name="address" value="'+esc(st.address||'')+'" placeholder="Office / warehouse address" />') +
     '<div class="field-row">' +
       field('Business Email','<input name="email" type="email" value="'+esc(st.email||'')+'" />') +
@@ -7642,7 +7852,8 @@ function bindSettings(){
       vatRate:num(d.vatRate),bottlePrice:num(d.bottlePrice),bottleDeposit:num(d.bottleDeposit),
       couponRate:num(d.couponRate),couponLeaflets:num(d.couponLeaflets),targetSale:num(d.targetSale),
       targetCollection:num(d.targetCollection),areas:lines(d.areas),vehicles:lines(d.vehicles),salesmen:lines(d.salesmen),
-      salesmanUsers:lines(d.salesmanUsers),monthlyTarget:num(d.monthlyTarget),openingCash:num(d.openingCash),
+      salesmanUsers:lines(d.salesmanUsers),monthlyTarget:num(d.monthlyTarget),
+      monthlyBottleTarget:Math.max(0,Math.round(num(d.monthlyBottleTarget))),openingCash:num(d.openingCash),
       couponFreeLeaflets:num(d.couponFreeLeaflets),address:d.address,email:d.email,banks:d.banks,
       deliveryNote:d.deliveryNote,paymentTerms:d.paymentTerms,lowStockThreshold:num(d.lowStockThreshold),
       inactiveDays:num(d.inactiveDays),chequeDueDays:num(d.chequeDueDays),
@@ -8304,6 +8515,8 @@ function setupPdf(mode){
   rows.push(['Bottle Deposit',money(st.bottleDeposit)]); rows.push(['Default Coupon Rate',money(st.couponRate)]);
   rows.push(['Leaflets per Coupon Book',String(st.couponLeaflets)]);
   rows.push(['Daily Sales Target',money(st.targetSale)]); rows.push(['Daily Collection Target',money(st.targetCollection)]);
+  rows.push(['Monthly Sales Target',money(st.monthlyTarget||0)]);
+  rows.push(['Monthly Bottle Target',fmtCount(st.monthlyBottleTarget||0)+' bottles']);
   (st.areas||[]).forEach(function(a){rows.push(['Area',a]);});
   (st.vehicles||[]).forEach(function(v){rows.push(['Vehicle',v]);});
   (st.salesmen||[]).forEach(function(v){rows.push(['Salesman',v]);});
