@@ -3937,16 +3937,20 @@ function profitFormulaText(st){
   return money(st.totalSaleValue)+' \u2212 '+money(st.purchaseCost)+
     ' \u2212 '+money(st.expensesTotal)+' = '+money(st.netProfit);
 }
+function nzRow(label,numValue,display,cls){
+  return numValue?closingRow(label,display,cls):'';
+}
+function sectionBox(title,rowsHtml){
+  return rowsHtml?'<div class="bold" style="margin:4px 0 7px">'+esc(title)+'</div>' +
+    '<div class="summary-box">'+rowsHtml+'</div>':'';
+}
 function profitBoxHtml(st,title){
-  return '<div class="bold" style="margin:4px 0 7px">'+esc(title)+'</div><div class="summary-box">' +
-    closingRow('Total Sale ('+st.bills+' bills \u00b7 '+st.bottlesDelivered+' bottles)',money(st.totalSaleValue),'green') +
-    closingRow('\u2212 Refill ('+st.purchaseQty+' bottles)',money(st.purchaseCost),'red') +
-    closingRow('Paid Supplier',money(st.supplierPaid),'green') +
-    closingRow('Payable',money(st.supplierPayableNow),'red') +
-    closingRow('\u2212 Expenses ('+st.expensesCount+')',money(st.expensesTotal),'red') +
+  return sectionBox(title,
+    closingRow('Total Sale',money(st.totalSaleValue),'green') +
+    nzRow('\u2212 Refill ('+st.purchaseQty+' bottles)',st.purchaseCost,money(st.purchaseCost),'red') +
+    nzRow('\u2212 Expenses',st.expensesTotal,money(st.expensesTotal),'red') +
     '<div class="row-between grand"><span>Net '+(st.netProfit<0?'Loss':'Profit')+'</span>' +
-      '<span style="color:var(--'+(st.netProfit<0?'red':'green')+')">'+money(st.netProfit)+'</span></div>' +
-    '<div class="small muted" style="margin-top:5px">'+esc(profitFormulaText(st))+'</div></div>';
+      '<span style="color:var(--'+(st.netProfit<0?'red':'green')+')">'+money(st.netProfit)+'</span></div>');
 }
 function dailyClosingCard(){
   var st=dailyClosingStats(), r=st.range;
@@ -3959,19 +3963,10 @@ function dailyClosingCard(){
       '<span class="chev">›</span></span>' +
       '<span class="closing-cash-lbl">Cash Remaining</span>' +
       '<span class="closing-cash"'+(st.cashRemaining<0?' style="color:#FFB3A7"':'')+'>'+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-formula">'+money(st.opening)+' + '+money(st.cashIn)+
-        ' \u2212 '+money(st.cashOut)+' \u2212 '+money(st.handedOver)+' = '+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-avg"><b>Average Rate: '+money(st.averageRate)+'</b>' +
-        '<small>'+esc(averageFormulaText(st))+'</small>' +
-        '<small><b>Net '+(st.netProfit<0?'Loss':'Profit')+': '+money(st.netProfit)+'</b> \u00b7 '+esc(profitFormulaText(st))+'</small></span>' +
       '<span class="closing-grid">' +
         mini('Total Sale',money(st.totalSaleValue)) +
-        mini('Bottles',String(st.bottlesDelivered)+' · '+st.flow.remainingFull+' left') +
-        mini('Credit Given',money(st.creditGiven)) +
-        mini('Collections',money(st.collectionsTotal)) +
-        mini('Refill',st.purchaseQty+' \u00b7 '+money(st.purchaseCost)) +
-        mini('Expenses',money(st.expensesTotal)) +
-        mini('Payable',money(st.supplierPayableNow)) +
+        mini('Bottles',String(st.bottlesDelivered)) +
+        mini('Average Rate',money(st.averageRate)) +
         mini('Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)) +
       '</span>' +
     '</button>' +
@@ -3993,61 +3988,43 @@ function showDailyClosing(note){
     '<div class="closing-card" style="margin-bottom:12px">' +
       '<span class="closing-cash-lbl" style="margin-top:0">Cash Remaining</span>' +
       '<span class="closing-cash"'+(st.cashRemaining<0?' style="color:#FFB3A7"':'')+'>'+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-formula">'+money(st.opening)+' + '+money(st.cashIn)+
-        ' \u2212 '+money(st.cashOut)+' \u2212 '+money(st.handedOver)+
-        ' = '+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-avg"><b>Average Rate: '+money(st.averageRate)+'</b>' +
-        '<small>'+esc(averageFormulaText(st))+'</small></span></div>' +
-    '<div class="bold" style="margin:4px 0 7px">Sale</div><div class="summary-box">' +
-      closingRow('Total Sale ('+st.bills+' bills)',money(st.totalSaleValue)) +
-      closingRow('Cash Sale',money(st.cashSaleValue),'green') +
-      (st.otherPaidValue>0?closingRow('Other Paid',money(st.otherPaidValue)):'') +
-      closingRow('Coupons Used ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
-      closingRow('Credit — Bottles',money(st.creditBottle),'red') +
-      closingRow('Bottles Delivered',String(st.bottlesDelivered)) +
-      '<div class="row-between grand"><span>Average Rate</span><span>'+money(st.averageRate)+'</span></div>' +
-      '<div class="small muted" style="margin-top:5px">'+esc(averageFormulaText(st))+'</div></div>' +
+      '<span class="closing-grid">' +
+        '<span class="mini"><span class="k">Average Rate</span><span class="v">'+money(st.averageRate)+'</span></span>' +
+        '<span class="mini"><span class="k">Net '+(st.netProfit<0?'Loss':'Profit')+'</span><span class="v">'+money(st.netProfit)+'</span></span>' +
+      '</span></div>' +
+    sectionBox('Sale',
+      closingRow('Total Sale ('+st.bills+' bills \u00b7 '+st.bottlesDelivered+' bottles)',money(st.totalSaleValue)) +
+      nzRow('Cash Sale',st.cashSaleValue,money(st.cashSaleValue),'green') +
+      nzRow('Other Paid',st.otherPaidValue,money(st.otherPaidValue)) +
+      nzRow('Coupons Used ('+st.couponUsedCount+')',st.couponUsedCount,money(st.couponUsedValue)) +
+      nzRow('Credit',st.creditBottle,money(st.creditBottle),'red') +
+      '<div class="row-between grand"><span>Average Rate</span><span>'+money(st.averageRate)+'</span></div>') +
     profitBoxHtml(st,'Profit') +
-    '<div class="bold" style="margin:4px 0 7px">Cash</div><div class="summary-box">' +
+    sectionBox('Cash',
       closingRow('Opening Cash',money(st.opening)) +
-      closingRow('+ Cash Sale',money(st.cashSaleValue),'green') +
-      closingRow('+ Collections ('+st.collectionsCount+' payments, total '+money(st.collectionsTotal)+')',money(st.cashCollections),'green') +
-      closingRow('+ Coupon Sale',money(st.couponCashSale),'green') +
-      closingRow('+ Other Cash In',money(st.otherCashIn)) +
-      closingRow('− Expenses ('+money(st.expensesTotal)+')',money(st.cashExpenses),'red') +
-      closingRow('− Paid Supplier ('+money(st.supplierPaid)+')',money(st.supplierPaidCash),'red') +
-      closingRow('− Other Cash Out',money(st.otherCashOut),'red') +
-      closingRow('− Handed Over',money(st.handedOver),'red') +
+      nzRow('+ Cash Sale',st.cashSaleValue,money(st.cashSaleValue),'green') +
+      nzRow('+ Collections',st.cashCollections,money(st.cashCollections),'green') +
+      nzRow('+ Coupon Sale',st.couponCashSale,money(st.couponCashSale),'green') +
+      nzRow('+ Other Cash In',st.otherCashIn,money(st.otherCashIn),'green') +
+      nzRow('\u2212 Expenses',st.cashExpenses,money(st.cashExpenses),'red') +
+      nzRow('\u2212 Paid Supplier',st.supplierPaidCash,money(st.supplierPaidCash),'red') +
+      nzRow('\u2212 Other Cash Out',st.otherCashOut,money(st.otherCashOut),'red') +
+      nzRow('\u2212 Handed Over',st.handedOver,money(st.handedOver),'red') +
       '<div class="row-between grand"><span>Cash Remaining</span><span>'+money(st.cashRemaining)+'</span></div>' +
-      closingRow('Payable',money(st.supplierPayableNow),'red') +
-      closingRow('Cash Balance',money(st.closingLedger)) +
-      closingRow('Cash in Hand',money(st.cashNow)) + '</div>' +
-    '<div class="bold" style="margin:4px 0 7px">Credit · Coupons</div><div class="summary-box">' +
-      closingRow('Credit ('+st.creditBills+' bills · '+st.creditCustomers+' customers)',money(st.creditGiven),'red') +
-      closingRow('Credit — Bottles',money(st.creditBottle)) +
-      closingRow('Credit — Coupons',money(st.creditCouponBook)) +
-      closingRow('To Collect'+(st.creditBalanceCustomers?' ('+st.creditBalanceCustomers+' customers)':''),money(st.creditBalanceNow),'red') +
-      closingRow('Collections',money(st.collectionsTotal),'green') +
-      closingRow('Collections Cash / Other',money(st.cashCollections)+' / '+money(st.otherCollections)) +
-      closingRow('Coupons used',st.couponUsedCount+' · '+money(st.couponUsedValue)) +
-      closingRow('Coupons sold',st.couponsSold+' paid'+(st.couponsFree?' + '+st.couponsFree+' free':'')+' · '+money(st.couponSaleValue)) +
-      closingRow('Coupon Cash / Credit',money(st.couponCashSale)+' / '+money(st.couponCreditSale)) +
-      closingRow('Expenses ('+st.expensesCount+')',money(st.expensesTotal),'red') + '</div>' +
-    '<div class="bold" style="margin:4px 0 7px">Bottles</div><div class="summary-box">' +
-      closingRow('Full bottles loaded',String(f.loaded)) +
-      closingRow('Bottles Delivered',String(st.bottlesDelivered)) +
-      (f.issued>0?closingRow('Bottles Issued',String(f.issued)):'') +
-      closingRow('Full Remaining',String(f.remainingFull),f.remainingFull<0?'red':'green') +
-      closingRow('Empty bottles returned',String(f.emptyReturnedTotal)) +
-      closingRow('Empty bottles unloaded',String(f.unloaded)) +
-      closingRow('Empty in vehicle',String(f.emptyInVehicle)) +
-      closingRow('Bottles Out',String(st.bottlesOutNow)) +
-      closingRow('Skipped customers',String(st.skipped)) +
+      nzRow('Payable to Supplier',st.supplierPayableNow,money(st.supplierPayableNow),'red')) +
+    sectionBox('Credit \u00b7 Coupons',
+      nzRow('To Collect'+(st.creditBalanceCustomers?' ('+st.creditBalanceCustomers+' customers)':''),st.creditBalanceNow,money(st.creditBalanceNow),'red') +
+      nzRow('Collections',st.collectionsTotal,money(st.collectionsTotal),'green') +
+      nzRow('Coupons Sold',st.couponsSold,String(st.couponsSold)+(st.couponsFree?' + '+st.couponsFree+' free':'')+' \u00b7 '+money(st.couponSaleValue))) +
+    sectionBox('Bottles',
+      nzRow('Delivered',st.bottlesDelivered,String(st.bottlesDelivered)) +
+      nzRow('Full Remaining',f.remainingFull,String(f.remainingFull),f.remainingFull<0?'red':'green') +
+      nzRow('Empty Returned',f.emptyReturnedTotal,String(f.emptyReturnedTotal)) +
+      nzRow('Bottles Out',st.bottlesOutNow,String(st.bottlesOutNow)) +
       (trip?closingRow('Trip'+(trip.vehicle?' · '+trip.vehicle:'')+(trip.salesman?' · '+trip.salesman:''),
         (trip.startTime||'-')+' to '+(trip.endTime||'running')+
         (trip.startMeter||trip.endMeter?' · Meter '+(trip.startMeter||'-')+' to '+(trip.endMeter||'-')+
-          (trip.startMeter&&trip.endMeter?' ('+(num(trip.endMeter)-num(trip.startMeter))+' km)':''):'')):'') +
-      '</div>' +
+          (trip.startMeter&&trip.endMeter?' ('+(num(trip.endMeter)-num(trip.startMeter))+' km)':''):'')):'') ) +
     '<div class="report-send">' +
       '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
@@ -4182,18 +4159,11 @@ function monthlyAccountCard(){
       '<span class="chev">›</span></span>' +
       '<span class="closing-cash-lbl">Total Sale</span>' +
       '<span class="closing-cash">'+money(st.totalSaleValue)+'</span>' +
-      '<span class="closing-avg"><b>Average Rate: '+money(st.averageRate)+'</b>' +
-        '<small>'+esc(averageFormulaText(st))+'</small>' +
-        '<small><b>Net '+(st.netProfit<0?'Loss':'Profit')+': '+money(st.netProfit)+'</b> \u00b7 '+esc(profitFormulaText(st))+'</small></span>' +
       '<span class="closing-grid">' +
         mini('Cash Remaining',money(st.cashRemaining)) +
-        mini('Collections',money(st.collectionsTotal)) +
-        mini('Credit Given',money(st.creditGiven)) +
-        mini('Refill',st.purchaseQty+' \u00b7 '+money(st.purchaseCost)) +
-        mini('Expenses',money(st.expensesTotal)) +
-        mini('Payable',money(st.supplierPayableNow)) +
+        mini('Bottles',String(st.bottlesDelivered)) +
+        mini('Average Rate',money(st.averageRate)) +
         mini('Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit)) +
-        mini('Paid to Supplier',money(st.supplierPaid)) +
       '</span>' +
     '</button>' +
     '<div class="closing-actions">' +
@@ -4216,10 +4186,7 @@ function showMonthlyAccount(){
       '<span class="md-top"><span class="md-date">'+esc(fmtDateDay(d.date))+(d.date===t?' · Today':'')+'</span>' +
       '<span class="md-sale">'+money(d.totalSaleValue)+'</span></span>' +
       '<span class="md-meta">'+(active
-        ? d.bottlesDelivered+' bottles · Cash sale <b>'+money(d.cashSaleValue)+'</b> · Coupons used <b>'+d.couponUsedCount+' ('+money(d.couponUsedValue)+')</b> · Credit <b>'+money(d.creditGiven)+'</b><br>' +
-          'Collections <b>'+money(d.collectionsTotal)+'</b> · Refill <b>'+d.purchaseQty+' bottles ('+money(d.purchaseCost)+')</b> · Paid supplier <b>'+money(d.supplierPaid)+'</b><br>' +
-          'Expenses <b>'+money(d.expensesTotal)+'</b> · Net '+(d.netProfit<0?'Loss':'Profit')+' <b>'+money(d.netProfit)+'</b> · Avg rate <b>'+money(d.averageRate)+'/bottle</b><br>' +
-          'Cash <b>'+money(d.cashRemaining)+'</b>'
+        ? d.bottlesDelivered+' bottles \u00b7 Avg <b>'+money(d.averageRate)+'</b> \u00b7 Net '+(d.netProfit<0?'Loss':'Profit')+' <b>'+money(d.netProfit)+'</b> \u00b7 Cash <b>'+money(d.cashRemaining)+'</b>'
         : 'Cash <b>'+money(d.cashRemaining)+'</b>') +
       '</span></button>';
   }).join('');
@@ -4230,36 +4197,33 @@ function showMonthlyAccount(){
       '<input type="month" aria-label="Select month" value="'+esc(m.key)+'" onchange="if(this.value)setMonthlyAccountMonth(this.value)" />' +
       '<button type="button" class="btn ghost" aria-label="Next month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,1)+'\')">Next ›</button></div>' +
     '<div class="closing-card" style="margin-bottom:12px">' +
-      '<span class="closing-cash-lbl" style="margin-top:0">Cash Remaining · '+esc(m.label)+'</span>' +
+      '<span class="closing-cash-lbl" style="margin-top:0">Cash Remaining \u00b7 '+esc(m.label)+'</span>' +
       '<span class="closing-cash"'+(st.cashRemaining<0?' style="color:#FFB3A7"':'')+'>'+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-formula">'+money(st.opening)+' + '+money(st.cashIn)+
-        ' \u2212 '+money(st.cashOut)+' \u2212 '+money(st.handedOver)+' = '+money(st.cashRemaining)+'</span>' +
-      '<span class="closing-avg"><b>Average Rate: '+money(st.averageRate)+'</b>' +
-        '<small>'+esc(averageFormulaText(st))+'</small></span></div>' +
-    '<div class="bold" style="margin:4px 0 7px">Sale</div><div class="summary-box">' +
-      closingRow('Total Sale ('+st.bills+' bills)',money(st.totalSaleValue)) +
-      closingRow('Cash Sale',money(st.cashSaleValue),'green') +
-      (st.otherPaidValue>0?closingRow('Other Paid',money(st.otherPaidValue)):'') +
-      closingRow('Coupons Used ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
-      closingRow('Credit ('+st.creditBills+' bills · '+st.creditCustomers+' customers)',money(st.creditGiven),'red') +
-      closingRow('Credit — Bottles',money(st.creditBottle)) +
-      closingRow('Bottles Delivered',String(st.bottlesDelivered)) +
-      '<div class="row-between grand"><span>Average Rate</span><span>'+money(st.averageRate)+'</span></div>' +
-      '<div class="small muted" style="margin-top:5px">'+esc(averageFormulaText(st))+'</div></div>' +
+      '<span class="closing-grid">' +
+        '<span class="mini"><span class="k">Average Rate</span><span class="v">'+money(st.averageRate)+'</span></span>' +
+        '<span class="mini"><span class="k">Net '+(st.netProfit<0?'Loss':'Profit')+'</span><span class="v">'+money(st.netProfit)+'</span></span>' +
+      '</span></div>' +
+    sectionBox('Sale',
+      closingRow('Total Sale ('+st.bills+' bills \u00b7 '+st.bottlesDelivered+' bottles)',money(st.totalSaleValue)) +
+      nzRow('Cash Sale',st.cashSaleValue,money(st.cashSaleValue),'green') +
+      nzRow('Other Paid',st.otherPaidValue,money(st.otherPaidValue)) +
+      nzRow('Coupons Used ('+st.couponUsedCount+')',st.couponUsedCount,money(st.couponUsedValue)) +
+      nzRow('Credit',st.creditBottle,money(st.creditBottle),'red') +
+      '<div class="row-between grand"><span>Average Rate</span><span>'+money(st.averageRate)+'</span></div>') +
     profitBoxHtml(st,'Profit') +
-    '<div class="bold" style="margin:4px 0 7px">Cash</div><div class="summary-box">' +
-      closingRow('Opening cash',money(st.opening)) +
-      closingRow('+ Cash Sale',money(st.cashSaleValue),'green') +
-      closingRow('+ Collections (total taken '+money(st.collectionsTotal)+')',money(st.cashCollections),'green') +
-      closingRow('+ Coupon Sale ('+st.couponsSold+' coupons · '+money(st.couponSaleValue)+')',money(st.couponCashSale),'green') +
-      closingRow('+ Other Cash In',money(st.otherCashIn)) +
-      closingRow('− Expenses ('+money(st.expensesTotal)+')',money(st.cashExpenses),'red') +
-      closingRow('− Paid Supplier ('+money(st.supplierPaid)+')',money(st.supplierPaidCash),'red') +
-      closingRow('− Other Cash Out',money(st.otherCashOut),'red') +
-      closingRow('− Handed Over',money(st.handedOver),'red') +
+    sectionBox('Cash',
+      closingRow('Opening Cash',money(st.opening)) +
+      nzRow('+ Cash Sale',st.cashSaleValue,money(st.cashSaleValue),'green') +
+      nzRow('+ Collections',st.cashCollections,money(st.cashCollections),'green') +
+      nzRow('+ Coupon Sale',st.couponCashSale,money(st.couponCashSale),'green') +
+      nzRow('+ Other Cash In',st.otherCashIn,money(st.otherCashIn),'green') +
+      nzRow('\u2212 Expenses',st.cashExpenses,money(st.cashExpenses),'red') +
+      nzRow('\u2212 Paid Supplier',st.supplierPaidCash,money(st.supplierPaidCash),'red') +
+      nzRow('\u2212 Other Cash Out',st.otherCashOut,money(st.otherCashOut),'red') +
+      nzRow('\u2212 Handed Over',st.handedOver,money(st.handedOver),'red') +
       '<div class="row-between grand"><span>Cash Remaining</span><span>'+money(st.cashRemaining)+'</span></div>' +
-      closingRow('Payable',money(st.supplierPayableNow),'red') +
-      closingRow('To Collect',money(st.creditBalanceNow),'red') + '</div>' +
+      nzRow('Payable to Supplier',st.supplierPayableNow,money(st.supplierPayableNow),'red') +
+      nzRow('To Collect',st.creditBalanceNow,money(st.creditBalanceNow),'red')) +
     '<div class="report-send">' +
       '<button type="button" class="btn magenta pdf" onclick="monthlyAccountPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(monthlyAccountWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
@@ -6544,13 +6508,12 @@ function cashHtml(){
   var periodOut=sumBy(moves.filter(function(m){return m.dir==='out';}),function(m){return m.amount;});
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Cash Statement</h1>' +
     '</div>' + dateFilterBar() + pdfButtons("cashPdf(",'Cash Statement PDF \u00b7 '+esc(r.short)) +
-    '<div class="total-banner" style="margin-top:12px"><div class="label">CASH IN HAND (NOW)</div><div class="amount">'+money(cashInHand())+'</div>' +
-    '<div class="small" style="opacity:.92">'+esc(r.label)+' \u00b7 In: '+money(periodIn)+' \u00b7 Out: '+money(periodOut)+'</div></div>' +
+    '<div class="total-banner" style="margin-top:12px"><div class="label">CASH IN HAND</div><div class="amount">'+money(cashInHand())+'</div></div>' +
     '<div class="card" style="padding:10px 12px">' +
-    '<div class="row-between" style="padding:4px 0"><span>Opening balance'+(r.from?' (before '+fmtDate(r.from)+')':'')+'</span><b>'+money(opening)+'</b></div>' +
-    '<div class="row-between" style="padding:4px 0"><span>Total in \u00b7 '+esc(r.short)+'</span><b>'+money(periodIn)+'</b></div>' +
-    '<div class="row-between" style="padding:4px 0"><span>Total out \u00b7 '+esc(r.short)+'</span><b>'+money(periodOut)+'</b></div>' +
-    '<div class="row-between" style="padding:4px 0"><span>Closing balance'+(r.to?' ('+fmtDate(r.to)+')':'')+'</span><b>'+money(running)+'</b></div></div>' +
+    '<div class="row-between" style="padding:4px 0"><span>Opening</span><b>'+money(opening)+'</b></div>' +
+    (periodIn?'<div class="row-between" style="padding:4px 0"><span>+ Cash In</span><b style="color:var(--green)">'+money(periodIn)+'</b></div>':'') +
+    (periodOut?'<div class="row-between" style="padding:4px 0"><span>\u2212 Cash Out</span><b style="color:var(--red)">'+money(periodOut)+'</b></div>':'') +
+    '<div class="row-between" style="padding:4px 0"><span><b>Closing</b></span><b>'+money(running)+'</b></div></div>' +
     '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="cashMoveForm(\'in\')">Cash In</button>' +
     '<button class="btn skip" onclick="go(\'expenses\')">Expenses</button>' +
     '<button class="btn ghost" onclick="cashMoveForm(\'opening\')">Opening Cash</button></div>' +
