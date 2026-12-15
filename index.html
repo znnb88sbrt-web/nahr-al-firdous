@@ -4196,11 +4196,12 @@ function sectionBox(title,rowsHtml){
 }
 function profitBoxHtml(st,title){
   return sectionBox(title,
-    closingRow('Total Sale',money(st.totalSaleValue),'green') +
-    nzRow('\u2212 Refill ('+st.purchaseQty+' bottles)',st.purchaseCost,money(st.purchaseCost),'red') +
-    nzRow('\u2212 Expenses',st.expensesTotal,money(st.expensesTotal),'red') +
+    closingRow('Total Sale Value',money(st.totalSaleValue),'green') +
+    closingRow('\u2212 Refill Amount ('+st.purchaseQty+' bottles)',money(st.purchaseCost),'red') +
+    closingRow('\u2212 Expenses',money(st.expensesTotal),'red') +
     '<div class="row-between grand"><span>Net '+(st.netProfit<0?'Loss':'Profit')+'</span>' +
-      '<span style="color:var(--'+(st.netProfit<0?'red':'green')+')">'+money(st.netProfit)+'</span></div>');
+      '<span style="color:var(--'+(st.netProfit<0?'red':'green')+')">'+money(st.netProfit)+'</span></div>' +
+    closingRow('Average Per Bottle',money(st.averageRate)));
 }
 function dailyClosingCard(){
   var st=dailyClosingStats(), r=st.range;
@@ -6986,13 +6987,13 @@ function stockMoveForm(type){
 
 /* ================= cash statement ================= */
 function cashHtml(){
-  /* Cash Statement = one clear hisaab, top to bottom:
-     Opening + Cash In - Cash Out = Cash in Hand.
-     Credit and Used Coupon are NOT cash, so they sit in their own
-     separate tiles below and are never added into the cash total.
-     Average Rate + Net Profit sit in the hero so the 3 main numbers
-     are seen together. All figures come from the same ledger and
-     dailyClosingStats() as before - only the layout changed. */
+  /* Cash Statement order (Jawad, 2026-12-15): FIRST Total Sale Value,
+     then Refill Amount, then Expenses, then Net Profit, then Average Per Bottle - all
+     lines always shown, even when 0, so the hisaab reads top to
+     bottom: Net Profit = Total Sale - Refill - Expenses.
+     Below that, the cash hisaab: Opening + Cash In - Cash Out =
+     Cash in Hand. Credit and Used Coupon are NOT cash, so they sit
+     in their own separate tiles and are never added into cash. */
   var r=dateRange();
   var all=S.cashMoves.slice().sort(function(a,b){return a.date<b.date?-1:1;});
   var opening=sumBy(all.filter(function(m){return r.from&&m.date<r.from;}),
@@ -7051,14 +7052,22 @@ function cashHtml(){
     '<button type="button" class="cs-pdf" onclick="cashPdf(\'download\')" aria-label="Cash Statement PDF, '+esc(r.short)+'">' +
     icon('pdf')+'PDF</button></div>' +
     dateFilterBar() +
+    '<div class="cs-notcash-title" style="margin-top:2px">Profit \u00b7 '+esc(r.short)+'</div>' +
+    '<div class="cs-ledger" aria-label="Profit hisaab: total sale value, refill amount, expenses, net profit, average per bottle">' +
+      line('in','1','Total Sale Value',dc.bills+' bills \u00b7 '+dc.bottlesDelivered+' bottles',money(dc.totalSaleValue),'in') +
+      line('out','2','\u2212 Refill Amount',dc.purchaseQty+' bottles refilled','\u2212 '+money(dc.purchaseCost),'out') +
+      line('out','3','\u2212 Expenses',dc.expensesCount+(dc.expensesCount===1?' expense':' expenses'),'\u2212 '+money(dc.expensesTotal),'out') +
+      line('eq','=','Net '+(dc.netProfit<0?'Loss':'Profit'),profitFormulaText(dc),money(dc.netProfit),dc.netProfit<0?'neg':'') +
+      line('open',icon('bottle'),'Average Per Bottle',averageFormulaText(dc),money(dc.averageRate),'') +
+    '</div>' +
     '<div class="cs-hero"><span class="lbl">'+icon('wallet')+'Cash in Hand' +
       '<span class="when">'+esc(r.short)+'</span></span>' +
       '<span class="amt'+(running<0?' neg':'')+'">'+money(running)+'</span>' +
       '<div class="cs-hero-minis">' +
-        '<button type="button" onclick="showDailyClosing()" aria-label="Average Rate '+money(dc.averageRate)+'. Open Daily Closing">' +
-          '<span class="k">'+icon('bottle')+'Average Rate</span><span class="v">'+money(dc.averageRate)+'</span></button>' +
-        '<button type="button" onclick="showDailyClosing()" aria-label="Net '+(dc.netProfit<0?'Loss':'Profit')+' '+money(dc.netProfit)+'. Open Daily Closing">' +
-          '<span class="k">'+icon('profit')+'Net '+(dc.netProfit<0?'Loss':'Profit')+'</span><span class="v">'+money(dc.netProfit)+'</span></button>' +
+        '<button type="button" onclick="showDailyClosing()" aria-label="Bills '+dc.bills+'. Open Daily Closing">' +
+          '<span class="k">'+icon('receipt')+'Bills</span><span class="v">'+dc.bills+'</span></button>' +
+        '<button type="button" onclick="showDailyClosing()" aria-label="Bottles Delivered '+dc.bottlesDelivered+'. Open Daily Closing">' +
+          '<span class="k">'+icon('delivery')+'Bottles Delivered</span><span class="v">'+dc.bottlesDelivered+'</span></button>' +
       '</div></div>' +
     '<div class="cs-ledger" aria-label="Cash hisaab: opening plus cash in minus cash out equals cash in hand">' +
       line('open',icon('wallet'),'Opening Cash','Cash from before',money(opening),'') +
@@ -7340,10 +7349,15 @@ function reportData(type){
   return {title:'Cash Statement',range:r,head:['Date','Detail','In','Out','Balance'],
     rows:moves.map(function(m){ run+=m.dir==='in'?m.amount:-m.amount;
       return [fmtDate(m.date),m.category+(m.notes?' · '+m.notes:''),m.dir==='in'?money(m.amount):'',m.dir==='out'?money(m.amount):'',money(run)]; }),
-    totals:[['Opening Balance',money(opening)],['Total In',money(sumBy(moves.filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
+    totals:(function(){ var dc=dailyClosingStats(); return [['Total Sale Value',money(dc.totalSaleValue)],
+            ['Refill Amount ('+dc.purchaseQty+' bottles)','- '+money(dc.purchaseCost)],
+            ['Expenses','- '+money(dc.expensesTotal)],
+            ['Net '+(dc.netProfit<0?'Loss':'Profit'),money(dc.netProfit)],
+            ['Average Per Bottle',money(dc.averageRate)],
+            ['Opening Balance',money(opening)],['Total In',money(sumBy(moves.filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
             ['Total Out',money(sumBy(moves.filter(function(m){return m.dir==='out';}),function(m){return m.amount;}))],['Closing Balance',money(run)],
-            ['Credit Money',money(dailyClosingStats().creditBottle)],
-            ['Used Coupon Money',dailyClosingStats().couponUsedCount+' coupons ('+money(dailyClosingStats().couponUsedValue)+')']],
+            ['Credit Money',money(dc.creditBottle)],
+            ['Used Coupon Money',dc.couponUsedCount+' coupons ('+money(dc.couponUsedValue)+')']]; })(),
     csv:moves.map(function(m){return [m.date,m.category,m.notes,m.dir,m.amount];}),
     csvHead:['Date','Category','Notes','In/Out','Amount']};
 }
