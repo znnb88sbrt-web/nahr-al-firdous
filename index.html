@@ -2347,6 +2347,108 @@ nav.bottom button.active{background:linear-gradient(140deg,#CD8F57,#B87333)}
   .db-watch-head .t{font-size:11.5px}.db-watch-row .nm{font-size:11.5px}
 }
 @media(min-width:760px){.db-watch{grid-template-columns:repeat(3,1fr)}.db-watch-card.coupon{grid-column:auto}}
+/* ---------- Cash Statement: one clear hisaab (aaya / gaya / bacha) ---------- */
+.cs-wrap{max-width:720px;margin:0 auto}
+.cs-head{display:flex;align-items:center;gap:10px;margin:2px 0 10px}
+.cs-head h1{flex:1;min-width:0;margin:0}
+.cs-pdf{flex:none;display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:11px;
+  background:#fff;border:1.5px solid var(--line);font-weight:800;font-size:13px;color:var(--navy);min-height:42px}
+.cs-pdf svg{width:17px;height:17px;color:var(--gold)}
+.cs-pdf:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cs-hero{background:linear-gradient(150deg,#0C5A54,var(--navy));border:1.5px solid var(--navy);
+  border-bottom:4px solid var(--gold);border-radius:18px 18px 18px 6px;color:#fff;
+  padding:14px 16px 12px;margin-bottom:10px;box-shadow:0 8px 22px rgba(6,59,59,.25)}
+.cs-hero .lbl{display:flex;align-items:center;gap:7px;font-size:12px;font-weight:800;
+  letter-spacing:.07em;text-transform:uppercase;color:var(--gold-light)}
+.cs-hero .lbl svg{width:18px;height:18px}
+.cs-hero .lbl .when{margin-left:auto;letter-spacing:0;text-transform:none;font-size:12px;color:#DDEEEC;text-align:right}
+.cs-hero .amt{display:block;font-size:40px;font-weight:800;line-height:1.12;margin-top:2px;overflow-wrap:anywhere}
+.cs-hero .amt.neg{color:#FFB3A7}
+.cs-hero-minis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cs-hero-minis button{display:block;width:100%;text-align:left;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.22);border-radius:12px 12px 12px 4px;padding:8px 11px;color:#fff;min-width:0}
+.cs-hero-minis button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cs-hero-minis .k{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--gold-light)}
+.cs-hero-minis .k svg{width:14px;height:14px;flex:none}
+.cs-hero-minis .v{display:block;font-size:17px;font-weight:800;line-height:1.3;overflow-wrap:anywhere}
+.cs-ledger{background:#fff;border:1.5px solid var(--line);border-radius:16px 16px 16px 6px;
+  box-shadow:var(--shadow);padding:6px 14px;margin-bottom:10px}
+.cs-line{display:flex;align-items:center;gap:11px;padding:11px 0}
+.cs-line + .cs-line{border-top:1px solid #EDF3F1}
+.cs-op{flex:none;width:38px;height:38px;border-radius:12px 4px 12px 12px;display:flex;
+  align-items:center;justify-content:center;font-size:21px;font-weight:800;line-height:1}
+.cs-op svg{width:20px;height:20px}
+.cs-op.open{background:#DDEEEC;color:var(--emerald)}
+.cs-op.in{background:#E4F3E8;color:#14632B}
+.cs-op.out{background:#FDE7E7;color:#A61C1C;border-radius:4px 12px 12px 12px}
+.cs-op.eq{background:linear-gradient(140deg,#0C5A54,var(--navy));color:var(--gold-light)}
+.cs-line .tx{flex:1;min-width:0}
+.cs-line .t{display:block;font-size:16px;font-weight:800;color:var(--navy);line-height:1.25}
+.cs-line .s{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
+.cs-line .a{flex:none;font-size:17px;font-weight:800;color:var(--navy);text-align:right;overflow-wrap:anywhere}
+.cs-line .a.in{color:#14632B}.cs-line .a.out{color:#A61C1C}
+.cs-line.result .t{font-size:17px}
+.cs-line.result .a{font-size:21px}
+.cs-line.result .a.neg{color:var(--red)}
+.cs-subs{margin:-4px 0 8px 49px;border-top:1px dashed #DCE8E5;padding-top:4px}
+.cs-sub{display:flex;align-items:center;gap:8px;padding:5px 0;min-width:0}
+.cs-sub svg{width:16px;height:16px;flex:none;color:var(--gold)}
+.cs-sub .t{flex:1;min-width:0;font-size:13.5px;font-weight:600;color:var(--muted);overflow-wrap:anywhere}
+.cs-sub .a{flex:none;font-size:13.5px;font-weight:800;color:var(--ink)}
+.cs-sub .a.in{color:#14632B}.cs-sub .a.out{color:#A61C1C}
+.cs-notcash-title{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--navy);margin:14px 0 8px}
+.cs-notcash-title::before{content:"";width:9px;height:9px;border-radius:3px 3px 3px 1px;background:var(--gold);flex:none}
+.cs-notcash{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:10px}
+.cs-nc{border:1.5px solid var(--line);border-radius:16px 6px 16px 16px;padding:12px 13px;min-width:0;background:#fff}
+.cs-nc.credit{background:#FDF0EE;border-color:#F0B8AC;border-bottom:3px solid var(--red)}
+.cs-nc.coupon{background:#FEF6E0;border-color:#F3D9A4;border-bottom:3px solid var(--amber);border-radius:6px 16px 16px 16px}
+.cs-nc .k{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;
+  letter-spacing:.05em;text-transform:uppercase;line-height:1.3}
+.cs-nc .k svg{width:17px;height:17px;flex:none}
+.cs-nc.credit .k{color:#A61C1C}.cs-nc.coupon .k{color:#8A5A00}
+.cs-nc .v{display:block;font-size:23px;font-weight:800;line-height:1.2;margin-top:4px;color:var(--navy);overflow-wrap:anywhere}
+.cs-nc .s{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-top:1px}
+.cs-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:8px}
+.cs-actions .btn{width:100%;font-size:16px;padding:14px 10px}
+.cs-actions .btn svg{width:19px;height:19px;flex:none}
+.cs-actions2{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:6px}
+.cs-actions2 button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;
+  background:#fff;border:1.5px solid var(--line);border-radius:13px;font-size:12.5px;font-weight:800;
+  color:var(--navy);min-height:58px;min-width:0}
+.cs-actions2 button svg{width:20px;height:20px;color:var(--emerald)}
+.cs-actions2 button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cs-driver{background:#fff;border:1.5px solid var(--line);border-radius:14px 14px 14px 5px;
+  box-shadow:var(--shadow);padding:11px 13px;margin-bottom:8px}
+.cs-driver .top{display:flex;align-items:center;gap:9px;min-width:0}
+.cs-driver .nm{flex:1;min-width:0;font-size:15px;font-weight:800;color:var(--navy);overflow-wrap:anywhere}
+.cs-driver .pill{flex:none;font-size:11.5px;font-weight:800;padding:4px 10px;border-radius:99px;
+  background:#F2F7F6;color:var(--muted);border:1.5px solid var(--line);white-space:nowrap}
+.cs-driver .pill.ok{background:#E4F3E8;border-color:#BFE3CB;color:#14632B}
+.cs-driver .pill.bad{background:#FDE7E7;border-color:#F3C2C2;color:#A61C1C}
+.cs-driver .meta{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.cs-driver .meta b{color:var(--navy)}
+.cs-entries{background:#fff;border:1.5px solid var(--line);border-radius:16px 16px 16px 6px;
+  box-shadow:var(--shadow);padding:4px 14px;margin-bottom:12px}
+.cs-entry{display:flex;align-items:center;gap:11px;padding:10px 0;min-width:0}
+.cs-entry + .cs-entry{border-top:1px solid #EDF3F1}
+.cs-entry .op{flex:none;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:19px;font-weight:800;line-height:1}
+.cs-entry .op.in{background:#E4F3E8;color:#14632B}
+.cs-entry .op.out{background:#FDE7E7;color:#A61C1C}
+.cs-entry .tx{flex:1;min-width:0}
+.cs-entry .t{display:block;font-size:14.5px;font-weight:700;color:var(--navy);line-height:1.3;overflow-wrap:anywhere}
+.cs-entry .s{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px;overflow-wrap:anywhere}
+.cs-entry .am{flex:none;text-align:right;min-width:0}
+.cs-entry .a{display:block;font-size:15px;font-weight:800;overflow-wrap:anywhere}
+.cs-entry .a.in{color:#14632B}.cs-entry .a.out{color:#A61C1C}
+.cs-entry .bal{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:1px;white-space:nowrap}
+@media(max-width:380px){
+  .cs-hero .amt{font-size:33px}.cs-nc .v{font-size:19px}
+  .cs-line .a{font-size:15px}.cs-line.result .a{font-size:18px}
+  .cs-subs{margin-left:44px}.cs-actions2 button{font-size:11.5px}
+}
 </style>
 </head>
 <body>
@@ -6846,57 +6948,118 @@ function stockMoveForm(type){
 
 /* ================= cash statement ================= */
 function cashHtml(){
+  /* Cash Statement = one clear hisaab, top to bottom:
+     Opening + Cash In - Cash Out = Cash in Hand.
+     Credit and Used Coupon are NOT cash, so they sit in their own
+     separate tiles below and are never added into the cash total.
+     Average Rate + Net Profit sit in the hero so the 3 main numbers
+     are seen together. All figures come from the same ledger and
+     dailyClosingStats() as before - only the layout changed. */
   var r=dateRange();
   var all=S.cashMoves.slice().sort(function(a,b){return a.date<b.date?-1:1;});
   var opening=sumBy(all.filter(function(m){return r.from&&m.date<r.from;}),
     function(m){return m.dir==='in'?m.amount:-m.amount;});
   var moves=dfFilter(all);
   var running=opening;
-  var rows=moves.map(function(m){ running+=m.dir==='in'?m.amount:-m.amount;
-    return '<tr><td style="white-space:nowrap">'+fmtDate(m.date)+'</td><td>'+esc(m.category)+(m.notes?'<div class="small muted">'+esc(m.notes)+'</div>':'')+'</td>' +
-      '<td class="num" style="color:'+(m.dir==='in'?'var(--green)':'var(--red)')+'">'+(m.dir==='in'?'+':'\u2212')+money(m.amount)+'</td>' +
-      '<td class="num"><b>'+money(running)+'</b></td></tr>'; }).reverse();
+  var entries=moves.map(function(m){ running+=m.dir==='in'?m.amount:-m.amount;
+    return {m:m,bal:running}; }).reverse();
   var periodIn=sumBy(moves.filter(function(m){return m.dir==='in';}),function(m){return m.amount;});
   var periodOut=sumBy(moves.filter(function(m){return m.dir==='out';}),function(m){return m.amount;});
   var dc=dailyClosingStats();
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Cash Statement</h1>' +
-    '</div>' + dateFilterBar() + pdfButtons("cashPdf(",'Cash Statement PDF \u00b7 '+esc(r.short)) +
-    '<div class="total-banner" style="margin-top:12px"><div class="label">CASH IN HAND</div><div class="amount">'+money(cashInHand())+'</div></div>' +
-    '<div class="card" style="padding:10px 12px">' +
-    '<div class="row-between" style="padding:4px 0"><span>Opening</span><b>'+money(opening)+'</b></div>' +
-    (periodIn?'<div class="row-between" style="padding:4px 0"><span>+ Cash In</span><b style="color:var(--green)">'+money(periodIn)+'</b></div>':'') +
-    (periodOut?'<div class="row-between" style="padding:4px 0"><span>\u2212 Cash Out</span><b style="color:var(--red)">'+money(periodOut)+'</b></div>':'') +
-    '<div class="row-between" style="padding:4px 0"><span><b>Closing</b></span><b>'+money(running)+'</b></div>' +
-    '<div class="row-between" style="padding:8px 0 4px;border-top:1px solid var(--line);margin-top:4px"><span>Credit Money</span><b style="color:var(--red)">'+money(dc.creditBottle)+'</b></div>' +
-    '<div class="row-between" style="padding:4px 0"><span>Used Coupon Money ('+dc.couponUsedCount+' coupons)</span><b>'+money(dc.couponUsedValue)+'</b></div></div>' +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="cashMoveForm(\'in\')">Cash In</button>' +
-    '<button class="btn skip" onclick="go(\'expenses\')">Expenses</button>' +
-    '<button class="btn ghost" onclick="cashMoveForm(\'opening\')">Opening Cash</button></div>' +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="reconcileForm()">Reconcile Driver Cash</button>' +
-    '<button class="btn ghost" onclick="go(\'accounts\')">Accounts &amp; Invoices</button></div>' +
-    (function(){
-      var names={};
-      dfFilter(S.collections).forEach(function(x){ if(x.collectedBy) names[x.collectedBy]=1; });
-      dfFilter(S.sales).forEach(function(x){ if(x.salesman) names[x.salesman]=1; });
-      dfFilter(S.reconciliations).forEach(function(x){ names[x.driver]=1; });
-      var drows=Object.keys(names).map(function(name){
-        var collected=driverCollectedRange(name);
-        var handed=sumBy(dfFilter(S.reconciliations).filter(function(x){return x.driver===name;}),function(x){return x.actualCash;});
-        var has=dfFilter(S.reconciliations).some(function(x){return x.driver===name;});
-        return {name:name,collected:collected,handed:handed,has:has,diff:handed-collected};
-      }).filter(function(x){return x.collected>0||x.has;});
-      if(!drows.length) return '';
-      return '<div class="card"><div class="bold" style="margin-bottom:8px">Driver Cash: Collected vs Handed Over \u00b7 '+esc(r.label)+'</div>'+
-        '<div class="table-wrap" style="box-shadow:none;border:1px solid var(--line);margin:0"><table><tr><th>Driver</th><th class="num">Collected</th><th class="num">Handed Over</th><th class="num">Difference</th></tr>'+
-        drows.map(function(x){ return '<tr><td><b>'+esc(x.name)+'</b></td><td class="num">'+money(x.collected)+'</td>'+
-          '<td class="num">'+(x.has?money(x.handed):'Not recorded')+'</td>'+
-          '<td class="num"><b style="color:'+(!x.has?'var(--muted)':x.diff===0?'var(--green)':'var(--red)')+'">'+
-          (x.has?(x.diff===0?'Balanced':money(x.diff)):'\u2014')+'</b></td></tr>'; }).join('')+
-        '</table></div></div>';
-    })() +
-    '<div class="section-title">Cash Entries \u00b7 '+esc(r.label)+'</div>' +
-    (rows.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Detail</th><th class="num">Amount</th><th class="num">Balance</th></tr>'+rows.join('')+'</table></div>'
-      :'<div class="empty"><div class="big">No cash entries in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="cashMoveForm(\'in\')">+ Cash In</button></div>');
+  function sub(ic,label,v,cls){
+    if(!v) return '';
+    var sign=v<0?'\u2212':(cls==='in'?'+':'\u2212');
+    return '<div class="cs-sub">'+icon(ic)+'<span class="t">'+esc(label)+'</span>' +
+      '<span class="a '+cls+'">'+sign+' '+money(Math.abs(v))+'</span></div>';
+  }
+  function line(opCls,opHtml,title,subTitle,amount,amtCls){
+    return '<div class="cs-line'+(opCls==='eq'?' result':'')+'">' +
+      '<span class="cs-op '+opCls+'" aria-hidden="true">'+opHtml+'</span>' +
+      '<span class="tx"><span class="t">'+esc(title)+'</span>' +
+      (subTitle?'<span class="s">'+esc(subTitle)+'</span>':'')+'</span>' +
+      '<span class="a '+amtCls+'">'+amount+'</span></div>';
+  }
+  var inSubs=sub('cash','Cash Sale',dc.cashSaleValue,'in') +
+    sub('collection','Collections',dc.cashCollections,'in') +
+    sub('coupon','Coupon Sale',dc.couponCashSale,'in') +
+    sub('wallet','Other Cash In',dc.otherCashIn,'in');
+  var outSubs=sub('expense','Expenses',dc.cashExpenses,'out') +
+    sub('supplier','Paid Supplier',dc.supplierPaidCash,'out') +
+    sub('wallet','Other Cash Out',dc.otherCashOut,'out');
+  var driverHtml=(function(){
+    var names={};
+    dfFilter(S.collections).forEach(function(x){ if(x.collectedBy) names[x.collectedBy]=1; });
+    dfFilter(S.sales).forEach(function(x){ if(x.salesman) names[x.salesman]=1; });
+    dfFilter(S.reconciliations).forEach(function(x){ names[x.driver]=1; });
+    var drows=Object.keys(names).map(function(name){
+      var collected=driverCollectedRange(name);
+      var handed=sumBy(dfFilter(S.reconciliations).filter(function(x){return x.driver===name;}),function(x){return x.actualCash;});
+      var has=dfFilter(S.reconciliations).some(function(x){return x.driver===name;});
+      return {name:name,collected:collected,handed:handed,has:has,diff:handed-collected};
+    }).filter(function(x){return x.collected>0||x.has;});
+    if(!drows.length) return '';
+    return '<div class="cs-notcash-title">Driver Cash \u00b7 '+esc(r.label)+'</div>' +
+      drows.map(function(x){
+        var pill=!x.has?'<span class="pill">Not recorded</span>'
+          :x.diff===0?'<span class="pill ok">\u2713 Balanced</span>'
+          :'<span class="pill bad">Difference '+money(x.diff)+'</span>';
+        return '<div class="cs-driver"><div class="top"><span class="nm">'+esc(x.name)+'</span>'+pill+'</div>' +
+          '<span class="meta">Collected <b>'+money(x.collected)+'</b> \u00b7 Handed Over <b>'+
+          (x.has?money(x.handed):'not recorded')+'</b></span></div>';
+      }).join('');
+  })();
+  return '<div class="cs-wrap">' +
+    '<div class="cs-head"><h1 class="view-title">Cash Statement</h1>' +
+    '<button type="button" class="cs-pdf" onclick="cashPdf(\'download\')" aria-label="Cash Statement PDF, '+esc(r.short)+'">' +
+    icon('pdf')+'PDF</button></div>' +
+    dateFilterBar() +
+    '<div class="cs-hero"><span class="lbl">'+icon('wallet')+'Cash in Hand' +
+      '<span class="when">'+esc(r.short)+'</span></span>' +
+      '<span class="amt'+(running<0?' neg':'')+'">'+money(running)+'</span>' +
+      '<div class="cs-hero-minis">' +
+        '<button type="button" onclick="showDailyClosing()" aria-label="Average Rate '+money(dc.averageRate)+'. Open Daily Closing">' +
+          '<span class="k">'+icon('bottle')+'Average Rate</span><span class="v">'+money(dc.averageRate)+'</span></button>' +
+        '<button type="button" onclick="showDailyClosing()" aria-label="Net '+(dc.netProfit<0?'Loss':'Profit')+' '+money(dc.netProfit)+'. Open Daily Closing">' +
+          '<span class="k">'+icon('profit')+'Net '+(dc.netProfit<0?'Loss':'Profit')+'</span><span class="v">'+money(dc.netProfit)+'</span></button>' +
+      '</div></div>' +
+    '<div class="cs-ledger" aria-label="Cash hisaab: opening plus cash in minus cash out equals cash in hand">' +
+      line('open',icon('wallet'),'Opening Cash','Cash from before',money(opening),'') +
+      line('in','+','Cash In','Money received','+ '+money(periodIn),'in') +
+      (inSubs?'<div class="cs-subs">'+inSubs+'</div>':'') +
+      line('out','\u2212','Cash Out','Money paid out','\u2212 '+money(periodOut),'out') +
+      (outSubs?'<div class="cs-subs">'+outSubs+'</div>':'') +
+      line('eq','=','Cash in Hand','Left in hand now',money(running),running<0?'neg':'') +
+    '</div>' +
+    '<div class="cs-notcash-title">Not Cash \u00b7 No Cash Received</div>' +
+    '<div class="cs-notcash">' +
+      '<div class="cs-nc credit"><span class="k">'+icon('credit')+'Credit Money</span>' +
+        '<span class="v">'+money(dc.creditBottle)+'</span>' +
+        '<span class="s">Pay later</span></div>' +
+      '<div class="cs-nc coupon"><span class="k">'+icon('coupon')+'Used Coupon</span>' +
+        '<span class="v">'+money(dc.couponUsedValue)+'</span>' +
+        '<span class="s">'+dc.couponUsedCount+' coupons \u00b7 no cash</span></div>' +
+    '</div>' +
+    '<div class="cs-actions">' +
+      '<button type="button" class="btn sale" onclick="cashMoveForm(\'in\')">'+icon('plus')+'Cash In</button>' +
+      '<button type="button" class="btn skip" onclick="go(\'expenses\')">'+icon('expense')+'Expenses</button></div>' +
+    '<div class="cs-actions2">' +
+      '<button type="button" onclick="cashMoveForm(\'opening\')">'+icon('wallet')+'Opening</button>' +
+      '<button type="button" onclick="reconcileForm()">'+icon('check')+'Reconcile</button>' +
+      '<button type="button" onclick="go(\'accounts\')">'+icon('receipt')+'Accounts</button></div>' +
+    driverHtml +
+    '<div class="cs-notcash-title">Cash Entries \u00b7 '+esc(r.label)+'</div>' +
+    (entries.length
+      ? '<div class="cs-entries">'+entries.map(function(e){
+          var m=e.m, isIn=m.dir==='in';
+          return '<div class="cs-entry"><span class="op '+(isIn?'in':'out')+'" aria-hidden="true">'+(isIn?'+':'\u2212')+'</span>' +
+            '<span class="tx"><span class="t">'+esc(m.category)+'</span>' +
+            '<span class="s">'+fmtDate(m.date)+(m.notes?' \u00b7 '+esc(m.notes):'')+'</span></span>' +
+            '<span class="am"><span class="a '+(isIn?'in':'out')+'">'+(isIn?'+':'\u2212')+' '+money(m.amount)+'</span>' +
+            '<span class="bal">Balance '+money(e.bal)+'</span></span></div>';
+        }).join('')+'</div>'
+      : '<div class="empty"><div class="big">No cash entries in this period</div>'+esc(r.label)+
+        '<br><button class="btn magenta" onclick="cashMoveForm(\'in\')">+ Cash In</button></div>') +
+    '</div>';
 }
 function cashMoveForm(kind){
   var title=kind==='in'?'Cash In':kind==='expense'?'Add Expense':'Opening Cash';
