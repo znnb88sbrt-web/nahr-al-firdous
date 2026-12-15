@@ -2464,7 +2464,7 @@ function uid(){ return Date.now().toString(36) + Math.random().toString(36).slic
 function todayStr(d){ d = d || new Date(); var m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0'); return d.getFullYear()+'-'+m+'-'+day; }
 function defaultState(){
   return {
-    version:1, auth:null, loggedIn:false, dataResetId:'',
+    version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
       targetSale:0, targetCollection:0, monthlyTarget:0, openingCash:0,
@@ -2525,6 +2525,42 @@ function applyOneTimeDataReset(){
   var m=syncMeta(); m.dirty=true; m.pendingResetId=DATA_RESET_ID;
   m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
   dataJustReset=true;
+}
+/* One-time cash balance reset (owner confirmed 15 Dec 2026:
+   "remaining balance 0 kar do"). Closes the old cash hisaab only:
+   one balancing "Balance Reset" entry brings Cash in Hand to AED 0
+   and old handed-over records are cleared, so Cash Remaining is
+   AED 0 too. Customers, sales, credit, coupons and every other
+   record stay as they are. The cashResetId flag is saved in the
+   state itself, so cash entered after the reset is never cleared. */
+var CASH_RESET_ID='cash-zero-2026-12-15-v1';
+var cashJustReset=false; /* toast after PIN login, not over the PIN screen */
+function applyOneTimeCashReset(){
+  if(!S || S.cashResetId===CASH_RESET_ID) return;
+  if(!Array.isArray(S.cashMoves)) S.cashMoves=[];
+  if(!Array.isArray(S.reconciliations)) S.reconciliations=[];
+  var ledger=Math.round(cashInHand()*100)/100;
+  var handed=Math.round(sumBy(S.reconciliations,function(x){return x.actualCash||0;})*100)/100;
+  var changed=false;
+  if(ledger!==0){
+    S.cashMoves.push({id:uid(),date:todayStr(),dir:ledger>0?'out':'in',
+      amount:Math.abs(ledger),category:'Balance Reset',
+      notes:'Remaining balance set to 0'});
+    changed=true;
+  }
+  if(S.reconciliations.length){ S.reconciliations=[]; changed=true; }
+  if(S.settings && S.settings.openingCash){ S.settings.openingCash=0; changed=true; }
+  S.cashResetId=CASH_RESET_ID;
+  if(changed){ try{ logAudit('Reset','Cash','Remaining balance set to AED 0 · was '+money(ledger-handed)+
+    ' (cash in hand '+money(ledger)+', handed over '+money(handed)+')'); }catch(e){} }
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+  var m=syncMeta(); m.dirty=true;
+  /* Force the zeroed state online only from a phone that has synced
+     before; a fresh phone must pull the real data first (the reset
+     then applies on next open), never overwrite it with empty data. */
+  if(changed && m.baseVersion>0) m.pendingCashResetId=CASH_RESET_ID;
+  m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+  cashJustReset=changed||!!localHasData();
 }
 function hashPw(p){ var h=5381; for(var i=0;i<p.length;i++){ h=((h<<5)+h+p.charCodeAt(i))>>>0; } return 'h'+h.toString(36); }
 
@@ -3406,7 +3442,8 @@ function finishPinAuth(body, pin, toastMsg){
   rememberPin(pin).then(function(){
     pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinNeedConfirm=false; pinAttempts=0;
     S.loggedIn = true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
-    if(dataJustReset){ dataJustReset=false; toastMsg='All data cleared — fresh start'; }
+    if(dataJustReset){ dataJustReset=false; cashJustReset=false; toastMsg='All data cleared — fresh start'; }
+    else if(cashJustReset){ cashJustReset=false; toastMsg='Remaining balance is now AED 0'; }
     toast(toastMsg || 'Welcome to Nahr Al Firdous');
     syncNow(false);
   });
@@ -3414,7 +3451,8 @@ function finishPinAuth(body, pin, toastMsg){
 function unlockOffline(){
   pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinAttempts=0;
   S.loggedIn = true; view='dashboard'; render(); setSyncState('offline');
-  if(dataJustReset){ dataJustReset=false; toast('All data cleared — online data will clear when internet returns'); }
+  if(dataJustReset){ dataJustReset=false; cashJustReset=false; toast('All data cleared — online data will clear when internet returns'); }
+  else if(cashJustReset){ cashJustReset=false; toast('Remaining balance is now AED 0'); }
   else toast('No internet — data will save on this phone and sync when internet returns');
 }
 function pinLoginRequest(pin){
@@ -7634,6 +7672,7 @@ function backupRestore(input){
           var keepAuth=S.auth, keepLogin=S.loggedIn;
           S=normalizeState(data); if(!S.auth) S.auth=keepAuth; S.loggedIn=keepLogin;
           S.dataResetId=DATA_RESET_ID; /* a restored backup must not be wiped by the one-time reset */
+          S.cashResetId=CASH_RESET_ID; /* nor its cash balance zeroed again */
           logAudit('Restored','Full backup',data.customers.length+' customers, '+data.sales.length+' sales');
           save(); render(); toast('Backup restored — all data loaded');
         });
@@ -8478,6 +8517,7 @@ function applyRemote(remoteData,version){
   suppressSync=false;
   var m=syncMeta(); m.baseVersion=version; m.dirty=false;
   if(S.dataResetId===DATA_RESET_ID) m.pendingResetId='';
+  if(S.cashResetId===CASH_RESET_ID) m.pendingCashResetId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
 }
@@ -8509,7 +8549,7 @@ function syncNow(manual){
         body:JSON.stringify({id:'main',data:syncPayload(),version:1,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
         .then(function(r){
           if(!r.ok) return sbError(r).then(function(e){ throw e; });
-          m.baseVersion=1; m.dirty=false; m.pendingResetId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+          m.baseVersion=1; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
           setSyncState('synced'); if(manual) toast('Synced \u2014 data is now online'); });
     }
     /* One-time reset pending: the zeroed state must overwrite the old online
@@ -8523,23 +8563,35 @@ function syncNow(manual){
       if(manual) toast('Synced');
       return;
     }
-    if(!resetPending&&!m.dirty&&remote.version===m.baseVersion){
+    /* Same for the one-time cash balance reset: the zeroed balance must
+       overwrite the old online balance — never pull the old one back.
+       If another phone already uploaded it and this phone has no data
+       of its own, take the online state instead. */
+    var cashResetPending=(m.pendingCashResetId===CASH_RESET_ID&&S.cashResetId===CASH_RESET_ID);
+    if(cashResetPending&&remote.data&&remote.data.cashResetId===CASH_RESET_ID&&!localHasData()){
+      m.pendingCashResetId=''; setSyncMeta(m);
+      applyRemote(remote.data,remote.version);
+      if(manual) toast('Synced');
+      return;
+    }
+    var forceUpload=resetPending||cashResetPending;
+    if(!forceUpload&&!m.dirty&&remote.version===m.baseVersion){
       /* Nothing changed and online data is the same - do not upload again. */
       m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
       setSyncState('synced'); if(manual) toast('Synced \u2014 everything is online');
       return;
     }
-    if(!resetPending&&m.baseVersion===0&&localHasData()&&remoteHasData(remote.data)){
+    if(!forceUpload&&m.baseVersion===0&&localHasData()&&remoteHasData(remote.data)){
       /* Data exists on both sides - not an error, the user must choose. */
       window.__pendingRemote=remote; setSyncState('conflict'); showFirstSyncChoice();
       return;
     }
-    if(!resetPending&&remote.version!==m.baseVersion&&(!m.dirty||(m.baseVersion===0&&!localHasData()&&remoteHasData(remote.data)))){
+    if(!forceUpload&&remote.version!==m.baseVersion&&(!m.dirty||(m.baseVersion===0&&!localHasData()&&remoteHasData(remote.data)))){
       applyRemote(remote.data,remote.version);
       if(manual) toast('Synced \u2014 latest online data loaded');
       return;
     }
-    if(!resetPending&&m.dirty&&remote.version!==m.baseVersion){
+    if(!forceUpload&&m.dirty&&remote.version!==m.baseVersion){
       var localTime=m.localUpdatedAt||'', remoteTime=remote.updated_at||'';
       if(remoteTime>localTime){
         applyRemote(remote.data,remote.version);
@@ -8554,8 +8606,9 @@ function syncNow(manual){
       .then(function(r){ if(!r.ok) return sbError(r).then(function(e){ throw e; }); return r.json(); })
       .then(function(updated){
         if(!updated.length){ syncBusy=false; return syncNow(manual); }
-        m.baseVersion=newVersion; m.dirty=false; m.pendingResetId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+        m.baseVersion=newVersion; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
         setSyncState('synced'); if(manual) toast('Synced'); else if(resetPending) toast('All data cleared online too — fresh start');
+        else if(cashResetPending) toast('Remaining balance is now AED 0');
         var pill=document.getElementById('sync-pill'); if(pill) pill.innerHTML=syncPillHtml(true);
       });
   }).catch(function(err){
@@ -10695,6 +10748,7 @@ function stockLoadPdf(id,mode){
 
 /* ================= init ================= */
 applyOneTimeDataReset();
+applyOneTimeCashReset();
 pinMode = pinStore().set ? 'login' : 'set';
 handleAuthHash();
 fetchLogo(); /* Keep the logo ready for PDFs so taps never wait */
