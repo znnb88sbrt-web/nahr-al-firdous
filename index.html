@@ -2515,6 +2515,421 @@ nav.bottom button.active{background:linear-gradient(140deg,#CD8F57,#B87333)}
 .qc-dup-note{font-size:12.5px;font-weight:800;color:#A51212;margin:2px 0 6px}
 .qc-dup .picker-btn{border-color:#F0B8AC;background:#FFF6F4}
 @media(max-width:380px){.cust-quick-bar .btn{padding-left:10px;padding-right:10px;font-size:13.5px}}
+/* ============================================================
+   DESIGN 9 — SALESMAN APP
+   Mobile-app style for the whole app: route first on the
+   dashboard (customers + big Sell before the hisaab), soft
+   white rounded cards, tinted app icon tiles, floating pill
+   bottom bar. Deep teal + copper brand kept.
+   Same numbers, same features, same taps everywhere.
+   ============================================================ */
+:root{
+  --ink:#12302C; --muted:#64766F; --bg:#EAF2F0; --line:#E0EAE6;
+  --radius:18px; --shadow:0 6px 18px rgba(6,59,59,.08);
+}
+body{background:linear-gradient(180deg,#DCEBE7 0,#EEF4F2 240px);font-size:15px}
+.db-num,.db-sale-amt,.db-avg-v,.db-cash-v,.db-mini .v,.db-tile .v,.db-tank-num,
+.db-month .v,.db-status-btn .num,.db-ring b,.d-hero-amt,.d-avg .v,.d-hero-row .v,
+.d-row .v,.d-status .num,.stat .value,.pill .num,.hero .amount,.total-banner .amount,
+.bottle-card .num,.coupon-today .num,.closing-cash,.report-big,.report-headline,
+.report-amt .v,.month-day .md-sale,.cust-key .ck .v,.qc-total,.list-row .bal,
+.d-sale .amt .a,.calc-box,.cl-total .v,.cl-cell .v,.cs-hero .amt,.cs-nc .v{
+  font-family:'IBM Plex Sans',system-ui,-apple-system,sans-serif;
+  letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+
+/* app chrome: rounded teal header + floating pill bottom bar */
+header.topbar{background:linear-gradient(150deg,#0C5A54,#063B3B);border-bottom:none;
+  border-radius:0 0 22px 22px;box-shadow:0 10px 24px rgba(6,59,59,.25);
+  padding:calc(env(safe-area-inset-top,0px) + 10px) 12px 12px;gap:8px}
+header.topbar .logo{width:40px;height:40px;border-radius:14px;border:1.5px solid var(--gold-light)}
+header.topbar .brand .name{font-size:16.5px;font-weight:700}
+header.topbar .brand .sub{font-size:9px;letter-spacing:.12em}
+.sync-pill{background:rgba(255,255,255,.16);border:none;border-radius:99px;color:#fff;padding:6px 9px}
+.icon-btn{width:40px;height:40px;border-radius:14px;background:rgba(255,255,255,.14);border:none;color:#fff}
+nav.bottom{left:10px;right:10px;bottom:calc(8px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:linear-gradient(150deg,#0C5A54,#063B3B);border:none;border-top:none;border-radius:22px;
+  box-shadow:0 14px 30px rgba(6,59,59,.35);padding:6px}
+nav.bottom .inner{max-width:560px;gap:5px}
+nav.bottom button{color:#B9D8D3;border-radius:16px;min-height:54px;font-size:13px;font-weight:700;padding:6px 4px}
+nav.bottom button svg{width:23px;height:23px}
+nav.bottom button.active{background:#fff;color:var(--navy);box-shadow:none;font-weight:700}
+main{max-width:920px;padding:14px 12px calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.toast{border-radius:99px;bottom:calc(92px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+
+/* headings: plain app titles, no admin markers */
+.view-title{font-size:21px;font-weight:700;color:var(--navy);margin:4px 2px 12px;padding-bottom:0;background:none}
+.section-title{font-size:16.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--navy);margin:18px 2px 9px}
+.section-title::before,.menu-group::before,.tile-group::before,.filter-label::before,
+.easy-label::before,.d-head .t::before,.cs-notcash-title::before{display:none}
+.menu-group,.tile-group,.filter-label,.easy-label{font-size:13px;font-weight:700;letter-spacing:.02em;
+  text-transform:none;color:var(--muted);margin:16px 2px 8px}
+.d-head .t{font-size:16.5px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--navy)}
+
+/* soft white app cards everywhere */
+.card,.list-row,.stat,.pill,.tile,.menu-item,.report-card,.report-row,.alert-row,.step-row,
+.empty,.picker-btn,.cust-pick,.recent-btn,.qa-btn,.more-btn,.month-day,.date-filter,
+.table-wrap,.detail-list,.summary-box,.calc-box,.note-box,.schedule-note,.day-summary,
+.selected-note,.help-hint,.cust-fact,.d-chart,.d-sales,.next-card,.coupon-today,
+details.more-fields,.cl-row,.cl-total,.db-watch-card,.cs-ledger,.cs-entries,.cs-driver,
+.db-status,.db-tile,.db-tank,.db-month,.db-target,.db-graph,.db-cash,.db-work-row{
+  border-radius:18px;border:1px solid var(--line);box-shadow:var(--shadow);background:#fff}
+.card{padding:15px;margin-bottom:10px}
+.list-row{padding:14px;margin-bottom:10px}
+.list-row .title{font-size:16px;color:var(--navy)}
+.stat{padding:13px 14px;min-height:78px}
+.stat .label{font-size:12px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
+.stat .value{font-size:20px!important;margin-top:3px}
+.pill{padding:12px 6px 10px}
+.pill .num{font-size:21px}
+.pill .lbl{font-size:11.5px;letter-spacing:0;text-transform:none}
+.empty{border:1.5px dashed #C4D6D0;box-shadow:none;background:#F7FAF9;padding:26px 16px}
+details.more-fields{background:#fff;padding:4px 15px}
+.menu-item{min-height:66px;padding:12px 14px;margin-bottom:9px;gap:12px}
+.menu-item .ic,.alert-ic,.step-num{width:44px;height:44px;border-radius:14px}
+.menu-item .mt{font-size:15.5px;color:var(--navy)}
+.menu-item .mbadge,.tile .badge,.db-work-row .badge{border-radius:99px}
+.tile{min-height:98px;padding:15px 6px 12px}
+.tile .ic{width:50px;height:50px;border-radius:16px;margin-bottom:8px}
+.tile .ic svg{width:26px;height:26px}
+.tile .t{font-size:14px;color:var(--navy)}
+.qa-btn{min-height:72px;padding:13px 14px}
+.qa-ic{width:48px;height:48px;border-radius:15px}
+.qa-btn.primary{border-radius:20px;background:linear-gradient(150deg,#0C5A54,#063B3B);
+  border:1px solid #063B3B;border-bottom:1px solid #063B3B;box-shadow:0 12px 26px rgba(6,59,59,.28);min-height:84px}
+.qa-btn.primary::after{display:none}
+.more-btn{min-height:64px;padding:13px 14px}
+.alert-row,.step-row{padding:13px 14px;margin-bottom:10px}
+.picker-btn,.cust-pick{min-height:62px;padding:12px 14px;margin-bottom:9px}
+.cust-pick.active{border-color:var(--emerald);background:#EAF4F1;box-shadow:none}
+.recent-btn{border:1.5px solid var(--gold-light);min-height:54px}
+.report-card.active{border-color:var(--emerald);background:#EAF4F1;box-shadow:var(--shadow)}
+.report-main .ic{width:44px;height:44px;border-radius:14px}
+.report-label{font-size:12.5px;letter-spacing:0;text-transform:none}
+.report-big{font-size:21px}
+.month-day{padding:13px 14px;margin-bottom:9px}
+.month-day.today{border-color:var(--gold-light);background:#FDF6EE;border-bottom:1px solid var(--gold-light)}
+.month-nav input{border-radius:14px;border:1px solid var(--line)}
+.table-wrap{padding:0;overflow:hidden;overflow-x:auto}
+th{background:#E7F0ED;color:var(--navy);font-size:11.5px;letter-spacing:.02em;text-transform:none;padding:9px 8px}
+td{padding:8px;border-bottom:1px solid #EAF1EE}
+tr:nth-child(even) td{background:#F7FAF9}
+
+/* dark summary panels */
+.hero,.total-banner,.trip-card,.closing-card,.next-card{
+  border-radius:20px;background:linear-gradient(150deg,#0C5A54,#063B3B);
+  border:1px solid #063B3B;border-bottom:1px solid #063B3B;
+  box-shadow:0 12px 26px rgba(6,59,59,.26);padding:16px;margin-bottom:10px}
+.hero::after,.total-banner::after,.trip-card::after,.closing-card::after,.next-card::after{display:none}
+.hero .label,.total-banner .label,.trip-card .label,.closing-top .lbl{
+  font-size:12.5px;letter-spacing:.03em;text-transform:none;color:var(--gold-light)}
+.hero .amount,.total-banner .amount{font-size:29px}
+.closing-cash{font-size:30px}
+.closing-avg{background:linear-gradient(150deg,#CD8F57,#A8642A);border:none;border-radius:16px;
+  box-shadow:0 8px 18px rgba(168,100,42,.28)}
+.closing-grid .mini{border-radius:13px;background:rgba(255,255,255,.10)}
+.coupon-today{border-bottom:1px solid var(--line);padding:13px 14px;margin-bottom:10px}
+.coupon-today .ic{width:48px;height:48px;border-radius:15px;background:#063B3B;color:var(--gold-light)}
+.coupon-today .lbl{font-size:12px;letter-spacing:.02em;text-transform:none}
+.credit-today{border-radius:18px;border-color:#F0C9BE;border-bottom:1px solid #F0C9BE}
+.credit-today .ic{border-radius:15px}
+.bottle-head .ic{width:40px;height:40px;border-radius:13px;background:#063B3B;color:var(--gold-light)}
+.bottle-card{border-radius:18px;padding:14px;min-height:110px;box-shadow:var(--shadow)}
+.bottle-card .bic{border-radius:12px}
+.bottle-card.delivered{background:linear-gradient(150deg,#0C5A54,#063B3B);border:1px solid #063B3B;border-bottom:1px solid #063B3B}
+.bottle-card.returned{background:#FDF6EE;border:1px solid var(--gold-light);border-bottom:1px solid var(--gold-light)}
+.cust-key .ck{border-radius:15px}
+.cust-key .ck-rate{background:linear-gradient(150deg,#0C5A54,#063B3B);border-bottom:1px solid #063B3B}
+.cust-key .ck-disp{border-radius:15px}
+.cust-fact,.detail-list,.summary-box{background:#F7FAF9}
+.day-badge,.status-badge{border-radius:99px}
+.progress{height:8px;background:#E0ECE8}
+
+/* date filter + search: pill segmented control */
+.date-filter{padding:12px 13px;margin-bottom:10px}
+.df-ic{width:40px;height:40px;border-radius:13px;background:#063B3B;color:var(--gold-light)}
+.df-title{font-size:15px;color:var(--navy)}
+.df-chips{background:#EDF3F1;border:none;border-radius:99px;padding:4px;gap:4px}
+.df-chip{border:none;border-radius:99px;background:transparent;min-height:42px;padding:8px 14px;
+  font-weight:700;color:var(--muted)}
+.df-chip.active{background:#063B3B;color:#fff;box-shadow:none}
+.dash .date-filter{padding:11px 13px}
+.dash .df-row{display:flex;align-items:center;gap:10px}
+.dash .df-showing{flex:1;min-width:0;font-size:14.5px;font-weight:700;color:var(--navy)}
+.dash .df-chips{flex:none;display:grid;grid-template-columns:auto auto;background:#EDF3F1;
+  border:none;border-radius:99px;padding:4px;box-shadow:none}
+.dash .df-chip{border:none;border-radius:99px;background:transparent;min-height:38px;padding:7px 15px}
+.dash .df-chip.active{background:#063B3B;color:#fff;box-shadow:none}
+.df-input input{border:1px solid var(--line);border-radius:13px;background:#F7FAF9;min-height:48px}
+.searchbar input,.dash .searchbar input{border:1px solid var(--line);border-radius:16px;background:#fff;
+  min-height:52px;font-size:16px;box-shadow:var(--shadow);padding:12px 15px}
+.search-add{border-radius:16px}
+
+/* buttons, chips, choices: big app tap targets */
+.btn{border-radius:15px;min-height:52px;padding:12px 17px;font-size:15.5px;font-weight:700}
+.btn.small{min-height:44px;font-size:14px;padding:9px 14px;border-radius:13px}
+.btn.magenta{background:linear-gradient(150deg,#0C5A54,#063B3B);border-bottom:none;color:#fff}
+.btn.sale{background:linear-gradient(150deg,#27AE60,#1F8F3E);border-bottom:none;color:#fff}
+.btn.blue,.btn.collect{background:#0A4F4F;color:#fff}
+.btn.ghost{background:#EDF3F1;color:var(--navy);border:1px solid var(--line)}
+.chip{border-radius:99px;background:#fff;border:1px solid var(--line);min-height:44px;
+  padding:9px 16px;font-weight:700;color:var(--navy)}
+.chip.active{background:#063B3B;border-color:#063B3B;color:#fff;box-shadow:none}
+.easy-chips .chip,.day-presets .chip{background:#FDF6EE;border-color:var(--gold-light);color:#7A4A21;border-radius:99px}
+.easy-chips .chip.active,.day-presets .chip.active{background:#063B3B;color:#fff}
+.day-chip{border-radius:13px;background:#EDF3F1;border:1px solid var(--line);min-height:50px;font-weight:700;color:var(--navy)}
+.day-chip.active{background:#063B3B;border-color:#063B3B;color:#fff;box-shadow:none}
+.day-summary,.schedule-note,.selected-note,.help-hint{background:#EAF4F1;border:1px solid #CBE0DA;border-radius:15px;color:var(--navy)}
+.note-box{border-radius:15px}
+.seg button{border:1px solid var(--line);border-radius:14px;background:#fff;min-height:52px;font-weight:700;color:var(--navy)}
+.seg button.active,.seg button.active.blue{background:#063B3B;border-color:#063B3B;color:#fff;box-shadow:none}
+.seg.pay-seg button{border-radius:16px;min-height:64px}
+.step-btn{background:#063B3B;border-radius:14px;border-bottom:none;min-height:52px}
+.qc-step button,.qc-modes button,.qc-row button,.qc-amt button{border-radius:14px}
+.qc-step button{background:#063B3B;border-bottom:none}
+.qc-step .qty,.qc-due,.qc-empty,.qc-info{border-radius:15px}
+.qc-modes button.active{background:#063B3B;border-color:#063B3B;box-shadow:none}
+.qc-confirm{border-radius:16px}
+.qc-confirm.navy{background:#063B3B;border-bottom:none}
+.qc-qty-quick button{border:1px solid var(--line);border-radius:14px;min-height:54px}
+.qc-qty-quick button.active{background:#063B3B;border-color:#063B3B;box-shadow:none}
+.detail-link{border-radius:99px;background:#EDF3F1;color:var(--navy)}
+.wiz-dot{border-radius:14px;background:#EDF3F1;color:var(--muted)}
+.wiz-dot.active{background:#063B3B;color:#fff;box-shadow:none}
+.wiz-dot.done{background:#DDEEEC;color:var(--navy)}
+
+/* sheets + forms */
+.sheet{background:#fff;border-radius:24px 24px 0 0;border-top:none;
+  padding:10px 16px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+@media(min-width:700px){.sheet{border-radius:24px}}
+.sheet h2{font-size:19px;color:var(--navy)}
+.field label{font-size:14px;font-weight:700;letter-spacing:0;text-transform:none;color:var(--navy);margin-bottom:6px}
+.field input,.field select,.field textarea,.select-search{border:1px solid var(--line);border-radius:14px;
+  background:#F7FAF9;min-height:54px;padding:12px 14px;font-size:16px;color:var(--ink)}
+.field input:focus,.field select:focus,.field textarea:focus,.select-search:focus{
+  border-color:var(--emerald);box-shadow:0 0 0 3px rgba(10,92,92,.14);outline:none}
+.calc-box{background:#EAF4F1;border:1.5px dashed #0A5C5C;border-radius:15px;color:var(--navy)}
+.calc-box.blue{background:#FDF6EE;border-color:var(--gold);color:#7A4A21}
+.sticky-save{border-top:1px solid #EAF1EE;background:#fff}
+.sticky-save .btn{min-height:56px}
+
+/* PIN / auth */
+.auth-wrap{background:linear-gradient(165deg,#063B3B 0%,#0A4F4F 60%,#0C5A54 135%)}
+.auth-card .logo{border-radius:22px;border:2px solid var(--gold-light)}
+.auth-card .form{background:#fff;border-top:none;border-radius:24px;
+  box-shadow:0 18px 42px rgba(0,0,0,.30);padding:20px}
+.pin-dot{border-color:#CBD8D4}
+.pin-dot.filled{background:var(--gold);border-color:var(--gold)}
+.pin-key{background:#EDF3F1;border:none;border-radius:16px;color:var(--navy);height:60px}
+.pin-key:active{background:#DDEEEC;color:#0A5C5C}
+.pin-key.ok{background:#063B3B;color:#fff;border:none}
+.pin-key.ok:disabled{background:#E7EEEC;color:#9AB0AA}
+
+/* customers list + cash statement in the same app language */
+.cl-total{border-bottom:1px solid var(--line);padding:10px 6px 9px}
+.cl-total.credit{border-radius:18px;border-bottom:1px solid var(--line)}
+.cl-row{padding:13px 14px;margin-bottom:10px}
+.cl-ava{width:42px;height:42px;border-radius:14px;background:linear-gradient(150deg,#0C5A54,#063B3B)}
+.cl-cell{border-radius:13px}
+.cl-cell.disp,.cl-cell.credit,.cl-cell.last{border-radius:13px}
+.cl-cell.rate{background:linear-gradient(150deg,#0C5A54,#063B3B);border-bottom:1px solid #063B3B}
+.cl-cell.credit.due{border-bottom:1px solid #F0B8AC}
+.cs-hero{background:linear-gradient(150deg,#0C5A54,#063B3B);border:1px solid #063B3B;
+  border-bottom:1px solid #063B3B;border-radius:20px;padding:16px;margin-bottom:10px;
+  box-shadow:0 12px 26px rgba(6,59,59,.26)}
+.cs-hero-minis button{border-radius:14px}
+.cs-op{border-radius:13px}
+.cs-op.out{border-radius:13px}
+.cs-nc{border-radius:18px}
+.cs-nc.credit{border-bottom:1px solid #F0B8AC}
+.cs-nc.coupon{border-radius:18px;border-bottom:1px solid #F3D9A4}
+.cs-actions2 button{border-radius:15px;border:1px solid var(--line)}
+.cs-pdf{border-radius:99px;border:1px solid var(--line)}
+.cs-notcash-title{font-size:15px;letter-spacing:0;text-transform:none}
+
+/* ---------- DASHBOARD: route first, then hisaab ---------- */
+.dash{max-width:720px;margin:0 auto;display:flex;flex-direction:column}
+.dash>.date-filter{order:1}
+.dash>.db-status{order:2}
+.dash>.db-work{order:3}
+.dash>.btn.block{order:4}
+.dash>.home-search{order:5}
+.dash>.next-card{order:6}
+.dash>.d-alert{order:7}
+.dash>.db-board{order:8}
+.dash>.db-watch{order:9}
+.dash>.d-head.hisaab-head{order:10}
+.dash>.db-hisaab{order:11}
+.dash>.db-lower{order:12}
+.dash>.db-target{order:13}
+.dash>.db-graph{order:14}
+.dash>.d-head.sales-head{order:15}
+.dash>.d-sales,.dash>.empty{order:16}
+.dash>details.more-fields{order:17}
+
+/* today's route card */
+.db-status{padding:14px 14px 10px;margin-bottom:10px}
+.db-ring{width:60px;height:60px;background:conic-gradient(#1F8F3E calc(var(--p)*1%),#E0ECE8 0)}
+.db-ring span{width:46px;height:46px}
+.db-ring b{font-size:14px}
+.db-status-txt .t{font-size:16px;color:var(--navy)}
+.db-status-txt .s{font-size:13px}
+.db-status-txt .s b{color:#1F8F3E}
+.db-status-row{margin-top:11px;border-top:1px solid #EAF1EE;padding-top:5px}
+.db-status-btn{min-height:54px;border-radius:13px}
+.db-status-btn+.db-status-btn{border-left:1px solid #EAF1EE}
+.db-status-btn .num{font-size:20px}
+.db-status-btn .lbl{font-size:11px;letter-spacing:.02em;text-transform:none}
+
+/* big Sell bar + 3 app tiles */
+.db-work{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+.db-sell{display:grid;grid-template-columns:auto 1fr auto;align-items:center;column-gap:13px;row-gap:1px;min-height:88px;padding:15px 16px;
+  background:linear-gradient(150deg,#27AE60,#1F8F3E);border:1px solid #1F8F3E;border-bottom:1px solid #1F8F3E;
+  border-radius:20px;box-shadow:0 14px 28px rgba(31,143,62,.32)}
+.db-sell::after{display:none}
+.db-sell .ic{width:54px;height:54px;border-radius:16px;background:rgba(255,255,255,.20);margin-bottom:0;grid-row:1/3}
+.db-sell .t{grid-column:2;align-self:end}
+.db-sell .s{grid-column:2;align-self:start}
+.db-sell .ic svg{width:30px;height:30px}
+.db-sell .t{font-size:22px}
+.db-sell .s{font-size:13px;color:#DDF2E2;margin-top:2px}
+.db-sell .go{grid-column:3;grid-row:1/3;align-self:center;margin:0;padding:8px 13px;background:rgba(255,255,255,.20);
+  border-radius:99px;font-size:13.5px;white-space:nowrap;flex:none}
+.db-work-stack{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:none;gap:10px}
+.db-work-row{position:relative;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:7px;min-height:92px;padding:13px 5px 11px}
+.db-work-row .ic{width:46px;height:46px;border-radius:15px}
+.db-work-row .ic svg{width:24px;height:24px}
+.db-work-row .t{flex:none;font-size:13.5px;line-height:1.2;color:var(--navy)}
+.db-work-row .chev{display:none}
+.db-work-row .badge{position:absolute;top:8px;right:8px;min-width:22px;height:22px}
+.dash .home-search{margin-bottom:10px}
+.dash .next-card{margin-bottom:10px}
+.d-alert{border-radius:16px;margin-bottom:10px}
+
+/* sale summary: full-width card, Avg Rate + Cash below */
+.db-board{display:grid;grid-template-columns:1fr;gap:10px;margin-bottom:10px}
+.db-sale{border-radius:20px;background:linear-gradient(150deg,#0C5A54,#063B3B);
+  border:1px solid #063B3B;border-bottom:1px solid #063B3B;
+  box-shadow:0 12px 26px rgba(6,59,59,.26);padding:16px}
+.db-sale::after{display:none}
+.db-lbl{font-size:12.5px;letter-spacing:.03em;text-transform:none}
+.db-sale-amt{font-size:32px;margin:3px 0 8px}
+.db-calc .chip-c{border-radius:99px;padding:4px 9px}
+.db-minis{grid-template-columns:repeat(4,1fr);gap:0 10px;padding-top:11px}
+.db-mini{border-top:1px solid rgba(255,255,255,.16);padding:8px 0 2px}
+.db-mini .k{font-size:10.5px;letter-spacing:.02em;text-transform:none}
+.db-mini .v{font-size:15px}
+.db-side{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:none;gap:10px}
+.db-avg{border-radius:18px;background:linear-gradient(150deg,#CD8F57,#A8642A);
+  border:1px solid #A8642A;box-shadow:0 10px 22px rgba(168,100,42,.28);
+  padding:13px 14px;justify-content:center;min-height:88px}
+.db-avg-v{font-size:22px}
+.db-cash{border-bottom:1px solid var(--line);padding:13px 14px;justify-content:center;min-height:88px}
+.db-cash-v{font-size:20px}
+.db-cash .s{font-size:11.5px}
+
+/* watch list, hisaab tiles, tank, month, target, graph, sales */
+.db-watch{gap:10px;margin:0 0 4px}
+.db-watch-card{border-bottom:1px solid var(--line);padding:11px 12px 9px}
+.db-watch-card.credit{border-radius:18px;border-bottom:1px solid var(--line)}
+.db-watch-card.coupon{border-bottom:1px solid var(--line)}
+.db-watch-head .ic{width:30px;height:30px;border-radius:10px}
+.db-watch-head .t{font-size:13.5px}
+.dash .d-head{margin:16px 2px 9px}
+.dash .d-head .d-link{background:#fff;border:1px solid var(--line);border-radius:99px;
+  box-shadow:var(--shadow);padding:7px 13px;min-height:38px;color:var(--emerald);font-weight:700}
+.dash .d-head .d-link.wa{background:#25D366;border-color:#25D366;color:#fff}
+.db-hisaab{gap:10px}
+.db-tile{padding:13px 14px;min-height:104px}
+.db-tile .ic{width:40px;height:40px;border-radius:13px}
+.db-tile .k{font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--muted)}
+.db-tile .v{font-size:20px;margin-top:7px}
+.db-tile.wide .v{font-size:24px}
+.db-tile.net{background:#EFF7F1;border-bottom:1px solid var(--line)}
+.db-tile.net.loss{background:#FDF0EE;border-bottom:1px solid var(--line)}
+.db-lower{gap:0}
+.db-tank{padding:14px 14px 8px;margin-top:10px}
+.db-tank-head .ic{width:42px;height:42px;border-radius:13px;background:#063B3B;color:var(--gold-light)}
+.db-tank-bar{height:14px;background:#F0DCC8}
+.db-tank-legend{font-size:11px;letter-spacing:.02em;text-transform:none}
+.db-tank-btn{border-radius:16px;padding:13px 14px;min-height:96px}
+.db-tank-btn.full{background:linear-gradient(150deg,#0C5A54,#063B3B);border:1px solid #063B3B;border-bottom:1px solid #063B3B}
+.db-tank-btn.empty{background:#FDF6EE;border:1px solid var(--gold-light);border-bottom:1px solid var(--gold-light)}
+.db-tank-btn .k{font-size:11px;letter-spacing:.02em;text-transform:none}
+.db-tank-num{font-size:30px}
+.db-tank-foot{border-top:1px solid #EAF1EE;min-height:56px}
+.db-tank-foot .ic{width:38px;height:38px;border-radius:12px}
+.db-month{border-bottom:1px solid var(--line);padding:13px 14px;margin-top:10px}
+.db-month-head .ic{width:40px;height:40px;border-radius:13px;background:#063B3B;color:var(--gold-light)}
+.db-month-cols{border-top:1px solid #EAF1EE}
+.db-month .col+.col{border-left:1px solid #EAF1EE}
+.db-month .k{font-size:11px;letter-spacing:.02em;text-transform:none}
+.db-month .v{font-size:16px}
+.db-target{border-bottom:1px solid var(--line);padding:13px 14px;margin-top:10px}
+.db-target-head .ic{width:40px;height:40px;border-radius:13px;background:#063B3B;color:var(--gold-light)}
+.db-target-head .pct{border-radius:99px;background:linear-gradient(150deg,#CD8F57,#A8642A);padding:5px 11px}
+.db-target.done .db-target-head .pct{background:var(--green)}
+.db-target-bar{height:10px;background:#E0ECE8}
+.db-graph{border-bottom:1px solid var(--line);padding:13px 14px 11px;margin-top:10px}
+.db-graph-head .ic{width:40px;height:40px;border-radius:13px;background:#063B3B;color:var(--gold-light)}
+.sg-head .k{font-size:12px;letter-spacing:.02em;text-transform:none;color:var(--gold)}
+.sg-chart .chart .bar{background:linear-gradient(180deg,#2A8A8A,#0A5C5C);border-radius:6px 6px 3px 3px}
+.sg-chart .chart .col:last-child .bar{background:linear-gradient(180deg,var(--gold-light),var(--gold))}
+.sg-div{border-top:1px solid #EAF1EE}
+.dash .d-sales{border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.dash .d-sales::before{display:none}
+.dash .d-sale{padding:12px 14px;min-height:62px}
+.dash .d-sale+.d-sale{border-top:1px solid #EAF1EE}
+.dash .d-sale .ava{width:40px;height:40px;border-radius:50%;background:#DDEEEC;color:#063B3B;
+  border:none;box-shadow:none}
+.dash details.more-fields{margin-top:12px}
+
+@media(max-width:380px){
+  header.topbar .logo{width:36px;height:36px}
+  header.topbar .brand .name{font-size:15px}
+  .icon-btn{width:37px;height:37px}
+  .dash .df-chip{padding:7px 11px}
+  .dash .df-showing{font-size:13.5px}
+  .db-sale{padding:14px}
+  .db-sale-amt{font-size:28px}
+  .db-minis{gap:0 7px}
+  .db-mini .v{font-size:13.5px}
+  .db-avg-v{font-size:19px}
+  .db-cash-v{font-size:17.5px}
+  .db-sell{min-height:82px;padding:13px 14px;gap:11px}
+  .db-sell .ic{width:48px;height:48px}
+  .db-sell .t{font-size:20px}
+  .db-work-row{min-height:86px}
+  .db-work-row .t{font-size:12.5px}
+  .db-tile .v{font-size:18px}
+  .db-tile.wide .v{font-size:21px}
+  .db-tank-num{font-size:26px}
+  .db-month .v{font-size:14px}
+  nav.bottom button{font-size:12px;min-height:50px}
+}
+@media(min-width:760px){
+  .dash{max-width:880px}
+  .db-board{grid-template-columns:1.55fr 1fr;gap:11px}
+  .db-side{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  .db-work{grid-template-columns:1.15fr 1fr;gap:11px}
+  .db-sell{display:flex;flex-direction:column;align-items:flex-start;min-height:100%}
+  .db-sell .go{margin:auto 0 0;padding:0;background:none}
+  .db-work-stack{grid-template-columns:1fr;grid-template-rows:repeat(3,1fr)}
+  .db-work-row{flex-direction:row;justify-content:flex-start;text-align:left;min-height:56px;padding:11px 13px}
+  .db-work-row .ic{width:40px;height:40px}
+  .db-work-row .t{flex:1;font-size:14.5px}
+  .db-work-row .chev{display:block}
+  .db-work-row .badge{position:static}
+  .db-hisaab{grid-template-columns:repeat(4,1fr);gap:11px}
+  .db-tile.wide{grid-column:span 2}
+  .db-lower{grid-template-columns:1.25fr 1fr;gap:11px;align-items:start}
+  .db-watch{grid-template-columns:repeat(3,1fr)}
+  .db-watch-card.coupon{grid-column:auto}
+}
+@media (prefers-reduced-motion:reduce){
+  .db-sell,.db-work-row,.tile,.menu-item,.btn{transition:none}
+  .db-sell:active,.tile:active,.menu-item:active,.btn:active{transform:none}
+}
 </style>
 </head>
 <body>
@@ -5462,7 +5877,7 @@ function dashboardHtml(){
     (!isSalesman()&&(S.customers.length===0||S.products.length===0||beatNames().length===0||S.staff.length===0)
       ? '<button type="button" class="btn magenta block" style="margin-bottom:8px" onclick="go(\'setup\')">First Setup</button>' : '') +
     /* ---- hisaab tiles: icon per item, direct calculation ---- */
-    '<div class="d-head"><span class="t">Hisaab · '+esc(r.short)+'</span>' +
+    '<div class="d-head hisaab-head"><span class="t">Hisaab · '+esc(r.short)+'</span>' +
       '<button type="button" class="d-link" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'PDF</button>' +
       '<a class="d-link wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
     '<div class="db-hisaab">' +
@@ -5517,7 +5932,7 @@ function dashboardHtml(){
     /* ---- sale graph: daily 7 days + monthly 6 months, one card ---- */
     saleGraphCard() +
     /* ---- recent sales timeline ---- */
-    '<div class="d-head"><span class="t">Sales · '+esc(r.label)+'</span>' +
+    '<div class="d-head sales-head"><span class="t">Sales · '+esc(r.label)+'</span>' +
       '<button type="button" class="d-link" onclick="go(\'delivery\')">All ›</button></div>' +
     (recent.length
       ? '<div class="d-sales">'+recent.map(function(s){
