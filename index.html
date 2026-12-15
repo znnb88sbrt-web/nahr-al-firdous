@@ -2246,6 +2246,59 @@ nav.bottom button.active{background:linear-gradient(140deg,#CD8F57,#B87333)}
 .qc-qty-quick button.active{background:#063B3B;border-color:#063B3B;color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
 .qc-qty-quick button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.tile:active,.menu-item:active,.btn:active{transform:none}}
+/* ---------- Customers List: bottles | dispenser | rate | credit, area + payment on top ---------- */
+.cl-totals{display:grid;grid-template-columns:.8fr .8fr 1fr 1.35fr;gap:7px;margin:0 0 10px}
+.cl-total{background:#fff;border:1px solid var(--line);border-bottom:3px solid var(--emerald);
+  border-radius:13px 13px 13px 5px;box-shadow:0 4px 14px rgba(6,59,59,.07);
+  padding:8px 6px 7px;text-align:center;min-width:0}
+.cl-total .k{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.25}
+.cl-total .v{display:block;font-size:19px;font-weight:800;color:var(--navy);line-height:1.2;white-space:nowrap}
+.cl-total.credit{border-bottom-color:var(--red);border-radius:13px 5px 13px 13px}
+.cl-total.credit .v{color:var(--red);font-size:16.5px;padding-top:2px}
+.cl-row{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-radius:16px 16px 16px 5px;box-shadow:0 4px 14px rgba(6,59,59,.07);
+  padding:11px 12px 12px;margin-bottom:9px}
+.cl-row:active{background:#F2F7F6}
+.cl-row:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.cl-head{display:flex;align-items:flex-start;gap:9px}
+.cl-ava{flex:none;width:38px;height:38px;border-radius:11px 4px 11px 11px;
+  background:linear-gradient(140deg,#0C5A54,#063B3B);color:var(--gold-light);
+  display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:800}
+.cl-main{flex:1;min-width:0}
+.cl-name{display:block;font-size:15.5px;font-weight:700;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
+.cl-area{display:flex;align-items:center;gap:4px;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:2px}
+.cl-area svg{width:14px;height:14px;flex:none;color:var(--gold)}
+.cl-pay{flex:none;font-size:11.5px;font-weight:800;letter-spacing:.03em;
+  padding:5px 10px;border-radius:99px;border:1.5px solid transparent;white-space:nowrap}
+.cl-pay.cash{background:#E4F3E8;border-color:#BFE3CB;color:#14632B}
+.cl-pay.coupon{background:#FEF3DC;border-color:#F3D9A4;color:#8A5A00}
+.cl-pay.credit{background:#FDE7E7;border-color:#F3C2C2;color:#A61C1C}
+.cl-grid{display:grid;grid-template-columns:.75fr .95fr 1.05fr 1.25fr;gap:6px;margin-top:10px}
+.cl-cell{border-radius:11px 11px 11px 4px;padding:7px 4px 6px;text-align:center;min-width:0;border:1.5px solid transparent}
+.cl-cell .k{display:block;font-size:9px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;line-height:1.25}
+.cl-cell .v{display:block;font-size:19px;font-weight:800;line-height:1.2;white-space:nowrap}
+.cl-cell.bottles{background:#DDEEEC;border-color:#BFDCD8;color:var(--navy)}
+.cl-cell.bottles .k{color:var(--emerald)}
+.cl-cell.disp{background:#F6E3D4;border-color:var(--gold-light);color:var(--navy);border-radius:11px 4px 11px 11px}
+.cl-cell.disp .k{color:var(--gold)}
+.cl-cell.rate{background:linear-gradient(155deg,#0C5A54,#063B3B);border-color:#063B3B;border-bottom:3px solid var(--gold);color:#fff}
+.cl-cell.rate .k{color:var(--gold-light)}
+.cl-cell.rate .v{font-size:15px;padding-top:3px}
+.cl-cell.credit{background:#F2F7F6;border-color:#DCE8E5;color:var(--muted);border-radius:11px 4px 11px 11px}
+.cl-cell.credit .k{color:var(--muted)}
+.cl-cell.credit .v{font-size:15px;padding-top:3px}
+.cl-cell.credit.due{background:#FDF0EE;border-color:#F0B8AC;border-bottom:3px solid var(--red);color:#8F1D12}
+.cl-cell.credit.due .k{color:var(--red)}
+.cl-cell.credit.advance{background:#E4F3E8;border-color:#BFE3CB;color:#14632B}
+.cl-cell.credit.advance .k{color:#14632B}
+.cl-cell .v.neg{color:var(--red)}
+@media(max-width:380px){
+  .cl-totals{gap:5px}.cl-total .v{font-size:16px}.cl-total.credit .v{font-size:14px}
+  .cl-grid{gap:5px}.cl-cell .v{font-size:16px}
+  .cl-cell.rate .v,.cl-cell.credit .v{font-size:13px}
+  .cl-name{font-size:14.5px}.cl-ava{width:34px;height:34px}
+}
+@media (prefers-reduced-motion:reduce){.cl-row:active{transform:none}}
 </style>
 </head>
 <body>
@@ -2612,6 +2665,7 @@ function render(){
   else if(view==='home') body = homeHtml();
   else if(view==='reports') body = reportsHtml();
   else if(view==='customers') body = customersHtml();
+  else if(view==='customersList') body = customersListHtml();
   else if(view==='delivery') body = deliveryHtml();
   else if(view==='collections') body = collectionsHtml();
   else if(view==='credit') body = creditHtml();
@@ -2656,7 +2710,7 @@ function render(){
   if(search && viewParam && viewParam.keepSearch){ search.value = viewParam.q||''; search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
 }
 function navBtn(v,label,ic){
-  var active = (view===v) || (v==='home' && ['customers','delivery','collections','credit','coupons','bottlesOut','dispensersOut','stock','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','service','products','accounts'].indexOf(view)>=0);
+  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','collections','credit','coupons','bottlesOut','dispensersOut','stock','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','service','products','accounts'].indexOf(view)>=0);
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
 var navStack=[];
@@ -2675,7 +2729,7 @@ function helpHint(){ return ''; }
 function flowBarHtml(){
   /* Back + search in ONE row, no hint block: content starts right away,
      less scrolling on every screen. */
-  var ownSearch=['customers','delivery','orders','audit'].indexOf(view)>=0;
+  var ownSearch=['customers','customersList','delivery','orders','audit'].indexOf(view)>=0;
   return '<div class="flow-bar">' +
     '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button>' +
     (ownSearch?'':easySearchHtml(null,true)) + '</div>' +
@@ -3450,6 +3504,7 @@ function showMenu(){
     item('Daily work','cash','green','Daily Closing','Cash in hand, average rate per bottle, full day hisaab — PDF / WhatsApp','showDailyClosing()'),
     item('Daily work','reports','magenta','Monthly Sale Account','Month ka pura hisaab + har din ki line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
     item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';go('customers')"),
+    item('Daily work','orders','teal','Customers List',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 bottles, dispenser, rate, payment, area, credit',"go('customersList')"),
     item('Daily work','orders','magenta','Delivery Orders',openOrders+' open orders',"go('orders')",openOrders||''),
     item('Daily work','delivery','magenta','Sales & Delivery',pendingCustomers().length+' pending \u00b7 '+weekdayFull(todayStr())+' customers',"go('delivery')",pendingCustomers().length||''),
     item('Daily work','store','amber','One-Time Sale','Sale without a regular customer',"go('orders')"),
@@ -4003,8 +4058,8 @@ function showDailyClosing(note){
       closingRow('Total Sale ('+st.bills+' bills \u00b7 '+st.bottlesDelivered+' bottles)',money(st.totalSaleValue)) +
       nzRow('Cash Sale',st.cashSaleValue,money(st.cashSaleValue),'green') +
       nzRow('Other Paid',st.otherPaidValue,money(st.otherPaidValue)) +
-      nzRow('Coupons Used ('+st.couponUsedCount+')',st.couponUsedCount,money(st.couponUsedValue)) +
-      nzRow('Credit',st.creditBottle,money(st.creditBottle),'red') +
+      closingRow('Used Coupon Money ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
+      closingRow('Credit Money',money(st.creditBottle),'red') +
       '<div class="row-between grand"><span>Average Rate</span><span>'+money(st.averageRate)+'</span></div>') +
     profitBoxHtml(st,'Profit') +
     sectionBox('Cash',
@@ -4045,8 +4100,8 @@ function dailyClosingRows(st){
     ['Cash Sale',money(st.cashSaleValue)]];
   if(st.otherPaidValue>0) rows.push(['Other Paid',money(st.otherPaidValue)]);
   rows.push(
-    ['Coupons Used ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)],
-    ['Credit given - bottles',money(st.creditBottle)],
+    ['Used Coupon Money ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)],
+    ['Credit Money',money(st.creditBottle)],
     ['Bottles delivered',String(st.bottlesDelivered)],
     ['Total',money(st.avgNumerator)],
     ['Average Rate',money(st.averageRate)],
@@ -4214,8 +4269,8 @@ function showMonthlyAccount(){
       closingRow('Total Sale ('+st.bills+' bills \u00b7 '+st.bottlesDelivered+' bottles)',money(st.totalSaleValue)) +
       nzRow('Cash Sale',st.cashSaleValue,money(st.cashSaleValue),'green') +
       nzRow('Other Paid',st.otherPaidValue,money(st.otherPaidValue)) +
-      nzRow('Coupons Used ('+st.couponUsedCount+')',st.couponUsedCount,money(st.couponUsedValue)) +
-      nzRow('Credit',st.creditBottle,money(st.creditBottle),'red') +
+      closingRow('Used Coupon Money ('+st.couponUsedCount+' coupons)',money(st.couponUsedValue)) +
+      closingRow('Credit Money',money(st.creditBottle),'red') +
       '<div class="row-between grand"><span>Average Rate</span><span>'+money(st.averageRate)+'</span></div>') +
     profitBoxHtml(st,'Profit') +
     sectionBox('Cash',
@@ -5034,9 +5089,10 @@ function homeHtml(){
   var tiles=[
     ['coupon','Coupons',"go('coupons')",'amber',''],
     ['orders','Orders',"go('orders')",'magenta',openOrders||''],
-    ['customers','Customers',"go('customers')",'blue','']
+    ['customers','Customers',"go('customers')",'blue',''],
+    ['orders','Customers List',"go('customersList')",'teal','']
   ];
-  var tilesHtml='<div class="tile-group">Also Today</div><div class="tiles" style="grid-template-columns:repeat(3,1fr)">' +
+  var tilesHtml='<div class="tile-group">Also Today</div><div class="tiles" style="grid-template-columns:repeat(4,1fr)">' +
     tiles.map(function(x){
       return '<button class="tile" onclick="'+x[2]+'">'+(x[4]!==''?'<span class="badge">'+x[4]+'</span>':'') +
         '<span class="ic '+x[3]+'">'+icon(x[0])+'</span><span class="t">'+x[1]+'</span></button>';
@@ -5119,6 +5175,7 @@ function tripEndForm(){
 }
 /* ================= customers ================= */
 var custFilter = {q:'', area:'', archived:false, day:''};
+var custListFilter = {q:'', pay:'', area:'', due:false};
 function custWhatsApp(c){ return c.whatsapp||c.phone||''; }
 function custStatus(c){
   if(c.deleted) return 'Deleted';
@@ -5236,6 +5293,7 @@ function customersHtml(){
   }
   return '<div class="row-between"><h1 class="view-title" style="margin:0">All Customers</h1>' +
     '<button class="btn magenta" onclick="customerForm()">+ Add Customer</button></div>' +
+    '<button type="button" class="btn ghost block" style="margin:8px 0 2px" onclick="go(\'customersList\')">'+icon('orders')+' Customers List \u2014 Bottles \u00b7 Dispenser \u00b7 Rate \u00b7 Payment \u00b7 Area \u00b7 Credit \u203a</button>' +
     '<p class="muted small">Showing '+list.length+' of '+dayBase.length+' customers \u00b7 Bottles out: '+bottlesOutTotal()+' \u00b7 Credit: '+money(totalCredit())+'</p>' +
     '<div class="searchbar"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
     (custFilter.q?'<button class="btn ghost" onclick="custFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
@@ -5287,6 +5345,127 @@ function customerRow(c){
     '<button class="btn skip" onclick="skipForm(\''+c.id+'\')">Skip</button>' +
     '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">'+((c.balance||0)>0?'Take '+money(c.balance):'Take Money')+'</button></div>' +
     '</div>';
+}
+/* ================= customers list (separate option) =================
+   One compact list: every customer with Bottles, Dispenser, Rate,
+   Payment method, Area and Credit — nothing else to open. */
+function customersListBase(){
+  var dispMap={};
+  S.dispensers.forEach(function(d){
+    if(d.status==='out') dispMap[d.customerId]=(dispMap[d.customerId]||0)+1;
+  });
+  return visibleCustomers().filter(function(c){return !c.deleted;}).map(function(c){
+    return {c:c, disp:dispMap[c.id]||0, pay:qcPayMode(c), credit:num(c.balance)};
+  });
+}
+function customersListRows(){
+  var q=custListFilter.q.trim().toLowerCase();
+  return customersListBase().filter(function(r){
+    var c=r.c;
+    return (!custListFilter.pay || r.pay===custListFilter.pay) &&
+      (!custListFilter.area || (c.area||'')===custListFilter.area) &&
+      (!custListFilter.due || r.credit>0) &&
+      (!q || (c.name+' '+(c.code||'')+' '+(c.area||'')+' '+r.pay+' '+(c.phone||'')).toLowerCase().indexOf(q)>=0);
+  }).sort(function(a,b){
+    var aa=(a.c.area||'\uffff').toLowerCase(), ba=(b.c.area||'\uffff').toLowerCase();
+    if(aa!==ba) return aa<ba?-1:1;
+    return a.c.name.localeCompare(b.c.name);
+  });
+}
+function customersListHtml(){
+  var base=customersListBase(), rows=customersListRows();
+  var totBottles=sumBy(rows,function(r){return r.c.bottlesHeld||0;});
+  var totDisp=sumBy(rows,function(r){return r.disp;});
+  var totCredit=sumBy(rows,function(r){return Math.max(0,r.credit);});
+  function payCount(m){ return base.filter(function(r){return r.pay===m;}).length; }
+  function payChip(m,label){
+    return '<button type="button" class="chip'+(custListFilter.pay===m?' active':'')+
+      '" onclick="custListFilter.pay=\''+m+'\';render()">'+label+'</button>';
+  }
+  var areas=[];
+  base.forEach(function(r){ var a=r.c.area||''; if(a&&areas.indexOf(a)<0) areas.push(a); });
+  areas.sort(function(a,b){return a.localeCompare(b);});
+  var areaChips=areas.length
+    ? '<div class="chips"><button type="button" class="chip'+(!custListFilter.area?' active':'')+
+      '" onclick="custListFilter.area=\'\';render()">All Areas</button>' +
+      areas.map(function(a){
+        return '<button type="button" class="chip'+(custListFilter.area===a?' active':'')+
+          '" onclick="custListFilter.area=this.dataset.a;render()" data-a="'+esc(a)+'">'+esc(a)+'</button>';
+      }).join('') + '</div>'
+    : '';
+  function total(k,v,cls){
+    return '<div class="cl-total'+(cls?' '+cls:'')+'"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';
+  }
+  function rowHtml(r){
+    var c=r.c, bottles=c.bottlesHeld||0;
+    var creditCls=r.credit>0?' due':(r.credit<0?' advance':'');
+    var creditVal=r.credit<0?moneyShort(-r.credit):moneyShort(r.credit);
+    return '<button type="button" class="cl-row" onclick="customerDetail(\''+c.id+'\')" ' +
+      'aria-label="'+esc(c.name)+', area '+esc(c.area||'No area')+', payment '+r.pay+
+      ', bottles '+bottles+', dispenser '+r.disp+', rate '+money(c.rate)+
+      ', credit '+money(r.credit)+'">' +
+      '<span class="cl-head">' +
+        '<span class="cl-ava" aria-hidden="true">'+esc((c.name||'?').trim().charAt(0).toUpperCase()||'?')+'</span>' +
+        '<span class="cl-main"><span class="cl-name">'+esc(c.name)+'</span>' +
+        '<span class="cl-area">'+icon('pin')+esc(c.area||'No area')+'</span></span>' +
+        '<span class="cl-pay '+r.pay.toLowerCase()+'">'+r.pay+'</span>' +
+      '</span>' +
+      '<span class="cl-grid">' +
+        '<span class="cl-cell bottles"><span class="k">Bottles</span><span class="v'+(bottles<0?' neg':'')+'">'+bottles+'</span></span>' +
+        '<span class="cl-cell disp"><span class="k">Dispenser</span><span class="v">'+r.disp+'</span></span>' +
+        '<span class="cl-cell rate"><span class="k">Rate</span><span class="v">'+moneyShort(c.rate)+'</span></span>' +
+        '<span class="cl-cell credit'+creditCls+'"><span class="k">'+(r.credit<0?'Advance':'Credit')+'</span><span class="v">'+creditVal+'</span></span>' +
+      '</span></button>';
+  }
+  var filtered=custListFilter.q||custListFilter.pay||custListFilter.area||custListFilter.due;
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Customers List</h1>' +
+    '<button class="btn magenta" onclick="customerForm()">+ Add Customer</button></div>' +
+    '<p class="muted small">Showing '+rows.length+' of '+base.length+' customers · Bottles, dispenser, rate, payment, area, credit</p>' +
+    '<div class="cl-totals">' +
+      total('Customers',String(rows.length)) +
+      total('Bottles',String(totBottles)) +
+      total('Dispensers',String(totDisp)) +
+      total('Credit',moneyShort(totCredit),'credit') +
+    '</div>' +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, area, payment" value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    (custListFilter.q?'<button class="btn ghost" onclick="custListFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
+    '<div class="chips">' + payChip('','All ('+base.length+')') +
+      payChip('Cash','Cash ('+payCount('Cash')+')') +
+      payChip('Coupon','Coupon ('+payCount('Coupon')+')') +
+      payChip('Credit','Credit ('+payCount('Credit')+')') +
+      '<button type="button" class="chip'+(custListFilter.due?' active':'')+
+      '" onclick="custListFilter.due=!custListFilter.due;render()">Credit Due ('+
+      base.filter(function(r){return r.credit>0;}).length+')</button></div>' +
+    areaChips +
+    (rows.length? rows.map(rowHtml).join('') :
+      (base.length
+        ? '<div class="empty"><div class="big">No customers match</div>' +
+          '<button class="btn ghost" style="margin-top:14px" onclick="custListFilter={q:\'\',pay:\'\',area:\'\',due:false};render()">Show All Customers</button></div>'
+        : '<div class="empty"><div class="big">No customers yet</div>' +
+          '<button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ Add Customer</button></div>')) +
+    (rows.length?pdfButtons("customersListPdf(",'Customers List PDF'):'');
+}
+function customersListPdf(mode){
+  var rows=customersListRows();
+  var filterLabel=(custListFilter.area||'All Areas')+' - '+(custListFilter.pay||'All payment methods')+
+    (custListFilter.due?' - Credit due only':'')+(custListFilter.q?' - search: '+custListFilter.q:'');
+  deliverPdf({title:'Customers List',subtitle:filterLabel,
+    meta:[['Filter',filterLabel],['Customers Shown',String(rows.length)],
+          ['Total Bottles',String(sumBy(rows,function(r){return r.c.bottlesHeld||0;}))],
+          ['Total Dispensers',String(sumBy(rows,function(r){return r.disp;}))],
+          ['Total Credit',money(sumBy(rows,function(r){return Math.max(0,r.credit);}))]],
+    head:['Customer','Area','Bottles','Dispenser','Rate','Payment','Credit'],
+    widths:[2.2,1.3,0.8,0.9,0.9,1,1.1],
+    align:['left','left','right','right','right','left','right'],
+    rows:pdfRowsOrEmpty(rows.map(function(r){
+      return [r.c.name,r.c.area||'-',r.c.bottlesHeld||0,r.disp,money(r.c.rate),r.pay,money(r.credit)];
+    }),7,'No customers'),
+    note:'',
+    totals:[['Total Customers',String(rows.length)],
+            ['Total Bottles',String(sumBy(rows,function(r){return r.c.bottlesHeld||0;}))],
+            ['Total Dispensers',String(sumBy(rows,function(r){return r.disp;}))],
+            ['Total Credit',money(sumBy(rows,function(r){return Math.max(0,r.credit);}))]]},
+    'NahrAlFirdous-CustomersList-'+todayStr()+'.pdf',mode);
 }
 function customerForm(id){
   var c = id?custById(id):null;
@@ -6539,6 +6718,7 @@ function cashHtml(){
       '<td class="num"><b>'+money(running)+'</b></td></tr>'; }).reverse();
   var periodIn=sumBy(moves.filter(function(m){return m.dir==='in';}),function(m){return m.amount;});
   var periodOut=sumBy(moves.filter(function(m){return m.dir==='out';}),function(m){return m.amount;});
+  var dc=dailyClosingStats();
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Cash Statement</h1>' +
     '</div>' + dateFilterBar() + pdfButtons("cashPdf(",'Cash Statement PDF \u00b7 '+esc(r.short)) +
     '<div class="total-banner" style="margin-top:12px"><div class="label">CASH IN HAND</div><div class="amount">'+money(cashInHand())+'</div></div>' +
@@ -6546,7 +6726,9 @@ function cashHtml(){
     '<div class="row-between" style="padding:4px 0"><span>Opening</span><b>'+money(opening)+'</b></div>' +
     (periodIn?'<div class="row-between" style="padding:4px 0"><span>+ Cash In</span><b style="color:var(--green)">'+money(periodIn)+'</b></div>':'') +
     (periodOut?'<div class="row-between" style="padding:4px 0"><span>\u2212 Cash Out</span><b style="color:var(--red)">'+money(periodOut)+'</b></div>':'') +
-    '<div class="row-between" style="padding:4px 0"><span><b>Closing</b></span><b>'+money(running)+'</b></div></div>' +
+    '<div class="row-between" style="padding:4px 0"><span><b>Closing</b></span><b>'+money(running)+'</b></div>' +
+    '<div class="row-between" style="padding:8px 0 4px;border-top:1px solid var(--line);margin-top:4px"><span>Credit Money</span><b style="color:var(--red)">'+money(dc.creditBottle)+'</b></div>' +
+    '<div class="row-between" style="padding:4px 0"><span>Used Coupon Money ('+dc.couponUsedCount+' coupons)</span><b>'+money(dc.couponUsedValue)+'</b></div></div>' +
     '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="cashMoveForm(\'in\')">Cash In</button>' +
     '<button class="btn skip" onclick="go(\'expenses\')">Expenses</button>' +
     '<button class="btn ghost" onclick="cashMoveForm(\'opening\')">Opening Cash</button></div>' +
@@ -6818,7 +7000,9 @@ function reportData(type){
     rows:moves.map(function(m){ run+=m.dir==='in'?m.amount:-m.amount;
       return [fmtDate(m.date),m.category+(m.notes?' · '+m.notes:''),m.dir==='in'?money(m.amount):'',m.dir==='out'?money(m.amount):'',money(run)]; }),
     totals:[['Opening Balance',money(opening)],['Total In',money(sumBy(moves.filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
-            ['Total Out',money(sumBy(moves.filter(function(m){return m.dir==='out';}),function(m){return m.amount;}))],['Closing Balance',money(run)]],
+            ['Total Out',money(sumBy(moves.filter(function(m){return m.dir==='out';}),function(m){return m.amount;}))],['Closing Balance',money(run)],
+            ['Credit Money',money(dailyClosingStats().creditBottle)],
+            ['Used Coupon Money',dailyClosingStats().couponUsedCount+' coupons ('+money(dailyClosingStats().couponUsedValue)+')']],
     csv:moves.map(function(m){return [m.date,m.category,m.notes,m.dir,m.amount];}),
     csvHead:['Date','Category','Notes','In/Out','Amount']};
 }
