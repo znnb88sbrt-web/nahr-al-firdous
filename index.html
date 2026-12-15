@@ -2238,6 +2238,13 @@ nav.bottom button.active{background:linear-gradient(140deg,#CD8F57,#B87333)}
 .d-head .t::before{content:"";width:9px;height:9px;border-radius:3px 3px 3px 1px;
   background:linear-gradient(140deg,var(--gold-light),var(--gold));flex:none}
 .dash .d-head .d-link{border-radius:9px 9px 9px 3px}
+/* quick bottle quantity: 2 3 5 7 10, one tap */
+.qc-qty-quick{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:0 0 10px}
+.qc-qty-quick.in-form{margin:-4px 0 12px}
+.qc-qty-quick button{background:#fff;border:1px solid #CBD8D4;border-radius:11px 11px 11px 4px;
+  color:var(--navy);font-size:19px;font-weight:800;min-height:50px;line-height:1;padding:6px 2px}
+.qc-qty-quick button.active{background:#063B3B;border-color:#063B3B;color:#fff;box-shadow:inset 0 -3px 0 var(--gold)}
+.qc-qty-quick button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){.tile:active,.menu-item:active,.btn:active{transform:none}}
 </style>
 </head>
@@ -4610,6 +4617,11 @@ function qcSellHtml(){
     '<div class="qc-step"><button type="button" aria-label="One bottle less" onclick="qcSellQty(-1)">\u2212</button>' +
       '<div class="qty"><b>'+st.qty+'</b><span>Full bottles</span></div>' +
       '<button type="button" aria-label="One bottle more" onclick="qcSellQty(1)">+</button></div>' +
+    '<div class="qc-qty-quick" role="group" aria-label="Quick bottle quantity">' +
+      [2,3,5,7,10].map(function(n){
+        return '<button type="button" class="'+(st.qty===n?'active':'')+'" aria-pressed="'+(st.qty===n?'true':'false')+
+          '" aria-label="Set '+n+' bottles" onclick="qcSellSet('+n+')">'+n+'</button>';
+      }).join('') + '</div>' +
     '<div class="qc-empty"><span>Empty bottles taken back<br/><small style="color:var(--muted);font-weight:600">Same as full, automatic</small></span>' +
       '<span class="stepper"><button type="button" aria-label="One empty less" onclick="qcSellEmpty(-1)">\u2212</button>' +
       '<b>'+st.empty+'</b><button type="button" aria-label="One empty more" onclick="qcSellEmpty(1)">+</button></span></div>' +
@@ -4637,6 +4649,11 @@ function qcSellHtml(){
 function qcSellQty(d){
   qcSale.qty=Math.max(1,Math.min(99,qcSale.qty+d));
   if(!qcSale.emptyTouched) qcSale.empty=qcSale.qty;
+  qcSale.overWarned=false; qcSale.couponWarned=false; openSheet(qcSellHtml());
+}
+function qcSellSet(n){
+  qcSale.qty=n;
+  if(!qcSale.emptyTouched) qcSale.empty=n;
   qcSale.overWarned=false; qcSale.couponWarned=false; openSheet(qcSellHtml());
 }
 function qcSellEmpty(d){
@@ -5638,6 +5655,11 @@ function saleFormFull(customerId,orderId){
     '<p class="wiz-title">Bottles, pay &amp; save</p>' +
     '<div class="selected-note" id="sale-cust-selected-2" style="display:none"></div>' +
     field('Full bottles given *','<input name="qty" id="sale-qty" type="number" step="1" min="0" value="'+startQty+'" required />') +
+    '<div class="qc-qty-quick in-form" id="sale-qty-quick" role="group" aria-label="Quick bottle quantity">' +
+      [2,3,5,7,10].map(function(n){
+        return '<button type="button" data-qty="'+n+'" class="'+(startQty===n?'active':'')+'" aria-pressed="'+(startQty===n?'true':'false')+
+          '" aria-label="Set '+n+' bottles">'+n+'</button>';
+      }).join('') + '</div>' +
     field('Empty bottles taken back','<input name="emptyReturned" id="sale-empty" type="number" step="1" min="0" value="'+startQty+'" />','') +
     '<div class="calc-box blue" id="sale-bottle-note"></div>' +
     '<div class="calc-box" id="sale-load-note"></div>' +
@@ -5685,6 +5707,10 @@ function saleFormFull(customerId,orderId){
   }
   function refresh(autoPaid){
     var t=totals(), empty=num(emptyEl.value), diff=t.qty-empty;
+    document.querySelectorAll('#sale-qty-quick button').forEach(function(b){
+      var on=num(b.dataset.qty)===t.qty;
+      b.classList.toggle('active',on); b.setAttribute('aria-pressed',on?'true':'false');
+    });
     document.getElementById('sale-bottle-note').textContent =
       diff===0 ? t.qty+' full \u2192 '+empty+' empty'
       : diff>0 ? t.qty+' full, '+empty+' empty \u2192 +'+diff+' with customer'
@@ -5719,6 +5745,13 @@ function saleFormFull(customerId,orderId){
   }
   document.getElementById('sale-date').addEventListener('change',function(){ refresh(false); });
   qtyEl.addEventListener('input',function(){ qtyDirty=true; if(!emptyDirty) emptyEl.value=qtyEl.value; refresh(true); });
+  document.querySelectorAll('#sale-qty-quick button').forEach(function(b){
+    b.addEventListener('click',function(){
+      qtyDirty=true; qtyEl.value=b.dataset.qty;
+      if(!emptyDirty) emptyEl.value=b.dataset.qty;
+      refresh(true);
+    });
+  });
   emptyEl.addEventListener('input',function(){ emptyDirty=true; refresh(false); });
   [rateEl,paidEl,coupEl].forEach(function(el){ el.addEventListener('input',function(){refresh(false);}); });
   document.getElementById('sale-vat').addEventListener('input',function(){refresh(true);});
