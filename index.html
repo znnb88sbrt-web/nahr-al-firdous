@@ -1836,6 +1836,409 @@ nav.bottom button:focus-visible,.chip:focus-visible,.d-act:focus-visible,.d-row:
   nav.bottom button{font-size:11.5px;min-height:47px}
 }
 @media (prefers-reduced-motion:reduce){.dash .d-act,.pin-key{transition:none}}
+
+/* ============================================================
+   DASHBOARD BOARD — truly different card arrangement
+   Mosaic top (Sale | Avg Rate + Cash), customer ring strip,
+   tall Sell card beside stacked actions, Hisaab tile grid,
+   vehicle bottle tank, monthly 3-column card, sales timeline.
+   Premium Admin teal + copper. Same data, same taps.
+   ============================================================ */
+.dash{max-width:760px}
+.db-num,.db-sale-amt,.db-avg-v,.db-cash-v,.db-mini .v,.db-tile .v,.db-tank-num,
+.db-month .v,.db-status-btn .num,.db-ring b{font-family:'IBM Plex Mono',ui-monospace,monospace;
+  letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.db-board{display:grid;grid-template-columns:1.3fr .92fr;gap:9px;margin-bottom:9px;align-items:stretch}
+.db-sale{position:relative;overflow:hidden;background:linear-gradient(155deg,#0C5A54 0%,#063B3B 78%);
+  color:#fff;border:1px solid #063B3B;border-bottom:3px solid var(--gold);
+  border-radius:18px 18px 18px 5px;box-shadow:0 12px 26px rgba(6,59,59,.26);
+  padding:14px 14px 11px;display:flex;flex-direction:column;min-width:0}
+.db-sale::after{content:"";position:absolute;right:-42px;top:-52px;width:118px;height:118px;border-radius:50%;
+  border:16px solid rgba(232,180,140,.16);pointer-events:none}
+.db-lbl{display:flex;align-items:center;gap:5px;font-size:10.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--gold-light)}
+.db-lbl svg{width:15px;height:15px;flex:none}
+.db-sale-amt{position:relative;z-index:1;font-size:clamp(22px,6vw,30px);letter-spacing:-.04em;font-weight:700;
+  line-height:1.14;margin:3px 0 7px;overflow-wrap:anywhere}
+.db-calc{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.db-calc .chip-c{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.12);
+  border:1px solid rgba(255,255,255,.18);border-radius:7px;padding:3px 7px;
+  font-size:11px;font-weight:700;color:#fff;white-space:nowrap}
+.db-calc .chip-c svg{width:13px;height:13px;color:var(--gold-light)}
+.db-calc .op{color:var(--gold-light);font-weight:800;font-size:12px}
+.db-minis{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;margin-top:auto;padding-top:10px}
+.db-mini{border-top:1px solid rgba(255,255,255,.16);padding:7px 0 2px;min-width:0}
+.db-mini .k{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;color:#A9CFCB;white-space:nowrap}
+.db-mini .k svg{width:13px;height:13px;flex:none;color:var(--gold-light)}
+.db-mini .v{display:block;font-size:14.5px;font-weight:700;line-height:1.3;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.db-side{display:grid;grid-template-rows:1fr 1fr;gap:9px;min-width:0}
+.db-avg{background:linear-gradient(155deg,#CD8F57,#A8642A);color:#fff;border:1px solid #A8642A;
+  border-radius:18px 5px 18px 18px;box-shadow:0 10px 22px rgba(168,100,42,.30);
+  padding:12px 13px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.db-avg .db-lbl{color:#FFE9D6}
+.db-avg-v{font-size:clamp(18px,5vw,24px);letter-spacing:-.03em;font-weight:700;line-height:1.18;margin:2px 0 1px;overflow-wrap:anywhere}
+.db-avg .s{font-size:11.5px;font-weight:600;color:#FFE9D6}
+.db-cash{width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-bottom:3px solid var(--gold);border-radius:5px 18px 18px 18px;box-shadow:var(--shadow);
+  padding:12px 13px;display:flex;flex-direction:column;justify-content:center;min-width:0}
+.db-cash .db-lbl{color:var(--gold)}
+.db-cash-v{font-size:clamp(16px,4.6vw,22px);letter-spacing:-.03em;font-weight:700;line-height:1.18;color:var(--green);
+  margin:2px 0 1px;overflow-wrap:anywhere}
+.db-cash-v.red{color:var(--red)}
+.db-cash .s{font-size:11px;font-weight:600;color:var(--muted);line-height:1.35;overflow-wrap:anywhere}
+.db-cash:active{background:#F2F7F6}
+
+/* customer ring + status strip */
+.db-status{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:11px 12px 9px;margin-bottom:9px}
+.db-status-top{display:flex;align-items:center;gap:12px}
+.db-ring{--p:0;width:56px;height:56px;flex:none;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--gold) calc(var(--p)*1%),#E3ECEA 0)}
+.db-ring span{width:43px;height:43px;border-radius:50%;background:#fff;display:grid;place-items:center}
+.db-ring b{font-size:13.5px;font-weight:700;color:var(--navy)}
+.db-status-txt{flex:1;min-width:0}
+.db-status-txt .t{display:block;font-size:15px;font-weight:700;color:var(--navy);line-height:1.25}
+.db-status-txt .s{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:1px}
+.db-status-txt .s b{color:var(--gold)}
+.db-status-row{display:grid;grid-template-columns:repeat(3,1fr);margin-top:10px;
+  border-top:1px solid #E7EEEC;padding-top:4px}
+.db-status-btn{background:none;border:none;padding:7px 4px 5px;min-height:50px;border-radius:10px}
+.db-status-btn+.db-status-btn{border-left:1px solid #E7EEEC;border-radius:0}
+.db-status-btn .num{display:flex;align-items:center;justify-content:center;gap:5px;
+  font-size:19px;font-weight:700;line-height:1.15}
+.db-status-btn .num svg{width:17px;height:17px}
+.db-status-btn .lbl{display:block;font-size:10px;font-weight:700;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--muted);margin-top:1px}
+.db-status-btn.pending .num{color:#B97A06}
+.db-status-btn.skipped .num{color:var(--red)}
+.db-status-btn.unattended .num{color:var(--emerald)}
+.db-status-btn:active{background:#F2F7F6}
+
+/* tall Sell beside stacked daily actions */
+.db-work{display:grid;grid-template-columns:1.02fr .98fr;gap:9px;margin-bottom:10px;align-items:stretch}
+.db-sell{position:relative;overflow:hidden;text-align:left;background:linear-gradient(160deg,#27AE60,#1F8F3E 80%);
+  color:#fff;border:1px solid #1F8F3E;border-bottom:3px solid var(--gold);
+  border-radius:18px 18px 5px 18px;box-shadow:0 12px 24px rgba(31,143,62,.30);
+  padding:15px 14px 13px;min-height:168px;display:flex;flex-direction:column;width:100%}
+.db-sell::after{content:"";position:absolute;right:-30px;bottom:-46px;width:104px;height:104px;border-radius:50%;
+  border:14px solid rgba(255,255,255,.14);pointer-events:none}
+.db-sell .ic{width:50px;height:50px;border-radius:14px;background:rgba(255,255,255,.18);
+  display:flex;align-items:center;justify-content:center;margin-bottom:9px}
+.db-sell .ic svg{width:28px;height:28px}
+.db-sell .t{display:block;font-size:21px;font-weight:700;line-height:1.15}
+.db-sell .s{display:block;font-size:12.5px;font-weight:600;color:#DDF2E2;margin-top:3px;line-height:1.35}
+.db-sell .go{margin-top:auto;padding-top:10px;font-size:13px;font-weight:700;color:#fff;
+  display:flex;align-items:center;gap:5px}
+.db-sell:active{transform:scale(.985)}
+.db-work-stack{display:grid;grid-template-rows:repeat(3,1fr);gap:8px;min-width:0}
+.db-work-row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:#fff;
+  border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
+  padding:10px 12px;min-height:52px;min-width:0}
+.db-work-row .ic{width:38px;height:38px;border-radius:11px;display:flex;align-items:center;
+  justify-content:center;flex:none}
+.db-work-row .ic svg{width:21px;height:21px}
+.db-work-row .t{flex:1;min-width:0;font-size:14.5px;font-weight:700;color:var(--navy);line-height:1.2}
+.db-work-row .badge{background:var(--gold);color:#fff;font-size:11.5px;font-weight:700;
+  min-width:23px;height:23px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+  padding:0 6px;flex:none}
+.db-work-row .chev{color:#B9C8C4;font-size:19px;font-weight:800;flex:none;line-height:1}
+.db-work-row:active{background:#F2F7F6}
+.db-sell:focus-visible,.db-work-row:focus-visible,.db-tile:focus-visible,.db-cash:focus-visible,
+.db-tank-btn:focus-visible,.db-tank-foot:focus-visible,.db-month:focus-visible,
+.db-status-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Hisaab tile grid (not a list) */
+.db-hisaab{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.db-tile{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:15px;
+  box-shadow:var(--shadow);padding:12px 13px;min-height:104px;display:flex;flex-direction:column;min-width:0}
+.db-tile.wide{grid-column:1/-1;min-height:0}
+.db-tile .top{display:flex;align-items:center;gap:8px}
+.db-tile .ic{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;flex:none}
+.db-tile .ic svg{width:20px;height:20px}
+.db-tile .k{flex:1;min-width:0;font-size:10.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted);line-height:1.3}
+.db-tile .chev{color:#B9C8C4;font-size:18px;font-weight:800;line-height:1;flex:none}
+.db-tile .v{display:block;font-size:19px;font-weight:700;color:var(--navy);line-height:1.2;
+  margin-top:8px;overflow-wrap:anywhere}
+.db-tile .v.red{color:var(--red)} .db-tile .v.green{color:var(--green)}
+.db-tile .s{display:block;font-size:11.5px;font-weight:600;color:var(--muted);
+  line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+.db-tile.wide .v{font-size:23px}
+.db-tile.net{background:linear-gradient(120deg,#EFF7F1,#fff 72%);border-bottom:3px solid var(--green)}
+.db-tile.net.loss{background:linear-gradient(120deg,#FDF0EE,#fff 72%);border-bottom:3px solid var(--red)}
+.db-tile:active{background:#F2F7F6}
+
+/* vehicle bottle tank */
+.db-tank{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:13px 13px 7px;margin-top:9px}
+.db-tank-head{display:flex;align-items:center;gap:10px;margin-bottom:11px}
+.db-tank-head .ic{width:38px;height:38px;border-radius:11px;background:#063B3B;color:var(--gold-light);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.db-tank-head .ic svg{width:21px;height:21px}
+.db-tank-head .t{flex:1;min-width:0;font-size:15px;font-weight:700;color:var(--navy);line-height:1.2}
+.db-tank-head .s{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.db-tank-bar{height:15px;border-radius:99px;background:#F0DCC8;overflow:hidden;display:flex}
+.db-tank-bar>i{display:block;height:100%;border-radius:99px 0 0 99px;
+  background:linear-gradient(90deg,#2A8A8A,#0A5C5C)}
+.db-tank-legend{display:flex;justify-content:space-between;gap:10px;font-size:10.5px;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin:6px 2px 10px}
+.db-tank-legend b{color:var(--emerald)} .db-tank-legend .e b{color:var(--gold)}
+.db-tank-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.db-tank-btn{width:100%;text-align:left;border-radius:14px;padding:12px 13px;min-height:92px;min-width:0}
+.db-tank-btn.full{background:linear-gradient(150deg,#0C5A54,#063B3B);border:1px solid #063B3B;
+  border-bottom:3px solid var(--gold);color:#fff}
+.db-tank-btn.empty{background:#FBF3EC;border:1px solid var(--gold-light);
+  border-bottom:3px solid var(--gold);color:var(--navy)}
+.db-tank-btn .k{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:700;
+  letter-spacing:.07em;text-transform:uppercase;line-height:1.3}
+.db-tank-btn .k svg{width:15px;height:15px;flex:none}
+.db-tank-btn.full .k{color:var(--gold-light)} .db-tank-btn.empty .k{color:var(--gold)}
+.db-tank-num{display:block;font-size:29px;font-weight:700;line-height:1.15;margin-top:3px}
+.db-tank-num small{font-size:12.5px;font-weight:700}
+.db-tank-btn.full .db-tank-num small{color:#CBE3E0}
+.db-tank-btn.empty .db-tank-num small{color:var(--muted)}
+.db-tank-btn .s{display:block;font-size:11px;font-weight:600;line-height:1.35;margin-top:2px;overflow-wrap:anywhere}
+.db-tank-btn.full .s{color:#CBE3E0} .db-tank-btn.empty .s{color:var(--muted)}
+.db-tank-foot{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;
+  border:none;border-top:1px solid #E7EEEC;margin-top:11px;padding:11px 2px;min-height:52px}
+.db-tank-foot .ic{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;
+  justify-content:center;flex:none}
+.db-tank-foot .ic svg{width:19px;height:19px}
+.db-tank-foot .body{flex:1;min-width:0}
+.db-tank-foot .k{display:block;font-size:13.5px;font-weight:700;color:var(--navy);line-height:1.25}
+.db-tank-foot .s{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.35}
+.db-tank-foot .v{font-size:19px;font-weight:700;color:var(--navy)}
+.db-tank-foot .chev{color:#B9C8C4;font-size:18px;font-weight:800;line-height:1}
+
+/* monthly 3-column card + sales timeline */
+.db-lower{display:grid;grid-template-columns:1fr;gap:0}
+.db-month{width:100%;text-align:left;background:#fff;border:1px solid var(--line);
+  border-bottom:3px solid var(--gold);border-radius:16px;box-shadow:var(--shadow);
+  padding:12px 14px 13px;margin-top:9px}
+.db-month-head{display:flex;align-items:center;gap:9px}
+.db-month-head .ic{width:36px;height:36px;border-radius:10px;background:#063B3B;color:var(--gold-light);
+  display:flex;align-items:center;justify-content:center;flex:none}
+.db-month-head .ic svg{width:20px;height:20px}
+.db-month-head .t{flex:1;min-width:0;font-size:14.5px;font-weight:700;color:var(--navy)}
+.db-month-head .chev{color:var(--gold);font-size:19px;font-weight:800;line-height:1}
+.db-month-cols{display:grid;grid-template-columns:repeat(3,1fr);margin-top:11px;
+  border-top:1px solid #E7EEEC;padding-top:10px}
+.db-month .col{min-width:0;text-align:center;padding:0 4px}
+.db-month .col+.col{border-left:1px solid #E7EEEC}
+.db-month .k{display:block;font-size:9.5px;font-weight:700;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted)}
+.db-month .v{display:block;font-size:15.5px;font-weight:700;color:var(--navy);line-height:1.3;
+  margin-top:2px;overflow-wrap:anywhere}
+.db-month .v.red{color:var(--red)} .db-month .v.green{color:var(--green)}
+.dash .d-sales{position:relative;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.dash .d-sales::before{content:"";position:absolute;left:29px;top:16px;bottom:16px;width:2px;
+  background:linear-gradient(180deg,var(--gold-light),#DDEEEC);border-radius:99px}
+.dash .d-sale{position:relative;padding:11px 14px 11px 12px;min-height:58px}
+.dash .d-sale .ava{position:relative;z-index:1;width:36px;height:36px;background:#063B3B;
+  color:var(--gold-light);border:2px solid #fff;box-shadow:0 0 0 1.5px var(--gold-light)}
+@media(min-width:760px){
+  .dash{max-width:880px}
+  .db-board{grid-template-columns:1.55fr 1fr;gap:11px}
+  .db-work{grid-template-columns:1.15fr 1fr;gap:11px}
+  .db-hisaab{grid-template-columns:repeat(4,1fr);gap:11px}
+  .db-tile.wide{grid-column:span 2}
+  .db-lower{grid-template-columns:1.25fr 1fr;gap:11px;align-items:start}
+  .db-lower .db-tank,.db-lower .db-month{margin-top:9px}
+  .db-minis{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:380px){
+  .db-board{grid-template-columns:1.22fr .9fr;gap:7px}
+  .db-side{gap:7px}
+  .db-sale{padding:12px 11px 9px}
+  .db-avg,.db-cash{padding:10px 11px}
+  .db-mini .v{font-size:13.5px}
+  .db-work{gap:7px}
+  .db-sell{min-height:156px;padding:13px 12px 11px}
+  .db-sell .t{font-size:19px}
+  .db-work-row{padding:9px 10px;gap:8px}
+  .db-work-row .t{font-size:13.5px}
+  .db-tile{padding:11px;min-height:98px}
+  .db-tile .v{font-size:17px}
+  .db-tile.wide .v{font-size:20px}
+  .db-tank-num{font-size:25px}
+  .db-month .v{font-size:13.5px}
+  .db-ring{width:50px;height:50px}
+  .db-ring span{width:38px;height:38px}
+}
+@media (prefers-reduced-motion:reduce){.db-sell{transition:none}.db-sell:active{transform:none}}
+
+/* ============================================================
+   BOARD DESIGN — WHOLE APP
+   The new dashboard card language on every screen: board-corner
+   cards (one small corner), tinted square icon chips, copper
+   base rule on dark/primary cards, mono direct numbers.
+   CSS only — no feature, data or tap change anywhere.
+   ============================================================ */
+/* headings: copper square marker, like the dashboard board */
+.section-title{display:flex;align-items:center;gap:8px}
+.section-title::before{content:"";width:9px;height:9px;border-radius:3px 3px 3px 1px;
+  background:linear-gradient(140deg,var(--gold-light),var(--gold));flex:none}
+.menu-group,.tile-group,.filter-label,.easy-label{display:flex;align-items:center;gap:7px}
+.menu-group::before,.tile-group::before,.filter-label::before,.easy-label::before{
+  content:"";width:8px;height:8px;border-radius:3px 3px 3px 1px;
+  background:linear-gradient(140deg,var(--gold-light),var(--gold));flex:none}
+
+/* every card takes the board corner */
+.card,.list-row,.stat,.pill,.tile,.menu-item,.report-card,.report-row,.alert-row,.step-row,
+.empty,.picker-btn,.cust-pick,.recent-btn,.qa-btn,.more-btn,.month-day,.date-filter,
+.table-wrap,.detail-list,.summary-box,.calc-box,.note-box,.schedule-note,.day-summary,
+.selected-note,.help-hint,.cust-fact,.d-chart,.d-sales,.next-card,.coupon-today,
+details.more-fields,.empty .btn{
+  border-radius:16px 16px 16px 5px}
+.card,.list-row,.menu-item,.report-row,.alert-row,.step-row,.picker-btn,.cust-pick,
+.recent-btn,.more-btn,.month-day,.date-filter,.table-wrap,.d-chart,.d-sales{
+  border:1px solid var(--line);box-shadow:0 4px 14px rgba(6,59,59,.07)}
+.list-row:active,.menu-item:active,.picker-btn:active,.cust-pick:active,
+.month-day:active,.recent-btn:active{background:#F2F7F6}
+.empty{border:1px dashed #CBD8D4;box-shadow:none;background:#FBFDFD}
+details.more-fields{background:#fff;border:1px solid var(--line);box-shadow:0 4px 14px rgba(6,59,59,.07)}
+
+/* dark summary panels = Sale board card, with its copper ring */
+.hero,.total-banner,.trip-card,.closing-card,.next-card{
+  position:relative;overflow:hidden;border-radius:18px 18px 18px 5px;
+  background:linear-gradient(155deg,#0C5A54 0%,#063B3B 80%);
+  border:1px solid #063B3B;border-bottom:3px solid var(--gold);
+  box-shadow:0 12px 26px rgba(6,59,59,.26)}
+.hero::after,.total-banner::after,.trip-card::after,.closing-card::after,.next-card::after{
+  content:"";position:absolute;right:-42px;top:-52px;width:118px;height:118px;border-radius:50%;
+  border:16px solid rgba(232,180,140,.16);pointer-events:none}
+.closing-avg{background:linear-gradient(155deg,#CD8F57,#A8642A);border:none;
+  border-radius:14px 5px 14px 14px;box-shadow:0 8px 18px rgba(168,100,42,.30)}
+.closing-avg b{color:#fff} .closing-avg small{color:#FFE9D6}
+.closing-grid .mini{border-radius:11px 11px 11px 4px}
+
+/* stat + pill = Hisaab tiles */
+.stat{border:1px solid var(--line);border-bottom:3px solid var(--emerald);
+  box-shadow:0 4px 14px rgba(6,59,59,.07);padding:12px 13px;min-height:76px}
+.stat .label{font-size:10.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.stat .value{font-size:19px!important;font-weight:700;color:var(--navy);margin-top:5px;overflow-wrap:anywhere}
+.pill{border:1px solid var(--line);border-bottom:3px solid var(--gold-light);
+  box-shadow:0 4px 14px rgba(6,59,59,.07);padding:11px 6px 9px}
+.pill.pending{border-bottom-color:var(--amber)} .pill.skipped{border-bottom-color:var(--red)}
+.pill.unattended{border-bottom-color:var(--emerald)}
+.pill .num{font-size:20px;font-weight:700}
+.pill .lbl{font-size:10px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+
+/* coupon / credit strips = board cards, mirrored corner for credit */
+.coupon-today{background:#fff;border:1px solid var(--line);border-bottom:3px solid var(--gold);
+  box-shadow:0 4px 14px rgba(6,59,59,.07);padding:12px 14px}
+.coupon-today .ic{border-radius:12px 5px 12px 12px;background:#063B3B;color:var(--gold-light)}
+.credit-today{border-radius:16px 5px 16px 16px;border-color:#EFC4BA;border-bottom:3px solid var(--red)}
+.credit-today .ic{border-radius:5px 12px 12px 12px}
+
+/* bottles = tank halves */
+.bottle-head .ic{border-radius:11px 5px 11px 11px}
+.bottle-card{border-radius:16px 16px 16px 5px;box-shadow:0 4px 14px rgba(6,59,59,.07)}
+.bottle-card.returned{border-radius:16px 5px 16px 16px}
+.bottle-card .bic{border-radius:10px 4px 10px 10px}
+.bottle-card.delivered{background:linear-gradient(155deg,#0C5A54,#063B3B);
+  border:1px solid #063B3B;border-bottom:3px solid var(--gold)}
+.bottle-card.returned{background:#FBF3EC;border:1px solid var(--gold-light);border-bottom:3px solid var(--gold)}
+
+/* date filter = board toolbar */
+.date-filter{padding:11px 12px}
+.df-ic{border-radius:11px 5px 11px 11px}
+.df-chip{border-radius:10px 10px 10px 4px}
+.dash .df-chips{border-radius:12px 12px 12px 4px}
+.dash .df-chip{border-radius:9px 9px 9px 3px}
+.df-input input{border-radius:11px 11px 11px 4px}
+
+/* home tiles / menu / quick actions = work cards */
+.tile{border:1px solid var(--line);box-shadow:0 4px 14px rgba(6,59,59,.07);padding:14px 6px 11px}
+.tile .ic{width:46px;height:46px;border-radius:13px 5px 13px 13px;margin-bottom:7px}
+.tile .ic svg{width:25px;height:25px}
+.tile .t{font-size:13.5px;font-weight:700;color:var(--navy)}
+.tile .badge{border-radius:7px 3px 7px 7px}
+.tile:active,.menu-item:active{transform:scale(.985)}
+.menu-item .ic,.alert-ic,.step-num{border-radius:11px 5px 11px 11px}
+.menu-item .mbadge{border-radius:7px 3px 7px 7px}
+.qa-btn{border:1px solid var(--line);box-shadow:0 4px 14px rgba(6,59,59,.07)}
+.qa-ic{border-radius:13px 5px 13px 13px}
+.qa-btn.primary{position:relative;overflow:hidden;border-radius:18px 18px 5px 18px;
+  background:linear-gradient(155deg,#0C5A54,#063B3B 80%);border:1px solid #063B3B;
+  border-bottom:3px solid var(--gold);box-shadow:0 12px 24px rgba(6,59,59,.26)}
+.qa-btn.primary::after{content:"";position:absolute;right:-34px;bottom:-48px;width:104px;height:104px;
+  border-radius:50%;border:14px solid rgba(232,180,140,.16);pointer-events:none}
+.more-btn{border-color:var(--gold-light)}
+.searchbar input{border-radius:13px 13px 13px 5px;box-shadow:0 4px 14px rgba(6,59,59,.07)}
+
+/* list rows, customer figures, detail panels */
+.list-row .bal{font-family:'IBM Plex Mono',ui-monospace,monospace;letter-spacing:-.02em}
+.cust-key .ck{border-radius:13px 13px 13px 5px}
+.cust-key .ck-rate{background:linear-gradient(155deg,#0C5A54,#063B3B);border-bottom:3px solid var(--gold)}
+.cust-key .ck-disp{border-radius:13px 5px 13px 13px}
+.cust-fact,.detail-list,.summary-box{background:#FBFDFD}
+.day-badge{border-radius:7px 3px 7px 7px}
+.status-badge{border-radius:7px 3px 7px 7px}
+.progress{height:8px;background:#E3ECEA}
+.progress>i{background:linear-gradient(90deg,#2A8A8A,#0A5C5C)}
+.progress.magenta>i{background:linear-gradient(90deg,var(--gold-light),var(--gold))}
+
+/* reports + month = monthly board card */
+.report-card{border:1px solid var(--line);box-shadow:0 4px 14px rgba(6,59,59,.07)}
+.report-card.active{border-color:var(--emerald);background:#EFF6F5;
+  box-shadow:inset 0 -3px 0 var(--gold),0 4px 14px rgba(6,59,59,.07)}
+.report-main .ic{border-radius:11px 5px 11px 11px}
+.report-actions{border-top:1px solid #E7EEEC}
+.month-nav input{border-radius:12px 12px 12px 5px}
+.month-day.today{border-color:var(--gold);background:#FBF3EC;border-bottom:3px solid var(--gold)}
+.table-wrap{overflow:hidden;overflow-x:auto}
+th{background:#063B3B;color:var(--gold-light)}
+
+/* buttons + chips + choices: board corner, copper base on primary */
+.btn{border-radius:12px 12px 12px 4px}
+.btn.magenta,.btn.sale{border-bottom:3px solid var(--gold)}
+.btn.magenta{background:linear-gradient(140deg,#0C5A54,#063B3B)}
+.btn:active{transform:scale(.98)}
+.chip{border-radius:10px 10px 10px 4px}
+.chip.active{box-shadow:inset 0 -3px 0 var(--gold)}
+.day-chip{border-radius:11px 11px 11px 4px}
+.seg button{border-radius:11px 11px 11px 4px}
+.seg.pay-seg button{border-radius:13px 13px 13px 5px}
+.step-btn{border-radius:11px 11px 11px 4px}
+.qc-step button,.qc-modes button,.qc-row button,.qc-amt button{border-radius:11px 11px 11px 4px}
+.qc-step .qty,.qc-due,.qc-empty,.qc-info{border-radius:12px 12px 12px 5px}
+.qc-confirm{border-radius:14px 14px 14px 5px}
+.cust-pick.active{border-color:var(--emerald);background:#EFF6F5;box-shadow:inset 0 -3px 0 var(--gold)}
+.recent-btn{border:1px solid var(--gold-light);box-shadow:0 4px 14px rgba(6,59,59,.07)}
+.detail-link{border-radius:8px 8px 8px 3px}
+.wiz-dot{border-radius:11px 11px 11px 4px}
+.wiz-dot.active{background:linear-gradient(140deg,#0C5A54,#063B3B)}
+
+/* sheets + forms */
+.sheet{border-radius:20px 20px 0 0;border-top:3px solid var(--gold)}
+@media(min-width:700px){.sheet{border-radius:20px 20px 20px 6px}}
+.field input,.field select,.field textarea,.select-search{border-radius:12px 12px 12px 5px;background:#FBFDFD}
+.calc-box{background:#EFF6F5}
+.calc-box.blue{background:#FBF3EC}
+.sticky-save{border-top:1px solid #E7EEEC}
+.help-hint .hh-ic{border-radius:50%}
+
+/* chrome + auth + toast in the same language */
+header.topbar .logo{border-radius:10px 4px 10px 10px}
+.icon-btn{border-radius:10px 4px 10px 10px}
+.sync-pill{border-radius:9px 9px 9px 3px}
+nav.bottom button{border-radius:11px 11px 11px 4px}
+nav.bottom button.active{background:linear-gradient(140deg,#CD8F57,#B87333)}
+.auth-card .logo{border-radius:20px 6px 20px 20px}
+.auth-card .form{border-radius:20px 20px 20px 6px;border-top:4px solid var(--gold)}
+.pin-key{border-radius:13px 13px 13px 5px}
+.pin-key.ok{border-bottom:3px solid var(--gold)}
+.toast{border-radius:13px 13px 13px 5px}
+.d-alert{border-radius:14px 5px 14px 14px}
+.d-head .t{display:flex;align-items:center;gap:8px}
+.d-head .t::before{content:"";width:9px;height:9px;border-radius:3px 3px 3px 1px;
+  background:linear-gradient(140deg,var(--gold-light),var(--gold));flex:none}
+.dash .d-head .d-link{border-radius:9px 9px 9px 3px}
+@media (prefers-reduced-motion:reduce){.tile:active,.menu-item:active,.btn:active{transform:none}}
 </style>
 </head>
 <body>
@@ -4425,57 +4828,89 @@ function dashboardHtml(){
   var isToday=dateFilter.preset==='today';
   var alerts=computeAlerts();
   function hm(ic,label,value){
-    return '<span class="hm"><span class="k">'+icon(ic)+label+'</span><span class="v">'+value+'</span></span>';
+    return '<span class="db-mini"><span class="k">'+icon(ic)+label+'</span><span class="v">'+value+'</span></span>';
   }
   var schedToday=scheduledCustomersFor(todayStr()).length, pendToday=pendingCustomers().length;
   var doneToday=Math.max(0,schedToday-pendToday);
   var donePct=schedToday?Math.round(doneToday/schedToday*100):0;
-  function act(ic,cls,label,action,extra,badge,sub){
-    return '<button type="button" class="d-act'+(extra?' '+extra:'')+'" onclick="'+action+'">' +
+  var tankTotal=Math.max(0,f.remainingFull)+Math.max(0,f.emptyInVehicle);
+  var tankPct=tankTotal?Math.round(Math.max(0,f.remainingFull)/tankTotal*100):0;
+  function workRow(ic,cls,label,action,badge){
+    return '<button type="button" class="db-work-row" onclick="'+action+'">' +
+      '<span class="ic '+cls+'">'+icon(ic)+'</span><span class="t">'+label+'</span>' +
       (badge?'<span class="badge">'+badge+'</span>':'') +
-      '<span class="ic '+cls+'">'+icon(ic)+'</span><span><span class="t">'+label+'</span>' +
-      (sub?'<span class="sub">'+sub+'</span>':'')+'</span></button>';
+      '<span class="chev">›</span></button>';
   }
-  function kpi(ic,cls,label,value,sub,action,vcls,rowCls,barPct){
-    return '<button type="button" class="d-row'+(rowCls?' '+rowCls:'')+'" onclick="'+action+'" aria-label="'+label+' '+value+'">' +
-      '<span class="ic '+cls+'">'+icon(ic)+'</span>' +
-      '<span class="body"><span class="k">'+label+'</span>' +
-      '<span class="s">'+sub+'</span>' +
-      (barPct==null?'':'<span class="d-bar"><i style="width:'+Math.max(0,Math.min(100,barPct))+'%"></i></span>') +
-      '</span>' +
-      '<span class="v'+(vcls?' '+vcls:'')+'">'+value+'</span><span class="chev">›</span></button>';
+  function tile(ic,cls,label,value,sub,action,vcls,tileCls){
+    return '<button type="button" class="db-tile'+(tileCls?' '+tileCls:'')+'" onclick="'+action+'" aria-label="'+label+' '+value+'">' +
+      '<span class="top"><span class="ic '+cls+'">'+icon(ic)+'</span>' +
+      '<span class="k">'+label+'</span><span class="chev">›</span></span>' +
+      '<span class="v'+(vcls?' '+vcls:'')+'">'+value+'</span>' +
+      '<span class="s">'+sub+'</span></button>';
+  }
+  function statusBtn(cls,ic,num,lbl,action){
+    return '<button type="button" class="db-status-btn '+cls+'" onclick="'+action+'">' +
+      '<span class="num">'+icon(ic)+num+'</span><span class="lbl">'+lbl+'</span></button>';
   }
   return '<div class="dash">' + dateFilterBar() +
-    /* ---- hero: sale + average rate + direct numbers ---- */
-    '<div class="d-hero"><div class="d-hero-top">' +
-      '<div class="d-hero-main"><span class="d-hero-lbl">'+icon('cash')+'Sale · '+esc(r.short)+'</span>' +
-      '<div class="d-hero-amt">'+money(saleTotal)+'</div>' +
-      '<div class="d-calc" aria-label="Average rate calculation">' +
+    /* ---- mosaic board: Sale | Avg Rate + Cash Remaining ---- */
+    '<div class="db-board">' +
+      '<div class="db-sale"><span class="db-lbl">'+icon('cash')+'Sale · '+esc(r.short)+'</span>' +
+      '<div class="db-sale-amt">'+money(saleTotal)+'</div>' +
+      '<div class="db-calc" aria-label="Average rate calculation">' +
         '<span class="chip-c">'+icon('cash')+moneyShort(st.cashSaleValue+st.otherPaidValue)+'</span><span class="op">+</span>' +
         '<span class="chip-c">'+icon('coupon')+moneyShort(st.couponUsedValue)+'</span><span class="op">+</span>' +
         '<span class="chip-c">'+icon('credit')+moneyShort(st.creditBottle)+'</span><span class="op">÷</span>' +
-        '<span class="chip-c">'+icon('bottleFull')+st.bottlesDelivered+'</span></div></div>' +
-      '<div class="d-avg"><span class="k">Avg Rate</span><span class="v">'+money(st.averageRate)+'</span><span class="s">per bottle</span></div>' +
-    '</div><div class="d-hero-row">' +
-      hm('bottleFull','Bottles',String(bottlesPeriod)) +
-      hm('reports','Bills',String(periodSales.length)) +
-      hm('collection','Taken',moneyShort(collPeriod)) +
-      hm('credit','Credit',moneyShort(cg.total)) +
+        '<span class="chip-c">'+icon('bottleFull')+st.bottlesDelivered+'</span></div>' +
+      '<div class="db-minis">' +
+        hm('bottleFull','Bottles',String(bottlesPeriod)) +
+        hm('reports','Bills',String(periodSales.length)) +
+        hm('collection','Taken',moneyShort(collPeriod)) +
+        hm('credit','Credit',moneyShort(cg.total)) +
+      '</div></div>' +
+      '<div class="db-side">' +
+        '<div class="db-avg"><span class="db-lbl">'+icon('profit')+'Avg Rate</span>' +
+        '<span class="db-avg-v">'+money(st.averageRate)+'</span>' +
+        '<span class="s">per bottle</span></div>' +
+        '<button type="button" class="db-cash" onclick="showDailyClosing()" aria-label="Cash Remaining '+money(st.cashRemaining)+'">' +
+        '<span class="db-lbl">'+icon('wallet')+'Cash Remaining</span>' +
+        '<span class="db-cash-v'+(st.cashRemaining<0?' red':'')+'">'+money(st.cashRemaining)+'</span>' +
+        '<span class="s">'+moneyShort(st.opening)+' + '+moneyShort(st.cashIn)+' − '+moneyShort(st.cashOut)+' − '+moneyShort(st.handedOver)+'</span></button>' +
+      '</div>' +
     '</div>' +
-    (isToday&&schedToday
-      ? '<div class="d-prog"><div class="pl"><span>Customers · '+weekdayCode(todayStr())+'</span>' +
-        '<span><b>'+doneToday+' / '+schedToday+'</b> done · '+pendToday+' left</span></div>' +
-        '<div class="track"><i style="width:'+donePct+'%"></i></div></div>'
-      : '') +
-    '</div>' +
-    /* ---- 1-tap daily work ---- */
-    '<div class="d-actions">' +
-      act('bottleFull','','Sell Bottles','saleForm()','sell','',
-        pendToday?pendToday+' customer'+(pendToday===1?'':'s')+' left today'
-          :(schedToday?'All customers done ✓':'No customers today')) +
-      act('customers','cust','Customers',"go('delivery')",'',pendingCustomers().length||'') +
-      act('delivery','truck','Load Bottles',"stockLoadForm('loading')") +
-      act('collection','money','Take Money','collectionForm()') +
+    /* ---- customer ring + status ---- */
+    (isToday
+      ? '<div class="db-status"><div class="db-status-top">' +
+        '<span class="db-ring" style="--p:'+donePct+'" aria-hidden="true"><span><b>'+donePct+'%</b></span></span>' +
+        '<span class="db-status-txt"><span class="t">Customers · '+weekdayCode(todayStr())+'</span>' +
+        '<span class="s"><b>'+doneToday+' / '+schedToday+'</b> done · '+pendToday+' left</span></span></div>' +
+        '<div class="db-status-row">' +
+        statusBtn('pending','clock',pendingCustomers().length,'Pending',"go('pending','pending')") +
+        statusBtn('skipped','skip',skippedToday().length,'Skipped',"go('pending','skipped')") +
+        statusBtn('unattended','customers',unattendedCustomers().length,'Not Visited',"go('pending','unattended')") +
+        '</div></div>'
+      : '<div class="db-status"><div class="db-status-top">' +
+        '<span class="db-ring" style="--p:100" aria-hidden="true"><span><b>'+periodSales.length+'</b></span></span>' +
+        '<span class="db-status-txt"><span class="t">'+esc(r.label)+'</span>' +
+        '<span class="s"><b>'+periodSales.length+'</b> bills · '+bottlesPeriod+' bottles</span></span></div>' +
+        '<div class="db-status-row">' +
+        statusBtn('unattended','reports',periodSales.length,'Bills',"go('delivery')") +
+        statusBtn('skipped','skip',dfFilter(S.skips).length,'Skipped',"go('pending','skipped')") +
+        statusBtn('pending','coupon',cp.period.count,'Coupons Used','showCouponsUsedToday()') +
+        '</div></div>') +
+    /* ---- tall Sell beside stacked daily work ---- */
+    '<div class="db-work">' +
+      '<button type="button" class="db-sell" onclick="saleForm()">' +
+      '<span class="ic">'+icon('bottleFull')+'</span>' +
+      '<span class="t">Sell Bottles</span>' +
+      '<span class="s">'+(pendToday?pendToday+' customer'+(pendToday===1?'':'s')+' left today'
+          :(schedToday?'All customers done ✓':'No customers today'))+'</span>' +
+      '<span class="go">Start ›</span></button>' +
+      '<div class="db-work-stack">' +
+        workRow('customers','cust','Customers',"go('delivery')",pendingCustomers().length||'') +
+        workRow('delivery','truck','Load Bottles',"stockLoadForm('loading')") +
+        workRow('collection','money','Take Money','collectionForm()') +
+      '</div>' +
     '</div>' +
     homeSearchHtml() +
     nextCustomerCardHtml() +
@@ -4487,54 +4922,54 @@ function dashboardHtml(){
     '<div class="d-head"><span class="t">Hisaab · '+esc(r.short)+'</span>' +
       '<button type="button" class="d-link" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'PDF</button>' +
       '<a class="d-link wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
-    '<div class="d-list">' +
-      '<div class="d-group">Money</div>' +
-      kpi('wallet','cash','Cash Remaining',money(st.cashRemaining),
-        moneyShort(st.opening)+' + '+moneyShort(st.cashIn)+' − '+moneyShort(st.cashOut)+' − '+moneyShort(st.handedOver),
-        'showDailyClosing()',st.cashRemaining<0?'red':'green',st.cashRemaining<0?'hl-red':'hl') +
-      kpi('profit','profit','Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit),
+    '<div class="db-hisaab">' +
+      tile('profit','profit','Net '+(st.netProfit<0?'Loss':'Profit'),money(st.netProfit),
         moneyShort(st.totalSaleValue)+' − '+moneyShort(st.purchaseCost)+' − '+moneyShort(st.expensesTotal),
-        'showDailyClosing()',st.netProfit<0?'red':'green') +
-      kpi('credit','credit2','Credit Given',money(cg.total),
+        'showDailyClosing()',st.netProfit<0?'red':'green','wide net'+(st.netProfit<0?' loss':'')) +
+      tile('credit','credit2','Credit Given',money(cg.total),
         cg.bills+' bill'+(cg.bills===1?'':'s')+' · To collect '+moneyShort(cg.balanceNow),
         'showCreditGiven()','red') +
-      kpi('coupon','coupon2','Coupons Used',cp.period.count+' · '+moneyShort(cp.period.value),
+      tile('coupon','coupon2','Coupons Used',cp.period.count+' · '+moneyShort(cp.period.value),
         'Today '+cp.today.count+' · Month '+cp.month.count+' · All '+cp.all.count,
         'showCouponsUsedToday()') +
-      kpi('receipt','expense2','Expenses',money(expPeriod),
+      tile('receipt','expense2','Expenses',money(expPeriod),
         st.expensesCount+(st.expensesCount===1?' entry':' entries')+' · Refill '+st.purchaseQty+' · '+moneyShort(st.purchaseCost),
-        "go('expenses')") +
-      '<div class="d-group">Bottles</div>' +
-      kpi('bottleFull','full','Full Remaining',f.remainingFull+' full',
-        'Loaded '+f.loaded+' − Sold '+f.sold+(f.pendingLoaded>0?' · '+f.pendingLoaded+' pending':''),
-        "go('stock')",f.remainingFull<0?'red':'','',
-        f.loaded>0?Math.round(f.remainingFull/f.loaded*100):null) +
-      kpi('bottleEmpty','emptyb','Empty in Vehicle',f.emptyInVehicle+' empty',
-        'Returned '+f.emptyReturnedTotal+' − Unloaded '+f.unloaded,
-        "go('bottlesOut')") +
-      kpi('dispenser','disp2','Dispensers Out',String(dispensersOutList().length),
-        'Bottles out '+bottlesOutTotal()+' · Payable '+moneyShort(st.supplierPayableNow),
-        "go('dispensersOut')") +
+        "go('expenses')",'','wide') +
     '</div>' +
-    /* ---- today status ---- */
-    (isToday
-      ? '<div class="d-status">' +
-        '<button type="button" class="pending" onclick="go(\'pending\',\'pending\')"><span class="num">'+icon('clock')+pendingCustomers().length+'</span><span class="lbl">Pending · '+weekdayCode(todayStr())+'</span></button>' +
-        '<button type="button" class="skipped" onclick="go(\'pending\',\'skipped\')"><span class="num">'+icon('skip')+skippedToday().length+'</span><span class="lbl">Skipped</span></button>' +
-        '<button type="button" class="unattended" onclick="go(\'pending\',\'unattended\')"><span class="num">'+icon('customers')+unattendedCustomers().length+'</span><span class="lbl">Not Visited</span></button>' +
-        '</div>'
-      : '<div class="d-status">' +
-        '<button type="button" class="unattended" onclick="go(\'delivery\')"><span class="num">'+icon('reports')+periodSales.length+'</span><span class="lbl">Bills · '+esc(r.short)+'</span></button>' +
-        '<button type="button" class="skipped" onclick="go(\'pending\',\'skipped\')"><span class="num">'+icon('skip')+dfFilter(S.skips).length+'</span><span class="lbl">Skipped · '+esc(r.short)+'</span></button>' +
-        '<button type="button" class="pending" onclick="showCouponsUsedToday()"><span class="num">'+icon('coupon')+cp.period.count+'</span><span class="lbl">Coupons Used</span></button>' +
-        '</div>') +
-    /* ---- monthly strip ---- */
-    '<button type="button" class="d-strip" onclick="showMonthlyAccount()" aria-label="Monthly Sale Account '+esc(mon.label)+'">' +
-      '<span class="ic">'+icon('calendar')+'</span>' +
-      '<span class="body"><span class="t">Monthly · '+esc(mon.label)+'</span>' +
-      '<span class="s">Sale <b>'+moneyShort(mst.totalSaleValue)+'</b> · Net '+(mst.netProfit<0?'Loss':'Profit')+' <b>'+moneyShort(mst.netProfit)+'</b> · Avg <b>'+money(mst.averageRate)+'</b></span></span>' +
-      '<span class="chev">›</span></button>' +
-    /* ---- recent sales ---- */
+    /* ---- vehicle bottle tank + monthly ---- */
+    '<div class="db-lower">' +
+    '<div class="db-tank">' +
+      '<div class="db-tank-head"><span class="ic">'+icon('delivery')+'</span>' +
+      '<span class="t">Vehicle Bottles<span class="s">Loaded '+f.loaded+' · Sold '+f.sold+(f.pendingLoaded>0?' · '+f.pendingLoaded+' pending':'')+'</span></span></div>' +
+      '<div class="db-tank-bar" aria-hidden="true"><i style="width:'+tankPct+'%"></i></div>' +
+      '<div class="db-tank-legend"><span><b>●</b> Full '+Math.max(0,f.remainingFull)+'</span>' +
+      '<span class="e">Empty '+Math.max(0,f.emptyInVehicle)+' <b>●</b></span></div>' +
+      '<div class="db-tank-grid">' +
+        '<button type="button" class="db-tank-btn full" onclick="go(\'stock\')" aria-label="Full Remaining '+f.remainingFull+'">' +
+        '<span class="k">'+icon('bottleFull')+'Full Remaining</span>' +
+        '<span class="db-tank-num">'+f.remainingFull+' <small>full</small></span>' +
+        '<span class="s">Loaded '+f.loaded+' − Sold '+f.sold+'</span></button>' +
+        '<button type="button" class="db-tank-btn empty" onclick="go(\'bottlesOut\')" aria-label="Empty in Vehicle '+f.emptyInVehicle+'">' +
+        '<span class="k">'+icon('bottleEmpty')+'Empty in Vehicle</span>' +
+        '<span class="db-tank-num">'+f.emptyInVehicle+' <small>empty</small></span>' +
+        '<span class="s">Returned '+f.emptyReturnedTotal+' − Unloaded '+f.unloaded+'</span></button>' +
+      '</div>' +
+      '<button type="button" class="db-tank-foot" onclick="go(\'dispensersOut\')">' +
+        '<span class="ic disp2">'+icon('dispenser')+'</span>' +
+        '<span class="body"><span class="k">Dispensers Out</span>' +
+        '<span class="s">Bottles out '+bottlesOutTotal()+' · Payable '+moneyShort(st.supplierPayableNow)+'</span></span>' +
+        '<span class="v db-num">'+dispensersOutList().length+'</span><span class="chev">›</span></button>' +
+    '</div>' +
+    '<button type="button" class="db-month" onclick="showMonthlyAccount()" aria-label="Monthly Sale Account '+esc(mon.label)+'">' +
+      '<span class="db-month-head"><span class="ic">'+icon('calendar')+'</span>' +
+      '<span class="t">Monthly · '+esc(mon.label)+'</span><span class="chev">›</span></span>' +
+      '<span class="db-month-cols">' +
+        '<span class="col"><span class="k">Sale</span><span class="v">'+moneyShort(mst.totalSaleValue)+'</span></span>' +
+        '<span class="col"><span class="k">Net '+(mst.netProfit<0?'Loss':'Profit')+'</span><span class="v '+(mst.netProfit<0?'red':'green')+'">'+moneyShort(mst.netProfit)+'</span></span>' +
+        '<span class="col"><span class="k">Avg Rate</span><span class="v">'+money(mst.averageRate)+'</span></span>' +
+      '</span></button>' +
+    '</div>' +
+    /* ---- recent sales timeline ---- */
     '<div class="d-head"><span class="t">Sales · '+esc(r.label)+'</span>' +
       '<button type="button" class="d-link" onclick="go(\'delivery\')">All ›</button></div>' +
     (recent.length
