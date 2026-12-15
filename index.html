@@ -2502,6 +2502,19 @@ nav.bottom button.active{background:linear-gradient(140deg,#CD8F57,#B87333)}
   .cs-line .a{font-size:15px}.cs-line.result .a{font-size:18px}
   .cs-subs{margin-left:44px}.cs-actions2 button{font-size:11.5px}
 }
+/* ---------- EASY CUSTOMER: quick add + old customer search ---------- */
+.cust-quick-bar{display:flex;gap:7px;align-items:stretch}
+.cust-quick-bar .searchbar{flex:1;min-width:0;margin-bottom:0}
+.cust-quick-bar .btn{flex:none;white-space:nowrap}
+.search-add{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;
+  background:#FFF7EE;border:2px dashed var(--gold);border-radius:14px;color:var(--navy);
+  font-weight:800;font-size:14.5px;padding:12px 14px;min-height:52px;margin-top:7px;overflow-wrap:anywhere}
+.quick-cust .field{margin-bottom:10px}
+.quick-cust .easy-chips{margin-top:2px}
+.quick-cust .easy-chips .chip{min-height:42px;padding:9px 14px;font-size:14px}
+.qc-dup-note{font-size:12.5px;font-weight:800;color:#A51212;margin:2px 0 6px}
+.qc-dup .picker-btn{border-color:#F0B8AC;background:#FFF6F4}
+@media(max-width:380px){.cust-quick-bar .btn{padding-left:10px;padding-right:10px;font-size:13.5px}}
 </style>
 </head>
 <body>
@@ -3000,6 +3013,42 @@ function sortRecentCustomers(list){
 function recentCustomers(limit){
   return sortRecentCustomers(visibleCustomers().filter(function(c){return c.active!==false&&!c.deleted;}))
     .slice(0,limit||6);
+}
+/* ---- EASY OLD CUSTOMER SEARCH: one matcher everywhere ----
+   Name ke 2 words alag alag bhi chalenge ("ahmed deira"), phone
+   050... / +971 50... dono chalenge, area/code/day/pay bhi. */
+function custDigits(x){ return String(x||'').replace(/\D/g,''); }
+function custPhoneKey(x){
+  var d=custDigits(x);
+  if(d.indexOf('971')===0) d=d.slice(3);
+  if(d.charAt(0)==='0') d=d.slice(1);
+  return d;
+}
+function custHaystack(c){
+  return (c.name+' '+(c.code||'')+' '+(c.phone||'')+' '+(c.whatsapp||'')+' '+
+    (c.area||'')+' '+(c.address||'')+' '+(c.salesman||'')+' '+(c.reference||'')+' '+
+    (c.payMode||'')+' '+deliveryDaysLabel(c)).toLowerCase();
+}
+function custMatches(c,q){
+  q=String(q||'').trim().toLowerCase(); if(!q) return true;
+  var hay=custHaystack(c), phones=custPhoneKey(c.phone)+' '+custPhoneKey(c.whatsapp);
+  return q.split(/\s+/).every(function(tok){
+    if(hay.indexOf(tok)>=0) return true;
+    var d=custPhoneKey(tok);
+    return d.length>=3 && /^\+?[\d\s()-]+$/.test(tok) && phones.indexOf(d)>=0;
+  });
+}
+function custSearchList(q,limit){
+  return sortRecentCustomers(visibleCustomers().filter(function(c){
+    return c.active!==false&&!c.deleted&&custMatches(c,q);
+  })).slice(0,limit||6);
+}
+/* Search mein na mile to wahi naam/number naye customer mein ready */
+function quickCustomerFromQuery(q){
+  q=String(q||'').trim();
+  var digits=custDigits(q), letters=q.replace(/[^a-zA-Z]/g,'');
+  if(digits.length>=5&&letters.length<3) quickCustomerForm({phone:q});
+  else quickCustomerForm({name:q});
 }
 /* + / \u2212 steppers on every number box: minimal typing everywhere */
 function enhanceNumberInputs(root){
@@ -4829,10 +4878,12 @@ function quickActionsHtml(){
         }).join('') + '</div>'
       : '');
 }
+var homeSearchQuery='';
 function homeSearchHtml(){
   return '<form class="home-search" onsubmit="return homeSearchSubmit(event,this)" role="search">' +
-    '<div class="searchbar"><input type="search" aria-label="Search customer" ' +
-    'placeholder="Search" autocomplete="off" oninput="homeSearchLive(this)" /></div>' +
+    '<div class="cust-quick-bar"><div class="searchbar"><input type="search" aria-label="Search customer" ' +
+    'placeholder="Search name, phone, area" autocomplete="off" oninput="homeSearchLive(this)" /></div>' +
+    '<button type="button" class="btn magenta" onclick="customerForm()">+ New Customer</button></div>' +
     '<div class="live-results" id="home-live"></div></form>';
 }
 function homeSearchSubmit(e,form){
@@ -4887,26 +4938,29 @@ function customerPicker(mode){
     return;
   }
   openSheet('<h2>'+t[0]+'</h2><div class="sub">'+t[1]+'</div>' +
-    '<div class="searchbar"><input type="search" aria-label="Search customer" placeholder="Search" autocomplete="off" oninput="filterPicker(this.value)" /></div>' +
+    '<div class="searchbar"><input type="search" id="picker-search" aria-label="Search customer" placeholder="Search name, phone, area" autocomplete="off" oninput="filterPicker(this.value)" /></div>' +
     '<div id="picker-list">' + list.map(function(c){
-      var hay=(c.name+' '+(c.phone||'')+' '+(c.area||'')).toLowerCase();
-      return '<button type="button" class="picker-btn" data-search="'+esc(hay)+'" onclick="pickerPick(\''+mode+'\',\''+c.id+'\')">' +
+      return '<button type="button" class="picker-btn" data-cust="'+c.id+'" onclick="pickerPick(\''+mode+'\',\''+c.id+'\')">' +
         '<span style="min-width:0"><span class="pb-name" style="display:block">'+esc(c.name)+'</span>' +
         '<span class="pb-sub">'+esc(pickerSub(c,mode))+'</span></span>' +
         '<span class="pb-right">\u203a</span></button>';
     }).join('') + '</div>' +
-    '<div class="easy-nomatch" id="picker-nomatch">No customer matches.<br>' +
-    '<button type="button" class="btn ghost" style="margin-top:10px" onclick="customerForm()">+ Add New Customer</button></div>' +
-    '<div class="actions"><button type="button" class="btn ghost" onclick="customerForm()">+ Add Customer</button>' +
+    '<div class="easy-nomatch" id="picker-nomatch">No old customer matches.<br>' +
+    '<button type="button" class="btn magenta" style="margin-top:10px" onclick="quickCustomerFromQuery(pickerQuery)">+ Add as New Customer</button></div>' +
+    '<div class="actions"><button type="button" class="btn ghost" onclick="customerForm()">+ New Customer</button>' +
     (mode==='sell'?'<button type="button" class="btn ghost" onclick="saleFormFull()">Full Sale Form</button>':'') +
     (mode==='money'?'<button type="button" class="btn ghost" onclick="collectionFormFull()">Full Form</button>':'') +
     '</div>');
+  pickerQuery='';
+  setTimeout(function(){ var i=document.getElementById('picker-search'); if(i) i.focus(); },60);
 }
+var pickerQuery='';
 function filterPicker(q){
-  q=String(q||'').trim().toLowerCase();
+  pickerQuery=String(q||'').trim();
   var visible=0;
   Array.prototype.forEach.call(document.querySelectorAll('#picker-list .picker-btn'),function(b){
-    var show=!q||b.dataset.search.indexOf(q)>=0;
+    var c=custById(b.dataset.cust);
+    var show=!pickerQuery||(c&&custMatches(c,pickerQuery));
     b.style.display=show?'':'none'; if(show) visible++;
   });
   var note=document.getElementById('picker-nomatch');
@@ -4928,18 +4982,18 @@ function pickerPick(mode,id){
 /* Home live search: results appear as you type, tap = Sell sheet */
 function homeSearchLive(input){
   var box=document.getElementById('home-live'); if(!box) return;
-  var q=String(input.value||'').trim().toLowerCase();
-  if(q.length<2){ box.innerHTML=''; return; }
-  var list=visibleCustomers().filter(function(c){
-    return c.active!==false&&!c.deleted&&
-      (c.name+' '+(c.phone||'')+' '+(c.area||'')).toLowerCase().indexOf(q)>=0;
-  }).slice(0,5);
-  box.innerHTML=list.length?list.map(function(c){
+  var raw=String(input.value||'').trim(); homeSearchQuery=raw;
+  if(!raw){ box.innerHTML=''; return; }
+  var list=custSearchList(raw,6);
+  box.innerHTML=(list.length?list.map(function(c){
+    var sub=pickerSub(c,'sell'), phone=c.phone||c.whatsapp||'';
+    if(phone&&sub.indexOf(phone)<0) sub=(sub?sub+' \u00b7 ':'')+phone;
     return '<button type="button" class="picker-btn" onclick="saleForm(\''+c.id+'\')">' +
       '<span style="min-width:0"><span class="pb-name" style="display:block">'+esc(c.name)+'</span>' +
-      '<span class="pb-sub">'+esc(pickerSub(c,'sell'))+'</span></span>' +
+      '<span class="pb-sub">'+esc(sub)+'</span></span>' +
       '<span class="pb-right">Sell \u203a</span></button>';
-  }).join(''):'<div class="small muted" style="padding:4px 2px">No customer matches \u2014 check the name, or add a new customer from All Customers.</div>';
+  }).join(''):'<div class="small muted" style="padding:4px 2px">No old customer matches \u201c'+esc(raw)+'\u201d.</div>') +
+    '<button type="button" class="search-add" onclick="quickCustomerFromQuery(homeSearchQuery)">+ Add \u201c'+esc(raw)+'\u201d as New Customer</button>';
 }
 /* Next customer card on Home: one tap to the usual-sale confirm */
 function nextCustomerCardHtml(){
@@ -5727,8 +5781,7 @@ function customersHtml(){
       (custFilter.day==='Every'?customerSchedule(c).every:
        custFilter.day==='Unset'?customerSchedule(c).unset:
        customerDueOnDay(c,custFilter.day));
-    return dayOk &&
-      (!custFilter.q || (c.name+' '+(c.code||'')+' '+(c.phone||'')+' '+(c.whatsapp||'')+' '+(c.area||'')+' '+(c.address||'')+' '+(c.salesman||'')+' '+(c.reference||'')+' '+deliveryDaysLabel(c)).toLowerCase().indexOf(custFilter.q.toLowerCase())>=0) &&
+    return dayOk && custMatches(c,custFilter.q) &&
       (!custFilter.area || c.area===custFilter.area);
   });
   list=sortRecentCustomers(list);
@@ -5749,10 +5802,10 @@ function customersHtml(){
       '" onclick="custFilter.day=\''+day+'\';render()">'+label+' ('+dayCount(day)+')</button>';
   }
   return '<div class="row-between"><h1 class="view-title" style="margin:0">All Customers</h1>' +
-    '<button class="btn magenta" onclick="customerForm()">+ Add Customer</button></div>' +
+    '<button class="btn magenta" onclick="customerForm()">+ New Customer</button></div>' +
     '<button type="button" class="btn ghost block" style="margin:8px 0 2px" onclick="go(\'customersList\')">'+icon('orders')+' Customers List \u2014 Phone \u00b7 Bottles \u00b7 Rate \u00b7 Credit \u00b7 Coupons \u00b7 Days \u203a</button>' +
     '<p class="muted small">Showing '+list.length+' of '+dayBase.length+' customers \u00b7 Bottles out: '+bottlesOutTotal()+' \u00b7 Credit: '+money(totalCredit())+'</p>' +
-    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, phone, area, day" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
     (custFilter.q?'<button class="btn ghost" onclick="custFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
     dateFilterBar() +
     '<details class="more-fields"><summary>Filter</summary>' +
@@ -5774,8 +5827,10 @@ function customersHtml(){
     '</details>' +
     (list.length? list.map(customerRow).join('') :
       (dayBase.length
-        ? '<div class="empty"><div class="big">No customers match this filter</div><button class="btn ghost" style="margin-top:14px" onclick="custFilter.day=\'all\';custFilter.area=\'\';custFilter.q=\'\';render()">Show All Customers</button></div>'
-        : '<div class="empty"><div class="big">No customers yet</div><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ Add Customer</button></div>'));
+        ? '<div class="empty"><div class="big">No old customer matches</div>' +
+          (custFilter.q?'<button class="btn magenta" style="margin-top:14px" onclick="quickCustomerFromQuery(custFilter.q)">+ Add \u201c'+esc(custFilter.q)+'\u201d as New Customer</button>':'') +
+          '<button class="btn ghost" style="margin-top:14px" onclick="custFilter.day=\'all\';custFilter.area=\'\';custFilter.q=\'\';render()">Show All Customers</button></div>'
+        : '<div class="empty"><div class="big">No customers yet</div><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>'));
 }
 /* Big Rate | Bottles with customer | Dispenser with customer — on every
    customer card and in the customer detail header. */
@@ -5832,8 +5887,7 @@ function customersListRows(){
     var c=r.c;
     return (!custListFilter.pay || r.pay===custListFilter.pay) &&
       (!custListFilter.area || (c.area||'')===custListFilter.area) &&
-      (!custListFilter.due || r.credit>0) &&
-      (!q || (c.name+' '+(c.code||'')+' '+(c.area||'')+' '+r.pay+' '+(c.phone||'')+' '+(c.whatsapp||'')+' '+deliveryDaysLabel(c)).toLowerCase().indexOf(q)>=0);
+      (!custListFilter.due || r.credit>0) && custMatches(c,q);
   }).sort(function(a,b){
     var aa=(a.c.area||'\uffff').toLowerCase(), ba=(b.c.area||'\uffff').toLowerCase();
     if(aa!==ba) return aa<ba?-1:1;
@@ -5901,7 +5955,7 @@ function customersListHtml(){
   }
   var filtered=custListFilter.q||custListFilter.pay||custListFilter.area||custListFilter.due;
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Customers List</h1>' +
-    '<button class="btn magenta" onclick="customerForm()">+ Add Customer</button></div>' +
+    '<button class="btn magenta" onclick="customerForm()">+ New Customer</button></div>' +
     '<p class="muted small">Showing '+rows.length+' of '+base.length+' customers</p>' +
     '<div class="cl-totals">' +
       total('Customers',String(rows.length)) +
@@ -5921,10 +5975,11 @@ function customersListHtml(){
     areaChips +
     (rows.length? rows.map(rowHtml).join('') :
       (base.length
-        ? '<div class="empty"><div class="big">No customers match</div>' +
+        ? '<div class="empty"><div class="big">No old customer matches</div>' +
+          (custListFilter.q?'<button class="btn magenta" style="margin-top:14px" onclick="quickCustomerFromQuery(custListFilter.q)">+ Add \u201c'+esc(custListFilter.q)+'\u201d as New Customer</button>':'') +
           '<button class="btn ghost" style="margin-top:14px" onclick="custListFilter={q:\'\',pay:\'\',area:\'\',due:false};render()">Show All Customers</button></div>'
         : '<div class="empty"><div class="big">No customers yet</div>' +
-          '<button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ Add Customer</button></div>')) +
+          '<button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>')) +
     (rows.length?pdfButtons("customersListPdf(",'Customers List PDF'):'');
 }
 function customersListPdf(mode){
@@ -5953,14 +6008,129 @@ function customersListPdf(mode){
             ['Total Credit',money(sumBy(rows,function(r){return Math.max(0,r.credit);}))]]},
     'NahrAlFirdous-CustomersList-'+todayStr()+'.pdf',mode);
 }
+/* ---- EASY NEW CUSTOMER: 1 short screen ----
+   Sirf naam must hai. Area / rate / pay / days last customer se
+   ready milte hain - chip tap karke badal lo. SAVE + SELL = seedha
+   sale. Poora form "More Details" mein hai, edit bhi wahi hai. */
 function customerForm(id){
+  if(id) return customerFormFull(id);
+  return quickCustomerForm();
+}
+function quickPick(btn){
+  var input=document.getElementById('quick-'+btn.dataset.group);
+  if(input) input.value=btn.dataset.val;
+  Array.prototype.forEach.call(btn.parentNode.children,function(b){
+    b.classList.toggle('active',b===btn);
+    b.setAttribute('aria-pressed',b===btn?'true':'false');
+  });
+}
+function quickChips(group,values,current){
+  return '<div class="easy-chips" role="group">' + values.map(function(v){
+    return '<button type="button" class="chip'+(v===current?' active':'')+'" data-group="'+group+
+      '" data-val="'+esc(v)+'" aria-pressed="'+(v===current?'true':'false')+
+      '" onclick="quickPick(this)">'+esc(v)+'</button>';
+  }).join('') + '</div>';
+}
+function quickCustomerForm(prefill){
+  prefill=prefill||{};
+  var visible=visibleCustomers().filter(function(x){return !x.deleted;});
+  var lastCust=visible.slice(-1)[0]||S.customers.filter(function(x){return !x.deleted;}).slice(-1)[0]||null;
+  var u=currentUser();
+  var area=prefill.area||((u.role==='salesman'&&u.beat)?u.beat:(lastCust?lastCust.area||'':''));
+  var rate=lastCust?lastCust.rate:S.settings.couponRate;
+  var pay=(lastCust&&['Cash','Coupon','Credit'].indexOf(lastCust.payMode)>=0)?lastCust.payMode:'Cash';
+  var days=normalizeDeliveryDaysValue(lastCust?lastCust.deliveryDays:'')||'Every Day';
+  var dayValues=['Every Day','Mon, Wed, Fri','Tue, Thu, Sat'];
+  if(dayValues.indexOf(days)<0) dayValues.push(days);
+  var areas=(S.settings.areas||[]).slice();
+  if(area&&areas.indexOf(area)<0) areas.unshift(area);
+  openSheet('<h2>New Customer</h2><div class="sub">Only the name is a must \u2014 area, rate, pay and days are ready.</div>' +
+    '<form id="quick-cust-form" class="quick-cust" onsubmit="event.preventDefault();quickSaveCustomer(true)">' +
+    field('Name *','<input name="name" id="quick-name" required autocomplete="name" value="'+esc(prefill.name||'')+'" placeholder="Customer name" oninput="quickDupCheck()" />') +
+    '<div class="qc-dup" id="quick-dup"></div>' +
+    '<div class="field-row">' +
+      field('Phone / WhatsApp','<input name="phone" id="quick-phone" type="tel" inputmode="tel" value="'+esc(prefill.phone||'')+'" placeholder="05x xxx xxxx" oninput="quickDupCheck()" />') +
+      field('Rate (AED)','<input name="rate" type="number" step="0.25" min="0" value="'+rate+'" />') +
+    '</div>' +
+    (areas.length
+      ? field('Area \u2014 tap one', quickChips('area',areas,area)+'<input type="hidden" name="area" id="quick-area" value="'+esc(area)+'" />')
+      : field('Area','<input name="area" id="quick-area" value="'+esc(area)+'" placeholder="e.g. Deira" />')) +
+    field('How they pay \u2014 tap one', quickChips('pay',['Cash','Coupon','Credit'],pay)+
+      '<input type="hidden" name="payMode" id="quick-pay" value="'+esc(pay)+'" />') +
+    field('Delivery days \u2014 tap one', quickChips('days',dayValues,days)+
+      '<input type="hidden" name="deliveryDays" id="quick-days" value="'+esc(days)+'" />') +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="quickSaveCustomer(false)">Save Only</button>' +
+    '<button class="btn magenta" type="submit">SAVE + SELL</button></div>' +
+    '<button type="button" class="btn ghost block" style="margin-top:8px" onclick="quickCustomerFull()">More Details \u2014 Full Form \u203a</button>' +
+    '</form>');
+  quickDupCheck();
+  setTimeout(function(){
+    var n=document.getElementById('quick-name'), ph=document.getElementById('quick-phone');
+    if(n&&!n.value) n.focus(); else if(ph&&!ph.value) ph.focus(); else if(n) n.focus();
+  },60);
+}
+function quickDupCheck(){
+  var box=document.getElementById('quick-dup'); if(!box) return;
+  var nameEl=document.getElementById('quick-name'), phoneEl=document.getElementById('quick-phone');
+  var name=nameEl?nameEl.value.trim().toLowerCase():'';
+  var phone=phoneEl?custPhoneKey(phoneEl.value):'';
+  if(name.length<3&&phone.length<7){ box.innerHTML=''; return; }
+  var hits=S.customers.filter(function(c){
+    if(c.deleted) return false;
+    if(phone.length>=7&&(custPhoneKey(c.phone)===phone||custPhoneKey(c.whatsapp)===phone)) return true;
+    return name.length>=3&&c.name.toLowerCase().indexOf(name)>=0;
+  }).slice(0,3);
+  box.innerHTML=hits.length
+    ? '<div class="qc-dup-note">Already saved? Tap to sell \u2014 no need to add again:</div>' +
+      hits.map(function(c){
+        return '<button type="button" class="picker-btn" onclick="saleForm(\''+c.id+'\')">' +
+          '<span style="min-width:0"><span class="pb-name" style="display:block">'+esc(c.name)+'</span>' +
+          '<span class="pb-sub">'+esc([c.area,c.phone||c.whatsapp,deliveryDaysLabel(c)].filter(Boolean).join(' \u00b7 '))+'</span></span>' +
+          '<span class="pb-right">Sell \u203a</span></button>';
+      }).join('')
+    : '';
+}
+function quickCustomerFull(){
+  var form=document.getElementById('quick-cust-form');
+  var d=form?formData(form):{};
+  customerFormFull(null,{name:(d.name||'').trim(),phone:(d.phone||'').trim(),area:d.area||''});
+}
+function quickSaveCustomer(sell){
+  var form=document.getElementById('quick-cust-form'); if(!form) return;
+  var d=formData(form), name=String(d.name||'').trim();
+  if(!name){
+    toast('Write the customer name');
+    var n=document.getElementById('quick-name'); if(n) n.focus();
+    return;
+  }
+  var lastCust=S.customers.filter(function(x){return !x.deleted;}).slice(-1)[0]||null;
+  S.counters.customer++;
+  var cust={id:uid(),code:'C'+String(S.counters.customer).padStart(3,'0'),name:name,
+    phone:String(d.phone||'').trim(),whatsapp:'',area:d.area||'',address:'',
+    rate:num(d.rate),creditLimit:0,
+    payMode:['Cash','Coupon','Credit'].indexOf(d.payMode)>=0?d.payMode:'Cash',
+    balance:0,bottlesHeld:0,couponsRemaining:0,bottleDepositHeld:0,notes:'',
+    created:todayStr(),active:true,type:'home',
+    usualQty:lastCust?lastCust.usualQty||1:1,
+    deliveryDays:normalizeDeliveryDaysValue(d.deliveryDays)||'Every Day',
+    frequency:'',reference:'',salesman:'',trn:'',pausedUntil:'',locationUrl:'',
+    lat:null,lng:null};
+  S.customers.push(cust);
+  logAudit('Created','Customer',name+(cust.area?' \u00b7 '+cust.area:'')+' \u00b7 Delivery: '+cust.deliveryDays);
+  save(); closeSheet(); render();
+  if(sell) saleForm(cust.id);
+  else toastActions('Customer saved \u00b7 '+name,
+    [['Sell Now',"saleForm('"+cust.id+"')",true],['Add Another','customerForm()']]);
+}
+function customerFormFull(id,prefill){
+  prefill=prefill||{};
   var c = id?custById(id):null;
   var lastCust=c?null:S.customers.filter(function(x){return !x.deleted;}).slice(-1)[0];
   openSheet('<h2>'+(c?'Edit Customer':'Add Customer')+'</h2><div class="sub">Only the name is a must. Everything else can wait.</div><form id="cust-form">' +
-    field('Name *','<input name="name" required value="'+esc(c?c.name:'')+'" placeholder="e.g. Ahmed Trading LLC" />') +
+    field('Name *','<input name="name" required value="'+esc(c?c.name:(prefill.name||''))+'" placeholder="e.g. Ahmed Trading LLC" />') +
     '<div class="field-row">' +
-      field('Phone / WhatsApp','<input name="phone" type="tel" value="'+esc(c?c.phone:'')+'" placeholder="05x xxx xxxx" />') +
-      field('Area', S.settings.areas.length?'<select name="area">'+areaOptions(c?c.area:(lastCust?lastCust.area:''))+'</select>':'<input name="area" value="'+esc(c?c.area:(lastCust?lastCust.area:''))+'" placeholder="e.g. Deira" />') +
+      field('Phone / WhatsApp','<input name="phone" type="tel" value="'+esc(c?c.phone:(prefill.phone||''))+'" placeholder="05x xxx xxxx" />') +
+      field('Area', S.settings.areas.length?'<select name="area">'+areaOptions(c?c.area:(prefill.area||(lastCust?lastCust.area:'')))+'</select>':'<input name="area" value="'+esc(c?c.area:(prefill.area||(lastCust?lastCust.area:'')))+'" placeholder="e.g. Deira" />') +
     '</div>' +
     field('Address','<input name="address" value="'+esc(c?c.address:'')+'" placeholder="Building, street" />') +
     '<div class="field-row">' +
@@ -6297,7 +6467,7 @@ function saleFormFull(customerId,orderId){
   /* STEP 1 customer */
   '<section class="wiz-step" data-wiz="1">' +
     '<p class="wiz-title">Who is the customer?</p>' +
-    '<div class="searchbar"><input id="sale-cust-search" type="search" aria-label="Search customer" placeholder="Search" autocomplete="off" /></div>' +
+    '<div class="searchbar"><input id="sale-cust-search" type="search" aria-label="Search customer" placeholder="Search name, phone, area" autocomplete="off" /></div>' +
     '<div class="cust-pick-list" id="sale-cust-list">' +
       pickList.map(function(x){
         var search=(x.name+' '+(x.phone||'')+' '+(x.whatsapp||'')+' '+(x.area||'')).toLowerCase();
@@ -6307,7 +6477,8 @@ function saleFormFull(customerId,orderId){
           'Usual '+(x.usualQty||1)+' bottle(s)'+((x.balance||0)>0?' \u00b7 Due '+money(x.balance):'')+'</span></span>' +
           '<span class="cp-go">\u203a</span></button>';
       }).join('') +
-      '<p class="muted" id="sale-cust-none" style="display:none;padding:8px 4px">No customer found. Check the name or phone, or add a new customer below.</p>' +
+      '<div id="sale-cust-none" style="display:none;padding:4px 0"><p class="muted" style="padding:4px">No old customer matches.</p>' +
+      '<button type="button" class="search-add" onclick="quickCustomerFromQuery(document.getElementById(\'sale-cust-search\').value)">+ Add as New Customer</button></div>' +
     '</div>' +
     '<div class="selected-note" id="sale-cust-selected" style="display:none"></div>' +
     '<button type="button" class="btn ghost block" onclick="customerForm()">+ Add New Customer</button>' +
@@ -6485,9 +6656,10 @@ function saleFormFull(customerId,orderId){
   });
   var custSearch=document.getElementById('sale-cust-search');
   if(custSearch) custSearch.addEventListener('input',function(){
-    var q=this.value.trim().toLowerCase(), shown=0;
+    var q=this.value.trim(), shown=0;
     document.querySelectorAll('.cust-pick').forEach(function(b){
-      var ok=!q||b.getAttribute('data-search').indexOf(q)>=0;
+      var cc=custById(b.getAttribute('data-cust'));
+      var ok=!q||(cc&&custMatches(cc,q));
       b.style.display=ok?'':'none'; if(ok) shown++;
     });
     var none=document.getElementById('sale-cust-none');
@@ -8279,8 +8451,7 @@ function filteredCustomers(){
       (custFilter.day==='Every'?customerSchedule(c).every:
        custFilter.day==='Unset'?customerSchedule(c).unset:
        customerDueOnDay(c,custFilter.day));
-    return dayOk &&
-      (!custFilter.q || (c.name+' '+(c.code||'')+' '+(c.phone||'')+' '+(c.whatsapp||'')+' '+(c.area||'')+' '+(c.address||'')+' '+(c.salesman||'')+' '+(c.reference||'')+' '+deliveryDaysLabel(c)).toLowerCase().indexOf(custFilter.q.toLowerCase())>=0) &&
+    return dayOk && custMatches(c,custFilter.q) &&
       (!custFilter.area || c.area===custFilter.area);
   }).sort(function(a,b){return a.name.localeCompare(b.name);});
 }
