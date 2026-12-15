@@ -2314,21 +2314,19 @@ nav.bottom button.active{background:linear-gradient(140deg,#CD8F57,#B87333)}
   .cl-name{font-size:14.5px}.cl-ava{width:34px;height:34px}
 }
 @media (prefers-reduced-motion:reduce){.cl-row:active{transform:none}}
-/* ---------- Dashboard watch list: route | old credit | coupons finishing | bottles high ---------- */
+/* ---------- Dashboard watch list: route | old credit | coupons finishing ---------- */
 .db-watch{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 10px}
 .db-watch-card{background:#fff;border:1px solid var(--line);border-bottom:3px solid var(--emerald);
   border-radius:14px 14px 14px 5px;box-shadow:0 4px 14px rgba(6,59,59,.07);
   padding:8px 9px 7px;min-width:0}
 .db-watch-card.credit{border-bottom-color:var(--red);border-radius:14px 5px 14px 14px}
-.db-watch-card.coupon{border-bottom-color:var(--gold)}
-.db-watch-card.bottles{border-bottom-color:#0C5A54;border-radius:14px 5px 14px 14px}
+.db-watch-card.coupon{border-bottom-color:var(--gold);grid-column:span 2}
 .db-watch-head{display:flex;align-items:center;gap:6px;width:100%;text-align:left;padding:0 0 6px;min-width:0}
 .db-watch-head .ic{flex:none;width:26px;height:26px;border-radius:8px 3px 8px 8px;
   background:#063B3B;color:var(--gold-light);display:flex;align-items:center;justify-content:center}
 .db-watch-head .ic svg{width:15px;height:15px}
 .db-watch-card.credit .db-watch-head .ic{background:#FDE7E7;color:#A61C1C}
 .db-watch-card.coupon .db-watch-head .ic{background:#FEF3DC;color:#8A5A00}
-.db-watch-card.bottles .db-watch-head .ic{background:#DDEEEC;color:#0C5A54}
 .db-watch-head .t{flex:1;min-width:0;font-size:12.5px;font-weight:800;color:var(--navy);line-height:1.15}
 .db-watch-head .t small{display:block;font-size:10px;font-weight:700;color:var(--muted);margin-top:1px}
 .db-watch-head .n{flex:none;font-size:16px;font-weight:800;color:var(--navy)}
@@ -2348,7 +2346,7 @@ nav.bottom button.active{background:linear-gradient(140deg,#CD8F57,#B87333)}
   .db-watch{gap:6px}.db-watch-card{padding:7px 8px 6px}
   .db-watch-head .t{font-size:11.5px}.db-watch-row .nm{font-size:11.5px}
 }
-@media(min-width:760px){.db-watch{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:760px){.db-watch{grid-template-columns:repeat(3,1fr)}.db-watch-card.coupon{grid-column:auto}}
 </style>
 </head>
 <body>
@@ -4891,7 +4889,7 @@ function undoMoney(){
 
 /* ================= dashboard ================= */
 /* Dashboard small watch list (compact, top 3 each):
-   today route left · old credit stuck · coupons finishing · bottles not returned high */
+   today route left · old credit stuck · coupons finishing */
 function dashboardWatchHtml(){
   var today=todayStr();
   var custs=visibleCustomers().filter(function(c){return !c.deleted;});
@@ -4913,8 +4911,6 @@ function dashboardWatchHtml(){
     var left=c.couponsRemaining||0;
     return left<=3&&(qcPayMode(c)==='Coupon'||left>0);
   }).sort(function(a,b){return (a.couponsRemaining||0)-(b.couponsRemaining||0)||a.name.localeCompare(b.name);});
-  var bottlesHigh=custs.filter(function(c){return (c.bottlesHeld||0)>=10;})
-    .sort(function(a,b){return (b.bottlesHeld||0)-(a.bottlesHeld||0)||a.name.localeCompare(b.name);});
   function card(cls,ic,title,sub,count,action,rows,empty){
     return '<div class="db-watch-card '+cls+'">' +
       '<button type="button" class="db-watch-head" onclick="'+action+'" aria-label="'+title+', '+count+'">' +
@@ -4951,12 +4947,6 @@ function dashboardWatchHtml(){
       couponLow.slice(0,3).map(function(c){
         return row(c,(c.couponsRemaining||0)+' left');
       }).concat(more(couponLow)),
-      'Clear \u2713') +
-    card('bottles','bottleReturn','Bottles Not Returned','10+ with customer',
-      bottlesHigh.length,"go('bottlesOut')",
-      bottlesHigh.slice(0,3).map(function(c){
-        return row(c,(c.bottlesHeld||0)+' btl');
-      }).concat(more(bottlesHigh)),
       'Clear \u2713') +
     '</div>';
 }
