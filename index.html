@@ -3741,6 +3741,7 @@ function render(){
     if(cof) cof.addEventListener('submit',function(e){ e.preventDefault(); placeCustomerOrder(e.target); });
     return; }
   if(!pinUnlocked){ app.innerHTML = pinHtml(); bindPin(); return; }
+  if(view==='stock') view=isSalesman()?'home':'suppliers';
   if(isSalesman() && ['settings','cash','setup','export','audit','suppliers','staff'].indexOf(view)>=0) view='home';
   var body = '';
   if(view==='dashboard') body = dashboardHtml();
@@ -3756,7 +3757,6 @@ function render(){
   else if(view==='coupons') body = couponsHtml();
   else if(view==='bottlesOut') body = bottlesOutHtml();
   else if(view==='dispensersOut') body = dispensersOutHtml();
-  else if(view==='stock') body = stockHtml();
   else if(view==='cash') body = cashHtml();
   else if(view==='settings') body = settingsHtml();
   else if(view==='pending') body = pendingHtml(viewParam);
@@ -3794,7 +3794,7 @@ function render(){
   if(search && viewParam && viewParam.keepSearch){ search.value = viewParam.q||''; search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
 }
 function navBtn(v,label,ic){
-  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','stock','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','service','products','accounts'].indexOf(view)>=0);
+  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','service','products','accounts'].indexOf(view)>=0);
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
 var navStack=[];
@@ -4721,9 +4721,8 @@ function showMenu(){
     item('Bottles & dispensers','dispenser','magenta','Dispensers with Customers',dispensersOutList().length+' dispenser(s) out',"go('dispensersOut')",dispensersOutList().length||''),
     item('Service','service','amber','Complaints & Service',S.serviceRequests.filter(function(r){return r.status!=='done';}).length+' open',"go('service')"),
     item('Service','service','blue','Dispenser Service','Cleaning, filter change, repair, next due','dispenserServiceForm()'),
-    item('Stock','stock','blue','Stock & Loading','Load and unload bottles',"go('stock')"),
-    item('Stock','bottle','blue','Small Bottles',smallBottleStats().stock+' in stock \u00b7 profit '+money(smallBottleStats().profit)+' \u00b7 '+dateRange().short,"go('smallBottles')"),
-    item('Stock','product','magenta','Products & Prices',S.products.length+' products',"go('products')",'',true),
+    item('Bottles & products','bottle','blue','Small Bottles',smallBottleStats().stock+' in stock \u00b7 profit '+money(smallBottleStats().profit)+' \u00b7 '+dateRange().short,"go('smallBottles')"),
+    item('Bottles & products','product','magenta','Products & Prices',S.products.length+' products',"go('products')",'',true),
     item('Admin control','staff','blue','Salesmen & Trips',S.staff.filter(function(x){return x.active!==false;}).length+' staff',"go('staff')",'',true),
     item('Admin control','route','teal','Areas & Vehicles',beatNames().length+' areas · '+S.vehicleRecords.length+' vehicles',"go('beats')"),
     item('Admin control','supplier','amber','Suppliers & Refill Bills',money(companyPayableNow())+' company payable',"go('suppliers')",'',true),
@@ -4893,18 +4892,18 @@ function couponsUsedTodayCard(){
     '<span class="sub2" style="display:block">'+esc(r.label)+' \u00b7 Today '+st.today.count+' \u00b7 This month '+st.month.count+' \u00b7 All time '+st.all.count+'</span>' +
     '</span><span class="chev">\u203a</span></button>';
 }
-/* Vehicle load - every sale automatically REDUCES the full-bottle load.
-   Remaining Full = Loaded (loading documents + direct Load entries)
-                    - Sold/Delivered (sale.qty on bills + Bottle Issue).
+/* Vehicle bottles - NO separate Loading & Stock entry any more.
+   Remaining Full = Refill Loaded (bottles refilled from the supplier /
+                    company, S.purchases) - Sold/Delivered (sale.qty on
+                    bills + Bottle Issue). Jawad sirf New Refill me
+                    bottles likhta hai, wohi qty Dashboard par full
+                    loading me automatic aa jati hai.
    Empty in Vehicle = Empty Returned (emptyReturned on bills + Bottle
-                    Return/Issue empties) - Unloaded (unloading documents
-                    + direct Unload entries).
-   On sale save/edit/delete these numbers adjust automatically because
-   they are always recalculated from the sales list.
-   Count a loading document immediately even while pending - when Jawad
-   enters a load it shows on the Dashboard at once. Do not recount an
-   approved document's stockMove (same entry), so in stockMoves count
-   only direct 'load'/'unload', not 'loading'/'unloading'. */
+                    Return/Issue empties) - old Unloaded entries.
+   On refill / sale save, edit or delete these numbers adjust
+   automatically because they are always recalculated from the
+   refill bills and the sales list. Old manual loading entries are
+   NOT counted, warna ek hi refill do dafa gin liya jayega. */
 function bottleFlowStats(from,to){
   var r=dateRange(), hasRange=(from!==undefined);
   var f=hasRange?from:r.from, t=hasRange?to:r.to;
@@ -4919,10 +4918,9 @@ function bottleFlowStats(from,to){
   var issueEmpties=sumBy(tx.filter(function(x){return x.type==='issue';}),function(x){return x.emptiesReceived||0;});
   var returnedTx=sumBy(tx.filter(function(x){return x.type==='return'&&(!x.returnType||x.returnType==='Empty');}),
     function(x){return x.qty||0;});
-  var loaded=sumBy(loadDocs.filter(function(x){return x.kind==='loading';}),function(x){return x.fullQty||0;})
-    + sumBy(moves.filter(function(x){return x.type==='load';}),function(x){return x.full||0;});
-  var pendingLoaded=sumBy(loadDocs.filter(function(x){return x.kind==='loading'&&x.status==='pending';}),
-    function(x){return x.fullQty||0;});
+  var loaded=sumBy(inP(S.purchases||[]).filter(isRefillPurchase),
+    function(x){return x.qty||0;});
+  var pendingLoaded=0;
   var unloaded=sumBy(loadDocs.filter(function(x){return x.kind==='unloading';}),function(x){return x.emptyQty||0;})
     + sumBy(moves.filter(function(x){return x.type==='unload';}),function(x){return x.empty||0;});
   var pendingUnloaded=sumBy(loadDocs.filter(function(x){return x.kind==='unloading'&&x.status==='pending';}),
@@ -4930,7 +4928,7 @@ function bottleFlowStats(from,to){
   var sold=billsDelivered+issued;
   var emptyReturnedTotal=billsEmpty+issueEmpties+returnedTx;
   return {range:hasRange?{from:f,to:t,label:fmtDate(f),short:fmtDate(f)}:r,
-    bills:periodSales.length, loaded:loaded, pendingLoaded:pendingLoaded,
+    bills:periodSales.length, loaded:loaded, refillLoaded:loaded, pendingLoaded:pendingLoaded,
     unloaded:unloaded, pendingUnloaded:pendingUnloaded,
     sold:sold, remainingFull:loaded-sold,
     delivered:sold, billsDelivered:billsDelivered, issued:issued,
@@ -4941,17 +4939,16 @@ function bottleFlowStats(from,to){
 function bottleFlowCards(){
   var st=bottleFlowStats(), r=st.range;
   var over=st.remainingFull<0;
-  var fullSub=st.loaded+' \u2212 '+st.sold+' = '+st.remainingFull+
-    (st.pendingLoaded>0?' \u00b7 '+st.pendingLoaded+' pending':'');
+  var fullSub='Refill '+st.loaded+' \u2212 Sold '+st.sold+' = '+st.remainingFull;
   var emptySub=st.emptyReturnedTotal+' \u2212 '+st.unloaded+' = '+st.emptyInVehicle+
     (st.pendingUnloaded>0?' \u00b7 '+st.pendingUnloaded+' pending':'');
   return '<div class="bottle-head"><span class="ic">'+icon('bottle')+'</span>' +
     '<div style="min-width:0"><div class="t">Vehicle Load</div>' +
     '<div class="s"><b>'+esc(r.label)+'</b></div></div></div>' +
     '<div class="bottle-grid">' +
-    '<button type="button" class="bottle-card delivered" onclick="go(\'stock\')" ' +
+    '<button type="button" class="bottle-card delivered" onclick="'+(isSalesman()?'purchaseForm()':"go('suppliers')")+'" ' +
       'aria-label="Full bottles remaining in vehicle, '+esc(r.label)+': '+st.remainingFull+
-      ' (loaded '+st.loaded+', sold '+st.sold+')">' +
+      ' (refill loaded '+st.loaded+', sold '+st.sold+')">' +
       '<span class="top"><span class="lbl">Full Remaining</span>' +
       '<span class="bic">'+icon('load')+'</span></span>' +
       '<span class="num"'+(over?' style="color:#FFB3A7"':'')+'>'+st.remainingFull+' <small>full</small></span>' +
@@ -4969,10 +4966,10 @@ function bottleFlowCards(){
 function vehicleLoadNoteHtml(date){
   var st=bottleFlowStats(date,date);
   return '<div class="card" style="padding:10px 12px"><div class="bold">Vehicle Load \u00b7 '+esc(fmtDateDay(date))+'</div>' +
-    '<div class="small muted" style="margin-top:3px">Loaded <b>'+st.loaded+'</b> full \u2212 Sold <b>'+st.sold+'</b> = ' +
+    '<div class="small muted" style="margin-top:3px">Refill loaded <b>'+st.loaded+'</b> full \u2212 Sold <b>'+st.sold+'</b> = ' +
     '<b style="color:'+(st.remainingFull<0?'var(--red)':'var(--green)')+'">'+st.remainingFull+' full remaining in vehicle</b>' +
     ' \u00b7 '+st.emptyReturnedTotal+' \u2212 '+st.unloaded+' = <b>'+st.emptyInVehicle+' empty</b>' +
-    (st.remainingFull<0?'<br><b style="color:var(--red)">Warning: sold is more than loaded \u2014 check the load entry.</b>':'') +
+    (st.remainingFull<0?'<br><b style="color:var(--red)">Warning: sold is more than refill \u2014 add New Refill first.</b>':'') +
     '</div></div>';
 }
 function showCouponsUsedToday(){
@@ -5762,7 +5759,7 @@ function quickActionsHtml(){
     '<div class="quick-grid">' +
     qa('delivery','magenta','Sell Bottles','Tap a customer, then CONFIRM \u2014 all auto-filled','saleForm()',true) +
     qa('clock','amber','Today\u2019s Customers',left+' left to visit today',"go('delivery')") +
-    qa('load','green','Load Bottles','Last load filled for you \u2014 check and Save',"stockLoadForm('loading')") +
+    qa('supplier','green','New Refill','Full bottles auto add to Dashboard','purchaseForm()') +
     qa('collection','green','Take Money','Tap a name \u2014 full due amount is ready','collectionForm()') +
     '</div>' +
     (recent.length&&S.sales.length
@@ -6086,7 +6083,7 @@ function qcSellRestHtml(){
     '<div class="qc-empty"><span>Empty bottles taken back<br/><small style="color:var(--muted);font-weight:600">Same as full, automatic \u00b7 tap number to type</small></span>' +
       '<span class="stepper"><button type="button" aria-label="One empty less" onclick="qcSellEmpty(-1)">\u2212</button>' +
       '<input id="qc-empty-input" class="no-step" type="number" inputmode="numeric" min="0" max="999" step="1" value="'+st.empty+'" aria-label="Empty bottles taken back - tap and type any quantity" onfocus="this.select()" oninput="qcSellEmptyType(this.value)" onchange="qcSellEmptyTypeDone(this)" /><button type="button" aria-label="One empty more" onclick="qcSellEmpty(1)">+</button></span></div>' +
-    (over?'<div class="qc-warn">Warning: only '+vf.remainingFull+' full bottle(s) left in the vehicle, but this sale is '+st.qty+'. Check the load first.</div>'
+    (over?'<div class="qc-warn">Warning: only '+vf.remainingFull+' full bottle(s) left in the vehicle, but this sale is '+st.qty+'. Add New Refill first.</div>'
       :'<div class="qc-info">Full bottles left in vehicle: <b>'+vf.remainingFull+'</b> \u2192 after sale <b>'+(vf.remainingFull-st.qty)+'</b></div>') +
     '<div class="qc-modes">' +
       [['Cash','Money now'],['Coupon','Use coupons'],['Credit','Pay later']].map(function(m){
@@ -6478,7 +6475,7 @@ function dashboardHtml(){
       '<span class="go">Start ›</span></button>' +
       '<div class="db-work-stack">' +
         workRow('customers','cust','Customers',"go('delivery')",pendingCustomers().length||'') +
-        workRow('delivery','truck','Load Bottles',"stockLoadForm('loading')") +
+        workRow('supplier','truck','New Refill','purchaseForm()') +
         workRow('collection','money','Take Money','collectionForm()') +
       '</div>' +
     '</div>' +
@@ -6493,15 +6490,15 @@ function dashboardHtml(){
     '<div class="db-lower">' +
     '<div class="db-tank">' +
       '<div class="db-tank-head"><span class="ic">'+icon('delivery')+'</span>' +
-      '<span class="t">Vehicle Bottles<span class="s">Loaded '+f.loaded+' · Sold '+f.sold+(f.pendingLoaded>0?' · '+f.pendingLoaded+' pending':'')+'</span></span></div>' +
+      '<span class="t">Vehicle Bottles<span class="s">Refill Loaded '+f.loaded+' · Sold '+f.sold+'</span></span></div>' +
       '<div class="db-tank-bar" aria-hidden="true"><i style="width:'+tankPct+'%"></i></div>' +
       '<div class="db-tank-legend"><span><b>●</b> Full '+Math.max(0,f.remainingFull)+'</span>' +
       '<span class="e">Empty '+Math.max(0,f.emptyInVehicle)+' <b>●</b></span></div>' +
       '<div class="db-tank-grid">' +
-        '<button type="button" class="db-tank-btn full" onclick="go(\'stock\')" aria-label="Full Remaining '+f.remainingFull+'">' +
+        '<button type="button" class="db-tank-btn full" onclick="'+(isSalesman()?'purchaseForm()':"go('suppliers')")+'" aria-label="Full Remaining '+f.remainingFull+', refill loaded '+f.loaded+'">' +
         '<span class="k">'+icon('bottleFull')+'Full Remaining</span>' +
         '<span class="db-tank-num">'+f.remainingFull+' <small>full</small></span>' +
-        '<span class="s">Loaded '+f.loaded+' − Sold '+f.sold+'</span></button>' +
+        '<span class="s">Refill '+f.loaded+' − Sold '+f.sold+'</span></button>' +
         '<button type="button" class="db-tank-btn empty" onclick="go(\'bottlesOut\')" aria-label="Empty in Vehicle '+f.emptyInVehicle+'">' +
         '<span class="k">'+icon('bottleEmpty')+'Empty in Vehicle</span>' +
         '<span class="db-tank-num">'+f.emptyInVehicle+' <small>empty</small></span>' +
@@ -6640,7 +6637,7 @@ function homeHtml(){
 function tileAction(a){
   return {'__bottleIssue':'bottleTxForm(\'issue\')','__bottleReturn':'bottleTxForm(\'return\')',
     '__dispenserIssue':'dispenserIssueForm()','__dispenserReturn':'dispenserReturnForm()',
-    '__load':'stockMoveForm(\'load\')','__unload':'stockMoveForm(\'unload\')',
+    '__load':'purchaseForm()','__unload':"go('bottlesOut')",
     '__backup':'go(\'settings\');setTimeout(function(){document.getElementById(\'backup-section\').scrollIntoView({behavior:\'smooth\'})},60)'}[a]||'';
 }
 function tripStartForm(){
@@ -7572,7 +7569,7 @@ function saleFormFull(customerId,orderId){
     if(loadNote){
       loadNote.style.color=afterFull<0?'var(--red)':'';
       loadNote.style.borderColor=afterFull<0?'var(--red)':'';
-      loadNote.textContent=(afterFull<0?'Warning: this sale is more than the loaded quantity! ':'')+
+      loadNote.textContent=(afterFull<0?'Warning: this sale is more than the refill quantity! ':'')+
         fmtDate(saleDate)+': '+vf.loaded+' \u2212 '+vf.sold+' = '+vf.remainingFull+
         ' full \u2192 '+afterFull+' \u00b7 Empty '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+empty);
     }
@@ -7718,7 +7715,7 @@ function saleFormFull(customerId,orderId){
     if(qty>vf.remainingFull){
       var sig=(d.date||'')+'|'+qty+'|'+vf.remainingFull;
       if(overWarned!==sig){ overWarned=sig;
-        toast('Warning: only '+vf.remainingFull+' full bottles remain in the vehicle (loaded '+vf.loaded+' \u2212 sold '+vf.sold+'), but this sale is for '+qty+' \u2014 check the load, or tap SAVE again to confirm');
+        toast('Warning: only '+vf.remainingFull+' full bottles remain in the vehicle (refill '+vf.loaded+' \u2212 sold '+vf.sold+'), but this sale is for '+qty+' \u2014 add New Refill first, or tap SAVE again to confirm');
         refresh(false); return; }
     }
     var paid=num(d.paid), couponUsed=num(d.couponUsed);
@@ -9529,7 +9526,7 @@ function reportsHtml(){
   var more=[['coupons','Coupons Sold'],['do','Orders'],['overview','Profit'],
             ['delivery','Delivery'],['area','Sale by Area'],['driver','Sale by Driver'],
             ['expenses','Expenses'],['purchases','Purchases'],['targets','Targets'],
-            ['dispensers','Dispensers'],['stock','Stock'],['cash','Cash In / Out']];
+            ['dispensers','Dispensers'],['cash','Cash In / Out']];
   var isMore=more.some(function(t){return t[0]===reportFilter.type;});
   var data=reportData(reportFilter.type);
   var headline=card?card.headline:(data.totals.length?data.totals[0][1]:String(data.rows.length));
@@ -10025,7 +10022,7 @@ function stockPdf(mode){
     align:['left','left','left','right','right','right'],
     rows:moves.length?moves.map(function(m){return [fmtDate(m.date),m.type,m.vehicle||'-',m.full,m.empty,m.damaged];})
                       :[['-','No stock movements in this period','','','','']],
-    totals:[['Full Loaded - Sold = Remaining in Vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
+    totals:[['Refill Loaded - Sold = Remaining in Vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
             ['Empty in Vehicle (Returned - Unloaded) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Full Stock',String(S.stock.full)],['Empty Stock',String(S.stock.empty)],['Damaged Stock',String(S.stock.damaged)]]},
     'NahrAlFirdous-StockReport-'+todayStr()+'.pdf',mode);
@@ -10068,7 +10065,7 @@ function dashboardPdf(mode){
           ['Unattended ('+weekdayCode(todayStr())+' scheduled)',String(unattendedCustomers().length)],['Cash in Hand (Now)',money(cashInHand())]],
     head:['Date / Month','Bills','Bottles','Sales'],widths:[2,1,1,1.4],align:['left','right','right','right'],
     rows:rows,
-    totals:cashStatementRows(dailyClosingStats()).concat([            ['Full Loaded - Sold = Remaining in Vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
+    totals:cashStatementRows(dailyClosingStats()).concat([            ['Refill Loaded - Sold = Remaining in Vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
             ['Empty in Vehicle (Returned - Unloaded) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Credit Given ('+r.short+')',money(creditGivenStats().total)+' ('+creditGivenStats().bills+' bills, '+creditGivenStats().customers+' customers)'],
             ['Coupons Used ('+r.short+')',String(couponUsedStats().period.count)+' ('+money(couponUsedStats().period.value)+')'],
@@ -10093,7 +10090,7 @@ function homePdf(mode){
           ['Average Formula',averageFormulaText(dailyClosingStats())],
           ['Sale ('+r.short+')',money(sumBy(dfFilter(visibleSales()),function(x){return x.total;}))],
           ['Bills ('+r.short+')',dfFilter(visibleSales()).length],
-          ['Full loaded - sold = remaining in vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
+          ['Refill loaded - sold = remaining in vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
           ['Empty in vehicle (returned - unloaded) ('+r.short+')',bottleFlowStats().emptyInVehicle],
           ['Cash received ('+r.short+')',money(sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
           ['Collections ('+r.short+')',money(sumBy(dfFilter(S.collections),function(c){return c.amount;}))],
@@ -11075,13 +11072,10 @@ function computeAlerts(){
     push('Customer order','high','New customer order to approve — '+(c?c.name:'Customer'),
       o.qty+' x '+(o.productName||'Bottle')+' · '+fmtDate(o.deliveryDate)+' · '+(o.slot||''),'go(\'orders\')');
   });
-  S.stockLoads.filter(function(d){return d.status==='pending';}).forEach(function(d){
-    push('Loading approval','high','Stock document waiting approval — '+d.docNo,
-      d.kind+' · Full '+d.fullQty+' · Empty '+d.emptyQty+' · '+fmtDate(d.date),'go(\'stock\')');
-  });
   if(st.lowStockThreshold>0 && S.stock.full<=st.lowStockThreshold)
-    push('Low stock',S.stock.full===0?'high':'medium','Low stock — full bottles',
-      S.stock.full+' full in stock (alert at '+st.lowStockThreshold+') · '+S.stock.empty+' empty','go(\'stock\')');
+    push('Low full bottles',S.stock.full===0?'high':'medium','Low full bottles — add New Refill',
+      S.stock.full+' full left (alert at '+st.lowStockThreshold+') · '+S.stock.empty+' empty',
+      isSalesman()?'purchaseForm()':"go('suppliers')");
   S.products.filter(function(p){return p.active!==false&&(p.lowStockAlert||0)>0&&(p.stockFull||0)<=p.lowStockAlert;}).forEach(function(p){
     push('Low stock',p.stockFull===0?'high':'medium','Low stock — '+p.name,
       (p.stockFull||0)+' full in stock (alert at '+p.lowStockAlert+')','go(\'products\')');
@@ -11424,8 +11418,8 @@ function deliverOrderForm(orderId){
     var vf=bottleFlowStats(todayStr(),todayStr()), afterFull=vf.remainingFull-num(qtyEl.value);
     var ln=document.getElementById('dl-load-note');
     if(ln){ ln.style.color=afterFull<0?'var(--red)':''; ln.style.borderColor=afterFull<0?'var(--red)':'';
-      ln.textContent=(afterFull<0?'Warning: this delivery is more than the loaded quantity! ':'')+
-        'Vehicle load today: Loaded '+vf.loaded+' \u2212 Sold '+vf.sold+' = '+vf.remainingFull+
+      ln.textContent=(afterFull<0?'Warning: this delivery is more than the refill quantity! ':'')+
+        'Vehicle bottles today: Refill '+vf.loaded+' \u2212 Sold '+vf.sold+' = '+vf.remainingFull+
         ' full remaining \u2192 after this delivery '+afterFull+' full will remain \u00b7 Empty in vehicle '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+num(emptyEl.value)); }
     document.getElementById('dl-note').textContent=diff===0
       ? 'Equal exchange: '+qtyEl.value+' full given, '+emptyEl.value+' empty back — bottles with customer stay '+(c.bottlesHeld||0)+'.'
@@ -11443,7 +11437,7 @@ function deliverOrderForm(orderId){
     if(qty>vf.remainingFull){
       var sig=qty+'|'+vf.remainingFull;
       if(dlOverWarned!==sig){ dlOverWarned=sig;
-        toast('Warning: only '+vf.remainingFull+' full bottles remain in the vehicle (loaded '+vf.loaded+' \u2212 sold '+vf.sold+'), but this delivery is for '+qty+' \u2014 check the load, or tap CONFIRM again to confirm');
+        toast('Warning: only '+vf.remainingFull+' full bottles remain in the vehicle (refill '+vf.loaded+' \u2212 sold '+vf.sold+'), but this delivery is for '+qty+' \u2014 add New Refill first, or tap CONFIRM again to confirm');
         refresh(); return; }
     }
     var amount=qty*o.rate, vat=amount*S.settings.vatRate/100, total=amount+vat;
@@ -11843,7 +11837,6 @@ function exportHtml(){
     ['collections','Collection Report CSV',dfFilter(S.collections).length+' payments \u00b7 '+r.label],
     ['coupons','Coupon Issue CSV',dfFilter(S.couponSales).length+' coupon sales \u00b7 '+r.label],
     ['orders','Delivery Orders CSV',S.orders.filter(function(o){return dfIn(o.deliveryDate);}).length+' orders \u00b7 '+r.label],
-    ['stock','Stock CSV',S.products.length+' products + total stock (now)'],
     ['bottles','Bottles Out CSV','Bottles held by each customer (now)'],
     ['dispensers','Dispensers Out CSV','Dispensers held, serials and next service (now)'],
     ['expenses','Expenses CSV',dfFilter(S.expenses).length+' expenses \u00b7 '+r.label],
@@ -12141,8 +12134,8 @@ function suppliersHtml(){
     '<div class="sup-actions">' +
     (payable>0.005
       ? '<button class="btn collect" onclick="payCompanyForm()">Pay Company<small>'+money(payable)+' to pay</small></button>' +
-        '<button class="btn sale" onclick="purchaseForm()">+ New Refill<small>load bottles</small></button>'
-      : '<button class="btn sale only" onclick="purchaseForm()">+ New Refill<small>load bottles</small></button>') +
+        '<button class="btn sale" onclick="purchaseForm()">+ New Refill<small>full bottles auto add</small></button>'
+      : '<button class="btn sale only" onclick="purchaseForm()">+ New Refill<small>full bottles auto add</small></button>') +
     '</div>' +
     (unpaid.length
       ? '<div class="section-title">Unpaid \u00b7 '+unpaid.length+' bill'+(unpaid.length===1?'':'s')+'</div>' +
@@ -12211,7 +12204,7 @@ function purchaseForm(supplierId){
   var lastPur=S.purchases.slice(-1)[0]||{};
   var supOpts=S.suppliers.filter(function(s){return s.active!==false;});
   openSheet('<h2>New Refill</h2>' +
-    '<div class="sub">Enter bottles + rate. Credit = pay company later, no cash minus now.</div>' +
+    '<div class="sub">Enter bottles + rate. Bottles auto add to Dashboard Full Bottles. Credit = pay company later, no cash minus now.</div>' +
     '<form id="purchase-form">' +
     '<input type="hidden" name="method" id="pur-method" value="Credit" />' +
     (supOpts.length
@@ -12236,7 +12229,6 @@ function purchaseForm(supplierId){
       field('Paid Now (AED)','<input name="paidAmount" id="pur-paid" class="no-step" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Only if partial" />') +
     '</div>' +
     field('Payment Method','<select id="pur-method-more" onchange="purSetMethod(this.value)"><option>Credit</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select>') +
-    '<label class="check-line"><input type="checkbox" name="addsStock" checked /> Add quantity to full bottle stock</label>' +
     field('Note','<input name="note" placeholder="Optional" />') +
     '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
@@ -12248,12 +12240,14 @@ function purchaseForm(supplierId){
     return paidEl.value===''?total:Math.min(total,Math.max(0,num(paidEl.value)));
   }
   purRefresh=function(){
-    var total=num(qtyEl.value)*num(costEl.value), paid=paidNow(total);
-    document.getElementById('pur-total').textContent= total>0
-      ? 'Bill '+money(total)+(total-paid>0.005
-          ? ' \u00b7 To pay company '+money(total-paid)
-          : ' \u00b7 Paid Clear \u2713')
-      : 'Bottles \u00d7 Rate = Bill';
+    var q=num(qtyEl.value), total=q*num(costEl.value), paid=paidNow(total);
+    document.getElementById('pur-total').textContent=
+      (q>0?'+'+q+' full bottles \u2192 Dashboard loading \u00b7 ':'')+
+      (total>0
+        ? 'Bill '+money(total)+(total-paid>0.005
+            ? ' \u00b7 To pay company '+money(total-paid)
+            : ' \u00b7 Paid Clear \u2713')
+        : 'Bottles \u00d7 Rate = Bill');
     document.getElementById('pur-save').textContent= total>0
       ? 'SAVE REFILL \u00b7 '+money(total) : 'SAVE REFILL';
   };
@@ -12275,9 +12269,9 @@ function purchaseForm(supplierId){
     }
     var rec={id:uid(),supplierId:sup?sup.id:'',supplierName:sup?sup.name:'',itemName:(d.itemName||'Water Bottle Refill').trim(),
       qty:qty,unitCost:unitCost,total:total,paidAmount:paid,date:d.date||todayStr(),method:d.method,
-      addsStock:!!d.addsStock,note:d.note||''};
+      addsStock:true,note:d.note||''}; /* refill bottles hamesha Dashboard full loading me */
     S.purchases.push(rec);
-    if(rec.addsStock) S.stock.full+=qty;
+    S.stock.full+=qty;
     if(paid>0.005){
       if(!Array.isArray(S.supplierPayments)) S.supplierPayments=[];
       var pay={id:uid(),purchaseId:rec.id,supplierId:rec.supplierId,
@@ -12290,18 +12284,21 @@ function purchaseForm(supplierId){
     logAudit('Created','Purchase',rec.itemName+' \u00b7 '+qty+' \u00d7 '+money(unitCost)+' = '+money(total)+
       ' \u00b7 Paid '+money(paid)+' \u00b7 Payable '+money(Math.max(0,total-paid)));
     save(); render();
-    toast(Math.max(0,total-paid)>0.005
-      ? 'Refill saved \u00b7 To pay company '+money(total-paid)
-      : 'Refill saved \u00b7 Paid Clear \u2713');
+    toast('Refill saved \u00b7 +'+qty+' full bottles on Dashboard'+
+      (Math.max(0,total-paid)>0.005
+        ? ' \u00b7 To pay company '+money(total-paid)
+        : ' \u00b7 Paid Clear \u2713'));
     receiptSheet('Refill Bill',rec.supplierName||rec.itemName,
       [['Date',fmtDate(rec.date)],['Item',rec.itemName],['Quantity',String(qty)],
+       ['Full Bottles Added to Dashboard','+'+qty],
+       ['Full Remaining ('+fmtDate(rec.date)+')',String(bottleFlowStats(rec.date,rec.date).remainingFull)],
        ['Bill',money(total)],['Paid Now',money(paid)],
        ['Company Payable (Remaining)',money(Math.max(0,total-paid))]],
       {title:'Refill Bill',subtitle:fmtDate(rec.date),
        meta:[['Supplier',rec.supplierName||'Company'],['Payment',rec.method]],
        head:['Item','Qty','Rate','Amount'],widths:[3,1,1.2,1.4],align:['left','right','right','right'],
        rows:[[rec.itemName,qty,money(unitCost),money(total)]],
-       totals:[['Bill',money(total)],['Paid Now',money(paid)],
+       totals:[['Full Bottles Added','+'+qty],['Bill',money(total)],['Paid Now',money(paid)],
                ['Company Payable (Remaining)',money(Math.max(0,total-paid))]]},
       'NahrAlFirdous-Refill-'+rec.date+'.pdf');
   });
