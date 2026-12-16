@@ -3337,6 +3337,14 @@ button,.pin-key,a{touch-action:manipulation;-webkit-tap-highlight-color:transpar
 input,select,textarea,.field input,.field select,.field textarea,.searchbar input,.df-input input{font-size:16px}
 .pin-pad{width:min(300px,100%)}
 .pin-key{user-select:none;-webkit-user-select:none}
+/* Face ID unlock: big one-tap button above the PIN pad, PIN stays as fallback */
+.faceid-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:min(300px,100%);
+  margin:12px auto 2px;padding:13px 16px;border:none;border-radius:16px;background:#063B3B;color:#fff;
+  font:inherit;font-size:16px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.faceid-btn:active{background:#0A5C5C}
+.faceid-btn:disabled{opacity:.55}
+.faceid-btn svg{width:27px;height:27px;flex:none;color:var(--gold-light)}
+.faceid-or{text-align:center;color:var(--muted);font-size:12.5px;font-weight:600;margin:9px 0 -4px}
 @media(max-height:720px){
   .auth-card.pin-card .logo{width:56px;height:56px}
   .auth-card.pin-card .tag{margin-bottom:8px}
@@ -4542,6 +4550,172 @@ function pinMatchesLocal(pin){
   if(!st.hash) return Promise.resolve(false);
   return pinHash(pin).then(function(h){ return h === st.hash; });
 }
+/* ================= Face ID unlock =================
+   Optional one-tap unlock with the phone's own Face ID / fingerprint
+   (WebAuthn platform authenticator), only on devices/browsers that
+   support it. Turned on AFTER a correct PIN (offer sheet or
+   Settings), so nobody else can register their face. The credential
+   id is kept on this phone only; the PIN always keeps working as
+   fallback, and online sync uses the already-saved login session. */
+var faceIdOfferShown = false;
+function faceIdSupported(){
+  return !!(window.isSecureContext && window.PublicKeyCredential &&
+    navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+}
+function faceIdEnrolled(){
+  var st = pinStore();
+  return !!(st.faceIdCred && st.faceIdHost === location.hostname);
+}
+function faceIdAvailable(){
+  if(!faceIdSupported() || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)
+    return Promise.resolve(false);
+  return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
+    .then(function(v){ return !!v; }).catch(function(){ return false; });
+}
+function b64urlEncode(buf){
+  var bytes = new Uint8Array(buf), s = '', i;
+  for(i=0;i<bytes.length;i++) s += String.fromCharCode(bytes[i]);
+  return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+function b64urlDecode(str){
+  str = String(str).replace(/-/g,'+').replace(/_/g,'/');
+  while(str.length % 4) str += '=';
+  var s = atob(str), bytes = new Uint8Array(s.length), i;
+  for(i=0;i<s.length;i++) bytes[i] = s.charCodeAt(i);
+  return bytes.buffer;
+}
+function faceIdChallenge(){
+  var b = new Uint8Array(32); crypto.getRandomValues(b); return b;
+}
+function clearFaceId(declined){
+  var st = pinStore();
+  delete st.faceIdCred; delete st.faceIdHost; st.faceIdDeclined = !!declined;
+  pinStoreSave(st);
+}
+function faceIdIconSvg(){
+  return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8' +
+    'M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/>' +
+    '<path d="M9 10h.01M15 10h.01" stroke-width="2.6"/>' +
+    '<path d="M12 10v3h-1.2M9.5 16.2c.7.6 1.6.9 2.5.9s1.8-.3 2.5-.9"/></svg>';
+}
+function faceIdButtonHtml(){
+  /* Only when Face ID was turned on on this phone and a login session
+     is saved (after Logout the PIN is asked once, then Face ID works
+     again). PIN pad below always stays as fallback. */
+  if(pinMode !== 'login' || !faceIdEnrolled() || !faceIdSupported() || !sbSession()) return '';
+  return '<button type="button" class="faceid-btn" id="faceid-btn" onclick="unlockWithFaceId()" ' +
+    (pinBusy ? 'disabled' : '') + '>' + faceIdIconSvg() + 'Unlock with Face ID</button>' +
+    '<div class="faceid-or">or enter PIN</div>';
+}
+function unlockWithFaceId(){
+  if(pinBusy || pinUnlocked) return;
+  var st = pinStore(); if(!st.faceIdCred) return;
+  pinBusyMsg('Checking Face ID…');
+  var credId;
+  try{ credId = b64urlDecode(st.faceIdCred); }
+  catch(e){
+    pinBusy = false; pinMsg = 'Face ID did not work — enter your PIN.';
+    pinMsgType = 'error'; updatePinUi(); return;
+  }
+  Promise.resolve().then(function(){
+    return navigator.credentials.get({publicKey:{
+      challenge: faceIdChallenge(),
+      allowCredentials:[{type:'public-key', id:credId, transports:['internal']}],
+      userVerification:'required', timeout:60000
+    }});
+  }).then(function(assertion){
+    if(!assertion || b64urlEncode(assertion.rawId) !== st.faceIdCred)
+      throw new Error('Face ID mismatch');
+    var st2 = pinStore(); st2.lockUntil = 0; pinStoreSave(st2);
+    pinUnlocked = true; pinBusy = false; pinEntry = ''; pinMsg = '';
+    pinNeedConfirm = false; pinAttempts = 0;
+    S.loggedIn = true; suppressSync = true; save(); suppressSync = false;
+    view = 'dashboard'; render();
+    toast('Welcome — Face ID \u2713');
+    syncNow(false);
+  }).catch(function(err){
+    pinBusy = false;
+    if(err && err.name === 'InvalidStateError'){
+      /* Credential removed from the phone: forget it here too. */
+      clearFaceId(false);
+      pinMsg = 'Face ID is not set up on this phone anymore — enter your PIN, then turn on Face ID from Settings.';
+      pinMsgType = 'error'; render(); return;
+    }
+    pinMsg = 'Face ID did not work — enter your PIN.';
+    pinMsgType = 'error'; updatePinUi();
+  });
+}
+function enableFaceId(){
+  if(!faceIdSupported()){
+    toast('Face ID unlock is not supported in this browser — PIN will keep working');
+    return;
+  }
+  faceIdAvailable().then(function(ok){
+    if(!ok){
+      toast('Face ID is not available on this device/browser — PIN will keep working');
+      return null;
+    }
+    return navigator.credentials.create({publicKey:{
+      challenge: faceIdChallenge(),
+      rp:{name:(S.settings && S.settings.business) || 'Nahr Al Firdous'},
+      user:{id:new TextEncoder().encode(ADMIN_EMAIL), name:ADMIN_EMAIL,
+            displayName:'Nahr Al Firdous'},
+      pubKeyCredParams:[{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',
+        userVerification:'required', residentKey:'preferred'},
+      timeout:60000, attestation:'none'
+    }});
+  }).then(function(cred){
+    if(!cred) return;
+    if(!cred.rawId) throw new Error('No Face ID credential');
+    var st = pinStore();
+    st.faceIdCred = b64urlEncode(cred.rawId);
+    st.faceIdHost = location.hostname;
+    st.faceIdDeclined = false;
+    pinStoreSave(st);
+    closeSheet();
+    if(pinUnlocked) render();
+    toast('Face ID is ON — next time tap Unlock with Face ID');
+  }).catch(function(err){
+    toast(err && err.name === 'NotAllowedError'
+      ? 'Face ID was not set up — PIN will keep working'
+      : 'Face ID could not be set up here — PIN will keep working');
+  });
+}
+function disableFaceId(){
+  confirmAction('Turn off Face ID?',
+    'This phone will ask for your PIN again. You can turn Face ID on again from Settings.',
+    'Turn Off', function(){
+      clearFaceId(true); render();
+      toast('Face ID is OFF — enter PIN to open');
+    });
+}
+function declineFaceId(){
+  var st = pinStore(); st.faceIdDeclined = true; pinStoreSave(st); closeSheet();
+}
+/* After a correct PIN, offer Face ID once (if the device supports
+   it). Not Now = never asked again; Settings can still turn it on. */
+function maybeOfferFaceId(){
+  if(faceIdOfferShown || !pinUnlocked || faceIdEnrolled() ||
+     pinStore().faceIdDeclined || !faceIdSupported()) return;
+  faceIdAvailable().then(function(ok){
+    if(!ok || faceIdOfferShown) return;
+    setTimeout(function(){
+      if(faceIdOfferShown || !pinUnlocked || faceIdEnrolled() ||
+         pinStore().faceIdDeclined) return;
+      var root = document.getElementById('sheet-root');
+      if(root && root.innerHTML.trim()) return; /* another sheet is open */
+      faceIdOfferShown = true;
+      openSheet('<h2>Turn on Face ID?</h2>' +
+        '<div class="sub">Next time open the app with Face ID — no PIN typing. ' +
+        'Your PIN will also keep working.</div>' +
+        '<button class="btn magenta block" style="padding:12px" onclick="enableFaceId()">Turn On Face ID</button>' +
+        '<button class="btn ghost block" style="margin-top:10px" onclick="declineFaceId()">Not Now</button>');
+    }, 1400);
+  });
+}
 function ensureOnlineConfig(){
   var cfg = sbConfig();
   if(cfg.localOnly){ cfg.localOnly = false; if(!cfg.url) cfg.url = SB_DEFAULT.url; if(!cfg.key) cfg.key = SB_DEFAULT.key; sbSaveConfig(cfg); }
@@ -4594,6 +4768,7 @@ function pinHtml(){
       '<h2 class="pin-title">'+t[0]+'</h2><p class="pin-sub">'+t[1]+'</p>' +
       '<div class="pin-dots" id="pin-dots" role="img" aria-label="PIN digits entered: '+pinEntry.length+'">'+dots+'</div>' +
       '<div class="pin-msg '+pinMsgType+'" id="pin-msg" aria-live="polite">'+esc(pinMsg)+'</div>' +
+      faceIdButtonHtml() +
       '<div class="pin-pad">'+pad+'</div>' +
       '<div class="pin-links">' +
         (pinNeedConfirm ? '<button type="button" class="pin-link" onclick="resendConfirmEmail()">Resend confirmation email</button>' : '') +
@@ -4633,6 +4808,8 @@ function updatePinUi(){
   if(msg){ msg.textContent = pinMsg; msg.className = 'pin-msg '+pinMsgType; }
   var keys = document.querySelectorAll('.pin-key');
   Array.prototype.forEach.call(keys, function(k){ if(k.id!=='pin-ok') k.disabled = pinBusy; });
+  var faceBtn = document.getElementById('faceid-btn');
+  if(faceBtn) faceBtn.disabled = pinBusy;
 }
 function pinLockedSeconds(){
   var until = pinStore().lockUntil || 0;
@@ -4702,6 +4879,7 @@ function finishPinAuth(body, pin, toastMsg){
     else if(cashJustReset){ cashJustReset=false; toastMsg='Remaining balance is now AED 0'; }
     toast(toastMsg || 'Welcome to Nahr Al Firdous');
     syncNow(false);
+    maybeOfferFaceId();
   });
 }
 function unlockOffline(){
@@ -4710,6 +4888,7 @@ function unlockOffline(){
   if(dataJustReset){ dataJustReset=false; cashJustReset=false; toast('All data cleared — online data will clear when internet returns'); }
   else if(cashJustReset){ cashJustReset=false; toast('Remaining balance is now AED 0'); }
   else toast('No internet — data will save on this phone and sync when internet returns');
+  maybeOfferFaceId();
 }
 function pinLoginRequest(pin){
   return pinPassword(pin).then(function(pw){
@@ -4799,10 +4978,13 @@ function doPinReset(pin){
   .then(function(res){
     if(res.ok){
       rememberPin(pin).then(function(){
+        /* PIN was reset by email: old Face ID is removed, offer fresh setup. */
+        clearFaceId(false);
         pinUnlocked=true; pinBusy=false; pinEntry=''; pinMsg=''; pinMode='login'; pinStep=1; pinAttempts=0;
         S.loggedIn=true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
         toast('New PIN created! Your PIN is '+pin.length+' digits \u2014 the app will now open with it');
         syncNow(false);
+        maybeOfferFaceId();
       });
       return;
     }
@@ -4860,9 +5042,23 @@ function handleAuthHash(){
 /* ----- settings: change PIN ----- */
 function pinSettingsHtml(){
   var len = pinKnownLength();
+  var enrolled = faceIdEnrolled(), supported = faceIdSupported();
   return '<div class="card"><div class="bold" style="margin-bottom:6px">PIN Code</div>' +
     '<div class="small muted" style="margin-bottom:10px">'+(len ? 'Your PIN is '+len+' digits.' : 'Your PIN can be 4, 5 or 6 digits.')+'</div>' +
-    '<button class="btn magenta block" onclick="showChangePin()">Change PIN</button></div>';
+    '<button class="btn magenta block" onclick="showChangePin()">Change PIN</button>' +
+    '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">' +
+    '<div class="bold" style="margin-bottom:6px">Face ID Unlock</div>' +
+    '<div class="small muted" style="margin-bottom:10px">' +
+      (enrolled ? 'Face ID is ON for this phone. Your PIN also works.'
+        : supported ? 'Open the app with Face ID instead of typing the PIN. Your PIN will also keep working.'
+        : 'Face ID unlock is not supported in this browser/device. PIN login will keep working.') +
+    '</div>' +
+    (enrolled
+      ? '<button class="btn danger block" onclick="disableFaceId()">Turn Off Face ID</button>'
+      : supported
+      ? '<button class="btn collect block" onclick="enableFaceId()">Turn On Face ID</button>'
+      : '') +
+    '</div></div>';
 }
 function showChangePin(){
   openSheet('<h2>Change PIN</h2>' +
@@ -8930,6 +9126,7 @@ function advanceHtml(){
       '<button class="btn ghost" onclick="go(\'credit\')">Credit List</button></div>' +
     pdfButtons("advancePdf(",'Advance List PDF') +
     '<div class="section-title">Customers With Advance</div>' +
+    (list.length?'<div class="cp-del-hint">Wrong advance? Tap <b>Delete Advance</b> on that customer \u2014 advance becomes '+money(0)+' and cash goes back automatic.</div>':'') +
     (list.length?list.map(function(c){
       var wa=custWhatsApp(c);
       return '<div class="list-row"><div class="head"><div style="min-width:0"><span class="code">'+esc(c.code||'')+'</span>' +
@@ -8939,6 +9136,7 @@ function advanceHtml(){
         '<div class="bal ok">'+money(advanceOf(c))+'<div class="small">advance</div></div></div>' +
         '<div class="actions"><button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell Bottles</button>' +
         '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Add Advance</button>' +
+        '<button class="btn danger cp-del" onclick="deleteAdvance(\''+c.id+'\')" aria-label="Delete advance of '+esc(c.name)+'">'+icon('trash')+'Delete Advance</button>' +
         '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Detail</button>' +
         (wa?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,statementText(c))+'">WhatsApp</a>':'') +
         '</div></div>';
@@ -8946,6 +9144,90 @@ function advanceHtml(){
     : '<div class="empty"><div class="big">No customer advance</div>' +
       'Extra money taken from a customer will show here as advance.<br>' +
       '<button class="btn collect" style="margin-top:12px" onclick="collectionForm()">+ Take Advance Money</button></div>');
+}
+/* Delete a customer's whole advance (wrong entry): advance becomes
+   AED 0. Only the advance part is removed, newest entry first, so
+   money that cleared old due stays, sales/credit stay, and the cash
+   taken for that advance goes back automatic. Advance with no entry
+   (opening balance) only clears the balance. */
+function advanceDeletePlan(c){
+  var amount=advanceOf(c), remaining=amount, entries=[], cashTotal=0, entryTotal=0;
+  S.collections.map(function(x,i){ return {x:x,i:i}; })
+    .filter(function(r){ return r.x.customerId===c.id && (r.x.advanceReceived||0)>0.005; })
+    .sort(function(a,b){
+      return a.x.date<b.x.date?1:a.x.date>b.x.date?-1:b.i-a.i;
+    })
+    .forEach(function(r){
+      if(remaining<=0.005) return;
+      var take=Math.round(Math.min(remaining,r.x.advanceReceived||0)*100)/100;
+      if(take<=0.005) return;
+      entries.push({id:r.x.id,take:take});
+      entryTotal=Math.round((entryTotal+take)*100)/100;
+      if(r.x.mode==='Cash') cashTotal=Math.round((cashTotal+take)*100)/100;
+      remaining=Math.round((remaining-take)*100)/100;
+    });
+  return {amount:amount,entries:entries,cashTotal:cashTotal,entryTotal:entryTotal};
+}
+function deleteAdvance(id){
+  var c=custById(id); if(!c) return;
+  var plan=advanceDeletePlan(c);
+  if(plan.amount<=0.005){ toast('This customer has no advance'); return; }
+  var rows=
+    '<div class="row-between"><span>Advance now</span><b>'+money(plan.amount)+'</b></div>' +
+    '<div class="row-between"><span>After delete</span><b style="color:var(--green)">'+money(0)+'</b></div>' +
+    (plan.cashTotal>0.005
+      ? '<div class="row-between"><span>Cash removed</span><b style="color:var(--red)">\u2212 '+money(plan.cashTotal)+'</b></div>' : '') +
+    (plan.entryTotal<plan.amount-0.005
+      ? '<div class="row-between"><span>Balance only (no cash entry)</span><b>'+money(plan.amount-plan.entryTotal)+'</b></div>' : '');
+  pendingConfirm=function(){
+    var cust=custById(id); if(!cust) return;
+    var p=advanceDeletePlan(cust);
+    if(p.amount<=0.005) return;
+    var removeIds=[];
+    p.entries.forEach(function(en){
+      var rec=S.collections.find(function(x){ return x.id===en.id; });
+      if(!rec) return;
+      var oldAmount=rec.amount||0;
+      var take=Math.min(en.take,rec.advanceReceived||0);
+      rec.advanceReceived=Math.round(((rec.advanceReceived||0)-take)*100)/100;
+      rec.amount=Math.round((oldAmount-take)*100)/100;
+      if(rec.mode==='Cash'){
+        var mi=S.cashMoves.findIndex(function(m){
+          return m.category==='Collection' && m.dir==='in' &&
+            Math.abs(m.amount-oldAmount)<0.005 && m.date===rec.date &&
+            (m.notes||'').indexOf(cust.name)>=0;
+        });
+        if(mi>=0){
+          S.cashMoves[mi].amount=Math.round((S.cashMoves[mi].amount-take)*100)/100;
+          if(S.cashMoves[mi].amount<=0.005) S.cashMoves.splice(mi,1);
+        }else if(rec.amount<=0.005){
+          removeCashMatch('Collection',take,rec.date,cust.name);
+        }
+      }
+      S.sales.filter(function(s){ return s.advanceCollectionId===rec.id; })
+        .forEach(function(s){
+          s.advanceReceived=Math.max(0,Math.round(((s.advanceReceived||0)-take)*100)/100);
+          if(rec.amount<=0.005){
+            s.advanceCollectionId='';
+            if(s.advanceReceived<=0.005) s.advanceReceived=0;
+          }
+        });
+      if(rec.amount<=0.005) removeIds.push(rec.id);
+    });
+    if(removeIds.length)
+      S.collections=S.collections.filter(function(x){ return removeIds.indexOf(x.id)<0; });
+    cust.balance=Math.round(((cust.balance||0)+p.amount)*100)/100;
+    snapBalance(cust);
+    logAudit('Deleted','Advance',cust.name+' \u00b7 '+money(p.amount)+' advance deleted');
+    save(); render();
+    toast('Advance deleted \u2014 '+cust.name+' advance is now '+money(0)+' \u2713');
+  };
+  openSheet('<h2>Delete Advance?</h2><div class="sub">'+esc(c.name)+
+    ' \u00b7 only the advance is deleted \u2014 customer, sales and credit stay same.</div>' +
+    '<div class="summary-box">'+rows+'</div>' +
+    '<div class="actions"><button class="btn ghost" onclick="closeSheet()">No, Keep</button>' +
+    '<button class="btn danger cp-del" style="background:var(--red);color:#fff" onclick="doConfirmAction()">'+
+    icon('trash')+'Yes, Delete Advance</button></div>');
 }
 function advancePdf(mode){
   var list=advanceCustomers();
