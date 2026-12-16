@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#063B3B" />
 <meta name="description" content="Nahr Al Firdous Drinking Water — delivery, sales, coupons, bottles and collections management." />
@@ -3224,6 +3224,40 @@ header.topbar .brand .name,header.topbar .brand .sub{overflow:hidden;text-overfl
   .df-chip{font-size:12.5px;padding:7px 1px}
   .df-input input{padding:9px 7px;font-size:15px}
 }
+
+/* ---------- SUPPLIER EASY: 2 bare button, baki sab More me ---------- */
+.sup-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0 4px}
+.sup-actions .btn{min-height:66px;font-size:17px;font-weight:800;border-radius:16px;line-height:1.25}
+.sup-actions .btn small{display:block;font-size:12.5px;font-weight:700;opacity:.9}
+.sup-actions .only{grid-column:1/-1}
+.sup-more{background:#fff;border-radius:16px;margin:10px 0;padding:2px 12px;box-shadow:var(--shadow)}
+.sup-more>summary{padding:15px 2px;font-weight:800;font-size:15px;cursor:pointer;list-style:none;color:var(--navy)}
+.sup-more>summary::-webkit-details-marker{display:none}
+.sup-more>summary::after{content:'\203A';float:right;font-size:20px;color:var(--gold);transition:transform .15s}
+.sup-more[open]>summary::after{transform:rotate(90deg)}
+.sup-more .list-row{box-shadow:none;border:1px solid var(--line)}
+.big-input input{font-size:23px!important;font-weight:800;text-align:center;padding:14px 8px!important}
+.pay-toggle{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:4px 0 12px}
+.pay-toggle button{min-height:60px;border-radius:14px;border:2px solid var(--line);background:#fff;font-weight:800;font-size:15.5px;color:var(--navy);line-height:1.25;cursor:pointer}
+.pay-toggle button small{display:block;font-size:12px;font-weight:600;opacity:.85}
+.pay-toggle button.active{background:linear-gradient(135deg,var(--emerald),var(--navy));border-color:transparent;color:#fff}
+.sup-bill .actions .btn.collect{min-height:54px;font-size:16px;font-weight:800}
+.sup-hero .amount{font-size:34px}
+/* ---------- NO ZOOM: PIN tez tap / input focus par iPhone zoom band ---------- */
+html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,.pin-key,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+input,select,textarea,.field input,.field select,.field textarea,.searchbar input,.df-input input{font-size:16px}
+.pin-pad{width:min(300px,100%)}
+.pin-key{user-select:none;-webkit-user-select:none}
+@media(max-height:720px){
+  .auth-card.pin-card .logo{width:56px;height:56px}
+  .auth-card.pin-card .tag{margin-bottom:8px}
+  .auth-card .form.pin-form{padding:14px 16px 10px}
+  .pin-dots{margin:10px 0 2px}
+  .pin-msg{min-height:18px;margin:6px 0 0}
+  .pin-key{height:52px}
+  .pin-links{margin-top:8px}
+}
 </style>
 </head>
 <body>
@@ -6400,7 +6434,7 @@ function dashboardHtml(){
         '<span class="ms">'+advanceCustomers().length+' customers \u00b7 '+money(totalAdvance())+' held \u00b7 auto-used on next sale</span></span>' +
         '<span class="chev">\u203a</span></button>' +
       (!isSalesman()
-        ? '<button type="button" class="db-cs-link" onclick="go(\'suppliers\')" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
+        ? '<button type="button" class="db-cs-link" onclick="'+(st.supplierPayableNow>0.005?'payCompanyForm()':'go(\'suppliers\')')+'" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
           '<span class="qa-ic ic amber">'+icon('supplier')+'</span>' +
           '<span style="flex:1;min-width:0"><span class="mt">Company Payable</span>' +
           '<span class="ms">'+(st.supplierPayableNow>0.005
@@ -9073,7 +9107,7 @@ function cashHtml(){
       ' customers \u00b7 '+money(totalAdvance())+' advance held</span></span>' +
       '<span style="font-size:24px;font-weight:700;color:var(--gold)">\u203a</span></button>' +
     (!isSalesman()
-      ? '<button type="button" class="more-btn cs-credit-link" onclick="go(\'suppliers\')" ' +
+      ? '<button type="button" class="more-btn cs-credit-link" onclick="'+(dc.supplierPayableNow>0.005?'payCompanyForm()':'go(\'suppliers\')')+'" ' +
         'aria-label="Company Payable, '+money(dc.supplierPayableNow)+' remaining. Tap to Pay Company">' +
         '<span class="qa-ic ic amber">'+icon('supplier')+'</span>' +
         '<span style="flex:1;min-width:0"><span class="mt">Company Payable</span>' +
@@ -12059,149 +12093,187 @@ function purchaseStatusText(p){
   return 'Part Paid — remaining payable';
 }
 function suppliersHtml(){
+  /* EASY: upar sirf 2 kaam — Pay Company ya New Refill.
+     History / PDF / suppliers neeche More me band hain. */
   var r=dateRange();
   var payable=companyPayableNow();
   var unpaid=unpaidPurchases();
-  var periodList=dfFilter(S.purchases);
-  /* Unpaid bill hamesha dikhega, chahe bill purani date ka ho —
-     warna pay karne ka option hi nahi milega. */
-  var seen={}, plist=[];
-  unpaid.concat(periodList).forEach(function(p){
-    if(seen[p.id]) return; seen[p.id]=1; plist.push(p);
-  });
-  plist.sort(function(a,b){
-    var da=purchasePayable(a)>0.005?0:1, db=purchasePayable(b)>0.005?0:1;
-    if(da!==db) return da-db;
-    return a.date<b.date?1:-1;
-  });
+  var paidBills=dfFilter(S.purchases).filter(function(p){return purchasePayable(p)<=0.005;})
+    .sort(function(a,b){return a.date<b.date?1:-1;});
   var paidPeriod=supplierPaymentsIn(r.from,r.to,false);
   var paidPeriodTotal=sumBy(paidPeriod,function(x){return x.pay.amount||0;});
+  function billRow(p){
+    var paid=purchasePaid(p), due=purchasePayable(p);
+    return '<div class="list-row sup-bill"><div class="head"><div>' +
+      '<div class="title">'+esc(p.supplierName||'Company')+' \u00b7 '+p.qty+' bottles</div>' +
+      '<div class="meta">'+fmtDate(p.date)+' \u00b7 '+p.qty+' \u00d7 '+money(p.unitCost)+
+      ' \u00b7 Bill '+money(p.total)+(paid>0.005?' \u00b7 Paid '+money(paid):'')+'</div></div>' +
+      '<div class="bal '+(due>0.005?'':'ok')+'">'+(due>0.005?money(due):'Clear \u2713')+
+      (due>0.005?'<div class="small">to pay</div>':'')+'</div></div>' +
+      '<div class="actions">' +
+      (due>0.005?'<button class="btn collect" onclick="payCompanyForm(\''+p.id+'\')">Pay Company \u00b7 '+money(due)+'</button>':'') +
+      '<button class="btn ghost small" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>' +
+      '<button class="btn ghost small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">Delete</button></div></div>';
+  }
   var paymentsHtml=paidPeriod.length
-    ? '<div class="section-title">Paid to Company · '+esc(r.label)+'</div>' +
+    ? '<div class="section-title">Paid to Company \u00b7 '+esc(r.label)+'</div>' +
       paidPeriod.slice().reverse().map(function(x){
         var pay=x.pay, p=x.purchase;
         return '<div class="list-row"><div class="head"><div>' +
-          '<div class="title">'+esc(p.supplierName||'Company')+' · '+esc(p.itemName||'Refill')+'</div>' +
-          '<div class="meta">'+fmtDate(pay.date)+' · '+esc(pay.method||'Cash')+
-          (pay.initial?' · paid with bill':' · Pay Company')+
-          ' · Bill '+money(p.total)+' · Remaining '+money(purchasePayable(p))+'</div></div>' +
+          '<div class="title">'+esc(p.supplierName||'Company')+' \u00b7 '+esc(p.itemName||'Refill')+'</div>' +
+          '<div class="meta">'+fmtDate(pay.date)+' \u00b7 '+esc(pay.method||'Cash')+
+          ' \u00b7 Bill '+money(p.total)+' \u00b7 Remaining '+money(purchasePayable(p))+'</div></div>' +
           '<div class="bal ok">'+money(pay.amount)+'</div></div>' +
           (pay.legacy?'':'<div class="actions"><button class="btn danger small" onclick="deleteSupplierPayment(\''+pay.id+'\')">Delete Payment</button></div>') +
           '</div>';
       }).join('')
     : '';
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Company Payable</h1>' +
-    '<button class="btn magenta" onclick="supplierForm()">+ Add Supplier</button></div>' +
-    dateFilterBar() +
-    '<div class="total-banner"><div class="label">COMPANY PAYABLE — TO PAY COMPANY</div>' +
-    '<div class="amount">'+(payable>0.005?money(payable):'Clear ✓')+'</div>' +
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Supplier / Company</h1>' +
+    '<button class="btn ghost small" onclick="supplierForm()">+ Supplier</button></div>' +
+    '<div class="total-banner sup-hero"><div class="label">TO PAY COMPANY</div>' +
+    '<div class="amount">'+(payable>0.005?money(payable):'Clear \u2713')+'</div>' +
     '<div class="small" style="opacity:.92">' +
     (payable>0.005
-      ? unpaid.length+' bill'+(unpaid.length===1?'':'s')+' unpaid · Cash se minus nahi hua — pay karne par minus hoga'
-      : 'Company ko kuch dena nahi hai') +
-    '<br>Paid to Company · '+esc(r.label)+': '+money(paidPeriodTotal)+'</div></div>' +
-    '<div class="actions" style="margin-bottom:9px">' +
-    (payable>0.005?'<button class="btn collect" onclick="payCompanyForm()">Pay Company · '+money(payable)+'</button>':'') +
-    '<button class="btn sale" onclick="purchaseForm()">+ New Refill / Purchase</button></div>' +
-    pdfButtons("suppliersPdf(",'Company Payable PDF · '+esc(r.short)) +
-    '<div class="section-title">Refill Bills' +
-    (unpaid.length?' · '+unpaid.length+' unpaid':'')+' · '+esc(r.label)+'</div>' +
-    (plist.length?plist.map(function(p){
-      var paid=purchasePaid(p), due=purchasePayable(p);
-      return '<div class="list-row"><div class="head"><div>' +
-        '<div class="title">'+esc(p.itemName||'Purchase')+' · '+esc(purchaseStatusText(p))+'</div>' +
-        '<div class="meta">'+fmtDate(p.date)+' · '+esc(p.supplierName||'Company')+' · '+p.qty+' × '+money(p.unitCost)+'</div>' +
-        '<div class="meta">Bill <b>'+money(p.total)+'</b> · Paid <b>'+money(paid)+'</b> · ' +
-        (due>0.005?'Remaining Payable <b style="color:var(--red)">'+money(due)+'</b>':'Remaining <b>Clear ✓</b>') +
-        (p.note?' · '+esc(p.note):'')+'</div></div>' +
-        '<div class="bal '+(due>0.005?'':'ok')+'">'+(due>0.005?money(due):'Clear ✓')+
-        (due>0.005?'<div class="small">remaining</div>':'')+'</div></div>' +
-        '<div class="actions">' +
-        (due>0.005?'<button class="btn collect" onclick="payCompanyForm(\''+p.id+'\')">Pay Company</button>':'') +
-        '<button class="btn magenta small" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>' +
-        '<button class="btn danger small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No refill bills yet</div><button class="btn magenta" onclick="purchaseForm()">+ New Refill</button></div>') +
+      ? unpaid.length+' bill'+(unpaid.length===1?'':'s')+' unpaid \u00b7 minus from cash only when paid'
+      : 'Nothing to pay the company') +
+    (paidPeriodTotal>0.005?'<br>Paid \u00b7 '+esc(r.label)+': '+money(paidPeriodTotal):'') +
+    '</div></div>' +
+    '<div class="sup-actions">' +
+    (payable>0.005
+      ? '<button class="btn collect" onclick="payCompanyForm()">Pay Company<small>'+money(payable)+' to pay</small></button>' +
+        '<button class="btn sale" onclick="purchaseForm()">+ New Refill<small>load bottles</small></button>'
+      : '<button class="btn sale only" onclick="purchaseForm()">+ New Refill<small>load bottles</small></button>') +
+    '</div>' +
+    (unpaid.length
+      ? '<div class="section-title">Unpaid \u00b7 '+unpaid.length+' bill'+(unpaid.length===1?'':'s')+'</div>' +
+        unpaid.map(billRow).join('')
+      : (S.purchases.length
+        ? '<div class="empty"><div class="big">All clear \u2713</div>No bill to pay.</div>'
+        : '<div class="empty"><div class="big">Add your first refill</div>Only bottles + rate.</div>')) +
+    '<details class="sup-more"><summary>History \u00b7 Paid bills \u00b7 PDF</summary>' +
+    dateFilterBar() +
+    pdfButtons("suppliersPdf(",'Company Payable PDF \u00b7 '+esc(r.short)) +
     paymentsHtml +
-    '<div class="section-title">Suppliers</div>' +
+    (paidBills.length?'<div class="section-title">Paid / Clear bills \u00b7 '+esc(r.label)+'</div>'+paidBills.map(billRow).join('')
+      :'<div class="small muted" style="padding:4px 0 10px">No clear bill in this period.</div>') +
+    '</details>' +
+    '<details class="sup-more"><summary>Suppliers ('+S.suppliers.length+')</summary>' +
     (S.suppliers.length?S.suppliers.map(function(s){
       var due=companyPayableNow(s.id);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(s.name)+(s.active===false?' <span class="status-badge st-cancelled">Archived</span>':'')+'</div>' +
-        '<div class="meta">'+esc(s.area||'')+(s.phone?' · '+esc(s.phone):'')+(s.notes?' · '+esc(s.notes):'')+'</div></div>' +
-        '<div class="bal '+(due>0.005?'':'ok')+'">'+(due>0.005?money(due):'Clear ✓')+(due>0.005?'<div class="small">payable</div>':'')+'</div></div>' +
+        '<div class="meta">'+esc(s.area||'')+(s.phone?' \u00b7 '+esc(s.phone):'')+(s.notes?' \u00b7 '+esc(s.notes):'')+'</div></div>' +
+        '<div class="bal '+(due>0.005?'':'ok')+'">'+(due>0.005?money(due):'Clear \u2713')+(due>0.005?'<div class="small">to pay</div>':'')+'</div></div>' +
         '<div class="actions">' +
         (due>0.005?'<button class="btn collect" onclick="payCompanyForm(\'\',\''+s.id+'\')">Pay Company</button>':'') +
-        '<button class="btn ghost small" onclick="supplierForm(\''+s.id+'\')">Edit</button>' +
         '<button class="btn sale small" style="flex:none" onclick="purchaseForm(\''+s.id+'\')">New Refill</button>' +
-        '<button class="btn danger small" onclick="archiveRecord(\'supplier\',\''+s.id+'\')">'+(s.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No suppliers yet</div><button class="btn magenta" onclick="supplierForm()">+ Add Supplier</button></div>');
+        '<button class="btn ghost small" onclick="supplierForm(\''+s.id+'\')">Edit</button>' +
+        '<button class="btn ghost small" onclick="archiveRecord(\'supplier\',\''+s.id+'\')">'+(s.active===false?'Restore':'Archive')+'</button></div></div>';
+    }).join('')
+    :'<div class="small muted" style="padding:4px 0 8px">Adding a supplier is optional \u2014 a refill saves without one too.</div>' +
+     '<div class="actions" style="padding-bottom:10px"><button class="btn magenta" onclick="supplierForm()">+ Add Supplier</button></div>') +
+    '</details>';
 }
+
 function supplierForm(id){
   var s=id?S.suppliers.find(function(x){return x.id===id;}):null;
-  openSheet('<h2>'+(s?'Edit Supplier':'Add Supplier')+'</h2><div class="sub">Refill plant / company.</div><form id="supplier-form">' +
-    field('Supplier / Company Name *','<input name="name" required value="'+esc(s?s.name:'')+'" placeholder="e.g. ABC Water Refill Plant" />') +
+  openSheet('<h2>'+(s?'Edit Supplier':'Add Supplier')+'</h2><div class="sub">Only the name is needed.</div><form id="supplier-form">' +
+    '<div class="big-input">'+field('Supplier / Company Name *','<input name="name" required value="'+esc(s?s.name:'')+'" placeholder="Company name" />')+'</div>' +
+    '<details class="sup-more"><summary>More (phone, area, notes)</summary>' +
     '<div class="field-row">' +
       field('Phone','<input name="phone" type="tel" value="'+esc(s?s.phone:'')+'" placeholder="+971 5x xxx xxxx" />') +
-      field('Area','<input name="area" value="'+esc(s?s.area:'')+'" placeholder="e.g. Industrial Area, Sharjah" />') +
+      field('Area','<input name="area" value="'+esc(s?s.area:'')+'" placeholder="e.g. Industrial Area" />') +
     '</div>' +
-    field('Notes','<input name="notes" value="'+esc(s?s.notes||'':'')+'" placeholder="e.g. Refill rate, delivery timing…" />') +
+    field('Notes','<input name="notes" value="'+esc(s?s.notes||'':'')+'" placeholder="e.g. Refill rate" />') +
+    '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
     '<button class="btn magenta" type="submit">SAVE SUPPLIER</button></div></form>');
   document.getElementById('supplier-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
-    var rec={name:d.name.trim(),phone:d.phone.trim(),area:d.area,notes:d.notes};
+    var rec={name:d.name.trim(),phone:(d.phone||'').trim(),area:d.area||'',notes:d.notes||''};
     if(s){ Object.assign(s,rec); logAudit('Edited','Supplier',s.name); }
     else{ rec.id=uid(); rec.active=true; S.suppliers.push(rec); logAudit('Created','Supplier',rec.name); }
     save(); closeSheet(); render(); toast('Supplier saved');
   });
 }
+
+function purSetMethod(m){
+  var hid=document.getElementById('pur-method'); if(!hid) return;
+  hid.value=m;
+  var more=document.getElementById('pur-method-more'); if(more) more.value=m;
+  var c=document.getElementById('pur-tog-credit'), p=document.getElementById('pur-tog-paid');
+  if(c) c.classList.toggle('active',m==='Credit');
+  if(p) p.classList.toggle('active',m!=='Credit');
+  if(typeof purRefresh==='function') purRefresh();
+}
+var purRefresh=null;
 function purchaseForm(supplierId){
+  /* EASY refill: bottles + rate, phir Credit ya Paid Now. Baki More me. */
   var lastPur=S.purchases.slice(-1)[0]||{};
-  openSheet('<h2>New Refill / Purchase</h2>' +
-    '<div class="sub">Credit = bill Company Payable me jayega, cash minus nahi hoga. Pay karne par Pay Company se minus hoga.</div>' +
+  var supOpts=S.suppliers.filter(function(s){return s.active!==false;});
+  openSheet('<h2>New Refill</h2>' +
+    '<div class="sub">Enter bottles + rate. Credit = pay company later, no cash minus now.</div>' +
     '<form id="purchase-form">' +
-    field('Supplier / Company','<select name="supplierId"><option value="">Select supplier</option>'+
-      S.suppliers.filter(function(s){return s.active!==false;}).map(function(s){
-        return '<option value="'+s.id+'"'+(s.id===(supplierId||lastPur.supplierId)?' selected':'')+'>'+esc(s.name)+'</option>'; }).join('')+'</select>') +
-    field('Item Name *','<input name="itemName" required value="'+esc(lastPur.itemName||'Water Bottle Refill')+'" placeholder="e.g. Water Bottle Refill" />') +
-    '<div class="field-row">' +
-      field('Quantity *','<input name="qty" id="pur-qty" type="number" step="1" min="0" inputmode="numeric" value="'+(lastPur.qty||'')+'" placeholder="e.g. 164" required />') +
-      field('Cost per Unit (AED)','<input name="unitCost" id="pur-cost" type="number" step="0.01" min="0" inputmode="decimal" value="'+(lastPur.unitCost||'')+'" placeholder="e.g. 3" />') +
+    '<input type="hidden" name="method" id="pur-method" value="Credit" />' +
+    (supOpts.length
+      ? field('Company','<select name="supplierId" id="pur-supplier"><option value="">Company (optional)</option>'+
+        supOpts.map(function(s){
+          return '<option value="'+s.id+'"'+(s.id===(supplierId||lastPur.supplierId)?' selected':'')+'>'+esc(s.name)+'</option>'; }).join('')+'</select>')
+      : '<input type="hidden" name="supplierId" value="" />') +
+    '<div class="field-row big-input">' +
+      field('Bottles *','<input name="qty" id="pur-qty" class="no-step" type="number" step="1" min="0" inputmode="numeric" value="'+(lastPur.qty||'')+'" placeholder="164" required />') +
+      field('Rate (AED) *','<input name="unitCost" id="pur-cost" class="no-step" type="number" step="0.01" min="0" inputmode="decimal" value="'+(lastPur.unitCost||'')+'" placeholder="3" required />') +
     '</div>' +
-    '<div class="field-row">' +
-      field('Payment','<select name="method" id="pur-method"><option>Credit</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select>') +
-      field('Paid Now (AED)','<input name="paidAmount" id="pur-paid" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Credit = 0" />') +
+    '<div class="pay-toggle" role="group" aria-label="Payment">' +
+      '<button type="button" id="pur-tog-credit" class="active" onclick="purSetMethod(\'Credit\')">Credit<small>pay later</small></button>' +
+      '<button type="button" id="pur-tog-paid" onclick="purSetMethod(\'Cash\')">Paid Now<small>cash paid now</small></button>' +
     '</div>' +
     '<div class="calc-box" id="pur-total"></div>' +
-    field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
+    '<details class="sup-more"><summary>More (date, partial pay, note)</summary>' +
+    (supOpts.length?'':field('Company Name (optional)','<input name="supplierNameQuick" placeholder="Company name" />')) +
+    field('Item Name','<input name="itemName" required value="'+esc(lastPur.itemName||'Water Bottle Refill')+'" />') +
+    '<div class="field-row">' +
+      field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
+      field('Paid Now (AED)','<input name="paidAmount" id="pur-paid" class="no-step" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Only if partial" />') +
+    '</div>' +
+    field('Payment Method','<select id="pur-method-more" onchange="purSetMethod(this.value)"><option>Credit</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select>') +
     '<label class="check-line"><input type="checkbox" name="addsStock" checked /> Add quantity to full bottle stock</label>' +
     field('Note','<input name="note" placeholder="Optional" />') +
+    '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE REFILL</button></div></form>');
+    '<button class="btn sale" id="pur-save" type="submit">SAVE REFILL</button></div></form>');
   var qtyEl=document.getElementById('pur-qty'), costEl=document.getElementById('pur-cost'),
       paidEl=document.getElementById('pur-paid'), methodEl=document.getElementById('pur-method');
   function paidNow(total){
     if(methodEl.value==='Credit') return Math.min(total,Math.max(0,num(paidEl.value)));
     return paidEl.value===''?total:Math.min(total,Math.max(0,num(paidEl.value)));
   }
-  function refresh(){
+  purRefresh=function(){
     var total=num(qtyEl.value)*num(costEl.value), paid=paidNow(total);
-    document.getElementById('pur-total').textContent=
-      'Bill: '+money(total)+' · Paid Now: '+money(paid)+' · Company Payable: '+money(Math.max(0,total-paid))+
-      (total-paid>0.005?' (cash minus nahi hoga — pay karne par hoga)':'');
-  }
-  [qtyEl,costEl,paidEl].forEach(function(el){ el.addEventListener('input',refresh); });
-  methodEl.addEventListener('change',refresh); refresh();
+    document.getElementById('pur-total').textContent= total>0
+      ? 'Bill '+money(total)+(total-paid>0.005
+          ? ' \u00b7 To pay company '+money(total-paid)
+          : ' \u00b7 Paid Clear \u2713')
+      : 'Bottles \u00d7 Rate = Bill';
+    document.getElementById('pur-save').textContent= total>0
+      ? 'SAVE REFILL \u00b7 '+money(total) : 'SAVE REFILL';
+  };
+  [qtyEl,costEl,paidEl].forEach(function(el){ el.addEventListener('input',purRefresh); });
+  purRefresh();
   document.getElementById('purchase-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
     var qty=num(d.qty), unitCost=num(d.unitCost), total=Math.round(qty*unitCost*100)/100;
-    if(qty<=0){ toast('Enter quantity'); return; }
-    if(unitCost<=0){ toast('Enter cost per unit'); return; }
+    if(qty<=0){ toast('Enter bottles'); return; }
+    if(unitCost<=0){ toast('Enter rate'); return; }
     var paid=d.method==='Credit'
       ? Math.min(total,Math.max(0,num(d.paidAmount)))
       : (d.paidAmount===''?total:Math.min(total,Math.max(0,num(d.paidAmount))));
     paid=Math.round(paid*100)/100;
     var sup=S.suppliers.find(function(s){return s.id===d.supplierId;});
-    var rec={id:uid(),supplierId:d.supplierId||'',supplierName:sup?sup.name:'',itemName:d.itemName.trim(),
+    if(!sup && d.supplierNameQuick && d.supplierNameQuick.trim()){
+      sup={id:uid(),name:d.supplierNameQuick.trim(),phone:'',area:'',notes:'',active:true};
+      S.suppliers.push(sup);
+    }
+    var rec={id:uid(),supplierId:sup?sup.id:'',supplierName:sup?sup.name:'',itemName:(d.itemName||'Water Bottle Refill').trim(),
       qty:qty,unitCost:unitCost,total:total,paidAmount:paid,date:d.date||todayStr(),method:d.method,
       addsStock:!!d.addsStock,note:d.note||''};
     S.purchases.push(rec);
@@ -12213,14 +12285,14 @@ function purchaseForm(supplierId){
         method:d.method==='Credit'?'Cash':d.method,initial:true};
       S.supplierPayments.push(pay);
       if(pay.method==='Cash') addCash(rec.date,'out',paid,'Supplier Payment',
-        (sup?sup.name:'Company')+' · '+rec.itemName,pay.id);
+        (sup?sup.name:'Company')+' \u00b7 '+rec.itemName,pay.id);
     }
-    logAudit('Created','Purchase',rec.itemName+' · '+qty+' × '+money(unitCost)+' = '+money(total)+
-      ' · Paid '+money(paid)+' · Payable '+money(Math.max(0,total-paid)));
+    logAudit('Created','Purchase',rec.itemName+' \u00b7 '+qty+' \u00d7 '+money(unitCost)+' = '+money(total)+
+      ' \u00b7 Paid '+money(paid)+' \u00b7 Payable '+money(Math.max(0,total-paid)));
     save(); render();
     toast(Math.max(0,total-paid)>0.005
-      ? 'Refill saved · Company Payable '+money(total-paid)
-      : 'Refill saved · Paid Clear ✓');
+      ? 'Refill saved \u00b7 To pay company '+money(total-paid)
+      : 'Refill saved \u00b7 Paid Clear \u2713');
     receiptSheet('Refill Bill',rec.supplierName||rec.itemName,
       [['Date',fmtDate(rec.date)],['Item',rec.itemName],['Quantity',String(qty)],
        ['Bill',money(total)],['Paid Now',money(paid)],
@@ -12234,52 +12306,59 @@ function purchaseForm(supplierId){
       'NahrAlFirdous-Refill-'+rec.date+'.pdf');
   });
 }
+
 /* Pay Company — full ya partial. Bill 492, pay 400, remaining 92.
    Payment usi date ke Cash Statement me minus hoga jis date ko diya.
    Ek se zyada bill ho to purana bill pehle clear hoga. */
 function payCompanyForm(purchaseId,supplierId){
+  /* EASY pay: amount full ready hai — sirf PAY dabao. Partial chahiye
+     to amount badal do (e.g. bill 492, pay 400, remaining 92). */
   var bills=purchaseId
     ? S.purchases.filter(function(p){return p.id===purchaseId&&purchasePayable(p)>0.005;})
     : unpaidPurchases(supplierId||'');
-  if(!bills.length){ toast('Company Payable Clear ✓'); return; }
+  if(!bills.length){ toast('Company Payable Clear \u2713'); return; }
   var remaining=Math.round(sumBy(bills,purchasePayable)*100)/100;
   var supName=bills[0].supplierName||'Company';
   var billRows=bills.map(function(p){
-    return '<div class="row-between" style="padding:4px 0"><span>'+fmtDate(p.date)+' · '+
-      esc(p.itemName||'Refill')+'<br><span class="small muted">Bill '+money(p.total)+
-      ' · Paid '+money(purchasePaid(p))+'</span></span><b>'+money(purchasePayable(p))+'</b></div>';
+    return '<div class="row-between" style="padding:3px 0"><span>'+fmtDate(p.date)+' \u00b7 '+p.qty+' bottles'+
+      '<br><span class="small muted">Bill '+money(p.total)+
+      (purchasePaid(p)>0.005?' \u00b7 Paid '+money(purchasePaid(p)):'')+'</span></span><b>'+money(purchasePayable(p))+'</b></div>';
   }).join('');
-  openSheet('<h2>Pay Company</h2><div class="sub">'+esc(supName)+' · Remaining Payable '+money(remaining)+
-    ' · Jitna pay karoge, utna aaj ke Cash Statement me minus hoga. Baki remaining dikhega.</div>' +
+  function chip(v,label){
+    return '<button type="button" class="chip" onclick="document.getElementById(\'payco-amount\').value='+v+';payCompanyPreview('+remaining+')">'+label+'</button>';
+  }
+  openSheet('<h2>Pay Company</h2><div class="sub">'+esc(supName)+' \u00b7 To pay '+money(remaining)+
+    ' \u00b7 What you pay today is minus from cash today.</div>' +
     '<div class="summary-box">'+billRows+
-    '<div class="row-between grand"><span>Remaining Payable</span><span>'+money(remaining)+'</span></div></div>' +
+    (bills.length>1?'<div class="row-between grand"><span>Total to pay</span><span>'+money(remaining)+'</span></div>':'')+'</div>' +
     '<form id="pay-company-form">' +
-    field('Amount Paid to Company (AED) *',
-      '<input name="amount" id="payco-amount" type="number" step="0.01" min="0" inputmode="decimal" value="'+remaining+'" required />',
-      'Full pay = '+money(remaining)+' · Partial bhi chalega, e.g. 400') +
+    '<div class="big-input">'+field('Amount to pay (AED)',
+      '<input name="amount" id="payco-amount" class="no-step" type="number" step="0.01" min="0" inputmode="decimal" value="'+remaining+'" required />')+'</div>' +
     '<div class="easy-chips" style="margin:0 0 12px">' +
-      '<button type="button" class="chip" onclick="document.getElementById(\'payco-amount\').value='+remaining+';payCompanyPreview('+remaining+')">Full '+money(remaining)+'</button>' +
-      (remaining>100?'<button type="button" class="chip" onclick="document.getElementById(\'payco-amount\').value=100;payCompanyPreview('+remaining+')">100</button>':'') +
-      (remaining>200?'<button type="button" class="chip" onclick="document.getElementById(\'payco-amount\').value=200;payCompanyPreview('+remaining+')">200</button>':'') +
-      (remaining>400?'<button type="button" class="chip" onclick="document.getElementById(\'payco-amount\').value=400;payCompanyPreview('+remaining+')">400</button>':'') +
+      chip(remaining,'Full '+money(remaining)) +
+      (remaining>200?chip(Math.round(remaining/2),'Half '+money(Math.round(remaining/2))):'') +
+      (remaining>100?chip(100,'100'):'') +
+      (remaining>200?chip(200,'200'):'') +
+      (remaining>400?chip(400,'400'):'') +
     '</div>' +
     '<div class="calc-box" id="payco-preview"></div>' +
+    '<details class="sup-more"><summary>More (date, method, note)</summary>' +
     '<div class="field-row">' +
       field('Payment Date','<input name="date" type="date" value="'+todayStr()+'" />') +
       field('Method','<select name="method"><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select>') +
     '</div>' +
     field('Note','<input name="note" placeholder="Optional" />') +
+    '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn collect" type="submit">PAY COMPANY</button></div></form>');
+    '<button class="btn collect" id="payco-submit" type="submit">PAY '+money(remaining)+'</button></div></form>');
   var amtEl=document.getElementById('payco-amount');
   amtEl.addEventListener('input',function(){ payCompanyPreview(remaining); });
   payCompanyPreview(remaining);
-  setTimeout(function(){ try{ amtEl.focus(); amtEl.select(); }catch(e){} },60);
   document.getElementById('pay-company-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
     var amount=Math.round(num(d.amount)*100)/100;
-    if(amount<=0){ toast('Enter amount paid to company'); return; }
-    if(amount>remaining+0.005){ toast('Amount remaining payable se zyada hai — max '+money(remaining)); return; }
+    if(amount<=0){ toast('Enter amount'); return; }
+    if(amount>remaining+0.005){ toast('Amount is more than payable \u2014 only '+money(remaining)); return; }
     var date=d.date||todayStr(), left=amount, done=[];
     if(!Array.isArray(S.supplierPayments)) S.supplierPayments=[];
     bills.forEach(function(p){
@@ -12294,20 +12373,20 @@ function payCompanyForm(purchaseId,supplierId){
       S.supplierPayments.push(pay);
       p.paidAmount=purchasePaid(p);
       if(pay.method==='Cash') addCash(date,'out',part,'Supplier Payment',
-        (p.supplierName||'Company')+' · '+(p.itemName||'Refill'),pay.id);
+        (p.supplierName||'Company')+' \u00b7 '+(p.itemName||'Refill'),pay.id);
       done.push({purchase:p,amount:part,remaining:purchasePayable(p)});
       left=Math.round((left-part)*100)/100;
     });
     var remainingAfter=companyPayableNow(supplierId||(purchaseId?bills[0].supplierId:''));
-    logAudit('Paid','Company',supName+' · Paid '+money(amount)+' · Remaining Payable '+money(remainingAfter));
+    logAudit('Paid','Company',supName+' \u00b7 Paid '+money(amount)+' \u00b7 Remaining Payable '+money(remainingAfter));
     save(); render();
-    toast('Paid Company '+money(amount)+' · Remaining '+money(remainingAfter));
+    toast('Paid Company '+money(amount)+' \u00b7 Remaining '+money(remainingAfter));
     receiptSheet('Pay Company Receipt',supName,
       [['Date',fmtDate(date)],['Paid to Company',money(amount)],['Method',d.method||'Cash']]
         .concat(done.map(function(x){
-          return [fmtDate(x.purchase.date)+' · '+(x.purchase.itemName||'Refill')+
+          return [fmtDate(x.purchase.date)+' \u00b7 '+(x.purchase.itemName||'Refill')+
             ' (Bill '+money(x.purchase.total)+')',
-            'Paid '+money(x.amount)+' · Remaining '+money(x.remaining)];
+            'Paid '+money(x.amount)+' \u00b7 Remaining '+money(x.remaining)];
         }))
         .concat([['Company Payable (Remaining)',money(remainingAfter)]]),
       {title:'Pay Company Receipt',subtitle:fmtDate(date),
@@ -12315,7 +12394,7 @@ function payCompanyForm(purchaseId,supplierId){
        head:['Bill','Bill Amount','Paid Now','Remaining'],widths:[2.4,1.2,1.2,1.2],
        align:['left','right','right','right'],
        rows:done.map(function(x){
-         return [fmtDate(x.purchase.date)+' · '+(x.purchase.itemName||'Refill'),
+         return [fmtDate(x.purchase.date)+' \u00b7 '+(x.purchase.itemName||'Refill'),
            money(x.purchase.total),money(x.amount),money(x.remaining)]; }),
        totals:[['Paid to Company',money(amount)],
                ['Company Payable (Remaining)',money(remainingAfter)]]},
@@ -12327,10 +12406,13 @@ function payCompanyPreview(remaining){
   if(!el||!amtEl) return;
   var amount=num(amtEl.value);
   el.textContent=amount>remaining+0.005
-    ? 'Amount zyada hai — Remaining Payable sirf '+money(remaining)+' hai'
-    : 'Pay '+money(amount)+' → Remaining Payable '+money(Math.max(0,remaining-amount))+
-      (remaining-amount<=0.005?' · Clear ✓':'');
+    ? 'Amount is more than payable \u2014 only '+money(remaining)
+    : 'Pay '+money(amount)+' \u2192 Remaining to pay '+money(Math.max(0,remaining-amount))+
+      (remaining-amount<=0.005?' \u00b7 Clear \u2713':'');
+  var btn=document.getElementById('payco-submit');
+  if(btn) btn.textContent='PAY '+money(Math.max(0,amount));
 }
+
 function deleteSupplierPayment(id){
   var pay=(S.supplierPayments||[]).find(function(x){return x.id===id;});
   if(!pay) return;
