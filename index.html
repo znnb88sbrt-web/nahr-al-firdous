@@ -9400,14 +9400,40 @@ function reportData(type){
       csvHead:['Code','Customer','Area','Bottles Held','Deposit Held']};
   }
   if(type==='dispensers'){
-    var dlist=dispensersOutList();
-    return {title:'Dispensers Out Report',range:{label:'Current dispensers out \u00b7 Activity: '+r.label},head:['Customer','Type','Serial','Issued','Deposit'],
-      rows:dlist.map(function(d){var c=custById(d.customerId);return [c?c.name:'',d.type,d.serial||'',fmtDate(d.issueDate),money(d.deposit||0)];}),
+    /* One row per customer (per type) with a clear Quantity - a customer
+       holding 3 dispensers shows once with Quantity 3, not 3 repeat rows. */
+    var dlist=dispensersOutList(), dgroups=[], dmap={};
+    dlist.forEach(function(d){
+      var key=d.customerId+'|'+(d.type||'')+'|'+(d.brand||'');
+      var g=dmap[key];
+      if(!g){ var c=custById(d.customerId);
+        g={name:c?c.name:'',type:d.type||'',brand:d.brand||'',qty:0,serials:[],dates:[],deposit:0,rent:0};
+        dmap[key]=g; dgroups.push(g); }
+      g.qty++;
+      if(d.serial) g.serials.push(d.serial);
+      if(d.issueDate) g.dates.push(d.issueDate);
+      g.deposit+=d.deposit||0; g.rent+=d.rent||0;
+    });
+    dgroups.sort(function(a,b){ return a.name<b.name?-1:a.name>b.name?1:(a.type<b.type?-1:a.type>b.type?1:0); });
+    function dispIssuedLabel(g){
+      var ds=g.dates.slice().sort();
+      if(!ds.length) return '-';
+      return ds[0]===ds[ds.length-1]?fmtDate(ds[0]):fmtDate(ds[0])+' - '+fmtDate(ds[ds.length-1]);
+    }
+    var dcust={}; dlist.forEach(function(d){ dcust[d.customerId]=1; });
+    return {title:'Dispensers Out Report',range:{label:'Current dispensers out \u00b7 Activity: '+r.label},
+      meta:[['Customers',String(Object.keys(dcust).length)],['Total Quantity',String(dlist.length)]],
+      head:['Customer','Type','Quantity','Serial','Issued','Deposit'],
+      align:['left','left','right','left','right','right'],
+      rows:dgroups.map(function(g){return [g.name,g.type+(g.brand?' '+g.brand:''),String(g.qty),
+        g.serials.join(', ')||'-',dispIssuedLabel(g),money(g.deposit)];}),
       totals:[['Issued ('+r.short+')',String(S.dispensers.filter(function(d){return dfIn(d.issueDate);}).length)],
               ['Returned ('+r.short+')',String(S.dispensers.filter(function(d){return d.returnDate&&dfIn(d.returnDate);}).length)],
-              ['Total Dispensers Out (Now)',String(dlist.length)],['Deposit Held',money(sumBy(dlist,function(d){return d.deposit||0;}))]],
-      csv:dlist.map(function(d){var c=custById(d.customerId);return [c?c.name:'',d.type,d.brand,d.serial,d.issueDate,d.deposit,d.rent];}),
-      csvHead:['Customer','Type','Brand','Serial','Issued','Deposit','Rent']};
+              ['Total Quantity (Dispensers Out Now)',String(dlist.length)],
+              ['Deposit Held',money(sumBy(dlist,function(d){return d.deposit||0;}))]],
+      csv:dgroups.map(function(g){return [g.name,g.type,g.brand,g.qty,g.serials.join(', '),
+        g.dates.slice().sort().join(', '),g.deposit,g.rent];}),
+      csvHead:['Customer','Type','Brand','Quantity','Serial','Issued','Deposit','Rent']};
   }
   if(type==='stock'){
     var smoves=dfFilter(S.stockMoves);
@@ -9930,11 +9956,18 @@ function buildPdf(doc, logo){
     if(contact.length) text(tx,y+50,contact.join('   '),9.5,false,'#62706C');
     text(W-M,y+20,fmtDate(todayStr()),9.5,false,'#62706C','right');
     y+=76;
-    rect(M,y,CW,34,'#063B3B');
-    rect(M,y+34,CW,3,'#B87333');
-    text(M+14,y+22,doc.title,14,true,'#FFFFFF');
-    if(doc.subtitle) text(W-M-14,y+22,doc.subtitle,10,false,'#FFFFFF','right');
-    y+=48;
+    /* Title left + subtitle right on one line only when both fit;
+       a long subtitle goes on its own second line inside the bar
+       instead of overlapping the title. */
+    var sub=doc.subtitle?String(doc.subtitle):'';
+    var titleW=String(doc.title||'').length*14*0.58, subW=sub.length*10*0.52;
+    var stacked=!!sub&&(titleW+subW+44>CW), barH=stacked?52:34;
+    rect(M,y,CW,barH,'#063B3B');
+    rect(M,y+barH,CW,3,'#B87333');
+    text(M+14,y+(stacked?21:22),cellText(doc.title,CW-28,14),14,true,'#FFFFFF');
+    if(sub&&stacked) text(M+14,y+40,cellText(sub,CW-28,9.5),9.5,false,'#D9EDEA');
+    else if(sub) text(W-M-14,y+22,sub,10,false,'#FFFFFF','right');
+    y+=barH+14;
     if(doc.meta&&doc.meta.length){
       doc.meta.forEach(function(pair,i){
         var col=i%2, row=Math.floor(i/2), x=M+col*(CW/2);
@@ -10173,8 +10206,10 @@ function reportPdf(type,mode){
   if(type==='sales') widths=[1.1,0.7,2.2,0.7,0.8,1.1,1.1];
   if(type==='customers') widths=[2.2,1.4,1,0.9,1.1];
   if(type==='cash') widths=[1.1,3,1.1,1.1,1.2];
-  deliverPdf({title:data.title,subtitle:data.range.label,meta:[['Period',data.range.label],['Records',String(data.rows.length)]],
-    head:data.head,widths:widths,rows:data.rows,totals:data.totals},
+  if(type==='dispensers') widths=[2.8,1.1,0.85,0.95,1.05,1.1];
+  deliverPdf({title:data.title,subtitle:data.range.label,
+    meta:data.meta||[['Period',data.range.label],['Records',String(data.rows.length)]],
+    head:data.head,widths:widths,align:data.align,rows:data.rows,totals:data.totals},
     'NahrAlFirdous-'+data.title.replace(/\s+/g,'')+'-'+todayStr()+'.pdf',mode);
 }
 
