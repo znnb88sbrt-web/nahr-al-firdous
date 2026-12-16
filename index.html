@@ -3433,6 +3433,70 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
   .credit-chips .chip{font-size:12px}
   .credit-row .bal{font-size:17px}
 }
+/* ---------- DAILY CLOSING EASY (supplier/coupon jaisa) ----------
+   Card: moon icon + bara Cash in Hand + icon wale 4 number +
+   neeche Credit Remaining / Company Payable ek line me.
+   Sheet: dashboard jaisa premium Cash Statement card (Total,
+   Average, Cash in Hand band), phir Bottles ke 4 bare tile,
+   phir Baaki (Credit / Company / Coupons) tap wale card,
+   aakhir me bare PDF / WhatsApp button. Formula bilkul wahi. */
+.closing-top .dc-ic{flex:none;width:40px;height:40px;border-radius:13px;
+  background:linear-gradient(150deg,#E8B48C,#B87333);color:#063B3B;
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 6px 14px rgba(0,0,0,.22)}
+.closing-top .dc-ic svg{width:22px;height:22px}
+.closing-top .dc-tx{flex:1;min-width:0}
+.closing-top .dc-title{display:block;font-size:15.5px;font-weight:800;color:#fff;line-height:1.2}
+.closing-top .dc-date{display:block;font-size:12px;font-weight:700;color:var(--gold-light);margin-top:1px;line-height:1.35}
+.closing-grid .mini .k{display:flex;align-items:center;gap:5px}
+.closing-grid .mini .k svg{width:14px;height:14px;flex:none}
+.dc-remain-line{display:flex;gap:10px;margin-top:10px;padding-top:10px;
+  border-top:1px dashed rgba(255,255,255,.35);font-size:12.5px;font-weight:700;color:#CDE6E1;line-height:1.4}
+.dc-remain-line span{flex:1;min-width:0;overflow-wrap:anywhere}
+.dc-remain-line span+span{text-align:right}
+.dc-remain-line b{color:#FFD9A8;font-variant-numeric:tabular-nums}
+.dc-remain-line b.clear{color:#9FE8B4}
+.closing-actions .btn{min-height:50px;font-size:15.5px;font-weight:800}
+.dc-premium{margin:2px 0 4px}
+.dc-sec-title{display:flex;align-items:center;gap:7px;font-size:15px;font-weight:800;
+  color:var(--navy);margin:15px 2px 9px}
+.dc-sec-title svg{width:19px;height:19px;color:var(--gold);flex:none}
+.dc-bottles{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px}
+.dc-btile{background:#fff;border:1px solid #D8E4DF;border-radius:18px;
+  box-shadow:0 8px 20px rgba(6,59,59,.08);padding:12px 13px;min-width:0}
+.dc-btile .bh{display:flex;align-items:center;gap:8px}
+.dc-btile .bi{flex:none;width:34px;height:34px;border-radius:11px;
+  display:flex;align-items:center;justify-content:center}
+.dc-btile .bi svg{width:19px;height:19px}
+.dc-btile.delivered .bi{background:#DDEEEC;color:#0A5C5C}
+.dc-btile.full .bi{background:#E2F4E7;color:#1F8F3E}
+.dc-btile.empty .bi{background:#F6E3D4;color:#9A5A28}
+.dc-btile.out .bi{background:#E4EAF6;color:#33507E}
+.dc-btile .k{font-size:11.5px;font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--muted);line-height:1.25;min-width:0}
+.dc-btile .n{display:block;font-size:27px;font-weight:800;color:var(--navy);
+  line-height:1.15;margin-top:6px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.dc-btile .n.neg{color:var(--red)}
+.dc-btile .s{display:block;font-size:12px;font-weight:600;color:var(--muted);
+  line-height:1.35;margin-top:1px;overflow-wrap:anywhere}
+.dc-trip{display:flex;align-items:center;gap:11px;background:#fff;
+  border:1px solid #D8E4DF;border-radius:16px;box-shadow:0 8px 20px rgba(6,59,59,.08);
+  padding:11px 13px;margin-top:9px}
+.dc-trip .bi{flex:none;width:38px;height:38px;border-radius:12px;background:#DDEEEC;
+  color:#0A5C5C;display:flex;align-items:center;justify-content:center}
+.dc-trip .bi svg{width:21px;height:21px}
+.dc-trip .t{display:block;font-size:14.5px;font-weight:800;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
+.dc-trip .s{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.dc-remain{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
+.dc-remain .db-cs-link{min-height:62px}
+.dc-send .btn{min-height:56px;font-size:16px;font-weight:800}
+@media(max-width:420px){
+  .closing-top .dc-ic{width:36px;height:36px;border-radius:12px}
+  .closing-top .dc-title{font-size:14.5px}
+  .dc-btile{padding:11px}
+  .dc-btile .n{font-size:24px}
+  .dc-remain-line{font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -3892,6 +3956,7 @@ var ICONS = {
   store:'<path d="M4 7 5.5 3h13L20 7M4 7h16v3a2.7 2.7 0 0 1-5.3 0 2.7 2.7 0 0 1-5.4 0A2.7 2.7 0 0 1 4 10zM5.5 13v8h13v-8M9.5 21v-5h5v5" stroke-linejoin="round"/>',
   skip:'<path d="m5 5 7 7-7 7M13 5l7 7-7 7" stroke-linejoin="round"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
+  moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" stroke-linejoin="round"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
   check:'<path d="m4 12.5 5 5L20 6.5" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -5566,20 +5631,30 @@ function profitBoxHtml(st,title){
 }
 function dailyClosingCard(){
   var st=dailyClosingStats(), r=st.range;
-  function mini(k,v){ return '<span class="mini"><span class="k">'+k+'</span><span class="v">'+v+'</span></span>'; }
+  function mini(ic,k,v){ return '<span class="mini"><span class="k">'+icon(ic)+k+'</span><span class="v">'+v+'</span></span>'; }
   return '<div class="closing-card">' +
     '<button type="button" class="closing-main" onclick="showDailyClosing()" ' +
       'aria-label="Daily Closing, Night Summary, '+esc(r.label)+'. Cash in hand '+money(st.statementCashInHand)+
-      '. Total sale value '+money(st.statementTotalSaleValue)+'. Average rate '+money(st.averageRate)+'">' +
-      '<span class="closing-top"><span class="lbl">Daily Closing · Night Summary · '+esc(r.short)+'</span>' +
+      '. Total sale value '+money(st.statementTotalSaleValue)+'. Average rate '+money(st.averageRate)+
+      '. '+st.bottlesDelivered+' bottles delivered. Credit remaining '+money(st.creditBalanceNow)+
+      '. Company payable '+money(st.supplierPayableNow)+'. Tap for full closing">' +
+      '<span class="closing-top"><span class="dc-ic" aria-hidden="true">'+icon('moon')+'</span>' +
+      '<span class="dc-tx"><span class="dc-title">Daily Closing · Night Summary</span>' +
+      '<span class="dc-date">'+esc(r.short)+' · '+st.bottlesDelivered+' bottles · '+st.bills+' bill'+(st.bills===1?'':'s')+'</span></span>' +
       '<span class="chev">›</span></span>' +
       '<span class="closing-cash-lbl">Cash in Hand</span>' +
       '<span class="closing-cash"'+(st.statementCashInHand<0?' style="color:#FFB3A7"':'')+'>'+money(st.statementCashInHand)+'</span>' +
       '<span class="closing-grid">' +
-        mini('Total Sale Value',money(st.statementTotalSaleValue)) +
-        mini('Average Rate',money(st.averageRate)) +
-        mini('Bottles',String(st.bottlesDelivered)) +
-        mini('+ Collections',money(st.cashCollections)) +
+        mini('cash','Total Sale Value',money(st.statementTotalSaleValue)) +
+        mini('profit','Average Rate',money(st.averageRate)) +
+        mini('bottleFull','Bottles Delivered',String(st.bottlesDelivered)) +
+        mini('collection','+ Collections',money(st.cashCollections)) +
+      '</span>' +
+      '<span class="dc-remain-line">' +
+        '<span>Credit Remaining <b'+(st.creditBalanceNow>0.005?'':' class="clear"')+'>'+
+          (st.creditBalanceNow>0.005?money(st.creditBalanceNow):'Clear ✓')+'</b></span>' +
+        '<span>Company Payable <b'+(st.supplierPayableNow>0.005?'':' class="clear"')+'>'+
+          (st.supplierPayableNow>0.005?money(st.supplierPayableNow):'Clear ✓')+'</b></span>' +
       '</span>' +
     '</button>' +
     '<div class="closing-actions">' +
@@ -5593,30 +5668,89 @@ function closingRow(label,value,cls){
 }
 function showDailyClosing(note){
   var st=dailyClosingStats(), r=st.range, f=st.flow;
-  var trip=st.lastTrip;
+  var trip=st.lastTrip, cpn=couponCustomerStats();
+  function btile(cls,ic,k,n,sub,neg){
+    return '<div class="dc-btile '+cls+'"><span class="bh"><span class="bi" aria-hidden="true">'+icon(ic)+'</span>' +
+      '<span class="k">'+k+'</span></span>' +
+      '<span class="n'+(neg?' neg':'')+'">'+n+'</span>' +
+      '<span class="s">'+sub+'</span></div>';
+  }
+  function remainRow(ic,cls,title,sub,action,label){
+    return '<button type="button" class="db-cs-link" onclick="'+action+'" aria-label="'+esc(label)+'">' +
+      '<span class="qa-ic ic '+cls+'">'+icon(ic)+'</span>' +
+      '<span style="flex:1;min-width:0"><span class="mt">'+title+'</span>' +
+      '<span class="ms">'+sub+'</span></span>' +
+      '<span class="chev">›</span></button>';
+  }
   openSheet('<h2>Daily Closing · Night Summary</h2>' +
-    '<div class="sub">'+esc(r.label)+(note?' · '+esc(note):'')+'</div>' +
+    '<div class="sub">'+esc(r.label)+(note?' · '+esc(note):'')+
+      ' · '+st.bottlesDelivered+' bottles · '+st.bills+' bill'+(st.bills===1?'':'s')+'</div>' +
     dateFilterBar('showDailyClosing()') +
-    '<div class="cs-notcash-title" style="margin-top:2px">Cash Statement · '+esc(r.short)+'</div>' +
-    cashStatementLedgerHtml(st) +
-    sectionBox('Bottles',
-      nzRow('Delivered',st.bottlesDelivered,String(st.bottlesDelivered)) +
-      nzRow('Full Remaining',f.remainingFull,String(f.remainingFull),f.remainingFull<0?'red':'green') +
-      nzRow('Empty Returned',f.emptyReturnedTotal,String(f.emptyReturnedTotal)) +
-      nzRow('Bottles Out',st.bottlesOutNow,String(st.bottlesOutNow)) +
-      (trip?closingRow('Trip'+(trip.vehicle?' · '+trip.vehicle:'')+(trip.salesman?' · '+trip.salesman:''),
-        (trip.startTime||'-')+' to '+(trip.endTime||'running')+
-        (trip.startMeter||trip.endMeter?' · Meter '+(trip.startMeter||'-')+' to '+(trip.endMeter||'-')+
-          (trip.startMeter&&trip.endMeter?' ('+(num(trip.endMeter)-num(trip.startMeter))+' km)':''):'')):'')) +
-    '<div class="report-send">' +
+    /* Cash Statement premium card — dashboard jaisa hi, wahi formula */
+    '<div class="db-premium dc-premium">' +
+    '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('moon')+'</span>' +
+      '<span class="p-tx"><span class="p-t">Cash Statement</span>' +
+      '<span class="p-s">'+esc(r.short)+' · '+st.bottlesDelivered+' bottles delivered</span></span></div>' +
+    cashStatementLedgerHtml(st) + '</div>' +
+    /* Bottles: 4 bare number, zero ho tab bhi dikhe — raat ka check pura */
+    '<div class="dc-sec-title">'+icon('bottle')+'Bottles</div>' +
+    '<div class="dc-bottles">' +
+      btile('delivered','bottleFull','Delivered',String(st.bottlesDelivered),
+        st.bills+' bill'+(st.bills===1?'':'s')+' · '+esc(r.short)) +
+      btile('full','load','Full Remaining',String(f.remainingFull),
+        'Refill '+f.loaded+' − Sold '+f.sold,f.remainingFull<0) +
+      btile('empty','bottleReturn','Empty Returned',String(f.emptyReturnedTotal),
+        f.emptyInVehicle+' empty in vehicle') +
+      btile('out','bottlesOut','Bottles Out',String(st.bottlesOutNow),
+        'With customers now') +
+    '</div>' +
+    (trip
+      ? '<div class="dc-trip"><span class="bi" aria-hidden="true">'+icon('delivery')+'</span>' +
+        '<span style="min-width:0"><span class="t">Trip'+(trip.vehicle?' · '+esc(trip.vehicle):'')+
+          (trip.salesman?' · '+esc(trip.salesman):'')+'</span>' +
+        '<span class="s">'+esc(trip.startTime||'-')+' to '+esc(trip.endTime||'running')+
+          (trip.startMeter||trip.endMeter
+            ? ' · Meter '+esc(trip.startMeter||'-')+' to '+esc(trip.endMeter||'-')+
+              (trip.startMeter&&trip.endMeter?' ('+(num(trip.endMeter)-num(trip.startMeter))+' km)':'')
+            : '')+'</span></span></div>'
+      : '') +
+    /* Baaki: raat ko jo reh gaya, tap kar ke seedha wahi screen */
+    '<div class="dc-sec-title">'+icon('clock')+'Remaining</div>' +
+    '<div class="dc-remain">' +
+      remainRow('credit','red','Credit Remaining',
+        st.creditBalanceNow>0.005
+          ? money(st.creditBalanceNow)+' · '+st.creditBalanceCustomers+' customer'+(st.creditBalanceCustomers===1?'':'s')+' · Credit List ›'
+          : 'Clear ✓ · no credit remaining',
+        "closeSheet();go('credit')",
+        'Credit List, '+money(st.creditBalanceNow)+' remaining, '+st.creditBalanceCustomers+' customers') +
+      (!isSalesman()
+        ? remainRow('supplier','amber','Company Payable',
+            st.supplierPayableNow>0.005
+              ? money(st.supplierPayableNow)+' remaining · Pay Company ›'
+              : 'Clear ✓ · refill bills',
+            st.supplierPayableNow>0.005?'payCompanyForm()':"closeSheet();go('suppliers')",
+            'Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company')
+        : '') +
+      remainRow('coupon','amber','Coupons With Customers',
+        fmtCount(cpn.totalRemaining)+' coupons · '+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')+' · Coupons ›',
+        "closeSheet();go('coupons')",
+        'Coupons with customers, '+cpn.totalRemaining+' remaining, '+cpn.customersWith+' customers') +
+    '</div>' +
+    '<div class="report-send dc-send">' +
       '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
-    '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="showMonthlyAccount()">Monthly Sale Account</button>' +
-    '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Close</button>');
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="showMonthlyAccount()">Monthly Sale Account</button>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
 }
 function dailyClosingRows(st){
-  /* Exact Cash Statement lines - nothing extra, same order. */
-  return cashStatementRows(st);
+  /* Exact Cash Statement lines, same order — aakhir me sirf baaki
+     wali 2 line (Credit / Coupons remaining) taaki raat ka PDF
+     aur WhatsApp pura hisaab dikhaye. Formula bilkul wahi. */
+  var cpn=couponCustomerStats();
+  return cashStatementRows(st).concat([
+    ['Bottles Delivered',String(st.bottlesDelivered)],
+    ['Credit Remaining ('+st.creditBalanceCustomers+' customers)',money(st.creditBalanceNow)],
+    ['Coupons With Customers',fmtCount(cpn.totalRemaining)+' coupons']]);
 }
 function dailyClosingWhatsAppHref(){
   var st=dailyClosingStats();
@@ -9085,7 +9219,7 @@ function smallBottleForm(kind,customerId){
     if(rate<=0){ toast('Enter price per bottle'); return; }
     var mode=isPur?'':(d.payMode==='Credit'?'Credit':'Cash');
     if(mode==='Credit'&&!cust){
-      toast('Credit ke liye pehle route customer pick karo');
+      toast('Pick a route customer first for Credit');
       smbPickCustomer(); return;
     }
     var saveBtn=document.getElementById('smb-save-btn');
