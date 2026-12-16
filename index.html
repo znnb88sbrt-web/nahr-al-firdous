@@ -3258,6 +3258,30 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
   .pin-key{height:52px}
   .pin-links{margin-top:8px}
 }
+/* ---------- SELL COUPONS EASY + SAVE KEYBOARD KE UPAR ----------
+   Sheet ki height visual viewport jitni rakho: iPhone par keyboard
+   khulte hi sheet sikud jati hai aur sticky SAVE button keyboard ke
+   upar hi dikhta rehta hai, neeche chhupta nahi. */
+.overlay{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh)}
+.sheet{max-height:calc(var(--vvh,100dvh) - 6px)}
+.sticky-save{position:sticky;bottom:0;z-index:6;background:#fff;
+  box-shadow:0 -8px 18px rgba(4,38,38,.14);
+  padding:10px 0 calc(4px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.cp-cust{display:flex;align-items:center;gap:10px;background:#EAF4F1;
+  border:1.5px solid #0A5C5C;border-radius:16px;padding:12px 14px;margin-bottom:12px}
+.cp-cust .nm{font-size:17px;font-weight:800;color:var(--navy);line-height:1.2;overflow-wrap:anywhere}
+.cp-cust .sb{font-size:13px;color:var(--muted);font-weight:600;margin-top:2px}
+.cp-cust .chg{margin-left:auto;flex:none;min-height:44px;padding:8px 14px}
+.cp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:10px}
+.cp-pay{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.cp-pay button{min-height:52px;border-radius:14px;border:2px solid var(--line);
+  background:#fff;font-weight:800;font-size:15px;color:var(--navy);cursor:pointer;
+  touch-action:manipulation}
+.cp-pay button.active{background:linear-gradient(135deg,var(--emerald),var(--navy));
+  border-color:transparent;color:#fff}
+#coupon-form .field{margin-bottom:10px}
+#cp-save-btn{min-height:58px;font-size:17px;font-weight:800}
+#cp-save-btn:disabled{opacity:.65}
 </style>
 </head>
 <body>
@@ -4159,7 +4183,28 @@ function pdfButtons(callPrefix,label){
 }
 
 /* ================= sheet ================= */
+/* Keyboard khulne par iPhone ka visual viewport sikudta hai.
+   Uski height CSS var me rakho taake sheet + SAVE button hamesha
+   keyboard ke upar rahen, uske neeche na chhup jayen. */
+function syncVisualViewport(){
+  var vv=window.visualViewport;
+  document.documentElement.style.setProperty('--vvh',(vv?vv.height:window.innerHeight)+'px');
+  document.documentElement.style.setProperty('--vvt',(vv?vv.offsetTop:0)+'px');
+}
+if(window.visualViewport){
+  window.visualViewport.addEventListener('resize',syncVisualViewport);
+  window.visualViewport.addEventListener('scroll',syncVisualViewport);
+}
+window.addEventListener('resize',syncVisualViewport);
+syncVisualViewport();
+/* Sheet ke andar jis box me likh rahe ho wo keyboard ke upar aa jaye */
+document.addEventListener('focusin',function(e){
+  var el=e.target;
+  if(!el||!el.closest||!el.closest('.sheet')) return;
+  setTimeout(function(){ try{ el.scrollIntoView({block:'center'}); }catch(err){} },320);
+});
 function openSheet(html){
+  syncVisualViewport();
   document.getElementById('sheet-root').innerHTML =
     '<div class="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="grab"></div>' +
     '<div class="sheet-top"><button type="button" class="btn ghost" onclick="closeSheet()">\u2715 Close</button></div>'+html+'</div></div>';
@@ -5846,7 +5891,8 @@ function customerPicker(mode){
     (mode==='money'?'<button type="button" class="btn ghost" onclick="collectionFormFull()">Full Form</button>':'') +
     '</div>');
   pickerQuery='';
-  setTimeout(function(){ var i=document.getElementById('picker-search'); if(i) i.focus(); },60);
+  /* Search box khud focus NA karo: keyboard khulte hi customer
+     list chhup jati thi. Naam pehle dikhen, search sirf tap par. */
 }
 var pickerQuery='';
 function filterPicker(q){
@@ -5861,6 +5907,7 @@ function filterPicker(q){
   if(note) note.style.display=visible?'none':'block';
 }
 function pickerPick(mode,id){
+  if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
   if(mode==='sell') saleForm(id);
   else if(mode==='money') collectionForm(id);
   else if(mode==='coupon') couponForm(id);
@@ -7847,6 +7894,19 @@ function couponsHtml(){
     :'<div class="empty"><div class="big">No coupons used in this period</div><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
     pdfButtons("couponsUsedTodayPdf(",'Coupons Used PDF \u00b7 '+esc(r.short));
 }
+/* Sell Coupons EASY: customer pehle tap-a-name list se chuna jata
+   hai, phir yahan sirf coupons + Cash/Credit + SAVE. Customer ka
+   naam card par saaf dikhta hai (search box / dropdown nahi, wo
+   keyboard khol kar SAVE chhupa deta tha). SAVE sticky hai aur
+   sheet keyboard ke upar sikudti hai, is liye hamesha dikhta hai. */
+function cpSetPay(btn,mode){
+  var inp=document.getElementById('cp-paymode'); if(!inp) return;
+  inp.value=mode;
+  Array.prototype.forEach.call(btn.parentNode.children,function(b){
+    b.classList.toggle('active',b===btn);
+  });
+  inp.dispatchEvent(new Event('change',{bubbles:true}));
+}
 function couponForm(customerId){
   if(!customerId&&S.customers.length){ customerPicker('coupon'); return; }
   if(!S.customers.length){
@@ -7854,39 +7914,47 @@ function couponForm(customerId){
     return;
   }
   var c=customerId?custById(customerId):null;
+  if(!c){ customerPicker('coupon'); return; }
   var lastCoupon=S.couponSales.slice(-1)[0];
   var nextSerial=lastCoupon&&num(lastCoupon.serialTo)?num(lastCoupon.serialTo)+1:'';
-  openSheet('<h2>Sell Coupons</h2><div class="sub">Pick the customer, check the coupons, tap Save. Amount is automatic.</div>' +
+  openSheet('<h2>Sell Coupons</h2><div class="sub">Check the coupons, tap SAVE below. Amount is automatic.</div>' +
   '<form id="coupon-form">' +
-    field('Who is buying? *','<select name="customerId" id="cp-customer" required>'+customerOptions(customerId)+'</select>') +
-    field('Paid coupons *','<input name="paidQty" id="cp-qty" type="number" step="1" min="0" value="'+S.settings.couponLeaflets+'" required />','Use + and \u2212') +
-    field('Free leaflets','<input name="freeQty" id="cp-free" type="number" step="1" min="0" value="'+(S.settings.couponFreeLeaflets||0)+'" />','Free \u2014 no charge') +
-    '<div class="field-row">' +
-      field('Rate per Coupon (AED)','<input name="rate" id="cp-rate" type="number" step="0.25" min="0" value="'+(c?c.rate:S.settings.couponRate)+'" />','Auto from customer') +
-      field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
+    '<input type="hidden" name="customerId" id="cp-customer" value="'+c.id+'" />' +
+    '<div class="cp-cust"><div style="min-width:0"><div class="nm">'+esc(c.name)+'</div>' +
+    '<div class="sb">'+(c.area?esc(c.area)+' \u00b7 ':'')+(c.couponsRemaining||0)+' coupons left \u00b7 Rate '+money(c.rate)+'</div></div>' +
+    '<button type="button" class="btn ghost chg" onclick="customerPicker(\'coupon\')">Change</button></div>' +
+    field('Paid coupons *','<input name="paidQty" id="cp-qty" type="number" inputmode="numeric" step="1" min="0" value="'+S.settings.couponLeaflets+'" required />') +
+    '<div class="cp-grid">' +
+      field('Free leaflets','<input name="freeQty" id="cp-free" type="number" inputmode="numeric" step="1" min="0" value="'+(S.settings.couponFreeLeaflets||0)+'" data-easy-chips="1" />') +
+      field('Payment','<input type="hidden" name="payMode" id="cp-paymode" value="Cash" />' +
+        '<div class="cp-pay"><button type="button" class="active" onclick="cpSetPay(this,\'Cash\')">Cash</button>' +
+        '<button type="button" onclick="cpSetPay(this,\'Credit\')">Credit</button></div>') +
     '</div>' +
-    '<div class="calc-box" id="cp-calc"></div>' +
-    field('Payment','<select name="payMode" id="cp-paymode"><option>Cash</option><option>Credit</option></select>') +
-    '<div class="calc-box" id="cp-advance-note" style="display:none"></div>' +
     '<div class="summary-box" id="cp-summary"></div>' +
+    '<div class="calc-box" id="cp-advance-note" style="display:none"></div>' +
     '<details class="more-fields"><summary>More options (optional)</summary>' +
     '<div class="field-row">' +
-      field('Serial From','<input name="serialFrom" id="cp-serial" type="number" step="1" value="'+nextSerial+'" placeholder="e.g. 1001" />','Auto = next serial') +
-      field('Serial To','<input name="serialTo" id="cp-serial-to" type="number" step="1" readonly />','Auto') +
+      field('Rate per Coupon (AED)','<input name="rate" id="cp-rate" type="number" step="0.25" min="0" value="'+c.rate+'" />') +
+      field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
+    '</div>' +
+    '<div class="field-row">' +
+      field('Serial From','<input name="serialFrom" id="cp-serial" type="number" step="1" value="'+nextSerial+'" placeholder="e.g. 1001" />') +
+      field('Serial To','<input name="serialTo" id="cp-serial-to" type="number" step="1" readonly />') +
     '</div>' +
     field('VAT %','<input name="vatRate" id="cp-vat" type="number" step="0.5" min="0" value="'+S.settings.vatRate+'" />') +
     field('Collected By','<select name="collectedBy">'+nameOptions(staffNames(),'','Select salesman')+'</select>') +
     '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE COUPON SALE</button></div></form>');
-  var custEl=document.getElementById('cp-customer'), qtyEl=document.getElementById('cp-qty'),
-      freeEl=document.getElementById('cp-free'), rateEl=document.getElementById('cp-rate');
+    '<button class="btn magenta" id="cp-save-btn" type="submit">SAVE COUPONS</button></div></form>');
+  var qtyEl=document.getElementById('cp-qty'), freeEl=document.getElementById('cp-free'),
+      rateEl=document.getElementById('cp-rate');
   function refresh(){
     var qty=num(qtyEl.value), rate=num(rateEl.value), amount=rate*qty;
     var vat=amount*num(document.getElementById('cp-vat').value)/100;
-    var total=amount+vat, cc=custById(custEl.value), advAmt=cc?advanceOf(cc):0;
-    var advUsed=cc?advanceUsedFor(cc,total):0;
+    var total=amount+vat, advAmt=advanceOf(c);
+    var advUsed=advanceUsedFor(c,total);
     var payMode=document.getElementById('cp-paymode').value;
+    var cashPart=Math.max(0,total-advUsed);
     var advNote=document.getElementById('cp-advance-note');
     if(advNote){
       advNote.style.display=advAmt>0?'':'none';
@@ -7894,32 +7962,34 @@ function couponForm(customerId){
         ? 'Advance auto-used: '+money(advAmt)+' \u2212 used '+money(advUsed)+' = '+advanceLeftText(Math.max(0,Math.round((advAmt-advUsed)*100)/100))
         : '';
     }
-    document.getElementById('cp-calc').textContent = money(rate)+' × '+qty+' coupons = '+money(amount);
     document.getElementById('cp-summary').innerHTML =
-      '<div class="row-between"><span>Coupon Amount</span><span>'+money(amount)+'</span></div>' +
-      '<div class="row-between"><span>VAT</span><span>'+money(vat)+'</span></div>' +
+      '<div class="row-between"><span>'+money(rate)+' \u00d7 '+qty+' coupons</span><span>'+money(amount)+'</span></div>' +
+      (vat>0?'<div class="row-between"><span>VAT</span><span>'+money(vat)+'</span></div>':'') +
       '<div class="row-between grand"><span>Total</span><span>'+money(total)+'</span></div>' +
       (advUsed>0?'<div class="row-between"><span>Advance Used</span><span class="bold" style="color:var(--green)">\u2212 '+money(advUsed)+'</span></div>':'') +
-      '<div class="row-between"><span>'+(payMode==='Credit'?'Added to Due':'Cash to Take')+'</span><span class="bold">'+money(Math.max(0,total-advUsed))+'</span></div>' +
+      '<div class="row-between"><span>'+(payMode==='Credit'?'Added to Due':'Cash to Take')+'</span><span class="bold">'+money(cashPart)+'</span></div>' +
       (advAmt>0?'<div class="row-between"><span>Advance Left</span><span class="bold" style="color:var(--green)">'+money(Math.max(0,advAmt-advUsed))+'</span></div>':'');
+    var saveBtn=document.getElementById('cp-save-btn');
+    if(saveBtn&&!saveBtn.disabled)
+      saveBtn.textContent=qty>0?'SAVE \u00b7 '+money(cashPart):'SAVE COUPONS';
     var from=num(document.getElementById('cp-serial').value);
     document.getElementById('cp-serial-to').value = from? (from+qty+num(freeEl.value)-1) : '';
   }
-  custEl.addEventListener('change',function(){
-    var opt=custEl.options[custEl.selectedIndex];
-    if(opt&&opt.dataset.rate) rateEl.value=opt.dataset.rate;
-    refresh();
-  });
   [qtyEl,freeEl,rateEl].forEach(function(el){el.addEventListener('input',refresh);});
   document.getElementById('cp-paymode').addEventListener('change',refresh);
   document.getElementById('cp-vat').addEventListener('input',refresh);
   document.getElementById('cp-serial').addEventListener('input',refresh);
   refresh();
   document.getElementById('coupon-form').addEventListener('submit',function(e){
-    e.preventDefault(); var d=formData(e.target), cust=custById(d.customerId);
+    e.preventDefault();
+    var saveBtn=document.getElementById('cp-save-btn');
+    if(saveBtn&&saveBtn.disabled) return; /* double tap = double entry nahi */
+    var d=formData(e.target), cust=custById(d.customerId);
     if(!cust){ toast('Select a customer'); return; }
     var qty=num(d.paidQty), free=num(d.freeQty), rate=num(d.rate);
-    if(qty<=0){ toast('Enter paid coupons'); return; }
+    if(qty<=0){ toast('Enter paid coupons'); qtyEl.focus(); return; }
+    if(saveBtn){ saveBtn.disabled=true; saveBtn.textContent='SAVING\u2026'; }
+    if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
     var amount=rate*qty, vat=amount*num(d.vatRate)/100, total=amount+vat;
     var advUsed=advanceUsedFor(cust,total);
     var cashPart=Math.max(0,total-advUsed);
@@ -7932,15 +8002,15 @@ function couponForm(customerId){
     if(d.payMode==='Credit'){ cust.balance=(cust.balance||0)+total; snapBalance(cust); }
     else{
       applyAdvanceUsed(cust,advUsed);
-      if(cashPart>0) addCash(rec.date,'in',cashPart,'Coupon Sale',cust.name+' · '+qty+' coupons');
+      if(cashPart>0) addCash(rec.date,'in',cashPart,'Coupon Sale',cust.name+' \u00b7 '+qty+' coupons');
     }
     rec.remainingAfter=cust.couponsRemaining;
-    logAudit('Created','Coupon sale',cust.name+' · '+money(rate)+' × '+qty+' = '+money(amount));
+    logAudit('Created','Coupon sale',cust.name+' \u00b7 '+money(rate)+' \u00d7 '+qty+' = '+money(amount));
     save(); render();
-    openSheet('<h2>Coupons Sold</h2><div class="sub">'+esc(cust.name)+'</div>' +
-      '<div class="calc-box">'+money(rate)+' × '+qty+' coupons = '+money(amount)+'</div>' +
+    openSheet('<h2>\u2713 Coupons Sold</h2><div class="sub">'+esc(cust.name)+'</div>' +
+      '<div class="calc-box">'+money(rate)+' \u00d7 '+qty+' coupons = '+money(amount)+'</div>' +
       '<div class="summary-box"><div class="row-between"><span>Free leaflets</span><b>'+free+'</b></div>' +
-      '<div class="row-between"><span>VAT</span><span>'+money(vat)+'</span></div>' +
+      (vat>0?'<div class="row-between"><span>VAT</span><span>'+money(vat)+'</span></div>':'') +
       '<div class="row-between grand"><span>Total</span><span>'+money(total)+'</span></div>' +
       (advUsed>0?'<div class="row-between"><span>Advance Used</span><b style="color:var(--green)">'+money(advUsed)+'</b></div>':'') +
       '<div class="row-between"><span>'+(d.payMode==='Credit'?'Added to Due':'Cash Taken')+'</span><b>'+money(cashPart)+'</b></div>' +
@@ -7949,8 +8019,9 @@ function couponForm(customerId){
       '<div class="actions"><button class="btn magenta" onclick="couponPdf(\''+rec.id+'\',\'download\')">Download PDF</button>' +
       '<button class="btn blue" onclick="couponPdf(\''+rec.id+'\',\'share\')">Share PDF</button></div>' +
       '<div class="actions">'+(cust.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(cust.phone,couponText(rec))+'">WhatsApp Receipt</a>':'') +
+      '<button class="btn ghost" onclick="couponForm(\''+cust.id+'\')">Sell More</button>' +
       '<button class="btn ghost" onclick="closeSheet()">Close</button></div>');
-    toast('Coupons saved');
+    toast('Coupons saved \u2713');
   });
 }
 function couponText(x){
@@ -7960,7 +8031,7 @@ function couponText(x){
     '\nTotal: '+money(x.total)+
     ((x.advanceUsed||0)>0?'\nAdvance used: '+money(x.advanceUsed):'')+
     '\nCoupons remaining: '+(c?c.couponsRemaining||0:0)+
-    (c&&((s.advanceUsed||0)>0||advanceOf(c)>0.005)?'\nAdvance left: '+money(advanceOf(c)):'');
+    (c&&((x.advanceUsed||0)>0||advanceOf(c)>0.005)?'\nAdvance left: '+money(advanceOf(c)):'');
 }
 
 function collectionText(x){
