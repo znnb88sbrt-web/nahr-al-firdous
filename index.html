@@ -3380,6 +3380,8 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
 #cp-save-btn:disabled{opacity:.65}
 /* Coupon entry delete: har row par saaf red button, More ke andar nahi */
 .cp-del svg{width:18px;height:18px;flex:none}
+/* Sale Edit/Delete: har sale par saaf button, More ke andar nahi */
+.sale-row-actions .btn{min-height:48px;font-weight:800}
 .cp-del-hint{font-size:12.5px;color:var(--muted);font-weight:600;margin:-2px 2px 9px}
 /* Coupons clear: upar total remaining with customers, phir har
    customer ko kitne issued hue aur kitne baaki hain — bara number. */
@@ -5559,7 +5561,9 @@ function showCreditGiven(){
       '<div class="meta">Balance now: <b>'+money(c?c.balance||0:0)+'</b>'+(c&&c.area?' \u00b7 '+esc(c.area):'')+'</div></div>' +
       '<div class="bal">'+money(e.amount)+'<div class="small">credit</div></div></div>' +
       '<div class="actions">' +
-      (e.kind==='sale'?'<button class="btn ghost" onclick="showInvoice(\''+e.id+'\')">Invoice</button>':'') +
+      (e.kind==='sale'?'<button class="btn ghost" onclick="showInvoice(\''+e.id+'\')">Invoice</button>' +
+        '<button class="btn blue cp-del" onclick="editSaleForm(\''+e.id+'\')">'+icon('edit')+'Edit Sale</button>' +
+        '<button class="btn danger cp-del" onclick="deleteRecord(\'sale\',\''+e.id+'\')">'+icon('trash')+'Delete Sale</button>':'') +
       (c&&(c.balance||0)>0?'<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take Money</button>':'') +
       '</div></div>';
   }).join('');
@@ -6612,10 +6616,11 @@ function applyAdvanceCollection(sale,cust,amount,date){
 }
 function reverseDueCollection(sale,cust){
   if(!sale||(!sale.dueCollected&&!sale.advanceReceived)) return;
-  if(cust) cust.balance=(cust.balance||0)+sale.dueCollected;
+  if(cust) cust.balance=(cust.balance||0)+num(sale.dueCollected);
   if(sale.collectionId)
     S.collections=S.collections.filter(function(x){return x.id!==sale.collectionId;});
-  removeCashMatch('Collection',sale.dueCollected,sale.date,cust?cust.name:'');
+  if(num(sale.dueCollected)>0)
+    removeCashMatch('Collection',num(sale.dueCollected),sale.date,cust?cust.name:'');
   sale.dueCollected=0; sale.collectionId='';
   if(sale&&sale.advanceReceived){
     if(cust) cust.balance=(cust.balance||0)+sale.advanceReceived;
@@ -7154,6 +7159,7 @@ function dashboardHtml(){
     /* ---- recent sales timeline ---- */
     '<div class="d-head sales-head"><span class="t">Sales · '+esc(r.label)+'</span>' +
       '<button type="button" class="d-link" onclick="go(\'delivery\')">All ›</button></div>' +
+    (recent.length?'<div class="cp-del-hint">Wrong sale? Tap a sale \u2014 <b>Edit Sale</b> and <b>Delete Sale</b> are inside.</div>':'') +
     (recent.length
       ? '<div class="d-sales">'+recent.map(function(s){
           var c=custById(s.customerId), name=c?c.name:'Customer';
@@ -7197,12 +7203,13 @@ function saleRow(s){
   return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
     '<div class="meta">Bill #'+s.no+' · '+fmtDate(s.date)+' · '+s.qty+' full · '+s.emptyReturned+' empty returned · '+esc(s.payMode)+'</div></div>' +
     '<div class="bal '+(s.balanceDue>0?'':'ok')+'">'+money(s.total)+(s.balanceDue>0?'<div class="small">Due '+money(s.balanceDue)+'</div>':'')+'</div></div>' +
-    '<div class="actions"><button class="btn ghost" onclick="showInvoice(\''+s.id+'\')">Invoice</button>' +
+    '<div class="actions sale-row-actions"><button class="btn ghost" onclick="showInvoice(\''+s.id+'\')">Invoice</button>' +
+    '<button class="btn blue cp-del" onclick="editSaleForm(\''+s.id+'\')" aria-label="Edit sale bill '+s.no+'">'+icon('edit')+'Edit Sale</button>' +
+    '<button class="btn danger cp-del" onclick="deleteRecord(\'sale\',\''+s.id+'\')" aria-label="Delete sale bill '+s.no+'">'+icon('trash')+'Delete Sale</button>' +
     (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,invoiceText(s))+'">WhatsApp</a>':'') +
     '</div>' +
     '<details class="more-fields" style="margin:8px 0 0"><summary>More</summary><div class="actions">' +
     '<button class="btn magenta" onclick="invoicePdf(\''+s.id+'\',\'download\')">PDF</button>' +
-    '<button class="btn danger" onclick="deleteRecord(\'sale\',\''+s.id+'\')">Delete</button>' +
     '</div></details></div>';
 }
 
@@ -7841,7 +7848,7 @@ function customerDetail(id){
   var c=custById(id); if(!c) return;
   var st=customerStats(c), wa=custWhatsApp(c), phone=c.phone||wa;
   var events=[];
-  S.sales.filter(function(s){return s.customerId===id;}).forEach(function(s){events.push({date:s.date,text:'Sale Bill #'+s.no+' · '+s.qty+' full, '+s.emptyReturned+' empty · '+s.payMode+((s.advanceUsed||0)>0?' · Advance used '+money(s.advanceUsed):'')+((s.advanceReceived||0)>0?' · Advance received '+money(s.advanceReceived):''),amount:s.total,due:s.balanceDue});});
+  S.sales.filter(function(s){return s.customerId===id;}).forEach(function(s){events.push({date:s.date,saleId:s.id,text:'Sale Bill #'+s.no+' · '+s.qty+' full, '+s.emptyReturned+' empty · '+s.payMode+((s.advanceUsed||0)>0?' · Advance used '+money(s.advanceUsed):'')+((s.advanceReceived||0)>0?' · Advance received '+money(s.advanceReceived):''),amount:s.total,due:s.balanceDue});});
   S.collections.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,text:'Collection · '+x.mode+((x.advanceReceived||0)>0?' · Advance received '+money(x.advanceReceived):''),amount:-x.amount});});
   S.couponSales.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,text:'Coupons sold · '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate)+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total});});
   (S.smallSales||[]).filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,text:(x.productName||'Small Bottle')+' sale · '+x.qty+' × '+money(x.rate)+' · '+(x.payMode||'Cash')+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total,due:x.payMode==='Credit'?Math.max(0,(x.total||0)-(x.advanceUsed||0)):0});});
@@ -7944,7 +7951,7 @@ function customerDetail(id){
         ' \u00b7 Coupons used '+sumBy(pSales,function(x){return x.couponUsed||0;})+
         ' \u00b7 Records '+pe.length+'</div></div>' +
         (pe.length?'<div class="table-wrap" style="box-shadow:none;border:1px solid var(--line)"><table><tr><th>Date</th><th>Detail</th><th class="num">Amount</th></tr>'+
-          pe.map(function(ev){return '<tr><td style="white-space:nowrap">'+fmtDate(ev.date)+'</td><td>'+esc(ev.text)+'</td><td class="num">'+(ev.amount?money(ev.amount):'\u2014')+'</td></tr>';}).join('')+'</table></div>'
+          pe.map(function(ev){return '<tr><td style="white-space:nowrap">'+fmtDate(ev.date)+'</td><td>'+(ev.saleId?'<button type="button" onclick="showInvoice(\''+ev.saleId+'\')" style="background:none;border:none;padding:0;font:inherit;color:var(--navy);font-weight:700;text-align:left;cursor:pointer">'+esc(ev.text)+' \u203a</button>':esc(ev.text))+'</td><td class="num">'+(ev.amount?money(ev.amount):'\u2014')+'</td></tr>';}).join('')+'</table></div>'
           :'<p class="muted">No transactions in this period \u2014 '+esc(r.label)+'. Select From \u2013 To to view.</p>');
     })() +
     pdfButtons("customerDetailPdf('"+c.id+"',",'Customer History PDF \u00b7 '+esc(dateRange().short)) +
@@ -8383,6 +8390,182 @@ function saleFormFull(customerId,orderId){
     toast('Bill #'+sale.no+' saved'+(advUsed>0?' \u00b7 Advance used '+money(advUsed)+' \u00b7 '+advanceLeftText(advanceOf(cust)):'')+' \u00b7 In vehicle: '+bottleFlowStats(sale.date,sale.date).remainingFull+' full remaining, '+bottleFlowStats(sale.date,sale.date).emptyInVehicle+' empty');
   });
 }
+/* ================= EDIT SALE =================
+   Galat sale ho jaye to Edit Sale: customer, bottles, empty, rate,
+   date, Cash/Coupon/Credit, coupons used, money paid — sab change
+   ho sakta hai. Save par purani sale ka asar pehle pura wapas hota
+   hai (bottles, coupons, credit, advance, cash, stock), phir nayi
+   values lagti hain, is liye hisaab hamesha sahi rehta hai. Bill
+   number wohi rehta hai. Delete Sale bhi isi sheet me hai. */
+function reverseSaleEffects(s){
+  var c=custById(s.customerId);
+  reverseDueCollection(s,c);
+  if(c){ c.bottlesHeld=num(c.bottlesHeld)-num(s.qty)+num(s.emptyReturned);
+    if(s.couponUsed) c.couponsRemaining=num(c.couponsRemaining)+num(s.couponUsed);
+    c.balance=num(c.balance)-num(s.balanceDue)-num(s.advanceUsed); snapBalance(c); }
+  S.stock.full+=num(s.qty); S.stock.empty-=num(s.emptyReturned);
+  var cashAmt=s.cashAdded!=null?s.cashAdded:s.paid;
+  if(cashAmt>0) removeCashMatch('Sale',cashAmt,s.date,'Bill #'+s.no);
+  return c;
+}
+/* Customer balance jaisa sale se pehle tha (edit preview ke liye) */
+function saleBalanceBefore(s,c){
+  return Math.round((num(c&&c.balance)-num(s.balanceDue)-num(s.advanceUsed)+
+    num(s.dueCollected)+num(s.advanceReceived))*100)/100;
+}
+function editSaleForm(saleId){
+  var s=S.sales.find(function(x){return x.id===saleId;}); if(!s) return;
+  var c0=custById(s.customerId);
+  var modes=[['Cash','Money now'],['Coupon','Use coupons'],['Credit','Pay later']];
+  if(['Cash','Coupon','Credit'].indexOf(s.payMode)<0) modes.push([s.payMode,'Same as before']);
+  var vatRate=num(s.amount)>0?Math.round(num(s.vat)/num(s.amount)*10000)/100:num(S.settings.vatRate);
+  openSheet('<h2>Edit Sale · Bill #'+s.no+'</h2>' +
+    '<div class="sub">'+esc(c0?c0.name:'Customer')+' · '+fmtDate(s.date)+' · '+money(s.total)+
+    ' — change anything. Bottles, coupons, credit, advance and cash fix automatic.</div>' +
+    '<form id="edit-sale-form">' +
+    field('Customer','<select name="customerId" id="edit-sale-customer">'+customerOptions(s.customerId)+'</select>') +
+    '<div class="field-row">' +
+      field('Full bottles given','<input name="qty" id="edit-sale-qty" type="number" inputmode="numeric" step="1" min="0" max="999" value="'+num(s.qty)+'" required />') +
+      field('Empty bottles taken back','<input name="emptyReturned" id="edit-sale-empty" type="number" inputmode="numeric" step="1" min="0" max="999" value="'+num(s.emptyReturned)+'" />') +
+    '</div>' +
+    '<div class="field-row">' +
+      field('Price for 1 bottle (AED)','<input name="rate" id="edit-sale-rate" type="number" step="0.25" min="0" value="'+num(s.rate)+'" />') +
+      field('Date','<input name="date" id="edit-sale-date" type="date" value="'+esc(s.date||todayStr())+'" />') +
+    '</div>' +
+    field('Payment','<div class="seg pay-seg" id="edit-sale-payseg">' +
+      modes.map(function(m){
+        return '<button type="button" data-mode="'+esc(m[0])+'" class="'+(s.payMode===m[0]?'active':'')+'">'+esc(m[0])+'<small>'+esc(m[1])+'</small></button>';
+      }).join('') + '</div>') +
+    '<input type="hidden" name="payMode" id="edit-sale-paymode" value="'+esc(s.payMode||'Cash')+'" />' +
+    '<div class="field-row">' +
+      field('Coupons used','<input name="couponUsed" id="edit-sale-coupons" type="number" inputmode="numeric" step="1" min="0" value="'+num(s.couponUsed)+'" />') +
+      field('Money paid now (AED)','<input name="paid" id="edit-sale-paid" type="number" inputmode="decimal" step="0.01" min="0" value="'+num(s.paid)+'" />') +
+    '</div>' +
+    '<div class="summary-box" id="edit-sale-summary"></div>' +
+    '<div class="actions sale-row-actions">' +
+      '<button type="button" class="btn danger cp-del" onclick="deleteRecord(\'sale\',\''+s.id+'\')">'+icon('trash')+'Delete Sale</button>' +
+    '</div>' +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="showInvoice(\''+s.id+'\')">Cancel</button>' +
+    '<button class="btn magenta" type="submit">SAVE CHANGES</button></div></form>');
+  var qtyEl=document.getElementById('edit-sale-qty'), emptyEl=document.getElementById('edit-sale-empty'),
+      rateEl=document.getElementById('edit-sale-rate'), custEl=document.getElementById('edit-sale-customer'),
+      paidEl=document.getElementById('edit-sale-paid'), coupEl=document.getElementById('edit-sale-coupons'),
+      modeEl=document.getElementById('edit-sale-paymode');
+  var emptyTouched=num(s.emptyReturned)!==num(s.qty), couponWarned='';
+  function totals(){
+    var qty=num(qtyEl.value), rate=num(rateEl.value), amount=Math.round(qty*rate*100)/100;
+    var vat=Math.round(amount*vatRate)/100;
+    var total=Math.round((amount+vat+num(s.roundOff)+num(s.smallAmount))*100)/100;
+    return {qty:qty,rate:rate,amount:amount,vat:vat,total:total};
+  }
+  /* Preview: balance/advance/coupons jaisay purani sale wapas honay
+     ke baad hon gay — save par bilkul yehi hisaab lagta hai. */
+  function preview(){
+    var cust=custById(custEl.value), t=totals(), mode=modeEl.value, paid=num(paidEl.value);
+    var balBefore=cust?(cust.id===s.customerId?saleBalanceBefore(s,cust):num(cust.balance)):0;
+    var advBefore=Math.max(0,-balBefore), dueBefore=Math.max(0,balBefore);
+    var couponsBefore=cust?num(cust.couponsRemaining)+(cust.id===s.customerId?num(s.couponUsed):0):0;
+    var advUsed=mode!=='Coupon'?Math.round(Math.min(advBefore,t.total)*100)/100:0;
+    var due=mode==='Coupon'?0:Math.max(0,Math.round((t.total-paid-advUsed)*100)/100);
+    var excess=Math.max(0,Math.round((paid-(mode==='Coupon'?0:Math.max(0,t.total-advUsed)))*100)/100);
+    var dueTaken=Math.min(excess,dueBefore), advNew=Math.max(0,Math.round((excess-dueTaken)*100)/100);
+    return {cust:cust,t:t,mode:mode,paid:paid,balBefore:balBefore,advBefore:advBefore,
+      dueBefore:dueBefore,couponsBefore:couponsBefore,advUsed:advUsed,due:due,
+      dueTaken:dueTaken,advNew:advNew,
+      advLeft:Math.max(0,Math.round((advBefore-advUsed+advNew)*100)/100)};
+  }
+  function refresh(){
+    var p=preview(), t=p.t;
+    document.getElementById('edit-sale-summary').innerHTML =
+      '<div class="row-between"><span>Amount ('+t.qty+' × '+money(t.rate)+')</span><span>'+money(t.amount)+'</span></div>' +
+      (t.vat?'<div class="row-between"><span>VAT</span><span>'+money(t.vat)+'</span></div>':'') +
+      (num(s.smallAmount)?'<div class="row-between"><span>'+esc(s.smallProductName||'Small Bottle')+'</span><span>'+money(s.smallAmount)+'</span></div>':'') +
+      '<div class="row-between grand"><span>Total</span><span>'+money(t.total)+'</span></div>' +
+      (p.advUsed>0?'<div class="row-between"><span>Advance Used</span><span class="bold" style="color:var(--green)">− '+money(p.advUsed)+'</span></div>':'') +
+      '<div class="row-between"><span>Money Paid Now</span><span>'+money(p.paid)+'</span></div>' +
+      (p.dueTaken>0?'<div class="row-between"><span>Old due cleared</span><span class="bold" style="color:var(--green)">'+money(p.dueTaken)+'</span></div>':'') +
+      (p.advNew>0?'<div class="row-between"><span>Advance received</span><span class="bold" style="color:var(--green)">'+money(p.advNew)+'</span></div>':'') +
+      '<div class="row-between"><span>Balance Due</span><span class="bold" style="color:'+(p.due>0?'var(--red)':'var(--green)')+'">'+money(p.due)+'</span></div>' +
+      ((p.advBefore>0||p.advNew>0)?'<div class="row-between"><span>Advance Left</span><span class="bold" style="color:var(--green)">'+money(p.advLeft)+'</span></div>':'') +
+      (num(coupEl.value)>0?'<div class="row-between"><span>Coupons left after</span><span class="bold">'+Math.max(0,p.couponsBefore-num(coupEl.value))+'</span></div>':'') +
+      (p.due>0&&p.mode==='Cash'
+        ? '<button type="button" class="btn sale block" id="edit-sale-paid-full" style="margin-top:10px">Paid Full · '+money(Math.max(0,t.total-p.advUsed))+'</button>' : '');
+    var pf=document.getElementById('edit-sale-paid-full');
+    if(pf) pf.addEventListener('click',function(){
+      paidEl.value=Math.max(0,preview().t.total-preview().advUsed).toFixed(2); refresh();
+    });
+  }
+  qtyEl.addEventListener('input',function(){
+    if(!emptyTouched) emptyEl.value=qtyEl.value;
+    if(modeEl.value==='Coupon') coupEl.value=num(qtyEl.value);
+    couponWarned=''; refresh();
+  });
+  emptyEl.addEventListener('input',function(){ emptyTouched=true; refresh(); });
+  [rateEl,paidEl,coupEl].forEach(function(el){ el.addEventListener('input',function(){ couponWarned=''; refresh(); }); });
+  custEl.addEventListener('change',function(){
+    var cc=custById(custEl.value);
+    if(cc&&cc.id!==s.customerId) rateEl.value=num(cc.rate);
+    couponWarned=''; refresh();
+  });
+  document.querySelectorAll('#edit-sale-payseg button').forEach(function(b){
+    b.addEventListener('click',function(){
+      modeEl.value=b.dataset.mode;
+      document.querySelectorAll('#edit-sale-payseg button').forEach(function(x){x.classList.toggle('active',x===b);});
+      var t=totals(), p=preview();
+      if(modeEl.value==='Cash'){ paidEl.value=Math.max(0,t.total-p.advUsed).toFixed(2); coupEl.value=0; }
+      else if(modeEl.value==='Coupon'){ coupEl.value=t.qty; paidEl.value=0; }
+      else if(modeEl.value==='Credit'){ paidEl.value=0; coupEl.value=0; }
+      couponWarned=''; refresh();
+    });
+  });
+  refresh();
+  document.getElementById('edit-sale-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var cust=custById(custEl.value);
+    if(!cust){ toast('Select a customer first'); return; }
+    var t=totals(), qty=t.qty, empty=num(emptyEl.value), mode=modeEl.value,
+        paid=num(paidEl.value), couponUsed=num(coupEl.value),
+        date=document.getElementById('edit-sale-date').value||s.date||todayStr();
+    if(qty<=0){ toast('How many full bottles? Type the quantity'); qtyEl.focus(); return; }
+    var p=preview();
+    if(couponUsed>p.couponsBefore){
+      var sig=couponUsed+'|'+p.couponsBefore;
+      if(couponWarned!==sig){ couponWarned=sig;
+        toast('Warning: only '+p.couponsBefore+' coupon(s) left, this sale needs '+couponUsed+' — change coupons or tap SAVE CHANGES again to confirm');
+        return; }
+    }
+    var cashLike=['Cheque','Bank Transfer','Card'].indexOf(mode)<0;
+    /* 1) Purani sale pura wapas, 2) nayi values lagao */
+    reverseSaleEffects(s);
+    var advUsed=mode!=='Coupon'?advanceUsedFor(cust,t.total):0;
+    var due=mode==='Coupon'?0:Math.max(0,Math.round((t.total-paid-advUsed)*100)/100);
+    var excess=cashLike?Math.max(0,Math.round((paid-(mode==='Coupon'?0:Math.max(0,t.total-advUsed)))*100)/100):0;
+    var dueTakenAmt=Math.min(excess,dueOf(cust));
+    var advNewAmt=Math.max(0,Math.round((excess-dueTakenAmt)*100)/100);
+    var cashAdded=cashLike?Math.max(0,Math.round((paid-dueTakenAmt-advNewAmt)*100)/100):paid;
+    s.customerId=cust.id; s.date=date; s.qty=qty; s.emptyReturned=empty;
+    s.rate=t.rate; s.amount=t.amount; s.vat=t.vat; s.total=t.total;
+    s.payMode=mode; s.paid=paid; s.couponUsed=couponUsed; s.balanceDue=due;
+    s.advanceUsed=advUsed; s.cashAdded=cashAdded;
+    s.dueCollected=0; s.collectionId=''; s.advanceReceived=0; s.advanceCollectionId='';
+    s.editedAt=new Date().toISOString();
+    cust.bottlesHeld=num(cust.bottlesHeld)+qty-empty;
+    if(couponUsed) cust.couponsRemaining=Math.max(0,num(cust.couponsRemaining)-couponUsed);
+    if(due>0) cust.balance=num(cust.balance)+due;
+    applyAdvanceUsed(cust,advUsed); snapBalance(cust);
+    S.stock.full-=qty; S.stock.empty+=empty;
+    if(cashAdded>0&&cashLike) addCash(date,'in',cashAdded,'Sale','Bill #'+s.no+' · '+cust.name);
+    if(dueTakenAmt>0) applyDueCollection(s,cust,dueTakenAmt,date);
+    if(advNewAmt>0) applyAdvanceCollection(s,cust,advNewAmt,date);
+    s.bottlesWithCustomer=cust.bottlesHeld; s.customerBalance=cust.balance||0;
+    if(s.orderId){ var o=S.orders.find(function(x){return x.id===s.orderId;});
+      if(o){ o.status='delivered'; o.emptiesReturned=empty; o.couponUsed=couponUsed; o.saleId=s.id; } }
+    logAudit('Edited','Sale','Bill #'+s.no+' · '+cust.name+' · '+qty+' bottles · '+money(t.total)+' · '+mode);
+    save(); render(); showInvoice(s.id);
+    toast('Bill #'+s.no+' updated ✓ · '+cust.name+' · '+money(t.total)+
+      (due>0?' · Due '+money(due):' · Nothing due'));
+  });
+}
 function invoiceText(s){
   var c=custById(s.customerId);
   return S.settings.business+' — Tax Invoice #'+s.no+'\nDate: '+fmtDate(s.date)+'\nCustomer: '+(c?c.name:'')+
@@ -8427,9 +8610,10 @@ function showInvoice(saleId){
     '<div class="row-between"><span>Balance Due</span><b style="color:'+(s.balanceDue>0?'var(--red)':'var(--green)')+'">'+money(s.balanceDue)+'</b></div>' +
     (c&&((s.advanceUsed||0)>0||advanceOf(c)>0.005)?'<div class="row-between"><span>Advance Left</span><b style="color:var(--green)">'+money(advanceOf(c))+'</b></div>':'') +
     '</div></div>' +
-    '<div class="actions"><button class="btn magenta" onclick="invoicePdf(\''+s.id+'\',\'download\')">Download PDF</button>' +
+    '<div class="actions sale-row-actions"><button class="btn magenta" onclick="invoicePdf(\''+s.id+'\',\'download\')">Download PDF</button>' +
     (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,invoiceText(s))+'">WhatsApp Invoice</a>':'') +
-
+    '<button class="btn blue cp-del" onclick="editSaleForm(\''+s.id+'\')">'+icon('edit')+'Edit Sale</button>' +
+    '<button class="btn danger cp-del" onclick="deleteRecord(\'sale\',\''+s.id+'\')">'+icon('trash')+'Delete Sale</button>' +
     '<button class="btn ghost" onclick="closeSheet()">Close</button></div>';
   openSheet(html);
 }
@@ -12007,8 +12191,12 @@ function deleteRecord(kind,id){
   var labels={sale:'this sale bill',collection:'this collection',coupon:'this coupon sale',order:'this order',
     expense:'this expense',purchase:'this purchase',invoice:'this invoice',service:'this service request',
     dispenserService:'this dispenser service record',stockLoad:'this stock document'};
-  confirmAction('Delete '+(labels[kind]||'this record')+'?',
-    'This cannot be undone. Balances and stock will be adjusted back where needed.','Confirm Delete',function(){
+  var saleRec=kind==='sale'?S.sales.find(function(x){return x.id===id;}):null;
+  var saleCust=saleRec?custById(saleRec.customerId):null;
+  confirmAction(saleRec?'Delete Bill #'+saleRec.no+'?':'Delete '+(labels[kind]||'this record')+'?',
+    saleRec?((saleCust?saleCust.name+' \u00b7 ':'')+fmtDate(saleRec.date)+' \u00b7 '+saleRec.qty+' bottle(s) \u00b7 '+money(saleRec.total)+' \u00b7 '+saleRec.payMode+
+      '. Bottles, coupons, credit, advance and cash go back automatic. This cannot be undone.')
+    :'This cannot be undone. Balances and stock will be adjusted back where needed.','Confirm Delete',function(){
     if(kind==='sale'){
       var s=S.sales.find(function(x){return x.id===id;}); if(!s) return;
       var c=custById(s.customerId);
