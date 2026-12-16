@@ -7787,7 +7787,7 @@ function customersListPdf(mode){
           ['Total Credit',money(sumBy(rows,function(r){return Math.max(0,r.credit);}))],
           ['Total Advance',money(sumBy(rows,function(r){return Math.max(0,-r.credit);}))]],
     head:['Customer','Area','Phone / WhatsApp','Delivery Days','Bottles','Dispenser','Rate','Payment','Coupons Left','Last Delivery','Credit / Advance'],
-    widths:[1.9,1,1.35,1.35,0.7,0.85,0.8,0.9,0.9,1.05,1],
+    widths:[2.15,0.9,1.05,1.12,0.72,0.88,0.85,0.85,0.82,1,1.33],
     align:['left','left','left','left','right','right','right','left','right','left','right'],
     rows:pdfRowsOrEmpty(rows.map(function(r){
       var phone=r.c.phone||'', wa=r.c.whatsapp||'';
@@ -11156,8 +11156,73 @@ function buildPdf(doc, logo){
   var pages=[], ops=[], y=0;
   function rgb(hex){ var n=parseInt(hex.slice(1),16); return (((n>>16)&255)/255).toFixed(3)+' '+(((n>>8)&255)/255).toFixed(3)+' '+((n&255)/255).toFixed(3); }
   function Y(yy){ return (H-yy).toFixed(1); }
-  var FONTW={F1:0.52,F2:0.62,F3:0.64,F4:0.50,F5:0.52};
-  function textW(str,size,font,tracking){ return String(str).length*(size*(FONTW[font]||0.52)+(tracking||0)); }
+  /* Real per-letter widths (Helvetica / Helvetica-Bold / Times), so
+     "does it fit?" is answered honestly - the old average width let
+     wide words overflow and forced the '..' cuts Jawad complained
+     about. Nothing in a PDF is shortened any more: text wraps to
+     the next line, or shrinks a little, but it always shows whole. */
+  var CHARW={
+    F1:{a:.556,b:.556,c:.5,d:.556,e:.556,f:.278,g:.556,h:.556,i:.222,j:.222,k:.5,l:.222,m:.833,n:.556,o:.556,p:.556,q:.556,r:.333,s:.5,t:.278,u:.556,v:.5,w:.722,x:.5,y:.5,z:.5,
+        A:.667,B:.667,C:.722,D:.722,E:.667,F:.611,G:.778,H:.722,I:.278,J:.5,K:.667,L:.556,M:.833,N:.722,O:.778,P:.667,Q:.778,R:.722,S:.667,T:.611,U:.722,V:.667,W:.944,X:.667,Y:.667,Z:.611},
+    F2:{a:.556,b:.611,c:.556,d:.611,e:.611,f:.278,g:.611,h:.611,i:.278,j:.278,k:.556,l:.278,m:.889,n:.611,o:.611,p:.611,q:.611,r:.389,s:.556,t:.333,u:.611,v:.556,w:.722,x:.556,y:.556,z:.5,
+        A:.722,B:.722,C:.722,D:.722,E:.667,F:.611,G:.778,H:.722,I:.278,J:.556,K:.722,L:.611,M:.833,N:.722,O:.778,P:.667,Q:.778,R:.722,S:.667,T:.611,U:.722,V:.667,W:.944,X:.667,Y:.667,Z:.611},
+    F3:{a:.556,b:.556,c:.5,d:.556,e:.556,f:.333,g:.556,h:.611,i:.333,j:.333,k:.556,l:.333,m:.889,n:.611,o:.556,p:.611,q:.611,r:.389,s:.5,t:.333,u:.611,v:.556,w:.778,x:.556,y:.556,z:.5,
+        A:.722,B:.722,C:.722,D:.722,E:.667,F:.611,G:.778,H:.722,I:.389,J:.5,K:.778,L:.667,M:.944,N:.722,O:.778,P:.611,Q:.778,R:.722,S:.556,T:.667,U:.722,V:.722,W:1,X:.722,Y:.722,Z:.667},
+    F4:{a:.444,b:.5,c:.444,d:.556,e:.444,f:.333,g:.5,h:.556,i:.278,j:.333,k:.556,l:.278,m:.833,n:.556,o:.5,p:.556,q:.556,r:.333,s:.389,t:.278,u:.556,v:.5,w:.722,x:.5,y:.5,z:.444,
+        A:.722,B:.667,C:.722,D:.722,E:.611,F:.556,G:.722,H:.722,I:.333,J:.389,K:.722,L:.611,M:.889,N:.722,O:.722,P:.556,Q:.722,R:.667,S:.556,T:.611,U:.722,V:.722,W:.944,X:.722,Y:.722,Z:.611}
+  };
+  CHARW.F5=CHARW.F4;
+  function charW(ch,font){
+    var table=CHARW[font]||CHARW.F1;
+    if(table[ch]!=null) return table[ch];
+    if(ch>='0'&&ch<='9') return .556;
+    if(ch===' ') return .278;
+    if('.,:;|!'.indexOf(ch)>=0) return .278;
+    if(ch==='-'||ch==='/') return .333;
+    if(ch==='('||ch===')') return .333;
+    if(ch==="'") return .191;
+    if(ch==='%') return .889;
+    if(ch==='&') return .667;
+    if(ch==='+'||ch==='=') return .584;
+    if(ch==='_') return .556;
+    return .556;
+  }
+  function textW(str,size,font,tracking){
+    var s=String(str==null?'':str), w=0, i;
+    for(i=0;i<s.length;i++) w+=charW(s[i],font);
+    return w*size+s.length*(tracking||0);
+  }
+  /* Largest size (down to minSize) at which the whole string fits. */
+  function fitSize(str,maxW,size,font,tracking,minSize){
+    var s=String(str==null?'':str);
+    if(!s||maxW<=0) return size;
+    var w=textW(s,size,font,tracking);
+    if(w<=maxW) return size;
+    var glyphW=textW(s,1,font,0);
+    var scaled=glyphW>0?(maxW-s.length*(tracking||0))/glyphW:size;
+    return Math.max(minSize||6,Math.floor(scaled*10)/10);
+  }
+  /* Whole text, wrapped word by word; a single word longer than the
+     column is broken across lines - never cut off with '..'. */
+  function wrapText(str,maxW,size,font,tracking){
+    var s=String(str==null?'':str).replace(/\s+/g,' ').trim();
+    if(!s) return [''];
+    if(maxW<8) maxW=8;
+    var lines=[], cur='';
+    s.split(' ').forEach(function(word){
+      var trial=cur?cur+' '+word:word;
+      if(textW(trial,size,font,tracking)<=maxW){ cur=trial; return; }
+      if(cur){ lines.push(cur); cur=''; }
+      while(word.length>1&&textW(word,size,font,tracking)>maxW){
+        var n=1;
+        while(n<word.length&&textW(word.slice(0,n+1),size,font,tracking)<=maxW) n++;
+        lines.push(word.slice(0,n)); word=word.slice(n);
+      }
+      cur=word;
+    });
+    if(cur||!lines.length) lines.push(cur);
+    return lines;
+  }
   function text(x,yy,str,size,font,color,align,tracking){
     var w=textW(str,size,font,tracking);
     var tx=align==='right'?x-w:align==='center'?x-w/2:x;
@@ -11199,11 +11264,6 @@ function buildPdf(doc, logo){
       (cx-d*0.95).toFixed(1)+' '+Y(cy-d*0.05)+' '+cx+' '+Y(cy-d)+' c h f');
     ops.push('1 1 1 rg '+circlePath(cx-d*0.32,cy+d*0.28,d*0.2)+' f');
   }
-  function cellText(str,maxW,size,font,tracking){
-    var s=String(str==null?'':str);
-    var maxChars=Math.max(3,Math.floor(maxW/(size*(FONTW[font]||0.52)+(tracking||0))));
-    return s.length>maxChars? s.slice(0,maxChars-2)+'..' : s;
-  }
   /* emerald header band with the gold wave bottom edge (design 1) */
   var bandL=doc.landscape?126:172, bandR=doc.landscape?104:138;
   function wavePath(dy){
@@ -11229,8 +11289,9 @@ function buildPdf(doc, logo){
       dropBadge(logoCx,logoCy,logoD/2);
     }
     var biz=String(S.settings.business||'Nahr Al Firdous').toUpperCase();
-    var nameY=doc.landscape?100:134, nameSize=doc.landscape?12.5:15;
-    text(logoCx,nameY,cellText(biz,doc.landscape?168:196,nameSize,'F3',0.3),nameSize,'F3',GOLDL,'center',0.3);
+    var nameY=doc.landscape?100:134;
+    var nameSize=fitSize(biz,doc.landscape?168:196,doc.landscape?12.5:15,'F3',0.3,8);
+    text(logoCx,nameY,biz,nameSize,'F3',GOLDL,'center',0.3);
     var dwY=nameY+(doc.landscape?14:16);
     text(logoCx,dwY,'DRINKING WATER',7,'F2','#FFF8E7','center',2.4);
     line(logoCx-92,dwY-2.5,logoCx-70,dwY-2.5,GOLD,0.9);
@@ -11244,42 +11305,68 @@ function buildPdf(doc, logo){
       var yy=sy+i*sGap;
       diamond(sx-10,yy-3,2.6,GOLDL);
       text(sx,yy,pair[0].toUpperCase()+':',7.5,'F2',GOLDL,'left',1);
-      text(sx,yy+13,cellText(pair[1],104,10,'F2'),10,'F2','#FFFFFF');
+      text(sx,yy+13,pair[1],fitSize(pair[1],104,10,'F2',0,7),'F2','#FFFFFF');
     });
     /* big gold serif title, ornament, italic subtitle */
     var title=String(doc.title||'').toUpperCase();
-    var zoneL=doc.landscape?196:200, zoneR=sx-18;
+    var zoneL=doc.landscape?196:200, zoneR=sx-24;
     var titleCx=(zoneL+zoneR)/2, avail=zoneR-zoneL;
-    var tSize=Math.min(doc.landscape?31:33,avail/Math.max(1,title.length*0.66));
-    if(tSize<14) tSize=14;
+    var tSize=fitSize(title,avail,doc.landscape?31:33,'F3',0.4,12);
     var titleY=doc.landscape?60:78;
-    text(titleCx,titleY,cellText(title,avail,tSize,'F3',0.4),tSize,'F3',GOLDL,'center',0.4);
+    text(titleCx,titleY,title,tSize,'F3',GOLDL,'center',0.4);
     ornament(titleCx,titleY+16,Math.min(76,avail/2-6));
-    if(doc.subtitle)
-      text(titleCx,titleY+38,cellText(doc.subtitle,avail+24,12.5,'F4'),12.5,'F4','#FFF8E7','center');
+    if(doc.subtitle){
+      var subSize=fitSize(doc.subtitle,avail,12.5,'F4',0,9.5);
+      if(textW(doc.subtitle,subSize,'F4')<=avail){
+        text(titleCx,titleY+38,doc.subtitle,subSize,'F4','#FFF8E7','center');
+      }else{
+        /* long subtitle: whole, on two lines, never cut */
+        wrapText(doc.subtitle,avail,10.5,'F4').forEach(function(ln,li){
+          text(titleCx,titleY+32+li*14,ln,10.5,'F4','#FFF8E7','center');
+        });
+      }
+    }
     /* details under the header, label : value in columns */
     y=bandL+(doc.landscape?30:36);
     var items=(doc.meta||[]).slice();
     if(items.length){
       var cols=doc.landscape?3:2, gap=20;
-      var colW=(CW-gap*(cols-1))/cols, rowH=19;
-      items.forEach(function(pair,i){
-        var col=i%cols, row=Math.floor(i/cols);
-        var x=M+col*(colW+gap), yy=y+row*rowH;
-        var lab=cellText(String(pair[0]).toUpperCase()+':',colW*0.58,8.5,'F2',0.6);
-        text(x,yy,lab,8.5,'F2',GOLDD,'left',0.6);
-        var lw=textW(lab,8.5,'F2',0.6)+9;
-        text(x+lw,yy,cellText(pair[1],colW-lw,10.5,'F2'),10.5,'F2',INK);
-        line(x,yy+6,x+colW,yy+6,GRID,0.5);
+      var colW=(CW-gap*(cols-1))/cols;
+      /* Label and value both whole: the value shrinks a little to
+         stay on one line, and only wraps (growing its row) when
+         even that is not enough - e.g. the Filter line. */
+      var cells=items.map(function(pair){
+        var lab=String(pair[0]).toUpperCase()+':', val=String(pair[1]==null?'':pair[1]);
+        var labSize=fitSize(lab,colW*0.62,8.5,'F2',0.6,6.5);
+        var lw=textW(lab,labSize,'F2',0.6)+9;
+        var availV=colW-lw, valSize=fitSize(val,availV,10.5,'F2',0,8.5), lines, below=false;
+        if(textW(val,valSize,'F2')<=availV){ lines=[val]; }
+        else if(availV>=70){ valSize=9.5; lines=wrapText(val,availV,valSize,'F2'); }
+        else{ below=true; valSize=9.5; lines=wrapText(val,colW,valSize,'F2'); }
+        var h=(below?13:0)+(lines.length-1)*12+19;
+        return {lab:lab,labSize:labSize,lw:lw,lines:lines,valSize:valSize,below:below,h:h};
       });
-      y+=Math.ceil(items.length/cols)*rowH+14;
+      for(var r0=0;r0<cells.length;r0+=cols){
+        var rowCells=cells.slice(r0,r0+cols);
+        var rowH=Math.max.apply(null,rowCells.map(function(c){return c.h;}));
+        rowCells.forEach(function(c,ci){
+          var x=M+ci*(colW+gap);
+          text(x,y,c.lab,c.labSize,'F2',GOLDD,'left',0.6);
+          var vx=c.below?x:x+c.lw, vy=y+(c.below?13:0);
+          c.lines.forEach(function(ln,li){ text(vx,vy+li*12,ln,c.valSize,'F2',INK); });
+          line(x,y+rowH-13,x+colW,y+rowH-13,GRID,0.5);
+        });
+        y+=rowH;
+      }
+      y+=14;
     }
   }
   function footer(pageNo,totalPages){
     rect(0,H-32,W,32,EM);
     line(0,H-32,W,H-32,GOLD,1.6);
     dropBadge(M+2,H-16,10);
-    text(M+20,H-12,String(S.settings.business||'Nahr Al Firdous').toUpperCase()+'  -  DRINKING WATER',8.5,'F3',GOLDL,'left',1);
+    var footLine=String(S.settings.business||'Nahr Al Firdous').toUpperCase()+'  -  DRINKING WATER';
+    text(M+20,H-12,footLine,fitSize(footLine,CW-120,8.5,'F3',1,6.5),'F3',GOLDL,'left',1);
     text(W-M,H-12,'Page '+pageNo+' of '+totalPages,8.5,'F1','#FFF8E7','right');
   }
   function newPage(withHead){ pages.push(ops); ops=[]; header(); if(withHead!==false) tableHead(); }
@@ -11290,71 +11377,124 @@ function buildPdf(doc, logo){
     var sum=widths.reduce(function(a,b){return a+b;},0), x=M;
     widths.forEach(function(w,i){ colW[i]=CW*w/sum; colX[i]=x; x+=colW[i]; });
   }
+  /* Wide tables (Customers List has 11 columns) get a slightly
+     smaller font so more fits whole on one line; whatever still
+     does not fit wraps and the row grows - never '..' again. */
+  var bodySize=head.length>=10?8:head.length>=8?8.5:9.5;
+  var headSize=head.length>=10?7.5:head.length>=8?8:9;
+  var headTrack=head.length>=8?0.25:0.8;
+  function cellX(i,align){
+    return align==='left'?colX[i]+7:align==='center'?colX[i]+colW[i]/2:colX[i]+colW[i]-7;
+  }
   function tableHead(){
     if(!head.length) return;
-    var hh=26, r=7;
+    var cells=head.map(function(h,i){
+      var label=String(h).toUpperCase(), avail=colW[i]-12, size=headSize;
+      label.split(' ').forEach(function(word){
+        size=Math.min(size,fitSize(word,avail,headSize,'F2',headTrack,5.5));
+      });
+      return {lines:wrapText(label,avail,size,'F2',headTrack),size:size};
+    });
+    var maxLines=Math.max.apply(null,cells.map(function(c){return c.lines.length;}));
+    var hh=Math.max(26,maxLines*11+13), r=7;
     ops.push(rgb(EM)+' rg '+M+' '+Y(y+hh)+' m '+M+' '+Y(y+r)+' l '+M+' '+Y(y)+' '+(M+r*0.55)+' '+Y(y)+' '+(M+r)+' '+Y(y)+
       ' c '+(W-M-r)+' '+Y(y)+' l '+(W-M-r*0.55)+' '+Y(y)+' '+(W-M)+' '+Y(y)+' '+(W-M)+' '+Y(y+r)+
       ' c '+(W-M)+' '+Y(y+hh)+' l h f');
     line(M,y+hh,W-M,y+hh,GOLD,1.6);
-    head.forEach(function(h,i){
+    cells.forEach(function(c,i){
       var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
-      var label=cellText(String(h).toUpperCase(),colW[i]-14,9,'F2',0.8);
-      text(align==='left'?colX[i]+8:colX[i]+colW[i]-8,y+17,label,9,'F2',GOLDL,align,0.8);
+      var firstY=y+hh/2-(c.lines.length-1)*5.5+3.5;
+      c.lines.forEach(function(ln,li){
+        text(cellX(i,align),firstY+li*11,ln,c.size,'F2',GOLDL,align,headTrack);
+      });
     });
     y+=hh;
   }
   header(); tableHead();
   (doc.rows||[]).forEach(function(row,ri){
-    if(y+22>H-52){ newPage(); }
-    rect(M,y,CW,22,ri%2===1?ALT:PAPER);
-    row.forEach(function(cell,i){
-      if(colX[i]==null) return;
-      var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
-      text(align==='left'?colX[i]+8:colX[i]+colW[i]-8,y+15,cellText(cell,colW[i]-14,9.5,'F1'),9.5,'F1',INK,align);
+    var cells=row.map(function(cell,i){
+      if(colX[i]==null) return null;
+      var s=String(cell==null?'':cell), avail=colW[i]-12, size=bodySize, lines=null;
+      if(textW(s,bodySize,'F1')>avail&&s.length<=22){
+        /* short values (AED 5.00, a phone, a date) shrink a touch
+           and stay whole on one line instead of breaking in two */
+        var shrunk=fitSize(s,avail,bodySize,'F1',0,7);
+        if(textW(s,shrunk,'F1')<=avail){ size=shrunk; lines=[s]; }
+      }
+      if(!lines) lines=wrapText(s,avail,bodySize,'F1');
+      return {lines:lines,size:size};
     });
-    y+=22;
+    var maxLines=1;
+    cells.forEach(function(c){ if(c) maxLines=Math.max(maxLines,c.lines.length); });
+    var lineH=bodySize+3, rowH=Math.max(21,maxLines*lineH+9);
+    if(y+rowH>H-52){ newPage(); }
+    rect(M,y,CW,rowH,ri%2===1?ALT:PAPER);
+    cells.forEach(function(c,i){
+      if(!c) return;
+      var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
+      var firstY=y+rowH/2-(c.lines.length-1)*lineH/2+bodySize*0.36;
+      c.lines.forEach(function(ln,li){
+        text(cellX(i,align),firstY+li*lineH,ln,c.size,'F1',INK,align);
+      });
+    });
+    y+=rowH;
     line(M,y,W-M,y,GRID,0.7);
-    colX.forEach(function(cx2,i){ if(i>0) line(cx2,y-22,cx2,y,GRID,0.5); });
-    line(M,y-22,M,y,GRID,0.7); line(W-M,y-22,W-M,y,GRID,0.7);
+    colX.forEach(function(cx2,i){ if(i>0) line(cx2,y-rowH,cx2,y,GRID,0.5); });
+    line(M,y-rowH,M,y,GRID,0.7); line(W-M,y-rowH,W-M,y,GRID,0.7);
   });
   if(doc.totals&&doc.totals.length){
     y+=14;
     var bw=Math.min(doc.landscape?400:344,CW*0.82), bx=W-M-bw, pad=15;
-    var boxH=(doc.totals.length-1)*21+32;
+    /* Labels wrap whole and the row grows; a long value shrinks. */
+    var totalRows=doc.totals.map(function(t,i){
+      var last=i===doc.totals.length-1, val=String(t[1]);
+      var valFont=last?'F3':'F2';
+      var valSize=fitSize(val,bw*0.52,last?14:10.5,valFont,0,last?9.5:8);
+      var vw=textW(val,valSize,valFont);
+      var labAvail=Math.max(80,bw-pad*2-vw-16);
+      var lab=last?String(t[0]).toUpperCase():String(t[0]);
+      var lines=wrapText(lab,labAvail,last?10.5:10,last?'F2':'F1',last?0.5:0);
+      var h=last?Math.max(32,lines.length*13+16):Math.max(21,lines.length*12+9);
+      return {last:last,val:val,valSize:valSize,valFont:valFont,vw:vw,lines:lines,h:h};
+    });
+    var boxH=totalRows.reduce(function(a,r){return a+r.h;},0);
     if(y+boxH>H-56){ newPage(false); }
     var ty=y;
-    doc.totals.forEach(function(t,i){
-      var last=i===doc.totals.length-1, val=String(t[1]);
-      if(last){
+    totalRows.forEach(function(r){
+      if(r.last){
         /* final total: emerald pill with gold edge (design 1) */
-        ops.push(rgb(EM)+' rg '+rrPath(bx,ty,bw,32,9)+' f');
-        ops.push(rgb(GOLD)+' RG 1.2 w '+rrPath(bx,ty,bw,32,9)+' S');
-        var vw=textW(val,14,'F3');
-        var lab=cellText(String(t[0]).toUpperCase(),bw-pad*2-vw-14,10.5,'F2',0.5);
-        text(bx+pad,ty+21,lab,10.5,'F2',GOLDL,'left',0.5);
-        text(W-M-pad,ty+21,val,14,'F3','#FFFFFF','right');
-        ty+=32;
+        ops.push(rgb(EM)+' rg '+rrPath(bx,ty,bw,r.h,9)+' f');
+        ops.push(rgb(GOLD)+' RG 1.2 w '+rrPath(bx,ty,bw,r.h,9)+' S');
+        var firstY=ty+r.h/2-(r.lines.length-1)*6.5+4;
+        r.lines.forEach(function(ln,li){
+          text(bx+pad,firstY+li*13,ln,10.5,'F2',GOLDL,'left',0.5);
+        });
+        text(W-M-pad,ty+r.h/2+r.valSize*0.36,r.val,r.valSize,'F3','#FFFFFF','right');
       }else{
-        var vw2=textW(val,10.5,'F2');
-        var lab2=cellText(t[0],bw-pad*2-vw2-16,10,'F1');
-        text(bx+pad,ty+14,lab2,10,'F1',INK);
-        var lx2=bx+pad+textW(lab2,10,'F1')+8, rx2=W-M-pad-vw2-8;
-        if(rx2>lx2+8) ops.push(rgb(GOLDD)+' RG 0.8 w [1.5 2.5] 0 d '+lx2.toFixed(1)+' '+Y(ty+12)+' m '+rx2.toFixed(1)+' '+Y(ty+12)+' l S [] 0 d');
-        text(W-M-pad,ty+14,val,10.5,'F2',EM2,'right');
-        ty+=21;
+        var baseY=ty+14+(r.lines.length-1)*12;
+        r.lines.forEach(function(ln,li){
+          text(bx+pad,ty+14+li*12,ln,10,'F1',INK);
+        });
+        var lastLine=r.lines[r.lines.length-1];
+        var lx2=bx+pad+textW(lastLine,10,'F1')+8, rx2=W-M-pad-r.vw-8;
+        if(rx2>lx2+8) ops.push(rgb(GOLDD)+' RG 0.8 w [1.5 2.5] 0 d '+lx2.toFixed(1)+' '+Y(baseY-2)+' m '+rx2.toFixed(1)+' '+Y(baseY-2)+' l S [] 0 d');
+        text(W-M-pad,baseY,r.val,r.valSize,'F2',EM2,'right');
       }
+      ty+=r.h;
     });
     y=ty;
   }
   /* closing line above the footer, like design 1 */
-  if(y+84>H-44){ newPage(false); }
+  var noteLines=doc.note?wrapText(doc.note,CW-20,12,'F4'):null;
+  var closeH=noteLines?74+(noteLines.length-1)*16:92;
+  if(y+closeH>H-44){ newPage(false); }
   y+=24; ornament(W/2,y,64,GOLD); y+=26;
-  if(doc.note){
-    text(W/2,y,cellText(doc.note,CW-20,12,'F4'),12,'F4',EM2,'center');
+  if(noteLines){
+    noteLines.forEach(function(ln,li){ text(W/2,y+li*16,ln,12,'F4',EM2,'center'); });
   }else{
     text(W/2,y,'Pure Water. Pure Life.',13.5,'F4',EM2,'center');
-    text(W/2,y+18,'Thank you for choosing '+String(S.settings.business||'Nahr Al Firdous')+'.',9,'F1',MUTED,'center');
+    var thanks='Thank you for choosing '+String(S.settings.business||'Nahr Al Firdous')+'.';
+    text(W/2,y+18,thanks,fitSize(thanks,CW-20,9,'F1',0,7),'F1',MUTED,'center');
   }
   pages.push(ops);
   var totalPages=pages.length;
@@ -11657,7 +11797,7 @@ function customersPdf(mode){
           ['Bottles Out',String(sumBy(list,function(c){return Math.max(0,c.bottlesHeld||0);}))],
           ['Credit Shown',money(sumBy(list,function(c){return Math.max(0,c.balance||0);}))]],
     head:['Code','Customer','Area','Delivery Days','Phone','Rate','Bottles','Coupons','Due / Advance'],
-    widths:[0.7,2,1.1,1.4,1.2,0.8,0.7,0.8,1],
+    widths:[0.6,1.8,0.9,1.15,1.05,0.8,0.85,0.95,1.05],
     align:['left','left','left','left','left','right','right','right','right'],
     rows:pdfRowsOrEmpty(list.map(function(c){return [c.code,c.name,c.area||'-',deliveryDaysLabel(c),c.phone||'-',money(c.rate),c.bottlesHeld||0,c.couponsRemaining||0,balanceText(c)];}),9,'No customers'),
     note:'',
