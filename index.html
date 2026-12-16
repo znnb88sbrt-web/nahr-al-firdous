@@ -12499,6 +12499,40 @@ function purchaseStatusText(p){
   if(paid<=0.005) return 'Credit — not paid yet';
   return 'Part Paid — remaining payable';
 }
+/* Refill Data date option: Today | Month | From-To | All.
+   Khulte hi All (pora data), phir Jawad date chun sakta hai. */
+var refillPeriod={mode:'all',from:'',to:''};
+var refillMonth=''; /* '' = this month, else YYYY-MM */
+function setRefillPeriod(mode){
+  refillPeriod.mode=mode;
+  if(mode==='range'){
+    if(!refillPeriod.from) refillPeriod.from=todayStr().slice(0,7)+'-01';
+    if(!refillPeriod.to) refillPeriod.to=todayStr();
+  }
+  render();
+}
+function setRefillMonth(key){
+  refillMonth=key;
+  refillPeriod.mode='month';
+  render();
+}
+function refillSelection(){
+  var t=todayStr();
+  if(refillPeriod.mode==='today')
+    return {mode:'today',isAll:false,from:t,to:t,label:'Today \u00b7 '+fmtDate(t)};
+  if(refillPeriod.mode==='range'){
+    var rf=refillPeriod.from||t, rt=refillPeriod.to||t;
+    if(rf>rt){ var tmp=rf; rf=rt; rt=tmp; }
+    return {mode:'range',isAll:false,from:rf,to:rt,
+      label:fmtDate(rf)+' to '+fmtDate(rt)};
+  }
+  if(refillPeriod.mode==='month'){
+    var key=/^\d{4}-\d{2}$/.test(refillMonth)?refillMonth:t.slice(0,7);
+    return {mode:'month',isAll:false,key:key,from:key+'-01',to:key+'-31',
+      label:monthLabel(key)};
+  }
+  return {mode:'all',isAll:true,label:'All Refill Data'};
+}
 function suppliersHtml(){
   /* EASY: upar 2 kaam — Pay Company ya New Refill.
      Us ke neeche refill ka pora data date-wise khula dikhega:
@@ -12614,19 +12648,80 @@ function suppliersHtml(){
     td.payments.map(function(x){return payLine(x,today);}).join('') +
     '</div>';
 
-  var otherDays=days.filter(function(d){return d.date!==today;}).reverse();
-  var dateWise='<div class="section-title">Refill Data \u00b7 Date Wise</div>' +
-    todayCard +
-    '<div class="rf-note">Paid This Day = money paid on that date \u00b7 ' +
-    'Pending Remaining = total still to pay after that date.</div>' +
-    (days.length
+  /* Date option: Today | Month | From-To | All — sirf chuni hui
+     date ka refill data dikhega, total bhi usi date ka. */
+  var sel=refillSelection();
+  var visDays=sel.isAll?days:days.filter(function(d){
+    return inRange(d.date,sel.from,sel.to);
+  });
+  var showToday=sel.isAll||inRange(today,sel.from,sel.to);
+  var otherDays=visDays.filter(function(d){return d.date!==today;}).reverse();
+  var pQty=0,pBill=0,pPaid=0;
+  visDays.forEach(function(d){ pQty+=d.qty; pBill+=d.bill; pPaid+=d.paidThatDay; });
+  /* Pending Remaining = chuni hui date ke end tak total baki
+     (All / Today par yehi abhi ka TO PAY hai). */
+  var pPending=payable;
+  if(!sel.isAll){
+    pPending=0;
+    days.forEach(function(d){ if(d.date<=sel.to) pPending=d.runningPending; });
+  }
+  function rfChip(mode,label){
+    var active=sel.mode===mode;
+    return '<button type="button" class="chip'+(active?' active':'')+'" aria-pressed="'+
+      (active?'true':'false')+'" onclick="setRefillPeriod(\''+mode+'\')">'+label+'</button>';
+  }
+  var thisKey=today.slice(0,7), lastKey=shiftMonth(thisKey,-1);
+  var navKey=sel.key||thisKey;
+  function rfMonthChip(k,label){
+    var active=sel.mode==='month'&&navKey===k;
+    return '<button type="button" class="chip'+(active?' active':'')+'" aria-pressed="'+
+      (active?'true':'false')+'" onclick="setRefillMonth(\''+k+'\')">'+label+'</button>';
+  }
+  var dateBar='<div class="chips" role="group" aria-label="Select refill date">' +
+      rfChip('today','Today') +
+      rfChip('month','Month') +
+      rfChip('range','From \u2013 To') +
+      rfChip('all','All') +
+    '</div>' +
+    (sel.mode==='month'
+      ? '<div class="chips">' +
+          rfMonthChip(lastKey,'Last Month \u00b7 '+monthLabel(lastKey).split(' ')[0]) +
+          rfMonthChip(thisKey,'This Month \u00b7 '+monthLabel(thisKey).split(' ')[0]) +
+        '</div>' +
+        '<div class="month-nav">' +
+          '<button type="button" class="btn ghost" aria-label="Previous month" onclick="setRefillMonth(\''+shiftMonth(navKey,-1)+'\')">\u2039 Prev</button>' +
+          '<input type="month" aria-label="Select refill month" value="'+esc(navKey)+'" onchange="if(this.value)setRefillMonth(this.value)" />' +
+          '<button type="button" class="btn ghost" aria-label="Next month" onclick="setRefillMonth(\''+shiftMonth(navKey,1)+'\')">Next \u203a</button></div>'
+      : sel.mode==='range'
+      ? '<div class="date-filter"><div class="df-range">' +
+          '<label class="df-input"><span>From date</span><input type="date" aria-label="Refill from date" value="'+esc(refillPeriod.from)+
+          '" onchange="refillPeriod.from=this.value;refillPeriod.mode=\'range\';render()" /></label>' +
+          '<label class="df-input"><span>To date</span><input type="date" aria-label="Refill to date" value="'+esc(refillPeriod.to)+
+          '" onchange="refillPeriod.to=this.value;refillPeriod.mode=\'range\';render()" /></label></div></div>'
+      : '') +
+    '<div class="rf-note">Showing <b>'+esc(sel.label)+'</b> \u00b7 ' +
+    'Paid This Day = money paid on that date \u00b7 ' +
+    'Pending Remaining = total still to pay after that date.</div>';
+  var dateWise='<div class="section-title">Refill Data \u00b7 Select Date</div>' +
+    dateBar +
+    (showToday?todayCard:'') +
+    (visDays.length
       ? otherDays.map(dateCard).join('') +
-        '<div class="rf-total">Total Refill Data<br>' +
-        'Loading <b>'+fmtCount(totQty)+' bottles</b> \u00b7 Bill <b>'+money(totBill)+'</b><br>' +
-        'Paid <b>'+money(totPaid)+'</b> \u00b7 Pending Remaining <b>'+
-        (payable>0.005?money(payable):'Clear \u2713')+'</b></div>'
-      : '<div class="empty"><div class="big">No refill yet</div>' +
-        'Tap New Refill \u2014 loading, paid and pending will show here date wise.</div>');
+        '<div class="rf-total">Total \u00b7 '+esc(sel.label)+'<br>' +
+        'Loading <b>'+fmtCount(pQty)+' bottles</b> \u00b7 Bill <b>'+money(pBill)+'</b><br>' +
+        'Paid <b>'+money(pPaid)+'</b> \u00b7 Pending Remaining <b>'+
+        (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>'
+      : sel.isAll
+      ? '<div class="empty"><div class="big">No refill yet</div>' +
+        'Tap New Refill \u2014 loading, paid and pending will show here date wise.</div>'
+      : showToday
+      ? '<div class="rf-total">Total \u00b7 '+esc(sel.label)+'<br>' +
+        'Loading <b>0 bottles</b> \u00b7 Bill <b>'+money(0)+'</b><br>' +
+        'Paid <b>'+money(0)+'</b> \u00b7 Pending Remaining <b>'+
+        (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>'
+      : '<div class="empty"><div class="big">No refill in '+esc(sel.label)+'</div>' +
+        'Select another date above \u2014 Pending Remaining after this date: <b>'+
+        (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>');
 
   return '<div class="total-banner sup-topay"><div class="label">SUPPLIER \u00b7 TO PAY</div>' +
     '<div class="amount">'+(payable>0.005?money(payable):'Clear \u2713')+'</div>' +
