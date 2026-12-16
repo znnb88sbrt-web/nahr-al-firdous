@@ -3316,6 +3316,28 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
 /* Coupon entry delete: har row par saaf red button, More ke andar nahi */
 .cp-del svg{width:18px;height:18px;flex:none}
 .cp-del-hint{font-size:12.5px;color:var(--muted);font-weight:600;margin:-2px 2px 9px}
+/* ---------- CREDIT LIST: pehli screen par naam + kitna baaki ----------
+   List khulte hi har customer ka naam aur us ke paas kitna credit
+   baaki hai saaf dikhe. Date wala hisaab (summary/PDF) list ke
+   neeche hai, upar sirf total + ek line ke date chips. */
+.credit-banner{padding:13px 15px;margin-bottom:9px}
+.credit-banner .amount{font-size:26px}
+.credit-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:2px}
+.credit-chips .chip{min-height:42px;padding:8px 2px;font-size:13px;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.credit-list-title{margin:12px 2px 8px}
+.credit-row{padding:12px 13px;margin-bottom:8px}
+.credit-row .title{font-size:17px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.credit-row .bal{font-size:19px;line-height:1.15}
+.credit-row .bal .small{font-size:11px;font-weight:700}
+.credit-row .meta{font-size:12.5px}
+.credit-row .actions{margin-top:9px}
+.credit-row .actions .btn{min-height:44px;padding:9px 13px;font-size:14px;flex:1 1 auto}
+.credit-row .actions .btn.collect{flex:1.2 1 auto;font-weight:800}
+@media(max-width:380px){
+  .credit-chips .chip{font-size:12px}
+  .credit-row .bal{font-size:17px}
+}
 </style>
 </head>
 <body>
@@ -3858,6 +3880,10 @@ function navBtn(v,label,ic){
 var navStack=[];
 function go(v,param){
   if(v!==view){ navStack.push({view:view,param:viewParam}); if(navStack.length>30) navStack.shift(); }
+  /* Credit List hamesha All Credit se khule: pehli screen par har
+     customer ka naam + kitna credit baaki. Month/date check usi
+     screen par chips se ho jata hai. */
+  if(v==='credit'&&typeof creditPeriod!=='undefined'&&creditPeriod) creditPeriod.mode='all';
   view=v; viewParam=param||null; render();
 }
 function goBack(){
@@ -8255,7 +8281,7 @@ function collectionFormFull(customerId){
    shown separately, so month remaining + other months + opening
    always equals the total balance now. */
 var creditMonth=''; /* '' = last month, 'all' = all balance now, else YYYY-MM */
-var creditPeriod={mode:'month',from:'',to:''}; /* today | month | range | all */
+var creditPeriod={mode:'all',from:'',to:''}; /* today | month | range | all — khulte hi All Credit: har customer ka naam + kitna baaki, date hisaab baad me */
 function creditMonthKey(){
   if(creditMonth==='all') return 'all';
   return /^\d{4}-\d{2}$/.test(creditMonth)?creditMonth:shiftMonth(todayStr().slice(0,7),-1);
@@ -8416,9 +8442,10 @@ function creditHtml(){
       '" onclick="setCreditPeriod(\''+mode+'\')">'+label+'</button>';
   }
   function custRow(c,bal,balLabel,meta2){
-    return '<div class="list-row"><div class="head"><div style="min-width:0"><span class="code">'+esc(c.code||'')+'</span>' +
-      '<div class="title">'+esc(c.name)+'</div><div class="meta">'+esc(c.area||'')+(c.phone?' \u00b7 '+esc(c.phone):'')+
-      (c.creditLimit?' \u00b7 Limit '+money(c.creditLimit):'')+'</div>' +
+    var meta=[c.code||'',c.area||'',c.phone||''].filter(function(x){return x;}).join(' \u00b7 ');
+    return '<div class="list-row credit-row"><div class="head"><div style="min-width:0">' +
+      '<div class="title">'+esc(c.name)+'</div><div class="meta">'+esc(meta)+
+      (c.creditLimit?(meta?' \u00b7 ':'')+'Limit '+money(c.creditLimit):'')+'</div>' +
       (meta2?'<div class="meta">'+meta2+'</div>':'')+'</div>' +
       '<div class="bal">'+money(bal)+'<div class="small">'+balLabel+'</div></div></div>' +
       '<div class="actions"><button class="btn collect" onclick="collectionForm(\''+c.id+'\')">COLLECT</button>' +
@@ -8434,7 +8461,7 @@ function creditHtml(){
         '<span class="s">'+esc(sub)+'</span></span>' +
         '<span class="a '+amtCls+'">'+amount+'</span></div>';
     }
-    summary='<div class="cs-notcash-title" style="margin-top:2px">'+esc(st.label)+' Credit \u00b7 Still Remaining Now</div>' +
+    summary='<div class="cs-notcash-title" style="margin-top:16px">'+esc(st.label)+' Credit \u00b7 Still Remaining Now</div>' +
       '<div class="cs-ledger" aria-label="'+esc(st.label)+' credit given '+money(st.given)+
         ', paid till now '+money(st.paid)+', still remaining now '+money(st.remaining)+'">' +
         line('out','credit',st.label+' Credit Given',
@@ -8455,21 +8482,19 @@ function creditHtml(){
         : '');
   }
   return '<h1 class="view-title">Credit List</h1>' +
-    '<div class="total-banner"><div class="label">TOTAL CREDIT BALANCE (NOW)</div><div class="amount">'+money(listTotal)+'</div>' +
+    '<div class="total-banner credit-banner"><div class="label">TOTAL CREDIT BALANCE (NOW)</div><div class="amount">'+money(listTotal)+'</div>' +
     '<div class="small" style="opacity:.92">'+allList.length+' customer'+(allList.length===1?'':'s')+' with balance due'+
     (totalAdvance()>0.005?' \u00b7 Advance held '+money(totalAdvance())+' ('+advanceCustomers().length+' customers)':'')+'</div></div>' +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn collect" onclick="go(\'advance\')">Advance List \u00b7 '+money(totalAdvance())+'</button></div>' +
-    '<div class="cs-notcash-title" style="margin-top:2px">Select Date \u00b7 Still Remaining Now</div>' +
-    '<div class="chips">' +
+    '<div class="chips credit-chips">' +
+      periodChip('all','All Credit') +
       periodChip('today','Today') +
       periodChip('month','Month') +
       periodChip('range','From \u2013 To') +
-      periodChip('all','All Balance Now') +
     '</div>' +
     (sel.mode==='month'
       ? '<div class="chips">' +
-          chip(lastKey,'Last Month \u00b7 '+monthLabel(lastKey)) +
-          chip(thisKey,'This Month \u00b7 '+monthLabel(thisKey)) +
+          chip(lastKey,'Last Month \u00b7 '+monthLabel(lastKey).split(' ')[0]) +
+          chip(thisKey,'This Month \u00b7 '+monthLabel(thisKey).split(' ')[0]) +
         '</div>' +
         '<div class="month-nav">' +
           '<button type="button" class="btn ghost" aria-label="Previous month" onclick="setCreditMonth(\''+shiftMonth(navKey,-1)+'\')">\u2039 Prev</button>' +
@@ -8483,13 +8508,11 @@ function creditHtml(){
           '" onchange="creditPeriod.to=this.value;creditPeriod.mode=\'range\';render()" /></label></div>' +
           '<div class="df-showing" style="margin-top:7px">Showing <b>'+esc(sel.label)+'</b></div></div>'
       : '') +
-    summary +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="creditMonthPdf(\'download\')">Credit List PDF \u00b7 '+
-      esc(isAll?'All Balance Now':sel.short)+'</button>' +
-    '<button class="btn blue" onclick="creditMonthPdf(\'share\')">Share PDF</button></div>' +
-    '<div class="section-title">'+esc(isAll?'Customers Who Must Pay (Now)':st.label+' \u2014 Customers Still To Pay')+'</div>' +
+    '<div class="section-title credit-list-title">'+esc(isAll
+      ? 'Who Has Credit \u00b7 Still Remaining ('+allList.length+')'
+      : st.label+' \u2014 Who Still Has To Pay ('+st.rowsRemaining.length+')')+'</div>' +
     (isAll
-      ? (allList.length?allList.map(function(c){ return custRow(c,c.balance,'balance now',''); }).join('')
+      ? (allList.length?allList.map(function(c){ return custRow(c,c.balance,'credit remaining',''); }).join('')
         : '<div class="empty"><div class="big">No credit balance</div><button class="btn magenta" onclick="saleForm()">Sell Bottles</button><button class="btn ghost" onclick="go(\'customers\')">All Customers</button></div>')
       : (st.rowsRemaining.length?st.rowsRemaining.map(function(x){
           return custRow(x.c,x.remaining,'still remaining',
@@ -8500,7 +8523,12 @@ function creditHtml(){
             ? esc(st.label)+' credit fully paid \u2713'
             : 'No credit given in '+esc(st.label))+'</div>'+
           (st.given>0.005?money(st.given)+' given \u00b7 '+money(st.paid)+' paid':'Select another date above')+
-          '</div>'));
+          '</div>')) +
+    summary +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="creditMonthPdf(\'download\')">Credit List PDF \u00b7 '+
+      esc(isAll?'All Balance Now':sel.short)+'</button>' +
+    '<button class="btn blue" onclick="creditMonthPdf(\'share\')">Share PDF</button></div>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn collect" onclick="go(\'advance\')">Advance List \u00b7 '+money(totalAdvance())+'</button></div>';
 }
 
 /* ================= advance list =================
