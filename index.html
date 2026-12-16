@@ -3490,6 +3490,18 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
 .dc-remain{display:grid;grid-template-columns:minmax(0,1fr);gap:9px}
 .dc-remain .db-cs-link{min-height:62px}
 .dc-send .btn{min-height:56px;font-size:16px;font-weight:800}
+/* ---------- MONTHLY = DAILY CLOSING JESA ----------
+   Wahi card (calendar icon + bara Cash in Hand + icon wale
+   4 number + Credit/Company remaining line), wahi sheet
+   (premium Cash Statement card, Bottles ke 4 tile, Remaining
+   tap card, bare PDF/WhatsApp), upar month chunne ke liye
+   Prev / Month / Next, neeche har din ki line (tap = us din
+   ki Daily Closing). Formula bilkul wahi. */
+.month-nav .btn{min-height:50px;font-weight:800}
+.month-nav input{min-height:50px}
+.month-day{border:1px solid #D8E4DF;border-radius:18px;
+  box-shadow:0 8px 20px rgba(6,59,59,.08);padding:13px 14px}
+.month-day.today{border-color:var(--gold);background:#FFF7EE}
 @media(max-width:420px){
   .closing-top .dc-ic{width:36px;height:36px;border-radius:12px}
   .closing-top .dc-title{font-size:14.5px}
@@ -4963,7 +4975,7 @@ function showMenu(){
   }
   var items=[
     item('Daily work','cash','green','Daily Closing','Same as Cash Statement — Total Sale, Average Rate, Cash in Hand','showDailyClosing()'),
-    item('Daily work','reports','magenta','Monthly Sale Account','Same as Cash Statement + every day line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
+    item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + every day line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
     item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';go('customers')"),
     item('Daily work','orders','teal','Customers List',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 phone, bottles, rate, credit, coupons, days',"go('customersList')"),
     item('Daily work','orders','magenta','Delivery Orders',openOrders+' open orders',"go('orders')",openOrders||''),
@@ -5803,21 +5815,30 @@ function monthlyAccountStats(key){
 }
 function monthlyAccountCard(){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
-  function mini(k,v){ return '<span class="mini"><span class="k">'+k+'</span><span class="v">'+v+'</span></span>'; }
+  function mini(ic,k,v){ return '<span class="mini"><span class="k">'+icon(ic)+k+'</span><span class="v">'+v+'</span></span>'; }
   return '<div class="closing-card">' +
     '<button type="button" class="closing-main" onclick="showMonthlyAccount()" ' +
       'aria-label="Monthly Sale Account, '+esc(m.label)+'. Cash in hand '+money(st.statementCashInHand)+
-      '. Total sale value '+money(st.statementTotalSaleValue)+'. Average rate per bottle '+money(st.averageRate)+
-      '">' +
-      '<span class="closing-top"><span class="lbl">Monthly Sale Account · '+esc(m.label)+'</span>' +
+      '. Total sale value '+money(st.statementTotalSaleValue)+'. Average rate '+money(st.averageRate)+
+      '. '+st.bottlesDelivered+' bottles delivered. Credit remaining '+money(st.creditBalanceNow)+
+      '. Company payable '+money(st.supplierPayableNow)+'. Tap for full monthly account">' +
+      '<span class="closing-top"><span class="dc-ic" aria-hidden="true">'+icon('calendar')+'</span>' +
+      '<span class="dc-tx"><span class="dc-title">Monthly Sale Account</span>' +
+      '<span class="dc-date">'+esc(m.label)+' · '+st.bottlesDelivered+' bottles · '+st.bills+' bill'+(st.bills===1?'':'s')+'</span></span>' +
       '<span class="chev">›</span></span>' +
       '<span class="closing-cash-lbl">Cash in Hand</span>' +
       '<span class="closing-cash"'+(st.statementCashInHand<0?' style="color:#FFB3A7"':'')+'>'+money(st.statementCashInHand)+'</span>' +
       '<span class="closing-grid">' +
-        mini('Total Sale Value',money(st.statementTotalSaleValue)) +
-        mini('Average Rate',money(st.averageRate)) +
-        mini('Bottles',String(st.bottlesDelivered)) +
-        mini('+ Collections',money(st.cashCollections)) +
+        mini('cash','Total Sale Value',money(st.statementTotalSaleValue)) +
+        mini('profit','Average Rate',money(st.averageRate)) +
+        mini('bottleFull','Bottles Delivered',String(st.bottlesDelivered)) +
+        mini('collection','+ Collections',money(st.cashCollections)) +
+      '</span>' +
+      '<span class="dc-remain-line">' +
+        '<span>Credit Remaining <b'+(st.creditBalanceNow>0.005?'':' class="clear"')+'>'+
+          (st.creditBalanceNow>0.005?money(st.creditBalanceNow):'Clear ✓')+'</b></span>' +
+        '<span>Company Payable <b'+(st.supplierPayableNow>0.005?'':' class="clear"')+'>'+
+          (st.supplierPayableNow>0.005?money(st.supplierPayableNow):'Clear ✓')+'</b></span>' +
       '</span>' +
     '</button>' +
     '<div class="closing-actions">' +
@@ -5909,8 +5930,22 @@ function openDayAccount(date){
   showDailyClosing();
 }
 function showMonthlyAccount(){
-  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals, t=todayStr();
+  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals, t=todayStr(), f=st.flow;
   var bt=(m.key===t.slice(0,7))?monthlyBottleTargetStats():null;
+  var cpn=couponCustomerStats();
+  function btile(cls,ic,k,n,sub,neg){
+    return '<div class="dc-btile '+cls+'"><span class="bh"><span class="bi" aria-hidden="true">'+icon(ic)+'</span>' +
+      '<span class="k">'+k+'</span></span>' +
+      '<span class="n'+(neg?' neg':'')+'">'+n+'</span>' +
+      '<span class="s">'+sub+'</span></div>';
+  }
+  function remainRow(ic,cls,title,sub,action,label){
+    return '<button type="button" class="db-cs-link" onclick="'+action+'" aria-label="'+esc(label)+'">' +
+      '<span class="qa-ic ic '+cls+'">'+icon(ic)+'</span>' +
+      '<span style="flex:1;min-width:0"><span class="mt">'+title+'</span>' +
+      '<span class="ms">'+sub+'</span></span>' +
+      '<span class="chev">›</span></button>';
+  }
   var dayRows=m.days.slice().reverse().map(function(d){
     var active=d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost||d.refillPaidCash;
     return '<button type="button" class="month-day'+(d.date===t?' today':'')+'" onclick="openDayAccount(\''+d.date+'\')" ' +
@@ -5924,21 +5959,67 @@ function showMonthlyAccount(){
       '</span></button>';
   }).join('');
   openSheet('<h2>Monthly Sale Account</h2>' +
-    '<div class="sub">'+esc(m.label)+'</div>' +
+    '<div class="sub">'+esc(m.label)+
+      ' · '+st.bottlesDelivered+' bottles · '+st.bills+' bill'+(st.bills===1?'':'s')+'</div>' +
     '<div class="month-nav">' +
       '<button type="button" class="btn ghost" aria-label="Previous month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,-1)+'\')">‹ Prev</button>' +
       '<input type="month" aria-label="Select month" value="'+esc(m.key)+'" onchange="if(this.value)setMonthlyAccountMonth(this.value)" />' +
       '<button type="button" class="btn ghost" aria-label="Next month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,1)+'\')">Next ›</button></div>' +
-    '<div class="cs-notcash-title" style="margin-top:2px">Cash Statement · '+esc(m.label)+'</div>' +
-    cashStatementLedgerHtml(st) +
-    (bt&&bt.target?sectionBox('Bottle Target',
-      closingRow('Bottles',fmtCount(bt.done)+' / '+fmtCount(bt.target)+' · '+bt.pct+'% · '+(bt.left?fmtCount(bt.left)+' left · '+fmtCount(bt.perDay)+'/day':'Complete ✓'))):'') +
-    '<div class="report-send">' +
+    /* Cash Statement premium card — Daily Closing jaisa hi, wahi formula */
+    '<div class="db-premium dc-premium">' +
+    '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('calendar')+'</span>' +
+      '<span class="p-tx"><span class="p-t">Cash Statement</span>' +
+      '<span class="p-s">'+esc(m.label)+' · '+st.bottlesDelivered+' bottles delivered</span></span></div>' +
+    cashStatementLedgerHtml(st) + '</div>' +
+    /* Bottles: 4 bare number, zero ho tab bhi dikhe — mahine ka check pura */
+    '<div class="dc-sec-title">'+icon('bottle')+'Bottles</div>' +
+    '<div class="dc-bottles">' +
+      btile('delivered','bottleFull','Delivered',String(st.bottlesDelivered),
+        st.bills+' bill'+(st.bills===1?'':'s')+' · '+esc(m.label)) +
+      btile('full','load','Full Remaining',String(f.remainingFull),
+        'Refill '+f.loaded+' − Sold '+f.sold,f.remainingFull<0) +
+      btile('empty','bottleReturn','Empty Returned',String(f.emptyReturnedTotal),
+        f.emptyInVehicle+' empty in vehicle') +
+      btile('out','bottlesOut','Bottles Out',String(st.bottlesOutNow),
+        'With customers now') +
+    '</div>' +
+    (bt&&bt.target
+      ? '<div class="dc-trip"><span class="bi" aria-hidden="true">'+icon('target')+'</span>' +
+        '<span style="min-width:0"><span class="t">Bottle Target · '+fmtCount(bt.done)+' / '+fmtCount(bt.target)+' · '+bt.pct+'%</span>' +
+        '<span class="s">'+(bt.left
+          ? fmtCount(bt.left)+' bottles left · '+fmtCount(bt.perDay)+'/day needed'
+          : 'Complete ✓'+(bt.extra?' · '+fmtCount(bt.extra)+' bottles extra':''))+'</span></span></div>'
+      : '') +
+    /* Baaki: mahine ke aakhir me jo reh gaya, tap kar ke seedha wahi screen */
+    '<div class="dc-sec-title">'+icon('clock')+'Remaining</div>' +
+    '<div class="dc-remain">' +
+      remainRow('credit','red','Credit Remaining',
+        st.creditBalanceNow>0.005
+          ? money(st.creditBalanceNow)+' · '+st.creditBalanceCustomers+' customer'+(st.creditBalanceCustomers===1?'':'s')+' · Credit List ›'
+          : 'Clear ✓ · no credit remaining',
+        "closeSheet();go('credit')",
+        'Credit List, '+money(st.creditBalanceNow)+' remaining, '+st.creditBalanceCustomers+' customers') +
+      (!isSalesman()
+        ? remainRow('supplier','amber','Company Payable',
+            st.supplierPayableNow>0.005
+              ? money(st.supplierPayableNow)+' remaining · Pay Company ›'
+              : 'Clear ✓ · refill bills',
+            st.supplierPayableNow>0.005?'payCompanyForm()':"closeSheet();go('suppliers')",
+            'Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company')
+        : '') +
+      remainRow('coupon','amber','Coupons With Customers',
+        fmtCount(cpn.totalRemaining)+' coupons · '+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')+' · Coupons ›',
+        "closeSheet();go('coupons')",
+        'Coupons with customers, '+cpn.totalRemaining+' remaining, '+cpn.customersWith+' customers') +
+    '</div>' +
+    '<div class="report-send dc-send">' +
       '<button type="button" class="btn magenta pdf" onclick="monthlyAccountPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(monthlyAccountWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
-    '<div class="bold" style="margin:14px 0 7px">Daily</div>' +
+    /* Har din ki ek line — tap = us din ki Daily Closing */
+    '<div class="dc-sec-title">'+icon('calendar')+'Daily · Tap a Day</div>' +
     (dayRows||'<div class="empty"><div class="big">No days yet in this month</div></div>') +
-    '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Close</button>');
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="showDailyClosing()">Daily Closing · Night Summary</button>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
 }
 function monthlyAccountWhatsAppHref(){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
@@ -5946,7 +6027,7 @@ function monthlyAccountWhatsAppHref(){
   var lines=['*'+S.settings.business+' — Monthly Sale Account*',m.label,'']
     .concat(bt&&bt.target?['*Bottle Target: '+fmtCount(bt.done)+' / '+fmtCount(bt.target)+' ('+bt.pct+'%)* · '+
       (bt.left?fmtCount(bt.left)+' left · '+fmtCount(bt.perDay)+'/day needed':'Complete ✓'),'']:[]);
-  cashStatementRows(st).forEach(function(row){ lines.push(row[0]+': '+row[1]); });
+  dailyClosingRows(st).forEach(function(row){ lines.push(row[0]+': '+row[1]); });
   lines.push('','*Daily*');
   m.days.forEach(function(d){
     if(!(d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost||d.refillPaidCash)) return;
@@ -5988,7 +6069,7 @@ function monthlyAccountPdf(mode){
         .concat([n(d.expensesTotal),n(d.refillPaidCash),n(d.couponCashSale),
               n(d.cashCollections),n(d.statementCashInHand)]); }),
       m.days.some(function(d){return d.advanceUsed>0.005;})?12:11,'No days in this month'),
-    totals:cashStatementRows(st)},
+    totals:dailyClosingRows(st)},
     'NahrAlFirdous-MonthlyAccount-'+m.key+'.pdf',mode);
 }
 
