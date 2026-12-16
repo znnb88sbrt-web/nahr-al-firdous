@@ -3229,7 +3229,8 @@ header.topbar .brand .name,header.topbar .brand .sub{overflow:hidden;text-overfl
    1) Bara TO PAY  2) Bara Pay Company  3) Bara New Refill.
    4) Refill ka pora data date-wise wahin neeche khula dikhega:
       har date ki loading, bill, us date ko paid, pending remaining.
-   Sirf PDF / Suppliers neeche ek More me band hain. */
+   5) Date ke neeche bara Refill PDF button — chuni hui date ka
+      pora date-wise data PDF me. Sirf Suppliers More me band hain. */
 .sup-topay{text-align:center;padding:26px 16px 22px;border-radius:24px;margin:2px 0 14px}
 .sup-topay .label{font-size:14px;letter-spacing:.16em}
 .sup-topay .amount{font-size:clamp(46px,14vw,64px);line-height:1.05;margin:6px 0 4px}
@@ -3305,6 +3306,11 @@ header.topbar .brand .name,header.topbar .brand .sub{overflow:hidden;text-overfl
 .rf-total{background:linear-gradient(135deg,var(--emerald),var(--navy));color:#fff;
   border-radius:18px;padding:14px;margin:4px 0 12px;font-size:14.5px;font-weight:700;line-height:1.65}
 .rf-total b{font-variant-numeric:tabular-nums}
+/* Refill PDF: date chuno, ek tap PDF — More ke andar nahi, wahin upar */
+.rf-pdf{margin:0 0 12px}
+.rf-pdf .pdf-bar{margin:0}
+.rf-pdf .btn{min-height:62px;font-size:17px;font-weight:800;border-radius:17px;
+  box-shadow:0 10px 24px rgba(6,59,59,.20)}
 @media(min-width:700px){
   .rf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
@@ -3367,6 +3373,14 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
 /* Coupon entry delete: har row par saaf red button, More ke andar nahi */
 .cp-del svg{width:18px;height:18px;flex:none}
 .cp-del-hint{font-size:12.5px;color:var(--muted);font-weight:600;margin:-2px 2px 9px}
+/* Coupons clear: upar total remaining with customers, phir har
+   customer ko kitne issued hue aur kitne baaki hain — bara number. */
+.cpn-banner{padding:13px 15px;margin-bottom:9px}
+.cpn-banner .amount{font-size:30px}
+.cpn-banner .amount small{font-size:16px;font-weight:800;opacity:.92}
+.cpn-row .bal{font-size:24px;line-height:1.1;color:var(--navy)}
+.cpn-row .bal .small{font-size:11px;font-weight:700;color:var(--muted)}
+.cpn-row .bal.zero{color:var(--muted)}
 /* ---------- CREDIT LIST: pehli screen par naam + kitna baaki ----------
    List khulte hi har customer ka naam aur us ke paas kitna credit
    baaki hai saaf dikhe. Date wala hisaab (summary/PDF) list ke
@@ -7979,12 +7993,59 @@ function showInvoice(saleId){
   openSheet(html);
 }
 /* ================= coupons ================= */
+/* Har customer ko total kitne coupons issued hue (paid + free,
+   all time), kitne use hue, aur ab kitne baaki hain — plus
+   customers ke paas total remaining coupons. Remaining wohi
+   number hai jo sale par minus hota hai (couponsRemaining). */
+function couponCustomerStats(){
+  var issued={}, usedBy={};
+  (S.couponSales||[]).forEach(function(x){
+    if(!issued[x.customerId]) issued[x.customerId]={paid:0,free:0};
+    issued[x.customerId].paid+=num(x.paidQty);
+    issued[x.customerId].free+=num(x.freeQty);
+  });
+  (S.sales||[]).forEach(function(s){
+    if(s.couponUsed) usedBy[s.customerId]=(usedBy[s.customerId]||0)+num(s.couponUsed);
+  });
+  var rows=(S.customers||[]).map(function(c){
+    var i=issued[c.id]||{paid:0,free:0};
+    return {customer:c,paid:i.paid,free:i.free,issued:i.paid+i.free,
+      used:usedBy[c.id]||0,remaining:num(c.couponsRemaining)};
+  }).filter(function(x){ return x.issued>0||x.remaining>0; })
+    .sort(function(a,b){
+      return b.remaining-a.remaining||b.issued-a.issued||
+        String(a.customer.name||'').localeCompare(String(b.customer.name||''));
+    });
+  return {rows:rows,
+    totalRemaining:sumBy(S.customers||[],function(c){return num(c.couponsRemaining);}),
+    totalIssued:sumBy(rows,function(x){return x.issued;}),
+    customersWith:rows.filter(function(x){return x.remaining>0;}).length};
+}
 function couponsHtml(){
   var r=dateRange();
   var list=dfFilter(S.couponSales).slice().sort(function(a,b){return a.date<b.date?1:-1;});
   var used=couponUsedStats();
+  var cpn=couponCustomerStats();
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Coupons</h1>' +
     '<button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>' +
+    '<div class="total-banner cpn-banner"><div class="label">TOTAL COUPONS WITH CUSTOMERS \u00b7 REMAINING NOW</div>' +
+    '<div class="amount">'+fmtCount(cpn.totalRemaining)+' <small>coupons</small></div>' +
+    '<div class="small" style="opacity:.92">'+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')+
+    ' have coupons \u00b7 Issued total '+fmtCount(cpn.totalIssued)+' coupons</div></div>' +
+    '<div class="section-title credit-list-title">Coupons Per Customer \u00b7 Issued &amp; Remaining</div>' +
+    (cpn.rows.length?cpn.rows.map(function(x){
+      var c=x.customer;
+      return '<div class="list-row credit-row cpn-row"><div class="head"><div style="min-width:0">' +
+        '<div class="title">'+esc(c.name)+'</div>' +
+        '<div class="meta">Issued <b>'+fmtCount(x.issued)+'</b> ('+fmtCount(x.paid)+' paid'+
+        (x.free?' + '+fmtCount(x.free)+' free':'')+') \u00b7 Used <b>'+fmtCount(x.used)+'</b>'+
+        (c.area?' \u00b7 '+esc(c.area):'')+'</div></div>' +
+        '<div class="bal'+(x.remaining>0?'':' zero')+'">'+fmtCount(x.remaining)+
+        '<div class="small">remaining</div></div></div>' +
+        '<div class="actions"><button class="btn magenta" onclick="couponForm(\''+c.id+'\')">Sell Coupons</button>' +
+        '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Customer</button></div></div>';
+    }).join('')
+    :'<div class="empty"><div class="big">No coupons issued yet</div>Tap Sell Coupons \u2014 issued and remaining per customer will show here.</div>') +
     dateFilterBar() +
     couponsUsedTodayCard() +
     '<div class="grid2" style="margin-bottom:9px">' +
@@ -10682,7 +10743,8 @@ function couponsListPdf(mode){
           ['Coupons Used in Period',String(couponUsedStats().period.count)+' ('+money(couponUsedStats().period.value)+')'],['Coupons Used Today',String(couponUsedStats().today.count)],
           ['Paid Coupons',String(sumBy(list,function(x){return x.paidQty;}))],
           ['Free Leaflets',String(sumBy(list,function(x){return x.freeQty||0;}))],
-          ['Total Amount',money(sumBy(list,function(x){return x.total;}))]],
+          ['Total Amount',money(sumBy(list,function(x){return x.total;}))],
+          ['Coupons With Customers Now',fmtCount(couponCustomerStats().totalRemaining)+' coupons']],
     head:['Date','Customer','Paid','Free','Rate','Amount','Total','Serial'],
     widths:[1.1,2.2,0.7,0.7,0.9,1.1,1.1,1.2],
     align:['left','left','right','right','right','right','right','left'],
@@ -10691,7 +10753,9 @@ function couponsListPdf(mode){
               x.serialFrom?(x.serialFrom+'-'+x.serialTo):'-'];}),8,'No coupon sales in this period'),
     totals:[['Paid Coupons ('+r.short+')',String(sumBy(list,function(x){return x.paidQty;}))],
             ['Coupons Used ('+r.short+')',String(couponUsedStats().period.count)],
-            ['Total Coupon Sales ('+r.short+')',money(sumBy(list,function(x){return x.total;}))]],
+            ['Total Coupon Sales ('+r.short+')',money(sumBy(list,function(x){return x.total;}))],
+            ['Issued Total (All Time)',fmtCount(couponCustomerStats().totalIssued)+' coupons'],
+            ['Coupons With Customers Now',fmtCount(couponCustomerStats().totalRemaining)+' coupons']],
     note:'',},
     'NahrAlFirdous-Coupons-'+todayStr()+'.pdf',mode);
 }
@@ -12537,9 +12601,10 @@ function suppliersHtml(){
   /* EASY: upar 2 kaam — Pay Company ya New Refill.
      Us ke neeche refill ka pora data date-wise khula dikhega:
      aaj kitni loading hui, kitna pay kiya, kitna pending reh gaya,
-     aur har purani date ka bhi yehi hisaab. Sirf PDF / Suppliers
-     More me band hain. */
-  var r=dateRange();
+     aur har purani date ka bhi yehi hisaab. Date chunte hi wahin
+     bara Refill PDF button hai — chuni hui date ka pora data PDF me
+     mil jayega taaki Jawad ke paas date-wise record pada rahe.
+     Sirf Suppliers More me band hain. */
   var payable=companyPayableNow();
   var unpaid=unpaidPurchases();
   var today=todayStr();
@@ -12704,6 +12769,9 @@ function suppliersHtml(){
     'Pending Remaining = total still to pay after that date.</div>';
   var dateWise='<div class="section-title">Refill Data \u00b7 Select Date</div>' +
     dateBar +
+    '<div class="rf-pdf">' +
+    pdfButtons("refillDateWisePdf(",'Refill PDF \u00b7 '+esc(sel.label)) +
+    '</div>' +
     (showToday?todayCard:'') +
     (visDays.length
       ? otherDays.map(dateCard).join('') +
@@ -12743,10 +12811,7 @@ function suppliersHtml(){
       '<span class="sup-chev">\u203A</span></button>' +
     '</div>' +
     dateWise +
-    '<details class="sup-more"><summary>More \u00b7 PDF \u00b7 Suppliers</summary>' +
-    '<div class="section-title">Company Payable PDF</div>' +
-    dateFilterBar() +
-    pdfButtons("suppliersPdf(",'Company Payable PDF \u00b7 '+esc(r.short)) +
+    '<details class="sup-more"><summary>More \u00b7 Suppliers</summary>' +
     '<div class="section-title">Suppliers ('+S.suppliers.length+')</div>' +
     '<div class="actions" style="padding-bottom:10px"><button class="btn ghost" onclick="supplierForm()">+ Add Supplier</button></div>' +
     (S.suppliers.length?S.suppliers.map(function(s){
@@ -13031,23 +13096,68 @@ function purchasePdf(id,mode){
     'NahrAlFirdous-Refill-'+p.date+'.pdf',mode,
     [['Supplier',p.supplierName||'Company'],['Date',fmtDate(p.date)],['Status',purchaseStatusText(p)]]);
 }
-function suppliersPdf(mode){
-  var r=dateRange(), plist=dfFilter(S.purchases);
-  var rows=plist.slice().sort(function(a,b){return a.date<b.date?-1:1;}).map(function(p){
-    return [fmtDate(p.date),p.supplierName||'Company',p.itemName,p.qty,money(p.unitCost),
-      money(p.total),money(purchasePaid(p)),money(purchasePayable(p))];
+/* Refill PDF — pora data date-wise, taaki Jawad ke paas record pada
+   rahe: kis date ko kitni loading hui, kitna bill bana, us date ko
+   kitne paise diye, aur us date ke baad kitna pending reh gaya.
+   PDF wohi date follow karta hai jo Supplier screen par chuni hai
+   (Today / Month / From-To / All) — screen aur PDF ka hisaab ek hi. */
+function refillDateWisePdf(mode){
+  var sel=refillSelection(), today=todayStr(), payable=companyPayableNow();
+  var byDate={};
+  function day(ds){
+    ds=ds||today;
+    if(!byDate[ds]) byDate[ds]={date:ds,qty:0,bill:0,paidThatDay:0,runningPending:0};
+    return byDate[ds];
+  }
+  (S.purchases||[]).forEach(function(p){
+    var d=day(p.date);
+    d.qty+=num(p.qty); d.bill+=num(p.total);
+    purchasePaymentsAll(p).forEach(function(pay){
+      day(pay.date||p.date).paidThatDay+=num(pay.amount);
+    });
   });
-  var paidPeriod=sumBy(supplierPaymentsIn(r.from,r.to,false),function(x){return x.pay.amount||0;});
-  genericPdf('Company Payable - '+r.label,
-    ['Date','Supplier','Item','Loading','Rate','Bill','Paid','Pending Remaining'],
-    [1,1.6,1.6,0.6,0.8,1,1,1.3],['left','left','left','right','right','right','right','right'],rows,
-    [['Loading ('+r.short+')',fmtCount(sumBy(plist,function(p){return num(p.qty);}))+' bottles'],
-     ['Refill Bills ('+r.short+')',money(sumBy(plist,function(p){return p.total||0;}))],
-     ['Paid to Company ('+r.short+')',money(paidPeriod)],
-     ['Company Payable (Remaining)',money(companyPayableNow())]],
-    'NahrAlFirdous-CompanyPayable-'+todayStr()+'.pdf',mode,
-    [['Period',r.label],['Bills',String(plist.length)],
-     ['Company Payable Now',money(companyPayableNow())]]);
+  /* Aaj selection me hai to aaj ki line PDF me bhi aayegi, chahe
+     aaj loading na hui ho — screen par Today card bhi aise hi hai. */
+  if(sel.isAll||inRange(today,sel.from,sel.to)) day(today);
+  var days=Object.keys(byDate).sort().map(function(ds){return byDate[ds];});
+  var running=0;
+  days.forEach(function(d){
+    running+=d.bill-d.paidThatDay;
+    d.runningPending=Math.max(0,running);
+  });
+  var visDays=sel.isAll?days:days.filter(function(d){
+    return inRange(d.date,sel.from,sel.to);
+  });
+  var pQty=0,pBill=0,pPaid=0;
+  visDays.forEach(function(d){ pQty+=d.qty; pBill+=d.bill; pPaid+=d.paidThatDay; });
+  var pPending=payable;
+  if(!sel.isAll){
+    pPending=0;
+    days.forEach(function(d){ if(d.date<=sel.to) pPending=d.runningPending; });
+  }
+  var rows=visDays.map(function(d){
+    return [fmtDate(d.date)+' ('+weekdayCode(d.date)+')',
+      fmtCount(d.qty)+' bottles',money(d.bill),money(d.paidThatDay),
+      d.runningPending>0.005?money(d.runningPending):'Clear'];
+  });
+  var suffix=sel.isAll?'AllData-'+today
+    :sel.mode==='month'?sel.key
+    :sel.from===sel.to?sel.from
+    :sel.from+'-to-'+sel.to;
+  deliverPdf({title:'Refill Report - Date Wise',subtitle:sel.label,
+    meta:[['Period',sel.label],['Dates',String(visDays.length)],
+          ['Pending Remaining',pPending>0.005?money(pPending):'Clear'],
+          ['Company Payable Now',money(payable)]],
+    head:['Date','Loading','Bill','Paid This Day','Pending Remaining'],
+    widths:[1.5,0.95,1.05,1.15,1.35],
+    align:['left','right','right','right','right'],
+    rows:pdfRowsOrEmpty(rows,5,'No refill in this period'),
+    totals:[['Total Loading',fmtCount(pQty)+' bottles'],
+            ['Total Bill',money(pBill)],
+            ['Total Paid',money(pPaid)],
+            ['Pending Remaining',pPending>0.005?money(pPending):'Clear']],
+    note:'Paid This Day = money paid on that date. Pending Remaining = total still to pay after that date.'},
+    'NahrAlFirdous-RefillDateWise-'+suffix+'.pdf',mode);
 }
 /* ---------- expenses ---------- */
 var EXPENSE_CATS=['Fuel','Salik / Parking','Vehicle Repair','Salary','Rent','Utilities','Bottle Purchase','Office','Marketing','Other'];
