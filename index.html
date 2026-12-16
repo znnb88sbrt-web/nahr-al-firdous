@@ -3282,6 +3282,9 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
 #coupon-form .field{margin-bottom:10px}
 #cp-save-btn{min-height:58px;font-size:17px;font-weight:800}
 #cp-save-btn:disabled{opacity:.65}
+/* Coupon entry delete: har row par saaf red button, More ke andar nahi */
+.cp-del svg{width:18px;height:18px;flex:none}
+.cp-del-hint{font-size:12.5px;color:var(--muted);font-weight:600;margin:-2px 2px 9px}
 </style>
 </head>
 <body>
@@ -7867,6 +7870,7 @@ function couponsHtml(){
       statCard('Coupon Sales (All Time)',money(sumBy(S.couponSales,function(x){return x.total;})),'blue','coupons') +
     '</div>' + pdfButtons("couponsListPdf(",'Coupons PDF \u00b7 '+esc(r.short)) +
     '<div class="section-title">Coupons Issued / Sold \u00b7 '+esc(r.label)+'</div>' +
+    '<div class="cp-del-hint">Wrong entry? Tap <b>Delete Entry</b> on that row \u2014 coupons, cash / credit and advance go back automatic.</div>' +
     (list.length?list.map(function(x){
       var c=custById(x.customerId);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
@@ -7877,10 +7881,10 @@ function couponsHtml(){
         '<div class="bal ok">'+money(x.total)+'</div></div>' +
         '<div class="actions"><button class="btn magenta" onclick="couponPdf(\''+x.id+'\',\'download\')">Receipt PDF</button>' +
         (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,couponText(x))+'">WhatsApp</a>':'') +
+        '<button class="btn danger cp-del" onclick="deleteCouponEntry(\''+x.id+'\')">'+icon('trash')+'Delete Entry</button>' +
         '</div>' +
         '<details class="more-fields" style="margin:8px 0 0"><summary>More</summary><div class="actions">' +
         '<button class="btn blue" onclick="couponPdf(\''+x.id+'\',\'share\')">Share PDF</button>' +
-        '<button class="btn danger" onclick="deleteRecord(\'coupon\',\''+x.id+'\')">Delete</button>' +
         '</div></details></div>';
     }).join(''):'<div class="empty"><div class="big">No coupon sales in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
     '<div class="section-title">Coupons Used \u00b7 '+esc(r.label)+'</div>' +
@@ -8002,7 +8006,7 @@ function couponForm(customerId){
     if(d.payMode==='Credit'){ cust.balance=(cust.balance||0)+total; snapBalance(cust); }
     else{
       applyAdvanceUsed(cust,advUsed);
-      if(cashPart>0) addCash(rec.date,'in',cashPart,'Coupon Sale',cust.name+' \u00b7 '+qty+' coupons');
+      if(cashPart>0) addCash(rec.date,'in',cashPart,'Coupon Sale',cust.name+' \u00b7 '+qty+' coupons',rec.id);
     }
     rec.remainingAfter=cust.couponsRemaining;
     logAudit('Created','Coupon sale',cust.name+' \u00b7 '+money(rate)+' \u00d7 '+qty+' = '+money(amount));
@@ -8020,7 +8024,8 @@ function couponForm(customerId){
       '<button class="btn blue" onclick="couponPdf(\''+rec.id+'\',\'share\')">Share PDF</button></div>' +
       '<div class="actions">'+(cust.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(cust.phone,couponText(rec))+'">WhatsApp Receipt</a>':'') +
       '<button class="btn ghost" onclick="couponForm(\''+cust.id+'\')">Sell More</button>' +
-      '<button class="btn ghost" onclick="closeSheet()">Close</button></div>');
+      '<button class="btn ghost" onclick="closeSheet()">Close</button></div>' +
+      '<div class="actions"><button class="btn danger cp-del" onclick="deleteCouponEntry(\''+rec.id+'\')">'+icon('trash')+'Wrong Entry? Delete</button></div>');
     toast('Coupons saved \u2713');
   });
 }
@@ -8034,6 +8039,55 @@ function couponText(x){
     (c&&((x.advanceUsed||0)>0||advanceOf(c)>0.005)?'\nAdvance left: '+money(advanceOf(c)):'');
 }
 
+/* Coupon entry delete — EASY: Coupons list ki har row par aur
+   save ke baad wali screen par red Delete button. Confirm par
+   saaf dikhta hai kya wapas hoga, phir sab balance reverse:
+   coupons left kam, Credit par due kam, Cash par cash move
+   delete, advance used wapas advance me. Cash statement /
+   Credit List couponSales se bante hain, woh khud theek ho
+   jate hain jab entry delete hoti hai. */
+function deleteCouponEntry(id){
+  var k=S.couponSales.find(function(r){return r.id===id;}); if(!k) return;
+  var c=custById(k.customerId);
+  var qty=(k.paidQty||0)+(k.freeQty||0);
+  var leftNow=c?(c.couponsRemaining||0):0;
+  var leftAfter=Math.max(0,leftNow-qty);
+  var adv=k.advanceUsed||0;
+  var cashAmt=k.cashAdded!=null?k.cashAdded:Math.max(0,(k.total||0)-adv);
+  var rows=
+    '<div class="row-between"><span>Coupons</span><b>'+k.paidQty+' paid'+(k.freeQty?' + '+k.freeQty+' free':'')+' @ '+money(k.rate)+'</b></div>' +
+    '<div class="row-between"><span>Total \u00b7 '+esc(k.payMode||'Cash')+'</span><b>'+money(k.total)+'</b></div>' +
+    '<div class="row-between"><span>Coupons left</span><b>'+leftNow+' \u2192 '+leftAfter+'</b></div>' +
+    (k.payMode==='Credit'
+      ? '<div class="row-between"><span>Due removed</span><b style="color:var(--green)">\u2212 '+money(Math.max(0,(k.total||0)-adv))+'</b></div>'
+      : (cashAmt>0.005?'<div class="row-between"><span>Cash removed</span><b style="color:var(--red)">\u2212 '+money(cashAmt)+'</b></div>':'')) +
+    (adv>0.005?'<div class="row-between"><span>Advance back</span><b style="color:var(--green)">+ '+money(adv)+'</b></div>':'') +
+    (leftNow<qty?'<div class="row-between"><span style="color:var(--red);font-weight:700">Coupons left is less than this entry \u2014 it will become 0</span></div>':'');
+  pendingConfirm=function(){
+    var rec=S.couponSales.find(function(r){return r.id===id;}); if(!rec) return;
+    var cust=custById(rec.customerId);
+    if(cust){
+      cust.couponsRemaining=Math.max(0,(cust.couponsRemaining||0)-(rec.paidQty||0)-(rec.freeQty||0));
+      if(rec.payMode==='Credit') cust.balance=(cust.balance||0)-(rec.total||0);
+      else if(rec.advanceUsed) cust.balance=(cust.balance||0)-rec.advanceUsed;
+      snapBalance(cust);
+    }
+    if(rec.payMode!=='Credit'){
+      var amt=rec.cashAdded!=null?rec.cashAdded:Math.max(0,(rec.total||0)-(rec.advanceUsed||0));
+      var ci=S.cashMoves.findIndex(function(m){return m.ref===rec.id;});
+      if(ci>=0) S.cashMoves.splice(ci,1);
+      else if(amt>0.005) removeCashMatch('Coupon Sale',amt,rec.date,cust?cust.name:'');
+    }
+    S.couponSales=S.couponSales.filter(function(r){return r.id!==id;});
+    logAudit('Deleted','Coupon sale',(cust?cust.name:'')+' \u00b7 '+rec.paidQty+' coupons \u00b7 '+money(rec.total));
+    save(); render();
+    toast('Coupon entry deleted \u2014 balances back \u2713');
+  };
+  openSheet('<h2>Delete Coupon Entry?</h2><div class="sub">'+esc(c?c.name:'Customer')+' \u00b7 '+fmtDate(k.date)+'</div>' +
+    '<div class="summary-box">'+rows+'</div>' +
+    '<div class="actions"><button class="btn ghost" onclick="closeSheet()">No, Keep</button>' +
+    '<button class="btn danger cp-del" style="background:var(--red);color:#fff" onclick="doConfirmAction()">'+icon('trash')+'Yes, Delete Entry</button></div>');
+}
 function collectionText(x){
   var c=custById(x.customerId);
   return S.settings.business+' - Payment Receipt\n'+(c?c.name:'')+'\n'+fmtDate(x.date)+' - '+x.mode+
@@ -11033,6 +11087,7 @@ function removeCashMatch(category,amount,date,notesPart){
   if(i>=0) S.cashMoves.splice(i,1);
 }
 function deleteRecord(kind,id){
+  if(kind==='coupon'){ deleteCouponEntry(id); return; }
   var labels={sale:'this sale bill',collection:'this collection',coupon:'this coupon sale',order:'this order',
     expense:'this expense',purchase:'this purchase',invoice:'this invoice',service:'this service request',
     dispenserService:'this dispenser service record',stockLoad:'this stock document'};
@@ -11059,16 +11114,6 @@ function deleteRecord(kind,id){
       if(x.mode==='Cash') removeCashMatch('Collection',x.amount,x.date,cc?cc.name:'');
       S.collections=S.collections.filter(function(r){return r.id!==id;});
       logAudit('Deleted','Collection',(cc?cc.name:'')+' · '+money(x.amount));
-    }else if(kind==='coupon'){
-      var k=S.couponSales.find(function(r){return r.id===id;}); if(!k) return;
-      var kc=custById(k.customerId);
-      if(kc){ kc.couponsRemaining=Math.max(0,(kc.couponsRemaining||0)-k.paidQty-(k.freeQty||0));
-        if(k.payMode==='Credit') kc.balance=(kc.balance||0)-k.total;
-        else if(k.advanceUsed) kc.balance=(kc.balance||0)-k.advanceUsed; }
-      if(k.payMode!=='Credit'&&(k.cashAdded!=null?k.cashAdded:k.total)>0)
-        removeCashMatch('Coupon Sale',k.cashAdded!=null?k.cashAdded:k.total,k.date,kc?kc.name:'');
-      S.couponSales=S.couponSales.filter(function(r){return r.id!==id;});
-      logAudit('Deleted','Coupon sale',(kc?kc.name:'')+' · '+k.paidQty+' coupons · '+money(k.total));
     }else if(kind==='order'){
       var od=S.orders.find(function(r){return r.id===id;});
       S.orders=S.orders.filter(function(r){return r.id!==id;});
