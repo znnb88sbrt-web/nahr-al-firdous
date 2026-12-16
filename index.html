@@ -5674,6 +5674,14 @@ function qcTotals(c,qty){
   var rate=num(c.rate), amount=qty*rate, vat=amount*num(S.settings.vatRate)/100;
   return {qty:qty,rate:rate,amount:amount,vat:vat,total:amount+vat};
 }
+/* Small bottles have their own separate account (Small Bottles screen)
+   and are not part of a sale bill. removeSmallSaleForBill below only
+   cleans up a linked entry on an old bill when it is undone/deleted. */
+function removeSmallSaleForBill(sale){
+  if(!sale||!Array.isArray(S.smallSales)) return;
+  S.smallSales=S.smallSales.filter(function(x){
+    return x.saleId!==sale.id&&(!sale.smallSaleId||x.id!==sale.smallSaleId); });
+}
 function toastActions(msg,actions){
   var r=document.getElementById('toast-root'); if(!r){ toast(msg); return; }
   r.innerHTML='<div class="toast ok" role="status"><span class="toast-ic">\u2713</span><span>'+esc(msg)+'</span>' +
@@ -5750,6 +5758,7 @@ function undoSale(id){
     if(s.balanceDue) c.balance=(c.balance||0)-s.balanceDue;
     if(s.advanceUsed) c.balance=(c.balance||0)-s.advanceUsed; }
   S.stock.full+=s.qty; S.stock.empty-=s.emptyReturned;
+  removeSmallSaleForBill(s); /* small bottle stock comes back too */
   if((s.cashAdded!=null?s.cashAdded:s.paid)>0)
     removeCashMatch('Sale',s.cashAdded!=null?s.cashAdded:s.paid,s.date,'Bill #'+s.no);
   S.sales=S.sales.filter(function(x){return x.id!==id;});
@@ -5793,18 +5802,20 @@ function qcSellRestHtml(){
   var vf=bottleFlowStats(todayStr(),todayStr()), over=st.qty>vf.remainingFull;
   var couponShort=st.mode==='Coupon'&&st.qty>(c.couponsRemaining||0);
   var dueAmt=dueOf(c), takeDue=st.collectDue&&dueAmt>0;
+  var billTotal=Math.round(t.total*100)/100;
   var advAmt=advanceOf(c);
-  var advUsed=st.mode!=='Coupon'?advanceUsedFor(c,t.total):0;
+  var advUsed=st.mode!=='Coupon'?advanceUsedFor(c,billTotal):0;
   var advLeft=Math.max(0,Math.round((advAmt-advUsed)*100)/100);
-  var cashToTake=(st.mode==='Cash'?Math.max(0,t.total-advUsed):0)+(takeDue?dueAmt:0);
-  var payLine=st.mode==='Cash'?'Sale '+money(t.total)+
-      (advUsed>0?' \u2212 Advance used '+money(advUsed)+' = Cash '+money(Math.max(0,t.total-advUsed)):'')+
+  var cashToTake=(st.mode==='Cash'?Math.max(0,billTotal-advUsed):0)+(takeDue?dueAmt:0);
+  var payLine=st.mode==='Cash'?'Sale '+money(billTotal)+
+      (advUsed>0?' \u2212 Advance used '+money(advUsed)+' = Cash '+money(Math.max(0,billTotal-advUsed)):'')+
       (takeDue?' + old due '+money(dueAmt):'')+
       (advAmt>0?' \u00b7 '+advanceLeftText(advLeft):'')
-    : st.mode==='Coupon'?'Use '+st.qty+' coupon(s) \u00b7 '+(c.couponsRemaining||0)+' left'+(takeDue?' + old due '+money(dueAmt)+' cash':'')+
+    : st.mode==='Coupon'?'Use '+st.qty+' coupon(s) \u00b7 '+(c.couponsRemaining||0)+' left'+
+      (takeDue?' + old due '+money(dueAmt)+' cash':'')+
       (advAmt>0?' \u00b7 Advance '+money(advAmt)+' stays for next sale':'')
     : (advUsed>0?'Advance used '+money(advUsed)+' \u00b7 ':'')+
-      'Pay later \u00b7 '+money(Math.max(0,t.total-advUsed))+' added to due'+
+      'Pay later \u00b7 '+money(Math.max(0,billTotal-advUsed))+' added to due'+
       (advAmt>0?' \u00b7 '+advanceLeftText(advLeft):'')+
       (takeDue?' \u00b7 old due '+money(dueAmt)+' cash now':'');
   return '<div class="qc-qty-quick" role="group" aria-label="Quick bottle quantity">' +
@@ -5837,7 +5848,7 @@ function qcSellRestHtml(){
         '<span class="tick">\u2713</span><span>Also take old due '+money(dueAmt)+
         '</span></button>'
       : '') +
-    '<div class="qc-total">'+money(t.total)+'</div>' +
+    '<div class="qc-total">'+money(billTotal)+'</div>' +
     '<div class="qc-line" style="text-align:center">'+payLine+'</div>' +
     ((cashToTake>0||advUsed>0)?'<div class="qc-cash">Cash to take: '+money(cashToTake)+
       (advUsed>0?' \u00b7 '+advanceLeftText(advLeft):'')+'</div>':'') +
@@ -5900,6 +5911,7 @@ function qcSellDue(){
 function qcConfirmSale(){
   var st=qcSale, cust=custById(st.id); if(!cust){ closeSheet(); return; }
   var t=qcTotals(cust,st.qty), qty=st.qty, empty=st.empty, date=todayStr();
+  var billTotal=Math.round(t.total*100)/100;
   var vf=bottleFlowStats(date,date);
   if(qty>vf.remainingFull&&!st.overWarned){
     st.overWarned=true; openSheet(qcSellHtml());
@@ -5911,13 +5923,14 @@ function qcConfirmSale(){
     toast('Warning: only '+(cust.couponsRemaining||0)+' coupon(s) left, this sale needs '+qty+' \u2014 choose Cash/Credit or tap CONFIRM ANYWAY');
     return;
   }
-  var advUsed=st.mode!=='Coupon'?advanceUsedFor(cust,t.total):0;
-  var paid=st.mode==='Cash'?Math.max(0,t.total-advUsed):0, couponUsed=st.mode==='Coupon'?qty:0;
-  var due=st.mode==='Credit'?Math.max(0,t.total-advUsed):0;
+  var advUsed=st.mode!=='Coupon'?advanceUsedFor(cust,billTotal):0;
+  var paid=st.mode==='Cash'?Math.max(0,billTotal-advUsed):0,
+    couponUsed=st.mode==='Coupon'?qty:0;
+  var due=st.mode==='Credit'?Math.max(0,billTotal-advUsed):0;
   var oldDue=st.collectDue?dueOf(cust):0;
   S.counters.invoice++;
   var sale={id:uid(),no:S.counters.invoice,date:date,customerId:cust.id,qty:qty,emptyReturned:empty,
-    rate:t.rate,amount:t.amount,vat:t.vat,roundOff:0,total:t.total,payMode:st.mode,
+    rate:t.rate,amount:t.amount,vat:t.vat,roundOff:0,total:billTotal,payMode:st.mode,
     paid:paid,couponUsed:couponUsed,balanceDue:due,advanceUsed:advUsed,cashAdded:paid,
     notes:'',createdBy:currentUser().email,
     salesman:'',productName:'Water Bottle',orderId:'',createdAt:new Date().toISOString(),gps:null};
@@ -5930,7 +5943,8 @@ function qcConfirmSale(){
   if(paid>0) addCash(date,'in',paid,'Sale','Bill #'+sale.no+' · '+cust.name);
   var dueTaken=oldDue>0?applyDueCollection(sale,cust,oldDue,date):0;
   sale.bottlesWithCustomer=cust.bottlesHeld; sale.customerBalance=cust.balance||0;
-  logAudit('Created','Sale','Bill #'+sale.no+' · '+cust.name+' · '+qty+' bottles · '+money(t.total));
+  logAudit('Created','Sale','Bill #'+sale.no+' \u00b7 '+cust.name+' \u00b7 '+qty+' bottles'+
+    ' \u00b7 '+money(billTotal));
   save(); closeSheet(); render();
   getGps(function(gps){ if(gps){ sale.gps=gps; save(); } });
   doneToast('Bill #'+sale.no+' saved \u00b7 '+cust.name+
@@ -7264,7 +7278,7 @@ function saleFormFull(customerId,orderId){
   function totals(){
     var qty=num(qtyEl.value), rate=num(rateEl.value), amount=qty*rate;
     var vat=amount*num(document.getElementById('sale-vat').value)/100;
-    var total=amount+vat+num(document.getElementById('sale-round').value);
+    var total=Math.round((amount+vat+num(document.getElementById('sale-round').value))*100)/100;
     return {qty:qty,rate:rate,amount:amount,vat:vat,total:total};
   }
   function refresh(autoPaid){
@@ -7472,6 +7486,7 @@ function invoiceText(s){
   var c=custById(s.customerId);
   return S.settings.business+' — Tax Invoice #'+s.no+'\nDate: '+fmtDate(s.date)+'\nCustomer: '+(c?c.name:'')+
     '\nFull bottles: '+s.qty+' × '+money(s.rate)+' = '+money(s.amount)+
+    ((s.smallQty||0)>0?'\nSmall bottles: '+s.smallQty+' × '+money(s.smallRate)+' = '+money(s.smallAmount):'')+
     '\nEmpty returned: '+s.emptyReturned+'\nVAT: '+money(s.vat)+'\nTotal: '+money(s.total)+
     '\nPayment: '+s.payMode+(s.dueCollected?'\nOld due received: '+money(s.dueCollected):'')+
     ((s.advanceUsed||0)>0?'\nAdvance used: '+money(s.advanceUsed):'')+
@@ -7492,7 +7507,9 @@ function showInvoice(saleId){
     '<div class="small muted" style="margin:4px 0 10px">'+esc(c?c.name:'')+(c&&c.area?' · '+esc(c.area):'')+(c&&c.phone?' · '+esc(c.phone):'')+'</div>' +
     '<div class="table-wrap" style="box-shadow:none;border:1px solid var(--line)"><table>' +
     '<tr><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr>' +
-    '<tr><td>Drinking Water Bottle</td><td class="num">'+s.qty+'</td><td class="num">'+money(s.rate)+'</td><td class="num">'+money(s.amount)+'</td></tr></table></div>' +
+    '<tr><td>Drinking Water Bottle</td><td class="num">'+s.qty+'</td><td class="num">'+money(s.rate)+'</td><td class="num">'+money(s.amount)+'</td></tr>' +
+    ((s.smallQty||0)>0?'<tr><td>'+esc(s.smallProductName||'Small Bottle')+'</td><td class="num">'+s.smallQty+'</td><td class="num">'+money(s.smallRate)+'</td><td class="num">'+money(s.smallAmount)+'</td></tr>':'') +
+    '</table></div>' +
     '<div class="summary-box">' +
     '<div class="row-between"><span>Full bottles delivered</span><b>'+s.qty+'</b></div>' +
     '<div class="row-between"><span>Empty bottles returned</span><b>'+s.emptyReturned+'</b></div>' +
@@ -9674,12 +9691,15 @@ function invoicePdf(saleId,mode){
     title:'Tax Invoice #'+s.no, subtitle:fmtDate(s.date),
     meta:[['Customer',c?c.name:''],['Area',c?c.area||'-':'-'],['Phone',c?c.phone||'-':'-'],['Payment',s.payMode]],
     head:['Item','Qty','Rate','Amount'], widths:[3,1,1.2,1.4],
-    rows:[['Drinking Water Bottle',s.qty,money(s.rate),money(s.amount)],
-          ['Full bottles delivered',s.qty,'',''],
+    rows:[['Drinking Water Bottle',s.qty,money(s.rate),money(s.amount)]]
+          .concat((s.smallQty||0)>0?[[s.smallProductName||'Small Bottle',s.smallQty,money(s.smallRate),money(s.smallAmount)]]:[])
+          .concat([['Full bottles delivered',s.qty,'',''],
           ['Empty bottles returned',s.emptyReturned,'',''],
-          ['Bottles now with customer',c?c.bottlesHeld||0:(s.bottlesWithCustomer||0),'','']],
-    totals:[['Subtotal',money(s.amount)],['VAT',money(s.vat)],['Round Off',money(s.roundOff)],
-            ['Total',money(s.total)],['Paid',money(s.paid)]]
+          ['Bottles now with customer',c?c.bottlesHeld||0:(s.bottlesWithCustomer||0),'','']]),
+    totals:[['Subtotal',money(s.amount)]]
+      .concat((s.smallQty||0)>0?[['Small Bottles',money(s.smallAmount)]]:[])
+      .concat([['VAT',money(s.vat)],['Round Off',money(s.roundOff)],
+            ['Total',money(s.total)],['Paid',money(s.paid)]])
       .concat((s.advanceUsed||0)>0?[['Advance Used',money(s.advanceUsed)]]:[])
       .concat((s.advanceReceived||0)>0?[['Advance Received',money(s.advanceReceived)]]:[])
       .concat([['Balance Due',money(s.balanceDue)]])
@@ -10667,6 +10687,7 @@ function deleteRecord(kind,id){
         if(s.balanceDue) c.balance=(c.balance||0)-s.balanceDue;
         if(s.advanceUsed) c.balance=(c.balance||0)-s.advanceUsed; }
       S.stock.full+=s.qty; S.stock.empty-=s.emptyReturned;
+      removeSmallSaleForBill(s); /* small bottle stock comes back too */
       if((s.cashAdded!=null?s.cashAdded:s.paid)>0)
         removeCashMatch('Sale',s.cashAdded!=null?s.cashAdded:s.paid,s.date,'Bill #'+s.no);
       if(s.orderId){ var o=S.orders.find(function(x){return x.id===s.orderId;}); if(o&&o.status==='delivered'){o.status='pending';o.saleId='';} }
