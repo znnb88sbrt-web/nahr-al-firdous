@@ -3225,11 +3225,26 @@ header.topbar .brand .name,header.topbar .brand .sub{overflow:hidden;text-overfl
   .df-input input{padding:9px 7px;font-size:15px}
 }
 
-/* ---------- SUPPLIER EASY: 2 bare button, baki sab More me ---------- */
-.sup-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:10px 0 4px}
-.sup-actions .btn{min-height:66px;font-size:17px;font-weight:800;border-radius:16px;line-height:1.25}
-.sup-actions .btn small{display:block;font-size:12.5px;font-weight:700;opacity:.9}
-.sup-actions .only{grid-column:1/-1}
+/* ---------- SUPPLIER EASY: pehli screen par sirf 3 cheezein ----------
+   1) Bara TO PAY  2) Bara Pay Company  3) Bara New Refill.
+   Bills / History / PDF / Suppliers sab neeche ek More me band. */
+.sup-topay{text-align:center;padding:26px 16px 22px;border-radius:24px;margin:2px 0 14px}
+.sup-topay .label{font-size:14px;letter-spacing:.16em}
+.sup-topay .amount{font-size:clamp(46px,14vw,64px);line-height:1.05;margin:6px 0 4px}
+.sup-topay .sup-sub{font-size:14px;font-weight:700;opacity:.92}
+.sup-big{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;margin:0 0 14px}
+.sup-big .btn{width:100%;min-height:92px;justify-content:flex-start;text-align:left;
+  gap:14px;padding:16px 18px;border-radius:22px;font-size:23px;font-weight:800;line-height:1.15;
+  box-shadow:0 10px 24px rgba(6,59,59,.22)}
+.sup-big .btn small{display:block;font-size:14px;font-weight:700;opacity:.92;margin-top:3px}
+.sup-big .btn .sup-ic{flex:none;width:56px;height:56px;border-radius:18px;
+  background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center}
+.sup-big .btn .sup-ic svg{width:30px;height:30px}
+.sup-big .btn .sup-txt{flex:1;min-width:0}
+.sup-big .btn .sup-chev{flex:none;font-size:30px;font-weight:800;opacity:.85}
+.sup-big .btn.pay-co{background:linear-gradient(135deg,#C47A3A,#8A4B1D);color:#fff}
+.sup-big .btn.new-refill{background:linear-gradient(135deg,#27A84B,#1F8F3E);color:#fff}
+.sup-big .btn.is-clear{opacity:.55;box-shadow:none}
 .sup-more{background:#fff;border-radius:16px;margin:10px 0;padding:2px 12px;box-shadow:var(--shadow)}
 .sup-more>summary{padding:15px 2px;font-weight:800;font-size:15px;cursor:pointer;list-style:none;color:var(--navy)}
 .sup-more>summary::-webkit-details-marker{display:none}
@@ -3242,7 +3257,6 @@ header.topbar .brand .name,header.topbar .brand .sub{overflow:hidden;text-overfl
 .pay-toggle button small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .pay-toggle button.active{background:linear-gradient(135deg,var(--emerald),var(--navy));border-color:transparent;color:#fff}
 .sup-bill .actions .btn.collect{min-height:54px;font-size:16px;font-weight:800}
-.sup-hero .amount{font-size:34px}
 /* ---------- NO ZOOM: PIN tez tap / input focus par iPhone zoom band ---------- */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,.pin-key,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -12237,36 +12251,39 @@ function suppliersHtml(){
           '</div>';
       }).join('')
     : '';
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Supplier / Company</h1>' +
-    '<button class="btn ghost small" onclick="supplierForm()">+ Supplier</button></div>' +
-    '<div class="total-banner sup-hero"><div class="label">TO PAY COMPANY</div>' +
+  /* Pehli screen: sirf TO PAY + Pay Company + New Refill. Baki sab More me. */
+  return '<div class="total-banner sup-topay"><div class="label">SUPPLIER \u00b7 TO PAY</div>' +
     '<div class="amount">'+(payable>0.005?money(payable):'Clear \u2713')+'</div>' +
-    '<div class="small" style="opacity:.92">' +
+    '<div class="sup-sub">' +
     (payable>0.005
-      ? unpaid.length+' bill'+(unpaid.length===1?'':'s')+' unpaid \u00b7 minus from cash only when paid'
-      : 'Nothing to pay the company') +
-    (paidPeriodTotal>0.005?'<br>Paid \u00b7 '+esc(r.label)+': '+money(paidPeriodTotal):'') +
+      ? unpaid.length+' bill'+(unpaid.length===1?'':'s')+' to pay company'
+      : 'Nothing to pay') +
     '</div></div>' +
-    '<div class="sup-actions">' +
-    (payable>0.005
-      ? '<button class="btn collect" onclick="payCompanyForm()">Pay Company<small>'+money(payable)+' to pay</small></button>' +
-        '<button class="btn sale" onclick="purchaseForm()">+ New Refill<small>full bottles auto add</small></button>'
-      : '<button class="btn sale only" onclick="purchaseForm()">+ New Refill<small>full bottles auto add</small></button>') +
+    '<div class="sup-big">' +
+    '<button class="btn pay-co'+(payable>0.005?'':' is-clear')+'" onclick="payCompanyForm()" ' +
+      'aria-label="Pay Company'+(payable>0.005?', '+money(payable)+' to pay':', clear, nothing to pay')+'">' +
+      '<span class="sup-ic">'+icon('wallet')+'</span>' +
+      '<span class="sup-txt">Pay Company<small>' +
+      (payable>0.005?money(payable)+' to pay':'Clear \u2713 \u00b7 nothing to pay') +
+      '</small></span><span class="sup-chev">\u203A</span></button>' +
+    '<button class="btn new-refill" onclick="purchaseForm()" aria-label="New Refill, full bottles auto add">' +
+      '<span class="sup-ic">'+icon('plus')+'</span>' +
+      '<span class="sup-txt">New Refill<small>full bottles auto add</small></span>' +
+      '<span class="sup-chev">\u203A</span></button>' +
     '</div>' +
+    '<details class="sup-more"><summary>More \u00b7 Bills \u00b7 History \u00b7 PDF \u00b7 Suppliers</summary>' +
     (unpaid.length
       ? '<div class="section-title">Unpaid \u00b7 '+unpaid.length+' bill'+(unpaid.length===1?'':'s')+'</div>' +
         unpaid.map(billRow).join('')
-      : (S.purchases.length
-        ? '<div class="empty"><div class="big">All clear \u2713</div>No bill to pay.</div>'
-        : '<div class="empty"><div class="big">Add your first refill</div>Only bottles + rate.</div>')) +
-    '<details class="sup-more"><summary>History \u00b7 Paid bills \u00b7 PDF</summary>' +
+      : '<div class="small muted" style="padding:4px 0 10px">No unpaid bill \u2014 all clear \u2713</div>') +
     dateFilterBar() +
+    (paidPeriodTotal>0.005?'<div class="small muted" style="padding:0 0 8px">Paid \u00b7 '+esc(r.label)+': <b>'+money(paidPeriodTotal)+'</b></div>':'') +
     pdfButtons("suppliersPdf(",'Company Payable PDF \u00b7 '+esc(r.short)) +
     paymentsHtml +
     (paidBills.length?'<div class="section-title">Paid / Clear bills \u00b7 '+esc(r.label)+'</div>'+paidBills.map(billRow).join('')
       :'<div class="small muted" style="padding:4px 0 10px">No clear bill in this period.</div>') +
-    '</details>' +
-    '<details class="sup-more"><summary>Suppliers ('+S.suppliers.length+')</summary>' +
+    '<div class="section-title">Suppliers ('+S.suppliers.length+')</div>' +
+    '<div class="actions" style="padding-bottom:10px"><button class="btn ghost" onclick="supplierForm()">+ Add Supplier</button></div>' +
     (S.suppliers.length?S.suppliers.map(function(s){
       var due=companyPayableNow(s.id);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(s.name)+(s.active===false?' <span class="status-badge st-cancelled">Archived</span>':'')+'</div>' +
@@ -12278,8 +12295,7 @@ function suppliersHtml(){
         '<button class="btn ghost small" onclick="supplierForm(\''+s.id+'\')">Edit</button>' +
         '<button class="btn ghost small" onclick="archiveRecord(\'supplier\',\''+s.id+'\')">'+(s.active===false?'Restore':'Archive')+'</button></div></div>';
     }).join('')
-    :'<div class="small muted" style="padding:4px 0 8px">Adding a supplier is optional \u2014 a refill saves without one too.</div>' +
-     '<div class="actions" style="padding-bottom:10px"><button class="btn magenta" onclick="supplierForm()">+ Add Supplier</button></div>') +
+    :'<div class="small muted" style="padding:4px 0 10px">Adding a supplier is optional \u2014 a refill saves without one too.</div>') +
     '</details>';
 }
 
