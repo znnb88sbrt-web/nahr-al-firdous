@@ -3225,9 +3225,11 @@ header.topbar .brand .name,header.topbar .brand .sub{overflow:hidden;text-overfl
   .df-input input{padding:9px 7px;font-size:15px}
 }
 
-/* ---------- SUPPLIER EASY: pehli screen par sirf 3 cheezein ----------
+/* ---------- SUPPLIER EASY ----------
    1) Bara TO PAY  2) Bara Pay Company  3) Bara New Refill.
-   Bills / History / PDF / Suppliers sab neeche ek More me band. */
+   4) Refill ka pora data date-wise wahin neeche khula dikhega:
+      har date ki loading, bill, us date ko paid, pending remaining.
+   Sirf PDF / Suppliers neeche ek More me band hain. */
 .sup-topay{text-align:center;padding:26px 16px 22px;border-radius:24px;margin:2px 0 14px}
 .sup-topay .label{font-size:14px;letter-spacing:.16em}
 .sup-topay .amount{font-size:clamp(46px,14vw,64px);line-height:1.05;margin:6px 0 4px}
@@ -3257,6 +3259,55 @@ header.topbar .brand .name,header.topbar .brand .sub{overflow:hidden;text-overfl
 .pay-toggle button small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .pay-toggle button.active{background:linear-gradient(135deg,var(--emerald),var(--navy));border-color:transparent;color:#fff}
 .sup-bill .actions .btn.collect{min-height:54px;font-size:16px;font-weight:800}
+/* Refill date-wise: aaj ka card + har date ka card, sab khula */
+.rf-today{background:#fff;border:2px solid var(--emerald);border-radius:20px;
+  box-shadow:var(--shadow);padding:14px;margin:0 0 6px}
+.rf-today-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+.rf-today-head .t{font-size:18px;font-weight:800;color:var(--navy);line-height:1.2}
+.rf-today-head .s{font-size:12.5px;font-weight:600;color:var(--muted)}
+.rf-badge{flex:none;background:var(--emerald);color:#fff;font-size:12px;font-weight:800;
+  border-radius:99px;padding:5px 11px;letter-spacing:.04em}
+.rf-badge.yday{background:#FFF3E4;color:#8A4B1D;border:1px solid var(--gold-light)}
+.rf-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rf-cell{background:#F2F7F5;border-radius:14px;padding:10px 11px;min-width:0}
+.rf-cell.paid{background:#EAF6EE}
+.rf-cell.pend{background:#FDECEA}
+.rf-cell.pend.clear{background:#EAF6EE}
+.rf-cell .k{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--muted);line-height:1.25}
+.rf-cell .v{display:block;font-size:20px;font-weight:800;color:var(--navy);
+  font-variant-numeric:tabular-nums;line-height:1.25;overflow-wrap:anywhere}
+.rf-cell .v small{font-size:12.5px;font-weight:700;color:var(--muted)}
+.rf-cell.paid .v{color:var(--green)}
+.rf-cell.pend .v{color:var(--red)}
+.rf-cell.pend.clear .v{color:var(--green)}
+.rf-cell .s{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.3}
+.rf-note{font-size:12.5px;font-weight:600;color:var(--muted);margin:2px 2px 10px}
+.rf-date{background:#fff;border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:13px 14px;margin:0 0 10px}
+.rf-date.today{border:2px solid var(--emerald)}
+.rf-date-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:9px}
+.rf-date-head .d{font-size:16.5px;font-weight:800;color:var(--navy);line-height:1.25;min-width:0}
+.rf-date .rf-cell{padding:8px 10px}
+.rf-date .rf-cell .v{font-size:16.5px}
+.rf-bill{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}
+.rf-bill .bt{font-size:15px;font-weight:800;color:var(--navy);line-height:1.3;overflow-wrap:anywhere}
+.rf-bill .bm{font-size:13px;font-weight:600;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.rf-bill .bm b{color:var(--navy)}
+.rf-bill .bm .due{color:var(--red)}
+.rf-bill .bm .ok{color:var(--green)}
+.rf-bill .actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.rf-bill .actions .btn.collect{min-height:48px;font-size:15px;font-weight:800;flex:1 1 160px}
+.rf-payline{display:flex;justify-content:space-between;align-items:center;gap:10px;
+  border-top:1px dashed var(--line);margin-top:9px;padding-top:9px;
+  font-size:13.5px;font-weight:700;color:var(--green);line-height:1.4;overflow-wrap:anywhere}
+.rf-payline .btn{flex:none}
+.rf-total{background:linear-gradient(135deg,var(--emerald),var(--navy));color:#fff;
+  border-radius:18px;padding:14px;margin:4px 0 12px;font-size:14.5px;font-weight:700;line-height:1.65}
+.rf-total b{font-variant-numeric:tabular-nums}
+@media(min-width:700px){
+  .rf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
 /* ---------- SMALL BOTTLES EASY: supplier jaisa ----------
    Pehli screen par sirf: Bara STOCK + Bara PROFIT, phir bare
    Purchase / Sale button. Account / Entries / PDF sab More me. */
@@ -12449,42 +12500,134 @@ function purchaseStatusText(p){
   return 'Part Paid — remaining payable';
 }
 function suppliersHtml(){
-  /* EASY: upar sirf 2 kaam — Pay Company ya New Refill.
-     History / PDF / suppliers neeche More me band hain. */
+  /* EASY: upar 2 kaam — Pay Company ya New Refill.
+     Us ke neeche refill ka pora data date-wise khula dikhega:
+     aaj kitni loading hui, kitna pay kiya, kitna pending reh gaya,
+     aur har purani date ka bhi yehi hisaab. Sirf PDF / Suppliers
+     More me band hain. */
   var r=dateRange();
   var payable=companyPayableNow();
   var unpaid=unpaidPurchases();
-  var paidBills=dfFilter(S.purchases).filter(function(p){return purchasePayable(p)<=0.005;})
-    .sort(function(a,b){return a.date<b.date?1:-1;});
-  var paidPeriod=supplierPaymentsIn(r.from,r.to,false);
-  var paidPeriodTotal=sumBy(paidPeriod,function(x){return x.pay.amount||0;});
+  var today=todayStr();
+  var yDate=new Date(today+'T00:00:00'); yDate.setDate(yDate.getDate()-1);
+  var yesterday=todayStr(yDate);
+
+  /* Date-wise ledger: har date par loading (bottles + bill us date ke),
+     Paid This Day (paisa asal me usi date ko diya gaya, bill chahe
+     purana ho), aur Pending Remaining (us date ke baad total baki).
+     Isi liye purane bill ki payment bhi apni date par dikhti hai. */
+  var byDate={};
+  function day(ds){
+    ds=ds||today;
+    if(!byDate[ds]) byDate[ds]={date:ds,bills:[],payments:[],qty:0,bill:0,
+      paidThatDay:0,pendingOnBills:0,runningPending:0};
+    return byDate[ds];
+  }
+  (S.purchases||[]).forEach(function(p){
+    var d=day(p.date);
+    d.bills.push(p); d.qty+=num(p.qty); d.bill+=num(p.total);
+    d.pendingOnBills+=purchasePayable(p);
+    purchasePaymentsAll(p).forEach(function(pay){
+      var pd=day(pay.date||p.date);
+      pd.paidThatDay+=num(pay.amount);
+      pd.payments.push({pay:pay,purchase:p});
+    });
+  });
+  var days=Object.keys(byDate).sort().map(function(ds){return byDate[ds];});
+  var running=0, totQty=0, totBill=0, totPaid=0;
+  days.forEach(function(d){
+    running+=d.bill-d.paidThatDay;
+    d.runningPending=Math.max(0,running);
+    totQty+=d.qty; totBill+=d.bill; totPaid+=d.paidThatDay;
+  });
+  var td=byDate[today]||{date:today,bills:[],payments:[],qty:0,bill:0,
+    paidThatDay:0,pendingOnBills:0,runningPending:payable};
+
+  function cell(cls,k,v,s){
+    return '<div class="rf-cell '+cls+'"><span class="k">'+k+'</span>' +
+      '<span class="v">'+v+'</span>'+(s?'<span class="s">'+s+'</span>':'')+'</div>';
+  }
+  function grid(d,paidLabel,pendingAmount,subs){
+    subs=subs||{};
+    var clear=pendingAmount<=0.005;
+    return '<div class="rf-grid">' +
+      cell('','Loading',fmtCount(d.qty)+' <small>bottles</small>',subs.loading||'') +
+      cell('','Bill',money(d.bill),subs.bill||'') +
+      cell('paid',paidLabel,money(d.paidThatDay),subs.paid||'') +
+      cell('pend'+(clear?' clear':''),'Pending Remaining',
+        clear?'Clear \u2713':money(pendingAmount),subs.pending||'') +
+      '</div>';
+  }
   function billRow(p){
     var paid=purchasePaid(p), due=purchasePayable(p);
-    return '<div class="list-row sup-bill"><div class="head"><div>' +
-      '<div class="title">'+esc(p.supplierName||'Company')+' \u00b7 '+p.qty+' bottles</div>' +
-      '<div class="meta">'+fmtDate(p.date)+' \u00b7 '+p.qty+' \u00d7 '+money(p.unitCost)+
-      ' \u00b7 Bill '+money(p.total)+(paid>0.005?' \u00b7 Paid '+money(paid):'')+'</div></div>' +
-      '<div class="bal '+(due>0.005?'':'ok')+'">'+(due>0.005?money(due):'Clear \u2713')+
-      (due>0.005?'<div class="small">to pay</div>':'')+'</div></div>' +
+    var item=(p.itemName&&String(p.itemName).toLowerCase()!=='water bottle refill')
+      ? ' \u00b7 '+esc(p.itemName) : '';
+    return '<div class="rf-bill">' +
+      '<div class="bt">'+esc(p.supplierName||'Company')+' \u00b7 '+fmtCount(p.qty)+' bottles</div>' +
+      '<div class="bm">'+fmtCount(p.qty)+' \u00d7 '+money(p.unitCost)+
+      ' = Bill <b>'+money(p.total)+'</b> \u00b7 Paid <b>'+money(paid)+'</b> \u00b7 ' +
+      (due>0.005?'Pending <b class="due">'+money(due)+'</b>':'<b class="ok">Clear \u2713</b>') +
+      item+(p.note?' \u00b7 '+esc(p.note):'')+'</div>' +
       '<div class="actions">' +
       (due>0.005?'<button class="btn collect" onclick="payCompanyForm(\''+p.id+'\')">Pay Company \u00b7 '+money(due)+'</button>':'') +
       '<button class="btn ghost small" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>' +
-      '<button class="btn ghost small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">Delete</button></div></div>';
+      '<button class="btn ghost small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">Delete</button>' +
+      '</div></div>';
   }
-  var paymentsHtml=paidPeriod.length
-    ? '<div class="section-title">Paid to Company \u00b7 '+esc(r.label)+'</div>' +
-      paidPeriod.slice().reverse().map(function(x){
-        var pay=x.pay, p=x.purchase;
-        return '<div class="list-row"><div class="head"><div>' +
-          '<div class="title">'+esc(p.supplierName||'Company')+' \u00b7 '+esc(p.itemName||'Refill')+'</div>' +
-          '<div class="meta">'+fmtDate(pay.date)+' \u00b7 '+esc(pay.method||'Cash')+
-          ' \u00b7 Bill '+money(p.total)+' \u00b7 Remaining '+money(purchasePayable(p))+'</div></div>' +
-          '<div class="bal ok">'+money(pay.amount)+'</div></div>' +
-          (pay.legacy?'':'<div class="actions"><button class="btn danger small" onclick="deleteSupplierPayment(\''+pay.id+'\')">Delete Payment</button></div>') +
-          '</div>';
-      }).join('')
-    : '';
-  /* Pehli screen: sirf TO PAY + Pay Company + New Refill. Baki sab More me. */
+  function payLine(x,dayDate){
+    var pay=x.pay, p=x.purchase, due=purchasePayable(p);
+    return '<div class="rf-payline"><span>\u2713 Paid '+money(pay.amount)+' \u00b7 '+
+      esc(pay.method||'Cash')+
+      (p.date!==dayDate?' \u00b7 for '+fmtDate(p.date)+' bill':'')+
+      ' \u00b7 Bill remaining '+(due>0.005?money(due):'Clear \u2713')+'</span>' +
+      (pay.legacy?'':'<button class="btn danger small" onclick="deleteSupplierPayment(\''+pay.id+'\')">Delete</button>') +
+      '</div>';
+  }
+  function dateCard(d){
+    var badge=d.date===yesterday?'<span class="rf-badge yday">YESTERDAY</span>':'';
+    return '<div class="rf-date">' +
+      '<div class="rf-date-head"><span class="d">'+fmtDateDay(d.date)+'</span>'+badge+'</div>' +
+      grid(d,'Paid This Day',d.runningPending,
+        {loading:d.qty>0?'':'No loading this day'}) +
+      d.bills.map(billRow).join('') +
+      d.payments.map(function(x){return payLine(x,d.date);}).join('') +
+      '</div>';
+  }
+
+  var todayCard='<div class="rf-today" aria-label="Today refill: loading '+fmtCount(td.qty)+
+    ' bottles, bill '+money(td.bill)+', paid today '+money(td.paidThatDay)+
+    ', pending remaining '+money(payable)+'">' +
+    '<div class="rf-today-head"><div><div class="t">Today Refill</div>' +
+    '<div class="s">'+fmtDateDay(today)+'</div></div>' +
+    '<span class="rf-badge">TODAY</span></div>' +
+    grid(td,'Paid Today',payable,{
+      loading:td.bills.length
+        ? td.bills.length+' refill'+(td.bills.length===1?'':'s')+' today'
+        : 'No refill today',
+      bill:td.qty>0?'Rate '+money(td.bill/td.qty)+' / bottle':'',
+      paid:'Paid to company today',
+      pending:td.pendingOnBills>0.005
+        ? 'Today bill pending '+moneyShort(td.pendingOnBills)
+        : (td.bill>0.005?'Today bill clear \u2713':'Total of all bills')
+    }) +
+    td.bills.map(billRow).join('') +
+    td.payments.map(function(x){return payLine(x,today);}).join('') +
+    '</div>';
+
+  var otherDays=days.filter(function(d){return d.date!==today;}).reverse();
+  var dateWise='<div class="section-title">Refill Data \u00b7 Date Wise</div>' +
+    todayCard +
+    '<div class="rf-note">Paid This Day = money paid on that date \u00b7 ' +
+    'Pending Remaining = total still to pay after that date.</div>' +
+    (days.length
+      ? otherDays.map(dateCard).join('') +
+        '<div class="rf-total">Total Refill Data<br>' +
+        'Loading <b>'+fmtCount(totQty)+' bottles</b> \u00b7 Bill <b>'+money(totBill)+'</b><br>' +
+        'Paid <b>'+money(totPaid)+'</b> \u00b7 Pending Remaining <b>'+
+        (payable>0.005?money(payable):'Clear \u2713')+'</b></div>'
+      : '<div class="empty"><div class="big">No refill yet</div>' +
+        'Tap New Refill \u2014 loading, paid and pending will show here date wise.</div>');
+
   return '<div class="total-banner sup-topay"><div class="label">SUPPLIER \u00b7 TO PAY</div>' +
     '<div class="amount">'+(payable>0.005?money(payable):'Clear \u2713')+'</div>' +
     '<div class="sup-sub">' +
@@ -12504,17 +12647,11 @@ function suppliersHtml(){
       '<span class="sup-txt">New Refill<small>full bottles auto add</small></span>' +
       '<span class="sup-chev">\u203A</span></button>' +
     '</div>' +
-    '<details class="sup-more"><summary>More \u00b7 Bills \u00b7 History \u00b7 PDF \u00b7 Suppliers</summary>' +
-    (unpaid.length
-      ? '<div class="section-title">Unpaid \u00b7 '+unpaid.length+' bill'+(unpaid.length===1?'':'s')+'</div>' +
-        unpaid.map(billRow).join('')
-      : '<div class="small muted" style="padding:4px 0 10px">No unpaid bill \u2014 all clear \u2713</div>') +
+    dateWise +
+    '<details class="sup-more"><summary>More \u00b7 PDF \u00b7 Suppliers</summary>' +
+    '<div class="section-title">Company Payable PDF</div>' +
     dateFilterBar() +
-    (paidPeriodTotal>0.005?'<div class="small muted" style="padding:0 0 8px">Paid \u00b7 '+esc(r.label)+': <b>'+money(paidPeriodTotal)+'</b></div>':'') +
     pdfButtons("suppliersPdf(",'Company Payable PDF \u00b7 '+esc(r.short)) +
-    paymentsHtml +
-    (paidBills.length?'<div class="section-title">Paid / Clear bills \u00b7 '+esc(r.label)+'</div>'+paidBills.map(billRow).join('')
-      :'<div class="small muted" style="padding:4px 0 10px">No clear bill in this period.</div>') +
     '<div class="section-title">Suppliers ('+S.suppliers.length+')</div>' +
     '<div class="actions" style="padding-bottom:10px"><button class="btn ghost" onclick="supplierForm()">+ Add Supplier</button></div>' +
     (S.suppliers.length?S.suppliers.map(function(s){
@@ -12807,9 +12944,10 @@ function suppliersPdf(mode){
   });
   var paidPeriod=sumBy(supplierPaymentsIn(r.from,r.to,false),function(x){return x.pay.amount||0;});
   genericPdf('Company Payable - '+r.label,
-    ['Date','Supplier','Item','Qty','Rate','Bill','Paid','Remaining Payable'],
+    ['Date','Supplier','Item','Loading','Rate','Bill','Paid','Pending Remaining'],
     [1,1.6,1.6,0.6,0.8,1,1,1.3],['left','left','left','right','right','right','right','right'],rows,
-    [['Refill Bills ('+r.short+')',money(sumBy(plist,function(p){return p.total||0;}))],
+    [['Loading ('+r.short+')',fmtCount(sumBy(plist,function(p){return num(p.qty);}))+' bottles'],
+     ['Refill Bills ('+r.short+')',money(sumBy(plist,function(p){return p.total||0;}))],
      ['Paid to Company ('+r.short+')',money(paidPeriod)],
      ['Company Payable (Remaining)',money(companyPayableNow())]],
     'NahrAlFirdous-CompanyPayable-'+todayStr()+'.pdf',mode,
