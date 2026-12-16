@@ -3519,6 +3519,69 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
   .dc-btile .n{font-size:24px}
   .dc-remain-line{font-size:12px}
 }
+/* ---------- DELIVERY ROUTE LIST ----------
+   Aaj ke route ke saare stop ek list me: area-wise, number ke
+   saath, Pending pehle. Har stop par Sell / Skip / Take Money
+   aur Call / WhatsApp / Map ek tap par. */
+.route-card{background:linear-gradient(135deg,#0A4F4F,var(--navy));color:#fff;border-radius:16px;
+  border-bottom:3px solid var(--gold);padding:13px;margin-bottom:9px}
+.route-card .label{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-light)}
+.route-card .big{font-size:19px;font-weight:800;margin:2px 0 6px;line-height:1.25}
+.route-card .actions .btn{flex:1}
+.route-hero{padding:14px 15px}
+.route-hero .amount{font-size:27px}
+.route-hero .amount small{font-size:15px;font-weight:800;opacity:.92}
+.route-stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:9px}
+@media(min-width:640px){.route-stats{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.route-stat{background:#fff;border:1px solid #D8E4DF;border-radius:16px;
+  box-shadow:0 8px 20px rgba(6,59,59,.08);padding:11px 12px;min-width:0}
+.route-stat .k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--muted);line-height:1.3}
+.route-stat .v{display:block;font-size:23px;font-weight:800;color:var(--navy);
+  line-height:1.2;margin-top:2px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.route-stat .s{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.35}
+.route-stat.pending .v{color:#B97A06}
+.route-stat.done .v{color:var(--green)}
+.route-stat.bottles .v{color:var(--emerald)}
+.route-stat.credit .v{color:var(--red);font-size:19px;padding-top:3px}
+.route-area-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:15px 2px 8px}
+.route-area-head .t{font-size:15.5px;font-weight:800;color:var(--navy);overflow-wrap:anywhere;min-width:0}
+.route-area-head .s{flex:none;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.route-stop{padding:12px 13px}
+.route-stop.done{background:#F4FAF5}
+.route-stop.skipped{background:#FFF9F2}
+.route-stop-head{display:flex;gap:10px;align-items:flex-start}
+.route-no{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;background:linear-gradient(135deg,var(--emerald),var(--navy));
+  color:#fff;font-size:16px;font-weight:800;box-shadow:inset 0 -3px 0 var(--gold)}
+.route-stop.done .route-no{background:var(--green);box-shadow:none}
+.route-stop.skipped .route-no{background:#B97A06;box-shadow:none}
+.route-main{flex:1;min-width:0}
+.route-name{font-size:16.5px;font-weight:800;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
+.route-meta{font-size:12.5px;color:var(--muted);font-weight:600;line-height:1.45;overflow-wrap:anywhere;margin-top:1px}
+.route-meta b{color:var(--navy)}
+.route-facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}
+.route-fact{background:#F2F7F5;border-radius:11px;padding:7px 3px;text-align:center;min-width:0}
+.route-fact .k{display:block;font-size:9.5px;font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--muted);line-height:1.25}
+.route-fact .v{display:block;font-size:15px;font-weight:800;color:var(--navy);
+  line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.route-fact.take{background:#DDEEEC}.route-fact.take .v{color:var(--emerald)}
+.route-fact.due{background:#FDF0EE}.route-fact.due .v{color:var(--red);font-size:13px;padding-top:2px}
+.route-fact.adv{background:#E2F4E7}.route-fact.adv .v{color:var(--green);font-size:13px;padding-top:2px}
+.route-stop .actions .btn{min-height:48px}
+.route-stop .actions .btn.sale{flex:1.35 1 auto;font-weight:800}
+.route-links{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.route-links .btn{flex:1 1 auto;min-height:40px;padding:8px 10px;font-size:13px}
+.route-chips .chip{min-height:42px}
+@media(max-width:380px){
+  .route-hero .amount{font-size:24px}
+  .route-stat .v{font-size:20px}
+  .route-stat.credit .v{font-size:17px}
+  .route-name{font-size:15.5px}
+  .route-fact .v{font-size:13.5px}
+  .route-fact.due .v,.route-fact.adv .v{font-size:11.5px}
+}
 </style>
 </head>
 <body>
@@ -3800,9 +3863,9 @@ function dateFilterBar(refresh){
     '</div>';
 }
 
-/* ================= DELIVERY DAYS — schedule-wise trip =================
+/* ================= DELIVERY DAYS — schedule-wise route =================
    Customer delivery days are selected (Mon-Sun or Every Day).
-   Trip / Delivery / Pending show ONLY that day's customers;
+   Route / Delivery / Pending show ONLY that day's customers;
    other days' customers do not appear there. All Customers shows everyone.
    Older customers with no day set show every day
    (label: "Every Day - no day set") so nobody disappears.
@@ -3857,7 +3920,7 @@ function customerDueOnDay(c,code){
   return p.every||p.unset||p.days.indexOf(code)>=0;
 }
 function customerDueOn(c,dateStr){ return customerDueOnDay(c,weekdayCode(dateStr)); }
-/* Which day's list the Trip shows: Today preset = today; a single
+/* Which day's list the Route shows: Today preset = today; a single
    From-To date means that date; a long range means today (if in range)
    otherwise the From date. The heading always states the day clearly. */
 function deliveryTargetDate(){
@@ -4012,6 +4075,7 @@ function render(){
   else if(view==='customers') body = customersHtml();
   else if(view==='customersList') body = customersListHtml();
   else if(view==='delivery') body = deliveryHtml();
+  else if(view==='route') body = routeHtml();
   else if(view==='collections') body = collectionsHtml();
   else if(view==='credit') body = creditHtml();
   else if(view==='advance') body = advanceHtml();
@@ -4056,7 +4120,7 @@ function render(){
   if(search && viewParam && viewParam.keepSearch){ search.value = viewParam.q||''; search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
 }
 function navBtn(v,label,ic){
-  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','service','products','accounts'].indexOf(view)>=0);
+  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','route','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','service','products','accounts'].indexOf(view)>=0);
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
 var navStack=[];
@@ -4079,7 +4143,7 @@ function helpHint(){ return ''; }
 function flowBarHtml(){
   /* Back + search in ONE row, no hint block: content starts right away,
      less scrolling on every screen. */
-  var ownSearch=['customers','customersList','delivery','orders','audit'].indexOf(view)>=0;
+  var ownSearch=['customers','customersList','delivery','route','orders','audit'].indexOf(view)>=0;
   return '<div class="flow-bar">' +
     '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button>' +
     (ownSearch?'':easySearchHtml(null,true)) + '</div>' +
@@ -5331,6 +5395,7 @@ function showMenu(){
       (badge?'<span class="mbadge">'+badge+'</span>':'')+'</button>'};
   }
   var items=[
+    item('Daily work','route','magenta','Delivery Route List',pendingCustomers().length+' left today \u00b7 '+scheduledCustomersFor(todayStr()).length+' stops \u00b7 '+weekdayFull(todayStr()),"go('route')",pendingCustomers().length||''),
     item('Daily work','cash','green','Daily Closing','Same as Cash Statement — Total Sale, Average Rate, Cash in Hand','showDailyClosing()'),
     item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + every day line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
     item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';go('customers')"),
@@ -5357,7 +5422,7 @@ function showMenu(){
     item('Service','service','blue','Dispenser Service','Cleaning, filter change, repair, next due','dispenserServiceForm()'),
     item('Bottles & products','bottle','blue','Small Bottles',smallBottleStats().stock+' in stock \u00b7 profit '+money(smallBottleStats().profit)+' \u00b7 '+dateRange().short,"go('smallBottles')"),
     item('Bottles & products','product','magenta','Products & Prices',S.products.length+' products',"go('products')",'',true),
-    item('Admin control','staff','blue','Salesmen & Trips',S.staff.filter(function(x){return x.active!==false;}).length+' staff',"go('staff')",'',true),
+    item('Admin control','staff','blue','Salesmen',S.staff.filter(function(x){return x.active!==false;}).length+' staff',"go('staff')",'',true),
     item('Admin control','route','teal','Areas & Vehicles',beatNames().length+' areas · '+S.vehicleRecords.length+' vehicles',"go('beats')"),
     item('Admin control','supplier','amber','Suppliers & Refill Bills',money(companyPayableNow())+' company payable',"go('suppliers')",'',true),
     item('Admin control','setup','green','First Setup','Business, prices, coupons, areas, customers',"go('setup')",'',true),
@@ -5492,7 +5557,6 @@ function collectionAdvancePart(cust,amount){
 }
 function bottlesOutTotal(){ return sumBy(S.customers.filter(function(c){return !c.deleted;}),function(c){return Math.max(0,c.bottlesHeld||0);}); }
 function dispensersOutList(){ return S.dispensers.filter(function(d){return d.status==='out';}); }
-function activeTrip(){ return S.trips.find(function(t){return t.status==='active';}); }
 /* coupons USED = redeemed against deliveries (sale.couponUsed), not coupon books sold */
 function visibleSales(){ var u=currentUser(); return S.sales.filter(function(s){return u.role!=='salesman' || !s.createdBy || s.createdBy===u.email;}); }
 function couponUsedValue(s){ return (s.couponUsed||0)*(s.rate||0); }
@@ -5596,7 +5660,7 @@ function bottleFlowCards(){
       '<span class="sub">'+esc(r.short)+' \u00b7 '+esc(emptySub)+'</span></button>' +
     '</div>';
 }
-/* One day's vehicle load note - for the Trip / Delivery screen */
+/* One day's vehicle load note - for the Route / Delivery screen */
 function vehicleLoadNoteHtml(date){
   var st=bottleFlowStats(date,date);
   return '<div class="card" style="padding:10px 12px"><div class="bold">Vehicle Load \u00b7 '+esc(fmtDateDay(date))+'</div>' +
@@ -5849,8 +5913,6 @@ function dailyClosingStats(from,to){
   var handedTotalAll=sumBy(S.reconciliations,function(x){return x.actualCash||0;});
   var closingLedger=openingLedger+cashIn-cashOut;
   var flow=bottleFlowStats(r.from,r.to);
-  var trips=inP(S.trips).slice().sort(function(a,b){
-    return (a.date+(a.endTime||a.startTime||''))<(b.date+(b.endTime||b.startTime||''))?-1:1; });
   return {range:r,sales:sales,bills:sales.length,
     totalSaleValue:totalSaleValue,
     bottlesDelivered:bottlesDelivered,
@@ -5897,7 +5959,7 @@ function dailyClosingStats(from,to){
     cashNow:cashInHand()-handedTotalAll,cashLedgerNow:cashInHand(),
     creditBalanceNow:credit.balanceNow,creditBalanceCustomers:credit.balanceCustomers,
     flow:flow,bottlesOutNow:bottlesOutTotal(),
-    skipped:inP(S.skips).length,lastTrip:trips.length?trips[trips.length-1]:null};
+    skipped:inP(S.skips).length};
 }
 function averageFormulaText(st){
   var cashPart=(st.saleCashPart!=null?st.saleCashPart:(st.cashSaleValue||0)+(st.otherPaidValue||0));
@@ -6039,7 +6101,7 @@ function closingRow(label,value,cls){
 }
 function showDailyClosing(note){
   var st=dailyClosingStats(), r=st.range, f=st.flow;
-  var trip=st.lastTrip, cpn=couponCustomerStats();
+  var cpn=couponCustomerStats();
   function btile(cls,ic,k,n,sub,neg){
     return '<div class="dc-btile '+cls+'"><span class="bh"><span class="bi" aria-hidden="true">'+icon(ic)+'</span>' +
       '<span class="k">'+k+'</span></span>' +
@@ -6075,16 +6137,6 @@ function showDailyClosing(note){
       btile('out','bottlesOut','Bottles Out',String(st.bottlesOutNow),
         'With customers now') +
     '</div>' +
-    (trip
-      ? '<div class="dc-trip"><span class="bi" aria-hidden="true">'+icon('delivery')+'</span>' +
-        '<span style="min-width:0"><span class="t">Trip'+(trip.vehicle?' · '+esc(trip.vehicle):'')+
-          (trip.salesman?' · '+esc(trip.salesman):'')+'</span>' +
-        '<span class="s">'+esc(trip.startTime||'-')+' to '+esc(trip.endTime||'running')+
-          (trip.startMeter||trip.endMeter
-            ? ' · Meter '+esc(trip.startMeter||'-')+' to '+esc(trip.endMeter||'-')+
-              (trip.startMeter&&trip.endMeter?' ('+(num(trip.endMeter)-num(trip.startMeter))+' km)':'')
-            : '')+'</span></span></div>'
-      : '') +
     /* Baaki: raat ko jo reh gaya, tap kar ke seedha wahi screen */
     '<div class="dc-sec-title">'+icon('clock')+'Remaining</div>' +
     '<div class="dc-remain">' +
@@ -6544,7 +6596,7 @@ function quickActionsHtml(){
     '<span class="qs">Only daily work \u2014 tap one</span></div>' +
     '<div class="quick-grid">' +
     qa('delivery','magenta','Sell Bottles','Tap a customer, then CONFIRM \u2014 all auto-filled','saleForm()',true) +
-    qa('clock','amber','Today\u2019s Customers',left+' left to visit today',"go('delivery')") +
+    qa('route','amber','Delivery Route List',left+' left to visit today',"go('route')") +
     qa('supplier','green','New Refill','Full bottles auto add to Dashboard','purchaseForm()') +
     qa('collection','green','Take Money','Tap a name \u2014 full due amount is ready','collectionForm()') +
     '</div>' +
@@ -7141,9 +7193,9 @@ function dashboardWatchHtml(){
     return list.length>3?'<div class="db-watch-more">+'+(list.length-3)+' more</div>':'';
   }
   return '<div class="db-watch">' +
-    card('route','route','Today Route',
+    card('route','route','Delivery Route List',
       routeAll.length?(routeLeft.length+' left \u00b7 '+routeAll.length+' total'):'No customers today',
-      routeLeft.length,"go('pending','pending')",
+      routeLeft.length,"go('route')",
       routeLeft.slice(0,3).map(function(c){
         return row(c,(c.usualQty||1)+' btl'+(c.area?' \u00b7 '+c.area:''));
       }).concat(more(routeLeft)),
@@ -7244,7 +7296,7 @@ function dashboardHtml(){
         '<span class="db-status-txt"><span class="t">Customers · '+weekdayCode(todayStr())+'</span>' +
         '<span class="s"><b>'+doneToday+' / '+schedToday+'</b> done · '+pendToday+' left</span></span></div>' +
         '<div class="db-status-row">' +
-        statusBtn('pending','clock',pendingCustomers().length,'Pending',"go('pending','pending')") +
+        statusBtn('pending','clock',pendingCustomers().length,'Pending',"go('route')") +
         statusBtn('skipped','skip',skippedToday().length,'Skipped',"go('pending','skipped')") +
         statusBtn('unattended','customers',unattendedCustomers().length,'Not Visited',"go('pending','unattended')") +
         '</div></div>'
@@ -7266,7 +7318,7 @@ function dashboardHtml(){
           :(schedToday?'All customers done ✓':'No customers today'))+'</span>' +
       '<span class="go">Start ›</span></button>' +
       '<div class="db-work-stack">' +
-        workRow('customers','cust','Customers',"go('delivery')",pendingCustomers().length||'') +
+        workRow('route','cust','Delivery Route List',"go('route')",pendingCustomers().length||'') +
         workRow('supplier','truck','New Refill','purchaseForm()') +
         workRow('collection','money','Take Money','collectionForm()') +
       '</div>' +
@@ -7374,7 +7426,7 @@ function saleRow(s){
 
 /* ================= home ================= */
 function homeHtml(){
-  var t=todayStr(), trip=activeTrip(), r=dateRange();
+  var t=todayStr(), r=dateRange();
   var saleTotal=sumBy(dfFilter(visibleSales()),function(s){return s.total;});
   var cashToday=sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;});
   var collToday=sumBy(dfFilter(S.collections),function(c){return c.amount;});
@@ -7397,21 +7449,22 @@ function homeHtml(){
       '<span style="flex:1;min-width:0"><span class="mt">More</span>' +
       '</span>' +
       '<span style="font-size:24px;font-weight:700;color:var(--gold)">\u203a</span></button>';
-  var tripTarget=deliveryTargetDate();
-  return quickActionsHtml() + homeSearchHtml() + dateFilterBar() + '<div class="trip-card"><div class="label">TRIP \u00b7 '+esc(fmtDateDay(tripTarget).toUpperCase())+(tripTarget===t?' \u00b7 TODAY':'')+'</div>' +
-    (trip
-      ? '<div class="big">Trip in progress'+(trip.vehicle?' · '+esc(trip.vehicle):'')+(trip.salesman?' · '+esc(trip.salesman):'')+'</div><div class="small" style="opacity:.92;margin-bottom:6px">Started '+fmtDate(trip.date)+' '+esc(trip.startTime||'')+(trip.startMeter?' · Meter '+esc(trip.startMeter):'')+'</div>'
-      : '<div class="big">No trip started today</div>') +
-    '<div class="small" style="opacity:.95;margin-bottom:6px">'+bottleFlowStats(tripTarget,tripTarget).loaded+
-      ' \u2212 '+bottleFlowStats(tripTarget,tripTarget).sold+' = <b>'+bottleFlowStats(tripTarget,tripTarget).remainingFull+' full</b>'+
-      ' \u00b7 '+bottleFlowStats(tripTarget,tripTarget).emptyInVehicle+' empty</div>' +
-    '<div class="small" style="opacity:.95;margin-bottom:12px">'+scheduledCustomersFor(tripTarget).length+
-      ' customers \u00b7 '+pendingCustomersFor(tripTarget).length+' pending</div>' +
+  var routeTarget=deliveryTargetDate();
+  var routeStops=routeStopsFor(routeTarget), rs=routeSummary(routeStops);
+  var routeFlow=bottleFlowStats(routeTarget,routeTarget);
+  return quickActionsHtml() + homeSearchHtml() + dateFilterBar() +
+    '<div class="route-card"><div class="label">Delivery Route List \u00b7 '+esc(fmtDateDay(routeTarget))+(routeTarget===t?' \u00b7 Today':'')+'</div>' +
+    '<div class="big">'+(rs.total
+      ? (rs.pending?rs.pending+' left \u00b7 '+rs.total+' stops':'All '+rs.total+' stops done \u2713')
+      : 'No route customers')+'</div>' +
+    '<div class="small" style="opacity:.95;margin-bottom:6px"><b>'+rs.bottlesToTake+' bottles to take</b> \u00b7 '+
+      rs.done+' done'+(rs.skipped?' \u00b7 '+rs.skipped+' skipped':'')+
+      (rs.creditToCollect>0?' \u00b7 '+money(rs.creditToCollect)+' credit to collect':'')+'</div>' +
+    '<div class="small" style="opacity:.95;margin-bottom:12px">Vehicle: '+routeFlow.loaded+
+      ' \u2212 '+routeFlow.sold+' = <b>'+routeFlow.remainingFull+' full</b> \u00b7 '+routeFlow.emptyInVehicle+' empty</div>' +
     '<div class="actions" style="margin-top:0">' +
-      (trip
-        ? '<button class="btn" style="background:#fff;color:var(--blue)" onclick="tripEndForm()">END TRIP</button>'
-        : '<button class="btn" style="background:#fff;color:var(--blue)" onclick="tripStartForm()">START TRIP</button>') +
-      '<button class="btn" style="background:var(--gold);color:#fff" onclick="go(\'delivery\')">'+weekdayCode(tripTarget)+' Customers ('+pendingCustomersFor(tripTarget).length+')</button>' +
+      '<button class="btn" style="background:#fff;color:var(--blue)" onclick="go(\'route\')">OPEN ROUTE LIST ('+rs.pending+')</button>' +
+      '<button class="btn" style="background:var(--gold);color:#fff" onclick="go(\'delivery\')">Today\u2019s Delivery</button>' +
     '</div></div>' +
     dailyClosingCard() +
     bottleFlowCards() +
@@ -7433,41 +7486,6 @@ function tileAction(a){
     '__dispenserIssue':'dispenserIssueForm()','__dispenserReturn':'dispenserReturnForm()',
     '__load':'purchaseForm()','__unload':"go('bottlesOut')",
     '__backup':'go(\'settings\');setTimeout(function(){document.getElementById(\'backup-section\').scrollIntoView({behavior:\'smooth\'})},60)'}[a]||'';
-}
-function tripStartForm(){
-  var last=S.trips.length?S.trips[S.trips.length-1]:{};
-  openSheet('<h2>Start Trip</h2><div class="sub">Just tap START TRIP. Everything else is optional and fills in from last time.</div><form id="trip-form">' +
-    field('Vehicle','<select name="vehicle">'+nameOptions(vehicleNames(),last.vehicle||'','Select vehicle')+'</select>') +
-    field('Salesman','<select name="salesman">'+nameOptions(staffNames(),last.salesman||'','Select salesman')+'</select>') +
-    field('Area / Route','<select name="beat">'+nameOptions(beatNames(),last.beat||'','Select area')+'</select>') +
-    field('Start Meter Reading','<input name="startMeter" type="number" inputmode="numeric" placeholder="e.g. 45210" />') +
-    '<label class="check-line"><input type="checkbox" name="gps" checked /> Capture GPS location</label>' +
-    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn magenta" type="submit">START TRIP</button></div></form>');
-  document.getElementById('trip-form').addEventListener('submit',function(e){
-    e.preventDefault(); var d=formData(e.target), now=new Date();
-    var trip={id:uid(),date:todayStr(),vehicle:d.vehicle,salesman:d.salesman,beat:d.beat,startMeter:d.startMeter,endMeter:'',
-      startTime:String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0'),endTime:'',status:'active',startGps:null,endGps:null};
-    S.trips.push(trip);
-    logAudit('Started','Trip',(d.salesman||'Salesman')+(d.beat?' · '+d.beat:'')+(d.vehicle?' · '+d.vehicle:''));
-    save(); closeSheet(); render(); toast('Trip started');
-    if(d.gps) getGps(function(gps){ if(gps){ trip.startGps=gps; save(); } });
-  });
-}
-function tripEndForm(){
-  var trip=activeTrip(); if(!trip) return;
-  openSheet('<h2>End Trip</h2><div class="sub">Started '+fmtDate(trip.date)+' '+esc(trip.startTime||'')+'</div><form id="trip-end-form">' +
-    field('End Meter Reading','<input name="endMeter" type="number" inputmode="numeric" placeholder="e.g. 45380" />') +
-    '<label class="check-line"><input type="checkbox" name="gps" checked /> Capture GPS location</label>' +
-    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button><button class="btn magenta" type="submit">END TRIP</button></div></form>');
-  document.getElementById('trip-end-form').addEventListener('submit',function(e){
-    e.preventDefault(); var d=formData(e.target), now=new Date();
-    trip.endMeter=d.endMeter; trip.status='ended';
-    trip.endTime=String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
-    logAudit('Ended','Trip',(trip.salesman||'Salesman')+' · meter '+trip.startMeter+' → '+trip.endMeter);
-    save(); render(); toast('Trip ended — Daily Closing ready');
-    if(d.gps) getGps(function(gps){ if(gps){ trip.endGps=gps; save(); } });
-    setDatePreset('today'); showDailyClosing('Trip ended');
-  });
 }
 /* ================= customers ================= */
 var custFilter = {q:'', area:'', archived:false, day:''};
@@ -8156,6 +8174,263 @@ function statementText(c){
     '\nBottles with you: '+(c.bottlesHeld||0)+'\nCoupons remaining: '+(c.couponsRemaining||0)+'\nThank you.';
 }
 
+/* ================= delivery route list =================
+   Us din ke scheduled customers + us din ke open delivery orders,
+   area-wise number wale stop. Pending pehle, phir Skipped, phir
+   Done — driver ko jo baaki hai wohi sab se upar dikhe. Sale ho
+   jaye to stop khud Done ho jata hai, Skip ho to Skipped. */
+var routeFilter='all', routeArea='', routeSearch='';
+function routeStopsFor(dateStr){
+  var visibleIds={}; visibleCustomers().forEach(function(c){visibleIds[c.id]=1;});
+  var salesBy={}, skipBy={};
+  visibleSales().forEach(function(x){
+    if(x.date===dateStr&&x.customerId) (salesBy[x.customerId]=salesBy[x.customerId]||[]).push(x);
+  });
+  S.skips.forEach(function(x){
+    if(x.date===dateStr&&x.customerId&&!skipBy[x.customerId]) skipBy[x.customerId]=x;
+  });
+  var stops=[], byId={};
+  function addStop(c,fromOrder){
+    if(!c||c.deleted||byId[c.id]) return byId[c.id]||null;
+    var stop={c:c,fromOrder:!!fromOrder,order:null,sales:salesBy[c.id]||[],skip:skipBy[c.id]||null};
+    byId[c.id]=stop; stops.push(stop); return stop;
+  }
+  scheduledCustomersFor(dateStr).forEach(function(c){ addStop(c,false); });
+  visibleOrders().forEach(function(o){
+    if(o.deliveryDate!==dateStr||o.status==='cancelled'||o.status==='unattended') return;
+    var c=custById(o.customerId);
+    if(!c||c.deleted||!visibleIds[c.id]) return;
+    var stop=addStop(c,true);
+    if(!stop) return;
+    var open=o.status==='pending'||o.status==='out';
+    if(!stop.order||(open&&!(stop.order.status==='pending'||stop.order.status==='out'))) stop.order=o;
+  });
+  stops.forEach(function(stop){
+    var o=stop.order;
+    stop.saleQty=sumBy(stop.sales,function(x){return x.qty||0;});
+    stop.saleTotal=sumBy(stop.sales,function(x){return x.total||0;});
+    stop.saleEmpty=sumBy(stop.sales,function(x){return x.emptyReturned||0;});
+    stop.lastSale=stop.sales.length?stop.sales.slice().sort(function(a,b){return (b.no||0)-(a.no||0);})[0]:null;
+    if(stop.sales.length||(o&&o.status==='delivered')) stop.status='done';
+    else if(stop.skip||(o&&o.status==='skipped')) stop.status='skipped';
+    else stop.status='pending';
+    stop.qty=(o&&(o.status==='pending'||o.status==='out'))?(o.qty||stop.c.usualQty||1):(stop.c.usualQty||1);
+    stop.area=stop.c.area||'No area';
+  });
+  var rank={pending:0,skipped:1,done:2};
+  stops.sort(function(a,b){
+    var aa=a.area==='No area'?'\uffff':a.area.toLowerCase();
+    var bb=b.area==='No area'?'\uffff':b.area.toLowerCase();
+    if(aa!==bb) return aa<bb?-1:1;
+    if(rank[a.status]!==rank[b.status]) return rank[a.status]-rank[b.status];
+    return a.c.name.localeCompare(b.c.name);
+  });
+  stops.forEach(function(stop,i){ stop.no=i+1; });
+  return stops;
+}
+function routeSummary(stops){
+  var pending=stops.filter(function(x){return x.status==='pending';});
+  return {
+    total:stops.length,
+    pending:pending.length,
+    done:stops.filter(function(x){return x.status==='done';}).length,
+    skipped:stops.filter(function(x){return x.status==='skipped';}).length,
+    bottlesToTake:sumBy(pending,function(x){return x.qty||0;}),
+    emptiesWithPending:sumBy(pending,function(x){return Math.max(0,x.c.bottlesHeld||0);}),
+    creditToCollect:sumBy(pending,function(x){return dueOf(x.c);}),
+    deliveredQty:sumBy(stops,function(x){return x.saleQty||0;})
+  };
+}
+function routeStopHtml(stop,target){
+  var c=stop.c, wa=custWhatsApp(c);
+  var badge=stop.status==='done'
+    ? '<span class="status-badge st-delivered">Done \u2713</span>'
+    : stop.status==='skipped'
+      ? '<span class="status-badge st-skipped">Skipped</span>'
+      : '<span class="status-badge st-pending">Pending</span>';
+  var meta=[esc(stop.area)];
+  if(c.address) meta.push(esc(c.address));
+  var meta2=[];
+  if(c.phone) meta2.push(esc(c.phone));
+  meta2.push('Delivery: '+esc(deliveryDaysLabel(c)));
+  if(stop.order) meta2.push('Order DO #'+stop.order.no+(stop.order.slot?' \u00b7 '+esc(stop.order.slot):''));
+  var statusLine='';
+  if(stop.status==='done'&&stop.sales.length){
+    statusLine='<div class="route-meta"><b>'+stop.saleQty+' full delivered</b> \u00b7 '+stop.saleEmpty+
+      ' empty back \u00b7 '+money(stop.saleTotal)+
+      (stop.lastSale?' \u00b7 Bill #'+stop.lastSale.no+' \u00b7 '+esc(stop.lastSale.payMode):'')+'</div>';
+  } else if(stop.status==='done'&&stop.order){
+    statusLine='<div class="route-meta"><b>'+(stop.order.qty||0)+' bottles delivered</b> \u00b7 Order DO #'+stop.order.no+'</div>';
+  } else if(stop.status==='skipped'){
+    var reason=(stop.skip&&stop.skip.reason)||(stop.order&&stop.order.skipReason)||'';
+    statusLine='<div class="route-meta">Skipped'+(reason?' \u00b7 '+esc(reason):'')+'</div>';
+  }
+  var due=dueOf(c), adv=advanceOf(c);
+  var balanceFact=due>0.005
+    ? '<span class="route-fact due"><span class="k">Due</span><span class="v">'+moneyShort(due)+'</span></span>'
+    : adv>0.005
+      ? '<span class="route-fact adv"><span class="k">Advance</span><span class="v">'+moneyShort(adv)+'</span></span>'
+      : '<span class="route-fact"><span class="k">Balance</span><span class="v">Clear</span></span>';
+  var facts='<div class="route-facts">' +
+    '<span class="route-fact take"><span class="k">'+(stop.status==='done'?'Delivered':'Take')+'</span><span class="v">'+
+      (stop.status==='done'?stop.saleQty:stop.qty)+' btl</span></span>' +
+    '<span class="route-fact"><span class="k">With Customer</span><span class="v">'+(c.bottlesHeld||0)+'</span></span>' +
+    '<span class="route-fact"><span class="k">Coupons Left</span><span class="v">'+(c.couponsRemaining||0)+'</span></span>' +
+    balanceFact + '</div>';
+  var takeMoney=due>0.005
+    ? '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take '+moneyShort(due)+'</button>' : '';
+  var actions='';
+  if(stop.status==='pending'){
+    var sellBtn=(stop.order&&(stop.order.status==='pending'||stop.order.status==='out'))
+      ? '<button class="btn sale" onclick="deliverOrderForm(\''+stop.order.id+'\')">Deliver '+stop.qty+'</button>'
+      : '<button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell '+stop.qty+'</button>';
+    actions='<div class="actions">'+sellBtn+
+      (target===todayStr()?'<button class="btn skip" onclick="skipForm(\''+c.id+'\')">Skip</button>':'')+
+      takeMoney+'</div>';
+  } else if(stop.status==='skipped'){
+    actions='<div class="actions"><button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell '+stop.qty+' Anyway</button>'+
+      takeMoney+'</div>';
+  } else if(stop.lastSale||takeMoney){
+    actions='<div class="actions">'+
+      (stop.lastSale?'<button class="btn ghost" onclick="showInvoice(\''+stop.lastSale.id+'\')">Invoice</button>'+
+        '<button class="btn blue" onclick="editSaleForm(\''+stop.lastSale.id+'\')">Edit Sale</button>':'')+
+      takeMoney+'</div>';
+  }
+  var waText='Hello '+c.name+', this is '+S.settings.business+'. '+
+    (stop.status==='done'
+      ? 'Your water delivery for '+fmtDate(target)+' is done. Thank you!'
+      : 'Your water delivery ('+stop.qty+' bottle'+(stop.qty===1?'':'s')+') is on our route for '+fmtDate(target)+'. Thank you!');
+  var links='<div class="route-links">' +
+    (c.phone?'<a class="btn ghost" href="tel:'+esc(c.phone)+'">Call</a>':'') +
+    (wa?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,waText)+'">WhatsApp</a>':'') +
+    ((c.lat&&c.lng)?'<a class="btn ghost" target="_blank" rel="noopener" href="'+mapsLink(c.lat,c.lng)+'">Map</a>'
+      :(c.locationUrl?'<a class="btn ghost" target="_blank" rel="noopener" href="'+esc(c.locationUrl)+'">Location</a>':'')) +
+    '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Full Detail</button></div>';
+  return '<div class="list-row route-stop '+stop.status+'">' +
+    '<div class="route-stop-head"><span class="route-no" aria-hidden="true">'+stop.no+'</span>' +
+    '<span class="route-main"><span class="route-name" style="display:block">'+esc(c.name)+'</span>' +
+    '<span class="route-meta" style="display:block">'+meta.join(' \u00b7 ')+'</span>' +
+    '<span class="route-meta" style="display:block">'+meta2.join(' \u00b7 ')+'</span>' +
+    statusLine + '</span>' + badge + '</div>' +
+    facts + actions + links + '</div>';
+}
+function routeWhatsAppHref(stops,target){
+  var rs=routeSummary(stops);
+  var lines=['*'+S.settings.business+' — Delivery Route List*',fmtDateDay(target),
+    rs.pending+' left \u00b7 '+rs.total+' stops \u00b7 '+rs.bottlesToTake+' bottles to take',''];
+  stops.forEach(function(stop){
+    var c=stop.c;
+    lines.push(stop.no+'. '+c.name+' — '+stop.area+
+      (c.address?', '+c.address:'')+' — '+
+      (stop.status==='done'?'Done \u2713 '+stop.saleQty+' btl'
+        :stop.status==='skipped'?'Skipped'
+        :stop.qty+' btl pending')+
+      (dueOf(c)>0?' \u00b7 Due '+money(dueOf(c)):'')+
+      (c.phone?' \u00b7 '+c.phone:''));
+  });
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+function routeHtml(){
+  var target=deliveryTargetDate();
+  var stops=routeStopsFor(target), rs=routeSummary(stops);
+  var areas=[];
+  stops.forEach(function(x){ if(areas.indexOf(x.area)<0) areas.push(x.area); });
+  if(routeArea&&areas.indexOf(routeArea)<0) routeArea='';
+  var shown=stops.filter(function(stop){
+    if(routeFilter!=='all'&&stop.status!==routeFilter) return false;
+    if(routeArea&&stop.area!==routeArea) return false;
+    if(routeSearch&&!custMatches(stop.c,routeSearch)) return false;
+    return true;
+  });
+  function statusChip(value,label,count){
+    return '<button type="button" class="chip'+(routeFilter===value?' active':'')+'" aria-pressed="'+
+      (routeFilter===value?'true':'false')+'" onclick="routeFilter=\''+value+'\';render()">'+label+' ('+count+')</button>';
+  }
+  var groupsHtml='', lastArea=null;
+  shown.forEach(function(stop){
+    if(stop.area!==lastArea){
+      lastArea=stop.area;
+      var group=shown.filter(function(x){return x.area===lastArea;});
+      var groupPending=group.filter(function(x){return x.status==='pending';});
+      groupsHtml+='<div class="route-area-head"><span class="t">'+esc(lastArea)+'</span>' +
+        '<span class="s">'+group.length+' stop'+(group.length===1?'':'s')+
+        (groupPending.length?' \u00b7 '+groupPending.length+' left \u00b7 '+
+          sumBy(groupPending,function(x){return x.qty||0;})+' btl':' \u00b7 all done \u2713')+'</span></div>';
+    }
+    groupsHtml+=routeStopHtml(stop,target);
+  });
+  var openOrders=S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length;
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Delivery Route List</h1>' +
+    '<button class="btn magenta" onclick="saleForm()">Sell Bottles</button></div>' +
+    dateFilterBar() +
+    '<div class="total-banner route-hero"><div class="label">Route \u00b7 '+esc(fmtDateDay(target))+
+      (target===todayStr()?' \u00b7 Today':'')+'</div>' +
+    '<div class="amount">'+(rs.total
+      ? rs.pending+' <small>left \u00b7 '+rs.total+' stops</small>'
+      : 'No stops')+'</div>' +
+    '<div class="small" style="opacity:.95"><b>'+rs.bottlesToTake+' bottles to take</b> \u00b7 '+
+      rs.done+' done'+(rs.skipped?' \u00b7 '+rs.skipped+' skipped':'')+
+      ' \u00b7 '+rs.emptiesWithPending+' empties with pending customers</div></div>' +
+    '<div class="route-stats">' +
+      '<div class="route-stat pending"><span class="k">Pending</span><span class="v">'+rs.pending+'</span><span class="s">stops left</span></div>' +
+      '<div class="route-stat done"><span class="k">Done</span><span class="v">'+rs.done+'</span><span class="s">'+rs.deliveredQty+' bottles delivered</span></div>' +
+      '<div class="route-stat bottles"><span class="k">Bottles to Take</span><span class="v">'+rs.bottlesToTake+'</span><span class="s">for pending stops</span></div>' +
+      '<div class="route-stat credit"><span class="k">Credit to Collect</span><span class="v">'+moneyShort(rs.creditToCollect)+'</span><span class="s">from pending stops</span></div>' +
+    '</div>' +
+    vehicleLoadNoteHtml(target) +
+    '<div class="actions" style="margin-bottom:9px">' +
+      '<button class="btn magenta pdf" onclick="routePdf(\'download\')">'+icon('pdf')+'Route List PDF</button>' +
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(routeWhatsAppHref(stops,target))+'">WhatsApp Route</a>' +
+    '</div>' +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search route customers" placeholder="Search name, phone, area" value="'+esc(routeSearch)+'" oninput="routeSearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    (routeSearch?'<button class="btn ghost" onclick="routeSearch=\'\';render()">Clear</button>':'') + '</div>' +
+    '<div class="chips route-chips">' +
+      statusChip('all','All',rs.total)+statusChip('pending','Pending',rs.pending)+
+      statusChip('done','Done',rs.done)+statusChip('skipped','Skipped',rs.skipped) + '</div>' +
+    (areas.length>1
+      ? '<div class="chips route-chips"><button type="button" class="chip'+(!routeArea?' active':'')+'" onclick="routeArea=\'\';render()">All Areas</button>' +
+        areas.map(function(area){
+          return '<button type="button" class="chip'+(routeArea===area?' active':'')+'" data-area="'+esc(area)+
+            '" onclick="routeArea=this.dataset.area;render()">'+esc(area)+'</button>';
+        }).join('') + '</div>'
+      : '') +
+    (shown.length?groupsHtml
+      :stops.length
+        ? '<div class="empty"><div class="big">No stop matches</div>' +
+          '<button class="btn ghost" onclick="routeFilter=\'all\';routeArea=\'\';routeSearch=\'\';render()">Show Full Route</button></div>'
+        : '<div class="empty"><div class="big">No route customers for '+weekdayFull(target)+'</div>' +
+          'Customers with '+weekdayCode(target)+' or Every Day delivery will show here.' +
+          '<div class="actions" style="justify-content:center"><button class="btn magenta" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button>' +
+          '<button class="btn ghost" onclick="customerForm()">+ Add Customer</button></div></div>') +
+    '<details class="more-fields" style="margin-top:12px"><summary>More</summary><div class="actions">' +
+      '<button class="btn ghost" onclick="go(\'delivery\')">Today\u2019s Delivery</button>' +
+      '<button class="btn ghost" onclick="go(\'orders\')">Delivery Orders ('+openOrders+' open)</button>' +
+      '<button class="btn ghost" onclick="orderForm()">+ Delivery Order</button>' +
+    '</div></details>';
+}
+function routePdf(mode){
+  var target=deliveryTargetDate(), stops=routeStopsFor(target), rs=routeSummary(stops);
+  deliverPdf({title:'Delivery Route List - '+weekdayFull(target),subtitle:fmtDateDay(target),
+    meta:[['Route Day',fmtDateDay(target)],['Stops',String(rs.total)],
+          ['Pending',String(rs.pending)],['Done',String(rs.done)],['Skipped',String(rs.skipped)],
+          ['Bottles to Take',String(rs.bottlesToTake)]],
+    head:['#','Customer','Area','Phone','Take','With Cust.','Coupons','Due / Advance','Status'],
+    widths:[0.35,1.9,1.1,1.05,0.55,0.75,0.75,1.05,0.8],
+    align:['right','left','left','left','right','right','right','right','left'],
+    rows:pdfRowsOrEmpty(stops.map(function(stop){
+      var c=stop.c;
+      return [stop.no,c.name+(c.address?' - '+c.address:''),stop.area,c.phone||'-',
+        stop.status==='done'?stop.saleQty:stop.qty,c.bottlesHeld||0,c.couponsRemaining||0,
+        balanceText(c),stop.status==='done'?'Done':stop.status==='skipped'?'Skipped':'Pending'];
+    }),9,'No route customers'),
+    note:'',
+    totals:[['Total Stops',String(rs.total)],['Pending',String(rs.pending)],
+            ['Bottles to Take',String(rs.bottlesToTake)],
+            ['Bottles Delivered',String(rs.deliveredQty)],
+            ['Credit to Collect (Pending)',money(rs.creditToCollect)]]},
+    'NahrAlFirdous-RouteList-'+target+'.pdf',mode);
+}
+
 /* ================= delivery / pending / skip ================= */
 var deliverySearch='';
 function deliveryHtml(){
@@ -8183,13 +8458,14 @@ function deliveryHtml(){
     ' \u00b7 Coupons used '+sumBy(done,function(x){return x.couponUsed||0;})+
     ' \u00b7 Skipped '+skipped.length+' \u00b7 Pending ('+weekdayCode(target)+') '+pend.length+'</div></div>' +
     pdfButtons("deliveryPdf(",'Delivery PDF \u00b7 '+esc(r.short)) +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="go(\'orders\')">Delivery Orders ('+S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length+' open)</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="go(\'route\')">Delivery Route List</button>' +
+    '<button class="btn ghost" onclick="go(\'orders\')">Delivery Orders ('+S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length+' open)</button>' +
     '<button class="btn ghost" onclick="orderForm()">+ Delivery Order</button>' +
     '<button class="btn ghost" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>' +
     '</details>' +
-    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search trip customers" placeholder="Search" value="'+esc(deliverySearch)+'" oninput="deliverySearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search delivery customers" placeholder="Search" value="'+esc(deliverySearch)+'" oninput="deliverySearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
     (deliverySearch?'<button class="btn ghost" onclick="deliverySearch=\'\';render()">Clear</button>':'') + '</div>' +
-    '<div class="section-title">Trip Customers \u00b7 '+esc(fmtDateDay(target))+' \u00b7 Pending '+pend.length+'</div>' +
+    '<div class="section-title">Route Customers \u00b7 '+esc(fmtDateDay(target))+' \u00b7 Pending '+pend.length+'</div>' +
     (pendShown.length?pendShown.map(customerRow).join('')
       :deliverySearch&&pend.length
         ? '<div class="empty"><div class="big">No customer matches your search</div><button class="btn ghost" onclick="deliverySearch=\'\';render()">Clear Search</button></div>'
@@ -8233,7 +8509,7 @@ function pendingHtml(kind){
     '<p class="muted small">'+list.length+' customers'+(note?' \u00b7 '+esc(note):' \u00b7 '+esc(r.label))+'</p>' +
     pdfButtons("pendingPdf('"+kind+"',",title+' PDF \u00b7 '+esc(r.short)) +
     (list.length?list.map(function(c){return (c._reason?'<div class="note-box" style="margin-bottom:6px">Skip reason: '+esc(c._reason)+'</div>':'')+customerRow(c);}).join('')
-      :'<div class="empty"><div class="big">Nothing here</div><button class="btn magenta" onclick="go(\'delivery\')">Today\'s Customers</button></div>');
+      :'<div class="empty"><div class="big">Nothing here</div><button class="btn magenta" onclick="go(\'route\')">Delivery Route List</button></div>');
 }
 function skipFormFull(customerId){
   var c=custById(customerId);
@@ -11727,12 +12003,11 @@ function dashboardPdf(mode){
     'NahrAlFirdous-Dashboard-'+todayStr()+'.pdf',mode);
 }
 function homePdf(mode){
-  var r=dateRange(), trip=activeTrip();
-  deliverPdf({title:'Home / Trip Summary',subtitle:r.label,
-    meta:[['Period',r.label],['Trip',trip?'In progress':'No active trip'],
-          ['Vehicle',trip?trip.vehicle||'-':'-'],['Salesman',trip?trip.salesman||'-':'-'],
-          ['Trip Started',trip?(fmtDate(trip.date)+' '+(trip.startTime||'')):'-'],
-          ['Start Meter',trip?trip.startMeter||'-':'-']],
+  var r=dateRange(), routeTarget=deliveryTargetDate(), routeRs=routeSummary(routeStopsFor(routeTarget));
+  deliverPdf({title:'Home Summary',subtitle:r.label,
+    meta:[['Period',r.label],['Delivery Route List',fmtDateDay(routeTarget)],
+          ['Route Stops',String(routeRs.total)],['Route Pending',String(routeRs.pending)],
+          ['Route Done',String(routeRs.done)],['Bottles to Take',String(routeRs.bottlesToTake)]],
     head:['Item','Count / Amount'],widths:[3,1.6],align:['left','right'],
     rows:[['Daily Closing - Cash Remaining ('+r.short+')',money(dailyClosingStats().cashRemaining)],
           ['Average Rate ('+r.short+')',money(dailyClosingStats().averageRate)],
@@ -11858,8 +12133,8 @@ function deliveryPdf(mode){
     .concat(skipped.map(function(x){var c=custById(x.customerId);
       return [fmtDate(x.date),'Skipped',c?c.name:'',c?c.area||'-':'-',c?deliveryDaysLabel(c):'-','','',x.reason||''];}))
     .concat(pend.map(function(c){return [fmtDate(target),'Pending',c.name,c.area||'-',deliveryDaysLabel(c),'','',money(c.balance||0)];}));
-  deliverPdf({title:'Delivery / Sale - Trip '+weekdayFull(target),subtitle:fmtDateDay(target)+' - '+r.label,
-    meta:[['Trip Day',fmtDateDay(target)],['Period',r.label],
+  deliverPdf({title:'Delivery / Sale - Route '+weekdayFull(target),subtitle:fmtDateDay(target)+' - '+r.label,
+    meta:[['Route Day',fmtDateDay(target)],['Period',r.label],
           ['Scheduled ('+weekdayCode(target)+')',String(scheduled.length)],
           ['Pending ('+weekdayCode(target)+')',String(pend.length)],
           ['Delivered',String(done.length)],['Skipped',String(skipped.length)]],
@@ -11890,7 +12165,7 @@ function pendingPdf(kind,mode){
   }
   deliverPdf({title:title+(kind==='skipped'?'':' - '+weekdayFull(target)),
     subtitle:(kind==='skipped'?r.label:fmtDateDay(target)+' - '+r.label),
-    meta:[['Trip Day',fmtDateDay(target)],['Period',r.label],['Customers',String(list.length)],
+    meta:[['Route Day',fmtDateDay(target)],['Period',r.label],['Customers',String(list.length)],
           ['Scheduled ('+weekdayCode(target)+')',String(scheduledCustomersFor(target).length)]],
     head:['Customer','Area','Delivery Days','Phone','Balance','Bottles','Note'],widths:[2,1.1,1.3,1.2,1,0.7,1.9],
     align:['left','left','left','left','right','right','left'],
@@ -12764,10 +13039,6 @@ function computeAlerts(){
           money(c.balance)+' due · Last delivery '+fmtDate(last)+(lastPay?' · Last payment '+fmtDate(lastPay):' · No payment yet'),'go(\'credit\')');
     }
   });
-  S.trips.filter(function(t){return t.status==='active'&&t.date<today;}).forEach(function(t){
-    push('Trip not ended','medium','Trip not ended — '+(t.salesman||'Salesman'),
-      'Started '+fmtDate(t.date)+(t.startTime?' at '+t.startTime:'')+(t.startMeter?' · Meter '+t.startMeter+' km':''),'go(\'home\')');
-  });
   if(!isSalesman()){
     var hasData=S.customers.length||S.sales.length||S.collections.length;
     var age=st.lastBackupAt?Math.floor((Date.now()-new Date(st.lastBackupAt))/864e5):null;
@@ -13127,7 +13398,7 @@ function generateRecurring(){
   visibleCustomers().filter(function(c){return c.active!==false&&!c.deleted;}).forEach(function(c){
     /* Recurring orders only on an explicit schedule: selected days or Every Day.
        Customers with no day set (older customers) get no auto order,
-       but they show in the Trip list every day. */
+       but they show in the Route list every day. */
     var sched=customerSchedule(c);
     if(sched.unset||!customerDueOn(c,date)) return;
     if(c.pausedUntil&&c.pausedUntil>=date) return;
@@ -13572,12 +13843,10 @@ function auditPdf(mode){
 /* ---------- salesmen, beats & vehicles ---------- */
 function staffHtml(){
   var month=todayStr().slice(0,7), r=dateRange();
-  var trips=dfFilter(S.trips).slice().sort(function(a,b){return a.date<b.date?1:-1;});
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Salesmen &amp; Trips</h1>' +
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Salesmen</h1>' +
     '<button class="btn magenta" onclick="staffForm()">+ Add Salesman</button></div>' +
     dateFilterBar() + pdfButtons("staffPdf(",'Salesmen PDF \u00b7 '+esc(r.short)) +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="tripStartForm()">Start Trip</button>' +
-    '<button class="btn collect" onclick="tripEndForm()">End Trip</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="go(\'route\')">Delivery Route List</button>' +
     '<button class="btn ghost" onclick="go(\'beats\')">Areas &amp; Vehicles</button></div>' +
     (S.staff.length?S.staff.map(function(x){
       var salesMonth=sumBy(S.sales.filter(function(s){return s.salesman===x.name&&s.date.indexOf(month)===0;}),function(s){return s.total;});
@@ -13594,15 +13863,7 @@ function staffHtml(){
         '<div class="actions"><button class="btn ghost small" onclick="staffForm(\''+x.id+'\')">Edit</button>' +
         (x.phone?'<a class="btn wa small" target="_blank" rel="noopener" href="'+waLink(x.phone,'Hello '+x.name+', this is '+S.settings.business+'.')+'">WhatsApp</a>':'') +
         '<button class="btn danger small" onclick="archiveRecord(\'staff\',\''+x.id+'\')">'+(x.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No salesmen yet</div><button class="btn magenta" onclick="staffForm()">+ Add Salesman</button></div>') +
-    '<div class="section-title">Trips \u00b7 '+esc(r.label)+'</div>' +
-    (trips.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Salesman</th><th>Vehicle / Beat</th><th>Meter</th><th>Status</th><th>GPS</th></tr>'+
-      trips.map(function(t){
-        return '<tr><td>'+fmtDate(t.date)+'</td><td>'+esc(t.salesman||'-')+'</td><td>'+esc(t.vehicle||'-')+(t.beat?' · '+esc(t.beat):'')+'</td>' +
-          '<td>'+esc(t.startMeter||'-')+' → '+esc(t.endMeter||'-')+'</td><td>'+esc(t.status)+'</td>' +
-          '<td>'+(t.startGps?'<a target="_blank" rel="noopener" href="'+mapsLink(t.startGps.lat,t.startGps.lng)+'">Start</a>':'-')+
-          (t.endGps?' · <a target="_blank" rel="noopener" href="'+mapsLink(t.endGps.lat,t.endGps.lng)+'">End</a>':'')+'</td></tr>';
-      }).join('')+'</table></div>':'<div class="empty"><div class="big">No trips in this period</div><button class="btn magenta" onclick="tripStartForm()">Start Trip</button></div>');
+    }).join(''):'<div class="empty"><div class="big">No salesmen yet</div><button class="btn magenta" onclick="staffForm()">+ Add Salesman</button></div>');
 }
 function staffForm(id){
   var x=id?S.staff.find(function(r){return r.id===id;}):null;
@@ -13645,7 +13906,7 @@ function staffPdf(mode){
       money(sumBy(dfFilter(S.sales).filter(function(s2){return s2.salesman===x.name;}),function(s2){return s2.total;})),
       money(sumBy(dfFilter(S.collections).filter(function(c){return c.collectedBy===x.name;}),function(c){return c.amount;})),
       money(x.monthlyTarget||0)];}),
-    [['Total Staff',String(S.staff.length)],['Trips ('+r.short+')',String(dfFilter(S.trips).length)]],
+    [['Total Staff',String(S.staff.length)]],
     'NahrAlFirdous-Salesmen-'+todayStr()+'.pdf',mode,
     [['Period',r.label],['Staff',String(S.staff.length)]]);
 }
@@ -14910,13 +15171,12 @@ function reconcileForm(){
 /* ---------- stock loading / unloading / receive / transfer + approval ---------- */
 function stockLoadForm(kind){
   var titles={loading:'Loading — Load Bottles',unloading:'Unloading — Return Bottles',receive:'Stock Receive',transfer:'Stock Transfer'};
-  var trip=activeTrip();
   var lastDoc=S.stockLoads.filter(function(d){return d.kind===kind;}).slice(-1)[0]||{};
   var lastAny=S.stockLoads.slice(-1)[0]||{};
   var defFull=kind==='loading'?(lastDoc.fullQty||0):0;
   var defEmpty=kind==='unloading'?Math.max(0,bottleFlowStats().emptyInVehicle):0;
-  var defVehicle=(trip&&trip.vehicle)||lastAny.vehicle||'';
-  var defSalesman=(trip&&trip.salesman)||lastAny.salesman||'';
+  var defVehicle=lastAny.vehicle||'';
+  var defSalesman=lastAny.salesman||'';
   var fullLabel=kind==='unloading'?'Full Bottles Returned':kind==='receive'?'Full Bottles Received':'Full Bottles to Load';
   var emptyLabel=kind==='unloading'?'Empty Bottles to Unload':'Empty Bottles';
   var sub='';
@@ -14938,7 +15198,7 @@ function stockLoadForm(kind){
       field(kind==='unloading'?'Unload To':'Load To / Transfer To','<input name="toName" placeholder="Vehicle / warehouse" />') +
     '</div><div class="field-row">' +
       field('Document No.','<input name="docNo" placeholder="Auto if blank" />') +
-      field('Area / Route','<select name="beat">'+nameOptions(beatNames(),trip?trip.beat:'','Select area')+'</select>') +
+      field('Area / Route','<select name="beat">'+nameOptions(beatNames(),lastAny.beat||'','Select area')+'</select>') +
     '</div><div class="field-row">' +
       field('Damaged','<input name="damagedQty" type="number" step="1" min="0" value="0" />') +
       field('Other Company','<input name="otherQty" type="number" step="1" min="0" value="0" />') +
