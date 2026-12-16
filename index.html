@@ -4558,21 +4558,56 @@ function pinMatchesLocal(pin){
    support it. Turned on AFTER a correct PIN (offer sheet or
    Settings), so nobody else can register their face. The credential
    id is kept on this phone only; the PIN always keeps working as
-   fallback, and online sync uses the already-saved login session. */
+   fallback, and online sync uses the already-saved login session.
+
+   IMPORTANT: credentials.create()/get() are called DIRECTLY from the
+   tap, with no awaited check before them. Safari needs the tap's
+   user activation for Face ID, and awaiting the availability check
+   first loses it. That check also wrongly reports "not available"
+   inside some app windows even on Face ID phones, so it is only
+   used to decide whether to OFFER Face ID, never to block turning
+   it on. Inside another app's window (iframe) the phone may refuse
+   Face ID completely; then the user is sent to open the app from
+   the Home Screen / Safari, where it works properly. */
 var faceIdOfferShown = false;
+var faceIdBusy = false;
 function faceIdSupported(){
   return !!(window.isSecureContext && window.PublicKeyCredential &&
     navigator.credentials && navigator.credentials.create && navigator.credentials.get);
+}
+function faceIdEmbedded(){
+  try{ return window.self !== window.top; }catch(e){ return true; }
 }
 function faceIdEnrolled(){
   var st = pinStore();
   return !!(st.faceIdCred && st.faceIdHost === location.hostname);
 }
 function faceIdAvailable(){
-  if(!faceIdSupported() || !PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)
-    return Promise.resolve(false);
+  if(!faceIdSupported()) return Promise.resolve(false);
+  if(!PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable)
+    return Promise.resolve(true); /* no check on this browser: let the tap try */
   return PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()
-    .then(function(v){ return !!v; }).catch(function(){ return false; });
+    .then(function(v){ return !!v; }).catch(function(){ return true; });
+}
+/* Clear next step when this window/browser refuses Face ID, instead
+   of a dead-end message. The live app opened top-level in Safari or
+   from the Home Screen icon can always use Face ID. */
+function faceIdHelpSheet(title, body, showRetry){
+  openSheet('<h2>'+title+'</h2>' +
+    '<div class="sub">'+body+'</div>' +
+    '<ol class="install-steps">' +
+      '<li>Open <b>Nahr Al Firdous</b> from your <b>Home Screen icon</b> or in <b>Safari</b></li>' +
+      '<li>Enter your PIN once</li>' +
+      '<li>Go to <b>Settings</b> and tap <b>Turn On Face ID</b></li>' +
+      '<li>Approve with Face ID — done. Next time, one tap opens the app</li>' +
+    '</ol>' +
+    (faceIdEmbedded()
+      ? '<a class="btn magenta block" style="padding:12px" href="https://znnb88sbrt-web.github.io/nahr-al-firdous/" target="_blank" rel="noopener">Open App in Safari</a>'
+      : '<button class="btn magenta block" style="padding:12px" onclick="showInstall()">Add to Home Screen</button>') +
+    (showRetry
+      ? '<button class="btn collect block" style="margin-top:10px" onclick="enableFaceId()">Try Turn On Face ID Again</button>'
+      : '') +
+    '<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Use PIN for Now</button>');
 }
 function b64urlEncode(buf){
   var bytes = new Uint8Array(buf), s = '', i;
@@ -4621,13 +4656,18 @@ function unlockWithFaceId(){
     pinBusy = false; pinMsg = 'Face ID did not work — enter your PIN.';
     pinMsgType = 'error'; updatePinUi(); return;
   }
-  Promise.resolve().then(function(){
-    return navigator.credentials.get({publicKey:{
+  var getPromise;
+  try{
+    /* Directly from the tap — no awaited check before it, so Safari
+       keeps the tap's user activation for the Face ID prompt. */
+    getPromise = navigator.credentials.get({publicKey:{
       challenge: faceIdChallenge(),
+      rpId: location.hostname,
       allowCredentials:[{type:'public-key', id:credId, transports:['internal']}],
       userVerification:'required', timeout:60000
     }});
-  }).then(function(assertion){
+  }catch(e){ getPromise = Promise.reject(e); }
+  getPromise.then(function(assertion){
     if(!assertion || b64urlEncode(assertion.rawId) !== st.faceIdCred)
       throw new Error('Face ID mismatch');
     var st2 = pinStore(); st2.lockUntil = 0; pinStoreSave(st2);
@@ -4645,23 +4685,33 @@ function unlockWithFaceId(){
       pinMsg = 'Face ID is not set up on this phone anymore — enter your PIN, then turn on Face ID from Settings.';
       pinMsgType = 'error'; render(); return;
     }
-    pinMsg = 'Face ID did not work — enter your PIN.';
+    if(err && (err.name === 'SecurityError' || err.name === 'NotSupportedError')){
+      pinMsg = 'Face ID cannot work inside this app window — open Nahr Al Firdous from your Home Screen icon or Safari, or enter your PIN here.';
+      pinMsgType = 'error'; updatePinUi(); return;
+    }
+    pinMsg = 'Face ID was cancelled — tap Unlock with Face ID again, or enter your PIN.';
     pinMsgType = 'error'; updatePinUi();
   });
 }
 function enableFaceId(){
+  if(faceIdBusy) return;
   if(!faceIdSupported()){
-    toast('Face ID unlock is not supported in this browser — PIN will keep working');
+    faceIdHelpSheet('Face ID Needs Safari',
+      'This browser cannot use Face ID. Your PIN will keep working here — ' +
+      'to turn on Face ID, open the app the proper way:', false);
     return;
   }
-  faceIdAvailable().then(function(ok){
-    if(!ok){
-      toast('Face ID is not available on this device/browser — PIN will keep working');
-      return null;
-    }
-    return navigator.credentials.create({publicKey:{
+  faceIdBusy = true;
+  var createPromise;
+  try{
+    /* Called directly from the tap. No availability check is awaited
+       before this: that check wrongly says "not available" inside
+       some app windows, and waiting for it makes Safari drop the
+       tap's user activation, so Face ID never even prompts. */
+    createPromise = navigator.credentials.create({publicKey:{
       challenge: faceIdChallenge(),
-      rp:{name:(S.settings && S.settings.business) || 'Nahr Al Firdous'},
+      rp:{name:(S.settings && S.settings.business) || 'Nahr Al Firdous',
+          id:location.hostname},
       user:{id:new TextEncoder().encode(ADMIN_EMAIL), name:ADMIN_EMAIL,
             displayName:'Nahr Al Firdous'},
       pubKeyCredParams:[{type:'public-key', alg:-7}, {type:'public-key', alg:-257}],
@@ -4669,9 +4719,10 @@ function enableFaceId(){
         userVerification:'required', residentKey:'preferred'},
       timeout:60000, attestation:'none'
     }});
-  }).then(function(cred){
-    if(!cred) return;
-    if(!cred.rawId) throw new Error('No Face ID credential');
+  }catch(e){ createPromise = Promise.reject(e); }
+  createPromise.then(function(cred){
+    faceIdBusy = false;
+    if(!cred || !cred.rawId) throw new Error('No Face ID credential');
     var st = pinStore();
     st.faceIdCred = b64urlEncode(cred.rawId);
     st.faceIdHost = location.hostname;
@@ -4681,9 +4732,33 @@ function enableFaceId(){
     if(pinUnlocked) render();
     toast('Face ID is ON — next time tap Unlock with Face ID');
   }).catch(function(err){
-    toast(err && err.name === 'NotAllowedError'
-      ? 'Face ID was not set up — PIN will keep working'
-      : 'Face ID could not be set up here — PIN will keep working');
+    faceIdBusy = false;
+    var name = err && err.name;
+    if(name === 'NotAllowedError'){
+      /* Cancelled, timed out, or the window refused the prompt. */
+      if(faceIdEmbedded()){
+        faceIdHelpSheet('Open App in Safari for Face ID',
+          'Face ID cannot turn on inside this app window — the phone only ' +
+          'allows it when the app is opened properly. Your PIN will keep ' +
+          'working here.', true);
+      }else{
+        faceIdHelpSheet('Face ID Was Not Set Up',
+          'The Face ID prompt was cancelled or timed out, so nothing was ' +
+          'saved. Tap Try Again and approve with Face ID right away. ' +
+          'Your PIN will keep working either way.', true);
+      }
+      return;
+    }
+    if(name === 'InvalidStateError'){
+      faceIdHelpSheet('Face ID Already on This Phone',
+        'A Face ID key for this app already exists on this phone, but this ' +
+        'window cannot use it. Open the app the proper way and turn on ' +
+        'Face ID there. Your PIN will keep working here.', true);
+      return;
+    }
+    faceIdHelpSheet('Face ID Could Not Turn On Here',
+      'This browser/window refused Face ID setup. Your PIN will keep ' +
+      'working here — to turn on Face ID, open the app the proper way:', true);
   });
 }
 function disableFaceId(){
@@ -4700,8 +4775,10 @@ function declineFaceId(){
 /* After a correct PIN, offer Face ID once (if the device supports
    it). Not Now = never asked again; Settings can still turn it on. */
 function maybeOfferFaceId(){
+  /* Inside another app's window Face ID may be refused by the phone,
+     so do not offer it there — Settings explains the proper way. */
   if(faceIdOfferShown || !pinUnlocked || faceIdEnrolled() ||
-     pinStore().faceIdDeclined || !faceIdSupported()) return;
+     pinStore().faceIdDeclined || !faceIdSupported() || faceIdEmbedded()) return;
   faceIdAvailable().then(function(ok){
     if(!ok || faceIdOfferShown) return;
     setTimeout(function(){
@@ -5044,22 +5121,26 @@ function handleAuthHash(){
 /* ----- settings: change PIN ----- */
 function pinSettingsHtml(){
   var len = pinKnownLength();
-  var enrolled = faceIdEnrolled(), supported = faceIdSupported();
+  var enrolled = faceIdEnrolled(), supported = faceIdSupported(), embedded = faceIdEmbedded();
   return '<div class="card"><div class="bold" style="margin-bottom:6px">PIN Code</div>' +
     '<div class="small muted" style="margin-bottom:10px">'+(len ? 'Your PIN is '+len+' digits.' : 'Your PIN can be 4, 5 or 6 digits.')+'</div>' +
     '<button class="btn magenta block" onclick="showChangePin()">Change PIN</button>' +
     '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">' +
     '<div class="bold" style="margin-bottom:6px">Face ID Unlock</div>' +
     '<div class="small muted" style="margin-bottom:10px">' +
-      (enrolled ? 'Face ID is ON for this phone. Your PIN also works.'
-        : supported ? 'Open the app with Face ID instead of typing the PIN. Your PIN will also keep working.'
-        : 'Face ID unlock is not supported in this browser/device. PIN login will keep working.') +
+      (enrolled ? 'Face ID is ON for this phone. Next time tap Unlock with Face ID. Your PIN also works.'
+        : embedded ? 'Face ID only turns on when the app is opened from your Home Screen icon or Safari — inside this app window the phone refuses it. Open the app in Safari, enter your PIN, then turn on Face ID in Settings there. Your PIN works here.'
+        : supported ? 'Open the app with Face ID instead of typing the PIN. Tap Turn On Face ID and approve with Face ID. Your PIN will also keep working.'
+        : 'Face ID needs Safari or the Home Screen app on this phone. Open Nahr Al Firdous there and turn on Face ID in Settings. PIN login will keep working here.') +
     '</div>' +
     (enrolled
       ? '<button class="btn danger block" onclick="disableFaceId()">Turn Off Face ID</button>'
+      : embedded
+      ? '<a class="btn magenta block" href="https://znnb88sbrt-web.github.io/nahr-al-firdous/" target="_blank" rel="noopener">Open App in Safari</a>' +
+        '<button class="btn collect block" style="margin-top:10px" onclick="enableFaceId()">Try Turn On Face ID Here</button>'
       : supported
       ? '<button class="btn collect block" onclick="enableFaceId()">Turn On Face ID</button>'
-      : '') +
+      : '<button class="btn collect block" onclick="showInstall()">Add to Home Screen</button>') +
     '</div></div>';
 }
 function showChangePin(){
