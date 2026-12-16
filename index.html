@@ -11141,13 +11141,16 @@ function pdfText(s){
 }
 function buildPdf(doc, logo){
   /* doc: {title, subtitle, meta:[[k,v]..], head:[], rows:[[]], widths:[fractions], totals:[[k,v]..], note}
-     Design 1 (chosen by Jawad): deep emerald + gold luxury statement —
-     emerald header band with gold wave edge, logo + name left, gold serif
-     title centre, date/contact right, emerald table head with gold text,
-     gold grid lines, emerald total pill, emerald footer band. */
+     Design 6 (chosen by Jawad): ivory luxury statement matching the logo —
+     emerald + gold oasis sweep in the top-right corner (palms, golden dunes,
+     blue water), logo + serif name, big emerald serif title, tracked subtitle,
+     info boxes with icons, emerald table head, beige total box with a blue
+     water-drop badge, emerald sweep in the bottom-left corner.
+     Every PDF in the app is made here, so every PDF gets this design. */
   var W=doc.landscape?842:595,H=doc.landscape?595:842,M=42,CW=W-M*2;
-  var EM='#04382E',EM2='#0A4F3F',GOLD='#C9A227',GOLDL='#E3C565',GOLDD='#9A7B1E',
-      CREAM='#FDFBF5',INK='#17352E',MUTED='#6B7A72',GRID='#DCC9A3',ALT='#F7F1E3';
+  var EM='#04382E',EM2='#0A5C46',GOLD='#C9A227',GOLDL='#E3C565',GOLDD='#9A7B1E',
+      CREAM='#FBF6EA',PAPER='#FFFFFF',INK='#17352E',MUTED='#718078',GRID='#E2D3AE',
+      ALT='#F8F1DF',BEIGE='#F1E7D0',BLUE='#1E9BD8',SAND='#C99B4A',SANDL='#E0BC72';
   var pages=[], ops=[], y=0;
   function rgb(hex){ var n=parseInt(hex.slice(1),16); return (((n>>16)&255)/255).toFixed(3)+' '+(((n>>8)&255)/255).toFixed(3)+' '+((n&255)/255).toFixed(3); }
   function Y(yy){ return (H-yy).toFixed(1); }
@@ -11163,6 +11166,20 @@ function buildPdf(doc, logo){
   function line(x1,y1,x2,y2,color,width){
     ops.push(rgb(color||GRID)+' RG '+(width||0.8)+' w '+x1.toFixed(1)+' '+Y(y1)+' m '+x2.toFixed(1)+' '+Y(y2)+' l S');
   }
+  function rrPath(x,yy,w,h,r){
+    var k=r*0.5523;
+    return x+r+' '+Y(yy)+' m '+(x+w-r)+' '+Y(yy)+' l '+(x+w-r+k).toFixed(1)+' '+Y(yy)+' '+(x+w)+' '+Y(yy+r-k)+' '+(x+w)+' '+Y(yy+r)+
+      ' c '+(x+w)+' '+Y(yy+h-r)+' l '+(x+w)+' '+Y(yy+h-r+k)+' '+(x+w-r+k).toFixed(1)+' '+Y(yy+h)+' '+(x+w-r)+' '+Y(yy+h)+
+      ' c '+(x+r)+' '+Y(yy+h)+' l '+(x+r-k).toFixed(1)+' '+Y(yy+h)+' '+x+' '+Y(yy+h-r+k)+' '+x+' '+Y(yy+h-r)+
+      ' c '+x+' '+Y(yy+r)+' l '+x+' '+Y(yy+r-k)+' '+(x+r-k).toFixed(1)+' '+Y(yy)+' '+(x+r)+' '+Y(yy)+' c h';
+  }
+  function circlePath(cx,cy,r){
+    var k=r*0.5523;
+    return cx+' '+Y(cy-r)+' m '+(cx+k).toFixed(1)+' '+Y(cy-r)+' '+(cx+r)+' '+Y(cy-k)+' '+(cx+r)+' '+Y(cy)+
+      ' c '+(cx+r)+' '+Y(cy+k)+' '+(cx+k).toFixed(1)+' '+Y(cy+r)+' '+cx+' '+Y(cy+r)+
+      ' c '+(cx-k).toFixed(1)+' '+Y(cy+r)+' '+(cx-r)+' '+Y(cy+k)+' '+(cx-r)+' '+Y(cy)+
+      ' c '+(cx-r)+' '+Y(cy-k)+' '+(cx-k).toFixed(1)+' '+Y(cy-r)+' '+cx+' '+Y(cy-r)+' c';
+  }
   function diamond(cx,cy,r,color){
     ops.push(rgb(color)+' rg '+cx.toFixed(1)+' '+Y(cy-r)+' m '+(cx+r).toFixed(1)+' '+Y(cy)+' l '+
       cx.toFixed(1)+' '+Y(cy+r)+' l '+(cx-r).toFixed(1)+' '+Y(cy)+' l h f');
@@ -11171,92 +11188,174 @@ function buildPdf(doc, logo){
     line(cx-half,cy,cx-12,cy,GOLD,0.9); line(cx+12,cy,cx+half,cy,GOLD,0.9);
     diamond(cx,cy,4.5,GOLDL); diamond(cx-9,cy,2,GOLD); diamond(cx+9,cy,2,GOLD);
   }
+  function dropBadge(cx,cy,r){
+    ops.push(rgb(PAPER)+' rg '+circlePath(cx,cy,r)+' f');
+    ops.push(rgb(GOLD)+' RG 1.4 w '+circlePath(cx,cy,r)+' S');
+    var d=r*0.58;
+    ops.push(rgb(BLUE)+' rg '+cx+' '+Y(cy-d)+' m '+(cx+d*0.95).toFixed(1)+' '+Y(cy-d*0.05)+' '+
+      (cx+d*0.78).toFixed(1)+' '+Y(cy+d*0.8)+' '+cx+' '+Y(cy+d)+' c '+(cx-d*0.78).toFixed(1)+' '+Y(cy+d*0.8)+' '+
+      (cx-d*0.95).toFixed(1)+' '+Y(cy-d*0.05)+' '+cx+' '+Y(cy-d)+' c h f');
+    ops.push('1 1 1 rg '+circlePath(cx-d*0.32,cy+d*0.28,d*0.2)+' f');
+  }
+  function palm(x,baseY,s){
+    var tx=x+7*s, ty=baseY-54*s;
+    ops.push(rgb('#8A6414')+' RG '+(2.6*s).toFixed(1)+' w 1 J '+x+' '+Y(baseY)+' m '+
+      (x-2*s)+' '+Y(baseY-28*s)+' '+(x+3*s)+' '+Y(baseY-44*s)+' '+tx+' '+Y(ty)+' c S');
+    var fronds=[[-36,-10],[-27,-24],[-9,-32],[12,-31],[29,-20],[37,-4]];
+    fronds.forEach(function(f){
+      var ex=tx+f[0]*s, ey=ty+f[1]*s+13*s;
+      ops.push(rgb(GOLDL)+' RG '+(2*s).toFixed(1)+' w 1 J '+tx+' '+Y(ty)+' m '+
+        (tx+f[0]*0.55*s).toFixed(1)+' '+Y(ty+f[1]*s-6*s)+' '+ex.toFixed(1)+' '+Y(ey-9*s)+' '+ex.toFixed(1)+' '+Y(ey)+' c S');
+    });
+    ops.push(rgb(SANDL)+' rg '+circlePath(tx-3*s,ty+4*s,2.6*s)+' f '+circlePath(tx+4*s,ty+5*s,2.4*s)+' f');
+  }
   function cellText(str,maxW,size,font,tracking){
     var s=String(str==null?'':str);
     var maxChars=Math.max(3,Math.floor(maxW/(size*(FONTW[font]||0.52)+(tracking||0))));
     return s.length>maxChars? s.slice(0,maxChars-2)+'..' : s;
   }
-  /* header band shape: full width, wavy gold bottom edge (design 1) */
-  var bandL=doc.landscape?108:132, bandR=doc.landscape?98:120, bandDip=doc.landscape?128:152;
-  function bandPath(dy){
-    dy=dy||0;
-    return '0 '+Y(0)+' m 0 '+Y(bandL+dy)+' l '+(W*0.30).toFixed(1)+' '+Y(bandDip+8+dy)+' '+
-      (W*0.62).toFixed(1)+' '+Y(bandDip+dy)+' '+W+' '+Y(bandR+dy)+' c '+W+' '+Y(0)+' l h';
+  /* corner sweeps (design 6): emerald oasis top-right, emerald bottom-left */
+  var cornerX=doc.landscape?W*0.62:W*0.535, cornerY=doc.landscape?152:258;
+  function cornerPath(dx,dy){
+    dx=dx||0; dy=dy||0;
+    return (cornerX+dx)+' '+Y(0)+' m '+(cornerX+W*0.08+dx)+' '+Y(cornerY*0.36+dy)+' '+
+      (W*0.80+dx)+' '+Y(cornerY*0.68+dy)+' '+(W+dx)+' '+Y(cornerY+dy)+' c '+(W+dx)+' '+Y(0)+' l h';
   }
-  function waveStroke(dy,color,width){
-    ops.push(rgb(color)+' RG '+width+' w 0 '+Y(bandL+dy)+' m '+(W*0.30).toFixed(1)+' '+Y(bandDip+8+dy)+
-      ' '+(W*0.62).toFixed(1)+' '+Y(bandDip+dy)+' '+W+' '+Y(bandR+dy)+' c S');
+  function cornerEdge(dx,dy,color,width){
+    ops.push(rgb(color)+' RG '+width+' w '+(cornerX+dx)+' '+Y(0)+' m '+(cornerX+W*0.08+dx)+' '+Y(cornerY*0.36+dy)+' '+
+      (W*0.80+dx)+' '+Y(cornerY*0.68+dy)+' '+(W+dx)+' '+Y(cornerY+dy)+' c S');
+  }
+  function metaIcon(label,cx,cy){
+    var s=String(label||'').toLowerCase(), kind='doc';
+    if(/date|period|month|day|time/.test(s)) kind='cal';
+    else if(/phone|contact|mobile/.test(s)) kind='phone';
+    else if(/customer|name|salesman|supplier|company|business|user/.test(s)) kind='person';
+    else if(/area|location|address|beat|vehicle|route|trip/.test(s)) kind='pin';
+    else if(/cash|balance|amount|total|rate|price|paid|credit|advance|sale|payable|payment|expense|collection/.test(s)) kind='cash';
+    else if(/bottle|stock|full|empty|damaged|dispenser|coupon|qty|count/.test(s)) kind='bottle';
+    ops.push(rgb('#FBF3DF')+' rg '+circlePath(cx,cy,11)+' f');
+    ops.push(rgb(GOLD)+' RG 0.9 w '+circlePath(cx,cy,11)+' S');
+    var st=rgb(EM2)+' RG 1.15 w 1 J ';
+    if(kind==='cal'){
+      ops.push(st+(cx-6.5)+' '+Y(cy-6)+' '+13+' '+12.5+' re S');
+      line(cx-6.5,cy-1.5,cx+6.5,cy-1.5,EM2,1.15);
+      ops.push(rgb(EM2)+' rg '+circlePath(cx-3,cy+3,1.1)+' f '+circlePath(cx+3,cy+3,1.1)+' f');
+    }else if(kind==='person'){
+      ops.push(st+circlePath(cx,cy-3.4,3.2)+' S');
+      ops.push(st+(cx-6)+' '+Y(cy+6.5)+' m '+(cx-6)+' '+Y(cy+0.5)+' '+(cx+6)+' '+Y(cy+0.5)+' '+(cx+6)+' '+Y(cy+6.5)+' c S');
+    }else if(kind==='phone'){
+      ops.push(rgb(EM2)+' rg '+(cx-6)+' '+Y(cy-6)+' m '+(cx-7)+' '+Y(cy+2)+' '+(cx-2)+' '+Y(cy+7)+' '+(cx+6)+' '+Y(cy+7)+
+        ' l '+(cx+7)+' '+Y(cy+2)+' l '+(cx+2)+' '+Y(cy)+' l '+cx+' '+Y(cy+3)+' l '+(cx-2)+' '+Y(cy+1)+' '+(cx-3)+' '+Y(cy-1)+' '+(cx-3)+' '+Y(cy-3)+
+        ' c '+cx+' '+Y(cy-5)+' l '+(cx-2)+' '+Y(cy-7)+' l h f');
+    }else if(kind==='pin'){
+      ops.push(st+circlePath(cx,cy-2.4,4.6)+' S');
+      ops.push(st+(cx-4.2)+' '+Y(cy+0.6)+' m '+cx+' '+Y(cy+8)+' l '+(cx+4.2)+' '+Y(cy+0.6)+' S');
+      ops.push(rgb(EM2)+' rg '+circlePath(cx,cy-2.4,1.5)+' f');
+    }else if(kind==='cash'){
+      ops.push(st+(cx-8)+' '+Y(cy-5)+' '+16+' '+10+' re S');
+      ops.push(st+circlePath(cx,cy,3)+' S');
+    }else if(kind==='bottle'){
+      ops.push(st+(cx-2.2)+' '+Y(cy-7.5)+' m '+(cx+2.2)+' '+Y(cy-7.5)+' l '+(cx+2.2)+' '+Y(cy-4)+' l '+
+        (cx+4.6)+' '+Y(cy-1)+' l '+(cx+4.6)+' '+Y(cy+7)+' l '+(cx-4.6)+' '+Y(cy+7)+' l '+(cx-4.6)+' '+Y(cy-1)+
+        ' l '+(cx-2.2)+' '+Y(cy-4)+' l h S');
+      line(cx-4.6,cy+2.5,cx+4.6,cy+2.5,EM2,1);
+    }else{
+      ops.push(st+(cx-5)+' '+Y(cy-7)+' '+10+' '+14+' re S');
+      line(cx-2.5,cy-2.5,cx+2.5,cy-2.5,EM2,1.1);
+      line(cx-2.5,cy+1,cx+2.5,cy+1,EM2,1.1);
+      line(cx-2.5,cy+4.5,cx+0.5,cy+4.5,EM2,1.1);
+    }
   }
   function header(){
     rect(0,0,W,H,CREAM);
-    /* emerald band with a soft vertical gradient, clipped to the wave */
-    ops.push('q '+bandPath(0)+' W n');
-    var steps=28, top=[7,66,52], bot=[3,38,29];
+    /* top-right oasis sweep, clipped scene inside */
+    ops.push('q '+cornerPath(0,0)+' W n');
+    var steps=24, top=[10,92,70], bot=[3,44,34];
     for(var i=0;i<steps;i++){
       var t=i/(steps-1), c=top.map(function(v,k){ return Math.round(v+(bot[k]-v)*t); });
       ops.push((c[0]/255).toFixed(3)+' '+(c[1]/255).toFixed(3)+' '+(c[2]/255).toFixed(3)+
-        ' rg 0 '+Y((i+1)*(bandDip+12)/steps)+' '+W+' '+((bandDip+12)/steps+1).toFixed(1)+' re f');
+        ' rg '+(cornerX-30)+' '+Y((i+1)*(cornerY+16)/steps)+' '+(W-cornerX+30)+' '+((cornerY+16)/steps+1).toFixed(1)+' re f');
     }
-    /* faint gold marble curves, right side of the band */
-    ops.push(rgb('#14532F')+' RG 0.7 w '+(W*0.55)+' '+Y(6)+' m '+(W*0.72)+' '+Y(40)+' '+(W*0.80)+' '+Y(20)+' '+W+' '+Y(52)+' c S');
-    ops.push(rgb('#6E5A1C')+' RG 0.5 w '+(W*0.62)+' '+Y(2)+' m '+(W*0.78)+' '+Y(30)+' '+(W*0.88)+' '+Y(14)+' '+W+' '+Y(38)+' c S');
-    ops.push(rgb('#14532F')+' RG 0.7 w '+(W*0.30)+' '+Y(4)+' m '+(W*0.42)+' '+Y(26)+' '+(W*0.50)+' '+Y(10)+' '+(W*0.66)+' '+Y(30)+' c S');
+    var duneY=cornerY*0.62;
+    ops.push(rgb(SAND)+' rg '+(W*0.72)+' '+Y(duneY+34)+' m '+(W*0.84)+' '+Y(duneY-26)+' '+(W*0.94)+' '+Y(duneY-8)+' '+W+' '+Y(duneY-34)+
+      ' l '+W+' '+Y(cornerY+6)+' l '+(W*0.80)+' '+Y(cornerY+6)+' '+(W*0.74)+' '+Y(duneY+40)+' '+(W*0.72)+' '+Y(duneY+34)+' c h f');
+    ops.push(rgb(SANDL)+' rg '+(W*0.78)+' '+Y(duneY+16)+' m '+(W*0.88)+' '+Y(duneY-16)+' '+(W*0.96)+' '+Y(duneY-2)+' '+W+' '+Y(duneY-20)+
+      ' l '+W+' '+Y(duneY+22)+' l '+(W*0.92)+' '+Y(duneY+30)+' '+(W*0.83)+' '+Y(duneY+28)+' '+(W*0.78)+' '+Y(duneY+16)+' c h f');
+    ops.push(rgb(BLUE)+' rg '+(W*0.76)+' '+Y(cornerY-26)+' m '+(W*0.86)+' '+Y(cornerY-44)+' '+(W*0.95)+' '+Y(cornerY-30)+' '+W+' '+Y(cornerY-42)+
+      ' l '+W+' '+Y(cornerY+8)+' l '+(W*0.84)+' '+Y(cornerY+8)+' '+(W*0.78)+' '+Y(cornerY-8)+' '+(W*0.76)+' '+Y(cornerY-26)+' c h f');
+    ops.push('1 1 1 RG 1.1 w '+(W*0.80)+' '+Y(cornerY-22)+' m '+(W*0.88)+' '+Y(cornerY-34)+' '+(W*0.95)+' '+Y(cornerY-24)+' '+W+' '+Y(cornerY-32)+' c S');
+    ops.push('1 1 1 RG 0.9 w '+(W*0.83)+' '+Y(cornerY-8)+' m '+(W*0.90)+' '+Y(cornerY-18)+' '+(W*0.96)+' '+Y(cornerY-10)+' '+W+' '+Y(cornerY-16)+' c S');
+    palm(W*0.845,duneY+2,doc.landscape?0.82:1.05);
+    palm(W*0.925,duneY-12,doc.landscape?0.62:0.8);
     ops.push('Q');
-    waveStroke(0,GOLD,2.2); waveStroke(6,GOLDL,0.8);
-    /* logo in a gold-ringed circle + name under it, left */
-    var logoD=doc.landscape?62:76, logoCx=M+38, logoCy=14+logoD/2;
+    cornerEdge(0,0,GOLD,2.2); cornerEdge(-7,7,GOLDL,0.8);
+    /* bottom-left emerald sweep */
+    var blY=doc.landscape?H-82:H-118, blX=doc.landscape?228:212;
+    ops.push(rgb(EM)+' rg 0 '+Y(blY)+' m '+(blX*0.34)+' '+Y(H-52)+' '+(blX*0.62)+' '+Y(H-20)+' '+blX+' '+Y(H)+' c 0 '+Y(H)+' l h f');
+    ops.push(rgb(GOLD)+' RG 2 w 0 '+Y(blY)+' m '+(blX*0.34)+' '+Y(H-52)+' '+(blX*0.62)+' '+Y(H-20)+' '+blX+' '+Y(H)+' c S');
+    ops.push(rgb(GOLDL)+' RG 0.8 w 0 '+Y(blY-7)+' m '+(blX*0.32)+' '+Y(H-60)+' '+(blX*0.58)+' '+Y(H-28)+' '+(blX-14)+' '+Y(H)+' c S');
+    /* thin gold frame */
+    ops.push(rgb(GOLD)+' RG 0.9 w '+rrPath(12,12,W-24,H-24,14)+' S');
+    /* logo in a gold-ringed circle + name under it */
+    var logoD=doc.landscape?60:88, logoCx=doc.landscape?M+64:M+102, logoCy=doc.landscape?48:66;
     if(logo){
-      var r=logoD/2,k=r*0.5523;
-      ops.push('q '+logoCx+' '+Y(logoCy-r)+' m '+(logoCx+k)+' '+Y(logoCy-r)+' '+(logoCx+r)+' '+Y(logoCy-k)+' '+(logoCx+r)+' '+Y(logoCy)+
-        ' c '+(logoCx+r)+' '+Y(logoCy+k)+' '+(logoCx+k)+' '+Y(logoCy+r)+' '+logoCx+' '+Y(logoCy+r)+
-        ' c '+(logoCx-k)+' '+Y(logoCy+r)+' '+(logoCx-r)+' '+Y(logoCy+k)+' '+(logoCx-r)+' '+Y(logoCy)+
-        ' c '+(logoCx-r)+' '+Y(logoCy-k)+' '+(logoCx-k)+' '+Y(logoCy-r)+' '+logoCx+' '+Y(logoCy-r)+' c W n');
+      var r=logoD/2;
+      ops.push('q '+circlePath(logoCx,logoCy,r)+' W n');
       ops.push(logoD+' 0 0 '+logoD+' '+(logoCx-r)+' '+Y(logoCy+r)+' cm /Im1 Do Q');
-      ops.push(rgb(GOLD)+' RG 1.4 w '+logoCx+' '+Y(logoCy-r)+' m '+(logoCx+k)+' '+Y(logoCy-r)+' '+(logoCx+r)+' '+Y(logoCy-k)+' '+(logoCx+r)+' '+Y(logoCy)+
-        ' c '+(logoCx+r)+' '+Y(logoCy+k)+' '+(logoCx+k)+' '+Y(logoCy+r)+' '+logoCx+' '+Y(logoCy+r)+
-        ' c '+(logoCx-k)+' '+Y(logoCy+r)+' '+(logoCx-r)+' '+Y(logoCy+k)+' '+(logoCx-r)+' '+Y(logoCy)+
-        ' c '+(logoCx-r)+' '+Y(logoCy-k)+' '+(logoCx-k)+' '+Y(logoCy-r)+' '+logoCx+' '+Y(logoCy-r)+' c S');
+      ops.push(rgb(GOLD)+' RG 1.6 w '+circlePath(logoCx,logoCy,r)+' S');
+      ops.push(rgb(GOLDL)+' RG 0.7 w '+circlePath(logoCx,logoCy,r+3.5)+' S');
+    }else{
+      dropBadge(logoCx,logoCy,logoD/2);
     }
     var biz=String(S.settings.business||'Nahr Al Firdous').toUpperCase();
-    text(logoCx,logoCy+logoD/2+17,cellText(biz,168,13,'F3',0.4),13,'F3',GOLDL,'center',0.4);
-    text(logoCx,logoCy+logoD/2+30,'DRINKING WATER',7.5,'F2',GOLD,'center',2.2);
-    /* gold serif title centre, ornament, italic subtitle */
-    var zoneL=178, zoneR=W-148, cx=(zoneL+zoneR)/2, avail=zoneR-zoneL;
+    var nameY=doc.landscape?94:140, nameSize=doc.landscape?13.5:16.5;
+    text(logoCx,nameY,cellText(biz,doc.landscape?176:216,nameSize,'F3',0.3),nameSize,'F3',EM,'center',0.3);
+    var dwY=nameY+(doc.landscape?15:17);
+    text(logoCx,dwY,'DRINKING WATER',7.5,'F2',GOLDD,'center',2.6);
+    line(logoCx-98,dwY-2.5,logoCx-72,dwY-2.5,GOLD,0.9);
+    line(logoCx+72,dwY-2.5,logoCx+98,dwY-2.5,GOLD,0.9);
+    /* big emerald serif title + tracked subtitle */
     var title=String(doc.title||'').toUpperCase();
-    var tSize=Math.min(30,((avail-6)/Math.max(1,title.length)-1)/0.64);
+    var titleX=doc.landscape?208:M+4, titleY=doc.landscape?66:204;
+    var avail=doc.landscape?W-titleX-265:CW-70;
+    var tSize=Math.min(doc.landscape?28:36,((avail-6)/Math.max(1,title.length)-0.5)/0.70);
     if(tSize<15) tSize=15;
-    text(cx,doc.landscape?52:62,cellText(title,avail,tSize,'F3',1),tSize,'F3',GOLDL,'center',1);
-    ornament(cx,doc.landscape?68:80,58);
+    var titleStr=cellText(title,avail,tSize,'F3',0.5);
+    text(titleX,titleY,titleStr,tSize,'F3',EM,'left',0.5);
+    var ruleW=Math.min(textW(titleStr,tSize,'F3',0.5),doc.landscape?300:260);
+    line(titleX,titleY+12,titleX+ruleW,titleY+12,GOLD,1.3);
+    diamond(titleX+ruleW+9,titleY+12,3.4,GOLD);
     if(doc.subtitle)
-      text(cx,doc.landscape?90:104,cellText(doc.subtitle,avail+40,13,'F4'),13,'F4','#F3EAD2','center');
-    /* date + contact, right (design 1 meta column) */
-    var rx=W-M;
-    var metaRows=[['DATE',fmtDate(todayStr())]];
-    if(S.settings.phone) metaRows.push(['PHONE',S.settings.phone]);
-    if(S.settings.trn) metaRows.push(['TRN',S.settings.trn]);
-    metaRows.forEach(function(pair,i){
-      var yy=(doc.landscape?30:36)+i*(doc.landscape?27:31);
-      text(rx,yy,pair[0],7.5,'F2',GOLD,'right',2);
-      text(rx,yy+14,cellText(pair[1],132,10.5,'F5'),10.5,'F5','#FFFFFF','right');
-    });
-    y=bandDip+34;
-    if(doc.meta&&doc.meta.length){
-      doc.meta.forEach(function(pair,i){
-        var col=i%2, row=Math.floor(i/2), x=M+col*(CW/2), yy=y+row*20;
-        text(x,yy+12,cellText(String(pair[0]).toUpperCase(),118,8.5,'F2',0.8),8.5,'F2',GOLDD,'left',0.8);
-        text(x+126,yy+12,cellText(pair[1],CW/2-134,10.5,'F1'),10.5,'F1',INK);
-        line(x,yy+17,x+CW/2-14,yy+17,'#EFE3C8',0.7);
+      text(titleX,titleY+30,cellText(String(doc.subtitle).toUpperCase(),avail+30,9,'F1',2.2),9,'F1',MUTED,'left',2.2);
+    /* info boxes with icons (design 6) */
+    var items=(doc.meta||[]).slice();
+    function hasLabel(re){ return items.some(function(p){ return re.test(String(p[0])); }); }
+    if(!hasLabel(/date/i) && items.length<8) items.push(['Date',fmtDate(todayStr())]);
+    if(S.settings.phone && !hasLabel(/phone|contact/i) && items.length<8) items.push(['Contact',S.settings.phone]);
+    if(S.settings.trn && !hasLabel(/trn/i) && items.length<8) items.push(['TRN',S.settings.trn]);
+    y=doc.landscape?114:252;
+    if(items.length){
+      var cols=doc.landscape?(items.length>=4?4:Math.max(2,items.length)):2;
+      var gap=10, bw=(CW-gap*(cols-1))/cols, bh=doc.landscape?36:38;
+      items.forEach(function(pair,i){
+        var col=i%cols, row=Math.floor(i/cols);
+        var x=M+col*(bw+gap), yy=y+row*(bh+gap);
+        ops.push(rgb(PAPER)+' rg '+rrPath(x,yy,bw,bh,8)+' f');
+        ops.push(rgb(GRID)+' RG 0.9 w '+rrPath(x,yy,bw,bh,8)+' S');
+        metaIcon(pair[0],x+22,yy+bh/2);
+        text(x+42,yy+15,cellText(String(pair[0]).toUpperCase(),bw-50,7.5,'F2',1.2),7.5,'F2',GOLDD,'left',1.2);
+        text(x+42,yy+bh-9,cellText(pair[1],bw-50,10.5,'F2'),10.5,'F2',INK);
       });
-      y+=Math.ceil(doc.meta.length/2)*20+14;
+      y+=Math.ceil(items.length/cols)*(bh+gap)-gap+14;
     }
+    /* blue drop badge sitting on the sweep edge */
+    dropBadge(W-M-12,doc.landscape?122:240,doc.landscape?14:17);
   }
   function footer(pageNo,totalPages){
-    rect(0,H-34,W,34,EM);
-    line(0,H-34,W,H-34,GOLD,1.6);
-    ops.push(rgb('#6E5A1C')+' RG 0.7 w '+(W*0.55)+' '+Y(H-8)+' m '+(W*0.72)+' '+Y(H-20)+' '+(W*0.85)+' '+Y(H-6)+' '+W+' '+Y(H-16)+' c S');
-    diamond(M+4,H-17,4,GOLDL);
-    text(M+16,H-13.5,String(S.settings.business||'Nahr Al Firdous').toUpperCase()+'  -  DRINKING WATER',8,'F2',GOLDL,'left',1.4);
-    text(W-M,H-13.5,'Page '+pageNo+' of '+totalPages,8.5,'F1','#F3EAD2','right');
+    var fx=doc.landscape?248:226;
+    line(fx,H-32,W-M,H-32,GOLD,1);
+    text(fx,H-18,String(S.settings.business||'Nahr Al Firdous').toUpperCase()+'  -  DRINKING WATER',8.5,'F3',EM,'left',1);
+    text(W-M,H-18,'Page '+pageNo+' of '+totalPages,8.5,'F1',MUTED,'right');
   }
   function newPage(withHead){ pages.push(ops); ops=[]; header(); if(withHead!==false) tableHead(); }
   var colX=[], colW=[];
@@ -11272,17 +11371,18 @@ function buildPdf(doc, logo){
     ops.push(rgb(EM)+' rg '+M+' '+Y(y+hh)+' m '+M+' '+Y(y+r)+' l '+M+' '+Y(y)+' '+(M+r*0.55)+' '+Y(y)+' '+(M+r)+' '+Y(y)+
       ' c '+(W-M-r)+' '+Y(y)+' l '+(W-M-r*0.55)+' '+Y(y)+' '+(W-M)+' '+Y(y)+' '+(W-M)+' '+Y(y+r)+
       ' c '+(W-M)+' '+Y(y+hh)+' l h f');
+    line(M,y+hh,W-M,y+hh,GOLD,1.6);
     head.forEach(function(h,i){
       var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
-      var label=cellText(String(h).toUpperCase(),colW[i]-14,9.5,'F3',0.7);
-      text(align==='left'?colX[i]+8:colX[i]+colW[i]-8,y+17,label,9.5,'F3',GOLDL,align,0.7);
+      var label=cellText(String(h).toUpperCase(),colW[i]-14,9,'F2',0.8);
+      text(align==='left'?colX[i]+8:colX[i]+colW[i]-8,y+17,label,9,'F2','#FFF8E7',align,0.8);
     });
     y+=hh;
   }
   header(); tableHead();
   (doc.rows||[]).forEach(function(row,ri){
     if(y+22>H-52){ newPage(); }
-    if(ri%2===1) rect(M,y,CW,22,ALT);
+    rect(M,y,CW,22,ri%2===1?ALT:PAPER);
     row.forEach(function(cell,i){
       if(colX[i]==null) return;
       var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
@@ -11295,37 +11395,45 @@ function buildPdf(doc, logo){
   });
   if(doc.totals&&doc.totals.length){
     y+=14;
-    if(y+doc.totals.length*22+8>H-52){ newPage(false); }
-    var bw=Math.min(320,CW*0.78), bx=W-M-bw;
+    var bw=Math.min(doc.landscape?400:344,CW*0.82), bx=W-M-bw, pad=15;
+    var boxH=pad*2+(doc.totals.length-1)*21+27;
+    if(y+boxH>H-56){ newPage(false); }
+    ops.push(rgb(BEIGE)+' rg '+rrPath(bx,y,bw,boxH,10)+' f');
+    ops.push(rgb(GOLD)+' RG 1 w '+rrPath(bx,y,bw,boxH,10)+' S');
+    var ty=y+pad;
     doc.totals.forEach(function(t,i){
       var last=i===doc.totals.length-1, val=String(t[1]);
       if(last){
-        var ph=27, pr=8;
-        ops.push(rgb(EM)+' rg '+(bx+pr)+' '+Y(y+ph)+' m '+(W-M-pr)+' '+Y(y+ph)+' l '+(W-M-pr*0.45)+' '+Y(y+ph)+' '+(W-M)+' '+Y(y+ph-pr*0.45)+' '+(W-M)+' '+Y(y+ph-pr)+
-          ' c '+(W-M)+' '+Y(y+pr)+' l '+(W-M)+' '+Y(y+pr*0.45)+' '+(W-M-pr*0.45)+' '+Y(y)+' '+(W-M-pr)+' '+Y(y)+
-          ' c '+(bx+pr)+' '+Y(y)+' l '+(bx+pr*0.45)+' '+Y(y)+' '+bx+' '+Y(y+pr*0.45)+' '+bx+' '+Y(y+pr)+
-          ' c '+bx+' '+Y(y+ph-pr)+' l '+bx+' '+Y(y+ph-pr*0.45)+' '+(bx+pr*0.45)+' '+Y(y+ph)+' '+(bx+pr)+' '+Y(y+ph)+' c h f');
-        var vw=textW(val,12.5,'F3');
-        text(bx+14,y+18,cellText(String(t[0]).toUpperCase(),bw-vw-36,11,'F3',0.6),11,'F3',GOLDL,'left',0.6);
-        text(W-M-14,y+18,val,12.5,'F3','#FFFFFF','right');
-        y+=ph+4;
+        if(doc.totals.length>1) line(bx+pad,ty+2,W-M-pad,ty+2,GOLD,1);
+        var vw=textW(val,14,'F3');
+        var lab=cellText(String(t[0]).toUpperCase(),bw-pad*2-vw-16,10.5,'F2',0.5);
+        text(bx+pad,ty+20,lab,10.5,'F2',EM,'left',0.5);
+        var lx=bx+pad+textW(lab,10.5,'F2',0.5)+8, rx=W-M-pad-vw-8;
+        if(rx>lx+8) ops.push(rgb(GOLDD)+' RG 0.9 w [1.5 2.5] 0 d '+lx.toFixed(1)+' '+Y(ty+18)+' m '+rx.toFixed(1)+' '+Y(ty+18)+' l S [] 0 d');
+        text(W-M-pad,ty+20,val,14,'F3',EM,'right');
+        ty+=27;
       }else{
         var vw2=textW(val,10.5,'F2');
-        text(bx,y+14,cellText(t[0],bw-vw2-18,10,'F1'),10,'F1',INK);
-        text(W-M,y+14,val,10.5,'F2',EM2,'right');
-        y+=21; line(bx,y-4,W-M,y-4,'#EFE3C8',0.7);
+        var lab2=cellText(t[0],bw-pad*2-vw2-16,10,'F1');
+        text(bx+pad,ty+14,lab2,10,'F1',INK);
+        var lx2=bx+pad+textW(lab2,10,'F1')+8, rx2=W-M-pad-vw2-8;
+        if(rx2>lx2+8) ops.push(rgb(GOLDD)+' RG 0.8 w [1.5 2.5] 0 d '+lx2.toFixed(1)+' '+Y(ty+12)+' m '+rx2.toFixed(1)+' '+Y(ty+12)+' l S [] 0 d');
+        text(W-M-pad,ty+14,val,10.5,'F2',EM2,'right');
+        ty+=21;
       }
     });
+    dropBadge(W-M+2,y+boxH-5,15);
+    y+=boxH;
   }
-  /* closing line above the footer band, like design 1 */
-  if(y+64>H-44){ newPage(false); }
-  y+=18; ornament(W/2,y,52); y+=24;
+  /* closing line above the footer, like design 6 */
+  if(y+72>H-44){ newPage(false); }
+  y+=20; ornament(W/2,y,52); y+=24;
   if(doc.note){
     text(W/2,y,cellText(doc.note,CW-20,12,'F4'),12,'F4',EM2,'center');
   }else{
     text(W/2,y,'Pure Water. Pure Life.',13,'F4',EM2,'center');
-    text(W/2,y+17,'Thank you for choosing '+(S.settings.business||'Nahr Al Firdous')+'.',8.5,'F1',MUTED,'center');
   }
+  text(W/2,y+18,'PURE - FRESH - TRUSTED',7.5,'F2',GOLDD,'center',2.4);
   pages.push(ops);
   var totalPages=pages.length;
   pages=pages.map(function(pageOps,i){
