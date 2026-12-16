@@ -3182,6 +3182,48 @@ tr:nth-child(even) td{background:#F7FAF9}
 .qc-money-box input::placeholder{color:#A8B8B2;font-size:27px}
 .qc-money-box input::-webkit-outer-spin-button,
 .qc-money-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+
+/* ---------- PHONE WIDTH FIX: nothing wider than the screen ----------
+   The From-To date inputs have a big built-in minimum width on iPhone.
+   In a plain 1fr/1fr grid that minimum forced the whole date card (and
+   page) wider than the phone, so Safari zoomed out and every card
+   looked cut off on the right with a blank strip beside it.
+   minmax(0,1fr) + min-width:0 lets every column shrink to fit. */
+html,body{max-width:100%;overflow-x:clip}
+main{width:min(920px,100%)}
+.dash{width:min(720px,100%)}
+@media(min-width:760px){.dash{width:min(880px,100%)}}
+.dash>*,.date-filter,.df-row,.df-showing{min-width:0;max-width:100%}
+input,select,textarea{max-width:100%;min-width:0}
+img{max-width:100%}
+header.topbar .brand .name,header.topbar .brand .sub{overflow:hidden;text-overflow:ellipsis}
+.df-chips,.dash .df-chips{grid-template-columns:repeat(4,minmax(0,1fr));max-width:100%}
+.df-chip{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.df-range{grid-template-columns:minmax(0,1fr) minmax(0,1fr);max-width:100%}
+.df-input{min-width:0}
+.df-input input{width:100%;min-width:0;max-width:100%}
+.table-wrap{max-width:100%}
+@media(max-width:759px){
+  .grid2,.field-row,.closing-grid,.closing-actions,.bottle-grid,
+  .db-cs-links,.db-side,.smb-actions,.smb-actions2,.quick-grid,
+  .cust-facts,.db-watch,.db-hisaab,.report-grid,.cs-hero-minis,
+  .cs-notcash,.cs-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .grid3,.pill-row,.tiles,.db-work-stack,.wiz-steps,.pin-pad,.cs-actions2{
+    grid-template-columns:repeat(3,minmax(0,1fr))}
+  .day-picker,.db-minis{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .qc-qty-quick{grid-template-columns:repeat(5,minmax(0,1fr))}
+  .cl-totals{grid-template-columns:minmax(0,.7fr) minmax(0,.7fr) minmax(0,.9fr) minmax(0,1.1fr) minmax(0,1.1fr)}
+  .cl-grid{grid-template-columns:minmax(0,.75fr) minmax(0,.95fr) minmax(0,1.05fr) minmax(0,1.25fr)}
+  .cl-grid2{grid-template-columns:minmax(0,1fr) minmax(0,1.6fr)}
+  .db-board,.db-lower,.db-work{grid-template-columns:minmax(0,1fr)}
+  .cust-key{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(0,1fr)}
+  .db-sell{grid-template-columns:auto minmax(0,1fr) auto}
+  .stepper{grid-template-columns:48px minmax(0,1fr) 48px}
+}
+@media(max-width:360px){
+  .df-chip{font-size:12.5px;padding:7px 1px}
+  .df-input input{padding:9px 7px;font-size:15px}
+}
 </style>
 </head>
 <body>
