@@ -3249,7 +3249,7 @@ function defaultState(){
       areas:[], vehicles:[], salesmen:[], salesmanUsers:[] },
     customers:[], sales:[], couponSales:[], collections:[], bottleTx:[], dispensers:[],
     stockMoves:[], stock:{full:0, empty:0, damaged:0}, cashMoves:[], trips:[], skips:[],
-    orders:[], products:[], staff:[], routes:[], vehicleRecords:[], suppliers:[], purchases:[],
+    orders:[], products:[], staff:[], routes:[], vehicleRecords:[], suppliers:[], purchases:[], supplierPayments:[],
     expenses:[], serviceRequests:[], dispenserServices:[], auditLog:[], reconciliations:[],
     stockLoads:[], deposits:[], charges:[], invoices:[], smallPurchases:[], smallSales:[],
     counters:{customer:0, invoice:0, order:0, doc:0}
@@ -3363,13 +3363,87 @@ function toast(msg){
     '<span class="toast-ic">'+(bad?'!':'\u2713')+'</span><span>'+esc(msg)+'</span></div>';
   clearTimeout(_toastTimer); _toastTimer=setTimeout(function(){r.innerHTML='';},3600);
 }
-function addCash(date, dir, amount, category, notes){
+function addCash(date, dir, amount, category, notes, ref){
   if(!amount) return;
-  S.cashMoves.push({id:uid(), date:date||todayStr(), dir:dir, amount:Math.abs(amount), category:category||'', notes:notes||''});
+  S.cashMoves.push({id:uid(), date:date||todayStr(), dir:dir, amount:Math.abs(amount), category:category||'', notes:notes||'', ref:ref||''});
 }
 function cashInHand(){ return S.cashMoves.reduce(function(a,m){ return a + (m.dir==='in'?m.amount:-m.amount); },0); }
 function sumBy(arr, fn){ return arr.reduce(function(a,x){return a+fn(x);},0); }
 function inRange(date, from, to){ return (!from || date>=from) && (!to || date<=to); }
+
+/* ================= COMPANY PAYABLE — refill bill vs paid =================
+   Refill bill banna alag hai, company ko paisa dena alag.
+   Bill on Credit = Company Payable. Cash Statement me sirf woh
+   paisa minus hoga jo us period me company ko asal me diya gaya
+   (cash). Bill 492, pay 400 = remaining payable 92, hamesha dikhega.
+   Har payment apni date ke saath S.supplierPayments me save hota hai,
+   taaki purane bill ki payment usi din ke hisaab me minus ho jis
+   din di gayi — bill wale din nahi. */
+function isRefillPurchase(x){
+  return x.addsStock===true||/refill|bottle|water/i.test(x.itemName||'');
+}
+function purchasePaymentRecords(p){
+  return (S.supplierPayments||[]).filter(function(x){return x.purchaseId===p.id;})
+    .slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+}
+/* Paid amount jo bill banne par diya gaya tha (purane records ke liye,
+   jinki alag payment entry nahi hai). Credit bill par blank paid ka
+   matlab full paid NAHI hai — woh poora payable hai. Credit par
+   partial amount likha ho to wohi paid mana jayega. */
+function purchaseInitialPaid(p){
+  if(purchasePaymentRecords(p).length) return 0;
+  var paid=Math.min(Math.max(0,p.total||0),Math.max(0,p.paidAmount||0));
+  if(p.method==='Credit'&&paid>=(p.total||0)-0.005) return 0;
+  return paid;
+}
+function purchasePaymentsAll(p){
+  var recs=purchasePaymentRecords(p);
+  if(recs.length) return recs;
+  var paid=purchaseInitialPaid(p);
+  if(paid<=0.005) return [];
+  return [{id:'initial-'+p.id,purchaseId:p.id,supplierId:p.supplierId||'',
+    supplierName:p.supplierName||'',amount:paid,date:p.date,
+    method:p.method==='Credit'?'Cash':(p.method||'Cash'),initial:true,legacy:true}];
+}
+function purchasePaid(p){
+  return Math.min(Math.max(0,p.total||0),
+    sumBy(purchasePaymentsAll(p),function(x){return x.amount||0;}));
+}
+function purchasePayable(p){ return Math.max(0,(p.total||0)-purchasePaid(p)); }
+function companyPayableNow(supplierId){
+  return sumBy(S.purchases.filter(function(p){return !supplierId||p.supplierId===supplierId;}),
+    purchasePayable);
+}
+function unpaidPurchases(supplierId){
+  return S.purchases.filter(function(p){
+      return purchasePayable(p)>0.005&&(!supplierId||p.supplierId===supplierId); })
+    .slice().sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;});
+}
+/* Payments (asal me diye gaye) ek period ke andar — bill chahe
+   pehle ka ho. refillOnly = sirf refill/bottle bills. */
+function supplierPaymentsIn(from,to,refillOnly){
+  var out=[];
+  S.purchases.forEach(function(p){
+    if(refillOnly&&!isRefillPurchase(p)) return;
+    purchasePaymentsAll(p).forEach(function(pay){
+      if(inRange(pay.date||'',from,to)) out.push({pay:pay,purchase:p});
+    });
+  });
+  return out.sort(function(a,b){return a.pay.date<b.pay.date?-1:a.pay.date>b.pay.date?1:0;});
+}
+/* Pehli Pay Company se pehle purani initial payment ko record bana do,
+   warna nayi payment ke baad purani paid gayab ho jayegi. */
+function ensurePurchasePaymentHistory(p){
+  if(purchasePaymentRecords(p).length) return;
+  var paid=purchaseInitialPaid(p);
+  if(paid>0.005){
+    if(!Array.isArray(S.supplierPayments)) S.supplierPayments=[];
+    S.supplierPayments.push({id:uid(),purchaseId:p.id,supplierId:p.supplierId||'',
+      supplierName:p.supplierName||'',amount:paid,date:p.date,
+      method:p.method==='Credit'?'Cash':(p.method||'Cash'),initial:true});
+  }
+  p.paidAmount=paid;
+}
 
 /* ================= DATE FILTER — data for any date =================
    One filter runs across the whole app: Dashboard, Home, Reports,
@@ -4604,6 +4678,7 @@ function showMenu(){
     item('Money','collection','green','Money Taken & Cash',money(totalCredit())+' to collect',"go('accounts')",'',true),
     item('Money','coupon','amber','Coupons','Sell coupons — amount auto from customer rate',"go('coupons')"),
     item('Money','expense','red','Expenses','Fuel, Salik, salary, rent',"go('expenses')"),
+    item('Money','supplier','amber','Company Payable',money(companyPayableNow())+' to pay company \u00b7 Pay Company',"go('suppliers')",companyPayableNow()>0.005?moneyShort(companyPayableNow()):'',true),
     item('Bottles & dispensers','bottle','blue','Give Bottles','Give bottles to a customer',"bottleTxForm('issue')"),
     item('Bottles & dispensers','bottleReturn','teal','Bottle Return','Take bottles back from a customer',"bottleTxForm('return')"),
     item('Bottles & dispensers','bottlesOut','magenta','Bottles with Customers',bottlesOutTotal()+' bottle(s) out',"go('bottlesOut')",bottlesOutTotal()||''),
@@ -4617,7 +4692,7 @@ function showMenu(){
     item('Stock','product','magenta','Products & Prices',S.products.length+' products',"go('products')",'',true),
     item('Admin control','staff','blue','Salesmen & Trips',S.staff.filter(function(x){return x.active!==false;}).length+' staff',"go('staff')",'',true),
     item('Admin control','route','teal','Areas & Vehicles',beatNames().length+' areas · '+S.vehicleRecords.length+' vehicles',"go('beats')"),
-    item('Admin control','supplier','amber','Suppliers & Purchases','Refill plants and money to pay',"go('suppliers')",'',true),
+    item('Admin control','supplier','amber','Suppliers & Refill Bills',money(companyPayableNow())+' company payable',"go('suppliers')",'',true),
     item('Admin control','setup','green','First Setup','Business, prices, coupons, areas, customers',"go('setup')",'',true),
     item('Admin control','export','blue','Save / Restore Copy','Download reports and a safe copy of all data',"go('export')",'',true),
     item('Admin control','audit','magenta','History','Who added, changed or deleted things',"go('audit')",'',true),
@@ -5054,17 +5129,20 @@ function dailyClosingStats(from,to){
   var purchases=inP(S.purchases);
   /* Bottles purchased / refill from company supplier: stock-adding
      purchases, or item named refill/bottle/water. */
-  var refillPurchases=purchases.filter(function(x){
-    return x.addsStock===true||/refill|bottle|water/i.test(x.itemName||''); });
+  var refillPurchases=purchases.filter(isRefillPurchase);
   var purchaseQty=sumBy(refillPurchases,function(x){return x.qty||0;});
+  /* purchaseCost = refill BILL is period ka (profit ke liye).
+     Cash Statement me bill minus nahi hota — sirf woh paisa minus
+     hota hai jo is period me company ko asal me diya gaya, usi
+     payment ki date par. Credit bill = Company Payable, cash same. */
   var purchaseCost=sumBy(refillPurchases,function(x){return x.total||0;});
-  var supplierPaid=sumBy(refillPurchases,function(x){return x.paidAmount||0;});
-  var supplierPaidCash=sumBy(refillPurchases.filter(function(x){return x.method==='Cash';}),
-    function(x){return x.paidAmount||0;});
-  var supplierPayablePeriod=sumBy(refillPurchases,function(x){
-    return Math.max(0,(x.total||0)-(x.paidAmount||0)); });
-  var supplierPayableNow=sumBy(S.purchases,function(x){
-    return Math.max(0,(x.total||0)-(x.paidAmount||0)); });
+  var refillPaymentsPeriod=supplierPaymentsIn(r.from,r.to,true);
+  var supplierPaid=sumBy(refillPaymentsPeriod,function(x){return x.pay.amount||0;});
+  var supplierPaidCash=sumBy(refillPaymentsPeriod.filter(function(x){return x.pay.method==='Cash';}),
+    function(x){return x.pay.amount||0;});
+  var supplierPayablePeriod=sumBy(refillPurchases,purchasePayable);
+  var supplierPayableNow=companyPayableNow();
+  var unpaidBillsNow=unpaidPurchases().length;
   var expensesTotal=sumBy(expenses,function(x){return x.amount||0;});
   var totalSaleValue=sumBy(sales,function(x){return x.total||0;});
   /* Net Profit/Loss = Total Sale - Refill Purchase - Expenses */
@@ -5108,7 +5186,7 @@ function dailyClosingStats(from,to){
     advanceReceived:advanceReceived,advanceReceivedCash:advanceReceivedCash,
     advanceBalanceNow:totalAdvance(),advanceCustomersNow:advanceCustomers().length,
     statementTotalSaleValue:avgNumerator,
-    statementCashInHand:avgNumerator-couponUsedVal-creditBottle-advanceUsed-expensesTotal-purchaseCost+couponCashSale+cashCollections,
+    statementCashInHand:avgNumerator-couponUsedVal-creditBottle-advanceUsed-expensesTotal-supplierPaidCash+couponCashSale+cashCollections,
     averageRate:bottlesDelivered>0?avgNumerator/bottlesDelivered:0,
     collectionsTotal:sumBy(collections,function(x){return x.amount||0;}),
     collectionsCount:collections.length,cashCollections:cashCollections,
@@ -5126,7 +5204,10 @@ function dailyClosingStats(from,to){
     purchaseQty:purchaseQty,purchaseCost:purchaseCost,
     purchaseCount:refillPurchases.length,
     supplierPaid:supplierPaid,supplierPaidCash:supplierPaidCash,
+    refillPaidCash:supplierPaidCash,refillPaid:supplierPaid,
+    refillPaymentsCount:refillPaymentsPeriod.length,
     supplierPayablePeriod:supplierPayablePeriod,supplierPayableNow:supplierPayableNow,
+    unpaidBillsNow:unpaidBillsNow,
     netProfit:netProfit,
     opening:opening,openingLedger:openingLedger,handedBefore:handedBefore,
     handedTotalAll:handedTotalAll,cashIn:cashIn,cashOut:cashOut,
@@ -5147,7 +5228,10 @@ function averageFormulaText(st){
 /* Cash Statement exact hisaab (Jawad): Total Sale Value
    (Cash + Used Coupon + Credit), Average Rate = Total / Bottles
    Delivered, then - Used Coupon - Credit - Expenses - Refill
-   Amount + Coupon Sale (cash) + Collections (cash) = Cash in Hand.
+   Paid to Company (sirf asal me diya gaya cash, payment wale din)
+   + Coupon Sale (cash) + Collections (cash) = Cash in Hand.
+   Refill bill credit par ho to minus nahi — Company Payable me
+   remaining dikhta hai jab tak pay na ho.
    Same formula for
    Today, Month, Year or any From-To days. */
 function cashStatementRows(st){
@@ -5159,10 +5243,11 @@ function cashStatementRows(st){
   if(st.advanceUsed>0.005) rows.push(['- Advance Used','- '+money(st.advanceUsed)]);
   return rows.concat([
     ['- Expenses','- '+money(st.expensesTotal)],
-    ['- Refill Amount ('+st.purchaseQty+' bottles)','- '+money(st.purchaseCost)],
+    ['- Refill Paid to Company','- '+money(st.refillPaidCash)],
     ['+ Coupon Sale','+ '+money(st.couponCashSale)],
     ['+ Collections','+ '+money(st.cashCollections)],
-    ['Cash in Hand',money(st.statementCashInHand)]]);
+    ['Cash in Hand',money(st.statementCashInHand)],
+    ['Company Payable (Remaining)',money(st.supplierPayableNow)]]);
 }
 /* Same exact Cash Statement lines, reused by Night Closing and
    Monthly Report so all three hisaab read the same way. */
@@ -5174,7 +5259,7 @@ function cashStatementLedgerHtml(st){
       (subTitle?'<span class="s">'+esc(subTitle)+'</span>':'')+'</span>' +
       '<span class="a '+amtCls+'">'+amount+'</span></div>';
   }
-  return '<div class="cs-ledger" aria-label="Cash statement: total sale value, average rate, minus used coupon, minus credit, minus expenses, minus refill amount, plus coupon sale, plus collections, equals cash in hand">' +
+  return '<div class="cs-ledger" aria-label="Cash statement: total sale value, average rate, minus used coupon, minus credit, minus expenses, minus refill paid to company, plus coupon sale, plus collections, equals cash in hand. Company payable remaining is not minus until paid">' +
       line('in',icon('cash'),'Total Sale Value',
         'Cash '+money(st.saleCashPart-(st.advanceUsed||0))+
           (st.advanceUsed>0.005?' + Advance Used '+money(st.advanceUsed):'')+
@@ -5197,9 +5282,14 @@ function cashStatementLedgerHtml(st){
       line('out',icon('expense'),'\u2212 Expenses',
         st.expensesCount+(st.expensesCount===1?' expense':' expenses'),
         '\u2212 '+money(st.expensesTotal),'out') +
-      line('out',icon('supplier'),'\u2212 Refill Amount',
-        st.purchaseQty+' bottles refilled',
-        '\u2212 '+money(st.purchaseCost),'out') +
+      line('out',icon('supplier'),'\u2212 Refill Paid to Company',
+        (st.purchaseCost>0.005
+          ? 'Refill bill '+money(st.purchaseCost)+' ('+st.purchaseQty+' bottles) \u00b7 '
+          : '')+
+        (st.supplierPayableNow>0.005
+          ? 'Company Payable '+money(st.supplierPayableNow)+' remaining \u00b7 not minus till paid'
+          : 'Company Payable Clear \u2713'),
+        '\u2212 '+money(st.refillPaidCash),'out') +
       line('in',icon('coupon'),'+ Coupon Sale',
         st.couponsSold+' coupons sold \u00b7 cash'+(st.couponAdvanceUsed>0.005?' \u00b7 Advance used '+money(st.couponAdvanceUsed):'')+(st.couponCreditSale>0?' \u00b7 '+money(st.couponCreditSale)+' credit in Credit List':''),
         '+ '+money(st.couponCashSale),'in') +
@@ -5207,7 +5297,7 @@ function cashStatementLedgerHtml(st){
         st.collectionsCount+(st.collectionsCount===1?' collection':' collections')+' \u00b7 cash'+(st.advanceReceivedCash>0.005?' \u00b7 includes Advance received '+money(st.advanceReceivedCash):'')+(st.otherCollections>0?' \u00b7 '+money(st.otherCollections)+' cheque/bank not cash':''),
         '+ '+money(st.cashCollections),'in') +
       line('eq',icon('wallet'),'Cash in Hand',
-        'Total \u2212 Used \u2212 Credit'+(st.advanceUsed>0.005?' \u2212 Advance Used':'')+' \u2212 Expenses \u2212 Refill + Coupon Sale + Collections',
+        'Total \u2212 Used \u2212 Credit'+(st.advanceUsed>0.005?' \u2212 Advance Used':'')+' \u2212 Expenses \u2212 Refill Paid + Coupon Sale + Collections',
         money(st.statementCashInHand),st.statementCashInHand<0?'neg':'') +
     '</div>';
 }
@@ -5225,7 +5315,7 @@ function sectionBox(title,rowsHtml){
 function profitBoxHtml(st,title){
   return sectionBox(title,
     closingRow('Total Sale Value',money(st.totalSaleValue),'green') +
-    closingRow('\u2212 Refill Amount ('+st.purchaseQty+' bottles)',money(st.purchaseCost),'red') +
+    closingRow('\u2212 Refill Bill ('+st.purchaseQty+' bottles)',money(st.purchaseCost),'red') +
     closingRow('\u2212 Expenses',money(st.expensesTotal),'red') +
     '<div class="row-between grand"><span>Net '+(st.netProfit<0?'Loss':'Profit')+'</span>' +
       '<span style="color:var(--'+(st.netProfit<0?'red':'green')+')">'+money(st.netProfit)+'</span></div>' +
@@ -5445,7 +5535,7 @@ function showMonthlyAccount(){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals, t=todayStr();
   var bt=(m.key===t.slice(0,7))?monthlyBottleTargetStats():null;
   var dayRows=m.days.slice().reverse().map(function(d){
-    var active=d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost;
+    var active=d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost||d.refillPaidCash;
     return '<button type="button" class="month-day'+(d.date===t?' today':'')+'" onclick="openDayAccount(\''+d.date+'\')" ' +
       'aria-label="'+esc(fmtDateDay(d.date))+'. Total sale value '+money(d.statementTotalSaleValue)+', '+d.bottlesDelivered+
       ' bottles. Cash in hand '+money(d.statementCashInHand)+'">' +
@@ -5482,12 +5572,12 @@ function monthlyAccountWhatsAppHref(){
   cashStatementRows(st).forEach(function(row){ lines.push(row[0]+': '+row[1]); });
   lines.push('','*Daily*');
   m.days.forEach(function(d){
-    if(!(d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost)) return;
+    if(!(d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost||d.refillPaidCash)) return;
     lines.push(fmtDate(d.date)+' · Total Sale Value '+money(d.statementTotalSaleValue)+' · '+d.bottlesDelivered+' bottles'+
       ' · Avg '+money(d.averageRate)+
       ' · - Used Coupon '+money(d.couponUsedValue)+' · - Credit '+money(d.creditBottle)+
       (d.advanceUsed>0.005?' · - Advance Used '+money(d.advanceUsed):'')+
-      ' · - Expenses '+money(d.expensesTotal)+' · - Refill '+money(d.purchaseCost)+
+      ' · - Expenses '+money(d.expensesTotal)+' · - Refill Paid '+money(d.refillPaidCash)+
       ' · + Coupon Sale '+money(d.couponCashSale)+' · + Collections '+money(d.cashCollections)+
       ' · Cash in Hand '+money(d.statementCashInHand));
   });
@@ -5505,7 +5595,7 @@ function monthlyAccountPdf(mode){
         (bt.left?fmtCount(bt.left)+' left · '+fmtCount(bt.perDay)+'/day':'Complete')]]:[]),
     head:['Date','Total Sale Value','Bottles','Avg Rate','- Used Coupon','- Credit']
       .concat(m.days.some(function(d){return d.advanceUsed>0.005;})?['- Advance Used']:[])
-      .concat(['- Expenses','- Refill Amount','+ Coupon Sale','+ Collections','Cash in Hand']),
+      .concat(['- Expenses','- Refill Paid','+ Coupon Sale','+ Collections','Cash in Hand']),
     note:'',
     widths:[1.05,1.15,0.75,0.85,1.05,0.85]
       .concat(m.days.some(function(d){return d.advanceUsed>0.005;})?[0.95]:[])
@@ -5518,7 +5608,7 @@ function monthlyAccountPdf(mode){
       return [fmtDate(d.date).replace(/ \d{4}$/,''),n(d.statementTotalSaleValue),d.bottlesDelivered,n(d.averageRate),
               d.couponUsedCount+' ('+n(d.couponUsedValue)+')',n(d.creditBottle)]
         .concat(m.days.some(function(x){return x.advanceUsed>0.005;})?[n(d.advanceUsed)]:[])
-        .concat([n(d.expensesTotal),n(d.purchaseCost),n(d.couponCashSale),
+        .concat([n(d.expensesTotal),n(d.refillPaidCash),n(d.couponCashSale),
               n(d.cashCollections),n(d.statementCashInHand)]); }),
       m.days.some(function(d){return d.advanceUsed>0.005;})?12:11,'No days in this month'),
     totals:cashStatementRows(st)},
@@ -6309,7 +6399,16 @@ function dashboardHtml(){
         '<span style="flex:1;min-width:0"><span class="mt">Advance List</span>' +
         '<span class="ms">'+advanceCustomers().length+' customers \u00b7 '+money(totalAdvance())+' held \u00b7 auto-used on next sale</span></span>' +
         '<span class="chev">\u203a</span></button>' +
-      '<button type="button" class="db-cs-link wide" onclick="go(\'smallBottles\')" aria-label="Small Bottles account, '+smb.stock+' in stock, profit '+money(smb.profit)+'">' +
+      (!isSalesman()
+        ? '<button type="button" class="db-cs-link" onclick="go(\'suppliers\')" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
+          '<span class="qa-ic ic amber">'+icon('supplier')+'</span>' +
+          '<span style="flex:1;min-width:0"><span class="mt">Company Payable</span>' +
+          '<span class="ms">'+(st.supplierPayableNow>0.005
+            ? money(st.supplierPayableNow)+' remaining \u00b7 Pay Company \u203a'
+            : 'Clear \u2713 \u00b7 refill bills')+'</span></span>' +
+          '<span class="chev">\u203a</span></button>'
+        : '') +
+      '<button type="button" class="db-cs-link'+(isSalesman()?' wide':'')+'" onclick="go(\'smallBottles\')" aria-label="Small Bottles account, '+smb.stock+' in stock, profit '+money(smb.profit)+'">' +
         '<span class="qa-ic ic blue">'+icon('bottle')+'</span>' +
         '<span style="flex:1;min-width:0"><span class="mt">Small Bottles</span>' +
         '<span class="ms">Purchased '+smb.purQty+' \u00b7 Sold '+smb.soldQty+' \u00b7 Profit '+money(smb.profit)+' \u00b7 Stock '+smb.stock+'</span></span>' +
@@ -6377,7 +6476,7 @@ function dashboardHtml(){
       '<button type="button" class="db-tank-foot" onclick="go(\'dispensersOut\')">' +
         '<span class="ic disp2">'+icon('dispenser')+'</span>' +
         '<span class="body"><span class="k">Dispensers Out</span>' +
-        '<span class="s">Bottles out '+bottlesOutTotal()+' · Payable '+moneyShort(st.supplierPayableNow)+'</span></span>' +
+        '<span class="s">Bottles out '+bottlesOutTotal()+' · Company Payable '+moneyShort(st.supplierPayableNow)+'</span></span>' +
         '<span class="v db-num">'+dispensersOutList().length+'</span><span class="chev">›</span></button>' +
     '</div>' +
     '<button type="button" class="db-month" onclick="showMonthlyAccount()" aria-label="Monthly Sale Account '+esc(mon.label)+'">' +
@@ -8909,7 +9008,7 @@ function cashHtml(){
   /* Cash Statement exact formula (Jawad): Total Sale Value
      (Cash + Used Coupon + Credit), Average Rate = Total Sale /
      Bottles Delivered, then - Used Coupon - Credit - Expenses
-     - Refill Amount + Coupon Sale + Collections = Cash in Hand.
+     - Refill Paid to Company + Coupon Sale + Collections = Cash in Hand.
      All lines
      always shown, even when 0. Works Today / Month / Year /
      any From-To days - every figure follows the date filter. */
@@ -8973,6 +9072,16 @@ function cashHtml(){
       '<span class="ms">'+advanceCustomers().length+
       ' customers \u00b7 '+money(totalAdvance())+' advance held</span></span>' +
       '<span style="font-size:24px;font-weight:700;color:var(--gold)">\u203a</span></button>' +
+    (!isSalesman()
+      ? '<button type="button" class="more-btn cs-credit-link" onclick="go(\'suppliers\')" ' +
+        'aria-label="Company Payable, '+money(dc.supplierPayableNow)+' remaining. Tap to Pay Company">' +
+        '<span class="qa-ic ic amber">'+icon('supplier')+'</span>' +
+        '<span style="flex:1;min-width:0"><span class="mt">Company Payable</span>' +
+        '<span class="ms">'+(dc.supplierPayableNow>0.005
+          ? money(dc.supplierPayableNow)+' remaining \u00b7 not minus till paid \u00b7 Pay Company'
+          : 'Clear \u2713')+'</span></span>' +
+        '<span style="font-size:24px;font-weight:700;color:var(--gold)">\u203a</span></button>'
+      : '') +
     '<div class="cs-actions">' +
       '<button type="button" class="btn sale" onclick="cashMoveForm(\'in\')">'+icon('plus')+'Cash In</button>' +
       '<button type="button" class="btn skip" onclick="go(\'expenses\')">'+icon('expense')+'Expenses</button></div>' +
@@ -9202,12 +9311,13 @@ function reportData(type){
   }
   if(type==='purchases'){
     var prows=S.purchases.filter(function(x){return inRange(x.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
-    return {title:'Purchases Report',range:r,head:['Date','Supplier','Item','Qty','Total','Paid','Payable'],
-      rows:prows.map(function(x){return [fmtDate(x.date),x.supplierName||'-',x.itemName,x.qty,money(x.total),money(x.paidAmount||0),money(Math.max(0,(x.total||0)-(x.paidAmount||0)))];}),
-      totals:[['Total Purchases',money(sumBy(prows,function(x){return x.total||0;}))],
-              ['Supplier Payable',money(sumBy(prows,function(x){return Math.max(0,(x.total||0)-(x.paidAmount||0));}))]],
-      csv:prows.map(function(x){return [x.date,x.supplierName||'',x.itemName,x.qty,x.unitCost,x.total,x.paidAmount];}),
-      csvHead:['Date','Supplier','Item','Qty','Rate','Total','Paid']};
+    return {title:'Company Payable Report',range:r,head:['Date','Supplier','Item','Qty','Bill','Paid','Remaining Payable'],
+      rows:prows.map(function(x){return [fmtDate(x.date),x.supplierName||'Company',x.itemName,x.qty,money(x.total),money(purchasePaid(x)),money(purchasePayable(x))];}),
+      totals:[['Refill Bills',money(sumBy(prows,function(x){return x.total||0;}))],
+              ['Paid to Company ('+r.short+')',money(sumBy(supplierPaymentsIn(r.from,r.to,false),function(x){return x.pay.amount||0;}))],
+              ['Company Payable (Remaining)',money(companyPayableNow())]],
+      csv:prows.map(function(x){return [x.date,x.supplierName||'',x.itemName,x.qty,x.unitCost,x.total,purchasePaid(x),purchasePayable(x)];}),
+      csvHead:['Date','Supplier','Item','Qty','Rate','Bill','Paid','Remaining Payable']};
   }
   if(type==='targets'){
     var t=todayStr(), month=t.slice(0,7);
@@ -10742,8 +10852,14 @@ function normalizeState(st){
   if(!st.stock) st.stock=base.stock;
   ['customers','sales','couponSales','collections','bottleTx','dispensers','stockMoves','cashMoves','trips','skips',
    'orders','products','staff','routes','vehicleRecords','suppliers','purchases','expenses','serviceRequests',
-   'dispenserServices','auditLog','reconciliations','stockLoads','deposits','charges','invoices','smallPurchases','smallSales'].forEach(function(a){
+   'dispenserServices','auditLog','reconciliations','stockLoads','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments'].forEach(function(a){
     if(!Array.isArray(st[a])) st[a]=[];
+  });
+  /* Credit refill bill jiska paid blank chhoda gaya tha purane form me
+     full paid save ho gaya tha — woh asal me poora Company Payable hai. */
+  st.purchases.forEach(function(p){
+    var hasPay=st.supplierPayments.some(function(x){return x.purchaseId===p.id;});
+    if(!hasPay&&p.method==='Credit'&&(p.paidAmount||0)>=(p.total||0)-0.005) p.paidAmount=0;
   });
   st.customers=st.customers.filter(function(c){ return c&&c.id&&c.name; });
   st.customers.forEach(function(c){
@@ -10863,7 +10979,13 @@ function deleteRecord(kind,id){
     }else if(kind==='purchase'){
       var p=S.purchases.find(function(r){return r.id===id;}); if(!p) return;
       if(p.addsStock) S.stock.full-=p.qty;
-      if(p.method==='Cash'&&p.paidAmount>0) removeCashMatch('Supplier Payment',p.paidAmount,p.date,p.supplierName||'');
+      var payIds=purchasePaymentRecords(p).map(function(x){return x.id;});
+      if(payIds.length){
+        S.cashMoves=S.cashMoves.filter(function(m){return payIds.indexOf(m.ref)<0;});
+        S.supplierPayments=(S.supplierPayments||[]).filter(function(x){return x.purchaseId!==id;});
+      }else if(purchaseInitialPaid(p)>0&&p.method==='Cash'){
+        removeCashMatch('Supplier Payment',purchaseInitialPaid(p),p.date,p.supplierName||'');
+      }
       S.purchases=S.purchases.filter(function(r){return r.id!==id;});
       logAudit('Deleted','Purchase',(p.itemName||'')+' · '+money(p.total));
     }else if(kind==='invoice'){
@@ -10977,9 +11099,9 @@ function computeAlerts(){
     if(hasData&&(age===null||age>=30))
       push('Backup',age!==null&&age>=60?'high':'medium',age===null?'No backup taken yet':'Last backup was '+age+' days ago',
         '','go(\'export\')');
-    var payable=sumBy(S.purchases,function(p){return Math.max(0,(p.total||0)-(p.paidAmount||0));});
-    if(payable>0) push('Supplier payable','medium','Supplier payable '+money(payable),
-      'Unpaid supplier / refill purchases','go(\'suppliers\')');
+    var payable=companyPayableNow();
+    if(payable>0) push('Company Payable','medium','Company Payable '+money(payable),
+      'Refill bill remaining — tap to Pay Company','go(\'suppliers\')');
   }
   var rank={high:0,medium:1,low:2};
   return out.sort(function(a,b){return rank[a.severity]-rank[b.severity]||a.kind.localeCompare(b.kind);});
@@ -11929,41 +12051,94 @@ function beatsPdf(mode){
     [['Beats',String(S.routes.length)],['Vehicles',String(S.vehicleRecords.length)]],
     'NahrAlFirdous-BeatsVehicles-'+todayStr()+'.pdf',mode);
 }
-/* ---------- suppliers & purchases ---------- */
+/* ---------- company payable: refill bills, pay company, suppliers ---------- */
+function purchaseStatusText(p){
+  var due=purchasePayable(p), paid=purchasePaid(p);
+  if(due<=0.005) return 'Paid ✓ Clear';
+  if(paid<=0.005) return 'Credit — not paid yet';
+  return 'Part Paid — remaining payable';
+}
 function suppliersHtml(){
   var r=dateRange();
-  var payable=sumBy(S.purchases,function(p){return Math.max(0,(p.total||0)-(p.paidAmount||0));});
-  var plist=dfFilter(S.purchases).slice().sort(function(a,b){return a.date<b.date?1:-1;});
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Suppliers &amp; Purchases</h1>' +
+  var payable=companyPayableNow();
+  var unpaid=unpaidPurchases();
+  var periodList=dfFilter(S.purchases);
+  /* Unpaid bill hamesha dikhega, chahe bill purani date ka ho —
+     warna pay karne ka option hi nahi milega. */
+  var seen={}, plist=[];
+  unpaid.concat(periodList).forEach(function(p){
+    if(seen[p.id]) return; seen[p.id]=1; plist.push(p);
+  });
+  plist.sort(function(a,b){
+    var da=purchasePayable(a)>0.005?0:1, db=purchasePayable(b)>0.005?0:1;
+    if(da!==db) return da-db;
+    return a.date<b.date?1:-1;
+  });
+  var paidPeriod=supplierPaymentsIn(r.from,r.to,false);
+  var paidPeriodTotal=sumBy(paidPeriod,function(x){return x.pay.amount||0;});
+  var paymentsHtml=paidPeriod.length
+    ? '<div class="section-title">Paid to Company · '+esc(r.label)+'</div>' +
+      paidPeriod.slice().reverse().map(function(x){
+        var pay=x.pay, p=x.purchase;
+        return '<div class="list-row"><div class="head"><div>' +
+          '<div class="title">'+esc(p.supplierName||'Company')+' · '+esc(p.itemName||'Refill')+'</div>' +
+          '<div class="meta">'+fmtDate(pay.date)+' · '+esc(pay.method||'Cash')+
+          (pay.initial?' · paid with bill':' · Pay Company')+
+          ' · Bill '+money(p.total)+' · Remaining '+money(purchasePayable(p))+'</div></div>' +
+          '<div class="bal ok">'+money(pay.amount)+'</div></div>' +
+          (pay.legacy?'':'<div class="actions"><button class="btn danger small" onclick="deleteSupplierPayment(\''+pay.id+'\')">Delete Payment</button></div>') +
+          '</div>';
+      }).join('')
+    : '';
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Company Payable</h1>' +
     '<button class="btn magenta" onclick="supplierForm()">+ Add Supplier</button></div>' +
     dateFilterBar() +
-    '<div class="total-banner"><div class="label">SUPPLIER PAYABLE (NOW)</div><div class="amount">'+money(payable)+'</div>' +
-    '<div class="small" style="opacity:.92">Purchases \u00b7 '+esc(r.label)+': '+money(sumBy(plist,function(x){return x.total||0;}))+' ('+plist.length+')</div></div>' +
-    pdfButtons("suppliersPdf(",'Suppliers & Purchases PDF \u00b7 '+esc(r.short)) +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="purchaseForm()">+ New Purchase / Refill</button></div>' +
+    '<div class="total-banner"><div class="label">COMPANY PAYABLE — TO PAY COMPANY</div>' +
+    '<div class="amount">'+(payable>0.005?money(payable):'Clear ✓')+'</div>' +
+    '<div class="small" style="opacity:.92">' +
+    (payable>0.005
+      ? unpaid.length+' bill'+(unpaid.length===1?'':'s')+' unpaid · Cash se minus nahi hua — pay karne par minus hoga'
+      : 'Company ko kuch dena nahi hai') +
+    '<br>Paid to Company · '+esc(r.label)+': '+money(paidPeriodTotal)+'</div></div>' +
+    '<div class="actions" style="margin-bottom:9px">' +
+    (payable>0.005?'<button class="btn collect" onclick="payCompanyForm()">Pay Company · '+money(payable)+'</button>':'') +
+    '<button class="btn sale" onclick="purchaseForm()">+ New Refill / Purchase</button></div>' +
+    pdfButtons("suppliersPdf(",'Company Payable PDF · '+esc(r.short)) +
+    '<div class="section-title">Refill Bills' +
+    (unpaid.length?' · '+unpaid.length+' unpaid':'')+' · '+esc(r.label)+'</div>' +
+    (plist.length?plist.map(function(p){
+      var paid=purchasePaid(p), due=purchasePayable(p);
+      return '<div class="list-row"><div class="head"><div>' +
+        '<div class="title">'+esc(p.itemName||'Purchase')+' · '+esc(purchaseStatusText(p))+'</div>' +
+        '<div class="meta">'+fmtDate(p.date)+' · '+esc(p.supplierName||'Company')+' · '+p.qty+' × '+money(p.unitCost)+'</div>' +
+        '<div class="meta">Bill <b>'+money(p.total)+'</b> · Paid <b>'+money(paid)+'</b> · ' +
+        (due>0.005?'Remaining Payable <b style="color:var(--red)">'+money(due)+'</b>':'Remaining <b>Clear ✓</b>') +
+        (p.note?' · '+esc(p.note):'')+'</div></div>' +
+        '<div class="bal '+(due>0.005?'':'ok')+'">'+(due>0.005?money(due):'Clear ✓')+
+        (due>0.005?'<div class="small">remaining</div>':'')+'</div></div>' +
+        '<div class="actions">' +
+        (due>0.005?'<button class="btn collect" onclick="payCompanyForm(\''+p.id+'\')">Pay Company</button>':'') +
+        '<button class="btn magenta small" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>' +
+        '<button class="btn danger small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">Delete</button></div></div>';
+    }).join(''):'<div class="empty"><div class="big">No refill bills yet</div><button class="btn magenta" onclick="purchaseForm()">+ New Refill</button></div>') +
+    paymentsHtml +
+    '<div class="section-title">Suppliers</div>' +
     (S.suppliers.length?S.suppliers.map(function(s){
-      var due=sumBy(S.purchases.filter(function(p){return p.supplierId===s.id;}),function(p){return Math.max(0,(p.total||0)-(p.paidAmount||0));});
+      var due=companyPayableNow(s.id);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(s.name)+(s.active===false?' <span class="status-badge st-cancelled">Archived</span>':'')+'</div>' +
         '<div class="meta">'+esc(s.area||'')+(s.phone?' · '+esc(s.phone):'')+(s.notes?' · '+esc(s.notes):'')+'</div></div>' +
-        '<div class="bal '+(due>0?'':'ok')+'">'+(due>0?money(due):'Clear')+(due>0?'<div class="small">payable</div>':'')+'</div></div>' +
-        '<div class="actions"><button class="btn ghost small" onclick="supplierForm(\''+s.id+'\')">Edit</button>' +
-        '<button class="btn collect small" style="flex:none" onclick="purchaseForm(\''+s.id+'\')">Purchase</button>' +
+        '<div class="bal '+(due>0.005?'':'ok')+'">'+(due>0.005?money(due):'Clear ✓')+(due>0.005?'<div class="small">payable</div>':'')+'</div></div>' +
+        '<div class="actions">' +
+        (due>0.005?'<button class="btn collect" onclick="payCompanyForm(\'\',\''+s.id+'\')">Pay Company</button>':'') +
+        '<button class="btn ghost small" onclick="supplierForm(\''+s.id+'\')">Edit</button>' +
+        '<button class="btn sale small" style="flex:none" onclick="purchaseForm(\''+s.id+'\')">New Refill</button>' +
         '<button class="btn danger small" onclick="archiveRecord(\'supplier\',\''+s.id+'\')">'+(s.active===false?'Restore':'Archive')+'</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No suppliers yet</div><button class="btn magenta" onclick="supplierForm()">+ Add Supplier</button></div>') +
-    '<div class="section-title">Purchases &amp; Refills \u00b7 '+esc(r.label)+'</div>' +
-    (plist.length?plist.map(function(p){
-      return '<div class="list-row"><div class="head"><div><div class="title">'+esc(p.itemName||'Purchase')+'</div>' +
-        '<div class="meta">'+fmtDate(p.date)+' · '+esc(p.supplierName||'')+' · '+p.qty+' × '+money(p.unitCost)+' · '+esc(p.method)+'</div>' +
-        '<div class="meta">Paid '+money(p.paidAmount||0)+' · Payable '+money(Math.max(0,(p.total||0)-(p.paidAmount||0)))+(p.note?' · '+esc(p.note):'')+'</div></div>' +
-        '<div class="bal ok">'+money(p.total)+'</div></div>' +
-        '<div class="actions"><button class="btn magenta small" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>' +
-        '<button class="btn danger small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">Delete</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No purchases in this period</div><button class="btn magenta" onclick="purchaseForm()">+ Add Purchase</button></div>');
+    }).join(''):'<div class="empty"><div class="big">No suppliers yet</div><button class="btn magenta" onclick="supplierForm()">+ Add Supplier</button></div>');
 }
 function supplierForm(id){
   var s=id?S.suppliers.find(function(x){return x.id===id;}):null;
-  openSheet('<h2>'+(s?'Edit Supplier':'Add Supplier')+'</h2><div class="sub">Refill plant / supplier.</div><form id="supplier-form">' +
-    field('Supplier Name *','<input name="name" required value="'+esc(s?s.name:'')+'" placeholder="e.g. ABC Water Refill Plant" />') +
+  openSheet('<h2>'+(s?'Edit Supplier':'Add Supplier')+'</h2><div class="sub">Refill plant / company.</div><form id="supplier-form">' +
+    field('Supplier / Company Name *','<input name="name" required value="'+esc(s?s.name:'')+'" placeholder="e.g. ABC Water Refill Plant" />') +
     '<div class="field-row">' +
       field('Phone','<input name="phone" type="tel" value="'+esc(s?s.phone:'')+'" placeholder="+971 5x xxx xxxx" />') +
       field('Area','<input name="area" value="'+esc(s?s.area:'')+'" placeholder="e.g. Industrial Area, Sharjah" />') +
@@ -11981,69 +12156,221 @@ function supplierForm(id){
 }
 function purchaseForm(supplierId){
   var lastPur=S.purchases.slice(-1)[0]||{};
-  openSheet('<h2>New Purchase / Refill</h2><div class="sub">'+''+'</div><form id="purchase-form">' +
-    field('Supplier','<select name="supplierId"><option value="">Select supplier</option>'+
+  openSheet('<h2>New Refill / Purchase</h2>' +
+    '<div class="sub">Credit = bill Company Payable me jayega, cash minus nahi hoga. Pay karne par Pay Company se minus hoga.</div>' +
+    '<form id="purchase-form">' +
+    field('Supplier / Company','<select name="supplierId"><option value="">Select supplier</option>'+
       S.suppliers.filter(function(s){return s.active!==false;}).map(function(s){
         return '<option value="'+s.id+'"'+(s.id===(supplierId||lastPur.supplierId)?' selected':'')+'>'+esc(s.name)+'</option>'; }).join('')+'</select>') +
-    field('Item Name *','<input name="itemName" required value="'+esc(lastPur.itemName||'Water Bottle Refill')+'" placeholder="e.g. Bottle caps (bag)" />') +
+    field('Item Name *','<input name="itemName" required value="'+esc(lastPur.itemName||'Water Bottle Refill')+'" placeholder="e.g. Water Bottle Refill" />') +
     '<div class="field-row">' +
-      field('Quantity *','<input name="qty" id="pur-qty" type="number" step="1" min="0" value="'+(lastPur.qty||0)+'" required />') +
-      field('Cost per Unit (AED)','<input name="unitCost" id="pur-cost" type="number" step="0.01" min="0" value="'+(lastPur.unitCost||0)+'" />') +
+      field('Quantity *','<input name="qty" id="pur-qty" type="number" step="1" min="0" inputmode="numeric" value="'+(lastPur.qty||'')+'" placeholder="e.g. 164" required />') +
+      field('Cost per Unit (AED)','<input name="unitCost" id="pur-cost" type="number" step="0.01" min="0" inputmode="decimal" value="'+(lastPur.unitCost||'')+'" placeholder="e.g. 3" />') +
+    '</div>' +
+    '<div class="field-row">' +
+      field('Payment','<select name="method" id="pur-method"><option>Credit</option><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select>') +
+      field('Paid Now (AED)','<input name="paidAmount" id="pur-paid" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Credit = 0" />') +
     '</div>' +
     '<div class="calc-box" id="pur-total"></div>' +
-    '<div class="field-row">' +
-      field('Paid Amount (AED)','<input name="paidAmount" type="number" step="0.01" min="0" placeholder="Blank = full paid" />') +
-      field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
-    '</div>' +
-    field('Payment Method','<select name="method"><option>Cash</option><option>Bank Transfer</option><option>Cheque</option><option>Credit</option></select>') +
+    field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
     '<label class="check-line"><input type="checkbox" name="addsStock" checked /> Add quantity to full bottle stock</label>' +
     field('Note','<input name="note" placeholder="Optional" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" type="submit">SAVE PURCHASE</button></div></form>');
-  var qtyEl=document.getElementById('pur-qty'), costEl=document.getElementById('pur-cost');
-  function refresh(){ document.getElementById('pur-total').textContent='Total: '+money(num(qtyEl.value)*num(costEl.value)); }
-  qtyEl.addEventListener('input',refresh); costEl.addEventListener('input',refresh); refresh();
+    '<button class="btn magenta" type="submit">SAVE REFILL</button></div></form>');
+  var qtyEl=document.getElementById('pur-qty'), costEl=document.getElementById('pur-cost'),
+      paidEl=document.getElementById('pur-paid'), methodEl=document.getElementById('pur-method');
+  function paidNow(total){
+    if(methodEl.value==='Credit') return Math.min(total,Math.max(0,num(paidEl.value)));
+    return paidEl.value===''?total:Math.min(total,Math.max(0,num(paidEl.value)));
+  }
+  function refresh(){
+    var total=num(qtyEl.value)*num(costEl.value), paid=paidNow(total);
+    document.getElementById('pur-total').textContent=
+      'Bill: '+money(total)+' · Paid Now: '+money(paid)+' · Company Payable: '+money(Math.max(0,total-paid))+
+      (total-paid>0.005?' (cash minus nahi hoga — pay karne par hoga)':'');
+  }
+  [qtyEl,costEl,paidEl].forEach(function(el){ el.addEventListener('input',refresh); });
+  methodEl.addEventListener('change',refresh); refresh();
   document.getElementById('purchase-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
-    var qty=num(d.qty), unitCost=num(d.unitCost), total=qty*unitCost;
+    var qty=num(d.qty), unitCost=num(d.unitCost), total=Math.round(qty*unitCost*100)/100;
     if(qty<=0){ toast('Enter quantity'); return; }
-    var paid=d.paidAmount===''?total:num(d.paidAmount);
+    if(unitCost<=0){ toast('Enter cost per unit'); return; }
+    var paid=d.method==='Credit'
+      ? Math.min(total,Math.max(0,num(d.paidAmount)))
+      : (d.paidAmount===''?total:Math.min(total,Math.max(0,num(d.paidAmount))));
+    paid=Math.round(paid*100)/100;
     var sup=S.suppliers.find(function(s){return s.id===d.supplierId;});
     var rec={id:uid(),supplierId:d.supplierId||'',supplierName:sup?sup.name:'',itemName:d.itemName.trim(),
       qty:qty,unitCost:unitCost,total:total,paidAmount:paid,date:d.date||todayStr(),method:d.method,
       addsStock:!!d.addsStock,note:d.note||''};
     S.purchases.push(rec);
     if(rec.addsStock) S.stock.full+=qty;
-    if(paid>0&&d.method==='Cash') addCash(rec.date,'out',paid,'Supplier Payment',(sup?sup.name:'')+' · '+rec.itemName);
-    logAudit('Created','Purchase',rec.itemName+' · '+qty+' × '+money(unitCost)+' = '+money(total));
-    save(); render(); toast('Purchase saved');
-    receiptSheet('Purchase Receipt',rec.supplierName||rec.itemName,
-      [['Date',fmtDate(rec.date)],['Item',rec.itemName],['Quantity',String(qty)],['Total',money(total)],['Paid',money(paid)],['Payable',money(Math.max(0,total-paid))]],
-      {title:'Purchase Receipt',subtitle:fmtDate(rec.date),meta:[['Supplier',rec.supplierName||'-'],['Method',rec.method]],
+    if(paid>0.005){
+      if(!Array.isArray(S.supplierPayments)) S.supplierPayments=[];
+      var pay={id:uid(),purchaseId:rec.id,supplierId:rec.supplierId,
+        supplierName:rec.supplierName,amount:paid,date:rec.date,
+        method:d.method==='Credit'?'Cash':d.method,initial:true};
+      S.supplierPayments.push(pay);
+      if(pay.method==='Cash') addCash(rec.date,'out',paid,'Supplier Payment',
+        (sup?sup.name:'Company')+' · '+rec.itemName,pay.id);
+    }
+    logAudit('Created','Purchase',rec.itemName+' · '+qty+' × '+money(unitCost)+' = '+money(total)+
+      ' · Paid '+money(paid)+' · Payable '+money(Math.max(0,total-paid)));
+    save(); render();
+    toast(Math.max(0,total-paid)>0.005
+      ? 'Refill saved · Company Payable '+money(total-paid)
+      : 'Refill saved · Paid Clear ✓');
+    receiptSheet('Refill Bill',rec.supplierName||rec.itemName,
+      [['Date',fmtDate(rec.date)],['Item',rec.itemName],['Quantity',String(qty)],
+       ['Bill',money(total)],['Paid Now',money(paid)],
+       ['Company Payable (Remaining)',money(Math.max(0,total-paid))]],
+      {title:'Refill Bill',subtitle:fmtDate(rec.date),
+       meta:[['Supplier',rec.supplierName||'Company'],['Payment',rec.method]],
        head:['Item','Qty','Rate','Amount'],widths:[3,1,1.2,1.4],align:['left','right','right','right'],
        rows:[[rec.itemName,qty,money(unitCost),money(total)]],
-       totals:[['Total',money(total)],['Paid',money(paid)],['Payable',money(Math.max(0,total-paid))]]},
-      'NahrAlFirdous-Purchase-'+rec.date+'.pdf');
+       totals:[['Bill',money(total)],['Paid Now',money(paid)],
+               ['Company Payable (Remaining)',money(Math.max(0,total-paid))]]},
+      'NahrAlFirdous-Refill-'+rec.date+'.pdf');
+  });
+}
+/* Pay Company — full ya partial. Bill 492, pay 400, remaining 92.
+   Payment usi date ke Cash Statement me minus hoga jis date ko diya.
+   Ek se zyada bill ho to purana bill pehle clear hoga. */
+function payCompanyForm(purchaseId,supplierId){
+  var bills=purchaseId
+    ? S.purchases.filter(function(p){return p.id===purchaseId&&purchasePayable(p)>0.005;})
+    : unpaidPurchases(supplierId||'');
+  if(!bills.length){ toast('Company Payable Clear ✓'); return; }
+  var remaining=Math.round(sumBy(bills,purchasePayable)*100)/100;
+  var supName=bills[0].supplierName||'Company';
+  var billRows=bills.map(function(p){
+    return '<div class="row-between" style="padding:4px 0"><span>'+fmtDate(p.date)+' · '+
+      esc(p.itemName||'Refill')+'<br><span class="small muted">Bill '+money(p.total)+
+      ' · Paid '+money(purchasePaid(p))+'</span></span><b>'+money(purchasePayable(p))+'</b></div>';
+  }).join('');
+  openSheet('<h2>Pay Company</h2><div class="sub">'+esc(supName)+' · Remaining Payable '+money(remaining)+
+    ' · Jitna pay karoge, utna aaj ke Cash Statement me minus hoga. Baki remaining dikhega.</div>' +
+    '<div class="summary-box">'+billRows+
+    '<div class="row-between grand"><span>Remaining Payable</span><span>'+money(remaining)+'</span></div></div>' +
+    '<form id="pay-company-form">' +
+    field('Amount Paid to Company (AED) *',
+      '<input name="amount" id="payco-amount" type="number" step="0.01" min="0" inputmode="decimal" value="'+remaining+'" required />',
+      'Full pay = '+money(remaining)+' · Partial bhi chalega, e.g. 400') +
+    '<div class="easy-chips" style="margin:0 0 12px">' +
+      '<button type="button" class="chip" onclick="document.getElementById(\'payco-amount\').value='+remaining+';payCompanyPreview('+remaining+')">Full '+money(remaining)+'</button>' +
+      (remaining>100?'<button type="button" class="chip" onclick="document.getElementById(\'payco-amount\').value=100;payCompanyPreview('+remaining+')">100</button>':'') +
+      (remaining>200?'<button type="button" class="chip" onclick="document.getElementById(\'payco-amount\').value=200;payCompanyPreview('+remaining+')">200</button>':'') +
+      (remaining>400?'<button type="button" class="chip" onclick="document.getElementById(\'payco-amount\').value=400;payCompanyPreview('+remaining+')">400</button>':'') +
+    '</div>' +
+    '<div class="calc-box" id="payco-preview"></div>' +
+    '<div class="field-row">' +
+      field('Payment Date','<input name="date" type="date" value="'+todayStr()+'" />') +
+      field('Method','<select name="method"><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select>') +
+    '</div>' +
+    field('Note','<input name="note" placeholder="Optional" />') +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
+    '<button class="btn collect" type="submit">PAY COMPANY</button></div></form>');
+  var amtEl=document.getElementById('payco-amount');
+  amtEl.addEventListener('input',function(){ payCompanyPreview(remaining); });
+  payCompanyPreview(remaining);
+  setTimeout(function(){ try{ amtEl.focus(); amtEl.select(); }catch(e){} },60);
+  document.getElementById('pay-company-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    var amount=Math.round(num(d.amount)*100)/100;
+    if(amount<=0){ toast('Enter amount paid to company'); return; }
+    if(amount>remaining+0.005){ toast('Amount remaining payable se zyada hai — max '+money(remaining)); return; }
+    var date=d.date||todayStr(), left=amount, done=[];
+    if(!Array.isArray(S.supplierPayments)) S.supplierPayments=[];
+    bills.forEach(function(p){
+      if(left<=0.005) return;
+      ensurePurchasePaymentHistory(p);
+      var due=purchasePayable(p);
+      var part=Math.round(Math.min(due,left)*100)/100;
+      if(part<=0) return;
+      var pay={id:uid(),purchaseId:p.id,supplierId:p.supplierId||'',
+        supplierName:p.supplierName||'',amount:part,date:date,
+        method:d.method||'Cash',note:d.note||''};
+      S.supplierPayments.push(pay);
+      p.paidAmount=purchasePaid(p);
+      if(pay.method==='Cash') addCash(date,'out',part,'Supplier Payment',
+        (p.supplierName||'Company')+' · '+(p.itemName||'Refill'),pay.id);
+      done.push({purchase:p,amount:part,remaining:purchasePayable(p)});
+      left=Math.round((left-part)*100)/100;
+    });
+    var remainingAfter=companyPayableNow(supplierId||(purchaseId?bills[0].supplierId:''));
+    logAudit('Paid','Company',supName+' · Paid '+money(amount)+' · Remaining Payable '+money(remainingAfter));
+    save(); render();
+    toast('Paid Company '+money(amount)+' · Remaining '+money(remainingAfter));
+    receiptSheet('Pay Company Receipt',supName,
+      [['Date',fmtDate(date)],['Paid to Company',money(amount)],['Method',d.method||'Cash']]
+        .concat(done.map(function(x){
+          return [fmtDate(x.purchase.date)+' · '+(x.purchase.itemName||'Refill')+
+            ' (Bill '+money(x.purchase.total)+')',
+            'Paid '+money(x.amount)+' · Remaining '+money(x.remaining)];
+        }))
+        .concat([['Company Payable (Remaining)',money(remainingAfter)]]),
+      {title:'Pay Company Receipt',subtitle:fmtDate(date),
+       meta:[['Company',supName],['Method',d.method||'Cash']],
+       head:['Bill','Bill Amount','Paid Now','Remaining'],widths:[2.4,1.2,1.2,1.2],
+       align:['left','right','right','right'],
+       rows:done.map(function(x){
+         return [fmtDate(x.purchase.date)+' · '+(x.purchase.itemName||'Refill'),
+           money(x.purchase.total),money(x.amount),money(x.remaining)]; }),
+       totals:[['Paid to Company',money(amount)],
+               ['Company Payable (Remaining)',money(remainingAfter)]]},
+      'NahrAlFirdous-PayCompany-'+date+'.pdf');
+  });
+}
+function payCompanyPreview(remaining){
+  var el=document.getElementById('payco-preview'), amtEl=document.getElementById('payco-amount');
+  if(!el||!amtEl) return;
+  var amount=num(amtEl.value);
+  el.textContent=amount>remaining+0.005
+    ? 'Amount zyada hai — Remaining Payable sirf '+money(remaining)+' hai'
+    : 'Pay '+money(amount)+' → Remaining Payable '+money(Math.max(0,remaining-amount))+
+      (remaining-amount<=0.005?' · Clear ✓':'');
+}
+function deleteSupplierPayment(id){
+  var pay=(S.supplierPayments||[]).find(function(x){return x.id===id;});
+  if(!pay) return;
+  var p=S.purchases.find(function(x){return x.id===pay.purchaseId;});
+  confirmAction('Delete this company payment?',
+    money(pay.amount)+' paid on '+fmtDate(pay.date)+' will be removed. '+
+    'Company Payable will go back up by '+money(pay.amount)+'.','Confirm Delete',function(){
+    S.supplierPayments=S.supplierPayments.filter(function(x){return x.id!==id;});
+    S.cashMoves=S.cashMoves.filter(function(m){return m.ref!==id;});
+    if(p) p.paidAmount=Math.min(Math.max(0,p.total||0),
+      sumBy(purchasePaymentRecords(p),function(x){return x.amount||0;}));
+    logAudit('Deleted','Company payment',(pay.supplierName||'Company')+' · '+money(pay.amount));
+    save(); render(); toast('Payment deleted · Payable '+money(companyPayableNow()));
   });
 }
 function purchasePdf(id,mode){
   var p=S.purchases.find(function(x){return x.id===id;}); if(!p) return;
-  genericPdf('Purchase Receipt',['Item','Qty','Rate','Amount'],[3,1,1.2,1.4],['left','right','right','right'],
+  genericPdf('Refill Bill',['Item','Qty','Rate','Amount'],[3,1,1.2,1.4],['left','right','right','right'],
     [[p.itemName,p.qty,money(p.unitCost),money(p.total)]],
-    [['Total',money(p.total)],['Paid',money(p.paidAmount||0)],['Payable',money(Math.max(0,(p.total||0)-(p.paidAmount||0)))]],
-    'NahrAlFirdous-Purchase-'+p.date+'.pdf',mode,[['Supplier',p.supplierName||'-'],['Date',fmtDate(p.date)],['Method',p.method]]);
+    [['Bill',money(p.total)],['Paid',money(purchasePaid(p))],
+     ['Company Payable (Remaining)',money(purchasePayable(p))]],
+    'NahrAlFirdous-Refill-'+p.date+'.pdf',mode,
+    [['Supplier',p.supplierName||'Company'],['Date',fmtDate(p.date)],['Status',purchaseStatusText(p)]]);
 }
 function suppliersPdf(mode){
   var r=dateRange(), plist=dfFilter(S.purchases);
   var rows=plist.slice().sort(function(a,b){return a.date<b.date?-1:1;}).map(function(p){
-    return [fmtDate(p.date),p.supplierName||'-',p.itemName,p.qty,money(p.unitCost),money(p.total),money(p.paidAmount||0),money(Math.max(0,(p.total||0)-(p.paidAmount||0)))];
+    return [fmtDate(p.date),p.supplierName||'Company',p.itemName,p.qty,money(p.unitCost),
+      money(p.total),money(purchasePaid(p)),money(purchasePayable(p))];
   });
-  genericPdf('Suppliers & Purchases - '+r.label,['Date','Supplier','Item','Qty','Rate','Total','Paid','Payable'],
-    [1,1.8,1.8,0.7,0.9,1.1,1.1,1.1],['left','left','left','right','right','right','right','right'],rows,
-    [['Total Purchases ('+r.short+')',money(sumBy(plist,function(p){return p.total||0;}))],
-     ['Payable',money(sumBy(S.purchases,function(p){return Math.max(0,(p.total||0)-(p.paidAmount||0));}))]],
-    'NahrAlFirdous-SuppliersPurchases-'+todayStr()+'.pdf',mode,
-    [['Period',r.label],['Purchases',String(plist.length)]]);
+  var paidPeriod=sumBy(supplierPaymentsIn(r.from,r.to,false),function(x){return x.pay.amount||0;});
+  genericPdf('Company Payable - '+r.label,
+    ['Date','Supplier','Item','Qty','Rate','Bill','Paid','Remaining Payable'],
+    [1,1.6,1.6,0.6,0.8,1,1,1.3],['left','left','left','right','right','right','right','right'],rows,
+    [['Refill Bills ('+r.short+')',money(sumBy(plist,function(p){return p.total||0;}))],
+     ['Paid to Company ('+r.short+')',money(paidPeriod)],
+     ['Company Payable (Remaining)',money(companyPayableNow())]],
+    'NahrAlFirdous-CompanyPayable-'+todayStr()+'.pdf',mode,
+    [['Period',r.label],['Bills',String(plist.length)],
+     ['Company Payable Now',money(companyPayableNow())]]);
 }
 /* ---------- expenses ---------- */
 var EXPENSE_CATS=['Fuel','Salik / Parking','Vehicle Repair','Salary','Rent','Utilities','Bottle Purchase','Office','Marketing','Other'];
