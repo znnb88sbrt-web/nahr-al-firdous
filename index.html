@@ -3381,6 +3381,36 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
 .cpn-row .bal{font-size:24px;line-height:1.1;color:var(--navy)}
 .cpn-row .bal .small{font-size:11px;font-weight:700;color:var(--muted)}
 .cpn-row .bal.zero{color:var(--muted)}
+/* COUPONS EASY (supplier jaisa): 1) Bara REMAINING number upar
+   2) Bara Sell Coupons button 3) Har customer ki saaf card —
+   Issued / Used / Remaining teen bare number. History, date aur
+   PDF neeche More me band, pehli screen bilkul saaf. */
+.cpn-hero .amount small{font-size:20px;font-weight:800;opacity:.92}
+.cpn-cust{padding:14px;margin-bottom:10px}
+.cpn-cust .head{align-items:flex-start}
+.cpn-cust .title{font-size:18px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
+.cpn-cust .meta{font-size:12.5px;margin-top:2px}
+.cpn-rem{flex:none;text-align:center;background:#FEF3DC;border:1.5px solid #F3D9A4;
+  border-radius:16px;padding:8px 14px;min-width:86px}
+.cpn-rem .n{font-size:30px;font-weight:800;line-height:1;color:#8A5A00}
+.cpn-rem .k{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:#8A5A00;margin-top:3px}
+.cpn-rem.low{background:#FDF0EE;border-color:#F0B8AC}
+.cpn-rem.low .n,.cpn-rem.low .k{color:var(--red)}
+.cpn-rem.zero{background:#F2F7F5;border-color:var(--line)}
+.cpn-rem.zero .n,.cpn-rem.zero .k{color:var(--muted)}
+.cpn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:11px}
+.cpn-cell{background:#F2F7F5;border-radius:14px;padding:9px 6px;text-align:center;min-width:0}
+.cpn-cell .k{display:block;font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.cpn-cell .v{display:block;font-size:21px;font-weight:800;color:var(--navy);line-height:1.15;margin-top:2px}
+.cpn-cell.rem{background:#FEF3DC}.cpn-cell.rem .v{color:#8A5A00}
+.cpn-cell.rem.low{background:#FDF0EE}.cpn-cell.rem.low .v{color:var(--red)}
+.cpn-cell.rem.zero{background:#F2F7F5}.cpn-cell.rem.zero .v{color:var(--muted)}
+.cpn-low-note{margin-top:9px;font-size:13px;font-weight:800;color:var(--red)}
+.cpn-cust .actions{margin-top:11px}
+.cpn-cust .actions .btn{min-height:54px;font-size:16px}
+.cpn-cust .actions .cpn-sell{flex:1.5 1 auto;font-weight:800}
+.cpn-history{padding:2px 12px 12px}
+.cpn-history .list-row{box-shadow:none;border:1px solid var(--line)}
 /* ---------- CREDIT LIST: pehli screen par naam + kitna baaki ----------
    List khulte hi har customer ka naam aur us ke paas kitna credit
    baaki hai saaf dikhe. Date wala hisaab (summary/PDF) list ke
@@ -8022,30 +8052,56 @@ function couponCustomerStats(){
     customersWith:rows.filter(function(x){return x.remaining>0;}).length};
 }
 function couponsHtml(){
+  /* EASY (supplier jaisa): upar bara REMAINING number, phir bara
+     Sell Coupons button, phir har customer ki card — kitne issued
+     hue, kitne used, kitne baaki. History / date / PDF neeche
+     More me hai taaki pehli screen par sirf kaam ki cheez dikhe. */
   var r=dateRange();
   var list=dfFilter(S.couponSales).slice().sort(function(a,b){return a.date<b.date?1:-1;});
   var used=couponUsedStats();
   var cpn=couponCustomerStats();
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Coupons</h1>' +
-    '<button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>' +
-    '<div class="total-banner cpn-banner"><div class="label">TOTAL COUPONS WITH CUSTOMERS \u00b7 REMAINING NOW</div>' +
+  var totalUsed=sumBy(cpn.rows,function(x){return x.used;});
+  return '<div class="total-banner sup-topay cpn-hero" aria-label="Coupons remaining with customers: '+
+    fmtCount(cpn.totalRemaining)+' coupons, '+cpn.customersWith+' customers, issued total '+
+    fmtCount(cpn.totalIssued)+', used total '+fmtCount(totalUsed)+'">' +
+    '<div class="label">COUPONS WITH CUSTOMERS \u00b7 REMAINING</div>' +
     '<div class="amount">'+fmtCount(cpn.totalRemaining)+' <small>coupons</small></div>' +
-    '<div class="small" style="opacity:.92">'+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')+
-    ' have coupons \u00b7 Issued total '+fmtCount(cpn.totalIssued)+' coupons</div></div>' +
-    '<div class="section-title credit-list-title">Coupons Per Customer \u00b7 Issued &amp; Remaining</div>' +
+    '<div class="sup-sub">'+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')+
+    ' have coupons \u00b7 Issued '+fmtCount(cpn.totalIssued)+' \u00b7 Used '+fmtCount(totalUsed)+'</div></div>' +
+    '<div class="sup-big">' +
+    '<button class="btn new-refill" onclick="couponForm()" aria-label="Sell Coupons">' +
+      '<span class="sup-ic">'+icon('coupon')+'</span>' +
+      '<span class="sup-txt">Sell Coupons<small>tap a customer \u00b7 amount auto</small></span>' +
+      '<span class="sup-chev">\u203A</span></button>' +
+    '<button class="btn pay-co" onclick="showCouponsUsedToday()" aria-label="Coupons used, '+
+      used.today.count+' used today">' +
+      '<span class="sup-ic">'+icon('coupon')+'</span>' +
+      '<span class="sup-txt">Coupons Used<small>'+used.today.count+' used today \u00b7 '+money(used.today.value)+'</small></span>' +
+      '<span class="sup-chev">\u203A</span></button>' +
+    '</div>' +
+    '<div class="section-title credit-list-title">Customer List \u00b7 Who Has How Many Left</div>' +
     (cpn.rows.length?cpn.rows.map(function(x){
       var c=x.customer;
-      return '<div class="list-row credit-row cpn-row"><div class="head"><div style="min-width:0">' +
+      var low=x.remaining>0&&x.remaining<=5;
+      var remCls=x.remaining>0?(low?' low':''):' zero';
+      return '<div class="list-row cpn-cust"><div class="head"><div style="min-width:0">' +
         '<div class="title">'+esc(c.name)+'</div>' +
-        '<div class="meta">Issued <b>'+fmtCount(x.issued)+'</b> ('+fmtCount(x.paid)+' paid'+
-        (x.free?' + '+fmtCount(x.free)+' free':'')+') \u00b7 Used <b>'+fmtCount(x.used)+'</b>'+
-        (c.area?' \u00b7 '+esc(c.area):'')+'</div></div>' +
-        '<div class="bal'+(x.remaining>0?'':' zero')+'">'+fmtCount(x.remaining)+
-        '<div class="small">remaining</div></div></div>' +
-        '<div class="actions"><button class="btn magenta" onclick="couponForm(\''+c.id+'\')">Sell Coupons</button>' +
+        '<div class="meta">'+(c.area?esc(c.area)+' \u00b7 ':'')+'Rate '+money(c.rate)+
+        (x.free?' \u00b7 '+fmtCount(x.free)+' free':'')+'</div></div>' +
+        '<div class="cpn-rem'+remCls+'"><div class="n">'+fmtCount(x.remaining)+'</div>' +
+        '<div class="k">Remaining</div></div></div>' +
+        '<div class="cpn-grid">' +
+        '<div class="cpn-cell"><span class="k">Issued</span><span class="v">'+fmtCount(x.issued)+'</span></div>' +
+        '<div class="cpn-cell"><span class="k">Used</span><span class="v">'+fmtCount(x.used)+'</span></div>' +
+        '<div class="cpn-cell rem'+remCls+'"><span class="k">Remaining</span><span class="v">'+fmtCount(x.remaining)+'</span></div>' +
+        '</div>' +
+        (low?'<div class="cpn-low-note">\u26a0 Coupons finishing soon \u2014 only '+fmtCount(x.remaining)+' left</div>'
+          :x.remaining<=0?'<div class="cpn-low-note" style="color:var(--muted)">Coupons finished \u2014 sell a new book</div>':'') +
+        '<div class="actions"><button class="btn new-refill cpn-sell" style="background:linear-gradient(135deg,#27A84B,#1F8F3E);color:#fff" onclick="couponForm(\''+c.id+'\')">Sell Coupons</button>' +
         '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Customer</button></div></div>';
     }).join('')
-    :'<div class="empty"><div class="big">No coupons issued yet</div>Tap Sell Coupons \u2014 issued and remaining per customer will show here.</div>') +
+    :'<div class="empty"><div class="big">No coupons issued yet</div>Tap Sell Coupons \u2014 issued and remaining coupons per customer will show here.</div>') +
+    '<details class="sup-more cpn-history"><summary>More \u00b7 History, Date &amp; PDF</summary>' +
     dateFilterBar() +
     couponsUsedTodayCard() +
     '<div class="grid2" style="margin-bottom:9px">' +
@@ -8081,7 +8137,8 @@ function couponsHtml(){
         '<div class="small">'+money(couponUsedValue(x))+'</div></div></div></div>';
     }).join('')
     :'<div class="empty"><div class="big">No coupons used in this period</div><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
-    pdfButtons("couponsUsedTodayPdf(",'Coupons Used PDF \u00b7 '+esc(r.short));
+    pdfButtons("couponsUsedTodayPdf(",'Coupons Used PDF \u00b7 '+esc(r.short)) +
+    '</details>';
 }
 /* Sell Coupons EASY: customer pehle tap-a-name list se chuna jata
    hai, phir yahan sirf coupons + Cash/Credit + SAVE. Customer ka
