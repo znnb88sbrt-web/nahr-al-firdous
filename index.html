@@ -3257,6 +3257,23 @@ header.topbar .brand .name,header.topbar .brand .sub{overflow:hidden;text-overfl
 .pay-toggle button small{display:block;font-size:12px;font-weight:600;opacity:.85}
 .pay-toggle button.active{background:linear-gradient(135deg,var(--emerald),var(--navy));border-color:transparent;color:#fff}
 .sup-bill .actions .btn.collect{min-height:54px;font-size:16px;font-weight:800}
+/* ---------- SMALL BOTTLES EASY: supplier jaisa ----------
+   Pehli screen par sirf: Bara STOCK + Bara PROFIT, phir bare
+   Purchase / Sale button. Account / Entries / PDF sab More me. */
+.smb-hero .amount small{font-size:21px;font-weight:800;opacity:.9}
+.smb-hero .amount.neg{color:#FFB3A7}
+.smb-profit{margin-top:15px;background:rgba(255,255,255,.14);
+  border:1px solid rgba(255,255,255,.28);border-radius:17px;padding:11px 14px}
+.smb-profit .pl{display:block;font-size:12px;font-weight:800;letter-spacing:.13em;
+  text-transform:uppercase;color:var(--gold-light)}
+.smb-profit .pa{display:block;font-size:34px;font-weight:800;line-height:1.18;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.smb-profit .pa.neg{color:#FFB3A7}
+.smb-qty-quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 12px}
+.smb-qty-quick button{min-height:50px;border-radius:13px;border:2px solid var(--gold-light);
+  background:#FFF7EE;font-weight:800;font-size:16.5px;color:#8A4B1D;cursor:pointer;
+  touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.smb-qty-quick button:active{background:#FBE8D2}
 /* ---------- NO ZOOM: PIN tez tap / input focus par iPhone zoom band ---------- */
 html,body{touch-action:manipulation;-webkit-text-size-adjust:100%}
 button,.pin-key,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -8578,7 +8595,10 @@ function smallBottlesHtml(){
   var title=sel?sel.name:(smbFilter===''?'Small Bottle':'Small Bottle Account');
   var sub=r.short+(sel?' · Buy '+money(sel.costPrice||0)+' · Sell '+money(sel.price||0)
     :prods.length?' · '+prods.length+' own product'+(prods.length===1?'':'s'):'');
-  return '<h1 class="view-title">Small Bottles</h1>' + dateFilterBar() +
+  /* EASY (supplier jaisa): pehli screen par sirf bara STOCK + PROFIT
+     aur bare Purchase / Sale button. Account, entries, PDF, date
+     sab neeche More me band hain. */
+  return (prods.length?
     /* own products: tap = that product account, + = add new easy */
     '<div class="smb-products" aria-label="My products">' +
       chip('all','stock','All Products','Full account',smbFilter==='all') +
@@ -8590,7 +8610,31 @@ function smallBottlesHtml(){
       }).join('') +
       (hasLegacy&&prods.length?chip('','bottle','Small Bottle','Old entries',smbFilter===''):'') +
       chip('','plus','Add Product','Name · Buy · Sell price',false,'add') +
+    '</div>' : '') +
+    '<div class="total-banner sup-topay smb-hero">' +
+      '<div class="label">'+esc(sel?sel.name:'SMALL BOTTLES')+' · STOCK LEFT</div>' +
+      '<div class="amount'+(st.stock<0?' neg':'')+'">'+st.stock+' <small>bottles</small></div>' +
+      '<div class="sup-sub">Stock value '+money(st.stockValue)+
+      (st.avgCost?' · avg buy '+money(st.avgCost):'')+'</div>' +
+      '<div class="smb-profit"><span class="pl">Profit · '+esc(r.short)+'</span>' +
+      '<span class="pa'+(st.profit<0?' neg':'')+'">'+money(st.profit)+'</span></div>' +
     '</div>' +
+    '<div class="sup-big">' +
+    '<button class="btn pay-co" onclick="smallBottleForm(\'purchase\')" ' +
+      'aria-label="Purchase, stock add'+(sel?', buy '+money(sel.costPrice||0)+' each':'')+'">' +
+      '<span class="sup-ic">'+icon('load')+'</span>' +
+      '<span class="sup-txt">+ Purchase<small>' +
+      (sel?'Buy '+money(sel.costPrice||0)+' each · stock add':'Stock add') +
+      '</small></span><span class="sup-chev">›</span></button>' +
+    '<button class="btn new-refill" onclick="smallBottleForm(\'sale\')" ' +
+      'aria-label="Sale, '+st.stock+' in stock'+(sel?', sell '+money(sel.price||0)+' each':'')+'">' +
+      '<span class="sup-ic">'+icon('cart')+'</span>' +
+      '<span class="sup-txt">+ Sale<small>'+st.stock+' in stock' +
+      (sel?' · Sell '+money(sel.price||0)+' each':'') +
+      '</small></span><span class="sup-chev">›</span></button>' +
+    '</div>' +
+    '<details class="sup-more"><summary>More · Account · Entries · PDF · Products</summary>' +
+    dateFilterBar() +
     '<div class="smb-premium">' +
     '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('bottle')+'</span>' +
       '<span class="p-tx"><span class="p-t">'+esc(title)+'</span>' +
@@ -8599,14 +8643,6 @@ function smallBottlesHtml(){
       '<button type="button" class="d-link" onclick="smallBottlesPdf(\'download\')" aria-label="Small Bottles PDF, '+esc(r.short)+'">'+icon('pdf')+'PDF</button>' +
       '<a class="d-link wa" target="_blank" rel="noopener" href="'+esc(smallBottlesWhatsAppHref())+'" aria-label="Small Bottles account on WhatsApp">'+icon('whatsapp')+'WhatsApp</a>' +
       '</span></div>' +
-    '<div class="smb-stock" aria-label="Stock left '+st.stock+' bottles, value '+money(st.stockValue)+'">' +
-      '<span class="sk"><span class="k">'+icon('stock')+'Stock Left</span>' +
-      '<span class="v'+(st.stock<0?' neg':'')+'">'+st.stock+' <small>bottles</small></span></span>' +
-      '<span class="sv"><span class="a">'+money(st.stockValue)+'</span>' +
-      '<span class="s">stock value · avg buy '+money(st.avgCost)+'</span></span>' +
-      '<span class="smb-bar" aria-hidden="true"><i style="width:'+soldPct+'%"></i></span>' +
-      '<span class="cap">'+st.allPurQty+' purchased − '+st.allSoldQty+' sold (all time) · '+soldPct+'% sold</span>' +
-    '</div>' +
     '<div class="cs-ledger" aria-label="Small bottle account: purchased quantity and amount, sold quantity and amount, cost of sold, profit">' +
       line('out','supplier','Purchased',st.purQty+' bottles'+(st.purQty?' · avg '+money(st.purAmt/st.purQty)+' each':''),money(st.purAmt),'out') +
       line('in','cash','Sold',st.soldQty+' bottles'+(st.soldQty?' · avg '+money(st.soldAmt/st.soldQty)+' each':''),money(st.soldAmt),'in') +
@@ -8614,18 +8650,11 @@ function smallBottlesHtml(){
       line('eq','profit','Profit','Sold − cost of sold'+(margin!==null?' · margin '+margin+'%':''),
         money(st.profit),st.profit<0?'neg':'',true) +
     '</div></div>' +
-    '<div class="smb-actions2">' +
-      '<button type="button" class="smb-act buy" onclick="smallBottleForm(\'purchase\')">' +
-        '<span class="ai" aria-hidden="true">'+icon('load')+'</span>' +
-        '<span><span class="at">+ Purchase</span><span class="as">' +
-        (sel?'Buy '+money(sel.costPrice||0)+' each · stock add':'Stock add')+'</span></span></button>' +
-      '<button type="button" class="smb-act sell" onclick="smallBottleForm(\'sale\')">' +
-        '<span class="ai" aria-hidden="true">'+icon('cart')+'</span>' +
-        '<span><span class="at">+ Sale</span><span class="as">' +
-        (sel?'Sell '+money(sel.price||0)+' each · ':'')+st.stock+' in stock</span></span></button>' +
-    '</div>' +
+    '<div class="small muted" style="padding:0 2px 8px">'+st.allPurQty+' purchased − '+st.allSoldQty+' sold (all time) · '+soldPct+'% sold</div>' +
     (sel?'<button type="button" class="btn ghost small smb-edit" onclick="smallProductForm(\''+sel.id+'\')">' +
       icon('edit')+' Edit Product · '+esc(sel.name)+' (name / price)</button>':'') +
+    '<button type="button" class="btn ghost small smb-edit" onclick="smallProductForm()">' +
+      icon('plus')+' Add Product (name · buy · sell price)</button>' +
     '<div class="section-title">Entries · '+esc(r.label)+(entries.length?' · '+entries.length:'')+'</div>' +
     (entries.length?entries.map(function(e){
       var x=e.x, isPur=e.kind==='purchase';
@@ -8642,10 +8671,9 @@ function smallBottlesHtml(){
     : '<div class="smb-empty"><span class="ei" aria-hidden="true">'+icon('bottle')+'</span>' +
       '<div class="big">No entry yet'+(sel?' · '+esc(sel.name):'')+'</div>' +
       'Tap + Purchase when bottles come, + Sale when they go.' +
-      (prods.length?'':'<br>Have your own product? Tap Add Product — name, buy price, sell price.') +
-      '<div class="row"><button type="button" class="btn collect" onclick="smallBottleForm(\'purchase\')">+ Purchase</button>' +
-      (prods.length?'':'<button type="button" class="btn magenta" onclick="smallProductForm()">+ Add Product</button>') +
-      '</div></div>');
+      (prods.length?'':'<br>Have your own product? Tap Add Product above — name, buy price, sell price.') +
+      '</div>') +
+    '</details>';
 }
 /* Add own product — easy: name, purchase price, sale price only.
    Saved in Products list (smallBottle flag), rate auto in Purchase/Sale. */
@@ -8711,6 +8739,10 @@ function smbPickProduct(btn){
   if(stockEl) stockEl.textContent=btn.getAttribute('data-stock')+' bottles';
   rateEl.dispatchEvent(new Event('input',{bubbles:true}));
 }
+function smbSetQty(n){
+  var q=document.getElementById('smb-qty'); if(!q) return;
+  q.value=n; q.dispatchEvent(new Event('input',{bubbles:true}));
+}
 function smallBottleForm(kind){
   var isPur=kind==='purchase';
   var prods=smallProducts();
@@ -8739,12 +8771,21 @@ function smallBottleForm(kind){
         ((isPur?(S.smallPurchases||[]):(S.smallSales||[])).filter(function(x){return !(x.productId||'');}).slice(-1)[0]||{}).rate||null,
         selId==='') +
       '</div></div>':'') +
-    field('Quantity (bottles) *','<input name="qty" id="smb-qty" type="number" step="1" min="0" value="'+(last.qty||'')+'" placeholder="e.g. 100" required />') +
-    field((isPur?'Purchase price':'Sale price')+' per bottle (AED) *','<input name="rate" id="smb-rate" type="number" step="0.01" min="0" value="'+rate+'" placeholder="e.g. 1.50" required />') +
+    '<div class="big-input">' +
+    field('Quantity (bottles) *','<input name="qty" id="smb-qty" type="number" inputmode="numeric" step="1" min="0" value="'+(last.qty||'')+'" placeholder="e.g. 100" required />') +
+    '</div>' +
+    '<div class="smb-qty-quick" aria-label="Quick quantity">' +
+      [10,20,50,100].map(function(n){
+        return '<button type="button" onclick="smbSetQty('+n+')" aria-label="Quantity '+n+'">'+n+'</button>';
+      }).join('') +
+    '</div>' +
+    field((isPur?'Purchase price':'Sale price')+' per bottle (AED) *','<input name="rate" id="smb-rate" type="number" inputmode="decimal" step="0.01" min="0" value="'+rate+'" placeholder="e.g. 1.50" required />') +
     '<div class="calc-box" id="smb-total"></div>' +
+    '<details class="sup-more"><summary>More (name, date, note)</summary>' +
     field(isPur?'Supplier name':'Customer name','<input name="name" value="'+esc(last.name||'')+'" placeholder="Optional" />') +
     field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
     field('Note','<input name="note" placeholder="Optional" />') +
+    '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
     '<button class="btn '+(isPur?'collect':'sale')+'" type="submit">SAVE '+(isPur?'PURCHASE':'SALE')+'</button></div></form>');
   var qtyEl=document.getElementById('smb-qty'), rateEl=document.getElementById('smb-rate');
