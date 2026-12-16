@@ -3171,6 +3171,17 @@ tr:nth-child(even) td{background:#F7FAF9}
 .qc-advance.has .tick{background:var(--green);color:#fff}
 .qc-advance.none{background:#FBF6F0;border:1.5px solid var(--line);color:var(--muted)}
 .qc-advance.none .tick{background:#E7DCCF;color:var(--muted)}
+/* Advance / Take Money: amount typed by hand (e.g. 50 or 100), no plus/minus */
+.qc-money-box{display:flex;align-items:center;justify-content:center;gap:10px;background:#EFF6F5;
+  border:2px solid var(--gold);border-radius:15px;margin:12px 0 4px;padding:10px 14px;cursor:text}
+.qc-money-box:focus-within{box-shadow:0 0 0 3px rgba(184,115,51,.25)}
+.qc-money-box>span{font-size:18px;font-weight:800;color:var(--muted)}
+.qc-money-box input{width:190px;max-width:62vw;min-width:0;border:none;background:transparent;outline:none;
+  text-align:center;font-size:34px;font-weight:800;line-height:1.15;color:var(--navy);padding:0;
+  font-family:'IBM Plex Mono',ui-monospace,monospace;-moz-appearance:textfield;appearance:textfield}
+.qc-money-box input::placeholder{color:#A8B8B2;font-size:27px}
+.qc-money-box input::-webkit-outer-spin-button,
+.qc-money-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 </style>
 </head>
 <body>
@@ -5976,45 +5987,60 @@ function collectionForm(customerId){
 }
 function qcMoneyOpen(id){
   var c=custById(id); if(!c){ collectionFormFull(); return; }
-  var amount=(c.balance||0)>0?Math.round(c.balance*100)/100
-    :Math.round(qcTotals(c,c.usualQty||1).total*100)/100;
+  /* Due hai to full due ready rehta hai. Advance payment hai to box
+     khali khulta hai - amount khud type karo (e.g. 50 ya 100).
+     Plus/minus buttons nahi hain. */
+  var amount=(c.balance||0)>0?Math.round(c.balance*100)/100:0;
   qcMoney={id:id,amount:amount};
   openSheet(qcMoneyHtml());
+  if(amount<=0){
+    var inp=document.getElementById('qc-money-input');
+    if(inp) inp.focus();
+  }
+}
+function qcMoneySummary(c,amount){
+  if(!(amount>0))
+    return dueOf(c)>0?'Type the amount \u2014 full due is '+money(dueOf(c))
+      :'Type the advance amount \u2014 for example 50 or 100';
+  var advPart=collectionAdvancePart(c,amount);
+  var afterBal=(c.balance||0)-amount;
+  var afterText=afterBal>0.005?'Due left '+money(afterBal)
+    : afterBal<-0.005?'Advance becomes '+money(-afterBal)
+    : 'Balance clear \u2713';
+  return (advPart>0.005?'Advance received '+money(advPart)+' \u00b7 ':'')+afterText;
 }
 function qcMoneyHtml(){
   var st=qcMoney, c=custById(st.id);
   var dueAmt=dueOf(c), advAmt=advanceOf(c);
-  var advPart=collectionAdvancePart(c,st.amount);
-  var afterBal=(c.balance||0)-st.amount;
-  var afterText=afterBal>0.005?'Due left '+money(afterBal)
-    : afterBal<-0.005?'Advance becomes '+money(-afterBal)
-    : 'Balance clear \u2713';
-  return '<div class="qc-name">Take Money \u2014 '+esc(c.name)+'</div>' +
-    '<div class="qc-line">'+(dueAmt>0?'Money due: <b>'+money(dueAmt)+'</b> \u2014 full amount is ready. Extra money becomes advance.'
-      : advAmt>0?'Advance already: <b>'+money(advAmt)+'</b> \u2014 this money will add to advance'
-      :'No money due \u2014 this will be an advance payment')+'</div>' +
-    '<div class="qc-total">'+money(st.amount)+'</div>' +
-    '<div class="qc-line" style="text-align:center">'+
-      (advPart>0.005?'Advance received '+money(advPart)+' \u00b7 ':'')+afterText+'</div>' +
-    '<div class="qc-amt">' +
-      [-5,-1,1,5].map(function(d){
-        return '<button type="button" onclick="qcMoneyDelta('+d+')">'+(d<0?'\u2212':'+')+' AED '+Math.abs(d)+'</button>';
-      }).join('') + '</div>' +
+  return '<div class="qc-name">'+(dueAmt>0?'Take Money':'Advance Payment')+' \u2014 '+esc(c.name)+'</div>' +
+    '<div class="qc-line">'+(dueAmt>0?'Money due: <b>'+money(dueAmt)+'</b> \u2014 full amount is ready. Type any amount; extra money becomes advance.'
+      : advAmt>0?'Advance already: <b>'+money(advAmt)+'</b> \u2014 type the amount, it will add to advance'
+      :'No money due \u2014 type the advance amount yourself')+'</div>' +
+    '<label class="qc-money-box"><span>AED</span>' +
+      '<input id="qc-money-input" class="no-step" type="number" inputmode="decimal" min="0" step="0.01" ' +
+      'value="'+(st.amount>0?st.amount:'')+'" placeholder="50 or 100" ' +
+      'aria-label="Amount in AED - type it yourself, for example 50 or 100" ' +
+      'onfocus="this.select()" oninput="qcMoneyType(this.value)" /></label>' +
+    '<div class="qc-line" id="qc-money-summary" style="text-align:center">'+qcMoneySummary(c,st.amount)+'</div>' +
     '<div class="qc-info">Cash payment. Cheque or bank? Tap Full Form.</div>' +
-    '<button type="button" class="qc-confirm navy" onclick="qcConfirmMoney()">CONFIRM MONEY</button>' +
+    '<button type="button" class="qc-confirm navy" onclick="qcConfirmMoney()">'+(dueAmt>0?'CONFIRM MONEY':'CONFIRM ADVANCE')+'</button>' +
     (pendingCustomers().some(function(x){return x.id===c.id;})
       ? '<button type="button" class="qc-confirm green" onclick="qcConfirmMoney(true)">CONFIRM + SELL '+(c.usualQty||1)+' BOTTLE'+((c.usualQty||1)===1?'':'S')+'</button>'
       : '') +
     '<div class="qc-row"><button type="button" onclick="closeSheet()">Cancel</button>' +
       '<button type="button" onclick="collectionFormFull(\''+c.id+'\')">Full Form</button></div>';
 }
-function qcMoneyDelta(d){
-  qcMoney.amount=Math.max(0,Math.round((qcMoney.amount+d)*100)/100);
-  openSheet(qcMoneyHtml());
+/* Typing the amount updates only the summary line, so the box
+   keeps focus and the keyboard stays open. */
+function qcMoneyType(v){
+  var n=parseFloat(v);
+  qcMoney.amount=isNaN(n)||n<0?0:Math.round(n*100)/100;
+  var c=custById(qcMoney.id), el=document.getElementById('qc-money-summary');
+  if(c&&el) el.textContent=qcMoneySummary(c,qcMoney.amount);
 }
 function qcConfirmMoney(thenSell){
   var st=qcMoney, cust=custById(st.id); if(!cust){ closeSheet(); return; }
-  if(st.amount<=0){ toast('Enter amount \u2014 tap + AED 5'); return; }
+  if(st.amount<=0){ toast('Type the amount \u2014 for example 50 or 100'); var _mi=document.getElementById('qc-money-input'); if(_mi) _mi.focus(); return; }
   var advPart=collectionAdvancePart(cust,st.amount);
   var rec={id:uid(),date:todayStr(),customerId:cust.id,amount:st.amount,mode:'Cash',
     chequeNo:'',chequeDate:'',bank:'',notes:advPart>0.005?'Advance received':'',
@@ -7749,7 +7775,7 @@ function collectionFormFull(customerId){
     }).join('')+'</div>':'') +
   '<form id="coll-form">' +
     field('Who is paying? *','<select name="customerId" id="coll-customer" required>'+customerOptions(customerId)+'</select>') +
-    field('Money taken (AED) *','<input name="amount" type="number" step="0.01" min="0" value="'+(c&&c.balance>0?c.balance:'')+'" required />',
+    field('Money taken (AED) *','<input name="amount" class="no-step" type="number" inputmode="decimal" step="0.01" min="0" placeholder="e.g. 50 or 100" value="'+(c&&c.balance>0?c.balance:'')+'" required />',
       c&&c.balance>0?'Full due is filled for you \u2014 extra money becomes advance'
       :'No due? The full amount becomes advance') +
     field('How did they pay?','<select name="mode" id="coll-mode"><option>Cash</option><option>Cheque</option><option>Bank Transfer</option><option>Card</option></select>') +
