@@ -4571,6 +4571,7 @@ function pinMatchesLocal(pin){
    the Home Screen / Safari, where it works properly. */
 var faceIdOfferShown = false;
 var faceIdBusy = false;
+var faceIdAutoTried = false;
 function faceIdSupported(){
   return !!(window.isSecureContext && window.PublicKeyCredential &&
     navigator.credentials && navigator.credentials.create && navigator.credentials.get);
@@ -4599,7 +4600,7 @@ function faceIdHelpSheet(title, body, showRetry){
       '<li>Open <b>Nahr Al Firdous</b> from your <b>Home Screen icon</b> or in <b>Safari</b></li>' +
       '<li>Enter your PIN once</li>' +
       '<li>Go to <b>Settings</b> and tap <b>Turn On Face ID</b></li>' +
-      '<li>Approve with Face ID — done. Next time, one tap opens the app</li>' +
+      '<li>Approve with Face ID — done. Next time the app scans Face ID by itself and opens</li>' +
     '</ol>' +
     (faceIdEmbedded()
       ? '<a class="btn magenta block" style="padding:12px" href="https://znnb88sbrt-web.github.io/nahr-al-firdous/" target="_blank" rel="noopener">Open App in Safari</a>'
@@ -4638,39 +4639,61 @@ function faceIdIconSvg(){
     '<path d="M12 10v3h-1.2M9.5 16.2c.7.6 1.6.9 2.5.9s1.8-.3 2.5-.9"/></svg>';
 }
 function faceIdButtonHtml(){
-  /* Only when Face ID was turned on on this phone and a login session
-     is saved (after Logout the PIN is asked once, then Face ID works
-     again). PIN pad below always stays as fallback. */
-  if(pinMode !== 'login' || !faceIdEnrolled() || !faceIdSupported() || !sbSession()) return '';
+  /* Show whenever Face ID can work here and a login session is saved
+     (after Logout the PIN is asked once, then Face ID works again) —
+     even if this window has no saved credential id. The passkey the
+     phone saved with "Add Passkey" belongs to the app's domain, so
+     Face ID can find it by itself (discoverable credential) even when
+     it was set up in Safari and the app is now opened from the Home
+     Screen, or the other way round; those windows do not share this
+     page's storage, which used to hide this button and leave only the
+     PIN. Hidden inside another app's window (Face ID is refused
+     there) and after Face ID was deliberately turned off. PIN pad
+     below always stays as fallback. */
+  if(pinMode !== 'login' || !faceIdSupported() || faceIdEmbedded() ||
+     !sbSession() || !pinStore().set) return '';
+  if(!faceIdEnrolled() && pinStore().faceIdDeclined) return '';
   return '<button type="button" class="faceid-btn" id="faceid-btn" onclick="unlockWithFaceId()" ' +
     (pinBusy ? 'disabled' : '') + '>' + faceIdIconSvg() + 'Unlock with Face ID</button>' +
     '<div class="faceid-or">or enter PIN</div>';
 }
-function unlockWithFaceId(){
+function unlockWithFaceId(auto){
   if(pinBusy || pinUnlocked) return;
-  var st = pinStore(); if(!st.faceIdCred) return;
+  var st = pinStore();
   pinBusyMsg('Checking Face ID…');
-  var credId;
-  try{ credId = b64urlDecode(st.faceIdCred); }
-  catch(e){
-    pinBusy = false; pinMsg = 'Face ID did not work — enter your PIN.';
-    pinMsgType = 'error'; updatePinUi(); return;
+  var credId = null;
+  if(st.faceIdCred && st.faceIdHost === location.hostname){
+    try{ credId = b64urlDecode(st.faceIdCred); }catch(e){ credId = null; }
   }
   var getPromise;
   try{
     /* Directly from the tap — no awaited check before it, so Safari
-       keeps the tap's user activation for the Face ID prompt. */
-    getPromise = navigator.credentials.get({publicKey:{
+       keeps the tap's user activation for the Face ID prompt. With a
+       saved credential id, ask for that passkey (no transports list:
+       a passkey saved in iCloud Passwords must be findable however
+       the phone offers it). Without one, omit allowCredentials so
+       the phone finds the app's saved passkey by itself — that is
+       what makes "Add Passkey" work even when it was set up in a
+       different window (Safari vs Home Screen) than this one. */
+    var opts = {
       challenge: faceIdChallenge(),
       rpId: location.hostname,
-      allowCredentials:[{type:'public-key', id:credId, transports:['internal']}],
       userVerification:'required', timeout:60000
-    }});
+    };
+    if(credId) opts.allowCredentials = [{type:'public-key', id:credId}];
+    getPromise = navigator.credentials.get({publicKey:opts});
   }catch(e){ getPromise = Promise.reject(e); }
   getPromise.then(function(assertion){
-    if(!assertion || b64urlEncode(assertion.rawId) !== st.faceIdCred)
-      throw new Error('Face ID mismatch');
-    var st2 = pinStore(); st2.lockUntil = 0; pinStoreSave(st2);
+    if(!assertion || !assertion.rawId) throw new Error('Face ID mismatch');
+    /* The phone only returns a passkey for this app after Face ID
+       passes, so accept it even if its id differs from the saved one
+       (passkey re-created, or set up in another window) and remember
+       the id that actually worked. */
+    var st2 = pinStore();
+    st2.faceIdCred = b64urlEncode(assertion.rawId);
+    st2.faceIdHost = location.hostname;
+    st2.faceIdDeclined = false;
+    st2.lockUntil = 0; pinStoreSave(st2);
     pinUnlocked = true; pinBusy = false; pinEntry = ''; pinMsg = '';
     pinNeedConfirm = false; pinAttempts = 0;
     S.loggedIn = true; suppressSync = true; save(); suppressSync = false;
@@ -4679,6 +4702,14 @@ function unlockWithFaceId(){
     syncNow(false);
   }).catch(function(err){
     pinBusy = false;
+    if(auto && err && err.name !== 'InvalidStateError'){
+      /* Automatic scan on app open: some browsers only allow Face ID
+         after a tap, and the user may also cancel the scan. Either
+         way stay quiet — no error, no loop — and leave the one-tap
+         Unlock button (and PIN) ready. */
+      pinMsg = 'Tap Unlock with Face ID to open the app.';
+      pinMsgType = 'info'; updatePinUi(); return;
+    }
     if(err && err.name === 'InvalidStateError'){
       /* Credential removed from the phone: forget it here too. */
       clearFaceId(false);
@@ -4689,9 +4720,31 @@ function unlockWithFaceId(){
       pinMsg = 'Face ID cannot work inside this app window — open Nahr Al Firdous from your Home Screen icon or Safari, or enter your PIN here.';
       pinMsgType = 'error'; updatePinUi(); return;
     }
-    pinMsg = 'Face ID was cancelled — tap Unlock with Face ID again, or enter your PIN.';
+    pinMsg = credId
+      ? 'Face ID was cancelled — tap Unlock with Face ID again, or enter your PIN.'
+      : 'No Face ID passkey found on this phone yet — enter your PIN, then turn on Face ID from Settings.';
     pinMsgType = 'error'; updatePinUi();
   });
+}
+/* App open: scan Face ID by itself — no tap, straight into the app.
+   Only once per open, only on the PIN screen. Runs even without a
+   credential id saved in this window: the passkey may have been
+   added in Safari while the app is opened from the Home Screen (or
+   vice versa), and the discoverable-credential scan finds it by
+   domain either way, then saves its id here. Skipped only when Face
+   ID was deliberately turned off/declined on this phone. If the
+   browser refuses an untapped scan, or no passkey exists yet,
+   unlockWithFaceId(auto) quietly leaves the one-tap button and PIN
+   ready — no error, no loop. */
+function maybeAutoFaceId(){
+  if(faceIdAutoTried || pinUnlocked || pinBusy || pinMode !== 'login') return;
+  if(!faceIdSupported() || faceIdEmbedded() || !sbSession() ||
+     !pinStore().set || pinStore().faceIdDeclined ||
+     document.visibilityState === 'hidden') return;
+  faceIdAutoTried = true;
+  setTimeout(function(){
+    if(!pinUnlocked && !pinBusy && pinMode === 'login') unlockWithFaceId(true);
+  }, 350);
 }
 function enableFaceId(){
   if(faceIdBusy) return;
@@ -4728,9 +4781,15 @@ function enableFaceId(){
     st.faceIdHost = location.hostname;
     st.faceIdDeclined = false;
     pinStoreSave(st);
-    closeSheet();
     if(pinUnlocked) render();
-    toast('Face ID is ON — next time tap Unlock with Face ID');
+    /* Adding the passkey does not open anything by itself, so say so
+       plainly and offer an immediate test: lock to the PIN screen
+       (login session kept) and open again with one Face ID tap. */
+    openSheet('<h2>Face ID is ON \u2713</h2>' +
+      '<div class="sub">Your passkey is saved. From now on the app scans Face ID ' +
+      'by itself when it opens — no tap, no PIN typing. Test it right now:</div>' +
+      '<button class="btn magenta block" style="padding:12px" onclick="lockAndTestFaceId()">Lock App &amp; Test Face ID</button>' +
+      '<button class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">Done</button>');
   }).catch(function(err){
     faceIdBusy = false;
     var name = err && err.name;
@@ -4761,6 +4820,21 @@ function enableFaceId(){
       'working here — to turn on Face ID, open the app the proper way:', true);
   });
 }
+/* Lock to the PIN screen without logging out, so Face ID can be
+   tested immediately. The saved login session stays, so Unlock with
+   Face ID appears and sync keeps working after it opens. */
+function lockAndTestFaceId(){
+  closeSheet();
+  pinUnlocked = false; pinEntry = ''; pinFirst = ''; pinStep = 1;
+  pinBusy = false; pinNeedConfirm = false;
+  pinMode = pinStore().set ? 'login' : 'set';
+  pinMsg = 'Tap Unlock with Face ID to open the app.';
+  pinMsgType = 'info';
+  render();
+  /* Scan straight away, inside this tap, exactly like app open. */
+  faceIdAutoTried = true;
+  unlockWithFaceId(true);
+}
 function disableFaceId(){
   confirmAction('Turn off Face ID?',
     'This phone will ask for your PIN again. You can turn Face ID on again from Settings.',
@@ -4771,6 +4845,8 @@ function disableFaceId(){
 }
 function declineFaceId(){
   var st = pinStore(); st.faceIdDeclined = true; pinStoreSave(st); closeSheet();
+  if(pinUnlocked) render();
+  toast('Face ID off — PIN will open the app');
 }
 /* After a correct PIN, offer Face ID once (if the device supports
    it). Not Now = never asked again; Settings can still turn it on. */
@@ -5128,18 +5204,20 @@ function pinSettingsHtml(){
     '<div style="border-top:1px solid var(--line);margin-top:14px;padding-top:12px">' +
     '<div class="bold" style="margin-bottom:6px">Face ID Unlock</div>' +
     '<div class="small muted" style="margin-bottom:10px">' +
-      (enrolled ? 'Face ID is ON for this phone. Next time tap Unlock with Face ID. Your PIN also works.'
+      (enrolled ? 'Face ID is ON for this phone. The app scans Face ID by itself when it opens. Your PIN also works.'
         : embedded ? 'Face ID only turns on when the app is opened from your Home Screen icon or Safari — inside this app window the phone refuses it. Open the app in Safari, enter your PIN, then turn on Face ID in Settings there. Your PIN works here.'
-        : supported ? 'Open the app with Face ID instead of typing the PIN. Tap Turn On Face ID and approve with Face ID. Your PIN will also keep working.'
+        : supported ? 'Open the app with Face ID instead of typing the PIN. Tap Turn On Face ID and approve with Face ID — after that the app scans by itself on open. Already tapped Add Passkey before? Just close and reopen the app — it will scan Face ID by itself. Your PIN will also keep working.'
         : 'Face ID needs Safari or the Home Screen app on this phone. Open Nahr Al Firdous there and turn on Face ID in Settings. PIN login will keep working here.') +
     '</div>' +
     (enrolled
-      ? '<button class="btn danger block" onclick="disableFaceId()">Turn Off Face ID</button>'
+      ? '<button class="btn collect block" onclick="lockAndTestFaceId()">Lock App &amp; Test Face ID</button>' +
+        '<button class="btn danger block" style="margin-top:10px" onclick="disableFaceId()">Turn Off Face ID</button>'
       : embedded
       ? '<a class="btn magenta block" href="https://znnb88sbrt-web.github.io/nahr-al-firdous/" target="_blank" rel="noopener">Open App in Safari</a>' +
         '<button class="btn collect block" style="margin-top:10px" onclick="enableFaceId()">Try Turn On Face ID Here</button>'
       : supported
-      ? '<button class="btn collect block" onclick="enableFaceId()">Turn On Face ID</button>'
+      ? '<button class="btn collect block" onclick="enableFaceId()">Turn On Face ID</button>' +
+        '<button class="btn ghost block" style="margin-top:10px" onclick="declineFaceId()">Don\'t Use Face ID on This Phone</button>'
       : '<button class="btn collect block" onclick="showInstall()">Add to Home Screen</button>') +
     '</div></div>';
 }
@@ -14660,6 +14738,7 @@ pinMode = pinStore().set ? 'login' : 'set';
 handleAuthHash();
 fetchLogo(); /* Keep the logo ready for PDFs so taps never wait */
 render();
+maybeAutoFaceId(); /* Enrolled phones scan Face ID by themselves on open */
 </script>
 </body>
 </html>
