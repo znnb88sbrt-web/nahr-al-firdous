@@ -3591,6 +3591,47 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
   .credit-chips .chip{font-size:12px}
   .credit-row .bal{font-size:17px}
 }
+/* Credit split: This Month Pending / Last Month Pending / Total
+   Pending — upar top totals me bhi wahi 3, har customer par bhi
+   wahi 3 box, taaki ek nazar me pata chale is month kitna baaki
+   hai aur last month ka kitna. Payment sab se purana credit
+   pehle clear karta hai (FIFO), is liye last month remaining
+   hamesha asal baaki hota hai. */
+.credit-split-top{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.credit-split-top .cell{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.28);
+  border-radius:14px;padding:9px 7px;text-align:center;min-width:0}
+.credit-split-top .cell.total{background:rgba(232,180,140,.22);border-color:var(--gold-light)}
+.credit-split-top .k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--gold-light);line-height:1.3}
+.credit-split-top .m{display:block;font-size:11px;font-weight:700;color:#CDE6E1;line-height:1.3;margin-top:1px}
+.credit-split-top .v{display:block;font-size:16.5px;font-weight:800;color:#fff;line-height:1.25;
+  margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.credit-split-top .cell.last .v{color:#FFD9A8}
+.credit-split{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:10px}
+.credit-split .cell{border-radius:14px;padding:9px 6px;text-align:center;min-width:0;
+  background:#F2F7F5;border:1px solid var(--line)}
+.credit-split .cell.this{background:#DDEEEC;border-color:#BFDCD8}
+.credit-split .cell.last{background:#FEF3DC;border-color:#F3D9A4}
+.credit-split .cell.total{background:#FDF0EE;border-color:#F0B8AC}
+.credit-split .k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--muted);line-height:1.3}
+.credit-split .cell.this .k{color:#0A5C5C}
+.credit-split .cell.last .k{color:#8A5A00}
+.credit-split .cell.total .k{color:var(--red)}
+.credit-split .m{display:block;font-size:11px;font-weight:700;color:var(--muted);line-height:1.3;margin-top:1px}
+.credit-split .v{display:block;font-size:16px;font-weight:800;color:var(--navy);line-height:1.25;
+  margin-top:3px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.credit-split .cell.last .v{color:#8A5A00}
+.credit-split .cell.total .v{color:var(--red);font-size:17px}
+.credit-split .cell.zero .v{color:var(--muted)}
+.credit-older{margin-top:8px;font-size:12.5px;font-weight:700;color:#8A5A00;
+  background:#FEF3DC;border:1px solid #F3D9A4;border-radius:11px;padding:7px 10px;line-height:1.4}
+@media(max-width:380px){
+  .credit-split-top .v{font-size:14.5px}
+  .credit-split .v{font-size:14px}
+  .credit-split .cell.total .v{font-size:15px}
+  .credit-split .k,.credit-split-top .k{font-size:9.5px}
+}
 /* ---------- DAILY CLOSING EASY (supplier/coupon jaisa) ----------
    Card: moon icon + bara Cash in Hand + icon wale 4 number +
    neeche Credit Remaining / Company Payable ek line me.
@@ -11835,30 +11876,71 @@ function creditRangeStats(from,to,label){
 function creditMonthStats(key){
   return creditRangeStats(key+'-01',key+'-31',monthLabel(key));
 }
+/* Credit split per customer: This Month Pending / Last Month
+   Pending / Total Pending. Dono month ka remaining wahi FIFO
+   hisaab hai (creditRangeStats): payment sab se purana credit
+   pehle clear karta hai, is liye last month ka remaining asal
+   baaki hai — December ki payment pehle November (aur us se
+   purana) khatam karegi, phir December. Total = customer ka
+   poora balance now. This + Last se zyada total ho to woh
+   Older / Opening hai (last month se purana ya month na saved
+   opening balance), alag dikhta hai taaki total hamesha mile. */
+function creditSplitStats(){
+  function r2(x){ return Math.round(num(x)*100)/100; }
+  var thisKey=todayStr().slice(0,7), lastKey=shiftMonth(thisKey,-1);
+  var thisMap={}, lastMap={};
+  creditMonthStats(thisKey).rows.forEach(function(x){ thisMap[x.c.id]=x.remaining; });
+  creditMonthStats(lastKey).rows.forEach(function(x){ lastMap[x.c.id]=x.remaining; });
+  var rows=creditVisibleCustomers()
+    .filter(function(c){ return (c.balance||0)>0.005; })
+    .map(function(c){
+      var total=r2(c.balance||0);
+      var thisPending=r2(thisMap[c.id]||0), lastPending=r2(lastMap[c.id]||0);
+      return {c:c,thisPending:thisPending,lastPending:lastPending,total:total,
+        older:Math.max(0,r2(total-thisPending-lastPending))};
+    })
+    .sort(function(a,b){ return b.total-a.total||a.c.name.localeCompare(b.c.name); });
+  return {thisKey:thisKey,lastKey:lastKey,
+    thisLabel:monthLabel(thisKey),lastLabel:monthLabel(lastKey),
+    rows:rows,
+    thisTotal:r2(sumBy(rows,function(x){return x.thisPending;})),
+    lastTotal:r2(sumBy(rows,function(x){return x.lastPending;})),
+    olderTotal:r2(sumBy(rows,function(x){return x.older;})),
+    total:r2(sumBy(rows,function(x){return x.total;}))};
+}
 function creditMonthPdf(mode){
-  var sel=creditSelection();
-  if(sel.isAll){ reportPdf('credit',mode); return; }
-  var st=creditRangeStats(sel.from,sel.to,sel.label);
-  var totals=[[st.label+' Credit Given',money(st.given)],
-    ['Paid Till Now',money(st.paid)],
-    ['Still Remaining Now ('+st.rowsRemaining.length+' customers)',money(st.remaining)]];
-  if(st.otherRemaining>0.005) totals.push(['Other Dates Remaining',money(st.otherRemaining)]);
-  if(st.openingRemaining>0.005) totals.push(['Opening / Old Balance Remaining',money(st.openingRemaining)]);
-  totals.push(['Total Balance Now',money(st.totalNow)]);
-  deliverPdf({title:'Credit List',subtitle:st.label+' — still remaining now',
-    meta:[['Period',st.label],['Credit Given',money(st.given)],
-          ['Paid Till Now',money(st.paid)],
-          ['Still Remaining Now',money(st.remaining)],
-          ['Customers',String(st.rowsRemaining.length)]],
-    head:['Customer','Area','Phone',st.label+' Credit','Paid','Still Remaining','Balance Now'],
-    widths:[1.9,1.1,1.1,1.1,0.95,1.15,1.05],
-    align:['left','left','left','right','right','right','right'],
-    rows:pdfRowsOrEmpty(st.rowsRemaining.map(function(x){
-      return [x.c.name,x.c.area||'',x.c.phone||'',money(x.given),money(x.paid),
-              money(x.remaining),balanceText(x.c)];
-    }),7,'No '+st.label+' credit remaining'),
-    totals:totals},
-    'NahrAlFirdous-CreditList-'+sel.from+'-to-'+sel.to+'.pdf',mode);
+  /* PDF me bhi wahi columns jo screen par hain: This Month
+     Pending / Last Month Pending / Total Pending. */
+  var sp=creditSplitStats();
+  var hasOlder=sp.olderTotal>0.005;
+  var head=['Customer','Area','Phone',
+    'This Month Pending ('+sp.thisLabel+')',
+    'Last Month Pending ('+sp.lastLabel+')'];
+  if(hasOlder) head.push('Older / Opening');
+  head.push('Total Pending');
+  var totals=[['This Month Pending ('+sp.thisLabel+')',money(sp.thisTotal)],
+    ['Last Month Pending ('+sp.lastLabel+')',money(sp.lastTotal)]];
+  if(hasOlder) totals.push(['Older / Opening Pending',money(sp.olderTotal)]);
+  totals.push(['Total Pending ('+sp.rows.length+' customers)',money(sp.total)]);
+  deliverPdf({title:'Credit List',
+    subtitle:'This Month vs Last Month — pending now · oldest credit paid first',
+    meta:[['This Month ('+sp.thisLabel+') Pending',money(sp.thisTotal)],
+          ['Last Month ('+sp.lastLabel+') Pending',money(sp.lastTotal)],
+          ['Total Pending',money(sp.total)],
+          ['Customers',String(sp.rows.length)]],
+    head:head,
+    widths:hasOlder?[1.8,1,1.05,1.25,1.25,1.05,1.15]:[1.9,1.05,1.1,1.35,1.35,1.2],
+    align:['left','left','left','right','right'].concat(hasOlder?['right','right']:['right']),
+    rows:pdfRowsOrEmpty(sp.rows.map(function(x){
+      var r=[x.c.name,x.c.area||'',x.c.phone||'',
+             money(x.thisPending),money(x.lastPending)];
+      if(hasOlder) r.push(money(x.older));
+      r.push(money(x.total));
+      return r;
+    }),head.length,'No credit pending'),
+    totals:totals,
+    note:'Payment clears the oldest credit first, so Last Month Pending is the amount still remaining from last month.'},
+    'NahrAlFirdous-CreditList-'+todayStr()+'.pdf',mode);
 }
 function creditHtml(){
   var sel=creditSelection(), isAll=sel.isAll;
@@ -11866,9 +11948,10 @@ function creditHtml(){
   var lastKey=shiftMonth(todayStr().slice(0,7),-1), thisKey=todayStr().slice(0,7);
   var navKey=/^\d{4}-\d{2}$/.test(key)?key:lastKey;
   var st=isAll?null:creditRangeStats(sel.from,sel.to,sel.label);
-  var allList=creditVisibleCustomers().filter(function(c){return (c.balance||0)>0;})
-    .sort(function(a,b){return b.balance-a.balance;});
-  var listTotal=sumBy(allList,function(c){return c.balance||0;});
+  var sp=creditSplitStats();
+  var splitMap={};
+  sp.rows.forEach(function(x){ splitMap[x.c.id]=x; });
+  var allList=sp.rows.map(function(x){ return x.c; });
   function chip(k,label){
     var active=sel.mode==='month'&&key===k;
     return '<button type="button" class="chip'+(active?' active':'')+'" aria-pressed="'+(active?'true':'false')+
@@ -11879,13 +11962,28 @@ function creditHtml(){
     return '<button type="button" class="chip'+(active?' active':'')+'" aria-pressed="'+(active?'true':'false')+
       '" onclick="setCreditPeriod(\''+mode+'\')">'+label+'</button>';
   }
-  function custRow(c,bal,balLabel,meta2){
-    var meta=[c.code||'',c.area||'',c.phone||''].filter(function(x){return x;}).join(' \u00b7 ');
-    return '<div class="list-row credit-row"><div class="head"><div style="min-width:0">' +
-      '<div class="title">'+esc(c.name)+'</div><div class="meta">'+esc(meta)+
-      (c.creditLimit?(meta?' \u00b7 ':'')+'Limit '+money(c.creditLimit):'')+'</div>' +
-      (meta2?'<div class="meta">'+meta2+'</div>':'')+'</div>' +
-      '<div class="bal">'+money(bal)+'<div class="small">'+balLabel+'</div></div></div>' +
+  function splitCell(cls,label,month,amount){
+    return '<div class="cell '+cls+(amount>0.005?'':' zero')+'">' +
+      '<span class="k">'+label+'</span>' +
+      (month?'<span class="m">'+esc(month)+'</span>':'') +
+      '<span class="v">'+money(amount)+'</span></div>';
+  }
+  function custRow(c,meta2){
+    var x=splitMap[c.id]||{thisPending:0,lastPending:0,older:0,total:Math.max(0,c.balance||0)};
+    var meta=[c.code||'',c.area||'',c.phone||''].filter(function(v){return v;}).join(' \u00b7 ');
+    return '<div class="list-row credit-row">' +
+      '<div class="title">'+esc(c.name)+'</div>' +
+      (meta||c.creditLimit?'<div class="meta">'+esc(meta)+
+        (c.creditLimit?(meta?' \u00b7 ':'')+'Limit '+money(c.creditLimit):'')+'</div>':'') +
+      (meta2?'<div class="meta">'+meta2+'</div>':'') +
+      '<div class="credit-split" aria-label="'+esc(c.name)+': this month pending '+money(x.thisPending)+
+        ', last month pending '+money(x.lastPending)+', total pending '+money(x.total)+'">' +
+        splitCell('this','This Month Pending',sp.thisLabel,x.thisPending) +
+        splitCell('last','Last Month Pending',sp.lastLabel,x.lastPending) +
+        splitCell('total','Total Pending','',x.total) +
+      '</div>' +
+      (x.older>0.005?'<div class="credit-older">Older / Opening pending '+money(x.older)+
+        ' \u00b7 included in Total Pending</div>':'') +
       '<div class="actions"><button class="btn collect" onclick="collectionForm(\''+c.id+'\')">COLLECT</button>' +
       (c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,reminderText(c))+'">WhatsApp Reminder</a>':'') +
       '<button class="btn ghost" onclick="statementPdfForm(\''+c.id+'\')">Statement PDF</button></div></div>';
@@ -11920,9 +12018,18 @@ function creditHtml(){
         : '');
   }
   return '<h1 class="view-title">Credit List</h1>' +
-    '<div class="total-banner credit-banner"><div class="label">TOTAL CREDIT BALANCE (NOW)</div><div class="amount">'+money(listTotal)+'</div>' +
-    '<div class="small" style="opacity:.92">'+allList.length+' customer'+(allList.length===1?'':'s')+' with balance due'+
-    (totalAdvance()>0.005?' \u00b7 Advance held '+money(totalAdvance())+' ('+advanceCustomers().length+' customers)':'')+'</div></div>' +
+    '<div class="total-banner credit-banner">' +
+    '<div class="label">CREDIT PENDING \u00b7 THIS MONTH vs LAST MONTH</div>' +
+    '<div class="credit-split-top" aria-label="This month pending '+money(sp.thisTotal)+
+      ', last month pending '+money(sp.lastTotal)+', total pending '+money(sp.total)+'">' +
+      splitCell('this','This Month Pending',sp.thisLabel,sp.thisTotal) +
+      splitCell('last','Last Month Pending',sp.lastLabel,sp.lastTotal) +
+      splitCell('total','Total Pending','',sp.total) +
+    '</div>' +
+    '<div class="small" style="opacity:.92;margin-top:9px">'+sp.rows.length+' customer'+(sp.rows.length===1?'':'s')+' with balance due'+
+    (sp.olderTotal>0.005?' \u00b7 Older / Opening '+money(sp.olderTotal)+' included in Total':'')+
+    (totalAdvance()>0.005?' \u00b7 Advance held '+money(totalAdvance())+' ('+advanceCustomers().length+' customers)':'')+
+    ' \u00b7 Payment clears oldest credit first</div></div>' +
     '<div class="chips credit-chips">' +
       periodChip('all','All Credit') +
       periodChip('today','Today') +
@@ -11947,15 +12054,15 @@ function creditHtml(){
           '<div class="df-showing" style="margin-top:7px">Showing <b>'+esc(sel.label)+'</b></div></div>'
       : '') +
     '<div class="section-title credit-list-title">'+esc(isAll
-      ? 'Who Has Credit \u00b7 Still Remaining ('+allList.length+')'
+      ? 'Who Has Credit \u00b7 This Month / Last Month ('+sp.rows.length+')'
       : st.label+' \u2014 Who Still Has To Pay ('+st.rowsRemaining.length+')')+'</div>' +
     (isAll
-      ? (allList.length?allList.map(function(c){ return custRow(c,c.balance,'credit remaining',''); }).join('')
+      ? (sp.rows.length?sp.rows.map(function(x){ return custRow(x.c,''); }).join('')
         : '<div class="empty"><div class="big">No credit balance</div><button class="btn magenta" onclick="saleForm()">Sell Bottles</button><button class="btn ghost" onclick="go(\'customers\')">All Customers</button></div>')
       : (st.rowsRemaining.length?st.rowsRemaining.map(function(x){
-          return custRow(x.c,x.remaining,'still remaining',
+          return custRow(x.c,
             esc(st.label)+' credit '+money(x.given)+' \u00b7 Paid '+money(x.paid)+
-            ' \u00b7 '+balanceText(x.c));
+            ' \u00b7 still remaining '+money(x.remaining));
         }).join('')
         : '<div class="empty"><div class="big">'+(st.given>0.005
             ? esc(st.label)+' credit fully paid \u2713'
@@ -11963,8 +12070,7 @@ function creditHtml(){
           (st.given>0.005?money(st.given)+' given \u00b7 '+money(st.paid)+' paid':'Select another date above')+
           '</div>')) +
     summary +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="creditMonthPdf(\'download\')">Credit List PDF \u00b7 '+
-      esc(isAll?'All Balance Now':sel.short)+'</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="creditMonthPdf(\'download\')">Credit List PDF \u00b7 This / Last Month</button>' +
     '<button class="btn blue" onclick="creditMonthPdf(\'share\')">Share PDF</button></div>' +
     '<div class="actions" style="margin-bottom:9px"><button class="btn collect" onclick="go(\'advance\')">Advance List \u00b7 '+money(totalAdvance())+'</button></div>';
 }
@@ -13092,17 +13198,41 @@ function reportData(type){
       csvHead:['Date','Customer','Area','Full','Empty']};
   }
   if(type==='credit'){
-    var list=S.customers.filter(function(c){return c.balance>0;}).sort(function(a,b){return b.balance-a.balance;});
-    return {title:'Credit List',range:{label:'Current balance \u00b7 Activity: '+r.label},head:['Customer','Area','Phone','Balance'],
-      rows:list.map(function(c){return [c.name,c.area||'',c.phone||'',money(c.balance)];}),
-      totals:[['Credit Given ('+r.short+')',money(creditGivenStats().total)],
-              ['Bottle Bills Due ('+r.short+')',money(creditGivenStats().bottleTotal)],
-              ['Coupon Credit ('+r.short+')',money(creditGivenStats().couponTotal)],
-              ['Money Taken ('+r.short+')',money(sumBy(dfFilter(S.collections),function(x){return x.amount;}))],
-              ['Total to Collect (Now)',money(totalCredit())],
-              ['Advance Held (Now)',money(totalAdvance())]],
-      csv:list.map(function(c){return [c.code,c.name,c.area,c.phone,c.balance];}),
-      csvHead:['Code','Customer','Area','Phone','Balance']};
+    var sp2=creditSplitStats();
+    var hasOlder2=sp2.olderTotal>0.005;
+    var head2=['Customer','Area','Phone',
+      'This Month Pending ('+sp2.thisLabel+')',
+      'Last Month Pending ('+sp2.lastLabel+')'];
+    if(hasOlder2) head2.push('Older / Opening');
+    head2.push('Total Pending');
+    return {title:'Credit List',
+      range:{label:'This Month vs Last Month \u00b7 pending now \u00b7 Activity: '+r.label},
+      head:head2,
+      align:['left','left','left','right','right'].concat(hasOlder2?['right','right']:['right']),
+      rows:sp2.rows.map(function(x){
+        var row=[x.c.name,x.c.area||'',x.c.phone||'',
+                 money(x.thisPending),money(x.lastPending)];
+        if(hasOlder2) row.push(money(x.older));
+        row.push(money(x.total));
+        return row;
+      }),
+      totals:[['This Month Pending ('+sp2.thisLabel+')',money(sp2.thisTotal)],
+              ['Last Month Pending ('+sp2.lastLabel+')',money(sp2.lastTotal)]]
+        .concat(hasOlder2?[['Older / Opening Pending',money(sp2.olderTotal)]]:[])
+        .concat([['Total Pending (Now)',money(sp2.total)],
+                 ['Credit Given ('+r.short+')',money(creditGivenStats().total)],
+                 ['Money Taken ('+r.short+')',money(sumBy(dfFilter(S.collections),function(x){return x.amount;}))],
+                 ['Advance Held (Now)',money(totalAdvance())]]),
+      csv:sp2.rows.map(function(x){
+        var row=[x.c.code,x.c.name,x.c.area,x.c.phone,x.thisPending,x.lastPending];
+        if(hasOlder2) row.push(x.older);
+        row.push(x.total);
+        return row;
+      }),
+      csvHead:['Code','Customer','Area','Phone',
+        'This Month Pending ('+sp2.thisLabel+')',
+        'Last Month Pending ('+sp2.lastLabel+')']
+        .concat(hasOlder2?['Older / Opening']:[]).concat(['Total Pending'])};
   }
   if(type==='advance'){
     var alist=advanceCustomers();
@@ -14552,6 +14682,7 @@ function reportPdf(type,mode){
   if(type==='customers') widths=[2.2,1.4,1,0.9,1.1];
   if(type==='cash') widths=[1.1,3,1.1,1.1,1.2];
   if(type==='dispensers') widths=[2.8,1.1,0.85,0.95,1.05,1.1];
+  if(type==='credit') widths=data.head.length>6?[1.8,1,1.05,1.25,1.25,1.05,1.15]:[1.9,1.05,1.1,1.35,1.35,1.2];
   deliverPdf({title:data.title,subtitle:data.range.label,
     meta:data.meta||[['Period',data.range.label],['Records',String(data.rows.length)]],
     head:data.head,widths:widths,align:data.align,rows:data.rows,totals:data.totals},
