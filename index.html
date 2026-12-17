@@ -3905,6 +3905,144 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
   border:1.5px solid #C9A227;box-shadow:0 12px 26px rgba(4,56,46,.30)}
 .drem-route-btn svg{width:22px;height:22px}
 .drem-route-btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* ---------- VEHICLE PETROL REPORT (feature 54) ----------
+   Jawad ke chune hue design jaisa: emerald hero, 3 dark KPI card,
+   cream weekly chart, station/mileage card, refuel list, gold
+   Add Petrol Entry button. Data asal Petrol expenses ka. */
+.vpet-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:12px}
+.vpet-kpi{background:linear-gradient(160deg,#0A5C46,#04382E 72%);border:1.5px solid #C9A227;
+  border-radius:18px;color:#FFF8E7;padding:13px 11px;min-width:0;
+  box-shadow:0 8px 20px rgba(4,56,46,.20)}
+.vpet-kpi .ic{width:42px;height:42px;border-radius:50%;border:1.5px solid #C9A227;
+  color:#E3C565;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.vpet-kpi .ic svg{width:21px;height:21px}
+.vpet-kpi .k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;
+  text-transform:uppercase;color:#CDE6E1;line-height:1.35}
+.vpet-kpi .v{display:block;font-size:22px;font-weight:800;line-height:1.18;margin-top:3px;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.vpet-kpi .v small{font-size:12px;color:#E3C565;font-weight:800}
+.vpet-kpi .s{display:inline-block;margin-top:6px;padding:3px 9px;border-radius:99px;
+  background:rgba(227,197,101,.16);color:#E3C565;font-size:11px;font-weight:800;line-height:1.35}
+.vpet-chart{background:#FDFBF4;border:1.5px solid #E7DCCF;border-radius:20px;
+  padding:15px 15px 12px;margin-bottom:12px;box-shadow:var(--shadow)}
+.vpet-chart-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.vpet-chart-head .t{font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:700;color:#04382E}
+.vpet-chart-head .t b{color:#9A7B1E}
+.vpet-chart-head .avg{font-size:12px;font-weight:700;color:var(--muted)}
+.vpet-bars{display:flex;align-items:flex-end;gap:8px;height:158px;margin-top:14px;
+  border-bottom:2px solid #E7DCCF;padding:0 2px}
+.vpet-bar-wrap{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;
+  align-items:center;justify-content:flex-end;gap:5px}
+.vpet-bar-val{font-size:10.5px;font-weight:800;color:#04382E;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.vpet-bar-val.max{background:#04382E;color:#FFF8E7;padding:3px 8px;border-radius:8px}
+.vpet-bar{width:min(46px,78%);border-radius:9px 9px 0 0;min-height:3px;
+  background:linear-gradient(180deg,#2A8A6E,#0A5C46)}
+.vpet-bar.light{background:linear-gradient(180deg,#B9D2C6,#93B8A6)}
+.vpet-bar.max{background:linear-gradient(180deg,#E3C565,#C9A227)}
+.vpet-bar-lbls{display:flex;gap:8px;padding:7px 2px 0}
+.vpet-bar-lbls span{flex:1;min-width:0;text-align:center;font-size:11.5px;
+  font-weight:700;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vpet-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:6px}
+.vpet-fact{background:#fff;border:1.5px solid #E7DCCF;border-radius:18px;padding:12px 11px;
+  min-width:0;box-shadow:var(--shadow)}
+.vpet-fact .k{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:800;
+  letter-spacing:.05em;text-transform:uppercase;color:#9A7B1E;line-height:1.3}
+.vpet-fact .k svg{width:16px;height:16px;flex:none}
+.vpet-fact .v{display:block;font-size:19px;font-weight:800;color:#04382E;margin-top:5px;
+  line-height:1.2;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.vpet-fact .s{display:block;font-size:11.5px;font-weight:600;color:var(--muted);
+  margin-top:2px;line-height:1.4;overflow-wrap:anywhere}
+.vpet-chip{display:inline-block;margin-top:4px;padding:2px 9px;border-radius:99px;
+  background:#DDF2E3;color:#0E7A3E;font-size:11px;font-weight:800;white-space:nowrap}
+.vpet-amt{text-align:right;flex:none}
+
+/* ---------- AREA SALE REPORT (feature 72) ----------
+   Jawad ke chune hue design jaisa: 2x2 KPI card (Total Sales
+   dark emerald), Sales by Area donut + share list, trend chart,
+   Area-wise Performance ranking bar ke saath. */
+.asale-kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
+.asale-kpi{background:#fff;border:1.5px solid #E7DCCF;border-radius:18px;
+  padding:13px 14px;min-width:0;box-shadow:var(--shadow)}
+.asale-kpi.dark{background:linear-gradient(150deg,#0A5C46,#04382E 72%);
+  border-color:#C9A227;color:#FFF8E7}
+.asale-kpi .k{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  font-size:11.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.asale-kpi.dark .k{color:#CDE6E1}
+.asale-kpi .k svg{width:20px;height:20px;color:#C9A227;flex:none}
+.asale-kpi .v{display:block;font-size:25px;font-weight:800;color:#04382E;line-height:1.18;
+  margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.asale-kpi.dark .v{color:#FFF8E7}
+.asale-kpi .v small{font-size:13px;color:#9A7B1E}
+.asale-kpi.dark .v small{color:#E3C565}
+.asale-kpi .s{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-top:3px}
+.asale-chg{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;
+  font-size:11.5px;font-weight:800;line-height:1.35}
+.asale-chg.up{background:#DDF2E3;color:#0E7A3E}
+.asale-chg.down{background:#FDE7E7;color:#B42318}
+.asale-chg.flat{background:#F6EED8;color:#8A5A00}
+.asale-kpi.dark .asale-chg.up{background:rgba(159,232,180,.18);color:#9FE8B4}
+.asale-kpi.dark .asale-chg.down{background:rgba(255,179,167,.18);color:#FFB3A7}
+.asale-kpi.dark .asale-chg.flat{background:rgba(227,197,101,.18);color:#E3C565}
+.asale-card{background:#FDFBF4;border:1.5px solid #E7DCCF;border-radius:20px;
+  padding:15px;margin-bottom:12px;box-shadow:var(--shadow)}
+.asale-card-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.asale-card-head .t{font-family:Georgia,'Times New Roman',serif;font-size:19px;font-weight:700;color:#04382E}
+.asale-card-head .avg{font-size:12px;font-weight:700;color:var(--muted)}
+.asale-donut-row{display:flex;align-items:center;gap:16px}
+.asale-donut{flex:none;width:148px;height:148px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center}
+.asale-donut .hole{width:92px;height:92px;border-radius:50%;background:#FDFBF4;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.asale-donut .hole small{font-size:10px;font-weight:800;letter-spacing:.06em;color:var(--muted)}
+.asale-donut .hole b{font-size:21px;font-weight:800;color:#04382E;line-height:1.15;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.asale-legend{flex:1;min-width:0}
+.asale-leg{display:flex;align-items:center;gap:8px;padding:6px 0}
+.asale-leg+.asale-leg{border-top:1px solid #F0E7D6}
+.asale-leg .dot{flex:none;width:11px;height:11px;border-radius:50%}
+.asale-leg .nm{flex:1;min-width:0;font-weight:700;color:#17352E;overflow-wrap:anywhere}
+.asale-leg .amt{flex:none;text-align:right;font-weight:800;color:#04382E;
+  font-variant-numeric:tabular-nums}
+.asale-leg .amt small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.asale-row{display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  padding:12px 14px;background:none;color:inherit}
+.asale-row+.asale-row{border-top:1px solid #F0E7D6}
+.asale-row:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.asale-rank{flex:none;width:34px;height:34px;border-radius:50%;
+  background:linear-gradient(150deg,#0A5C46,#04382E);color:#E3C565;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.asale-rank.gold{background:linear-gradient(150deg,#E3C565,#C9A227);color:#04382E}
+.asale-main{flex:1;min-width:0}
+.asale-main .nm{display:block;font-size:16px;font-weight:800;color:#17352E;overflow-wrap:anywhere}
+.asale-main .sb{display:block;font-size:12.5px;font-weight:600;color:#62706C;margin-top:1px}
+.asale-bar{display:block;height:7px;border-radius:99px;background:#EDE4D2;margin-top:8px;overflow:hidden}
+.asale-bar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#0A5C46,#2A8A6E)}
+.asale-amt{flex:none;text-align:right}
+.asale-amt .amt{display:block;font-size:16px;font-weight:800;color:#04382E;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.asale-amt .share{display:block;font-size:11.5px;font-weight:700;color:var(--muted);margin-top:1px}
+.asale-amt .asale-chg{margin-top:4px}
+@media(max-width:460px){
+  .asale-kpi{padding:11px 12px}.asale-kpi .v{font-size:20px}
+  .asale-donut-row{gap:12px}
+  .asale-donut{width:122px;height:122px}.asale-donut .hole{width:76px;height:76px}
+  .asale-donut .hole b{font-size:17px}
+  .asale-row{gap:9px;padding:11px 12px}
+  .asale-amt .amt{font-size:14.5px}
+}
+
+@media(max-width:460px){
+  .vpet-kpis,.vpet-facts{gap:7px}
+  .vpet-kpi{padding:11px 8px;border-radius:16px}
+  .vpet-kpi .ic{width:36px;height:36px}.vpet-kpi .ic svg{width:18px;height:18px}
+  .vpet-kpi .v{font-size:17.5px}.vpet-kpi .k{font-size:9.5px}
+  .vpet-fact{padding:10px 8px;border-radius:16px}
+  .vpet-fact .v{font-size:15.5px}.vpet-fact .k{font-size:9.5px}
+  .vpet-bars{height:132px;gap:5px}.vpet-bar-lbls{gap:5px}
+}
 @media(max-width:460px){
   .drem-head h1{font-size:23px}
   .drem-hero .big{font-size:28px}
@@ -4434,6 +4572,8 @@ function render(){
   else if(view==='beats') body = beatsHtml();
   else if(view==='suppliers') body = suppliersHtml();
   else if(view==='expenses') body = expensesHtml();
+  else if(view==='petrol') body = petrolHtml();
+  else if(view==='areaSale') body = areaSaleHtml();
   else if(view==='service') body = serviceHtml();
   else if(view==='products') body = productsHtml();
   else if(view==='accounts') body = accountsHtml();
@@ -4459,7 +4599,7 @@ function render(){
   if(search && viewParam && viewParam.keepSearch){ search.value = viewParam.q||''; search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
 }
 function navBtn(v,label,ic){
-  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','route','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','service','products','accounts'].indexOf(view)>=0);
+  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','route','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','service','products','accounts'].indexOf(view)>=0);
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
 var navStack=[];
@@ -4613,7 +4753,7 @@ function easySearchHtml(placeholder,compact){
     coupons:'Search customer, serial, amount...',bottlesOut:'Search customer or area...',
     dispensersOut:'Search customer, serial, type...',stock:'Search document, vehicle, date...',
     cash:'Search cash entry, category, amount...',alerts:'Search alerts...',
-    expenses:'Search expense, category, paid to...',service:'Search service, customer...',
+    expenses:'Search expense, category, paid to...',petrol:'Search station, vehicle, amount...',areaSale:'Search area...',service:'Search service, customer...',
     products:'Search product or price...',accounts:'Search invoice, customer, deposit...',
     staff:'Search salesman, area, vehicle...',beats:'Search area or vehicle...',
     suppliers:'Search supplier or purchase...',settings:'Search settings - e.g. price, PIN, backup...',
@@ -5736,18 +5876,20 @@ function showMenu(){
     item('Daily work','alert','amber','Today Delivery Reminder',pendingCustomers().length+' pending today \u00b7 '+routeStopsFor(todayStr()).length+' deliveries \u00b7 WhatsApp reminder',"go('reminder')",pendingCustomers().length||''),
     item('Daily work','cash','green','Daily Closing','Same as Cash Statement — Total Sale, Average Rate, Cash in Hand','showDailyClosing()'),
     item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + every day line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
-    item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';go('customers')"),
+    item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';custFilter.area='';go('customers')"),
     item('Daily work','orders','teal','Customers List',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 phone, bottles, rate, credit, coupons, days',"go('customersList')"),
     item('Daily work','delivery','magenta','Sales & Delivery',pendingCustomers().length+' pending \u00b7 '+weekdayFull(todayStr())+' customers',"go('delivery')",pendingCustomers().length||''),
     item('Daily work','alert','red','Alerts',alerts+' alerts need attention',"go('alerts')",alerts||''),
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
+    item('Money','pin','teal','Area Sale Report',moneyShort(areaSaleStats().total)+' sale \u00b7 '+dateRange().short+' \u00b7 area-wise bills, bottles, share',"go('areaSale')"),
     item('Money','credit','red','Credit List',money(totalCredit())+' to collect \u00b7 '+monthLabel(shiftMonth(todayStr().slice(0,7),-1))+' remaining '+money(creditMonthStats(shiftMonth(todayStr().slice(0,7),-1)).remaining),"go('credit')"),
     item('Money','receipt','magenta','Customer Monthly Bill',monthLabel(todayStr().slice(0,7))+' \u00b7 bottles, total bill, paid, remaining \u00b7 PDF / WhatsApp','showMonthlyBill()'),
     item('Money','collection','green','Advance List',money(totalAdvance())+' advance held \u00b7 '+advanceCustomers().length+' customers',"go('advance')"),
     item('Money','collection','green','Money Taken & Cash',money(totalCredit())+' to collect',"go('accounts')",'',true),
     item('Money','coupon','amber','Coupons','Sell coupons — amount auto from customer rate',"go('coupons')"),
     item('Money','expense','red','Daily Expenses',money(sumBy(S.expenses.filter(function(e){return e.date===todayStr();}),function(e){return e.amount||0;}))+' expense today \u00b7 Petrol, Food, Other',"go('expenses')"),
+    item('Money','fuel','amber','Vehicle Petrol Report',moneyShort(petrolStats(petrolEntries().filter(function(e){return e.date&&e.date.indexOf(todayStr().slice(0,7))===0;})).total)+' petrol this month \u00b7 litres, KM, mileage',"go('petrol')"),
     item('Money','supplier','amber','Company Payable',money(companyPayableNow())+' to pay company \u00b7 Pay Company',"go('suppliers')",companyPayableNow()>0.005?moneyShort(companyPayableNow()):'',true),
     item('Bottles & dispensers','bottle','blue','Give Bottles','Give bottles to a customer',"bottleTxForm('issue')"),
     item('Bottles & dispensers','bottleReturn','teal','Bottle Return','Take bottles back from a customer',"bottleTxForm('return')"),
@@ -11594,21 +11736,34 @@ function reportData(type){
            ['Net Profit',pr.netProfit],['Profit Per Bottle',pr.perBottle]],
       csvHead:['Item','Amount']};
   }
-  if(type==='area'||type==='driver'){
+  if(type==='area'){
+    var ast=areaSaleStats();
+    return {title:'Area Sale Report',range:r,
+      head:['Area','Bills','Bottles','Customers','Share','Sales'],
+      rows:ast.rows.map(function(g){return [g.name,g.bills,g.bottles,g.customers,
+        g.share.toFixed(1)+'%',money(g.total)];}),
+      totals:[['Total Sales',money(ast.total)],['Total Bills',String(ast.bills)],
+              ['Total Bottles',String(ast.bottles)],
+              ['Avg. Bill Value',money(ast.avgBill)],
+              ['Active Areas',String(ast.rows.length)]],
+      csv:ast.rows.map(function(g){return [g.name,g.bills,g.bottles,g.customers,
+        g.share.toFixed(1),g.total];}),
+      csvHead:['Area','Bills','Bottles','Customers','Share %','Sales']};
+  }
+  if(type==='driver'){
     var groups={};
     S.sales.filter(function(x){return inRange(x.date,r.from,r.to);}).forEach(function(x){
-      var c=custById(x.customerId);
-      var key=type==='area'?(c&&c.area?c.area:'No area'):(x.salesman||'Unrecorded');
+      var key=x.salesman||'Unrecorded';
       groups[key]=groups[key]||{orders:0,bottles:0,sales:0};
       groups[key].orders++; groups[key].bottles+=x.qty; groups[key].sales+=x.total;
     });
     var keys=Object.keys(groups).sort(function(a,b){return groups[b].sales-groups[a].sales;});
-    return {title:type==='area'?'Area-wise Sales Report':'Driver-wise Sales Report',range:r,
-      head:[type==='area'?'Area':'Driver','Bills','Bottles','Sales'],
+    return {title:'Driver-wise Sales Report',range:r,
+      head:['Driver','Bills','Bottles','Sales'],
       rows:keys.map(function(k){return [k,groups[k].orders,groups[k].bottles,money(groups[k].sales)];}),
       totals:[['Total Sales',money(sumBy(keys,function(k){return groups[k].sales;}))]],
       csv:keys.map(function(k){return [k,groups[k].orders,groups[k].bottles,groups[k].sales];}),
-      csvHead:[type==='area'?'Area':'Driver','Bills','Bottles','Sales']};
+      csvHead:['Driver','Bills','Bottles','Sales']};
   }
   if(type==='expenses'){
     var erows=S.expenses.filter(function(x){return inRange(x.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
@@ -11617,6 +11772,24 @@ function reportData(type){
       totals:[['Total Expenses',money(sumBy(erows,function(e){return e.amount;}))]],
       csv:erows.map(function(e){return [e.date,e.category,e.paidTo||'',e.method,e.amount];}),
       csvHead:['Date','Category','Paid To','Method','Amount']};
+  }
+  if(type==='petrol'){
+    var pst2=petrolStats(dfFilter(petrolEntries()));
+    var prows2=pst2.list.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+    return {title:'Vehicle Petrol Report',range:r,
+      head:['Date','Station','Vehicle','Litres','KM','Amount'],
+      rows:prows2.map(function(e){return [fmtDate(e.date),e.paidTo||'Petrol',e.vehicle||'-',
+        num(e.litres)>0?petrolNum(e.litres)+' L':'-',
+        num(e.km)>0?petrolNum(e.km)+' km':'-',money(e.amount)];}),
+      totals:[['Total Petrol Expense',money(pst2.total)],
+              ['Fuel Filled',petrolNum(pst2.litres)+' L'],
+              ['Total Distance',petrolNum(pst2.km)+' km'],
+              ['Refuels',String(pst2.count)],
+              ['Avg. Consumption',pst2.avgConsumption!=null?pst2.avgConsumption.toFixed(1)+' L/100km':'-'],
+              ['Mileage',pst2.kmPerLitre!=null?pst2.kmPerLitre.toFixed(1)+' km/litre':'-'],
+              ['Cost / km',pst2.costPerKm!=null?money(pst2.costPerKm):'-']],
+      csv:prows2.map(function(e){return [e.date,e.paidTo||'',e.vehicle||'',num(e.litres)||'',num(e.km)||'',e.method||'',e.amount];}),
+      csvHead:['Date','Station','Vehicle','Litres','KM','Method','Amount']};
   }
   if(type==='purchases'){
     var prows=S.purchases.filter(function(x){return inRange(x.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
@@ -11695,9 +11868,9 @@ function reportPlainTitle(type,data){
   var titles={sales:'Sale',collections:'Money Taken',credit:'Credit List',advance:'Advance List',
     couponsUsed:'Coupons Used',bottles:'Bottles With Customers',customers:'Customers',
     coupons:'Coupons Sold',do:'Orders',overview:'Profit Report',delivery:'Delivery',
-    area:'Sale by Area',driver:'Sale by Driver',expenses:'Expenses',
+    area:'Area Sale Report',driver:'Sale by Driver',expenses:'Expenses',
     purchases:'Purchases',targets:'Targets',dispensers:'Dispensers With Customers',
-    stock:'Stock',cash:'Cash In / Out'};
+    stock:'Stock',cash:'Cash In / Out',petrol:'Vehicle Petrol'};
   return titles[type]||(data?data.title:'Report');
 }
 function reportCards(){
@@ -11811,8 +11984,8 @@ function reportsHtml(){
   var card=null;
   cards.forEach(function(c){ if(c.type===reportFilter.type) card=c; });
   var more=[['coupons','Coupons Sold'],
-            ['delivery','Delivery'],['area','Sale by Area'],['driver','Sale by Driver'],
-            ['expenses','Expenses'],['purchases','Purchases'],['targets','Targets'],
+            ['delivery','Delivery'],['area','Area Sale'],['driver','Sale by Driver'],
+            ['expenses','Expenses'],['petrol','Vehicle Petrol'],['purchases','Purchases'],['targets','Targets'],
             ['dispensers','Dispensers'],['cash','Cash In / Out']];
   var isMore=more.some(function(t){return t[0]===reportFilter.type;});
   var data=reportData(reportFilter.type);
@@ -15704,11 +15877,18 @@ function expensesHtml(){
         '<span class="dexp-bar"><i style="width:'+catPct+'%"></i></span>' +
         '<span class="pct">'+catPct+'%</span></button>';
     }).join('') + '</div>' +
+    '<button type="button" class="more-btn" style="margin:12px 0 2px" onclick="go(\'petrol\')" aria-label="Open Vehicle Petrol Report">' +
+      '<span class="qa-ic ic amber">'+icon('fuel')+'</span>' +
+      '<span style="flex:1;min-width:0"><span class="mt">Vehicle Petrol Report</span>' +
+      '<span class="ms">'+moneyShort(petrolStats(dfFilter(petrolEntries())).total)+' petrol \u00b7 '+esc(r.short)+' \u00b7 litres, KM, mileage</span></span>' +
+      '<span style="font-size:24px;font-weight:700;color:var(--gold)">\u203a</span></button>' +
     '<div class="dexp-sec"><span class="t">'+listTitle+'</span>' +
       '<button type="button" class="add" onclick="expenseForm()">'+icon('plus')+'Add</button></div>' +
     '<div class="dexp-list">' +
     (list.length?list.map(function(e){
       var sub=[e.paidTo||e.note||'',e.vehicle||'',
+        (num(e.litres)>0?petrolNum(e.litres)+' L':''),
+        (num(e.km)>0?petrolNum(e.km)+' km':''),
         dateFilter.preset==='today'?'':fmtDate(e.date),e.method||'']
         .filter(function(x){return x;}).join(' \u00b7 ');
       return '<div class="dexp-row">' +
@@ -15833,6 +16013,549 @@ function expensesPdf(mode){
      ['Total Expenses (All Time)',money(sumBy(S.expenses,function(e){return e.amount;}))]],
     'NahrAlFirdous-Expenses-'+todayStr()+'.pdf',mode,
     [['Period',r.label],['Records',String(list.length)]]);
+}
+
+/* ---------- vehicle petrol report (feature 54) ----------
+   Jawad ke chune hue design jaisa: emerald hero (total petrol
+   expense), 3 dark KPI card (distance / consumption / rate),
+   cream chart, top station + best mileage card, Recent Refuels
+   list, neeche bara gold Add Petrol Entry button.
+   Petrol entry asal me S.expenses ki Petrol category hai — is
+   liye Cash Statement aur Profit Report me Expenses me khud
+   minus hota hai, double hisaab nahi banta. Litres aur KM
+   entry ke saath save hote hain, mileage khud banta hai.
+   Purani Petrol expenses (bina litres/KM) bhi total me aati hain. */
+var petrolVehicleFilter='';
+function isPetrolExpense(e){ return !!e&&expenseCatGroup(e.category)==='Petrol'; }
+function petrolEntries(){ return S.expenses.filter(isPetrolExpense); }
+function petrolNum(n){
+  n=num(n);
+  return n.toLocaleString('en-US',{maximumFractionDigits:(Math.abs(n%1)>0.001?1:0)});
+}
+function petrolStats(list){
+  list=list||[];
+  var total=Math.round(sumBy(list,function(e){return e.amount||0;})*100)/100;
+  var litres=Math.round(sumBy(list,function(e){return num(e.litres);})*10)/10;
+  var km=Math.round(sumBy(list,function(e){return num(e.km);})*10)/10;
+  /* Rate/mileage sirf un entries se jinki litres/KM likhi hai —
+     purani bina-litres entry rate kharab na kare. */
+  var both=list.filter(function(e){return num(e.litres)>0&&num(e.km)>0;});
+  var bothLitres=sumBy(both,function(e){return num(e.litres);});
+  var bothKm=sumBy(both,function(e){return num(e.km);});
+  var litAmt=sumBy(list.filter(function(e){return num(e.litres)>0;}),
+    function(e){return e.amount||0;});
+  var kmAmt=sumBy(list.filter(function(e){return num(e.km)>0;}),
+    function(e){return e.amount||0;});
+  return {list:list,total:total,litres:litres,km:km,count:list.length,
+    avgConsumption:bothKm>0?bothLitres/bothKm*100:null,
+    kmPerLitre:bothLitres>0?bothKm/bothLitres:null,
+    costPerKm:km>0?kmAmt/km:null,
+    pricePerLitre:litres>0?litAmt/litres:null};
+}
+function petrolVehicleList(){
+  var seen={},out=[];
+  petrolEntries().forEach(function(e){
+    var v=String(e.vehicle||'').trim();
+    if(v&&!seen[v]){ seen[v]=1; out.push(v); }
+  });
+  return out.sort();
+}
+function petrolFiltered(){
+  return dfFilter(petrolEntries()).filter(function(e){
+    return !petrolVehicleFilter||String(e.vehicle||'').trim()===petrolVehicleFilter;
+  });
+}
+function petrolBuckets(list,r){
+  var from=r.from||todayStr(), to=r.to||todayStr();
+  if(from>to){ var tmp=from; from=to; to=tmp; }
+  var days=Math.max(1,daysBetween(from,to)+1), buckets=[],i;
+  if(days<=7){
+    for(i=0;i<days;i++){ var ds=addDays(from,i);
+      buckets.push({label:weekdayCode(ds),from:ds,to:ds,amount:0}); }
+  }else if(days<=70){
+    for(i=0;i<days;i+=7){
+      buckets.push({label:'W'+(buckets.length+1),from:addDays(from,i),
+        to:addDays(from,Math.min(days-1,i+6)),amount:0}); }
+  }else{
+    var key=from.slice(0,7), endKey=to.slice(0,7), guard=0;
+    while(key<=endKey&&guard<36){
+      var last=new Date(parseInt(key.slice(0,4),10),parseInt(key.slice(5,7),10),0).getDate();
+      buckets.push({label:monthLabel(key).slice(0,3),
+        from:key+'-01',to:key+'-'+String(last).padStart(2,'0'),amount:0});
+      key=shiftMonth(key,1); guard++;
+    }
+    if(buckets.length>12){
+      var chunk=Math.ceil(days/12); buckets=[];
+      for(i=0;i<days;i+=chunk){
+        buckets.push({label:fmtDate(addDays(from,i)).replace(/ \d{4}$/,''),
+          from:addDays(from,i),to:addDays(from,Math.min(days-1,i+chunk-1)),amount:0}); }
+    }
+  }
+  list.forEach(function(e){
+    for(var j=0;j<buckets.length;j++){
+      if(e.date>=buckets[j].from&&e.date<=buckets[j].to){
+        buckets[j].amount+=e.amount||0; break; }
+    }
+  });
+  buckets.forEach(function(b){ b.amount=Math.round(b.amount*100)/100; });
+  return buckets;
+}
+function petrolHtml(){
+  var r=dateRange();
+  var vehicles=petrolVehicleList();
+  if(petrolVehicleFilter&&vehicles.indexOf(petrolVehicleFilter)<0) petrolVehicleFilter='';
+  var list=petrolFiltered().map(function(e,i){return {e:e,i:i};})
+    .sort(function(a,b){return a.e.date<b.e.date?1:a.e.date>b.e.date?-1:b.i-a.i;})
+    .map(function(x){return x.e;});
+  var st=petrolStats(list);
+  /* pichla utna hi period, Daily Expenses jaisa muqabla */
+  var days=(r.from&&r.to)?Math.max(1,daysBetween(r.from,r.to)+1):1;
+  var prevTotal=0, prevLabel='yesterday';
+  if(r.from){
+    var prevTo=addDays(r.from,-1), prevFrom=addDays(prevTo,-(days-1));
+    prevTotal=petrolStats(petrolEntries().filter(function(e){
+      return inRange(e.date||'',prevFrom,prevTo)&&
+        (!petrolVehicleFilter||String(e.vehicle||'').trim()===petrolVehicleFilter);
+    })).total;
+    prevLabel=dateFilter.preset==='today'?'yesterday':
+      dateFilter.preset==='month'?'last month':
+      dateFilter.preset==='year'?'last year':'previous period';
+  }
+  var vsHtml='';
+  if(prevTotal>0.005){
+    var diffPct=Math.round(Math.abs(st.total-prevTotal)/prevTotal*100);
+    vsHtml=st.total<prevTotal-0.005
+      ? '<span class="dexp-vs good">\u2198 '+diffPct+'% less than '+prevLabel+'</span>'
+      : st.total>prevTotal+0.005
+      ? '<span class="dexp-vs bad">\u2197 '+diffPct+'% more than '+prevLabel+'</span>'
+      : '<span class="dexp-vs">Same as '+prevLabel+'</span>';
+  }else if(st.total>0.005){
+    vsHtml='<span class="dexp-vs">No petrol '+prevLabel+'</span>';
+  }
+  var buckets=petrolBuckets(list,r);
+  var maxAmt=buckets.reduce(function(a,b){return Math.max(a,b.amount);},0);
+  var avgAmt=buckets.length?st.total/buckets.length:0;
+  var chartTitle=dateFilter.preset==='today'?'Petrol Expense Today':
+    days<=7?'Petrol Expense \u00b7 Daily':
+    days<=70?'Petrol Expense \u00b7 Weekly':'Petrol Expense \u00b7 Monthly';
+  /* top station + best mileage */
+  var byStation={};
+  list.forEach(function(e){
+    var name=String(e.paidTo||'').trim()||'Petrol';
+    if(!byStation[name]) byStation[name]={name:name,count:0,amount:0};
+    byStation[name].count++; byStation[name].amount+=e.amount||0;
+  });
+  var topStation=Object.keys(byStation).map(function(k){return byStation[k];})
+    .sort(function(a,b){return b.count-a.count||b.amount-a.amount;})[0]||null;
+  var bestKm=list.filter(function(e){return num(e.km)>0;})
+    .sort(function(a,b){return num(b.km)-num(a.km);})[0]||null;
+  var vehicleChips=vehicles.length
+    ? '<div class="chips" style="margin:0 0 12px" role="group" aria-label="Vehicle filter">' +
+      '<button type="button" class="chip'+(!petrolVehicleFilter?' active':'')+
+        '" onclick="petrolVehicleFilter=\'\';render()">All Vehicles</button>' +
+      vehicles.map(function(v){
+        return '<button type="button" class="chip'+(petrolVehicleFilter===v?' active':'')+
+          '" data-v="'+esc(v)+'" onclick="petrolVehicleFilter=this.dataset.v;render()">'+esc(v)+'</button>';
+      }).join('') + '</div>'
+    : '';
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Vehicle Petrol Report</h1>' +
+    '<button class="btn magenta" onclick="petrolForm()">+ Add</button></div>' +
+    '<p class="muted small" style="margin:4px 2px 10px">Petrol Expense &amp; Mileage'+
+      (petrolVehicleFilter?' \u00b7 '+esc(petrolVehicleFilter):'')+'</p>' +
+    dateFilterBar() + vehicleChips +
+    '<div class="dexp-hero"><div class="dexp-hero-main">' +
+      '<span class="lbl">Total Petrol Expense \u00b7 '+esc(r.short)+' '+icon('fuel')+'</span>' +
+      '<div class="amt"><small>AED</small> '+money(st.total).replace('AED ','')+'</div>' +
+      vsHtml + '</div>' +
+    '<div class="dexp-hero-stats">' +
+      '<span class="dexp-hero-stat"><span class="k">Fuel Filled</span>' +
+        '<span class="v">'+petrolNum(st.litres)+' L</span></span>' +
+      '<span class="dexp-hero-stat"><span class="k">Refuels</span>' +
+        '<span class="v">'+st.count+'</span></span>' +
+      '<span class="dexp-hero-stat"><span class="k">Cost / km</span>' +
+        '<span class="v gold">'+(st.costPerKm!=null?money(st.costPerKm):'\u2014')+'</span></span>' +
+    '</div></div>' +
+    '<div class="vpet-kpis">' +
+      '<div class="vpet-kpi"><span class="ic">'+icon('route')+'</span>' +
+        '<span class="k">Total Distance</span>' +
+        '<span class="v">'+petrolNum(st.km)+' <small>km</small></span>' +
+        '<span class="s">'+esc(r.short)+'</span></div>' +
+      '<div class="vpet-kpi"><span class="ic">'+icon('drop')+'</span>' +
+        '<span class="k">Avg. Consumption</span>' +
+        '<span class="v">'+(st.avgConsumption!=null?st.avgConsumption.toFixed(1):'\u2014')+
+          ' <small>L/100km</small></span>' +
+        '<span class="s">'+(st.kmPerLitre!=null?st.kmPerLitre.toFixed(1)+' km/litre':'Add litres + KM')+'</span></div>' +
+      '<div class="vpet-kpi"><span class="ic">'+icon('fuel')+'</span>' +
+        '<span class="k">Petrol Rate</span>' +
+        '<span class="v">'+(st.pricePerLitre!=null?money(st.pricePerLitre):'\u2014')+'</span>' +
+        '<span class="s">per litre avg</span></div>' +
+    '</div>' +
+    '<div class="vpet-chart" role="img" aria-label="'+esc(chartTitle)+', total '+money(st.total)+
+      (buckets.length?', highest '+money(maxAmt):'')+'">' +
+      '<div class="vpet-chart-head"><span class="t">'+esc(chartTitle)+' <b>'+money(st.total)+'</b></span>' +
+      '<span class="avg">Avg '+money(avgAmt)+'</span></div>' +
+      '<div class="vpet-bars">' + buckets.map(function(b){
+        var pct=maxAmt>0?Math.max(3,Math.round(b.amount/maxAmt*100)):3;
+        var isMax=maxAmt>0&&b.amount>=maxAmt-0.005;
+        return '<div class="vpet-bar-wrap">' +
+          (isMax?'<span class="vpet-bar-val max">'+moneyShort(b.amount)+'</span>'
+                :(b.amount>0?'<span class="vpet-bar-val">'+moneyShort(b.amount).replace('AED ','')+'</span>':'')) +
+          '<div class="vpet-bar'+(isMax?' max':(b.amount>0&&b.amount<maxAmt*0.55?' light':''))+
+            '" style="height:'+pct+'%"></div></div>';
+      }).join('') + '</div>' +
+      '<div class="vpet-bar-lbls">'+buckets.map(function(b){
+        return '<span>'+esc(b.label)+'</span>'; }).join('')+'</div>' +
+    '</div>' +
+    '<div class="vpet-facts">' +
+      '<div class="vpet-fact"><span class="k">'+icon('pin')+'Top Station</span>' +
+        '<span class="v">'+esc(topStation?topStation.name:'\u2014')+'</span>' +
+        '<span class="s">'+(topStation?topStation.count+' visit'+(topStation.count===1?'':'s')+' \u00b7 '+money(topStation.amount):'No refuel yet')+'</span></div>' +
+      '<div class="vpet-fact"><span class="k">'+icon('route')+'Best Mileage</span>' +
+        '<span class="v">'+(bestKm?petrolNum(bestKm.km)+' km':'\u2014')+'</span>' +
+        '<span class="s">'+(bestKm?'on one fill \u00b7 '+fmtDate(bestKm.date):'Add KM to see')+'</span></div>' +
+      '<div class="vpet-fact"><span class="k">'+icon('wallet')+'Avg / Refuel</span>' +
+        '<span class="v">'+(st.count?money(st.total/st.count):'\u2014')+'</span>' +
+        '<span class="s">'+st.count+' refuel'+(st.count===1?'':'s')+' \u00b7 '+esc(r.short)+'</span></div>' +
+    '</div>' +
+    '<div class="dexp-sec"><span class="t">Recent Refuels</span>' +
+      '<button type="button" class="add" onclick="petrolForm()">'+icon('plus')+'Add</button></div>' +
+    '<div class="dexp-list">' +
+    (list.length?list.map(function(e){
+      var cons=(num(e.km)>0&&num(e.litres)>0)?num(e.litres)/num(e.km)*100:null;
+      var sub=[fmtDate(e.date),e.vehicle||'',
+        num(e.litres)>0?petrolNum(e.litres)+' L':'',
+        num(e.km)>0?petrolNum(e.km)+' km':'',e.method||'']
+        .filter(function(x){return x;}).join(' \u00b7 ');
+      return '<div class="dexp-row">' +
+        '<span class="ic c0">'+icon('fuel')+'</span>' +
+        '<button type="button" class="main" onclick="petrolForm(\''+e.id+'\')" ' +
+          'aria-label="Edit petrol entry, '+esc(e.paidTo||'Petrol')+', '+money(e.amount)+', '+esc(sub)+'">' +
+          '<span class="nm">'+esc(e.paidTo||'Petrol')+'</span>' +
+          '<span class="sb">'+esc(sub)+(e.note?' \u00b7 '+esc(e.note):'')+'</span></button>' +
+        '<span class="vpet-amt"><span class="amt"><small>AED</small> '+
+          money(e.amount).replace('AED ','')+'</span>' +
+          (cons!=null?'<br><span class="vpet-chip">'+cons.toFixed(1)+' L/100km</span>':'') +
+        '</span>' +
+        '<span class="acts">' +
+          '<button type="button" class="del" onclick="deleteRecord(\'expense\',\''+e.id+'\')" ' +
+            'aria-label="Delete petrol entry '+money(e.amount)+'">'+icon('trash')+'</button>' +
+        '</span></div>';
+    }).join('')
+    :'<div class="empty" style="margin:0;border:none;box-shadow:none">' +
+      '<div class="big">No petrol entries in this period</div>'+esc(r.label)+
+      '<br>Tap Add Petrol Entry below \u2014 amount, litres, KM.</div>') +
+    '</div>' +
+    '<p class="muted small" style="margin:0 2px 10px">All time petrol: <b>'+
+      money(petrolStats(petrolEntries()).total)+'</b> \u00b7 '+
+      petrolEntries().length+' entries \u00b7 counted in Cash Statement Expenses</p>' +
+    '<div class="actions pdf-bar">' +
+      '<button type="button" class="btn magenta pdf" onclick="petrolPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(petrolWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
+    '<button type="button" class="dexp-add" onclick="petrolForm()">' +
+      '<span class="plus">'+icon('plus')+'</span>' +
+      '<span class="tx">Add Petrol Entry</span><span class="chev">\u203a</span></button>';
+}
+function petrolForm(id){
+  var e=id?S.expenses.find(function(x){return x.id===id;}):null;
+  var last=e?null:petrolEntries().slice(-1)[0];
+  var def=e||last||{};
+  var vehicles=vehicleNames().slice();
+  if(def.vehicle&&vehicles.indexOf(def.vehicle)<0) vehicles.unshift(def.vehicle);
+  var stations=['ADNOC','ENOC','Emarat','Shell','EPPCO'];
+  petrolEntries().forEach(function(x){
+    var n=String(x.paidTo||'').trim();
+    if(n&&stations.indexOf(n)<0) stations.push(n);
+  });
+  openSheet('<h2>'+(e?'Edit Petrol Entry':'Add Petrol Entry')+'</h2><div class="sub">'+
+    'Amount, litres, KM \u2014 mileage calculates automatic</div><form id="petrol-form">' +
+    '<div class="field-row">' +
+      field('Amount (AED) *','<input name="amount" id="pet-amount" type="number" step="0.01" min="0" inputmode="decimal" required value="'+(e?e.amount:'')+'" placeholder="e.g. 185" />') +
+      field('Litres','<input name="litres" id="pet-litres" type="number" step="0.1" min="0" inputmode="decimal" value="'+(e&&num(e.litres)>0?e.litres:'')+'" placeholder="e.g. 45.2" />') +
+    '</div><div class="field-row">' +
+      field('KM Driven','<input name="km" id="pet-km" type="number" step="1" min="0" inputmode="numeric" value="'+(e&&num(e.km)>0?e.km:'')+'" placeholder="e.g. 312" />','KM driven since last fill') +
+      field('Date','<input name="date" type="date" value="'+(e?e.date:todayStr())+'" />') +
+    '</div><div class="field-row">' +
+      field('Petrol Station','<input name="paidTo" list="pet-stations" value="'+esc(e?e.paidTo||'':def.paidTo||'')+'" placeholder="e.g. ADNOC" autocomplete="off" />'+
+        '<datalist id="pet-stations">'+stations.map(function(n){return '<option value="'+esc(n)+'"></option>';}).join('')+'</datalist>') +
+      field('Vehicle',vehicles.length
+        ? '<select name="vehicle">'+nameOptions(vehicles,def.vehicle||'','Select vehicle')+'</select>'
+        : '<input name="vehicle" value="'+esc(def.vehicle||'')+'" placeholder="Vehicle name / number" />') +
+    '</div><div class="field-row">' +
+      field('Method','<select name="method">'+['Cash','Bank Transfer','Card','Cheque'].map(function(m){return '<option'+((def.method||'Cash')===m?' selected':'')+'>'+m+'</option>';}).join('')+'</select>') +
+      field('Note','<input name="note" value="'+esc(e?e.note||'':'')+'" placeholder="Optional" />') +
+    '</div>' +
+    '<div class="calc-box" id="petrol-calc"></div>' +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
+    '<button class="btn magenta" type="submit">SAVE PETROL</button></div></form>');
+  function calc(){
+    var amt=num(document.getElementById('pet-amount').value);
+    var lit=num(document.getElementById('pet-litres').value);
+    var km=num(document.getElementById('pet-km').value);
+    var parts=[];
+    if(amt>0&&lit>0) parts.push(money(amt/lit)+' / litre');
+    if(lit>0&&km>0) parts.push((lit/km*100).toFixed(1)+' L/100km \u00b7 '+(km/lit).toFixed(1)+' km/litre');
+    if(amt>0&&km>0) parts.push(money(amt/km)+' / km');
+    document.getElementById('petrol-calc').textContent=parts.length
+      ? parts.join('  \u00b7  ')
+      : 'Type litres and KM \u2014 mileage will calculate automatic.';
+  }
+  ['pet-amount','pet-litres','pet-km'].forEach(function(cid){
+    document.getElementById(cid).addEventListener('input',calc);
+  });
+  calc();
+  if(!e){ var amtEl=document.getElementById('pet-amount'); if(amtEl) amtEl.focus(); }
+  document.getElementById('petrol-form').addEventListener('submit',function(ev){
+    ev.preventDefault(); var d=formData(ev.target), amount=num(d.amount);
+    if(amount<=0){ toast('Enter amount'); return; }
+    var date=d.date||todayStr();
+    var litres=Math.max(0,Math.round(num(d.litres)*10)/10);
+    var km=Math.max(0,Math.round(num(d.km)*10)/10);
+    if(e){
+      if(e.method==='Cash') removeCashMatch('Expense: '+e.category,e.amount,e.date,e.paidTo||'');
+      Object.assign(e,{category:'Petrol',amount:amount,date:date,method:d.method,
+        paidTo:d.paidTo,vehicle:d.vehicle,note:d.note,litres:litres,km:km});
+      logAudit('Edited','Petrol Entry',(e.paidTo||'Petrol')+' \u00b7 '+money(amount));
+    }else{
+      e={id:uid(),category:'Petrol',amount:amount,date:date,method:d.method,
+        paidTo:d.paidTo,vehicle:d.vehicle,note:d.note,litres:litres,km:km};
+      S.expenses.push(e);
+      logAudit('Created','Petrol Entry',(e.paidTo||'Petrol')+' \u00b7 '+money(amount));
+    }
+    if(d.method==='Cash') addCash(date,'out',amount,'Expense: Petrol',d.paidTo||d.note||'');
+    save(); render(); toast('Petrol entry saved');
+    var cons=(km>0&&litres>0)?(litres/km*100).toFixed(1)+' L/100km':'-';
+    receiptSheet('Petrol Receipt',(e.paidTo||'Petrol')+' \u00b7 '+fmtDate(date),
+      [['Date',fmtDate(date)],['Amount',money(amount)],
+       ['Litres',litres>0?petrolNum(litres)+' L':'-'],
+       ['KM Driven',km>0?petrolNum(km)+' km':'-'],
+       ['Consumption',cons],['Vehicle',e.vehicle||'-'],['Method',e.method]],
+      {title:'Petrol Receipt',subtitle:fmtDate(date),
+       meta:[['Station',e.paidTo||'Petrol'],['Vehicle',e.vehicle||'-'],
+             ['Litres',litres>0?petrolNum(litres)+' L':'-'],
+             ['KM Driven',km>0?petrolNum(km)+' km':'-'],['Consumption',cons]],
+       head:['Detail','Amount'],widths:[3,1.4],align:['left','right'],
+       rows:[['Petrol'+(e.paidTo?' - '+e.paidTo:''),money(amount)]],
+       totals:[['Amount',money(amount)],['Cash in Hand',money(cashInHand())]]},
+      'NahrAlFirdous-Petrol-'+date+'.pdf');
+  });
+}
+function petrolPdf(mode){
+  var r=dateRange(), st=petrolStats(petrolFiltered());
+  var list=st.list.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  genericPdf('Vehicle Petrol Report - '+r.label,
+    ['Date','Station','Vehicle','Litres','KM','Amount'],
+    [1.1,1.5,1.5,0.9,0.9,1.1],['left','left','left','right','right','right'],
+    list.map(function(e){return [fmtDate(e.date),e.paidTo||'Petrol',e.vehicle||'-',
+      num(e.litres)>0?petrolNum(e.litres)+' L':'-',
+      num(e.km)>0?petrolNum(e.km)+' km':'-',money(e.amount)];}),
+    [['Total Petrol Expense ('+r.short+')',money(st.total)],
+     ['Fuel Filled',petrolNum(st.litres)+' L'],
+     ['Total Distance',petrolNum(st.km)+' km'],
+     ['Refuels',String(st.count)],
+     ['Avg. Consumption',st.avgConsumption!=null?st.avgConsumption.toFixed(1)+' L/100km':'-'],
+     ['Mileage',st.kmPerLitre!=null?st.kmPerLitre.toFixed(1)+' km/litre':'-'],
+     ['Cost / km',st.costPerKm!=null?money(st.costPerKm):'-']],
+    'NahrAlFirdous-VehiclePetrol-'+todayStr()+'.pdf',mode,
+    [['Period',r.label],['Records',String(list.length)],
+     ['Vehicle',petrolVehicleFilter||'All Vehicles']]);
+}
+function petrolWhatsAppHref(){
+  var r=dateRange(), st=petrolStats(petrolFiltered());
+  var lines=['*'+S.settings.business+' \u2014 Vehicle Petrol Report*',r.label,'',
+    'Total Petrol Expense: '+money(st.total),
+    'Fuel Filled: '+petrolNum(st.litres)+' L',
+    'Total Distance: '+petrolNum(st.km)+' km',
+    'Refuels: '+st.count];
+  if(st.avgConsumption!=null) lines.push('Avg. Consumption: '+st.avgConsumption.toFixed(1)+' L/100km');
+  if(st.kmPerLitre!=null) lines.push('Mileage: '+st.kmPerLitre.toFixed(1)+' km/litre');
+  if(st.costPerKm!=null) lines.push('Cost / km: '+money(st.costPerKm));
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+
+/* ---------- area sale report (feature 72) ----------
+   Jawad ke chune hue design jaisa: Total Sales / Bills / Avg Bill /
+   Active Areas card, Sales by Area donut + share, Sales Trend
+   chart, Area-wise Performance ranking bar ke saath.
+   Sale wohi hai jo baaki app me hai: bill total (s.total) ka sum,
+   customer ke area ke hisaab se. Sirf 72 add hai, 71 nahi. */
+function areaSaleStats(from,to){
+  var r=(from!==undefined)?{from:from,to:to}:dateRange();
+  var sales=visibleSales().filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  var groups={};
+  sales.forEach(function(x){
+    var c=custById(x.customerId);
+    var name=(c&&String(c.area||'').trim())?String(c.area).trim():'No area';
+    if(!groups[name]) groups[name]={name:name,bills:0,bottles:0,total:0,cust:{}};
+    var g=groups[name];
+    g.bills++; g.bottles+=x.qty||0; g.total+=x.total||0;
+    if(x.customerId) g.cust[x.customerId]=1;
+  });
+  var total=Math.round(sumBy(sales,function(x){return x.total||0;})*100)/100;
+  var rows=Object.keys(groups).map(function(k){
+    var g=groups[k];
+    g.total=Math.round(g.total*100)/100;
+    g.customers=Object.keys(g.cust).length; delete g.cust;
+    g.share=total>0?g.total/total*100:0;
+    g.avgBill=g.bills?g.total/g.bills:0;
+    return g;
+  }).sort(function(a,b){return b.total-a.total||b.bills-a.bills;});
+  var custSet={};
+  sales.forEach(function(x){ if(x.customerId) custSet[x.customerId]=1; });
+  return {range:r,sales:sales,rows:rows,total:total,bills:sales.length,
+    bottles:sumBy(sales,function(x){return x.qty||0;}),
+    customers:Object.keys(custSet).length,
+    avgBill:sales.length?total/sales.length:0};
+}
+function areaSalePrevStats(r){
+  var days=(r.from&&r.to)?Math.max(1,daysBetween(r.from,r.to)+1):1;
+  if(!r.from) return {stats:null,label:'previous period'};
+  var prevTo=addDays(r.from,-1), prevFrom=addDays(prevTo,-(days-1));
+  return {stats:areaSaleStats(prevFrom,prevTo),
+    label:dateFilter.preset==='today'?'yesterday':
+      dateFilter.preset==='month'?'last month':
+      dateFilter.preset==='year'?'last year':'previous period'};
+}
+function areaChangeHtml(cur,prev,label){
+  if(prev==null||prev<=0.005)
+    return cur>0.005?'<span class="asale-chg flat">No sale '+esc(label)+'</span>':'';
+  var pct=Math.round(Math.abs(cur-prev)/prev*100);
+  if(cur>prev+0.005) return '<span class="asale-chg up">\u25b2 '+pct+'% vs '+esc(label)+'</span>';
+  if(cur<prev-0.005) return '<span class="asale-chg down">\u25bc '+pct+'% vs '+esc(label)+'</span>';
+  return '<span class="asale-chg flat">Same as '+esc(label)+'</span>';
+}
+function openAreaCustomers(name){
+  custFilter.area=(name==='No area')?'':name;
+  custFilter.day='all'; custFilter.q='';
+  go('customers');
+}
+function areaSaleHtml(){
+  var r=dateRange(), st=areaSaleStats(), prev=areaSalePrevStats(r);
+  var prevByArea={};
+  if(prev.stats) prev.stats.rows.forEach(function(g){ prevByArea[g.name]=g.total; });
+  var colors=['#0A5C46','#2A8A6E','#C9A227','#E3C565','#93B8A6'];
+  /* donut: top 4 area + Others */
+  var donutRows=st.rows.slice(0,4).map(function(g,i){
+    return {name:g.name,total:g.total,share:g.share,color:colors[i]}; });
+  if(st.rows.length>4){
+    var others=st.rows.slice(4);
+    var oTotal=sumBy(others,function(g){return g.total;});
+    donutRows.push({name:'Others',total:oTotal,
+      share:st.total>0?oTotal/st.total*100:0,color:colors[4]});
+  }
+  var acc=0, segs=donutRows.map(function(g){
+    var from=acc; acc+=g.share;
+    return g.color+' '+from.toFixed(1)+'% '+acc.toFixed(1)+'%';
+  });
+  var donutBg=st.total>0?'conic-gradient('+segs.join(',')+')':'#E7DCCF';
+  var buckets=petrolBuckets(st.sales.map(function(x){
+    return {date:x.date,amount:x.total||0}; }),r);
+  var maxAmt=buckets.reduce(function(a,b){return Math.max(a,b.amount);},0);
+  var trendTitle=dateFilter.preset==='today'?'Sales Trend Today':
+    buckets.length&&buckets[0].label.indexOf('W')===0?'Sales Trend \u00b7 Weekly':
+    (r.from&&r.to&&daysBetween(r.from,r.to)<=6)?'Sales Trend \u00b7 Daily':'Sales Trend \u00b7 Monthly';
+  var maxArea=st.rows.length?st.rows[0].total:0;
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Area Sale Report</h1>' +
+    '<button class="btn magenta" onclick="areaSalePdf(\'download\')">'+icon('pdf')+' PDF</button></div>' +
+    '<p class="muted small" style="margin:4px 2px 10px">Sales Performance by Area \u00b7 All Areas</p>' +
+    dateFilterBar() +
+    '<div class="asale-kpis">' +
+      '<div class="asale-kpi dark"><span class="k">Total Sales '+icon('wallet')+'</span>' +
+        '<span class="v"><small>AED</small> '+money(st.total).replace('AED ','')+'</span>' +
+        areaChangeHtml(st.total,prev.stats?prev.stats.total:null,prev.label) + '</div>' +
+      '<div class="asale-kpi"><span class="k">Total Bills '+icon('receipt')+'</span>' +
+        '<span class="v">'+st.bills+'</span>' +
+        areaChangeHtml(st.bills,prev.stats?prev.stats.bills:null,prev.label) +
+        '<span class="s">'+st.bottles+' bottles \u00b7 '+st.customers+' customers</span></div>' +
+      '<div class="asale-kpi"><span class="k">Avg. Bill Value '+icon('profit')+'</span>' +
+        '<span class="v">'+money(st.avgBill)+'</span>' +
+        areaChangeHtml(st.avgBill,prev.stats?prev.stats.avgBill:null,prev.label) + '</div>' +
+      '<div class="asale-kpi"><span class="k">Active Areas '+icon('pin')+'</span>' +
+        '<span class="v">'+st.rows.length+' <small>Areas</small></span>' +
+        '<span class="s">'+esc(r.short)+' with sale</span></div>' +
+    '</div>' +
+    '<div class="asale-card"><div class="asale-card-head">' +
+      '<span class="t">Sales by Area</span><span class="avg">Share %</span></div>' +
+      (st.rows.length
+        ? '<div class="asale-donut-row">' +
+            '<div class="asale-donut" style="background:'+donutBg+'" role="img" ' +
+              'aria-label="Sales by area donut, total '+money(st.total)+'">' +
+              '<span class="hole"><small>AED</small><b>'+moneyShort(st.total).replace('AED ','')+
+              '</b><small>Total</small></span></div>' +
+            '<div class="asale-legend">' + donutRows.map(function(g){
+              return '<div class="asale-leg"><span class="dot" style="background:'+g.color+'"></span>' +
+                '<span class="nm">'+esc(g.name)+'</span>' +
+                '<span class="amt">'+money(g.total)+'<small>'+g.share.toFixed(1)+'%</small></span></div>';
+            }).join('') + '</div></div>'
+        : '<div class="empty" style="margin:0;border:none;box-shadow:none">' +
+            '<div class="big">No sale in this period</div>'+esc(r.label)+'</div>') +
+    '</div>' +
+    '<div class="vpet-chart" role="img" aria-label="'+esc(trendTitle)+', total '+money(st.total)+'">' +
+      '<div class="vpet-chart-head"><span class="t">'+esc(trendTitle)+' <b>'+money(st.total)+'</b></span>' +
+      '<span class="avg">'+esc(r.short)+'</span></div>' +
+      '<div class="vpet-bars">' + buckets.map(function(b){
+        var pct=maxAmt>0?Math.max(3,Math.round(b.amount/maxAmt*100)):3;
+        var isMax=maxAmt>0&&b.amount>=maxAmt-0.005;
+        return '<div class="vpet-bar-wrap">' +
+          (isMax?'<span class="vpet-bar-val max">'+moneyShort(b.amount)+'</span>'
+                :(b.amount>0?'<span class="vpet-bar-val">'+moneyShort(b.amount).replace('AED ','')+'</span>':'')) +
+          '<div class="vpet-bar'+(isMax?' max':(b.amount>0&&b.amount<maxAmt*0.55?' light':''))+
+            '" style="height:'+pct+'%"></div></div>';
+      }).join('') + '</div>' +
+      '<div class="vpet-bar-lbls">'+buckets.map(function(b){
+        return '<span>'+esc(b.label)+'</span>'; }).join('')+'</div>' +
+    '</div>' +
+    '<div class="dexp-sec"><span class="t">Area-wise Performance</span>' +
+      '<span class="small muted" style="font-weight:700">'+esc(r.label)+'</span></div>' +
+    '<div class="dexp-list">' +
+    (st.rows.length?st.rows.map(function(g,i){
+      var barPct=maxArea>0?Math.max(3,Math.round(g.total/maxArea*100)):3;
+      var chg=areaChangeHtml(g.total,prevByArea[g.name]!=null?prevByArea[g.name]:0,prev.label);
+      return '<button type="button" class="asale-row" data-area="'+esc(g.name)+'" ' +
+          'onclick="openAreaCustomers(this.dataset.area)" ' +
+          'aria-label="'+esc(g.name)+' area, '+money(g.total)+', '+g.bills+' bills, '+
+            g.share.toFixed(1)+' percent share. Tap to see customers">' +
+        '<span class="asale-rank'+(i===1?' gold':'')+'">'+(i+1)+'</span>' +
+        '<span class="asale-main"><span class="nm">'+esc(g.name)+'</span>' +
+          '<span class="sb">'+g.bills+' bill'+(g.bills===1?'':'s')+' \u00b7 '+g.bottles+
+            ' bottles \u00b7 '+g.customers+' customer'+(g.customers===1?'':'s')+'</span>' +
+          '<span class="asale-bar"><i style="width:'+barPct+'%"></i></span></span>' +
+        '<span class="asale-amt"><span class="amt">'+money(g.total)+'</span>' +
+          '<span class="share">'+g.share.toFixed(1)+'% share</span>'+chg+'</span>' +
+      '</button>';
+    }).join('')
+    :'<div class="empty" style="margin:0;border:none;box-shadow:none">' +
+      '<div class="big">No area sale yet</div>Add a sale and the area account will show here.</div>') +
+    '</div>' +
+    '<p class="muted small" style="margin:0 2px 10px">Tap an area to open its customers \u00b7 '+
+      'Total Sale '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles</p>' +
+    '<div class="actions pdf-bar">' +
+      '<button type="button" class="btn magenta pdf" onclick="areaSalePdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(areaSaleWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>';
+}
+function areaSalePdf(mode){
+  var r=dateRange(), st=areaSaleStats();
+  genericPdf('Area Sale Report - '+r.label,
+    ['Area','Bills','Bottles','Customers','Share','Sales'],
+    [1.8,0.8,0.9,1,0.8,1.2],['left','right','right','right','right','right'],
+    st.rows.map(function(g){return [g.name,g.bills,g.bottles,g.customers,
+      g.share.toFixed(1)+'%',money(g.total)];}),
+    [['Total Sales ('+r.short+')',money(st.total)],
+     ['Total Bills',String(st.bills)],
+     ['Total Bottles',String(st.bottles)],
+     ['Avg. Bill Value',money(st.avgBill)],
+     ['Active Areas',String(st.rows.length)]],
+    'NahrAlFirdous-AreaSale-'+todayStr()+'.pdf',mode,
+    [['Period',r.label],['Areas',String(st.rows.length)]]);
+}
+function areaSaleWhatsAppHref(){
+  var r=dateRange(), st=areaSaleStats();
+  var lines=['*'+S.settings.business+' \u2014 Area Sale Report*',r.label,'',
+    'Total Sales: '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles',''];
+  st.rows.forEach(function(g,i){
+    lines.push((i+1)+'. '+g.name+': '+money(g.total)+' ('+g.share.toFixed(1)+'%, '+g.bills+' bills)');
+  });
+  if(!st.rows.length) lines.push('No sale in this period.');
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 
 /* ---------- complaints, service requests & dispenser service ---------- */
