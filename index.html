@@ -3314,6 +3314,154 @@ header.topbar .brand .name,header.topbar .brand .sub{overflow:hidden;text-overfl
 @media(min-width:700px){
   .rf-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* ---------- SUPPLIER DESIGN (Jawad: esa banao) ----------
+   Dark emerald + gold hero (TO PAY AMOUNT + Pay Now), 3 card
+   (To Pay / Pay Company / New Refill), Pay Amount + chips,
+   Supplier Wallet, company select card, Confirm Payment,
+   Recent Transactions. Sab number asli data se. */
+.sup2-hero{position:relative;overflow:hidden;background:linear-gradient(150deg,#0A5C5C,#063B3B 58%,#042E2E);
+  color:#fff;border:1.5px solid #C9A227;border-radius:24px;padding:18px 16px 16px;
+  margin:2px 0 14px;box-shadow:0 14px 30px rgba(6,59,59,.35)}
+.sup2-hero::after{content:'';position:absolute;right:-46px;top:-46px;width:150px;height:150px;
+  border:1.5px solid rgba(232,180,140,.28);border-radius:50%;
+  box-shadow:0 0 0 18px rgba(232,180,140,.05),0 0 0 38px rgba(232,180,140,.04)}
+.sup2-hero-top{display:flex;justify-content:space-between;align-items:center;gap:10px;position:relative;z-index:1}
+.sup2-label{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;
+  letter-spacing:.14em;color:#F3D9A4;min-width:0}
+.sup2-label .ic{flex:none;width:34px;height:34px;border:1.5px solid rgba(232,180,140,.75);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;color:#F3D9A4}
+.sup2-label .ic svg{width:18px;height:18px}
+.sup2-due{display:inline-flex;align-items:center;gap:6px;flex:none;
+  border:1px solid rgba(232,180,140,.7);color:#F3D9A4;border-radius:99px;
+  padding:5px 11px;font-size:12px;font-weight:700;white-space:nowrap}
+.sup2-due svg{width:14px;height:14px;flex:none}
+.sup2-amount{text-align:center;font-size:clamp(38px,11vw,54px);font-weight:800;line-height:1.1;
+  margin:10px 0 14px;font-variant-numeric:tabular-nums;position:relative;z-index:1;overflow-wrap:anywhere}
+.sup2-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;z-index:1}
+.sup2-stat{text-align:center;padding:0 6px;min-width:0}
+.sup2-stat+.sup2-stat{border-left:1px solid rgba(255,255,255,.28)}
+.sup2-stat .k{display:block;font-size:11.5px;font-weight:600;color:#CDE6E1;line-height:1.3}
+.sup2-stat .v{display:block;font-size:16.5px;font-weight:800;line-height:1.3;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sup2-paynow{display:flex;align-items:center;justify-content:center;gap:11px;
+  width:min(300px,88%);min-height:54px;margin:15px auto 2px;border-radius:14px;position:relative;z-index:1;
+  background:linear-gradient(180deg,#F0C98F,#D9A44A);color:#063B3B;
+  font-size:18px;font-weight:800;box-shadow:0 10px 22px rgba(0,0,0,.28);
+  touch-action:manipulation}
+.sup2-paynow .arr{flex:none;width:30px;height:30px;border-radius:50%;background:#063B3B;color:#F3D9A4;
+  display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+.sup2-paynow:disabled{opacity:.5;box-shadow:none}
+.sup2-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 4px}
+.sup2-act{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);
+  padding:14px 12px;text-align:left;min-height:134px;display:flex;flex-direction:column;min-width:0;
+  touch-action:manipulation}
+.sup2-act.dark{background:linear-gradient(160deg,#0A5C5C,#063B3B);color:#fff;border-color:#063B3B}
+.sup2-act .ic{position:relative;flex:none;width:46px;height:46px;border-radius:50%;
+  background:linear-gradient(150deg,#0A5C5C,#063B3B);color:#F3D9A4;
+  display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.sup2-act.dark .ic{background:rgba(255,255,255,.08);border:1.5px solid rgba(232,180,140,.8)}
+.sup2-act .ic svg{width:23px;height:23px}
+.sup2-act .ic .plus{position:absolute;right:-2px;bottom:-2px;width:17px;height:17px;border-radius:50%;
+  background:#D9A44A;color:#063B3B;font-size:13px;font-weight:800;line-height:17px;text-align:center}
+.sup2-act .t{display:block;font-size:15.5px;font-weight:800;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
+.sup2-act.dark .t{color:#fff}
+.sup2-act .s{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.35;margin-top:3px}
+.sup2-act.dark .s{color:#CDE6E1}
+.sup2-act .arr{margin-top:auto;padding-top:8px;color:var(--gold);font-size:17px;font-weight:800;line-height:1}
+.sup2-act.dark .arr{color:#F3D9A4}
+.sup2-sec{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:19px 2px 10px;scroll-margin-top:82px}
+#sup-refill-data{scroll-margin-top:82px}
+.sup2-sec .t{position:relative;font-size:19px;font-weight:800;color:var(--navy);padding-bottom:5px;line-height:1.25}
+.sup2-sec .t::after{content:'';position:absolute;left:0;bottom:0;width:34px;height:3px;
+  border-radius:99px;background:var(--gold)}
+.sup2-sec .link{flex:none;color:var(--gold);font-size:13.5px;font-weight:800;min-height:36px;
+  padding:6px 2px;touch-action:manipulation}
+.sup2-sec .hint{flex:none;color:var(--muted);font-size:13px;font-weight:600}
+.sup2-amtbox{display:flex;align-items:center;gap:9px;background:#fff;
+  border:1.5px solid #E3C98F;border-radius:16px;padding:8px 10px 8px 14px;box-shadow:var(--shadow)}
+.sup2-amtbox .cur{flex:none;color:var(--gold);font-size:17px;font-weight:800;
+  border-right:1.5px solid var(--line);padding-right:10px}
+.sup2-amtbox input{flex:1;min-width:0;border:none;outline:none;background:transparent;
+  font-size:26px;font-weight:800;color:var(--navy);padding:6px 0;font-variant-numeric:tabular-nums}
+.sup2-amtbox input::-webkit-outer-spin-button,.sup2-amtbox input::-webkit-inner-spin-button{
+  -webkit-appearance:none;margin:0}
+.sup2-amtbox input[type=number]{-moz-appearance:textfield;appearance:textfield}
+.sup2-add{flex:none;border:1.5px solid var(--gold-light);background:#FFF7EE;color:#8A4B1D;
+  border-radius:11px;padding:9px 13px;font-size:14px;font-weight:800;min-height:44px;touch-action:manipulation}
+.sup2-chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) minmax(0,1.4fr);gap:8px;margin:10px 0}
+.sup2-chip{min-height:46px;border-radius:12px;border:1.5px solid var(--line);background:#fff;
+  font-size:14px;font-weight:800;color:var(--navy);padding:6px 2px;touch-action:manipulation;
+  overflow-wrap:anywhere;line-height:1.2}
+.sup2-chip.active{background:linear-gradient(150deg,#0A5C5C,#063B3B);border-color:#063B3B;color:#fff}
+.sup2-wallet{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);
+  border-radius:16px;padding:12px 14px;box-shadow:var(--shadow)}
+.sup2-wallet .ic{flex:none;color:var(--gold);display:flex}
+.sup2-wallet .ic svg{width:27px;height:27px}
+.sup2-wallet .tx{flex:1;min-width:0}
+.sup2-wallet .t{display:block;font-size:15.5px;font-weight:800;color:var(--navy);line-height:1.3}
+.sup2-wallet .s{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.sup2-wallet .s b{color:var(--emerald)}
+.sup2-change{flex:none;color:var(--emerald);font-size:14.5px;font-weight:800;
+  min-height:44px;padding:8px 2px;touch-action:manipulation}
+.sup2-companies{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:9px}
+@media(min-width:700px){.sup2-companies{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.sup2-co{position:relative;background:#fff;border:1.5px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);padding:15px 6px 12px;text-align:center;min-height:130px;min-width:0;
+  touch-action:manipulation}
+.sup2-co.selected{border-color:var(--emerald);background:#EAF6F1;box-shadow:0 0 0 1px var(--emerald)}
+.sup2-co .radio{position:absolute;top:10px;right:10px;width:21px;height:21px;border-radius:50%;
+  border:2px solid #CBD5D1;background:#fff;color:#fff;display:flex;align-items:center;justify-content:center}
+.sup2-co.selected .radio{background:var(--emerald);border-color:var(--emerald)}
+.sup2-co .radio svg{width:12px;height:12px}
+.sup2-co .logo{width:54px;height:54px;margin:0 auto;border-radius:50%;
+  background:linear-gradient(150deg,#0A5C5C,#063B3B);color:#F3D9A4;border:2px solid var(--gold-light);
+  display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:800;letter-spacing:.02em}
+.sup2-co .nm{display:block;margin-top:9px;font-size:14.5px;font-weight:800;color:var(--navy);
+  line-height:1.3;overflow-wrap:anywhere}
+.sup2-co .amt{display:block;margin-top:2px;font-size:13px;font-weight:700;color:var(--muted);
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.sup2-co .amt.due{color:#8A4B1D}
+.sup2-co .amt.clear{color:var(--green)}
+.sup2-confirm{display:flex;align-items:center;justify-content:center;gap:11px;width:100%;
+  min-height:60px;margin-top:15px;border-radius:16px;border:1px solid #C9A227;
+  background:linear-gradient(135deg,#0A5C5C,#063B3B);color:#F3D9A4;
+  font-size:18px;font-weight:800;box-shadow:0 12px 26px rgba(6,59,59,.32);touch-action:manipulation}
+.sup2-confirm svg{width:21px;height:21px;flex:none}
+.sup2-confirm:disabled{opacity:.5;box-shadow:none}
+.sup2-note{text-align:center;font-size:13px;font-weight:700;color:var(--muted);
+  margin-top:9px;line-height:1.45;overflow-wrap:anywhere}
+.sup2-recent{background:#fff;border:1px solid var(--line);border-radius:18px;
+  box-shadow:var(--shadow);overflow:hidden}
+.sup2-txn{display:flex;align-items:center;gap:12px;padding:13px 14px}
+.sup2-txn+.sup2-txn{border-top:1px solid var(--line)}
+.sup2-txn .ic{flex:none;width:42px;height:42px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center}
+.sup2-txn .ic svg{width:21px;height:21px}
+.sup2-txn .ic.pay{background:#E2F4E7;color:var(--green);border:1.5px solid #A9DDB5}
+.sup2-txn .ic.refill{background:#E1EEF9;color:#1D6FB8}
+.sup2-txn .tx{flex:1;min-width:0}
+.sup2-txn .t{display:block;font-size:15px;font-weight:800;color:var(--navy);line-height:1.3;overflow-wrap:anywhere}
+.sup2-txn .s{display:block;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.sup2-txn .r{flex:none;text-align:right}
+.sup2-txn .amt{display:block;font-size:15.5px;font-weight:800;color:var(--green);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.sup2-txn .pill{display:inline-block;background:#FFF3E4;color:#B97A06;border-radius:99px;
+  padding:3px 11px;font-size:12px;font-weight:800}
+.sup2-txn .pill.clear{background:#E2F4E7;color:var(--green)}
+.sup2-txn .due{display:block;margin-top:3px;font-size:12px;font-weight:700;color:var(--muted);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.sup2-empty{padding:18px 14px;text-align:center;color:var(--muted);font-size:14px;font-weight:600;line-height:1.5}
+@media(max-width:380px){
+  .sup2-act{padding:12px 10px;min-height:126px}
+  .sup2-act .t{font-size:14px}
+  .sup2-act .s{font-size:11.5px}
+  .sup2-chip{font-size:12.5px}
+  .sup2-chips{gap:6px}
+  .sup2-amtbox input{font-size:22px}
+  .sup2-stat .v{font-size:15px}
+  .sup2-label{letter-spacing:.08em;font-size:12px}
+}
 /* ---------- SMALL BOTTLES EASY: supplier jaisa ----------
    Pehli screen par sirf: Bara STOCK + Bara PROFIT, phir bare
    Purchase / Sale button. Account / Entries / PDF sab More me. */
@@ -4128,6 +4276,144 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
   .drem-status{padding:5px 10px;font-size:11.5px}
   .drem-call{width:40px;height:40px}
 }
+
+/* ---------- COUPON BOOK REPORT (design 128) ----------
+   Jawad ke chune hue design jaisa: dark emerald + gold hero,
+   Issued / Used / Remaining teen card (Used dark), Used Rate
+   donut, har customer coupon-book row progress bar ke saath,
+   Recent Activity. Issue + Delete dono isi screen par saaf —
+   Issue bara button + har customer par, Delete har entry par
+   aur customer ke Delete button se uski saari entries. */
+.cbook-hero{position:relative;overflow:hidden;background:linear-gradient(155deg,#0A5C46,#04382E 68%);
+  border:1.5px solid #C9A227;border-radius:22px;padding:18px 16px 15px;margin-bottom:11px;
+  box-shadow:var(--shadow);color:#FFF8E7}
+.cbook-hero::before{content:"";position:absolute;right:-70px;top:-90px;width:210px;height:210px;
+  border-radius:50%;border:1.5px solid rgba(227,197,101,.55);
+  box-shadow:0 0 0 16px rgba(227,197,101,.07),0 0 0 34px rgba(227,197,101,.05);pointer-events:none}
+.cbook-hero::after{content:"";position:absolute;right:-30px;bottom:-95px;width:170px;height:170px;
+  border-radius:50%;border:1.5px solid rgba(227,197,101,.35);pointer-events:none}
+.cbook-hero .biz{position:relative;z-index:1;font-size:11px;font-weight:800;letter-spacing:.22em;
+  text-transform:uppercase;color:#E3C565}
+.cbook-hero h1{position:relative;z-index:1;font-family:Georgia,'Times New Roman',serif;
+  font-size:31px;line-height:1.12;margin:7px 0 3px;color:#FFF8E7;font-weight:700}
+.cbook-hero h1 em{color:#E3C565;font-style:italic}
+.cbook-hero .sub{position:relative;z-index:1;font-size:13.5px;font-weight:600;color:#CDE6E1}
+.cbook-pills{position:relative;z-index:1;display:flex;gap:8px;flex-wrap:wrap;margin-top:13px}
+.cbook-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid rgba(227,197,101,.6);
+  border-radius:99px;padding:6px 12px;font-size:12.5px;font-weight:700;color:#FFF8E7}
+.cbook-pill svg{width:15px;height:15px;color:#E3C565;flex:none}
+.cbook-pill .dot{width:7px;height:7px;border-radius:50%;background:#E3C565;flex:none}
+.cbook-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:11px}
+.cbook-kpi{background:#FDFBF4;border:1.5px solid #E7DCCF;border-radius:18px;padding:12px 11px;
+  min-width:0;box-shadow:var(--shadow)}
+.cbook-kpi.dark{background:linear-gradient(155deg,#0A5C46,#04382E 72%);border-color:#C9A227;color:#FFF8E7}
+.cbook-kpi .ic{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;background:linear-gradient(150deg,#0A5C46,#04382E);color:#E3C565;margin-bottom:9px}
+.cbook-kpi.dark .ic{background:rgba(227,197,101,.16);border:1px solid rgba(227,197,101,.65);color:#E3C565}
+.cbook-kpi.gold .ic{background:#FDF6E0;border:1.5px solid #E3C565;color:#9A7B1E}
+.cbook-kpi .ic svg{width:21px;height:21px}
+.cbook-kpi .k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted)}
+.cbook-kpi.dark .k{color:#CDE6E1}
+.cbook-kpi .v{display:block;font-family:Georgia,'Times New Roman',serif;font-size:29px;
+  font-weight:700;color:#04382E;line-height:1.15;margin-top:2px;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.cbook-kpi.dark .v{color:#FFF8E7}
+.cbook-kpi .s{display:block;font-size:11.5px;font-weight:600;color:var(--muted);margin-top:1px;line-height:1.35}
+.cbook-kpi.dark .s{color:#CDE6E1}
+.cbook-issue{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:8px;margin-bottom:11px}
+.cbook-issue .btn{min-height:58px;font-size:16px;font-weight:800;border-radius:16px;
+  display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;text-align:center}
+.cbook-issue .btn svg{width:22px;height:22px;flex:none}
+.cbook-issue .issue-btn{background:linear-gradient(150deg,#0E7A4B,#04382E);color:#FFF8E7;
+  border:1.5px solid #C9A227;box-shadow:var(--shadow)}
+.cbook-issue .used-btn{background:#FDFBF4;color:#04382E;border:1.5px solid #E3C565}
+.cbook-issue small{display:block;font-size:11px;font-weight:700;opacity:.85;margin-top:1px}
+.cbook-card{background:#FDFBF4;border:1.5px solid #E7DCCF;border-radius:20px;padding:15px;
+  margin-bottom:11px;box-shadow:var(--shadow)}
+.cbook-donut-row{display:flex;align-items:center;gap:16px}
+.cbook-donut{flex:none;width:138px;height:138px;border-radius:50%;display:flex;
+  align-items:center;justify-content:center}
+.cbook-donut .hole{width:88px;height:88px;border-radius:50%;background:#FDFBF4;display:flex;
+  flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.cbook-donut .hole b{font-family:Georgia,'Times New Roman',serif;font-size:24px;font-weight:700;
+  color:#04382E;line-height:1.1;font-variant-numeric:tabular-nums}
+.cbook-donut .hole small{font-size:10.5px;font-weight:700;color:var(--muted)}
+.cbook-legend{flex:1;min-width:0}
+.cbook-leg{display:flex;align-items:center;gap:8px;padding:7px 0}
+.cbook-leg+.cbook-leg{border-top:1px solid #F0E7D6}
+.cbook-leg .dot{flex:none;width:11px;height:11px;border-radius:50%}
+.cbook-leg .nm{flex:1;min-width:0;font-weight:700;color:#17352E;overflow-wrap:anywhere}
+.cbook-leg .amt{flex:none;text-align:right;font-weight:800;color:#04382E;
+  font-variant-numeric:tabular-nums}
+.cbook-leg .amt small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.cbook-asof{display:flex;align-items:center;gap:7px;margin-top:11px;padding-top:10px;
+  border-top:1px solid #F0E7D6;font-size:12.5px;font-weight:600;color:var(--muted)}
+.cbook-asof svg{width:16px;height:16px;color:#9A7B1E;flex:none}
+.cbook-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:16px 2px 9px}
+.cbook-head .t{font-family:Georgia,'Times New Roman',serif;font-size:21px;font-weight:700;color:#04382E}
+.cbook-head .n{font-size:12.5px;font-weight:800;color:#9A7B1E;white-space:nowrap}
+.cbook-book{background:#FDFBF4;border:1.5px solid #E7DCCF;border-radius:18px;padding:13px 14px;
+  margin-bottom:9px;box-shadow:var(--shadow)}
+.cbook-book-top{display:flex;align-items:flex-start;gap:11px}
+.cbook-cover{flex:none;width:48px;height:60px;border-radius:5px 9px 9px 5px;
+  background:linear-gradient(155deg,#0A5C46,#04382E 72%);border:1.5px solid #C9A227;color:#E3C565;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  box-shadow:inset 4px 0 0 rgba(227,197,101,.35)}
+.cbook-cover svg{width:22px;height:22px}
+.cbook-cover small{font-size:7.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.cbook-book-main{flex:1;min-width:0}
+.cbook-book-main .nm{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:16.5px;
+  font-weight:800;color:#17352E;line-height:1.25;overflow-wrap:anywhere}
+.cbook-status{display:inline-block;padding:2px 9px;border-radius:99px;background:#DDF2E3;
+  color:#0E7A3E;font-size:11px;font-weight:800;white-space:nowrap}
+.cbook-status.ending{background:#F6EED8;color:#8A5A00}
+.cbook-status.finished{background:#FDE7E7;color:#B42318}
+.cbook-book-main .sb{display:block;font-size:12.5px;font-weight:600;color:#62706C;margin-top:3px;line-height:1.45}
+.cbook-bar{display:block;height:7px;border-radius:99px;background:#EDE4D2;margin-top:9px;overflow:hidden}
+.cbook-bar i{display:block;height:100%;border-radius:99px;
+  background:linear-gradient(90deg,#0A5C46,#2FA36B 82%,#C9A227)}
+.cbook-book-foot{display:flex;justify-content:space-between;gap:10px;margin-top:6px;
+  font-size:12px;font-weight:700;color:#62706C}
+.cbook-book-foot .pct{color:#0E7A3E}
+.cbook-book .actions{margin-top:11px}
+.cbook-book .actions .btn{min-height:50px;font-size:14.5px;font-weight:800}
+.cbook-book .actions .issue{flex:1.5 1 auto;background:linear-gradient(150deg,#0E7A4B,#1F8F3E);color:#fff}
+.cbook-act{display:flex;align-items:flex-start;gap:11px;padding:11px 0}
+.cbook-act+.cbook-act{border-top:1px solid #F0E7D6}
+.cbook-act .ic{flex:none;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;background:#DDF2E3;color:#0E7A3E}
+.cbook-act .ic svg{width:19px;height:19px}
+.cbook-act .main{flex:1;min-width:0}
+.cbook-act .nm{display:block;font-size:15px;font-weight:800;color:#17352E;overflow-wrap:anywhere}
+.cbook-act .sb{display:block;font-size:12px;font-weight:600;color:#62706C;margin-top:1px;line-height:1.45}
+.cbook-act .qty{flex:none;text-align:right;font-size:17px;font-weight:800;color:#0E7A3E;
+  font-variant-numeric:tabular-nums}
+.cbook-act .qty small{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.cbook-act-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.cbook-act-acts .btn{min-height:44px;flex:1 1 auto;font-weight:800}
+.cbook-export{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-bottom:11px}
+.cbook-export .btn{min-height:54px;font-size:15.5px;font-weight:800;border-radius:15px;
+  display:flex;align-items:center;justify-content:center;gap:8px}
+.cbook-export .btn svg{width:20px;height:20px;flex:none}
+.cbook-export .exp{background:linear-gradient(150deg,#0E7A4B,#04382E);color:#FFF8E7;border:1.5px solid #C9A227}
+.cbook-export .shr{background:#FDFBF4;color:#04382E;border:1.5px solid #E3C565}
+@media(max-width:460px){
+  .cbook-hero h1{font-size:27px}
+  .cbook-kpi{padding:10px 8px;border-radius:16px}
+  .cbook-kpi .ic{width:34px;height:34px;margin-bottom:7px}
+  .cbook-kpi .ic svg{width:18px;height:18px}
+  .cbook-kpi .v{font-size:23px}
+  .cbook-kpi .k{font-size:9.5px}
+  .cbook-kpi .s{font-size:10.5px}
+  .cbook-donut{width:116px;height:116px}
+  .cbook-donut .hole{width:74px;height:74px}
+  .cbook-donut .hole b{font-size:20px}
+  .cbook-donut-row{gap:12px}
+  .cbook-cover{width:42px;height:54px}
+  .cbook-issue .btn{font-size:14.5px}
+}
+
 </style>
 </head>
 <body>
@@ -4561,6 +4847,8 @@ var ICONS = {
   stock:'<path d="m12 3 9 5-9 5-9-5z" stroke-linejoin="round"/><path d="m3 13 9 5 9-5"/>',
   cash:'<rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M2.5 10h19M6 15h4"/>',
   wallet:'<path d="M3 7a2 2 0 0 1 2-2h13v3"/><path d="M3 7v11a2 2 0 0 0 2 2h16a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1H5a2 2 0 0 1-2-2z" stroke-linejoin="round"/><circle cx="17" cy="15" r="1.3" fill="currentColor" stroke="none"/>',
+  bank:'<path d="M3 9.5 12 4l9 5.5" stroke-linejoin="round"/><path d="M5 20h14M6.5 20v-6.5M10.2 20v-6.5M13.8 20v-6.5M17.5 20v-6.5M4 20h16"/>',
+  lock:'<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/>',
   receipt:'<path d="M6 2h12v20l-2-1.5L14 22l-2-1.5L10 22l-2-1.5L6 22z" stroke-linejoin="round"/><path d="M9 7h6M9 11h6M9 15h4"/>',
   settings:'<circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.1-.4.1-.8.1-1.2z" stroke-linejoin="round"/>',
   backup:'<path d="M12 3v11M7 10l5 5 5-5M4 19h16"/>',
@@ -9926,55 +10214,117 @@ function couponCustomerStats(){
     customersWith:rows.filter(function(x){return x.remaining>0;}).length};
 }
 function couponsHtml(){
-  /* EASY (supplier jaisa): upar bara REMAINING number, phir bara
-     Sell Coupons button, phir har customer ki card — kitne issued
-     hue, kitne used, kitne baaki. History / date / PDF neeche
-     More me hai taaki pehli screen par sirf kaam ki cheez dikhe. */
+  /* COUPON BOOK REPORT (design 128): dark emerald + gold hero,
+     Issued / Used / Remaining teen card, Used Rate donut, har
+     customer coupon-book row (progress bar), Recent Activity.
+     Issue Coupons bara button upar + har customer par; Delete
+     har recent entry par + customer ke Delete button se uski
+     saari entries. History / date / PDF neeche More me. Saare
+     number asli data se — koi % change invent nahi. */
   var r=dateRange();
   var list=dfFilter(S.couponSales).slice().sort(function(a,b){return a.date<b.date?1:-1;});
   var used=couponUsedStats();
   var cpn=couponCustomerStats();
   var totalUsed=sumBy(cpn.rows,function(x){return x.used;});
-  return '<div class="total-banner sup-topay cpn-hero" aria-label="Coupons remaining with customers: '+
-    fmtCount(cpn.totalRemaining)+' coupons, '+cpn.customersWith+' customers, issued total '+
-    fmtCount(cpn.totalIssued)+', used total '+fmtCount(totalUsed)+'">' +
-    '<div class="label">COUPONS WITH CUSTOMERS \u00b7 REMAINING</div>' +
-    '<div class="amount">'+fmtCount(cpn.totalRemaining)+' <small>coupons</small></div>' +
-    '<div class="sup-sub">'+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')+
-    ' have coupons \u00b7 Issued '+fmtCount(cpn.totalIssued)+' \u00b7 Used '+fmtCount(totalUsed)+'</div></div>' +
-    '<div class="sup-big">' +
-    '<button class="btn new-refill" onclick="couponForm()" aria-label="Sell Coupons">' +
-      '<span class="sup-ic">'+icon('coupon')+'</span>' +
-      '<span class="sup-txt">Sell Coupons<small>tap a customer \u00b7 amount auto</small></span>' +
-      '<span class="sup-chev">\u203A</span></button>' +
-    '<button class="btn pay-co" onclick="showCouponsUsedToday()" aria-label="Coupons used, '+
-      used.today.count+' used today">' +
-      '<span class="sup-ic">'+icon('coupon')+'</span>' +
-      '<span class="sup-txt">Coupons Used<small>'+used.today.count+' used today \u00b7 '+money(used.today.value)+'</small></span>' +
-      '<span class="sup-chev">\u203A</span></button>' +
+  var totalPaid=sumBy(S.couponSales,function(x){return num(x.paidQty);});
+  var totalFree=sumBy(S.couponSales,function(x){return num(x.freeQty);});
+  var issued=cpn.totalIssued, remaining=cpn.totalRemaining;
+  var usedPct=issued?Math.round(totalUsed/issued*1000)/10:0;
+  var remPct=issued?Math.round(remaining/issued*1000)/10:0;
+  var usedSeg=Math.min(100,usedPct);
+  var remSeg=Math.min(100-usedSeg,remPct);
+  var recent=(S.couponSales||[]).slice().sort(function(a,b){
+    if(a.date!==b.date) return a.date<b.date?1:-1;
+    return String(b.createdAt||'')<String(a.createdAt||'')?-1:1;
+  }).slice(0,5);
+  function kpi(cls,ic,label,val,sub){
+    return '<div class="cbook-kpi '+cls+'"><span class="ic">'+icon(ic)+'</span>' +
+      '<span class="k">'+label+'</span><span class="v">'+fmtCount(val)+'</span>' +
+      '<span class="s">'+sub+'</span></div>';
+  }
+  function leg(color,label,val,pct){
+    return '<div class="cbook-leg"><span class="dot" style="background:'+color+'"></span>' +
+      '<span class="nm">'+label+'</span><span class="amt">'+fmtCount(val)+
+      '<small>'+pct+'</small></span></div>';
+  }
+  return '<div class="cbook-hero" aria-label="Coupon Book Report: issued '+fmtCount(issued)+
+    ', used '+fmtCount(totalUsed)+', remaining '+fmtCount(remaining)+'">' +
+    '<div class="biz">'+esc(S.settings.business)+'</div>' +
+    '<h1>Coupon Book <em>Report</em></h1>' +
+    '<div class="sub">Issued, used &amp; remaining overview</div>' +
+    '<div class="cbook-pills"><span class="cbook-pill"><span class="dot"></span>All Coupon Books</span>' +
+    '<span class="cbook-pill">'+icon('calendar')+'All Time \u00b7 '+fmtDate(todayStr())+'</span></div></div>' +
+    '<div class="cbook-kpis">' +
+      kpi('','orders','Issued',issued,fmtCount(totalPaid)+' paid'+(totalFree?' + '+fmtCount(totalFree)+' free':'')+' \u00b7 total coupons') +
+      kpi('dark','check','Used',totalUsed,'Redeemed \u00b7 '+used.today.count+' today') +
+      kpi('gold','coupon','Remaining',remaining,'Still valid \u00b7 '+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')) +
     '</div>' +
-    '<div class="section-title credit-list-title">Customer List \u00b7 Who Has How Many Left</div>' +
+    '<div class="cbook-issue">' +
+    '<button type="button" class="btn issue-btn" onclick="couponForm()" aria-label="Issue Coupons">' +
+      icon('plus')+'<span>Issue Coupons<small>tap a customer \u00b7 amount auto</small></span></button>' +
+    '<button type="button" class="btn used-btn" onclick="showCouponsUsedToday()" aria-label="Coupons used, '+
+      used.today.count+' used today">' +
+      icon('coupon')+'<span>Coupons Used<small>'+used.today.count+' today \u00b7 '+money(used.today.value)+'</small></span></button>' +
+    '</div>' +
+    '<div class="cbook-card"><div class="cbook-donut-row">' +
+    '<div class="cbook-donut" role="img" aria-label="Used rate '+usedPct+' percent" style="background:conic-gradient(#0A7A4B 0 '+usedSeg+'%,#2FA36B '+usedSeg+'% '+(usedSeg+remSeg)+'%,#EDE4D2 '+(usedSeg+remSeg)+'% 100%)">' +
+    '<div class="hole"><b>'+usedPct+'%</b><small>Used Rate</small></div></div>' +
+    '<div class="cbook-legend">' +
+      leg('#0A7A4B','Used',totalUsed,usedPct+'%') +
+      leg('#2FA36B','Remaining',remaining,remPct+'%') +
+      leg('#C9A227','Issued Total',issued,issued?'100%':'0%') +
+    '</div></div>' +
+    '<div class="cbook-asof">'+icon('clock')+'<span>As of '+fmtDate(todayStr())+' \u00b7 '+
+      cpn.customersWith+' customer'+(cpn.customersWith===1?' has':'s have')+' coupons left</span></div></div>' +
+    '<div class="cbook-head"><span class="t">Coupon Books</span>' +
+    '<span class="n">'+cpn.rows.length+' customer'+(cpn.rows.length===1?'':'s')+'</span></div>' +
     (cpn.rows.length?cpn.rows.map(function(x){
       var c=x.customer;
-      var low=x.remaining>0&&x.remaining<=5;
-      var remCls=x.remaining>0?(low?' low':''):' zero';
-      return '<div class="list-row cpn-cust"><div class="head"><div style="min-width:0">' +
-        '<div class="title">'+esc(c.name)+'</div>' +
-        '<div class="meta">'+(c.area?esc(c.area)+' \u00b7 ':'')+'Rate '+money(c.rate)+
-        (x.free?' \u00b7 '+fmtCount(x.free)+' free':'')+'</div></div>' +
-        '<div class="cpn-rem'+remCls+'"><div class="n">'+fmtCount(x.remaining)+'</div>' +
-        '<div class="k">Remaining</div></div></div>' +
-        '<div class="cpn-grid">' +
-        '<div class="cpn-cell"><span class="k">Issued</span><span class="v">'+fmtCount(x.issued)+'</span></div>' +
-        '<div class="cpn-cell"><span class="k">Used</span><span class="v">'+fmtCount(x.used)+'</span></div>' +
-        '<div class="cpn-cell rem'+remCls+'"><span class="k">Remaining</span><span class="v">'+fmtCount(x.remaining)+'</span></div>' +
-        '</div>' +
-        (low?'<div class="cpn-low-note">\u26a0 Coupons finishing soon \u2014 only '+fmtCount(x.remaining)+' left</div>'
-          :x.remaining<=0?'<div class="cpn-low-note" style="color:var(--muted)">Coupons finished \u2014 sell a new book</div>':'') +
-        '<div class="actions"><button class="btn new-refill cpn-sell" style="background:linear-gradient(135deg,#27A84B,#1F8F3E);color:#fff" onclick="couponForm(\''+c.id+'\')">Sell Coupons</button>' +
+      var pct=x.issued?Math.min(100,Math.round(x.used/x.issued*100)):0;
+      var status=x.remaining<=0?['finished','Finished']:(x.remaining<=5?['ending','Ending Soon']:['','Active']);
+      return '<div class="cbook-book"><div class="cbook-book-top">' +
+        '<div class="cbook-cover">'+icon('coupon')+'<small>Coupon<br>Book</small></div>' +
+        '<div class="cbook-book-main"><div class="nm">'+esc(c.name)+
+        '<span class="cbook-status '+status[0]+'">\u25cf '+status[1]+'</span></div>' +
+        '<span class="sb">Issued '+fmtCount(x.issued)+' \u00b7 Used '+fmtCount(x.used)+
+        ' \u00b7 Remaining <b>'+fmtCount(x.remaining)+'</b>'+
+        (x.free?' \u00b7 '+fmtCount(x.free)+' free':'')+'</span>' +
+        '<span class="cbook-bar"><i style="width:'+pct+'%"></i></span>' +
+        '<div class="cbook-book-foot"><span class="pct">'+pct+'% used</span>' +
+        '<span>'+(c.area?esc(c.area)+' \u00b7 ':'')+'Rate '+money(c.rate)+'</span></div>' +
+        '</div></div>' +
+        (x.remaining>0&&x.remaining<=5?'<div class="cpn-low-note">\u26a0 Coupons finishing soon \u2014 only '+fmtCount(x.remaining)+' left</div>'
+          :x.remaining<=0?'<div class="cpn-low-note" style="color:var(--muted)">Coupons finished \u2014 issue a new book</div>':'') +
+        '<div class="actions"><button class="btn issue" onclick="couponForm(\''+c.id+'\')">'+icon('plus')+'Issue Coupons</button>' +
+        '<button class="btn danger cp-del" onclick="showCustomerCouponEntries(\''+c.id+'\')" aria-label="Delete coupon entry for '+esc(c.name)+'">'+icon('trash')+'Delete</button>' +
         '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Customer</button></div></div>';
     }).join('')
-    :'<div class="empty"><div class="big">No coupons issued yet</div>Tap Sell Coupons \u2014 issued and remaining coupons per customer will show here.</div>') +
+    :'<div class="empty"><div class="big">No coupons issued yet</div>Tap Issue Coupons \u2014 issued, used and remaining coupons per customer will show here.</div>') +
+    '<div class="cbook-head"><span class="t">Recent Activity</span>' +
+    '<span class="n">Latest issued</span></div>' +
+    '<div class="cbook-card">' +
+    (recent.length?recent.map(function(x){
+      var c=custById(x.customerId);
+      var qty=num(x.paidQty)+num(x.freeQty);
+      return '<div class="cbook-act"><span class="ic">'+icon('coupon')+'</span>' +
+        '<div class="main"><span class="nm">'+esc(c?c.name:'Customer')+' \u00b7 '+fmtCount(qty)+' coupons issued</span>' +
+        '<span class="sb">'+fmtDate(x.date)+' \u00b7 '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+
+        ' @ '+money(x.rate)+' \u00b7 '+esc(x.payMode||'Cash')+
+        (x.serialFrom?' \u00b7 Serial '+esc(x.serialFrom)+'\u2013'+esc(x.serialTo):'')+
+        ' \u00b7 Remaining: <b>'+(c?c.couponsRemaining||0:0)+'</b></span>' +
+        '<div class="cbook-act-acts">' +
+        '<button class="btn magenta" onclick="couponPdf(\''+x.id+'\',\'download\')">Receipt PDF</button>' +
+        (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,couponText(x))+'">WhatsApp</a>':'') +
+        '<button class="btn danger cp-del" onclick="deleteCouponEntry(\''+x.id+'\')">'+icon('trash')+'Delete Entry</button>' +
+        '</div></div>' +
+        '<div class="qty">+'+fmtCount(qty)+'<small>'+money(x.total)+'</small></div></div>';
+    }).join('')
+    :'<div class="empty" style="margin:0"><div class="big">No coupon activity yet</div>Issued coupons will show here \u2014 wrong entry can be deleted from here.</div>') +
+    '</div>' +
+    '<div class="cbook-export">' +
+    '<button type="button" class="btn exp" onclick="couponsListPdf(\'download\')">'+icon('backup')+'Export Report</button>' +
+    '<button type="button" class="btn shr" onclick="couponsListPdf(\'share\')">'+icon('export')+'Share</button>' +
+    '</div>' +
     '<details class="sup-more cpn-history"><summary>More \u00b7 History, Date &amp; PDF</summary>' +
     dateFilterBar() +
     couponsUsedTodayCard() +
@@ -10001,7 +10351,7 @@ function couponsHtml(){
         '<details class="more-fields" style="margin:8px 0 0"><summary>More</summary><div class="actions">' +
         '<button class="btn blue" onclick="couponPdf(\''+x.id+'\',\'share\')">Share PDF</button>' +
         '</div></details></div>';
-    }).join(''):'<div class="empty"><div class="big">No coupon sales in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
+    }).join(''):'<div class="empty"><div class="big">No coupon sales in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="couponForm()">+ Issue Coupons</button></div>') +
     '<div class="section-title">Coupons Used \u00b7 '+esc(r.label)+'</div>' +
     (used.periodList.length?used.periodList.map(function(x){
       var c=custById(x.customerId);
@@ -10010,9 +10360,38 @@ function couponsHtml(){
         '<div class="bal ok">'+(x.couponUsed||0)+' coupon'+((x.couponUsed||0)===1?'':'s')+
         '<div class="small">'+money(couponUsedValue(x))+'</div></div></div></div>';
     }).join('')
-    :'<div class="empty"><div class="big">No coupons used in this period</div><button class="btn magenta" onclick="couponForm()">+ Sell Coupons</button></div>') +
+    :'<div class="empty"><div class="big">No coupons used in this period</div><button class="btn magenta" onclick="couponForm()">+ Issue Coupons</button></div>') +
     pdfButtons("couponsUsedTodayPdf(",'Coupons Used PDF \u00b7 '+esc(r.short)) +
     '</details>';
+}
+/* Customer ke Delete button se: us customer ki saari issued
+   entries ek sheet me, har entry par Delete Entry. Delete par
+   wahi purana confirm + balance reverse (deleteCouponEntry). */
+function showCustomerCouponEntries(customerId){
+  var c=custById(customerId); if(!c) return;
+  var rows=(S.couponSales||[]).filter(function(x){return x.customerId===customerId;})
+    .slice().sort(function(a,b){
+      if(a.date!==b.date) return a.date<b.date?1:-1;
+      return String(b.createdAt||'')<String(a.createdAt||'')?-1:1;
+    });
+  openSheet('<h2>Delete Coupon Entry</h2><div class="sub">'+esc(c.name)+
+    ' \u00b7 '+(c.couponsRemaining||0)+' coupons remaining</div>' +
+    (rows.length
+      ? '<div class="cp-del-hint">Wrong entry par <b>Delete Entry</b> dabao \u2014 coupons, cash / credit aur advance wapas ho jayega.</div>' +
+        rows.map(function(x){
+          return '<div class="list-row"><div class="head"><div><div class="title">'+
+            fmtCount(num(x.paidQty)+num(x.freeQty))+' coupons \u00b7 '+money(x.total)+'</div>' +
+            '<div class="meta">'+fmtDate(x.date)+' \u00b7 '+x.paidQty+' paid'+
+            (x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate)+' \u00b7 '+esc(x.payMode||'Cash')+
+            (x.serialFrom?' \u00b7 Serial '+esc(x.serialFrom)+'\u2013'+esc(x.serialTo):'')+'</div></div></div>' +
+            '<div class="actions"><button class="btn danger cp-del" onclick="deleteCouponEntry(\''+x.id+'\')">'+
+            icon('trash')+'Delete Entry</button></div></div>';
+        }).join('')
+      : '<div class="empty"><div class="big">No issued entry for this customer</div>'+
+        'Remaining coupons ('+(c.couponsRemaining||0)+') kisi issued entry se nahi aaye \u2014 '+
+        'customer edit se change honge.</div>') +
+    '<div class="actions"><button class="btn issue" style="background:linear-gradient(150deg,#0E7A4B,#1F8F3E);color:#fff" onclick="couponForm(\''+c.id+'\')">Issue Coupons</button>' +
+    '<button class="btn ghost" onclick="closeSheet()">Close</button></div>');
 }
 /* Sell Coupons EASY: customer pehle tap-a-name list se chuna jata
    hai, phir yahan sirf coupons + Cash/Credit + SAVE. Customer ka
@@ -10030,14 +10409,14 @@ function cpSetPay(btn,mode){
 function couponForm(customerId){
   if(!customerId&&S.customers.length){ customerPicker('coupon'); return; }
   if(!S.customers.length){
-    openSheet('<h2>Sell Coupons</h2><div class="sub">Add a customer first.</div><button class="btn magenta block" onclick="customerForm()">+ Add Customer</button>');
+    openSheet('<h2>Issue Coupons</h2><div class="sub">Add a customer first.</div><button class="btn magenta block" onclick="customerForm()">+ Add Customer</button>');
     return;
   }
   var c=customerId?custById(customerId):null;
   if(!c){ customerPicker('coupon'); return; }
   var lastCoupon=S.couponSales.slice(-1)[0];
   var nextSerial=lastCoupon&&num(lastCoupon.serialTo)?num(lastCoupon.serialTo)+1:'';
-  openSheet('<h2>Sell Coupons</h2><div class="sub">Check the coupons, tap SAVE below. Amount is automatic.</div>' +
+  openSheet('<h2>Issue Coupons</h2><div class="sub">Check the coupons, tap SAVE below. Amount is automatic.</div>' +
   '<form id="coupon-form">' +
     '<input type="hidden" name="customerId" id="cp-customer" value="'+c.id+'" />' +
     '<div class="cp-cust"><div style="min-width:0"><div class="nm">'+esc(c.name)+'</div>' +
@@ -10065,7 +10444,7 @@ function couponForm(customerId){
     field('Collected By','<select name="collectedBy">'+nameOptions(staffNames(),'','Select salesman')+'</select>') +
     '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn magenta" id="cp-save-btn" type="submit">SAVE COUPONS</button></div></form>');
+    '<button class="btn magenta" id="cp-save-btn" type="submit">ISSUE COUPONS</button></div></form>');
   var qtyEl=document.getElementById('cp-qty'), freeEl=document.getElementById('cp-free'),
       rateEl=document.getElementById('cp-rate');
   function refresh(){
@@ -10091,7 +10470,7 @@ function couponForm(customerId){
       (advAmt>0?'<div class="row-between"><span>Advance Left</span><span class="bold" style="color:var(--green)">'+money(Math.max(0,advAmt-advUsed))+'</span></div>':'');
     var saveBtn=document.getElementById('cp-save-btn');
     if(saveBtn&&!saveBtn.disabled)
-      saveBtn.textContent=qty>0?'SAVE \u00b7 '+money(cashPart):'SAVE COUPONS';
+      saveBtn.textContent=qty>0?'ISSUE \u00b7 '+money(cashPart):'ISSUE COUPONS';
     var from=num(document.getElementById('cp-serial').value);
     document.getElementById('cp-serial-to').value = from? (from+qty+num(freeEl.value)-1) : '';
   }
@@ -10127,7 +10506,7 @@ function couponForm(customerId){
     rec.remainingAfter=cust.couponsRemaining;
     logAudit('Created','Coupon sale',cust.name+' \u00b7 '+money(rate)+' \u00d7 '+qty+' = '+money(amount));
     save(); render();
-    openSheet('<h2>\u2713 Coupons Sold</h2><div class="sub">'+esc(cust.name)+'</div>' +
+    openSheet('<h2>\u2713 Coupons Issued</h2><div class="sub">'+esc(cust.name)+'</div>' +
       '<div class="calc-box">'+money(rate)+' \u00d7 '+qty+' coupons = '+money(amount)+'</div>' +
       '<div class="summary-box"><div class="row-between"><span>Free leaflets</span><b>'+free+'</b></div>' +
       (vat>0?'<div class="row-between"><span>VAT</span><span>'+money(vat)+'</span></div>':'') +
@@ -10139,7 +10518,7 @@ function couponForm(customerId){
       '<div class="actions"><button class="btn magenta" onclick="couponPdf(\''+rec.id+'\',\'download\')">Download PDF</button>' +
       '<button class="btn blue" onclick="couponPdf(\''+rec.id+'\',\'share\')">Share PDF</button></div>' +
       '<div class="actions">'+(cust.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(cust.phone,couponText(rec))+'">WhatsApp Receipt</a>':'') +
-      '<button class="btn ghost" onclick="couponForm(\''+cust.id+'\')">Sell More</button>' +
+      '<button class="btn ghost" onclick="couponForm(\''+cust.id+'\')">Issue More</button>' +
       '<button class="btn ghost" onclick="closeSheet()">Close</button></div>' +
       '<div class="actions"><button class="btn danger cp-del" onclick="deleteCouponEntry(\''+rec.id+'\')">'+icon('trash')+'Wrong Entry? Delete</button></div>');
     toast('Coupons saved \u2713');
@@ -15277,6 +15656,126 @@ function refillSelection(){
   }
   return {mode:'all',isAll:true,label:'All Refill Data'};
 }
+
+/* Supplier design (esa banao): selected company + amount + method
+   screen par hi rehte hain, Confirm Payment wahin se pay karta hai.
+   Hisab bilkul Pay Company sheet wala: purana bill pehle clear,
+   Cash payment usi date ke cash se minus. */
+var supPaySel='', supPayAmt=null, supPayMethod='Cash', supPayDue=0, supPayName='Company';
+function supCompanyKey(p){
+  return p.supplierId?('id:'+p.supplierId):('name:'+(p.supplierName||'Company'));
+}
+function supScrollTo(id){
+  var el=document.getElementById(id);
+  if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function supPayPreview(){
+  var amt=supPayAmt===null?supPayDue:num(supPayAmt);
+  Array.prototype.forEach.call(document.querySelectorAll('.sup2-chip'),function(ch){
+    var v=ch.getAttribute('data-v');
+    var on=v==='full'
+      ? (supPayDue>0.005&&amt>=supPayDue-0.005)
+      : Math.abs(num(v)-amt)<0.005;
+    ch.classList.toggle('active',on);
+  });
+  var note=document.getElementById('sup-pay-note');
+  if(note){
+    note.textContent=supPayDue<=0.005
+      ? supPayName+' clear \u2713 \u00b7 nothing to pay'
+      : amt>supPayDue+0.005
+      ? 'Amount is more than payable \u2014 only '+money(supPayDue)
+      : 'Pay '+money(amt)+' to '+supPayName+' \u00b7 Remaining '+
+        money(Math.max(0,supPayDue-amt))+
+        (supPayDue-amt<=0.005?' \u00b7 Clear \u2713':'');
+  }
+  var btn=document.getElementById('sup-confirm-btn');
+  if(btn) btn.disabled=!(amt>0.005&&amt<=supPayDue+0.005);
+}
+function supSetAmt(v){
+  var amt=v==='full'?supPayDue:Math.min(num(v),supPayDue);
+  supPayAmt=Math.round(Math.max(0,amt)*100)/100;
+  var inp=document.getElementById('sup-pay-amt');
+  if(inp) inp.value=supPayAmt||'';
+  supPayPreview();
+}
+function supAddAmt(){
+  supSetAmt((supPayAmt===null?supPayDue:num(supPayAmt))+100);
+}
+function supAmtTyped(el){
+  supPayAmt=num(el.value);
+  supPayPreview();
+}
+function supSelectCompany(encKey){
+  supPaySel=decodeURIComponent(encKey);
+  supPayAmt=null;
+  render();
+  supScrollTo('sup-pay-amount');
+}
+function supCycleMethod(){
+  var order=['Cash','Bank Transfer','Cheque'];
+  supPayMethod=order[(order.indexOf(supPayMethod)+1)%order.length];
+  var el=document.getElementById('sup-method-txt');
+  if(el) el.textContent=supPayMethod;
+}
+function supConfirmPay(){
+  var bills=unpaidPurchases().filter(function(p){
+    return supCompanyKey(p)===supPaySel;
+  });
+  if(!bills.length){ toast('Company Payable Clear \u2713'); return; }
+  var remaining=Math.round(sumBy(bills,purchasePayable)*100)/100;
+  var inp=document.getElementById('sup-pay-amt');
+  var amount=Math.round(num(inp?inp.value:supPayAmt)*100)/100;
+  if(amount<=0){ toast('Enter amount'); return; }
+  if(amount>remaining+0.005){
+    toast('Amount is more than payable \u2014 only '+money(remaining)); return;
+  }
+  var supName=bills[0].supplierName||'Company';
+  var date=todayStr(), method=supPayMethod, left=amount, done=[];
+  if(!Array.isArray(S.supplierPayments)) S.supplierPayments=[];
+  bills.forEach(function(p){
+    if(left<=0.005) return;
+    ensurePurchasePaymentHistory(p);
+    var due=purchasePayable(p);
+    var part=Math.round(Math.min(due,left)*100)/100;
+    if(part<=0) return;
+    var pay={id:uid(),purchaseId:p.id,supplierId:p.supplierId||'',
+      supplierName:p.supplierName||'',amount:part,date:date,
+      method:method,note:''};
+    S.supplierPayments.push(pay);
+    p.paidAmount=purchasePaid(p);
+    if(pay.method==='Cash') addCash(date,'out',part,'Supplier Payment',
+      (p.supplierName||'Company')+' \u00b7 '+(p.itemName||'Refill'),pay.id);
+    done.push({purchase:p,amount:part,remaining:purchasePayable(p)});
+    left=Math.round((left-part)*100)/100;
+  });
+  var remainingAfter=Math.round(sumBy(
+    unpaidPurchases().filter(function(p){return supCompanyKey(p)===supPaySel;}),
+    purchasePayable)*100)/100;
+  logAudit('Paid','Company',supName+' \u00b7 Paid '+money(amount)+
+    ' \u00b7 Remaining Payable '+money(remainingAfter));
+  if(remainingAfter<=0.005) supPaySel='';
+  supPayAmt=null;
+  save(); render();
+  toast('Paid Company '+money(amount)+' \u00b7 Remaining '+money(remainingAfter));
+  receiptSheet('Pay Company Receipt',supName,
+    [['Date',fmtDate(date)],['Paid to Company',money(amount)],['Method',method]]
+      .concat(done.map(function(x){
+        return [fmtDate(x.purchase.date)+' \u00b7 '+(x.purchase.itemName||'Refill')+
+          ' (Bill '+money(x.purchase.total)+')',
+          'Paid '+money(x.amount)+' \u00b7 Remaining '+money(x.remaining)];
+      }))
+      .concat([['Company Payable (Remaining)',money(remainingAfter)]]),
+    {title:'Pay Company Receipt',subtitle:fmtDate(date),
+     meta:[['Company',supName],['Method',method]],
+     head:['Bill','Bill Amount','Paid Now','Remaining'],widths:[2.4,1.2,1.2,1.2],
+     align:['left','right','right','right'],
+     rows:done.map(function(x){
+       return [fmtDate(x.purchase.date)+' \u00b7 '+(x.purchase.itemName||'Refill'),
+         money(x.purchase.total),money(x.amount),money(x.remaining)]; }),
+     totals:[['Paid to Company',money(amount)],
+             ['Company Payable (Remaining)',money(remainingAfter)]]},
+    'NahrAlFirdous-PayCompany-'+date+'.pdf');
+}
 function suppliersHtml(){
   /* EASY: upar 2 kaam — Pay Company ya New Refill.
      Us ke neeche refill ka pora data date-wise khula dikhega:
@@ -15471,26 +15970,185 @@ function suppliersHtml(){
         'Select another date above \u2014 Pending Remaining after this date: <b>'+
         (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>');
 
-  return '<div class="total-banner sup-topay"><div class="label">SUPPLIER \u00b7 TO PAY</div>' +
-    '<div class="amount">'+(payable>0.005?money(payable):'Clear \u2713')+'</div>' +
-    '<div class="sup-sub">' +
-    (payable>0.005
-      ? unpaid.length+' bill'+(unpaid.length===1?'':'s')+' to pay company'
-      : 'Nothing to pay') +
-    '</div></div>' +
-    '<div class="sup-big">' +
-    '<button class="btn pay-co'+(payable>0.005?'':' is-clear')+'" onclick="payCompanyForm()" ' +
-      'aria-label="Pay Company'+(payable>0.005?', '+money(payable)+' to pay':', clear, nothing to pay')+'">' +
-      '<span class="sup-ic">'+icon('wallet')+'</span>' +
-      '<span class="sup-txt">Pay Company<small>' +
-      (payable>0.005?money(payable)+' to pay':'Clear \u2713 \u00b7 nothing to pay') +
-      '</small></span><span class="sup-chev">\u203A</span></button>' +
-    '<button class="btn new-refill" onclick="purchaseForm()" aria-label="New Refill, full bottles auto add">' +
-      '<span class="sup-ic">'+icon('plus')+'</span>' +
-      '<span class="sup-txt">New Refill<small>full bottles auto add</small></span>' +
-      '<span class="sup-chev">\u203A</span></button>' +
+  /* SUPPLIER DESIGN (Jawad: esa banao) — hero, 3 card, Pay Amount,
+     company select, Confirm Payment, Recent Transactions.
+     Sample naam/number nahi: har number asli data se. */
+  var monthKey=today.slice(0,7), paidThisMonth=0;
+  (S.purchases||[]).forEach(function(p){
+    purchasePaymentsAll(p).forEach(function(pay){
+      if(String(pay.date||'').slice(0,7)===monthKey) paidThisMonth+=num(pay.amount);
+    });
+  });
+  paidThisMonth=Math.round(paidThisMonth*100)/100;
+  var pendingBottles=sumBy(unpaid,function(p){return num(p.qty);});
+  var ageDays=unpaid.length
+    ? Math.max(0,Math.round((new Date(today+'T00:00:00')-
+        new Date(unpaid[0].date+'T00:00:00'))/86400000))
+    : 0;
+  var duePill=payable>0.005
+    ? (ageDays<=0?'Bill today':ageDays===1?'Oldest bill \u00b7 Yesterday'
+       :'Oldest bill \u00b7 '+ageDays+' days old')
+    : 'Clear \u2713';
+  var coMap={}, coList=[];
+  function coFor(key,id,name){
+    if(!coMap[key]){
+      coMap[key]={key:key,id:id||'',name:name||'Company',payable:0,bills:0};
+      coList.push(coMap[key]);
+    }
+    return coMap[key];
+  }
+  unpaid.forEach(function(p){
+    var c=coFor(supCompanyKey(p),p.supplierId,p.supplierName||'Company');
+    c.payable+=purchasePayable(p); c.bills++;
+  });
+  (S.suppliers||[]).filter(function(s){return s.active!==false;})
+    .forEach(function(s){ coFor('id:'+s.id,s.id,s.name); });
+  (S.purchases||[]).forEach(function(p){
+    coFor(supCompanyKey(p),p.supplierId,p.supplierName||'Company');
+  });
+  coList.forEach(function(c){ c.payable=Math.round(c.payable*100)/100; });
+  coList.sort(function(a,b){
+    return b.payable-a.payable||a.name.localeCompare(b.name);
+  });
+  var selCo=coList.filter(function(c){return c.key===supPaySel;})[0]||
+    coList.filter(function(c){return c.payable>0.005;})[0]||coList[0]||null;
+  if(selCo&&supPaySel!==selCo.key){ supPaySel=selCo.key; supPayAmt=null; }
+  var selDue=selCo?selCo.payable:0;
+  if(supPayAmt===null||supPayAmt>selDue) supPayAmt=selDue;
+  supPayDue=selDue;
+  supPayName=selCo?selCo.name:'Company';
+  function coInitials(name){
+    var w=String(name||'Company').trim().split(/\s+/).filter(Boolean);
+    return esc(((w[0]||'C').charAt(0)+((w[1]||'').charAt(0)||'')).toUpperCase());
+  }
+  var coCards=coList.length?coList.map(function(c){
+    var on=selCo&&c.key===selCo.key;
+    return '<button type="button" class="sup2-co'+(on?' selected':'')+'" ' +
+      'aria-pressed="'+(on?'true':'false')+'" ' +
+      'aria-label="Select '+esc(c.name)+', '+
+      (c.payable>0.005?money(c.payable)+' to pay':'clear')+'" ' +
+      'onclick="supSelectCompany(\''+encodeURIComponent(c.key)+'\')">' +
+      '<span class="radio">'+(on?icon('check'):'')+'</span>' +
+      '<span class="logo" aria-hidden="true">'+coInitials(c.name)+'</span>' +
+      '<span class="nm">'+esc(c.name)+'</span>' +
+      '<span class="amt '+(c.payable>0.005?'due':'clear')+'">' +
+      (c.payable>0.005?moneyShort(c.payable):'Clear \u2713')+'</span></button>';
+  }).join('')
+  : '<div class="sup2-empty" style="grid-column:1/-1">No company yet.<br>' +
+    'Tap New Refill \u2014 company yahin aa jayegi.</div>';
+  function chipBtn(v,label){
+    var on=v==='full'
+      ? (selDue>0.005&&supPayAmt>=selDue-0.005)
+      : Math.abs(num(v)-supPayAmt)<0.005;
+    return '<button type="button" class="sup2-chip'+(on?' active':'')+'" data-v="'+v+'" ' +
+      'onclick="supSetAmt('+(v==='full'?'\'full\'':v)+')">'+label+'</button>';
+  }
+  var txns=[];
+  (S.purchases||[]).forEach(function(p){
+    purchasePaymentsAll(p).forEach(function(pay){
+      txns.push({date:pay.date||p.date,kind:'pay',seq:txns.length,
+        name:p.supplierName||'Company',amount:num(pay.amount),
+        method:pay.method||'Cash'});
+    });
+    txns.push({date:p.date,kind:'refill',seq:txns.length,
+      name:p.supplierName||'Company',qty:num(p.qty),due:purchasePayable(p)});
+  });
+  txns.sort(function(a,b){
+    return a.date<b.date?1:a.date>b.date?-1:b.seq-a.seq;
+  });
+  function txnDate(ds){
+    return ds===today?'Today':ds===yesterday?'Yesterday':fmtDate(ds);
+  }
+  var recentHtml=txns.length?txns.slice(0,5).map(function(x){
+    if(x.kind==='pay'){
+      return '<div class="sup2-txn"><span class="ic pay">'+icon('check')+'</span>' +
+        '<span class="tx"><span class="t">Payment to '+esc(x.name)+'</span>' +
+        '<span class="s">'+txnDate(x.date)+' \u00b7 '+esc(x.method)+'</span></span>' +
+        '<span class="r"><span class="amt">- '+moneyShort(x.amount)+'</span></span></div>';
+    }
+    return '<div class="sup2-txn"><span class="ic refill">'+icon('drop')+'</span>' +
+      '<span class="tx"><span class="t">New Refill - '+fmtCount(x.qty)+' Bottles</span>' +
+      '<span class="s">'+txnDate(x.date)+' \u00b7 '+esc(x.name)+'</span></span>' +
+      '<span class="r">'+(x.due>0.005
+        ? '<span class="pill">Pending</span><span class="due">'+moneyShort(x.due)+' to pay</span>'
+        : '<span class="pill clear">Clear \u2713</span>')+'</span></div>';
+  }).join('')
+  : '<div class="sup2-empty">No transactions yet.<br>' +
+    'Tap New Refill to add your first refill.</div>';
+  var supTop=
+    '<div class="sup2-hero">' +
+      '<div class="sup2-hero-top">' +
+        '<span class="sup2-label"><span class="ic">'+icon('wallet')+'</span>TO PAY AMOUNT</span>' +
+        '<span class="sup2-due">'+icon('clock')+esc(duePill)+'</span>' +
+      '</div>' +
+      '<div class="sup2-amount">'+money(payable)+'</div>' +
+      '<div class="sup2-stats">' +
+        '<div class="sup2-stat"><span class="k">Total Payable</span>' +
+          '<span class="v">'+moneyShort(payable)+'</span></div>' +
+        '<div class="sup2-stat"><span class="k">Paid This Month</span>' +
+          '<span class="v">'+moneyShort(paidThisMonth)+'</span></div>' +
+        '<div class="sup2-stat"><span class="k">Pending Refills</span>' +
+          '<span class="v">'+fmtCount(pendingBottles)+' Bottles</span></div>' +
+      '</div>' +
+      '<button type="button" class="sup2-paynow" '+(payable>0.005?'':'disabled ')+
+        'onclick="supScrollTo(\'sup-pay-amount\')" ' +
+        'aria-label="Pay Now, '+money(payable)+' to pay">Pay Now' +
+        '<span class="arr" aria-hidden="true">\u2192</span></button>' +
     '</div>' +
-    dateWise +
+    '<div class="sup2-actions">' +
+      '<button type="button" class="sup2-act" onclick="supScrollTo(\'sup-pay-amount\')">' +
+        '<span class="ic">'+icon('wallet')+'</span>' +
+        '<span class="t">To Pay Amount</span>' +
+        '<span class="s">Pay outstanding balance</span>' +
+        '<span class="arr" aria-hidden="true">\u2192</span></button>' +
+      '<button type="button" class="sup2-act dark" onclick="supScrollTo(\'sup-pay-company\')">' +
+        '<span class="ic">'+icon('bank')+'</span>' +
+        '<span class="t">Pay Company</span>' +
+        '<span class="s">Pay to a company</span>' +
+        '<span class="arr" aria-hidden="true">\u2192</span></button>' +
+      '<button type="button" class="sup2-act" onclick="purchaseForm()">' +
+        '<span class="ic">'+icon('drop')+'<span class="plus" aria-hidden="true">+</span></span>' +
+        '<span class="t">New Refill</span>' +
+        '<span class="s">Add new refill</span>' +
+        '<span class="arr" aria-hidden="true">\u2192</span></button>' +
+    '</div>' +
+    '<div class="sup2-sec" id="sup-pay-amount"><span class="t">Pay Amount</span>' +
+      '<button type="button" class="link" onclick="supScrollTo(\'sup-refill-data\')">View All \u2192</button></div>' +
+    '<div class="sup2-amtbox"><span class="cur">AED</span>' +
+      '<input id="sup-pay-amt" class="no-step" type="number" step="0.01" min="0" ' +
+        'inputmode="decimal" aria-label="Pay amount in AED" placeholder="0.00" ' +
+        'value="'+(supPayAmt||'')+'" oninput="supAmtTyped(this)" onfocus="this.select()" />' +
+      '<button type="button" class="sup2-add" onclick="supAddAmt()" ' +
+        'aria-label="Add AED 100">+ Add</button></div>' +
+    '<div class="sup2-chips">' +
+      chipBtn(1000,'1,000')+chipBtn(2500,'2,500')+chipBtn(5000,'5,000')+
+      chipBtn(10000,'10,000')+chipBtn('full','Full Amount') +
+    '</div>' +
+    '<div class="sup2-wallet"><span class="ic">'+icon('wallet')+'</span>' +
+      '<span class="tx"><span class="t">Supplier Wallet</span>' +
+      '<span class="s">Paid This Month: '+money(paidThisMonth)+
+      ' \u00b7 Pay by <b id="sup-method-txt">'+esc(supPayMethod)+'</b></span></span>' +
+      '<button type="button" class="sup2-change" onclick="supCycleMethod()" ' +
+        'aria-label="Change payment method">Change \u203a</button></div>' +
+    '<div class="sup2-sec" id="sup-pay-company"><span class="t">Pay Company</span>' +
+      '<span class="hint">Select Company</span></div>' +
+    '<div class="sup2-companies">'+coCards+'</div>' +
+    '<button type="button" class="sup2-confirm" id="sup-confirm-btn" '+
+      (supPayAmt>0.005&&supPayAmt<=selDue+0.005?'':'disabled ')+
+      'onclick="supConfirmPay()">'+icon('lock')+'Confirm Payment' +
+      '<span aria-hidden="true">\u2192</span></button>' +
+    '<div class="sup2-note" id="sup-pay-note">' +
+      (selDue<=0.005
+        ? esc(supPayName)+' clear \u2713 \u00b7 nothing to pay'
+        : 'Pay '+money(supPayAmt)+' to '+esc(supPayName)+' \u00b7 Remaining '+
+          money(Math.max(0,selDue-supPayAmt))+
+          (selDue-supPayAmt<=0.005?' \u00b7 Clear \u2713':'')) +
+    '</div>' +
+    '<div class="sup2-sec"><span class="t">Recent Transactions</span>' +
+      '<button type="button" class="link" onclick="supScrollTo(\'sup-refill-data\')">See All</button></div>' +
+    '<div class="sup2-recent">'+recentHtml+'</div>';
+
+  return supTop + '<div id="sup-refill-data">' + dateWise + '</div>' +
     '<details class="sup-more"><summary>More \u00b7 Suppliers</summary>' +
     '<div class="section-title">Suppliers ('+S.suppliers.length+')</div>' +
     '<div class="actions" style="padding-bottom:10px"><button class="btn ghost" onclick="supplierForm()">+ Add Supplier</button></div>' +
