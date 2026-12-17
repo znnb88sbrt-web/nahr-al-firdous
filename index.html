@@ -5152,6 +5152,140 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
   .cl2-stat .v small{font-size:10px}
   .cl2-chip{padding:6px 10px;font-size:13px}
 }
+
+/* ---------- ADD NEW CUSTOMER: easy design (reference photo) ----------
+   Name (only must) + Area Sajja/Sharjah chips + Rate 5 / 5.25 /
+   Custom + Cash/Credit/Coupon + Issue Dispenser/Bottles qty +
+   Opening Balance Credit/Advance + Delivery Days + Save/Save&Sell.
+   Deep teal + copper, compact, sab kuch pura show hota hai. */
+.nc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 13px}
+.nc-head h2{font-size:23px;color:var(--navy);margin:0;line-height:1.15}
+.nc-head .nc-sub{font-size:12.5px;color:var(--muted);font-weight:600;text-align:right;padding-bottom:2px}
+.nc-sec{margin-bottom:14px}
+.nc-label{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.nc-ic{width:30px;height:30px;flex:none;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,var(--emerald),var(--navy))}
+.nc-ic svg{width:16px;height:16px}
+.nc-label b{font-size:16px;color:var(--navy)}
+.nc-label .nc-hint{margin-left:auto;font-size:12px;color:var(--muted);font-weight:600;text-align:right}
+.nc-label .nc-hint .req{color:var(--gold);font-weight:800}
+.nc-input{width:100%;padding:12px 14px;border:1.5px solid #D9C7A8;border-radius:14px;background:#FFFDF8;
+  min-height:52px;font-size:16px;outline:none;color:var(--ink)}
+.nc-input:focus{border-color:var(--emerald);box-shadow:0 0 0 3px rgba(10,92,92,.15)}
+.nc-sublabel{display:flex;align-items:center;gap:7px;font-size:13.5px;font-weight:800;color:var(--navy);margin:11px 0 6px}
+.nc-sublabel svg{width:16px;height:16px;color:var(--emerald)}
+.nc-sublabel span{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--muted)}
+.nc-phone{margin-top:0;min-height:44px;padding:9px 14px;font-size:15px;border-color:var(--line);background:#fff}
+.nc-check{display:none;width:20px;height:20px;flex:none;border-radius:50%;border:1.5px solid var(--gold-light);
+  align-items:center;justify-content:center}
+.nc-check svg{width:12px;height:12px;color:var(--gold-light)}
+.nc-areas{display:flex;flex-wrap:wrap;gap:7px}
+.nc-area{display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:9px 16px;border-radius:13px;
+  border:1.5px solid var(--line);background:#fff;color:var(--navy);font-weight:700;font-size:15.5px}
+.nc-area>svg{width:17px;height:17px;color:var(--emerald)}
+.nc-area.active{background:linear-gradient(135deg,#0B6B4F,var(--navy));color:#fff;border-color:transparent}
+.nc-area.active>svg{color:#fff}
+.nc-area.active .nc-check{display:inline-flex}
+.nc-area.small{min-height:38px;padding:6px 13px;font-size:13.5px;border-radius:11px;font-weight:600}
+.nc-rates{display:grid;grid-template-columns:1fr 1fr 1.18fr;gap:8px}
+.nc-rate{position:relative;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:16px;
+  padding:11px 12px;min-height:78px;color:var(--navy)}
+.nc-rate .k{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--emerald)}
+.nc-rate .v{display:block;font-size:28px;font-weight:800;line-height:1.15}
+.nc-rate .t{display:block;font-size:15px;font-weight:800;line-height:1.3;margin-top:3px;padding-right:22px}
+.nc-rate .s{display:block;font-size:12.5px;font-weight:700;color:var(--gold);text-decoration:underline}
+.nc-radio{position:absolute;top:9px;right:9px;width:21px;height:21px;border-radius:50%;
+  border:1.5px solid #CBD8D4;display:flex;align-items:center;justify-content:center;color:transparent}
+.nc-radio svg{width:12px;height:12px}
+.nc-rate.active{background:linear-gradient(150deg,#0B6B4F,var(--navy));color:#fff;border-color:transparent}
+.nc-rate.active .k{color:var(--gold-light)}
+.nc-rate.active .s{color:var(--gold-light)}
+.nc-rate.active .nc-radio{border-color:var(--gold-light);color:var(--gold-light)}
+.nc-custom{margin-top:8px;display:flex;align-items:center;gap:8px;border:1.5px dashed #D9C7A8;
+  border-radius:13px;padding:4px 12px;background:#FFFDF8}
+.nc-custom .cur{font-weight:800;color:var(--gold);font-size:14px}
+.nc-custom input{flex:1;min-width:0;border:none;background:transparent;outline:none;min-height:44px;
+  font-size:16px;padding:6px 2px;color:var(--ink)}
+.nc-custom>svg{width:17px;height:17px;color:#9AA8A3;flex:none}
+.nc-custom.on{border-style:solid;border-color:var(--emerald);box-shadow:0 0 0 3px rgba(10,92,92,.13)}
+.nc-pays{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.nc-pay{display:flex;align-items:center;justify-content:center;gap:7px;min-height:52px;border-radius:14px;
+  border:1.5px solid var(--line);background:#fff;color:var(--navy);font-weight:800;font-size:15.5px;padding:8px 4px}
+.nc-pay>svg{width:20px;height:20px;color:var(--emerald)}
+.nc-pay.coupon>svg{color:var(--gold)}
+.nc-pay.active{background:linear-gradient(135deg,#0B6B4F,var(--navy));color:#fff;border-color:transparent}
+.nc-pay.active>svg{color:#fff}
+.nc-pay.active .nc-check{display:inline-flex}
+.nc-issues{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.nc-issue{border:1.5px solid var(--line);border-radius:16px;padding:11px;background:#fff;min-width:0}
+.nc-it{display:flex;gap:8px;align-items:flex-start;margin-bottom:9px}
+.nc-it>svg{width:24px;height:24px;color:var(--emerald);flex:none;margin-top:1px}
+.nc-it b{display:block;font-size:15px;color:var(--navy);line-height:1.2}
+.nc-it .q{display:block;font-size:12px;color:var(--muted);font-weight:600}
+.nc-issue .stepper{grid-template-columns:40px minmax(0,1fr) 40px;gap:6px;background:#F2F7F5;border-radius:13px;padding:4px}
+.nc-issue .stepper input{border:none;background:transparent;min-height:42px;font-size:21px;font-weight:800;
+  color:var(--navy);padding:4px 2px;width:100%;outline:none;-moz-appearance:textfield;appearance:textfield}
+.nc-issue .stepper input::-webkit-outer-spin-button,.nc-issue .stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.nc-issue .step-btn{min-height:42px;border-radius:11px;font-size:21px;border-bottom:none}
+.nc-issue .step-btn:first-child{background:#DCE9E5;color:var(--navy)}
+.nc-note{font-size:12px;color:var(--muted);font-weight:600;margin-top:7px;line-height:1.45}
+.nc-note b{color:var(--emerald)}
+.nc-open{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:8px}
+.nc-open-amt{display:flex;align-items:center;gap:6px;border:1.5px solid #D9C7A8;border-radius:14px;
+  padding:4px 11px;background:#FFFDF8;min-height:52px;min-width:0}
+.nc-open-amt .cur{font-weight:800;color:var(--gold);font-size:13.5px}
+.nc-open-amt input{flex:1;min-width:0;border:none;background:transparent;outline:none;min-height:42px;
+  font-size:17px;font-weight:800;padding:4px 0;color:var(--ink);-moz-appearance:textfield;appearance:textfield}
+.nc-open-amt input::-webkit-outer-spin-button,.nc-open-amt input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.nc-open-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;min-height:52px;
+  border-radius:14px;border:1.5px solid var(--line);background:#fff;padding:6px 4px}
+.nc-open-btn b{font-size:15px;line-height:1.2}
+.nc-open-btn small{font-size:11px;font-weight:700;color:var(--muted);line-height:1.2}
+.nc-open-btn.credit b{color:#A61C1C}
+.nc-open-btn.advance b{color:#14632B}
+.nc-open-btn.credit.active{background:linear-gradient(135deg,#C62828,#8E1414);border-color:transparent}
+.nc-open-btn.advance.active{background:linear-gradient(135deg,#1F8F3E,#0B5C2A);border-color:transparent}
+.nc-open-btn.active b,.nc-open-btn.active small{color:#fff}
+.nc-days{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.nc-day{border:1.5px solid var(--line);background:#fff;border-radius:99px;padding:7px 0 6px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;min-height:64px}
+.nc-day .dn{font-size:12.5px;font-weight:700;color:var(--navy);line-height:1.1}
+.nc-day .dl{width:27px;height:27px;border-radius:50%;border:1.5px solid #CBD8D4;background:#F4F7F6;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#8A9A94}
+.nc-day.active{border-color:var(--gold)}
+.nc-day.active .dl{background:linear-gradient(135deg,#0B6B4F,var(--navy));color:#fff;border-color:transparent}
+.nc-day-sum{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);font-weight:600;margin-top:8px}
+.nc-day-sum svg{width:15px;height:15px;color:var(--gold);flex:none}
+.nc-day-sum b{color:var(--navy)}
+.nc-more{display:block;width:100%;text-align:center;padding:9px;font-weight:700;color:var(--emerald);
+  font-size:13.5px;background:none;border:none}
+.nc-savebar{gap:9px}
+.nc-save{flex:.85;display:flex;align-items:center;justify-content:center;gap:8px;background:#fff;
+  border:1.5px solid var(--emerald);color:var(--navy);border-radius:15px;font-weight:800;font-size:16px;min-height:56px}
+.nc-save svg{width:19px;height:19px;color:var(--emerald)}
+.nc-sell{flex:1.7;position:relative;display:flex;align-items:center;justify-content:center;gap:9px;
+  background:linear-gradient(135deg,#0E7A4D,#063B3B);color:#fff;border:1.5px solid var(--gold);
+  border-radius:15px;font-weight:800;font-size:17px;min-height:56px;padding:8px 50px 8px 14px}
+.nc-sell>svg{width:21px;height:21px;flex:none}
+.nc-sell .nc-arr{position:absolute;right:10px;top:50%;transform:translateY(-50%);width:32px;height:32px;
+  border-radius:50%;border:1.5px solid rgba(232,180,140,.75);display:flex;align-items:center;justify-content:center;
+  font-size:16px;color:var(--gold-light)}
+@media(max-width:400px){
+  .nc-pay{gap:4px}
+  .nc-pay .nc-check{width:17px;height:17px}
+}
+@media(max-width:380px){
+  .nc-head h2{font-size:21px}
+  .nc-rate .v{font-size:24px}
+  .nc-rate .t{font-size:13.5px}
+  .nc-pay{font-size:14px;gap:5px}
+  .nc-pay>svg{width:18px;height:18px}
+  .nc-it b{font-size:13.5px}
+  .nc-day .dn{font-size:11.5px}
+  .nc-day .dl{width:24px;height:24px;font-size:12px}
+  .nc-open-btn b{font-size:13.5px}
+  .nc-sell{font-size:15.5px}
+}
 </style>
 </head>
 <body>
@@ -9773,10 +9907,13 @@ function customersListPdf(mode){
             ['Total Advance',money(sumBy(rows,function(r){return Math.max(0,-r.credit);}))]]},
     'NahrAlFirdous-CustomersList-'+todayStr()+'.pdf',mode);
 }
-/* ---- EASY NEW CUSTOMER: 1 short screen ----
-   Sirf naam must hai. Area / rate / pay / days last customer se
-   ready milte hain - chip tap karke badal lo. SAVE + SELL = seedha
-   sale. Poora form "More Details" mein hai, edit bhi wahi hai. */
+/* ---- ADD NEW CUSTOMER: easy design (reference photo) ----
+   Sirf naam must hai. Area Sajja/Sharjah chips, Rate AED 5 /
+   5.25 / Custom (apni marzi ka), Cash/Credit/Coupon, Issue
+   Dispenser + Issue Bottles qty (save par Dispensers Out /
+   Bottles Out me auto; bottle issue se full kam nahi hoti),
+   Opening Balance Credit/Advance, Delivery Days circles.
+   Save / Save & Sell. Poora form "More Details" mein hai. */
 function customerForm(id){
   if(id) return customerFormFull(id);
   return quickCustomerForm();
@@ -9796,6 +9933,54 @@ function quickChips(group,values,current){
       '" onclick="quickPick(this)">'+esc(v)+'</button>';
   }).join('') + '</div>';
 }
+function ncPick(btn){
+  var target=document.getElementById(btn.dataset.target);
+  if(target) target.value=btn.dataset.val;
+  Array.prototype.forEach.call(btn.parentNode.children,function(b){
+    if(b.tagName!=='BUTTON') return;
+    b.classList.toggle('active',b===btn);
+    b.setAttribute('aria-pressed',b===btn?'true':'false');
+  });
+}
+function ncRatePick(btn){
+  ncPick(btn);
+  var box=document.getElementById('nc-custom-box');
+  if(box) box.classList.toggle('on',btn.dataset.val==='custom');
+  if(btn.dataset.val==='custom'){
+    var inp=document.getElementById('nc-custom-rate');
+    if(inp) setTimeout(function(){ inp.focus(); inp.select(); },30);
+  }
+}
+function ncCustomRateFocus(){
+  var mode=document.getElementById('quick-rate-mode');
+  if(mode&&mode.value==='custom') return;
+  var btn=document.querySelector('.nc-rate[data-val="custom"]');
+  if(btn){ ncPick(btn);
+    var box=document.getElementById('nc-custom-box');
+    if(box) box.classList.add('on'); }
+}
+function ncToggleDay(btn){
+  btn.classList.toggle('active');
+  btn.setAttribute('aria-pressed',btn.classList.contains('active')?'true':'false');
+  var chips=Array.prototype.slice.call(document.querySelectorAll('#nc-days .nc-day'));
+  var active=chips.filter(function(ch){return ch.classList.contains('active');});
+  if(!active.length){
+    chips.forEach(function(ch){ ch.classList.add('active'); ch.setAttribute('aria-pressed','true'); });
+    active=chips;
+  }
+  var picked=DELIVERY_DAYS.filter(function(d){
+    return active.some(function(ch){return ch.dataset.day===d;});
+  });
+  var value=picked.length===7?'Every Day':picked.join(', ');
+  var hidden=document.getElementById('quick-days');
+  if(hidden) hidden.value=value;
+  var sum=document.getElementById('nc-day-summary');
+  if(sum) sum.innerHTML='Regular delivery: <b>'+esc(value)+'</b>';
+}
+function ncSection(iconName,title,hint,inner){
+  return '<div class="nc-sec"><div class="nc-label"><span class="nc-ic">'+icon(iconName)+'</span><b>'+title+'</b>' +
+    (hint?'<span class="nc-hint">'+hint+'</span>':'') + '</div>' + inner + '</div>';
+}
 function quickCustomerForm(prefill){
   prefill=prefill||{};
   if(typeof sellNowIntent!=='undefined'&&sellNowIntent){
@@ -9804,37 +9989,96 @@ function quickCustomerForm(prefill){
   var visible=visibleCustomers().filter(function(x){return !x.deleted;});
   var lastCust=visible.slice(-1)[0]||S.customers.filter(function(x){return !x.deleted;}).slice(-1)[0]||null;
   var u=currentUser();
+  /* Area: Sajja / Sharjah bare chips, baqi areas chote chips */
+  var areaList=['Sajja','Sharjah'];
+  (S.settings.areas||[]).forEach(function(a){
+    a=String(a||'').trim(); if(!a) return;
+    if(!areaList.some(function(x){return x.toLowerCase()===a.toLowerCase();})) areaList.push(a);
+  });
   var area=prefill.area||((u.role==='salesman'&&u.beat)?u.beat:(lastCust?lastCust.area||'':''));
-  var rate=lastCust?lastCust.rate:S.settings.couponRate;
-  var pay=(lastCust&&['Cash','Coupon','Credit'].indexOf(lastCust.payMode)>=0)?lastCust.payMode:'Cash';
-  var days=normalizeDeliveryDaysValue(lastCust?lastCust.deliveryDays:'')||'Every Day';
-  var dayValues=['Every Day','Mon, Wed, Fri','Tue, Thu, Sat'];
-  if(dayValues.indexOf(days)<0) dayValues.push(days);
-  var areas=(S.settings.areas||[]).slice();
-  if(area&&areas.indexOf(area)<0) areas.unshift(area);
-  openSheet('<h2>New Customer</h2><div class="sub">Only the name is a must \u2014 area, rate, pay and days are ready.</div>' +
+  var canon=areaList.filter(function(x){return x.toLowerCase()===String(area).trim().toLowerCase();})[0];
+  area=canon||String(area||'').trim()||'Sajja';
+  if(areaList.indexOf(area)<0) areaList.push(area);
+  /* Rate: AED 5 / AED 5.25 / Custom (apni marzi ka) */
+  var lastRate=lastCust?num(lastCust.rate):num(S.settings.couponRate);
+  var rateMode=lastRate===5.25?'5.25':(lastRate>0&&lastRate!==5?'custom':'5');
+  var customRate=rateMode==='custom'?lastRate:'';
+  var pay=(lastCust&&['Cash','Credit','Coupon'].indexOf(lastCust.payMode)>=0)?lastCust.payMode:'Cash';
+  /* Delivery days: last customer wale ready, circle tap karke badlo */
+  var sched=lastCust?customerSchedule(lastCust):{every:true,unset:false,days:DELIVERY_DAYS.slice()};
+  var everyDay=sched.every||sched.unset;
+  var daysValue=everyDay?'Every Day':sched.days.join(', ');
+  var dayOrder=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
+  function checkHtml(){ return '<span class="nc-check">'+icon('check')+'</span>'; }
+  openSheet(
+    '<div class="nc-head"><h2>Add New Customer</h2><div class="nc-sub">Create and start delivery</div></div>' +
     '<form id="quick-cust-form" class="quick-cust" onsubmit="event.preventDefault();quickSaveCustomer(true)">' +
-    field('Name *','<input name="name" id="quick-name" required autocomplete="name" value="'+esc(prefill.name||'')+'" placeholder="Customer name" oninput="quickDupCheck()" />') +
-    '<div class="qc-dup" id="quick-dup"></div>' +
-    '<div class="field-row">' +
-      field('Phone / WhatsApp','<input name="phone" id="quick-phone" type="tel" inputmode="tel" value="'+esc(prefill.phone||'')+'" placeholder="05x xxx xxxx" oninput="quickDupCheck()" />') +
-      field('Rate (AED)','<input name="rate" type="number" step="0.25" min="0" value="'+rate+'" />') +
+    ncSection('customers','Name','Required <span class="req">*</span>',
+      '<input class="nc-input" name="name" id="quick-name" required autocomplete="name" value="'+esc(prefill.name||'')+'" placeholder="Enter customer name" oninput="quickDupCheck()" />' +
+      '<div class="qc-dup" id="quick-dup"></div>' +
+      '<div class="nc-sublabel">'+icon('phone')+'Mobile Number<span>Optional \u00b7 Call / WhatsApp</span></div>' +
+      '<input class="nc-input nc-phone" name="phone" id="quick-phone" type="tel" inputmode="tel" autocomplete="tel" value="'+esc(prefill.phone||'')+'" placeholder="05x xxx xxxx" oninput="quickDupCheck()" />') +
+    ncSection('pin','Area','Select one',
+      '<div class="nc-areas">' + areaList.map(function(a,i){
+        return '<button type="button" class="nc-area'+(i>1?' small':'')+(a===area?' active':'')+
+          '" data-target="quick-area" data-val="'+esc(a)+'" aria-pressed="'+(a===area?'true':'false')+
+          '" onclick="ncPick(this)">'+icon('pin')+esc(a)+checkHtml()+'</button>';
+      }).join('') + '</div>' +
+      '<input type="hidden" name="area" id="quick-area" value="'+esc(area)+'" />') +
+    ncSection('tag','Rate <span style="font-weight:600;color:var(--muted);font-size:13.5px">per bottle</span>','AED / bottle',
+      '<div class="nc-rates">' +
+        '<button type="button" class="nc-rate'+(rateMode==='5'?' active':'')+'" data-target="quick-rate-mode" data-val="5" aria-pressed="'+(rateMode==='5')+'" onclick="ncRatePick(this)">' +
+          '<span class="k">AED</span><span class="v">5</span><span class="nc-radio">'+icon('check')+'</span></button>' +
+        '<button type="button" class="nc-rate'+(rateMode==='5.25'?' active':'')+'" data-target="quick-rate-mode" data-val="5.25" aria-pressed="'+(rateMode==='5.25')+'" onclick="ncRatePick(this)">' +
+          '<span class="k">AED</span><span class="v">5.25</span><span class="nc-radio">'+icon('check')+'</span></button>' +
+        '<button type="button" class="nc-rate'+(rateMode==='custom'?' active':'')+'" data-target="quick-rate-mode" data-val="custom" aria-pressed="'+(rateMode==='custom')+'" onclick="ncRatePick(this)">' +
+          '<span class="t">Custom Rate</span><span class="s">Type own</span><span class="nc-radio">'+icon('check')+'</span></button>' +
+      '</div>' +
+      '<div class="nc-custom'+(rateMode==='custom'?' on':'')+'" id="nc-custom-box"><span class="cur">AED</span>' +
+        '<input class="no-step" name="customRate" id="nc-custom-rate" type="number" step="0.25" min="0" inputmode="decimal" value="'+customRate+'" placeholder="Type own rate &nbsp;e.g. 4.75" onfocus="ncCustomRateFocus()" oninput="ncCustomRateFocus()" />' +
+        icon('edit') + '</div>' +
+      '<input type="hidden" name="rateMode" id="quick-rate-mode" value="'+rateMode+'" />') +
+    ncSection('wallet','Payment Type','',
+      '<div class="nc-pays">' +
+        [['Cash','cash',''],['Credit','credit',''],['Coupon','coupon',' coupon']].map(function(p){
+          return '<button type="button" class="nc-pay'+p[2]+(pay===p[0]?' active':'')+
+            '" data-target="quick-pay" data-val="'+p[0]+'" aria-pressed="'+(pay===p[0])+
+            '" onclick="ncPick(this)">'+icon(p[1])+p[0]+checkHtml()+'</button>';
+        }).join('') +
+      '</div><input type="hidden" name="payMode" id="quick-pay" value="'+esc(pay)+'" />') +
+    '<div class="nc-sec"><div class="nc-issues">' +
+      '<div class="nc-issue"><div class="nc-it">'+icon('dispenser')+'<span><b>Issue Dispenser</b><span class="q">Quantity</span></span></div>' +
+        '<input name="issueDispenser" type="number" step="1" min="0" max="50" value="0" inputmode="numeric" aria-label="Issue dispenser quantity" /></div>' +
+      '<div class="nc-issue"><div class="nc-it">'+icon('bottlesOut')+'<span><b>Issue Bottles</b><span class="q">Quantity</span></span></div>' +
+        '<input name="issueBottles" type="number" step="1" min="0" max="999" value="0" inputmode="numeric" aria-label="Issue bottles quantity" /></div>' +
     '</div>' +
-    (areas.length
-      ? field('Area \u2014 tap one', quickChips('area',areas,area)+'<input type="hidden" name="area" id="quick-area" value="'+esc(area)+'" />')
-      : field('Area','<input name="area" id="quick-area" value="'+esc(area)+'" placeholder="e.g. Deira" />')) +
-    field('How they pay \u2014 tap one', quickChips('pay',['Cash','Coupon','Credit'],pay)+
-      '<input type="hidden" name="payMode" id="quick-pay" value="'+esc(pay)+'" />') +
-    field('Delivery days \u2014 tap one', quickChips('days',dayValues,days)+
-      '<input type="hidden" name="deliveryDays" id="quick-days" value="'+esc(days)+'" />') +
-    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="quickSaveCustomer(false)">Save Only</button>' +
-    '<button class="btn magenta" type="submit">SAVE + SELL</button></div>' +
-    '<button type="button" class="btn ghost block" style="margin-top:8px" onclick="quickCustomerFull()">More Details \u2014 Full Form \u203a</button>' +
-    '</form>');
+    '<div class="nc-note">Save par ye <b>Dispensers Out</b> aur <b>Bottles Out</b> mein auto add ho jayega. Bottle issue se full bottles kam nahi hoti — full sirf Sale par kam hoti hai.</div></div>' +
+    ncSection('cash','Opening Balance','0 = none',
+      '<div class="nc-open">' +
+        '<div class="nc-open-amt"><span class="cur">AED</span>' +
+          '<input class="no-step" name="openingAmount" type="number" step="1" min="0" inputmode="decimal" value="" placeholder="0" aria-label="Opening balance amount" /></div>' +
+        '<button type="button" class="nc-open-btn credit active" data-target="quick-open-type" data-val="Credit" aria-pressed="true" onclick="ncPick(this)"><b>Credit</b><small>Due lena hai</small></button>' +
+        '<button type="button" class="nc-open-btn advance" data-target="quick-open-type" data-val="Advance" aria-pressed="false" onclick="ncPick(this)"><b>Advance</b><small>Pehle se diya</small></button>' +
+      '</div><input type="hidden" name="openingType" id="quick-open-type" value="Credit" />' +
+      '<div class="nc-note">Credit = <b>Credit List</b> mein, Advance = <b>Advance List</b> mein auto aa jayega.</div>') +
+    ncSection('calendar','Delivery Days','Select days',
+      '<div class="nc-days" id="nc-days">' + dayOrder.map(function(d){
+        var on=everyDay||sched.days.indexOf(d)>=0;
+        return '<button type="button" class="nc-day'+(on?' active':'')+'" data-day="'+d+
+          '" aria-pressed="'+on+'" onclick="ncToggleDay(this)"><span class="dn">'+d+'</span>' +
+          '<span class="dl">'+d.charAt(0)+'</span></button>';
+      }).join('') + '</div>' +
+      '<input type="hidden" name="deliveryDays" id="quick-days" value="'+esc(daysValue)+'" />' +
+      '<div class="nc-day-sum">'+icon('calendar')+'<span id="nc-day-summary">Regular delivery: <b>'+esc(daysValue)+'</b></span></div>') +
+    '<button type="button" class="nc-more" onclick="quickCustomerFull()">More Details — Full Form &rsaquo;</button>' +
+    '<div class="sticky-save nc-savebar">' +
+      '<button type="button" class="nc-save" onclick="quickSaveCustomer(false)">'+icon('check')+'Save</button>' +
+      '<button class="nc-sell" type="submit">'+icon('cart')+'Save &amp; Sell<span class="nc-arr">&rarr;</span></button>' +
+    '</div></form>');
   quickDupCheck();
   setTimeout(function(){
-    var n=document.getElementById('quick-name'), ph=document.getElementById('quick-phone');
-    if(n&&!n.value) n.focus(); else if(ph&&!ph.value) ph.focus(); else if(n) n.focus();
+    var n=document.getElementById('quick-name');
+    if(n&&!n.value) n.focus();
   },60);
 }
 function quickDupCheck(){
@@ -9858,10 +10102,18 @@ function quickDupCheck(){
       }).join('')
     : '';
 }
+function quickRateValue(d){
+  return d.rateMode==='custom'?num(d.customRate):num(d.rateMode);
+}
 function quickCustomerFull(){
   var form=document.getElementById('quick-cust-form');
   var d=form?formData(form):{};
-  customerFormFull(null,{name:(d.name||'').trim(),phone:(d.phone||'').trim(),area:d.area||''});
+  var rate=quickRateValue(d);
+  var openAmt=Math.abs(num(d.openingAmount));
+  customerFormFull(null,{name:(d.name||'').trim(),phone:(d.phone||'').trim(),area:d.area||'',
+    rate:rate>0?rate:null,payMode:d.payMode||'',deliveryDays:d.deliveryDays||'',
+    bottlesHeld:Math.max(0,Math.round(num(d.issueBottles))),
+    balance:openAmt>0?(d.openingType==='Advance'?-openAmt:openAmt):0});
 }
 function quickSaveCustomer(sell){
   var form=document.getElementById('quick-cust-form'); if(!form) return;
@@ -9871,23 +10123,55 @@ function quickSaveCustomer(sell){
     var n=document.getElementById('quick-name'); if(n) n.focus();
     return;
   }
+  var rate=quickRateValue(d);
+  if(!(rate>0)){
+    toast('Type your own rate');
+    var cr=document.getElementById('nc-custom-rate'); if(cr) cr.focus();
+    return;
+  }
+  var issueDisp=Math.max(0,Math.min(50,Math.round(num(d.issueDispenser))));
+  var issueBottles=Math.max(0,Math.min(999,Math.round(num(d.issueBottles))));
+  var openAmt=Math.round(Math.abs(num(d.openingAmount))*100)/100;
+  var openType=d.openingType==='Advance'?'Advance':'Credit';
+  var balance=openAmt>0?(openType==='Advance'?-openAmt:openAmt):0;
   var lastCust=S.customers.filter(function(x){return !x.deleted;}).slice(-1)[0]||null;
   S.counters.customer++;
   var cust={id:uid(),code:'C'+String(S.counters.customer).padStart(3,'0'),name:name,
     phone:String(d.phone||'').trim(),whatsapp:'',area:d.area||'',address:'',
-    rate:num(d.rate),creditLimit:0,
-    payMode:['Cash','Coupon','Credit'].indexOf(d.payMode)>=0?d.payMode:'Cash',
-    balance:0,bottlesHeld:0,couponsRemaining:0,bottleDepositHeld:0,notes:'',
+    rate:rate,creditLimit:0,
+    payMode:['Cash','Credit','Coupon'].indexOf(d.payMode)>=0?d.payMode:'Cash',
+    balance:balance,bottlesHeld:issueBottles,couponsRemaining:0,bottleDepositHeld:0,notes:'',
     created:todayStr(),active:true,type:'home',
     usualQty:lastCust?lastCust.usualQty||1:1,
     deliveryDays:normalizeDeliveryDaysValue(d.deliveryDays)||'Every Day',
     frequency:'',reference:'',salesman:'',trn:'',pausedUntil:'',locationUrl:'',
     lat:null,lng:null};
   S.customers.push(cust);
-  logAudit('Created','Customer',name+(cust.area?' \u00b7 '+cust.area:'')+' \u00b7 Delivery: '+cust.deliveryDays);
+  /* Issue Bottles: sirf Bottles Out / customer custody me add hota hai.
+     Full (vehicle) bottles kam NAHI hoti - full sirf Sale par kam hoti hai. */
+  if(issueBottles>0){
+    S.bottleTx.push({id:uid(),date:todayStr(),customerId:cust.id,type:'issue',qty:issueBottles,
+      emptiesReceived:0,deposit:0,charge:0,refund:0,notes:'New customer issue'});
+    logAudit('Issued','Bottles',name+' \u00b7 '+issueBottles+' bottles');
+  }
+  /* Issue Dispenser: Dispensers Out me auto add (status out) */
+  for(var i=0;i<issueDisp;i++){
+    S.dispensers.push({id:uid(),customerId:cust.id,type:'Hot & Cold',brand:'',serial:'',
+      deposit:0,rent:0,condition:'Good',issueDate:todayStr(),status:'out',
+      returnDate:'',charge:0,refund:0});
+  }
+  if(issueDisp>0) logAudit('Issued','Dispenser',name+' \u00b7 '+issueDisp+' dispenser');
+  /* Opening Balance: Credit = balance +, Advance = balance -.
+     Credit List / Advance List / ledger balance se auto bante hain. */
+  logAudit('Created','Customer',name+(cust.area?' \u00b7 '+cust.area:'')+' \u00b7 Rate '+money(rate)+
+    ' \u00b7 Delivery: '+cust.deliveryDays+
+    (balance?' \u00b7 Opening '+openType+' '+money(openAmt):''));
   save(); closeSheet(); render();
   if(sell) sellNowToCustomer(cust.id);
-  else toastActions('Customer saved \u00b7 '+name,
+  else toastActions('Customer saved \u00b7 '+name+
+      (issueDisp?' \u00b7 '+issueDisp+' dispenser out':'')+
+      (issueBottles?' \u00b7 '+issueBottles+' bottles out':'')+
+      (balance?' \u00b7 Opening '+openType+' '+money(openAmt):''),
     [['Sell Now',"sellNowToCustomer('"+cust.id+"')",true],['Add Another','customerForm()']]);
 }
 function customerFormFull(id,prefill){
@@ -9902,18 +10186,18 @@ function customerFormFull(id,prefill){
     '</div>' +
     field('Address','<input name="address" value="'+esc(c?c.address:'')+'" placeholder="Building, street" />') +
     '<div class="field-row">' +
-      field('Price for 1 bottle / coupon (AED)','<input name="rate" type="number" step="0.25" min="0" value="'+(c?c.rate:(lastCust?lastCust.rate:S.settings.couponRate))+'" />','Example: rate AED 5 × 20 coupons = AED 100') +
-      field('How they pay','<select name="payMode">'+['Cash','Coupon','Credit'].map(function(m){return '<option'+(((c&&c.payMode===m)||(!c&&lastCust&&lastCust.payMode===m))?' selected':'')+'>'+m+'</option>';}).join('')+'</select>') +
+      field('Price for 1 bottle / coupon (AED)','<input name="rate" type="number" step="0.25" min="0" value="'+(c?c.rate:(prefill.rate!=null?prefill.rate:(lastCust?lastCust.rate:S.settings.couponRate)))+'" />','Example: rate AED 5 × 20 coupons = AED 100') +
+      field('How they pay','<select name="payMode">'+['Cash','Coupon','Credit'].map(function(m){return '<option'+(((c&&c.payMode===m)||(!c&&prefill.payMode===m)||(!c&&!prefill.payMode&&lastCust&&lastCust.payMode===m))?' selected':'')+'>'+m+'</option>';}).join('')+'</select>') +
     '</div>' +
-    dayPickerHtml(c) +
+    dayPickerHtml(c||(prefill.deliveryDays?{deliveryDays:prefill.deliveryDays}:null)) +
     '<details class="more-fields"><summary>More details (optional)</summary>' +
     '<div class="field-row">' +
       field('Credit Limit (AED)','<input name="creditLimit" type="number" step="1" min="0" value="'+(c?c.creditLimit||0:0)+'" />') +
-      field('Opening Balance (AED)','<input name="balance" type="number" step="0.01" value="'+(c?c.balance||0:0)+'" />',
+      field('Opening Balance (AED)','<input name="balance" type="number" step="0.01" value="'+(c?c.balance||0:(prefill.balance||0))+'" />',
         'Due = positive \u00b7 Advance = negative, for example -50') +
     '</div>' +
     '<div class="field-row">' +
-      field('Bottles Held','<input name="bottlesHeld" type="number" step="1" value="'+(c?c.bottlesHeld||0:0)+'" />') +
+      field('Bottles Held','<input name="bottlesHeld" type="number" step="1" value="'+(c?c.bottlesHeld||0:(prefill.bottlesHeld||0))+'" />') +
       field('Coupons Remaining','<input name="couponsRemaining" type="number" step="1" value="'+(c?c.couponsRemaining||0:0)+'" />') +
     '</div>' +
     '<div class="field-row">' +
