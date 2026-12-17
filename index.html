@@ -4862,6 +4862,136 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
   .mdash-cash-stat .v{font-size:14.5px}
 }
 
+/* ---------- CUSTOMERS: premium mobile list (approved design) ---------- */
+.cl2-hero{position:relative;overflow:hidden;color:#fff;border-radius:24px;
+  background:radial-gradient(130% 170% at 88% -30%,#17685E 0,#0A4A44 48%,#042E2C 100%);
+  padding:18px 16px 32px;box-shadow:0 14px 30px rgba(4,46,44,.32)}
+.cl2-hero::before,.cl2-hero::after{content:"";position:absolute;border:1.5px solid rgba(212,175,105,.28);
+  border-radius:50%;pointer-events:none}
+.cl2-hero::before{width:230px;height:230px;right:-95px;top:-120px}
+.cl2-hero::after{width:150px;height:150px;right:-45px;top:-75px;border-color:rgba(212,175,105,.18)}
+.cl2-hero-top{position:relative;z-index:1;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.cl2-hero h1{font-family:Georgia,'Times New Roman',serif;font-size:30px;font-weight:600;
+  letter-spacing:.01em;line-height:1.1;margin:0;color:#fff}
+.cl2-active{font-size:12px;font-weight:700;color:#E9CE9A;border:1px solid rgba(212,175,105,.55);
+  border-radius:99px;padding:4px 11px;white-space:nowrap}
+.cl2-add{margin-left:auto;display:inline-flex;align-items:center;gap:6px;min-height:46px;
+  padding:11px 18px;border-radius:99px;font-size:15px;font-weight:800;color:#3A2A08;
+  background:linear-gradient(180deg,#F0D79A,#D9AE5F);box-shadow:0 6px 16px rgba(0,0,0,.28);white-space:nowrap}
+.cl2-add svg{width:18px;height:18px}
+.cl2-add:active{transform:scale(.97)}
+.cl2-add:focus-visible,.cl2-chip:focus-visible,.cl2-btn:focus-visible,.cl2-contact:focus-visible,
+.cl2-namebtn:focus-visible,.cl2-sort select:focus-visible{outline:3px solid #D9AE5F;outline-offset:2px}
+.cl2-stats{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1.25fr 1.1fr;
+  margin-top:16px;background:rgba(255,255,255,.06);border:1px solid rgba(212,175,105,.35);
+  border-radius:15px;overflow:hidden}
+.cl2-stat{padding:11px 13px;min-width:0}
+.cl2-stat + .cl2-stat{border-left:1px solid rgba(212,175,105,.25)}
+.cl2-stat .k{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;
+  letter-spacing:.07em;text-transform:uppercase;color:#E9CE9A;line-height:1.3}
+.cl2-stat .k svg{width:14px;height:14px;flex:none}
+.cl2-stat .v{display:block;font-size:21px;font-weight:800;line-height:1.25;margin-top:2px;white-space:nowrap}
+.cl2-stat .v small{font-size:11.5px;font-weight:700;color:#C7DED9}
+.cl2-sheet{position:relative;z-index:2;background:#FBF6EA;border:1px solid #EFE3CC;
+  border-radius:24px;padding:14px 12px 8px;margin:-18px 2px 0;box-shadow:0 10px 26px rgba(6,59,59,.10)}
+.cl2-search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #E7DCC4;
+  border-radius:15px;padding:0 8px 0 14px;margin-bottom:11px;box-shadow:0 3px 10px rgba(6,59,59,.05)}
+.cl2-search>svg{width:21px;height:21px;color:var(--emerald);flex:none}
+.cl2-search input{flex:1;min-width:0;border:none;background:none;outline:none;min-height:52px;
+  font-size:16px;font-weight:600;color:var(--ink)}
+.cl2-search input::placeholder{color:#9AA79F;font-weight:500}
+.cl2-clear{flex:none;font-weight:800;font-size:13px;color:var(--emerald);padding:10px 8px;min-height:44px}
+.cl2-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px}
+.cl2-chip{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;
+  border-radius:12px;background:#fff;border:1.5px solid #E7DCC4;font-size:14px;font-weight:700;color:var(--ink)}
+.cl2-chip svg{width:16px;height:16px;color:var(--gold)}
+.cl2-chip .n{font-size:11.5px;font-weight:800;background:#F1E7D2;color:#7A5A17;
+  border-radius:99px;padding:2px 8px;line-height:1.3}
+.cl2-chip.active{background:linear-gradient(150deg,#0C5A54,#063B3B);border-color:#063B3B;color:#fff}
+.cl2-chip.active svg{color:#E9CE9A}
+.cl2-chip.active .n{background:rgba(255,255,255,.2);color:#fff}
+.cl2-sortrow{display:flex;align-items:center;gap:10px;margin:8px 2px 11px}
+.cl2-showing{flex:1;min-width:0;font-size:12.5px;font-weight:700;color:var(--muted)}
+.cl2-sort{display:flex;align-items:center;gap:6px;font-size:13.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.cl2-sort select{border:none;background:none;font:inherit;font-weight:800;color:var(--navy);
+  padding:8px 2px;min-height:40px;outline:none;max-width:118px}
+.cl2-more{margin:2px 0 10px}
+.cl2-more>summary{cursor:pointer;font-weight:800;font-size:13.5px;color:var(--emerald);
+  padding:9px 2px;min-height:42px;display:flex;align-items:center}
+.cl2-card{background:#fff;border:1px solid #EAE0CB;border-radius:19px;padding:14px;
+  margin-bottom:12px;box-shadow:0 5px 16px rgba(6,59,59,.06)}
+.cl2-head{display:flex;align-items:flex-start;gap:11px}
+.cl2-ava{flex:none;width:52px;height:52px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-size:17px;font-weight:800;letter-spacing:.02em;color:#E9CE9A;
+  background:radial-gradient(120% 120% at 30% 20%,#14665C,#063B3B);border:1.5px solid rgba(212,175,105,.6)}
+.cl2-main{flex:1;min-width:0}
+.cl2-namebtn{display:block;width:100%;text-align:left;padding:0;min-height:0}
+.cl2-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:17px;font-weight:800;
+  color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
+.cl2-new{font-size:10.5px;font-weight:800;color:#7A5A17;background:#F7E8C3;
+  border-radius:99px;padding:2px 9px;letter-spacing:.03em}
+.cl2-pay{font-size:10.5px;font-weight:800;border-radius:99px;padding:2px 9px;letter-spacing:.03em}
+.cl2-pay.cash{background:#E4F3E8;color:#14632B}
+.cl2-pay.coupon{background:#FEF3DC;color:#8A5A00}
+.cl2-pay.credit{background:#FDE7E7;color:#A61C1C}
+.cl2-sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:12.5px;font-weight:600;
+  color:var(--muted);margin-top:3px;overflow-wrap:anywhere}
+.cl2-sub svg{width:14px;height:14px;flex:none;color:var(--gold)}
+.cl2-sub .dotsep{opacity:.6}
+.cl2-contacts{display:flex;gap:7px;flex:none}
+.cl2-contact{width:42px;height:42px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;text-decoration:none;flex:none}
+.cl2-contact svg{width:20px;height:20px}
+.cl2-contact.call{background:#E4F3E8;color:#14632B}
+.cl2-contact.wa{background:#22B45E;color:#fff;box-shadow:0 4px 10px rgba(34,180,94,.35)}
+.cl2-tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:12px}
+.cl2-tile{border:1px solid #EDE4D0;border-radius:13px;padding:8px 9px;min-width:0;background:#FFFEFA}
+.cl2-tile .k{display:flex;align-items:center;gap:4px;font-size:9.5px;font-weight:800;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.25;white-space:nowrap}
+.cl2-tile .k svg{width:13px;height:13px;flex:none;color:var(--gold)}
+.cl2-tile .v{display:block;font-size:17px;font-weight:800;color:var(--navy);line-height:1.25;
+  margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl2-tile .s{display:block;font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl2-tile.due{background:#FFF4EC;border-color:#F0C4A8}
+.cl2-tile.due .v{color:#C2410C}.cl2-tile.due .s{color:#C2410C}
+.cl2-tile.paid .v{color:#14632B}.cl2-tile.paid .s{color:#1F8F3E}
+.cl2-tile.coupons .s{color:#B97A06}
+.cl2-foot{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;
+  font-weight:700;color:var(--muted);min-width:0}
+.cl2-foot svg{width:14px;height:14px;flex:none;color:var(--gold)}
+.cl2-foot .grow{flex:1;min-width:0;overflow-wrap:anywhere}
+.cl2-ledger-link{flex:none;font-weight:800;font-size:13px;color:var(--emerald);padding:8px 2px;min-height:40px}
+.cl2-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
+.cl2-actions3{display:grid;grid-template-columns:1.25fr .75fr 1fr;gap:8px;margin-top:9px}
+.cl2-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  min-height:50px;padding:9px 8px;border-radius:13px;font-size:15px;font-weight:800;line-height:1.2;text-align:center}
+.cl2-btn small{font-size:11px;font-weight:700;opacity:.85}
+.cl2-btn.order{background:#F2F8F6;border:1.5px solid #9CC8BE;color:#0A5C5C}
+.cl2-btn.ledger{background:linear-gradient(150deg,#0C5A54,#063B3B);color:#fff}
+.cl2-btn.skipb{background:#fff;border:1.5px solid #EBC9C9;color:#B42318}
+.cl2-btn.collectb{background:#FFF7EE;border:1.5px solid #E8C48F;color:#8A4B1D}
+.cl2-btn:active{transform:scale(.98)}
+@media(max-width:400px){
+  .cl2-hero{padding:15px 13px 30px;border-radius:21px}
+  .cl2-hero h1{font-size:25px}
+  .cl2-add{padding:10px 14px;font-size:14px;min-height:44px}
+  .cl2-stat{padding:9px 10px}.cl2-stat .v{font-size:17px}
+  .cl2-stat .v small{display:block;font-size:10.5px}
+  .cl2-ava{width:46px;height:46px;font-size:15px}
+  .cl2-name{font-size:15.5px}
+  .cl2-contact{width:39px;height:39px}
+  .cl2-tiles{gap:5px}.cl2-tile{padding:7px 6px;border-radius:11px}
+  .cl2-tile .v{font-size:14.5px}.cl2-tile .k{font-size:8.5px}
+  .cl2-tile .s{font-size:9.5px}
+  .cl2-card{padding:12px}
+}
+@media(min-width:760px){
+  .cl2-list{display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}
+  .cl2-list .cl2-card{margin-bottom:0}
+}
+@media (prefers-reduced-motion:reduce){.cl2-add:active,.cl2-btn:active{transform:none}}
+
 </style>
 </head>
 <body>
@@ -9147,7 +9277,7 @@ function tileAction(a){
 }
 /* ================= customers ================= */
 var custFilter = {q:'', area:'', archived:false, day:''};
-var custListFilter = {q:'', pay:'', area:'', due:false, advance:false};
+var custListFilter = {q:'', pay:'', area:'', due:false, advance:false, bottles:false, coupons:false, isNew:false, sort:'area'};
 function custWhatsApp(c){ return c.whatsapp||c.phone||''; }
 function custStatus(c){
   if(c.deleted) return 'Deleted';
@@ -9232,6 +9362,56 @@ function customerDetailRows(c){
     ['Customer Since', c.created?fmtDate(c.created):'-']
   ];
 }
+
+/* ---- premium customer cards (approved design) ---- */
+function custInitials(name){
+  var parts=String(name||'?').trim().split(/\s+/).filter(Boolean);
+  if(!parts.length) return '?';
+  return (parts[0].charAt(0)+(parts[1]?parts[1].charAt(0):'')).toUpperCase();
+}
+function custIsNew(c){
+  if(!c.created) return false;
+  var d=new Date(String(c.created).slice(0,10)+'T00:00:00');
+  var t=new Date(todayStr()+'T00:00:00');
+  if(isNaN(d)) return false;
+  var diff=Math.round((t-d)/86400000);
+  return diff>=0&&diff<=30;
+}
+function custHeroHtml(activeCount,totalCount,creditTotal,dueCount,bottlesTotal,dispTotal){
+  return '<div class="cl2-hero"><div class="cl2-hero-top">' +
+    '<h1>Our Customers</h1><span class="cl2-active">'+activeCount+' active</span>' +
+    '<button type="button" class="cl2-add" onclick="customerForm()">'+icon('plus')+'Add Customer</button></div>' +
+    '<div class="cl2-stats">' +
+      '<div class="cl2-stat"><span class="k">'+icon('customers')+'Total Customers</span><span class="v">'+totalCount+'</span></div>' +
+      '<div class="cl2-stat"><span class="k">'+icon('wallet')+'Outstanding</span><span class="v">'+moneyShort(creditTotal)+' <small>'+dueCount+' due</small></span></div>' +
+      '<div class="cl2-stat"><span class="k">'+icon('bottle')+'Bottles Out</span><span class="v">'+bottlesTotal+' <small>'+dispTotal+' dispensers</small></span></div>' +
+    '</div></div>';
+}
+function custCardHeadHtml(c,pay){
+  var phone=c.phone||c.whatsapp||'', wa=custWhatsApp(c);
+  return '<div class="cl2-head"><span class="cl2-ava" aria-hidden="true">'+esc(custInitials(c.name))+'</span>' +
+    '<div class="cl2-main"><button type="button" class="cl2-namebtn" onclick="customerDetail(\''+c.id+'\')" aria-label="Open '+esc(c.name)+' ledger">' +
+    '<span class="cl2-name">'+esc(c.name)+
+      (custIsNew(c)?'<span class="cl2-new">New</span>':'')+
+      '<span class="cl2-pay '+pay.toLowerCase()+'">'+pay+'</span></span></button>' +
+    '<div class="cl2-sub">'+icon('pin')+'<span>'+esc(c.area||'No area')+'</span>' +
+      (phone?'<span class="dotsep">\u2022</span><span>'+esc(phone)+'</span>':'')+'</div>' +
+    '<div class="cl2-sub">'+icon('calendar')+'<span>'+esc(deliveryDaysLabel(c))+'</span></div></div>' +
+    '<div class="cl2-contacts">' +
+      (phone?'<a class="cl2-contact call" href="tel:'+esc(String(phone).replace(/[^+0-9]/g,''))+'" aria-label="Call '+esc(c.name)+'">'+icon('phone')+'</a>':'') +
+      (wa?'<a class="cl2-contact wa" target="_blank" rel="noopener" href="'+esc(waLink(wa,'Hello '+c.name+', this is '+S.settings.business+' Drinking Water.'))+'" aria-label="WhatsApp '+esc(c.name)+'">'+icon('whatsapp')+'</a>':'') +
+    '</div></div>';
+}
+function custTilesHtml(c,disp,credit,coupons){
+  var bottles=c.bottlesHeld||0;
+  var creditCls=credit>0?' due':' paid';
+  return '<div class="cl2-tiles">' +
+    '<div class="cl2-tile"><span class="k">'+icon('tag')+'Rate</span><span class="v">'+moneyShort(c.rate)+'</span><span class="s">/ bottle</span></div>' +
+    '<div class="cl2-tile"><span class="k">'+icon('bottle')+'Bottles</span><span class="v">'+bottles+'</span><span class="s">Dispenser '+disp+'</span></div>' +
+    '<div class="cl2-tile'+creditCls+'"><span class="k">'+icon('wallet')+(credit<0?'Advance':'Credit')+'</span><span class="v">'+moneyShort(Math.abs(credit))+'</span><span class="s">'+(credit>0?'Due':credit<0?'Advance held':'Paid up')+'</span></div>' +
+    '<div class="cl2-tile coupons"><span class="k">'+icon('coupon')+'Coupons</span><span class="v">'+coupons+'</span><span class="s">'+(coupons>0?'Use now':'No coupons')+'</span></div>' +
+  '</div>';
+}
 function customersHtml(){
   var list = S.customers.filter(function(c){
     if(c.deleted) return false;
@@ -9263,12 +9443,19 @@ function customersHtml(){
     return '<button class="chip'+((custFilter.day||'all')===day?' active':'')+
       '" onclick="custFilter.day=\''+day+'\';render()">'+label+' ('+dayCount(day)+')</button>';
   }
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">All Customers</h1>' +
-    '<button class="btn magenta" onclick="customerForm()">+ New Customer</button></div>' +
-    '<button type="button" class="btn ghost block" style="margin:8px 0 2px" onclick="go(\'customersList\')">'+icon('orders')+' Customers List \u2014 Phone \u00b7 Bottles \u00b7 Rate \u00b7 Credit \u00b7 Coupons \u00b7 Days \u203a</button>' +
-    '<p class="muted small">Showing '+list.length+' of '+dayBase.length+' customers \u00b7 Bottles out: '+bottlesOutTotal()+' \u00b7 Credit: '+money(totalCredit())+' \u00b7 Advance: '+money(totalAdvance())+'</p>' +
-    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, phone, area, day" value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
-    (custFilter.q?'<button class="btn ghost" onclick="custFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
+  var heroBase=S.customers.filter(function(c){
+    if(c.deleted||c.active===false) return false;
+    if(isSalesman()){ var u=currentUser(); if(u.beat&&(c.area||'').toLowerCase()!==u.beat.toLowerCase()) return false; }
+    return true;
+  });
+  return custHeroHtml(heroBase.length,heroBase.length,totalCredit(),
+      heroBase.filter(function(c){return num(c.balance)>0;}).length,
+      bottlesOutTotal(),S.dispensers.filter(function(d){return d.status==='out';}).length) +
+    '<div class="cl2-sheet">' +
+    '<div class="cl2-search">'+icon('search')+'<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    (custFilter.q?'<button type="button" class="cl2-clear" onclick="custFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
+    '<div class="cl2-sortrow"><span class="cl2-showing">Showing '+list.length+' of '+dayBase.length+' customers \u00b7 Advance '+moneyShort(totalAdvance())+'</span>' +
+    '<button type="button" class="cl2-ledger-link" onclick="go(\'customersList\')">Customers List \u203a</button></div>' +
     dateFilterBar() +
     '<details class="more-fields"><summary>Filter</summary>' +
     '<div class="card" style="padding:10px 12px"><div class="bold">Activity \u00b7 '+esc(r.label)+'</div>' +
@@ -9287,12 +9474,12 @@ function customersHtml(){
     (S.settings.areas.length?'<div class="chips"><button class="chip'+(!custFilter.area?' active':'')+'" onclick="custFilter.area=\'\';render()">All Areas</button>'+
       S.settings.areas.map(function(a){return '<button class="chip'+(custFilter.area===a?' active':'')+'" onclick="custFilter.area=this.dataset.a;render()" data-a="'+esc(a)+'">'+esc(a)+'</button>';}).join('')+'</div>':'') +
     '</details>' +
-    (list.length? list.map(customerRow).join('') :
+    (list.length? '<div class="cl2-list">'+list.map(customerRow).join('')+'</div>' :
       (dayBase.length
         ? '<div class="empty"><div class="big">No old customer matches</div>' +
           (custFilter.q?'<button class="btn magenta" style="margin-top:14px" onclick="quickCustomerFromQuery(custFilter.q)">+ Add \u201c'+esc(custFilter.q)+'\u201d as New Customer</button>':'') +
           '<button class="btn ghost" style="margin-top:14px" onclick="custFilter.day=\'all\';custFilter.area=\'\';custFilter.q=\'\';render()">Show All Customers</button></div>'
-        : '<div class="empty"><div class="big">No customers yet</div><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>'));
+        : '<div class="empty"><div class="big">No customers yet</div><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>')) + '</div>';
 }
 /* Big Rate | Bottles with customer | Dispenser with customer — on every
    customer card and in the customer detail header. */
@@ -9309,18 +9496,16 @@ function custKeyStats(c, st){
    (phone, balance, Call, WhatsApp, Edit, Archive, Delete...) lives in
    the Full Detail screen only. */
 function customerRow(c){
-  var st=customerStats(c);
-  return '<div class="list-row">' +
-    '<div class="cust-head"><div class="title">'+esc(c.name)+'</div>' +
-    '<button type="button" class="detail-link" onclick="customerDetail(\''+c.id+'\')">Full Detail \u203a</button></div>' +
-    '<div class="meta">'+esc(c.area||'No area')+' \u00b7 Delivery: '+esc(deliveryDaysLabel(c))+'</div>' +
-    (dueOf(c)>0?'<div class="meta" style="color:var(--red);font-weight:700">Due '+money(dueOf(c))+'</div>':'') +
-    (advanceOf(c)>0?'<div class="meta" style="color:var(--green);font-weight:700">Advance '+money(advanceOf(c))+' \u00b7 used on next sale</div>':'') +
-    custKeyStats(c, st) +
-    '<div class="actions"><button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell '+(c.usualQty||1)+'<small>'+money(qcTotals(c,c.usualQty||1).total)+(dueOf(c)>0?' + due '+money(dueOf(c)):'')+(advanceOf(c)>0?' \u00b7 Advance '+money(advanceOf(c)):'')+'</small></button>' +
-    '<button class="btn skip" onclick="skipForm(\''+c.id+'\')">Skip</button>' +
-    '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">'+(dueOf(c)>0?'Take '+money(dueOf(c)):advanceOf(c)>0?'Add Advance':'Take Money')+'</button></div>' +
-    '</div>';
+  var st=customerStats(c), pay=qcPayMode(c), credit=num(c.balance);
+  return '<div class="cl2-card">' +
+    custCardHeadHtml(c,pay) +
+    custTilesHtml(c,st.dispensersOut.length,credit,c.couponsRemaining||0) +
+    '<div class="cl2-actions3">' +
+      '<button type="button" class="cl2-btn ledger" onclick="saleForm(\''+c.id+'\')">Sell '+(c.usualQty||1)+
+        '<small>'+money(qcTotals(c,c.usualQty||1).total)+(dueOf(c)>0?' + due '+money(dueOf(c)):'')+(advanceOf(c)>0?' \u00b7 Advance '+money(advanceOf(c)):'')+'</small></button>' +
+      '<button type="button" class="cl2-btn skipb" onclick="skipForm(\''+c.id+'\')">Skip</button>' +
+      '<button type="button" class="cl2-btn collectb" onclick="collectionForm(\''+c.id+'\')">'+(dueOf(c)>0?'Take '+moneyShort(dueOf(c)):advanceOf(c)>0?'Add Advance':'Take Money')+'</button>' +
+    '</div></div>';
 }
 /* ================= customers list (separate option) =================
    One compact list: every customer with Phone/WhatsApp, Delivery Days,
@@ -9347,25 +9532,49 @@ function customersListBase(){
 }
 function customersListRows(){
   var q=custListFilter.q.trim().toLowerCase();
-  return customersListBase().filter(function(r){
+  var rows=customersListBase().filter(function(r){
     var c=r.c;
     return (!custListFilter.pay || r.pay===custListFilter.pay) &&
       (!custListFilter.area || (c.area||'')===custListFilter.area) &&
       (!custListFilter.due || r.credit>0) &&
-      (!custListFilter.advance || r.credit<0) && custMatches(c,q);
-  }).sort(function(a,b){
-    var aa=(a.c.area||'\uffff').toLowerCase(), ba=(b.c.area||'\uffff').toLowerCase();
-    if(aa!==ba) return aa<ba?-1:1;
-    return a.c.name.localeCompare(b.c.name);
+      (!custListFilter.advance || r.credit<0) &&
+      (!custListFilter.bottles || (c.bottlesHeld||0)>0) &&
+      (!custListFilter.coupons || r.coupons>0) &&
+      (!custListFilter.isNew || custIsNew(c)) && custMatches(c,q);
   });
+  if(custListFilter.sort==='recent'){
+    var order={};
+    sortRecentCustomers(rows.map(function(r){return r.c;})).forEach(function(c,i){ order[c.id]=i; });
+    rows.sort(function(a,b){ return order[a.c.id]-order[b.c.id]; });
+  } else if(custListFilter.sort==='name'){
+    rows.sort(function(a,b){ return a.c.name.localeCompare(b.c.name); });
+  } else if(custListFilter.sort==='credit'){
+    rows.sort(function(a,b){ return b.credit-a.credit || a.c.name.localeCompare(b.c.name); });
+  } else {
+    rows.sort(function(a,b){
+      var aa=(a.c.area||'\uffff').toLowerCase(), ba=(b.c.area||'\uffff').toLowerCase();
+      if(aa!==ba) return aa<ba?-1:1;
+      return a.c.name.localeCompare(b.c.name);
+    });
+  }
+  return rows;
 }
 function customersListHtml(){
   var base=customersListBase(), rows=customersListRows();
-  var totBottles=sumBy(rows,function(r){return r.c.bottlesHeld||0;});
-  var totDisp=sumBy(rows,function(r){return r.disp;});
-  var totCredit=sumBy(rows,function(r){return Math.max(0,r.credit);});
-  var totAdvance=sumBy(rows,function(r){return Math.max(0,-r.credit);});
+  var totBottles=sumBy(base,function(r){return r.c.bottlesHeld||0;});
+  var totDisp=sumBy(base,function(r){return r.disp;});
+  var totCredit=sumBy(base,function(r){return Math.max(0,r.credit);});
+  var dueCount=base.filter(function(r){return r.credit>0;}).length;
+  var activeCount=base.filter(function(r){return r.c.active!==false;}).length;
   function payCount(m){ return base.filter(function(r){return r.pay===m;}).length; }
+  function mainChip(key,label,ic,count){
+    var active=key==='all'
+      ? !(custListFilter.due||custListFilter.bottles||custListFilter.coupons||custListFilter.isNew||custListFilter.pay||custListFilter.advance)
+      : !!custListFilter[key];
+    return '<button type="button" class="cl2-chip'+(active?' active':'')+
+      '" onclick="custListMainFilter(\''+key+'\')">'+(ic?icon(ic):'')+label+
+      '<span class="n">'+count+'</span></button>';
+  }
   function payChip(m,label){
     return '<button type="button" class="chip'+(custListFilter.pay===m?' active':'')+
       '" onclick="custListFilter.pay=\''+m+'\';render()">'+label+'</button>';
@@ -9381,82 +9590,72 @@ function customersListHtml(){
           '" onclick="custListFilter.area=this.dataset.a;render()" data-a="'+esc(a)+'">'+esc(a)+'</button>';
       }).join('') + '</div>'
     : '';
-  function total(k,v,cls){
-    return '<div class="cl-total'+(cls?' '+cls:'')+'"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';
-  }
   function rowHtml(r){
-    var c=r.c, bottles=c.bottlesHeld||0;
-    var creditCls=r.credit>0?' due':(r.credit<0?' advance':'');
-    var creditVal=r.credit<0?moneyShort(-r.credit):moneyShort(r.credit);
-    var phone=c.phone||'', wa=c.whatsapp||'';
-    var phoneLabel=(phone&&wa&&phone!==wa)?phone+' \u00b7 WA '+wa:(phone||wa);
-    var days=deliveryDaysLabel(c);
+    var c=r.c;
     var lastLabel=r.lastDelivery?fmtDate(r.lastDelivery):'No delivery yet';
-    return '<button type="button" class="cl-row" onclick="customerDetail(\''+c.id+'\')" ' +
-      'aria-label="'+esc(c.name)+', area '+esc(c.area||'No area')+', payment '+r.pay+
-      ', phone '+esc(phoneLabel||'No phone')+', delivery days '+esc(days)+
-      ', bottles '+bottles+', dispenser '+r.disp+', rate '+money(c.rate)+
-      ', credit '+money(r.credit)+', coupons left '+r.coupons+
-      ', last delivery '+esc(lastLabel)+'">' +
-      '<span class="cl-head">' +
-        '<span class="cl-ava" aria-hidden="true">'+esc((c.name||'?').trim().charAt(0).toUpperCase()||'?')+'</span>' +
-        '<span class="cl-main"><span class="cl-name">'+esc(c.name)+'</span>' +
-        '<span class="cl-area">'+icon('pin')+esc(c.area||'No area')+'</span>' +
-        '<span class="cl-meta">' +
-          '<span'+(phoneLabel?'':' class="none"')+'>'+icon(wa&&!phone?'whatsapp':'phone')+esc(phoneLabel||'No phone')+'</span>' +
-          '<span>'+icon('calendar')+esc(days)+'</span>' +
-        '</span></span>' +
-        '<span class="cl-pay '+r.pay.toLowerCase()+'">'+r.pay+'</span>' +
-      '</span>' +
-      '<span class="cl-grid">' +
-        '<span class="cl-cell bottles"><span class="k">Bottles</span><span class="v'+(bottles<0?' neg':'')+'">'+bottles+'</span></span>' +
-        '<span class="cl-cell disp"><span class="k">Dispenser</span><span class="v">'+r.disp+'</span></span>' +
-        '<span class="cl-cell rate"><span class="k">Rate</span><span class="v">'+moneyShort(c.rate)+'</span></span>' +
-        '<span class="cl-cell credit'+creditCls+'"><span class="k">'+(r.credit<0?'Advance':'Credit')+'</span><span class="v">'+creditVal+'</span></span>' +
-      '</span>' +
-      '<span class="cl-grid2">' +
-        '<span class="cl-cell coupons'+(r.pay==='Coupon'&&r.coupons<=0?' low':'')+'"><span class="k">Coupons Left</span><span class="v">'+r.coupons+'</span></span>' +
-        '<span class="cl-cell last"><span class="k">Last Delivery</span><span class="v'+(r.lastDelivery?'':' none')+'">'+esc(lastLabel)+'</span></span>' +
-      '</span></button>';
+    return '<div class="cl2-card">' +
+      custCardHeadHtml(c,r.pay) +
+      custTilesHtml(c,r.disp,r.credit,r.coupons) +
+      '<div class="cl2-foot">'+icon('clock')+'<span class="grow">Last delivery: '+esc(lastLabel)+'</span>' +
+        '<span>'+r.pay+'</span></div>' +
+      '<div class="cl2-actions">' +
+        '<button type="button" class="cl2-btn order" onclick="saleForm(\''+c.id+'\')">+ New Sale</button>' +
+        '<button type="button" class="cl2-btn ledger" onclick="customerDetail(\''+c.id+'\')">Ledger \u203a</button>' +
+      '</div></div>';
   }
-  var filtered=custListFilter.q||custListFilter.pay||custListFilter.area||custListFilter.due||custListFilter.advance;
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Customers List</h1>' +
-    '<button class="btn magenta" onclick="customerForm()">+ New Customer</button></div>' +
-    '<p class="muted small">Showing '+rows.length+' of '+base.length+' customers</p>' +
-    '<button type="button" class="btn ghost block" style="margin:0 0 10px" onclick="go(\'rateCard\')">'+icon('tag')+' Customer Rate Card \u2014 har customer ka rate \u203a</button>' +
-    '<div class="cl-totals">' +
-      total('Customers',String(rows.length)) +
-      total('Bottles',String(totBottles)) +
-      total('Dispensers',String(totDisp)) +
-      total('Credit',moneyShort(totCredit),'credit') +
-      total('Advance',moneyShort(totAdvance),'advance') +
+  return custHeroHtml(activeCount,base.length,totCredit,dueCount,totBottles,totDisp) +
+    '<div class="cl2-sheet">' +
+    '<div class="cl2-search">'+icon('search')+
+      '<input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, area or mobile..." value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+      (custListFilter.q?'<button type="button" class="cl2-clear" onclick="custListFilter.q=\'\';render()">Clear</button>':'') +
     '</div>' +
-    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, phone, area, day" value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
-    (custListFilter.q?'<button class="btn ghost" onclick="custListFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
-    '<div class="chips">' + payChip('','All ('+base.length+')') +
-      payChip('Cash','Cash ('+payCount('Cash')+')') +
-      payChip('Coupon','Coupon ('+payCount('Coupon')+')') +
-      payChip('Credit','Credit ('+payCount('Credit')+')') +
-      '<button type="button" class="chip'+(custListFilter.due?' active':'')+
-      '" onclick="custListFilter.due=!custListFilter.due;render()">Credit Due ('+
-      base.filter(function(r){return r.credit>0;}).length+')</button>' +
-      '<button type="button" class="chip'+(custListFilter.advance?' active':'')+
-      '" onclick="custListFilter.advance=!custListFilter.advance;render()">Advance ('+
-      base.filter(function(r){return r.credit<0;}).length+')</button></div>' +
-    areaChips +
-    (rows.length? rows.map(rowHtml).join('') :
+    '<div class="cl2-chips">' +
+      mainChip('all','All','',base.length) +
+      mainChip('due','Credit Due','wallet',dueCount) +
+      mainChip('bottles','Bottles Out','bottle',base.filter(function(r){return (r.c.bottlesHeld||0)>0;}).length) +
+      mainChip('coupons','Coupons','coupon',base.filter(function(r){return r.coupons>0;}).length) +
+      mainChip('isNew','New','',base.filter(function(r){return custIsNew(r.c);}).length) +
+    '</div>' +
+    '<div class="cl2-sortrow"><span class="cl2-showing">Showing '+rows.length+' of '+base.length+' customers</span>' +
+      '<label class="cl2-sort">Sort: <select aria-label="Sort customers" onchange="custListFilter.sort=this.value;render()">' +
+        '<option value="area"'+(custListFilter.sort==='area'?' selected':'')+'>Area</option>' +
+        '<option value="recent"'+(custListFilter.sort==='recent'?' selected':'')+'>Recent</option>' +
+        '<option value="name"'+(custListFilter.sort==='name'?' selected':'')+'>Name A-Z</option>' +
+        '<option value="credit"'+(custListFilter.sort==='credit'?' selected':'')+'>Credit High</option>' +
+      '</select></label></div>' +
+    '<details class="cl2-more"><summary>More filters \u00b7 Payment \u00b7 Area \u00b7 Rate Card</summary>' +
+      '<div class="chips">' + payChip('','All Payment') +
+        payChip('Cash','Cash ('+payCount('Cash')+')') +
+        payChip('Coupon','Coupon ('+payCount('Coupon')+')') +
+        payChip('Credit','Credit ('+payCount('Credit')+')') +
+        '<button type="button" class="chip'+(custListFilter.advance?' active':'')+
+        '" onclick="custListFilter.advance=!custListFilter.advance;render()">Advance ('+
+        base.filter(function(r){return r.credit<0;}).length+')</button></div>' +
+      areaChips +
+      '<button type="button" class="btn ghost block" style="margin:0 0 10px" onclick="go(\'rateCard\')">'+icon('tag')+' Customer Rate Card \u2014 har customer ka rate \u203a</button>' +
+    '</details>' +
+    (rows.length? '<div class="cl2-list">'+rows.map(rowHtml).join('')+'</div>' :
       (base.length
         ? '<div class="empty"><div class="big">No old customer matches</div>' +
           (custListFilter.q?'<button class="btn magenta" style="margin-top:14px" onclick="quickCustomerFromQuery(custListFilter.q)">+ Add \u201c'+esc(custListFilter.q)+'\u201d as New Customer</button>':'') +
-          '<button class="btn ghost" style="margin-top:14px" onclick="custListFilter={q:\'\',pay:\'\',area:\'\',due:false,advance:false};render()">Show All Customers</button></div>'
+          '<button class="btn ghost" style="margin-top:14px" onclick="custListFilter={q:\'\',pay:\'\',area:\'\',due:false,advance:false,bottles:false,coupons:false,isNew:false,sort:\'area\'};render()">Show All Customers</button></div>'
         : '<div class="empty"><div class="big">No customers yet</div>' +
           '<button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>')) +
-    (rows.length?pdfButtons("customersListPdf(",'Customers List PDF'):'');
+    (rows.length?pdfButtons("customersListPdf(",'Customers List PDF'):'') +
+    '</div>';
+}
+function custListMainFilter(key){
+  var on=key!=='all'&&!custListFilter[key];
+  custListFilter.due=false; custListFilter.bottles=false;
+  custListFilter.coupons=false; custListFilter.isNew=false;
+  custListFilter.pay=''; custListFilter.advance=false;
+  if(on) custListFilter[key]=true;
+  render();
 }
 function customersListPdf(mode){
   var rows=customersListRows();
   var filterLabel=(custListFilter.area||'All Areas')+' - '+(custListFilter.pay||'All payment methods')+
-    (custListFilter.due?' - Credit due only':'')+(custListFilter.advance?' - Advance only':'')+(custListFilter.q?' - search: '+custListFilter.q:'');
+    (custListFilter.due?' - Credit due only':'')+(custListFilter.advance?' - Advance only':'')+(custListFilter.bottles?' - Bottles out only':'')+(custListFilter.coupons?' - Coupons only':'')+(custListFilter.isNew?' - New customers':'')+(custListFilter.q?' - search: '+custListFilter.q:'');
   deliverPdf({landscape:true,title:'Customers List',subtitle:filterLabel,
     meta:[['Filter',filterLabel],['Customers Shown',String(rows.length)],
           ['Total Bottles',String(sumBy(rows,function(r){return r.c.bottlesHeld||0;}))],
