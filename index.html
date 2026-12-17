@@ -4892,9 +4892,9 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
 .cl2-stat .k svg{width:14px;height:14px;flex:none}
 .cl2-stat .v{display:block;font-size:21px;font-weight:800;line-height:1.25;margin-top:2px;white-space:nowrap}
 .cl2-stat .v small{font-size:11.5px;font-weight:700;color:#C7DED9}
-.cl2-sheet{position:relative;z-index:2;background:#FBF6EA;border:1px solid #EFE3CC;
+.cl2-sheet{position:relative;z-index:2;background:#EAF1EF;border:1px solid #DCE7E3;
   border-radius:24px;padding:14px 12px 8px;margin:-18px 2px 0;box-shadow:0 10px 26px rgba(6,59,59,.10)}
-.cl2-search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #E7DCC4;
+.cl2-search{display:flex;align-items:center;gap:8px;background:#fff;border:1.5px solid #D7E2DE;
   border-radius:15px;padding:0 8px 0 14px;margin-bottom:11px;box-shadow:0 3px 10px rgba(6,59,59,.05)}
 .cl2-search>svg{width:21px;height:21px;color:var(--emerald);flex:none}
 .cl2-search input{flex:1;min-width:0;border:none;background:none;outline:none;min-height:52px;
@@ -4903,9 +4903,9 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
 .cl2-clear{flex:none;font-weight:800;font-size:13px;color:var(--emerald);padding:10px 8px;min-height:44px}
 .cl2-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:4px}
 .cl2-chip{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding:8px 14px;
-  border-radius:12px;background:#fff;border:1.5px solid #E7DCC4;font-size:14px;font-weight:700;color:var(--ink)}
+  border-radius:12px;background:#fff;border:1.5px solid #D7E2DE;font-size:14px;font-weight:700;color:var(--ink)}
 .cl2-chip svg{width:16px;height:16px;color:var(--gold)}
-.cl2-chip .n{font-size:11.5px;font-weight:800;background:#F1E7D2;color:#7A5A17;
+.cl2-chip .n{font-size:11.5px;font-weight:800;background:#E3EFEA;color:#0A5C5C;
   border-radius:99px;padding:2px 8px;line-height:1.3}
 .cl2-chip.active{background:linear-gradient(150deg,#0C5A54,#063B3B);border-color:#063B3B;color:#fff}
 .cl2-chip.active svg{color:#E9CE9A}
@@ -4991,6 +4991,92 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
   .cl2-list .cl2-card{margin-bottom:0}
 }
 @media (prefers-reduced-motion:reduce){.cl2-add:active,.cl2-btn:active{transform:none}}
+
+/* ---------- CUSTOMER CARD: exactly like the photo Jawad sent ----------
+   White card, dark-teal rounded-square initial, name + Cash pill,
+   area, phone + delivery days, then Bottles / Dispenser / Rate /
+   Credit tiles and Coupons Left / Last Delivery tiles. */
+.cl2-sheet{padding:12px 8px 6px;margin:-18px -4px 0}
+.cl2-card{background:#fff;border:1px solid #E1EAE7;border-radius:26px;padding:16px;
+  margin-bottom:14px;box-shadow:0 6px 18px rgba(6,59,59,.07)}
+.cl2-head{display:flex;align-items:flex-start;gap:13px}
+.cl2-ava{flex:none;width:58px;height:58px;border-radius:17px;display:flex;align-items:center;
+  justify-content:center;font-size:22px;font-weight:800;color:#E8B48C;border:none;
+  background:linear-gradient(155deg,#0C5F56,#04322F)}
+.cl2-main{flex:1;min-width:0}
+.cl2-namerow{display:flex;align-items:flex-start;gap:9px}
+.cl2-namebtn{flex:1;min-width:0;display:block;text-align:left;padding:2px 0 0;min-height:0}
+.cl2-name{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:19px;font-weight:800;
+  color:#063B3B;line-height:1.22;overflow-wrap:anywhere}
+.cl2-pay{flex:none;font-size:13px;font-weight:700;border-radius:99px;padding:5px 14px;
+  border:1.5px solid;line-height:1.3;margin-top:1px}
+.cl2-pay.cash{background:#E7F4EA;border-color:#BFE0C9;color:#14632B}
+.cl2-pay.coupon{background:#FEF3DC;border-color:#F0D9A8;color:#8A5A00}
+.cl2-pay.credit{background:#FDE7E7;border-color:#F3C2B8;color:#A61C1C}
+.cl2-sub{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:14.5px;font-weight:600;
+  color:#5F6E6A;margin-top:5px;overflow-wrap:anywhere;line-height:1.35}
+.cl2-sub svg{width:16px;height:16px;flex:none;color:#C07A3E}
+.cl2-sub2{gap:7px 16px;margin-top:4px}
+.cl2-meta{display:inline-flex;align-items:center;gap:5px;min-width:0}
+.cl2-phone{color:inherit;text-decoration:none;font-weight:600;padding:4px 0;margin:-4px 0}
+.cl2-wa{flex:none;width:32px;height:32px;border-radius:50%;display:inline-flex;align-items:center;
+  justify-content:center;text-decoration:none;background:#22B45E;color:#fff;margin-left:auto;
+  box-shadow:0 4px 10px rgba(34,180,94,.35)}
+.cl2-wa svg{width:18px;height:18px;color:#fff}
+.cl2-wa:focus-visible,.cl2-phone:focus-visible{outline:3px solid #D9AE5F;outline-offset:2px;border-radius:8px}
+.cl2-tiles{display:grid;grid-template-columns:.78fr 1.02fr 1.22fr 1.38fr;gap:8px;margin-top:14px}
+.cl2-tiles2{display:grid;grid-template-columns:1fr 1.45fr;gap:8px;margin-top:8px}
+.cl2-tile{border:1.5px solid;border-radius:18px;padding:11px 5px;min-width:0;text-align:center}
+.cl2-tile .k{display:block;font-size:11px;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;line-height:1.3;white-space:nowrap}
+.cl2-tile .v{display:block;font-size:21px;font-weight:800;line-height:1.3;margin-top:3px;
+  white-space:nowrap;letter-spacing:-.01em;color:#063B3B}
+.cl2-tile .v.long{font-size:16.5px}
+.cl2-tile.bottles{background:#E7F2F1;border-color:#BFDCD8}
+.cl2-tile.bottles .k{color:#0A5C5C}
+.cl2-tile.dispenser{background:#FDEBDD;border-color:#F2C9A4}
+.cl2-tile.dispenser .k{color:#B96A2B}
+.cl2-tile.rate{background:linear-gradient(155deg,#0C5F56,#04322F);border-color:#04322F}
+.cl2-tile.rate .k{color:#E8B48C}
+.cl2-tile.rate .v{color:#fff}
+.cl2-tile.credit{background:#F2F5F4;border-color:#DCE5E2}
+.cl2-tile.credit .k{color:#71807B}
+.cl2-tile.credit .v{color:#5F6E6A}
+.cl2-tile.credit.due{background:#FDECEC;border-color:#F3C2B8}
+.cl2-tile.credit.due .k,.cl2-tile.credit.due .v{color:#B42318}
+.cl2-tile.credit.advance{background:#E7F4EA;border-color:#BFE0C9}
+.cl2-tile.credit.advance .k,.cl2-tile.credit.advance .v{color:#14632B}
+.cl2-tile.coupons{background:#FEF3D8;border-color:#F0D9A8}
+.cl2-tile.coupons .k{color:#9A6B0F}
+.cl2-tile.last{background:#F2F5F4;border-color:#DCE5E2}
+.cl2-tile.last .k{color:#0A5C5C}
+.cl2-tile.last .v{color:#5F6E6A;font-size:17.5px;font-weight:700}
+.cl2-actions,.cl2-actions3{margin-top:12px}
+.cl2-btn{border-radius:15px}
+.cl2-btn.order{background:#EFF6F4;border:1.5px solid #BFDCD8;color:#0A5C5C}
+@media(max-width:400px){
+  .cl2-card{padding:13px;border-radius:22px}
+  .cl2-ava{width:52px;height:52px;border-radius:15px;font-size:20px}
+  .cl2-name{font-size:17px}
+  .cl2-pay{font-size:12.5px;padding:4px 11px}
+  .cl2-sub{font-size:13.5px}
+  .cl2-tiles,.cl2-tiles2{gap:6px}
+  .cl2-tile{padding:9px 3px;border-radius:15px}
+  .cl2-tile .k{font-size:9px;letter-spacing:.02em}
+  .cl2-tile .v{font-size:18px}
+  .cl2-tile .v.long{font-size:14.5px}
+  .cl2-tile.last .v{font-size:15.5px}
+}
+@media(max-width:340px){
+  .cl2-sheet{padding:12px 8px 6px}
+  .cl2-card{padding:11px}
+  .cl2-ava{width:48px;height:48px;font-size:18px}
+  .cl2-name{font-size:16px}
+  .cl2-tile .k{font-size:8.5px;letter-spacing:0}
+  .cl2-tile .v{font-size:15.5px}
+  .cl2-tile .v.long{font-size:13px}
+  .cl2-tile.last .v{font-size:14px}
+}
 
 </style>
 </head>
@@ -9065,7 +9151,7 @@ function dashboardHtml(){
         '<span class="ms">'+advanceCustomers().length+' customers \u00b7 '+money(totalAdvance())+' held \u00b7 auto-used on next sale</span></span>' +
         '<span class="chev">\u203a</span></button>' +
       (!isSalesman()
-        ? '<button type="button" class="db-cs-link" onclick="'+(st.supplierPayableNow>0.005?'payCompanyForm()':'go(\'suppliers\')')+'" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
+        ? '<button type="button" class="db-cs-link wide" onclick="'+(st.supplierPayableNow>0.005?'payCompanyForm()':'go(\'suppliers\')')+'" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
           '<span class="qa-ic ic amber">'+icon('supplier')+'</span>' +
           '<span style="flex:1;min-width:0"><span class="mt">Company Payable</span>' +
           '<span class="ms">'+(st.supplierPayableNow>0.005
@@ -9073,40 +9159,9 @@ function dashboardHtml(){
             : 'Clear \u2713 \u00b7 refill bills')+'</span></span>' +
           '<span class="chev">\u203a</span></button>'
         : '') +
-      '<button type="button" class="db-cs-link'+(isSalesman()?' wide':'')+'" onclick="go(\'smallBottles\')" aria-label="Small Bottles account, '+smb.stock+' in stock, profit '+money(smb.profit)+'">' +
-        '<span class="qa-ic ic blue">'+icon('bottle')+'</span>' +
-        '<span style="flex:1;min-width:0"><span class="mt">Small Bottles</span>' +
-        '<span class="ms">Purchased '+smb.purQty+' \u00b7 Sold '+smb.soldQty+' \u00b7 Profit '+money(smb.profit)+' \u00b7 Stock '+smb.stock+'</span></span>' +
-        '<span class="chev">\u203a</span></button>' +
     '</div></div>' +
-    /* ---- customer ring + status ---- */
-    (isToday
-      ? '<div class="db-status"><div class="db-status-top">' +
-        '<span class="db-ring" style="--p:'+donePct+'" aria-hidden="true"><span><b>'+donePct+'%</b></span></span>' +
-        '<span class="db-status-txt"><span class="t">Customers · '+weekdayCode(todayStr())+'</span>' +
-        '<span class="s"><b>'+doneToday+' / '+schedToday+'</b> done · '+pendToday+' left</span></span></div>' +
-        '<div class="db-status-row">' +
-        statusBtn('pending','clock',pendingCustomers().length,'Pending',"go('route')") +
-        statusBtn('skipped','skip',skippedToday().length,'Skipped',"go('pending','skipped')") +
-        statusBtn('unattended','customers',unattendedCustomers().length,'Not Visited',"go('pending','unattended')") +
-        '</div></div>'
-      : '<div class="db-status"><div class="db-status-top">' +
-        '<span class="db-ring" style="--p:100" aria-hidden="true"><span><b>'+periodSales.length+'</b></span></span>' +
-        '<span class="db-status-txt"><span class="t">'+esc(r.label)+'</span>' +
-        '<span class="s"><b>'+periodSales.length+'</b> bills · '+bottlesPeriod+' bottles</span></span></div>' +
-        '<div class="db-status-row">' +
-        statusBtn('unattended','reports',periodSales.length,'Bills',"go('delivery')") +
-        statusBtn('skipped','skip',dfFilter(S.skips).length,'Skipped',"go('pending','skipped')") +
-        statusBtn('pending','coupon',cp.period.count,'Coupons Used','showCouponsUsedToday()') +
-        '</div></div>') +
-    /* ---- tall Sell beside stacked daily work ---- */
+    /* ---- daily work tiles (Sell Bottles card removed from Dashboard) ---- */
     '<div class="db-work">' +
-      '<button type="button" class="db-sell" onclick="saleForm()">' +
-      '<span class="ic">'+icon('bottleFull')+'</span>' +
-      '<span class="t">Sell Bottles</span>' +
-      '<span class="s">'+(pendToday?pendToday+' customer'+(pendToday===1?'':'s')+' left today'
-          :(schedToday?'All customers done ✓':'No customers today'))+'</span>' +
-      '<span class="go">Start ›</span></button>' +
       '<div class="db-work-stack">' +
         workRow('route','cust','Delivery Route List',"go('route')",pendingCustomers().length||'') +
         workRow('supplier','truck','New Refill','purchaseForm()') +
@@ -9387,29 +9442,43 @@ function custHeroHtml(activeCount,totalCount,creditTotal,dueCount,bottlesTotal,d
       '<div class="cl2-stat"><span class="k">'+icon('bottle')+'Bottles Out</span><span class="v">'+bottlesTotal+' <small>'+dispTotal+' dispensers</small></span></div>' +
     '</div></div>';
 }
+/* Card head like the photo: initial avatar, name, Cash/Coupon/Credit
+   pill on the right, area below, then phone + delivery days on one
+   line. Phone number itself is the call link; WhatsApp stays as a
+   small round button at the end of that line. */
 function custCardHeadHtml(c,pay){
   var phone=c.phone||c.whatsapp||'', wa=custWhatsApp(c);
-  return '<div class="cl2-head"><span class="cl2-ava" aria-hidden="true">'+esc(custInitials(c.name))+'</span>' +
-    '<div class="cl2-main"><button type="button" class="cl2-namebtn" onclick="customerDetail(\''+c.id+'\')" aria-label="Open '+esc(c.name)+' ledger">' +
-    '<span class="cl2-name">'+esc(c.name)+
-      (custIsNew(c)?'<span class="cl2-new">New</span>':'')+
-      '<span class="cl2-pay '+pay.toLowerCase()+'">'+pay+'</span></span></button>' +
-    '<div class="cl2-sub">'+icon('pin')+'<span>'+esc(c.area||'No area')+'</span>' +
-      (phone?'<span class="dotsep">\u2022</span><span>'+esc(phone)+'</span>':'')+'</div>' +
-    '<div class="cl2-sub">'+icon('calendar')+'<span>'+esc(deliveryDaysLabel(c))+'</span></div></div>' +
-    '<div class="cl2-contacts">' +
-      (phone?'<a class="cl2-contact call" href="tel:'+esc(String(phone).replace(/[^+0-9]/g,''))+'" aria-label="Call '+esc(c.name)+'">'+icon('phone')+'</a>':'') +
-      (wa?'<a class="cl2-contact wa" target="_blank" rel="noopener" href="'+esc(waLink(wa,'Hello '+c.name+', this is '+S.settings.business+' Drinking Water.'))+'" aria-label="WhatsApp '+esc(c.name)+'">'+icon('whatsapp')+'</a>':'') +
-    '</div></div>';
+  var initial=String(c.name||'?').trim().charAt(0).toUpperCase()||'?';
+  return '<div class="cl2-head"><span class="cl2-ava" aria-hidden="true">'+esc(initial)+'</span>' +
+    '<div class="cl2-main"><div class="cl2-namerow">' +
+      '<button type="button" class="cl2-namebtn" onclick="customerDetail(\''+c.id+'\')" aria-label="Open '+esc(c.name)+' ledger">' +
+      '<span class="cl2-name">'+esc(c.name)+
+        (custIsNew(c)?'<span class="cl2-new">New</span>':'')+'</span></button>' +
+      '<span class="cl2-pay '+pay.toLowerCase()+'">'+pay+'</span></div>' +
+    '<div class="cl2-sub">'+icon('pin')+'<span>'+esc(c.area||'No area')+'</span></div>' +
+    '<div class="cl2-sub cl2-sub2">' +
+      (phone?'<span class="cl2-meta">'+icon('phone')+'<a class="cl2-phone" href="tel:'+esc(String(phone).replace(/[^+0-9]/g,''))+'" aria-label="Call '+esc(c.name)+'">'+esc(phone)+'</a></span>':'') +
+      '<span class="cl2-meta">'+icon('calendar')+'<span>'+esc(deliveryDaysLabel(c))+'</span></span>' +
+      (wa?'<a class="cl2-wa" target="_blank" rel="noopener" href="'+esc(waLink(wa,'Hello '+c.name+', this is '+S.settings.business+' Drinking Water.'))+'" aria-label="WhatsApp '+esc(c.name)+'">'+icon('whatsapp')+'</a>':'') +
+    '</div></div></div>';
 }
-function custTilesHtml(c,disp,credit,coupons){
-  var bottles=c.bottlesHeld||0;
-  var creditCls=credit>0?' due':' paid';
+/* Tiles like the photo: Bottles | Dispenser | Rate AED | Credit AED,
+   then Coupons Left | Last Delivery. Credit due turns red, advance
+   turns green and is labelled Advance; AED 0 stays grey. */
+function custTilesHtml(c,disp,credit,coupons,lastLabel){
+  var creditCls=credit>0?' due':credit<0?' advance':'';
+  function tile(cls,label,value){
+    return '<div class="cl2-tile '+cls+'"><span class="k">'+label+'</span>' +
+      '<span class="v'+(String(value).length>9?' long':'')+'">'+esc(value)+'</span></div>';
+  }
   return '<div class="cl2-tiles">' +
-    '<div class="cl2-tile"><span class="k">'+icon('tag')+'Rate</span><span class="v">'+moneyShort(c.rate)+'</span><span class="s">/ bottle</span></div>' +
-    '<div class="cl2-tile"><span class="k">'+icon('bottle')+'Bottles</span><span class="v">'+bottles+'</span><span class="s">Dispenser '+disp+'</span></div>' +
-    '<div class="cl2-tile'+creditCls+'"><span class="k">'+icon('wallet')+(credit<0?'Advance':'Credit')+'</span><span class="v">'+moneyShort(Math.abs(credit))+'</span><span class="s">'+(credit>0?'Due':credit<0?'Advance held':'Paid up')+'</span></div>' +
-    '<div class="cl2-tile coupons"><span class="k">'+icon('coupon')+'Coupons</span><span class="v">'+coupons+'</span><span class="s">'+(coupons>0?'Use now':'No coupons')+'</span></div>' +
+    tile('bottles','Bottles',c.bottlesHeld||0) +
+    tile('dispenser','Dispenser',disp) +
+    tile('rate','Rate',moneyShort(c.rate)) +
+    tile('credit'+creditCls,credit<0?'Advance':'Credit',moneyShort(Math.abs(credit))) +
+  '</div><div class="cl2-tiles2">' +
+    tile('coupons','Coupons Left',coupons) +
+    tile('last','Last Delivery',lastLabel||'No delivery yet') +
   '</div>';
 }
 function customersHtml(){
@@ -9499,7 +9568,8 @@ function customerRow(c){
   var st=customerStats(c), pay=qcPayMode(c), credit=num(c.balance);
   return '<div class="cl2-card">' +
     custCardHeadHtml(c,pay) +
-    custTilesHtml(c,st.dispensersOut.length,credit,c.couponsRemaining||0) +
+    custTilesHtml(c,st.dispensersOut.length,credit,c.couponsRemaining||0,
+      st.lastDelivery?fmtDate(st.lastDelivery):'No delivery yet') +
     '<div class="cl2-actions3">' +
       '<button type="button" class="cl2-btn ledger" onclick="saleForm(\''+c.id+'\')">Sell '+(c.usualQty||1)+
         '<small>'+money(qcTotals(c,c.usualQty||1).total)+(dueOf(c)>0?' + due '+money(dueOf(c)):'')+(advanceOf(c)>0?' \u00b7 Advance '+money(advanceOf(c)):'')+'</small></button>' +
@@ -9595,9 +9665,7 @@ function customersListHtml(){
     var lastLabel=r.lastDelivery?fmtDate(r.lastDelivery):'No delivery yet';
     return '<div class="cl2-card">' +
       custCardHeadHtml(c,r.pay) +
-      custTilesHtml(c,r.disp,r.credit,r.coupons) +
-      '<div class="cl2-foot">'+icon('clock')+'<span class="grow">Last delivery: '+esc(lastLabel)+'</span>' +
-        '<span>'+r.pay+'</span></div>' +
+      custTilesHtml(c,r.disp,r.credit,r.coupons,lastLabel) +
       '<div class="cl2-actions">' +
         '<button type="button" class="cl2-btn order" onclick="saleForm(\''+c.id+'\')">+ New Sale</button>' +
         '<button type="button" class="cl2-btn ledger" onclick="customerDetail(\''+c.id+'\')">Ledger \u203a</button>' +
