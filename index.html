@@ -5125,6 +5125,33 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
   .cl2-tile.last .v{font-size:13px}
 }
 .db-watch-card.coupon{grid-column:1/-1}
+
+/* ---------- CUSTOMERS header + filters: chota, saaf, pura show ----------
+   Header stats choti: value ek line, "19 dispensers" / "0 due" neeche
+   apni line par — kuch cut nahi hota. Filters sirf ek saaf chip row:
+   All, Cash, Credit, Coupon, Sajja, Sharjah (counts ke sath). */
+.cl2-hero{padding:14px 13px 28px}
+.cl2-stats{grid-template-columns:1fr 1.12fr 1.18fr;margin-top:12px}
+.cl2-stat{padding:8px 9px}
+.cl2-stat .k{font-size:9px;letter-spacing:.04em;gap:4px}
+.cl2-stat .k svg{width:12px;height:12px}
+.cl2-stat .v{font-size:clamp(15px,4.6vw,19px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
+.cl2-stat .v small{display:block;font-size:10.5px;line-height:1.3;margin-top:1px;white-space:nowrap}
+.cl2-chips{gap:6px;margin-bottom:2px}
+.cl2-chip{min-height:38px;padding:6px 12px;border-radius:99px;font-size:13.5px;gap:5px}
+.cl2-chip svg{width:15px;height:15px}
+.cl2-chip .n{font-size:11px;padding:1px 7px}
+.cl2-sortrow{margin:7px 2px 9px}
+.cl2-showing{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl2-rate-link{display:flex;align-items:center;gap:6px;font-weight:800;font-size:13.5px;
+  color:var(--emerald);padding:8px 2px;min-height:40px;margin:0 0 8px;text-align:left}
+.cl2-rate-link svg{width:16px;height:16px;color:var(--gold)}
+@media(max-width:340px){
+  .cl2-stat{padding:7px 7px}
+  .cl2-stat .k{font-size:8.5px;letter-spacing:.02em}
+  .cl2-stat .v small{font-size:10px}
+  .cl2-chip{padding:6px 10px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -9587,29 +9614,33 @@ function customersListHtml(){
   var dueCount=base.filter(function(r){return r.credit>0;}).length;
   var activeCount=base.filter(function(r){return r.c.active!==false;}).length;
   function payCount(m){ return base.filter(function(r){return r.pay===m;}).length; }
-  function mainChip(key,label,ic,count){
-    var active=key==='all'
-      ? !(custListFilter.due||custListFilter.bottles||custListFilter.coupons||custListFilter.isNew||custListFilter.pay||custListFilter.advance)
-      : !!custListFilter[key];
+  /* Saaf filter chips: All, Cash, Credit, Coupon, phir areas —
+     Sajja, Sharjah pehle, baaki areas A-Z. Tap dobara = filter off. */
+  function filterChip(active,label,count,onclick,ic,area){
     return '<button type="button" class="cl2-chip'+(active?' active':'')+
-      '" onclick="custListMainFilter(\''+key+'\')">'+(ic?icon(ic):'')+label+
-      '<span class="n">'+count+'</span></button>';
-  }
-  function payChip(m,label){
-    return '<button type="button" class="chip'+(custListFilter.pay===m?' active':'')+
-      '" onclick="custListFilter.pay=\''+m+'\';render()">'+label+'</button>';
+      '" onclick="'+onclick+'"'+(area?' data-a="'+esc(area)+'"':'')+'>'+
+      (ic?icon(ic):'')+esc(label)+'<span class="n">'+count+'</span></button>';
   }
   var areas=[];
   base.forEach(function(r){ var a=r.c.area||''; if(a&&areas.indexOf(a)<0) areas.push(a); });
-  areas.sort(function(a,b){return a.localeCompare(b);});
-  var areaChips=areas.length
-    ? '<div class="chips"><button type="button" class="chip'+(!custListFilter.area?' active':'')+
-      '" onclick="custListFilter.area=\'\';render()">All Areas</button>' +
-      areas.map(function(a){
-        return '<button type="button" class="chip'+(custListFilter.area===a?' active':'')+
-          '" onclick="custListFilter.area=this.dataset.a;render()" data-a="'+esc(a)+'">'+esc(a)+'</button>';
-      }).join('') + '</div>'
-    : '';
+  areas.sort(function(a,b){
+    function rank(x){ x=x.toLowerCase(); return x==='sajja'?0:x==='sharjah'?1:2; }
+    return rank(a)-rank(b) || a.localeCompare(b);
+  });
+  function areaCount(a){ return base.filter(function(r){return (r.c.area||'')===a;}).length; }
+  var filterChips=
+    filterChip(!custListFilter.pay&&!custListFilter.area,'All',base.length,
+      "custListSimpleFilter('all','')") +
+    filterChip(custListFilter.pay==='Cash','Cash',payCount('Cash'),
+      "custListSimpleFilter('pay','Cash')",'wallet') +
+    filterChip(custListFilter.pay==='Credit','Credit',payCount('Credit'),
+      "custListSimpleFilter('pay','Credit')",'credit') +
+    filterChip(custListFilter.pay==='Coupon','Coupon',payCount('Coupon'),
+      "custListSimpleFilter('pay','Coupon')",'coupon') +
+    areas.map(function(a){
+      return filterChip(custListFilter.area===a,a,areaCount(a),
+        "custListSimpleFilter('area',this.dataset.a)",'pin',a);
+    }).join('');
   function rowHtml(r){
     var c=r.c;
     var lastLabel=r.lastDelivery?fmtDate(r.lastDelivery):'No delivery yet';
@@ -9624,13 +9655,7 @@ function customersListHtml(){
       '<input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, area or mobile..." value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
       (custListFilter.q?'<button type="button" class="cl2-clear" onclick="custListFilter.q=\'\';render()">Clear</button>':'') +
     '</div>' +
-    '<div class="cl2-chips">' +
-      mainChip('all','All','',base.length) +
-      mainChip('due','Credit Due','wallet',dueCount) +
-      mainChip('bottles','Bottles Out','bottle',base.filter(function(r){return (r.c.bottlesHeld||0)>0;}).length) +
-      mainChip('coupons','Coupons','coupon',base.filter(function(r){return r.coupons>0;}).length) +
-      mainChip('isNew','New','',base.filter(function(r){return custIsNew(r.c);}).length) +
-    '</div>' +
+    '<div class="cl2-chips">' + filterChips + '</div>' +
     '<div class="cl2-sortrow"><span class="cl2-showing">Showing '+rows.length+' of '+base.length+' customers</span>' +
       '<label class="cl2-sort">Sort: <select aria-label="Sort customers" onchange="custListFilter.sort=this.value;render()">' +
         '<option value="area"'+(custListFilter.sort==='area'?' selected':'')+'>Area</option>' +
@@ -9638,17 +9663,7 @@ function customersListHtml(){
         '<option value="name"'+(custListFilter.sort==='name'?' selected':'')+'>Name A-Z</option>' +
         '<option value="credit"'+(custListFilter.sort==='credit'?' selected':'')+'>Credit High</option>' +
       '</select></label></div>' +
-    '<details class="cl2-more"><summary>More filters \u00b7 Payment \u00b7 Area \u00b7 Rate Card</summary>' +
-      '<div class="chips">' + payChip('','All Payment') +
-        payChip('Cash','Cash ('+payCount('Cash')+')') +
-        payChip('Coupon','Coupon ('+payCount('Coupon')+')') +
-        payChip('Credit','Credit ('+payCount('Credit')+')') +
-        '<button type="button" class="chip'+(custListFilter.advance?' active':'')+
-        '" onclick="custListFilter.advance=!custListFilter.advance;render()">Advance ('+
-        base.filter(function(r){return r.credit<0;}).length+')</button></div>' +
-      areaChips +
-      '<button type="button" class="btn ghost block" style="margin:0 0 10px" onclick="go(\'rateCard\')">'+icon('tag')+' Customer Rate Card \u2014 har customer ka rate \u203a</button>' +
-    '</details>' +
+    '<button type="button" class="cl2-rate-link" onclick="go(\'rateCard\')">'+icon('tag')+'Customer Rate Card \u2014 har customer ka rate \u203a</button>' +
     (rows.length? '<div class="cl2-list">'+rows.map(rowHtml).join('')+'</div>' :
       (base.length
         ? '<div class="empty"><div class="big">No old customer matches</div>' +
@@ -9659,12 +9674,15 @@ function customersListHtml(){
     (rows.length?pdfButtons("customersListPdf(",'Customers List PDF'):'') +
     '</div>';
 }
-function custListMainFilter(key){
-  var on=key!=='all'&&!custListFilter[key];
+/* Ek chip tap: Cash/Credit/Coupon ya area (Sajja/Sharjah) filter.
+   Wahi chip dobara tap = filter off. All = sab clear. */
+function custListSimpleFilter(kind,val){
   custListFilter.due=false; custListFilter.bottles=false;
   custListFilter.coupons=false; custListFilter.isNew=false;
-  custListFilter.pay=''; custListFilter.advance=false;
-  if(on) custListFilter[key]=true;
+  custListFilter.advance=false;
+  if(kind==='all'){ custListFilter.pay=''; custListFilter.area=''; }
+  else if(kind==='pay') custListFilter.pay=(custListFilter.pay===val?'':val);
+  else if(kind==='area') custListFilter.area=(custListFilter.area===val?'':val);
   render();
 }
 function customersListPdf(mode){
