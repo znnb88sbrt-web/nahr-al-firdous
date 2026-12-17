@@ -5167,7 +5167,7 @@ function uid(){ return Date.now().toString(36) + Math.random().toString(36).slic
 function todayStr(d){ d = d || new Date(); var m = String(d.getMonth()+1).padStart(2,'0'), day = String(d.getDate()).padStart(2,'0'); return d.getFullYear()+'-'+m+'-'+day; }
 function defaultState(){
   return {
-    version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'',
+    version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'', cash225DeleteId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
       targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0,
@@ -5265,6 +5265,63 @@ function applyOneTimeCashReset(){
   if(changed && m.baseVersion>0) m.pendingCashResetId=CASH_RESET_ID;
   m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
   cashJustReset=changed||!!localHasData();
+}
+/* One-time delete (owner confirmed 17 Dec 2026: "Cash December 225
+   ye app ka pora record sy delete krdo"). Home > More showed
+   Cash December 2026 AED 225 with Sale AED 0 and Collections AED 0:
+   that is an old manual Other Cash In entry, not a sale/collection.
+   Remove only that entry (one AED 225 manual cash-in dated in
+   December 2026, or manual December cash-ins totalling exactly
+   AED 225) so Cash December is AED 0 on Home, Dashboard, Cash
+   Statement, Monthly, Reports and PDFs. Customers, sales, coupons,
+   collections and every other record stay untouched. The
+   cash225DeleteId flag is saved in the state itself, so this runs
+   once only and any cash entered after it counts normally. */
+var CASH225_DELETE_ID='cash-dec-225-delete-2026-12-17-v1';
+var cash225JustDeleted=false; /* toast after PIN login, not over the PIN screen */
+function applyOneTimeCash225Delete(){
+  if(!S || S.cash225DeleteId===CASH225_DELETE_ID) return false;
+  if(!Array.isArray(S.cashMoves)) S.cashMoves=[];
+  /* Auto cash entries tied to real records are never touched. */
+  var autoCats=['sale','collection','coupon sale','bottle deposit','bottle charge',
+    'dispenser deposit','dispenser service','deposit','supplier payment'];
+  var candidates=S.cashMoves.filter(function(m){
+    var cat=String(m.category||'').trim().toLowerCase();
+    return m.dir==='in' && !m.ref && m.date>='2026-12-01' && m.date<='2026-12-31' &&
+      autoCats.indexOf(cat)<0 && Math.round((m.amount||0)*100)>0;
+  });
+  var exact=candidates.filter(function(m){ return Math.round((m.amount||0)*100)===22500; });
+  var totalCents=candidates.reduce(function(a,m){ return a+Math.round((m.amount||0)*100); },0);
+  var remove=[];
+  if(exact.length){
+    /* One AED 225 entry: the earliest one only. */
+    remove=[exact.slice().sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:0; })[0]];
+  }else if(candidates.length && totalCents===22500){
+    /* Split entries (e.g. 100 + 125) making the same AED 225. */
+    remove=candidates;
+  }
+  var changed=false;
+  if(remove.length){
+    S.cashMoves=S.cashMoves.filter(function(m){ return remove.indexOf(m)<0; });
+    changed=true;
+    try{ logAudit('Deleted','Cash','Cash December 2026 AED 225 deleted · '+
+      remove.map(function(m){ return (m.category||'Cash In')+' '+money(m.amount)+' · '+fmtDate(m.date); }).join(', ')); }catch(e){}
+  }
+  S.cash225DeleteId=CASH225_DELETE_ID;
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+  /* Only a phone that actually removed the entry marks itself dirty:
+     a stale phone with nothing to delete must never overwrite newer
+     online data just because the flag was set locally. */
+  if(changed){
+    var m=syncMeta(); m.dirty=true;
+    /* Force the cleaned state online only from a phone that has synced
+       before; a fresh phone must pull the real data first (the delete
+       then applies on the pulled data), never overwrite it. */
+    if(m.baseVersion>0) m.pendingCash225DeleteId=CASH225_DELETE_ID;
+    m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+  }
+  if(changed) cash225JustDeleted=true;
+  return changed;
 }
 function hashPw(p){ var h=5381; for(var i=0;i<p.length;i++){ h=((h<<5)+h+p.charCodeAt(i))>>>0; } return 'h'+h.toString(36); }
 
@@ -6682,8 +6739,9 @@ function finishPinAuth(body, pin, toastMsg){
   rememberPin(pin).then(function(){
     pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinNeedConfirm=false; pinAttempts=0;
     S.loggedIn = true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
-    if(dataJustReset){ dataJustReset=false; cashJustReset=false; toastMsg='All data cleared — fresh start'; }
-    else if(cashJustReset){ cashJustReset=false; toastMsg='Remaining balance is now AED 0'; }
+    if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='All data cleared — fresh start'; }
+    else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toastMsg='Remaining balance is now AED 0'; }
+    else if(cash225JustDeleted){ cash225JustDeleted=false; toastMsg='Cash December AED 225 deleted'; }
     toast(toastMsg || 'Welcome to Nahr Al Firdous');
     syncNow(false);
     maybeOfferFaceId();
@@ -6692,8 +6750,9 @@ function finishPinAuth(body, pin, toastMsg){
 function unlockOffline(){
   pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinAttempts=0;
   S.loggedIn = true; view='dashboard'; render(); setSyncState('offline');
-  if(dataJustReset){ dataJustReset=false; cashJustReset=false; toast('All data cleared — online data will clear when internet returns'); }
-  else if(cashJustReset){ cashJustReset=false; toast('Remaining balance is now AED 0'); }
+  if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; toast('All data cleared — online data will clear when internet returns'); }
+  else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toast('Remaining balance is now AED 0'); }
+  else if(cash225JustDeleted){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); }
   else toast('No internet — data will save on this phone and sync when internet returns');
   maybeOfferFaceId();
 }
@@ -13729,6 +13788,7 @@ function backupRestore(input){
           S=normalizeState(data); if(!S.auth) S.auth=keepAuth; S.loggedIn=keepLogin;
           S.dataResetId=DATA_RESET_ID; /* a restored backup must not be wiped by the one-time reset */
           S.cashResetId=CASH_RESET_ID; /* nor its cash balance zeroed again */
+          S.cash225DeleteId=CASH225_DELETE_ID; /* nor the AED 225 delete run again */
           logAudit('Restored','Full backup',data.customers.length+' customers, '+data.sales.length+' sales');
           save(); render(); toast('Backup restored — all data loaded');
         });
@@ -15230,13 +15290,20 @@ function applyRemote(remoteData,version){
   for(var k in base){ if(remoteData[k]===undefined) remoteData[k]=base[k]; }
   suppressSync=true;
   S=normalizeState(remoteData); S.auth=keepAuth; S.loggedIn=keepLogin||!!sbSession();
+  /* Pulled online data may still hold the old AED 225 cash entry
+     (fresh phone, or another phone added entries first): delete it
+     from this newest data too, then upload the cleaned state. */
+  var cash225Changed=applyOneTimeCash225Delete();
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
   suppressSync=false;
-  var m=syncMeta(); m.baseVersion=version; m.dirty=false;
+  var m=syncMeta(); m.baseVersion=version; m.dirty=cash225Changed;
   if(S.dataResetId===DATA_RESET_ID) m.pendingResetId='';
   if(S.cashResetId===CASH_RESET_ID) m.pendingCashResetId='';
+  if(cash225Changed) m.pendingCash225DeleteId=CASH225_DELETE_ID;
+  else if(S.cash225DeleteId===CASH225_DELETE_ID) m.pendingCash225DeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
+  if(cash225Changed){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); scheduleSync(); }
 }
 function localHasData(){ return S.customers.length||S.sales.length||S.collections.length||S.couponSales.length; }
 function remoteHasData(d){ return !!(d&&((d.customers||[]).length||(d.sales||[]).length||(d.collections||[]).length||(d.couponSales||[]).length)); }
@@ -15266,7 +15333,7 @@ function syncNow(manual){
         body:JSON.stringify({id:'main',data:syncPayload(),version:1,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
         .then(function(r){
           if(!r.ok) return sbError(r).then(function(e){ throw e; });
-          m.baseVersion=1; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+          m.baseVersion=1; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
           setSyncState('synced'); if(manual) toast('Synced \u2014 data is now online'); });
     }
     /* One-time reset pending: the zeroed state must overwrite the old online
@@ -15291,7 +15358,20 @@ function syncNow(manual){
       if(manual) toast('Synced');
       return;
     }
-    var forceUpload=resetPending||cashResetPending;
+    /* Same for the one-time AED 225 delete: the cleaned state must
+       overwrite the old online entry — never pull it back. If the
+       online data already has the delete, or another phone added
+       newer entries while the AED 225 was still online, take the
+       online data instead (applyRemote deletes the AED 225 from
+       that newest data and uploads it), so no entry is lost. */
+    var cash225Pending=(m.pendingCash225DeleteId===CASH225_DELETE_ID&&S.cash225DeleteId===CASH225_DELETE_ID);
+    if(cash225Pending&&remote.data&&(remote.data.cash225DeleteId===CASH225_DELETE_ID||remote.version!==m.baseVersion)){
+      m.pendingCash225DeleteId=''; setSyncMeta(m);
+      applyRemote(remote.data,remote.version);
+      if(manual) toast('Synced');
+      return;
+    }
+    var forceUpload=resetPending||cashResetPending||cash225Pending;
     if(!forceUpload&&!m.dirty&&remote.version===m.baseVersion){
       /* Nothing changed and online data is the same - do not upload again. */
       m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
@@ -15323,9 +15403,10 @@ function syncNow(manual){
       .then(function(r){ if(!r.ok) return sbError(r).then(function(e){ throw e; }); return r.json(); })
       .then(function(updated){
         if(!updated.length){ syncBusy=false; return syncNow(manual); }
-        m.baseVersion=newVersion; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+        m.baseVersion=newVersion; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
         setSyncState('synced'); if(manual) toast('Synced'); else if(resetPending) toast('All data cleared online too — fresh start');
         else if(cashResetPending) toast('Remaining balance is now AED 0');
+        else if(cash225Pending) toast('Cash December AED 225 deleted online too');
         var pill=document.getElementById('sync-pill'); if(pill) pill.innerHTML=syncPillHtml(true);
       });
   }).catch(function(err){
@@ -19215,6 +19296,7 @@ function stockLoadPdf(id,mode){
 /* ================= init ================= */
 applyOneTimeDataReset();
 applyOneTimeCashReset();
+applyOneTimeCash225Delete();
 pinMode = pinStore().set ? 'login' : 'set';
 handleAuthHash();
 fetchLogo(); /* Keep the logo ready for PDFs so taps never wait */
