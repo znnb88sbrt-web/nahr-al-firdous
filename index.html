@@ -3632,6 +3632,35 @@ input,select,textarea,.field input,.field select,.field textarea,.searchbar inpu
   .credit-split .cell.total .v{font-size:15px}
   .credit-split .k,.credit-split-top .k{font-size:9.5px}
 }
+/* ---------- ENTRY DELETE (har feature entry par) ----------
+   Money Taken / Credit / Advance entries: customer ka naam saaf,
+   har entry par red Delete Entry button (More ke andar nahi).
+   Delete par confirm + balance/cash/advance/stock wapas. */
+.mt-name{font-size:17px;font-weight:800;color:var(--navy);line-height:1.2;overflow-wrap:anywhere}
+.entry-box{margin-top:10px;border-top:1px dashed var(--line);padding-top:9px}
+.entry-box .eh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin-bottom:6px}
+.entry-box .eh .t{font-size:13px;font-weight:800;color:var(--navy)}
+.entry-box .eh .n{font-size:11.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+.entry-row{display:flex;gap:8px;align-items:center;background:#F8FAF9;border:1px solid var(--line);
+  border-radius:13px;padding:8px 9px;margin-bottom:6px}
+.entry-row .et{flex:1;min-width:0}
+.entry-row .et .t{display:block;font-size:13.5px;font-weight:800;color:var(--navy);line-height:1.3;overflow-wrap:anywhere}
+.entry-row .et .s{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.4;overflow-wrap:anywhere}
+.entry-row .ea{flex:none;text-align:right}
+.entry-row .ea .a{display:block;font-size:14px;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.entry-row .ea .a.credit{color:var(--red)}
+.entry-row .ea .a.paid{color:var(--green)}
+.entry-del{flex:none;min-height:44px;padding:8px 10px;font-size:12.5px;font-weight:800;border-radius:11px}
+.entry-del svg{width:15px;height:15px;flex:none}
+.entry-all{width:100%;min-height:44px;font-weight:800}
+.hist-del{min-height:40px;padding:6px 9px;font-size:12px;font-weight:800;border-radius:10px;white-space:nowrap}
+.hist-del svg{width:14px;height:14px;flex:none}
+.cs-entry .del{flex:none;min-height:40px;padding:6px 9px;font-size:12px;font-weight:800;border-radius:10px}
+@media(max-width:380px){
+  .entry-row{flex-wrap:wrap}
+  .entry-row .et{flex:1 1 150px}
+  .entry-del{flex:1 1 auto}
+}
 /* ---------- DAILY CLOSING EASY (supplier/coupon jaisa) ----------
    Card: moon icon + bara Cash in Hand + icon wale 4 number +
    neeche Credit Remaining / Company Payable ek line me.
@@ -7562,7 +7591,10 @@ function showCreditGiven(){
       '<div class="actions">' +
       (e.kind==='sale'?'<button class="btn ghost" onclick="showInvoice(\''+e.id+'\')">Invoice</button>' +
         '<button class="btn blue cp-del" onclick="editSaleForm(\''+e.id+'\')">'+icon('edit')+'Edit Sale</button>' +
-        '<button class="btn danger cp-del" onclick="deleteRecord(\'sale\',\''+e.id+'\')">'+icon('trash')+'Delete Sale</button>':'') +
+        '<button class="btn danger cp-del" onclick="deleteRecord(\'sale\',\''+e.id+'\')">'+icon('trash')+'Delete Entry</button>'
+        : e.kind==='coupon'
+        ? '<button class="btn danger cp-del" onclick="deleteCouponEntry(\''+e.id+'\')">'+icon('trash')+'Delete Entry</button>'
+        : '<button class="btn danger cp-del" onclick="deleteSmallBottle(\'sale\',\''+e.id+'\')">'+icon('trash')+'Delete Entry</button>') +
       (c&&(c.balance||0)>0?'<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take Money</button>':'') +
       '</div></div>';
   }).join('');
@@ -9791,6 +9823,10 @@ function customersListHtml(){
     return '<div class="cl2-card">' +
       custCardHeadHtml(c,r.pay) +
       custTilesHtml(c,r.disp,r.credit,r.coupons,lastLabel) +
+      (!isSalesman()&&!c.deleted
+        ? '<div class="actions"><button type="button" class="btn danger cp-del" onclick="deleteCustomerForm(\''+c.id+'\')" ' +
+          'aria-label="Delete customer '+esc(c.name)+'">'+icon('trash')+'Delete Customer</button></div>'
+        : '') +
       '</div>';
   }
   return custHeroHtml(activeCount,base.length,totCredit,dueCount,totBottles,totDisp) +
@@ -10213,21 +10249,21 @@ function customerDetail(id){
   var c=custById(id); if(!c) return;
   var st=customerStats(c), wa=custWhatsApp(c), phone=c.phone||wa;
   var events=[];
-  S.sales.filter(function(s){return s.customerId===id;}).forEach(function(s){events.push({date:s.date,saleId:s.id,text:'Sale Bill #'+s.no+' · '+s.qty+' full, '+s.emptyReturned+' empty · '+s.payMode+((s.advanceUsed||0)>0?' · Advance used '+money(s.advanceUsed):'')+((s.advanceReceived||0)>0?' · Advance received '+money(s.advanceReceived):''),amount:s.total,due:s.balanceDue});});
-  S.collections.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,text:'Collection · '+x.mode+((x.advanceReceived||0)>0?' · Advance received '+money(x.advanceReceived):''),amount:-x.amount});});
-  S.couponSales.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,text:'Coupons sold · '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate)+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total});});
-  (S.smallSales||[]).filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,text:(x.productName||'Small Bottle')+' sale · '+x.qty+' × '+money(x.rate)+' · '+(x.payMode||'Cash')+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total,due:x.payMode==='Credit'?Math.max(0,(x.total||0)-(x.advanceUsed||0)):0});});
-  S.bottleTx.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,text:'Bottle '+(x.type==='issue'?'issued':'returned')+' · '+x.qty,amount:0});});
+  S.sales.filter(function(s){return s.customerId===id;}).forEach(function(s){events.push({date:s.date,saleId:s.id,del:"deleteRecord('sale','"+s.id+"')",text:'Sale Bill #'+s.no+' · '+s.qty+' full, '+s.emptyReturned+' empty · '+s.payMode+((s.advanceUsed||0)>0?' · Advance used '+money(s.advanceUsed):'')+((s.advanceReceived||0)>0?' · Advance received '+money(s.advanceReceived):''),amount:s.total,due:s.balanceDue});});
+  S.collections.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteRecord('collection','"+x.id+"')",text:'Money Taken · '+x.mode+((x.advanceReceived||0)>0?' · Advance received '+money(x.advanceReceived):''),amount:-x.amount});});
+  S.couponSales.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteCouponEntry('"+x.id+"')",text:'Coupons sold · '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate)+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total});});
+  (S.smallSales||[]).filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteSmallBottle('sale','"+x.id+"')",text:(x.productName||'Small Bottle')+' sale · '+x.qty+' × '+money(x.rate)+' · '+(x.payMode||'Cash')+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total,due:x.payMode==='Credit'?Math.max(0,(x.total||0)-(x.advanceUsed||0)):0});});
+  S.bottleTx.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteRecord('bottleTx','"+x.id+"')",text:'Bottle '+(x.type==='issue'?'issued':'returned')+' · '+x.qty,amount:0});});
   S.dispensers.filter(function(x){return x.customerId===id;}).forEach(function(x){
-    events.push({date:x.issueDate,text:'Dispenser issued · '+x.type+(x.brand?' · '+x.brand:'')+(x.serial?' · '+x.serial:'')+' ('+x.status+')',amount:0});
-    if(x.returnDate) events.push({date:x.returnDate,text:'Dispenser returned · '+x.type+(x.serial?' · '+x.serial:'')+(x.returnCondition?' · '+x.returnCondition:'')+(x.refund?' · Refund '+money(x.refund):''),amount:x.balanceAdded||0});
+    events.push({date:x.issueDate,del:"deleteRecord('dispenser','"+x.id+"')",text:'Dispenser issued · '+x.type+(x.brand?' · '+x.brand:'')+(x.serial?' · '+x.serial:'')+' ('+x.status+')',amount:0});
+    if(x.returnDate) events.push({date:x.returnDate,del:"deleteRecord('dispenserReturn','"+x.id+"')",text:'Dispenser returned · '+x.type+(x.serial?' · '+x.serial:'')+(x.returnCondition?' · '+x.returnCondition:'')+(x.refund?' · Refund '+money(x.refund):''),amount:x.balanceAdded||0});
   });
   var dispHistory=S.dispensers.filter(function(x){return x.customerId===id;}).slice()
     .sort(function(a,b){return a.issueDate<b.issueDate?1:-1;});
-  S.orders.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.deliveryDate,text:'Delivery order DO #'+x.no+' · '+x.qty+' bottles · '+x.status,amount:x.total});});
-  S.deposits.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,text:'Deposit · '+x.kind,amount:-x.amount});});
-  S.charges.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,text:'Charge · '+x.kind,amount:x.amount});});
-  S.dispenserServices.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.serviceDate,text:'Dispenser service · '+x.serviceType+(x.nextServiceDate?' · next due '+fmtDate(x.nextServiceDate):''),amount:x.charges||0});});
+  S.orders.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.deliveryDate,del:"deleteRecord('order','"+x.id+"')",text:'Delivery order DO #'+x.no+' · '+x.qty+' bottles · '+x.status,amount:x.total});});
+  S.deposits.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteRecord('deposit','"+x.id+"')",text:'Deposit · '+x.kind,amount:-x.amount});});
+  S.charges.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteRecord('charge','"+x.id+"')",text:'Charge · '+x.kind,amount:x.amount});});
+  S.dispenserServices.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.serviceDate,del:"deleteRecord('dispenserService','"+x.id+"')",text:'Dispenser service · '+x.serviceType+(x.nextServiceDate?' · next due '+fmtDate(x.nextServiceDate):''),amount:x.charges||0});});
   events.sort(function(a,b){return b.date<a.date?-1:1;});
   var rows=customerDetailRows(c);
   function detailSection(title,labels){
@@ -10287,7 +10323,10 @@ function customerDetail(id){
             ' · '+(d.status==='out'?'With customer':'Returned')+'</span>' +
             '<span class="v">Issued '+fmtDate(d.issueDate)+' · Deposit '+money(d.deposit||0)+(d.rent?' · Rent '+money(d.rent)+'/mo':'')+
             (d.returnDate?'<br>Returned '+fmtDate(d.returnDate)+(d.returnCondition?' · '+esc(d.returnCondition):'')+
-              ' · Charge '+money(d.charge||0)+' · Refund '+money(d.refund||0):'')+'</span></div>';
+              ' · Charge '+money(d.charge||0)+' · Refund '+money(d.refund||0):'')+
+            '<br><button type="button" class="btn danger hist-del" style="margin-top:6px" onclick="deleteRecord(\'dispenser\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button>'+
+            (d.status==='returned'?' <button type="button" class="btn danger hist-del" style="margin-top:6px" onclick="deleteRecord(\'dispenserReturn\',\''+d.id+'\')">'+icon('trash')+'Delete Return</button>':'')+
+            '</span></div>';
         }).join('')+'</div>' + pdfButtons("customerDispenserPdf('"+c.id+"',",'Dispenser History PDF')
       : '<p class="muted">No dispenser issued to this customer yet. Use Issue Dispenser above.</p>') +
     detailSection('Activity Summary',['Last Delivery','Last Payment','Total Sales (Bottles)','Total Coupon Sales','Total Collections','Total Bottles Delivered','Total Empty Returned','Remarks']) +
@@ -10316,8 +10355,9 @@ function customerDetail(id){
         money(sumBy(pColl,function(x){return x.amount;}))+' \u00b7 Coupons sold '+sumBy(pCoup,function(x){return x.paidQty;})+
         ' \u00b7 Coupons used '+sumBy(pSales,function(x){return x.couponUsed||0;})+
         ' \u00b7 Records '+pe.length+'</div></div>' +
-        (pe.length?'<div class="table-wrap" style="box-shadow:none;border:1px solid var(--line)"><table><tr><th>Date</th><th>Detail</th><th class="num">Amount</th></tr>'+
-          pe.map(function(ev){return '<tr><td style="white-space:nowrap">'+fmtDate(ev.date)+'</td><td>'+(ev.saleId?'<button type="button" onclick="showInvoice(\''+ev.saleId+'\')" style="background:none;border:none;padding:0;font:inherit;color:var(--navy);font-weight:700;text-align:left;cursor:pointer">'+esc(ev.text)+' \u203a</button>':esc(ev.text))+'</td><td class="num">'+(ev.amount?money(ev.amount):'\u2014')+'</td></tr>';}).join('')+'</table></div>'
+        (pe.length?'<div class="cp-del-hint" style="margin-top:8px">Wrong entry? <b>Delete</b> dabao \u2014 balance, cash, bottles, coupons sab wapas ho jayega.</div>' +
+          '<div class="table-wrap" style="box-shadow:none;border:1px solid var(--line)"><table><tr><th>Date</th><th>Detail</th><th class="num">Amount</th><th></th></tr>'+
+          pe.map(function(ev){return '<tr><td style="white-space:nowrap">'+fmtDate(ev.date)+'</td><td>'+(ev.saleId?'<button type="button" onclick="showInvoice(\''+ev.saleId+'\')" style="background:none;border:none;padding:0;font:inherit;color:var(--navy);font-weight:700;text-align:left;cursor:pointer">'+esc(ev.text)+' \u203a</button>':esc(ev.text))+'</td><td class="num">'+(ev.amount?money(ev.amount):'\u2014')+'</td><td>'+(ev.del?'<button type="button" class="btn danger hist-del" onclick="'+ev.del+'" aria-label="Delete entry: '+esc(ev.text)+'">'+icon('trash')+'Delete</button>':'')+'</td></tr>';}).join('')+'</table></div>'
           :'<p class="muted">No transactions in this period \u2014 '+esc(r.label)+'. Select From \u2013 To to view.</p>');
     })() +
     pdfButtons("customerDetailPdf('"+c.id+"',",'Customer History PDF \u00b7 '+esc(dateRange().short)) +
@@ -10670,16 +10710,17 @@ function deliveryHtml(){
           return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
             '<div class="meta">'+esc(fmtDateDay(x.date))+' \u00b7 '+esc(x.reason||'')+(c?' \u00b7 Delivery: '+esc(deliveryDaysLabel(c)):'')+'</div>'+
             (c?deliveryDayBadges(c,x.date):'')+'</div>' +
-            '<span class="status-badge st-skipped">Skipped</span></div></div>'; }).join('')
+            '<span class="status-badge st-skipped">Skipped</span></div>' +
+            '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'skip\',\''+x.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>'; }).join('')
       : '');
 }
 function pendingHtml(kind){
   var r=dateRange(), title, list, note='', target=deliveryTargetDate();
   var visibleIds={}; visibleCustomers().forEach(function(c){visibleIds[c.id]=1;});
   if(kind==='skipped'){ title='Skipped Customers';
-    list=dfFilter(S.skips).filter(function(x){return !isSalesman()||visibleIds[x.customerId];})
+      list=dfFilter(S.skips).filter(function(x){return !isSalesman()||visibleIds[x.customerId];})
       .map(function(x){var c=custById(x.customerId);
-        return c?Object.assign({},c,{_reason:(x.reason||'')+' \u00b7 '+fmtDateDay(x.date)}):null;}).filter(Boolean);
+        return c?Object.assign({},c,{_skipId:x.id,_reason:(x.reason||'')+' \u00b7 '+fmtDateDay(x.date)}):null;}).filter(Boolean);
     note=r.label;
   } else if(kind==='unattended'){ title='Not Visited Customers';
     var visited={};
@@ -10697,7 +10738,8 @@ function pendingHtml(kind){
       : '') +
     '<p class="muted small">'+list.length+' customers'+(note?' \u00b7 '+esc(note):' \u00b7 '+esc(r.label))+'</p>' +
     pdfButtons("pendingPdf('"+kind+"',",title+' PDF \u00b7 '+esc(r.short)) +
-    (list.length?list.map(function(c){return (c._reason?'<div class="note-box" style="margin-bottom:6px">Skip reason: '+esc(c._reason)+'</div>':'')+customerRow(c);}).join('')
+    (list.length?list.map(function(c){return (c._reason?'<div class="note-box" style="margin-bottom:6px">Skip reason: '+esc(c._reason)+
+        (c._skipId?' <button type="button" class="btn danger hist-del" style="margin-left:8px" onclick="deleteRecord(\'skip\',\''+c._skipId+'\')">'+icon('trash')+'Delete Entry</button>':'')+'</div>':'')+customerRow(c);}).join('')
        :'<div class="empty"><div class="big">Nothing here</div><button class="btn magenta" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>');
 }
 function skipFormFull(customerId){
@@ -11415,7 +11457,8 @@ function couponsHtml(){
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
         '<div class="meta">'+fmtDate(x.date)+' \u00b7 Bill #'+x.no+' \u00b7 '+x.qty+' bottle(s) \u00b7 Remaining: <b>'+(c?c.couponsRemaining||0:0)+'</b></div></div>' +
         '<div class="bal ok">'+(x.couponUsed||0)+' coupon'+((x.couponUsed||0)===1?'':'s')+
-        '<div class="small">'+money(couponUsedValue(x))+'</div></div></div></div>';
+        '<div class="small">'+money(couponUsedValue(x))+'</div></div></div>' +
+        '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'sale\',\''+x.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join('')
     :'<div class="empty"><div class="big">No coupons used in this period</div><button class="btn magenta" onclick="couponForm()">+ Issue Coupons</button></div>') +
     pdfButtons("couponsUsedTodayPdf(",'Coupons Used PDF \u00b7 '+esc(r.short)) +
@@ -11648,36 +11691,225 @@ function collectionText(x){
     '\n'+(c?balanceText(c):'No balance')+'\nThank you!';
 }
 
+
+/* ================= ENTRY DELETE — har entry, har feature =================
+   Jawad rule: har feature ki har entry par Delete option hoga,
+   confirm ke saath, aur delete par balance / cash / advance /
+   stock sab wapas (full reversal). Money Taken aur Credit List
+   me customer ka naam har entry par saaf dikhega. */
+function entryRowHtml(e){
+  return '<div class="entry-row"><span class="et"><span class="t">'+esc(e.title)+'</span>' +
+    '<span class="s">'+esc(e.sub)+'</span></span>' +
+    '<span class="ea"><span class="a '+(e.cls||'')+'">'+esc(e.amount)+'</span></span>' +
+    '<button type="button" class="btn danger entry-del" onclick="'+e.onclick+'" ' +
+    'aria-label="Delete entry: '+esc(e.title)+', '+esc(e.amount)+'">'+icon('trash')+'Delete Entry</button></div>';
+}
+function moneyTakenEntryHtml(x){
+  var c=custById(x.customerId);
+  var name=c?c.name:'Customer';
+  var meta=[c&&c.area?c.area:'',c&&c.phone?c.phone:''].filter(function(v){return v;}).join(' \u00b7 ');
+  var duePart=Math.max(0,Math.round(((x.amount||0)-(x.advanceReceived||0))*100)/100);
+  return '<div class="list-row"><div class="head"><div style="min-width:0">' +
+    '<div class="mt-name">'+esc(name)+'</div>' +
+    (meta?'<div class="meta">'+esc(meta)+'</div>':'') +
+    '<div class="meta">Money Taken \u00b7 '+fmtDate(x.date)+' \u00b7 '+esc(x.mode||'Cash')+
+      (x.chequeNo?' \u00b7 Cheque '+esc(x.chequeNo):'')+(x.chequeDate?' \u00b7 '+fmtDate(x.chequeDate):'')+
+      (x.bank?' \u00b7 '+esc(x.bank):'')+(x.notes?' \u00b7 '+esc(x.notes):'')+'</div>' +
+    ((x.advanceReceived||0)>0.005
+      ? '<div class="meta" style="color:var(--green);font-weight:700">' +
+        (duePart>0.005?'Due cleared '+money(duePart)+' \u00b7 ':'') +
+        'Advance received '+money(x.advanceReceived)+(c?' \u00b7 Advance now '+money(advanceOf(c)):'')+'</div>'
+      : (c?'<div class="meta">Balance now: <b>'+esc(balanceText(c))+'</b></div>':'')) +
+    '</div><div class="bal ok">'+money(x.amount)+'</div></div>' +
+    '<div class="actions"><button class="btn magenta pdf" onclick="collectionPdf(\''+x.id+'\',\'download\')">'+icon('pdf')+'Receipt PDF</button>' +
+    (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,collectionText(x))+'">WhatsApp</a>':'') +
+    '<button class="btn danger cp-del" onclick="deleteRecord(\'collection\',\''+x.id+'\')" ' +
+    'aria-label="Delete money entry of '+esc(name)+', '+money(x.amount)+'">'+icon('trash')+'Delete Entry</button></div>' +
+    '<details class="more-fields" style="margin:8px 0 0"><summary>More</summary><div class="actions">' +
+    '<button class="btn blue pdf" onclick="collectionPdf(\''+x.id+'\',\'share\')">'+icon('pdf')+'Share PDF</button>' +
+    '</div></details></div>';
+}
+/* Credit List entries: customer ke neeche us ki credit entries
+   (bill / coupon / small / charge / service / opening) aur
+   Money Taken (payment) entries — har entry par customer ka
+   naam + Delete Entry. Delete wahi purana full reversal hai:
+   sale delete = bottles/coupons/credit/advance/cash wapas,
+   coupon delete = coupons/credit wapas, payment delete =
+   balance + cash wapas. */
+function customerCreditEntries(c){
+  var entries=[];
+  function add(date,createdAt,title,sub,amount,cls,onclick){
+    entries.push({date:date||'',sort:(date||'')+'T'+String(createdAt||'').slice(11,19),
+      title:title,sub:sub,amount:amount,cls:cls,onclick:onclick});
+  }
+  (S.sales||[]).filter(function(x){return x.customerId===c.id&&(x.balanceDue||0)>0.005;})
+    .forEach(function(x){
+      add(x.date,x.createdAt,c.name+' \u00b7 Credit \u00b7 Bill #'+x.no,
+        fmtDate(x.date)+' \u00b7 '+x.qty+' bottle(s) \u00b7 Bill '+money(x.total)+' \u00b7 '+(x.payMode||'Credit')+
+        ' \u00b7 Delete = poora bill wapas',
+        '+ '+money(x.balanceDue),'credit',"deleteRecord('sale','"+x.id+"')");
+    });
+  (S.couponSales||[]).filter(function(x){
+      return x.customerId===c.id&&x.payMode==='Credit'&&((x.total||0)-(x.advanceUsed||0))>0.005; })
+    .forEach(function(x){
+      add(x.date,x.createdAt,c.name+' \u00b7 Credit \u00b7 Coupon Book',
+        fmtDate(x.date)+' \u00b7 '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+
+        ' coupons \u00b7 Bill '+money(x.total),
+        '+ '+money(Math.max(0,(x.total||0)-(x.advanceUsed||0))),'credit',
+        "deleteCouponEntry('"+x.id+"')");
+    });
+  (S.smallSales||[]).filter(function(x){
+      return x.customerId===c.id&&x.payMode==='Credit'&&((x.total||0)-(x.advanceUsed||0))>0.005; })
+    .forEach(function(x){
+      add(x.date,x.createdAt,c.name+' \u00b7 Credit \u00b7 '+(x.productName||'Small Bottle'),
+        fmtDate(x.date)+' \u00b7 '+x.qty+' \u00d7 '+money(x.rate)+' \u00b7 Bill '+money(x.total),
+        '+ '+money(Math.max(0,(x.total||0)-(x.advanceUsed||0))),'credit',
+        "deleteSmallBottle('sale','"+x.id+"')");
+    });
+  (S.charges||[]).filter(function(x){return x.customerId===c.id&&(x.amount||0)>0.005;})
+    .forEach(function(x){
+      add(x.date,'',c.name+' \u00b7 Credit \u00b7 Charge',
+        fmtDate(x.date)+' \u00b7 '+(x.kind||'Charge')+(x.note?' \u00b7 '+x.note:''),
+        '+ '+money(x.amount),'credit',"deleteRecord('charge','"+x.id+"')");
+    });
+  (S.dispenserServices||[]).filter(function(x){
+      return x.customerId===c.id&&((x.charges||0)-(x.paidAmount||0))>0.005; })
+    .forEach(function(x){
+      add(x.serviceDate,'',c.name+' \u00b7 Credit \u00b7 Dispenser Service',
+        fmtDate(x.serviceDate)+' \u00b7 '+(x.serviceType||'Service')+
+        ' \u00b7 Charges '+money(x.charges||0)+' \u00b7 Paid '+money(x.paidAmount||0),
+        '+ '+money((x.charges||0)-(x.paidAmount||0)),'credit',
+        "deleteRecord('dispenserService','"+x.id+"')");
+    });
+  (S.collections||[]).filter(function(x){return x.customerId===c.id;})
+    .forEach(function(x){
+      add(x.date,x.createdAt,c.name+' \u00b7 Money Taken',
+        fmtDate(x.date)+' \u00b7 '+(x.mode||'Cash')+
+        ((x.advanceReceived||0)>0.005?' \u00b7 Advance received '+money(x.advanceReceived):'')+
+        (x.notes?' \u00b7 '+x.notes:''),
+        '\u2212 '+money(x.amount),'paid',"deleteRecord('collection','"+x.id+"')");
+    });
+  /* Opening / old balance jo kisi entry se nahi aaya: bacha hua
+     hissa alag entry, delete par sirf wohi balance kam hoga. */
+  var lots=0, payments=0;
+  (S.sales||[]).forEach(function(x){ if(x.customerId===c.id) lots+=x.balanceDue||0; });
+  (S.couponSales||[]).forEach(function(x){
+    if(x.customerId===c.id&&x.payMode==='Credit') lots+=Math.max(0,(x.total||0)-(x.advanceUsed||0)); });
+  (S.smallSales||[]).forEach(function(x){
+    if(x.customerId===c.id&&x.payMode==='Credit') lots+=Math.max(0,(x.total||0)-(x.advanceUsed||0)); });
+  (S.charges||[]).forEach(function(x){ if(x.customerId===c.id) lots+=x.amount||0; });
+  (S.dispenserServices||[]).forEach(function(x){ if(x.customerId===c.id) lots+=x.charges||0; });
+  (S.collections||[]).forEach(function(x){ if(x.customerId===c.id) payments+=x.amount||0; });
+  (S.dispenserServices||[]).forEach(function(x){ if(x.customerId===c.id) payments+=x.paidAmount||0; });
+  var opening=Math.round(((c.balance||0)-(lots-payments))*100)/100;
+  var openingLeft=opening>0.005?Math.max(0,Math.round((opening-payments)*100)/100):0;
+  if(openingLeft>0.005){
+    entries.push({date:'',sort:'',title:c.name+' \u00b7 Opening / Old Balance',
+      sub:'Month not saved \u00b7 still remaining '+money(openingLeft),
+      amount:'+ '+money(openingLeft),cls:'credit',
+      onclick:"deleteOpeningBalance('"+c.id+"',"+openingLeft+")"});
+  }
+  entries.sort(function(a,b){ return a.sort<b.sort?1:a.sort>b.sort?-1:0; });
+  return entries;
+}
+function creditEntriesHtml(c,limit){
+  var entries=customerCreditEntries(c);
+  if(!entries.length) return '';
+  var shown=limit?entries.slice(0,limit):entries;
+  return '<div class="entry-box"><div class="eh"><span class="t">Entries \u00b7 '+esc(c.name)+'</span>' +
+    '<span class="n">'+entries.length+' entr'+(entries.length===1?'y':'ies')+'</span></div>' +
+    '<div class="cp-del-hint">Wrong entry? <b>Delete Entry</b> dabao \u2014 balance, cash aur advance wapas ho jayega.</div>' +
+    shown.map(entryRowHtml).join('') +
+    (entries.length>shown.length
+      ? '<button type="button" class="btn ghost entry-all" onclick="showCustomerCreditEntries(\''+c.id+'\')">' +
+        'All Entries ('+entries.length+') \u00b7 '+esc(c.name)+'</button>' : '') +
+    '</div>';
+}
+function showCustomerCreditEntries(customerId){
+  var c=custById(customerId); if(!c) return;
+  var entries=customerCreditEntries(c);
+  openSheet('<h2>Credit Entries</h2><div class="sub">'+esc(c.name)+' \u00b7 '+esc(balanceText(c))+'</div>' +
+    (entries.length
+      ? '<div class="cp-del-hint">Wrong entry par <b>Delete Entry</b> dabao \u2014 balance, cash aur advance wapas ho jayega.</div>' +
+        entries.map(entryRowHtml).join('')
+      : '<div class="empty"><div class="big">No credit / payment entry</div>'+esc(c.name)+'</div>') +
+    '<div class="actions">' +
+    ((c.balance||0)>0.005?'<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take Money \u00b7 '+money(dueOf(c))+'</button>':'') +
+    '<button class="btn ghost" onclick="closeSheet()">Close</button></div>');
+}
+function deleteOpeningBalance(customerId,amount){
+  var c=custById(customerId); if(!c) return;
+  amount=Math.round(num(amount)*100)/100;
+  confirmAction('Delete Opening Balance?',
+    c.name+' \u00b7 Opening / old balance '+money(amount)+' delete ho jayega. ' +
+    'Balance '+esc(balanceText(c))+' se kam ho kar due '+money(Math.max(0,dueOf(c)-amount))+
+    ' reh jayega. Baaki entries aur cash nahi badlega. This cannot be undone.',
+    'Confirm Delete',function(){
+      var cust=custById(customerId); if(!cust) return;
+      cust.balance=(cust.balance||0)-amount; snapBalance(cust);
+      logAudit('Deleted','Opening balance',cust.name+' \u00b7 '+money(amount));
+      save(); render(); toast('Opening balance deleted \u00b7 '+balanceText(cust));
+    });
+}
+/* Advance entries: jis Money Taken entry se advance aaya, woh
+   entry naam ke saath + Delete Entry (poora advance ek saath
+   Delete Advance se bhi ja sakta hai). */
+function customerAdvanceEntries(c){
+  return (S.collections||[]).filter(function(x){
+      return x.customerId===c.id&&(x.advanceReceived||0)>0.005; })
+    .slice().sort(function(a,b){
+      var ka=(a.date||'')+String(a.createdAt||''), kb=(b.date||'')+String(b.createdAt||'');
+      return ka<kb?1:ka>kb?-1:0;
+    }).map(function(x){
+      return {title:c.name+' \u00b7 Advance \u00b7 Money Taken',
+        sub:fmtDate(x.date)+' \u00b7 '+(x.mode||'Cash')+' \u00b7 Total taken '+money(x.amount)+
+          (x.notes?' \u00b7 '+x.notes:''),
+        amount:'+ '+money(x.advanceReceived),cls:'paid',
+        onclick:"deleteRecord('collection','"+x.id+"')"};
+    });
+}
+function advanceEntriesHtml(c,limit){
+  var entries=customerAdvanceEntries(c);
+  if(!entries.length) return '';
+  var shown=limit?entries.slice(0,limit):entries;
+  return '<div class="entry-box"><div class="eh"><span class="t">Advance Entries \u00b7 '+esc(c.name)+'</span>' +
+    '<span class="n">'+entries.length+' entr'+(entries.length===1?'y':'ies')+'</span></div>' +
+    shown.map(entryRowHtml).join('') +
+    (entries.length>shown.length
+      ? '<button type="button" class="btn ghost entry-all" onclick="showCustomerAdvanceEntries(\''+c.id+'\')">' +
+        'All Advance Entries ('+entries.length+') \u00b7 '+esc(c.name)+'</button>' : '') +
+    '</div>';
+}
+function showCustomerAdvanceEntries(customerId){
+  var c=custById(customerId); if(!c) return;
+  var entries=customerAdvanceEntries(c);
+  openSheet('<h2>Advance Entries</h2><div class="sub">'+esc(c.name)+' \u00b7 Advance '+money(advanceOf(c))+'</div>' +
+    (entries.length?entries.map(entryRowHtml).join('')
+      : '<div class="empty"><div class="big">No advance entry</div>'+esc(c.name)+'</div>') +
+    '<div class="actions"><button class="btn ghost" onclick="closeSheet()">Close</button></div>');
+}
+
 /* ================= collections & credit ================= */
 function collectionsHtml(){
   var r=dateRange();
-  var list=dfFilter(S.collections).slice().sort(function(a,b){return a.date<b.date?1:-1;});
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Collections</h1>' +
+  var list=dfFilter(S.collections).slice().sort(function(a,b){
+    var ka=(a.date||'')+String(a.createdAt||''), kb=(b.date||'')+String(b.createdAt||'');
+    return ka<kb?1:ka>kb?-1:0;
+  });
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Money Taken</h1>' +
     '<button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>' +
     dateFilterBar() +
     '<div class="grid2" style="margin-bottom:9px">' +
       statCard('Collected \u00b7 '+esc(r.short),money(sumBy(list,function(c){return c.amount;})),'green','collections') +
-      statCard('Collections \u00b7 '+esc(r.short),String(list.length),'blue','collections') +
+      statCard('Money Entries \u00b7 '+esc(r.short),String(list.length),'blue','collections') +
       statCard('Collected (All Time)',money(sumBy(S.collections,function(c){return c.amount;})),'green','collections') +
       statCard('To Collect',money(totalCredit()),'red','credit') +
       statCard('Advance Held',money(totalAdvance()),'green','advance') +
-    '</div>' + pdfButtons("collectionsListPdf(",'Collections PDF \u00b7 '+esc(r.short)) +
-    '<div class="section-title">Collections \u00b7 '+esc(r.label)+'</div>' +
-    (list.length?list.map(function(x){
-      var c=custById(x.customerId);
-      return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-        '<div class="meta">'+fmtDate(x.date)+' · '+esc(x.mode)+(x.chequeNo?' · Cheque '+esc(x.chequeNo):'')+(x.chequeDate?' · '+fmtDate(x.chequeDate):'')+(x.bank?' · '+esc(x.bank):'')+'</div>' +
-        ((x.advanceReceived||0)>0.005?'<div class="meta" style="color:var(--green);font-weight:700">Advance received '+money(x.advanceReceived)+(c?' \u00b7 Advance now '+money(advanceOf(c)):'')+'</div>':'') +
-        '</div>' +
-        '<div class="bal ok">'+money(x.amount)+'</div></div>' +
-        '<div class="actions"><button class="btn magenta pdf" onclick="collectionPdf(\''+x.id+'\',\'download\')">'+icon('pdf')+'Receipt PDF</button>' +
-        (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,collectionText(x))+'">WhatsApp</a>':'') +
-        '</div>' +
-        '<details class="more-fields" style="margin:8px 0 0"><summary>More</summary><div class="actions">' +
-        '<button class="btn blue pdf" onclick="collectionPdf(\''+x.id+'\',\'share\')">'+icon('pdf')+'Share PDF</button>' +
-        '<button class="btn danger" onclick="deleteRecord(\'collection\',\''+x.id+'\')">Delete</button>' +
-        '</div></details></div>';
-    }).join(''):'<div class="empty"><div class="big">No collections in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>');
+    '</div>' + pdfButtons("collectionsListPdf(",'Money Taken PDF \u00b7 '+esc(r.short)) +
+    '<div class="section-title">Money Taken Entries \u00b7 '+esc(r.label)+'</div>' +
+    (list.length?'<div class="cp-del-hint">Har entry par customer ka naam hai. Wrong entry? <b>Delete Entry</b> dabao \u2014 balance, cash aur advance wapas ho jayega.</div>' +
+      list.map(moneyTakenEntryHtml).join('')
+      :'<div class="empty"><div class="big">No money taken in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>');
 }
 function collectionFormFull(customerId){
   if(!S.customers.length){
@@ -11986,7 +12218,8 @@ function creditHtml(){
         ' \u00b7 included in Total Pending</div>':'') +
       '<div class="actions"><button class="btn collect" onclick="collectionForm(\''+c.id+'\')">COLLECT</button>' +
       (c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,reminderText(c))+'">WhatsApp Reminder</a>':'') +
-      '<button class="btn ghost" onclick="statementPdfForm(\''+c.id+'\')">Statement PDF</button></div></div>';
+      '<button class="btn ghost" onclick="statementPdfForm(\''+c.id+'\')">Statement PDF</button></div>' +
+      creditEntriesHtml(c,5) + '</div>';
   }
   var summary='';
   if(!isAll){
@@ -12103,7 +12336,7 @@ function advanceHtml(){
         '<button class="btn danger cp-del" onclick="deleteAdvance(\''+c.id+'\')" aria-label="Delete advance of '+esc(c.name)+'">'+icon('trash')+'Delete Advance</button>' +
         '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Detail</button>' +
         (wa?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,statementText(c))+'">WhatsApp</a>':'') +
-        '</div></div>';
+        '</div>' + advanceEntriesHtml(c,5) + '</div>';
     }).join('')
     : '<div class="empty"><div class="big">No customer advance</div>' +
       'Extra money taken from a customer will show here as advance.<br>' +
@@ -12347,7 +12580,7 @@ function smallBottlesHtml(){
         (!isPur&&x.payMode?' · '+(x.payMode==='Credit'?'<b style="color:var(--red)">Credit</b>':'Cash'):'')+
         (x.note?' · '+esc(x.note):'')+'</span></span>' +
         '<span class="ea"><span class="a '+(isPur?'buy':'sell')+'">'+(isPur?'− ':'+ ')+money(x.total)+'</span>' +
-        '<button type="button" class="btn danger small del" onclick="deleteSmallBottle(\''+e.kind+'\',\''+x.id+'\')">Delete</button></span></div>';
+        '<button type="button" class="btn danger small del" onclick="deleteSmallBottle(\''+e.kind+'\',\''+x.id+'\')">'+icon('trash')+'Delete Entry</button></span></div>';
     }).join('')
     : '<div class="smb-empty"><span class="ei" aria-hidden="true">'+icon('bottle')+'</span>' +
       '<div class="big">No entry yet'+(sel?' · '+esc(sel.name):'')+'</div>' +
@@ -12369,7 +12602,8 @@ function smallProductForm(id){
       field('Sale Price (AED) *','<input name="price" id="smb-prod-sell" type="number" step="0.01" min="0" required value="'+(p?(p.price||''):'')+'" placeholder="e.g. 12.00" />') +
     '</div>' +
     '<div class="calc-box" id="smb-prod-profit"></div>' +
-    (p?'<div class="actions"><button type="button" class="btn danger small" onclick="closeSheet();archiveRecord(\'product\',\''+p.id+'\')">Archive Product</button></div>':'') +
+    (p?'<div class="actions"><button type="button" class="btn ghost small" onclick="closeSheet();archiveRecord(\'product\',\''+p.id+'\')">Archive Product</button>' +
+      '<button type="button" class="btn danger small" onclick="closeSheet();deleteRecord(\'product\',\''+p.id+'\')">'+icon('trash')+'Delete Product</button></div>':'') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
     '<button class="btn magenta" type="submit">SAVE PRODUCT</button></div></form>');
   var buyEl=document.getElementById('smb-prod-buy'), sellEl=document.getElementById('smb-prod-sell');
@@ -12676,7 +12910,9 @@ function bottlesOutHtml(){
         '<div class="meta">'+fmtDate(x.date)+' \u00b7 '+(x.type==='issue'?'Issued':'Returned'+(x.returnType?' ('+esc(x.returnType)+')':''))+
         (x.deposit?' \u00b7 Deposit '+money(x.deposit):'')+(x.charge?' \u00b7 Charge '+money(x.charge):'')+
         (x.refund?' \u00b7 Refund '+money(x.refund):'')+'</div></div>' +
-        '<div class="bal '+(x.type==='return'?'ok':'')+'">'+x.qty+'<div class="small">bottles</div></div></div></div>';
+        '<div class="bal '+(x.type==='return'?'ok':'')+'">'+x.qty+'<div class="small">bottles</div></div></div>' +
+        '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'bottleTx\',\''+x.id+'\')" ' +
+        'aria-label="Delete bottle '+(x.type==='issue'?'issue':'return')+' entry of '+esc(c?c.name:'Customer')+'">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No bottle issue/return in this period</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue</button><button class="btn ghost" onclick="bottleTxForm(\'return\')">Return</button></div>');
 }
 function bottleTxForm(type,customerId){
@@ -12777,19 +13013,23 @@ function dispensersOutHtml(){
             .sort(function(a,b){return a.nextServiceDate<b.nextServiceDate?-1:1;})[0];
           return svc?'<div class="meta">Next service due: <b style="color:'+(svc.nextServiceDate<todayStr()?'var(--red)':'var(--green)')+'">'+fmtDate(svc.nextServiceDate)+'</b></div>':''; })() +
         '<div class="actions"><button class="btn collect" onclick="dispenserReturnForm(\''+d.id+'\')">RETURN</button>' +
-        '<button class="btn ghost" onclick="dispenserServiceForm(\''+d.customerId+'\')">Service</button></div></div>';
+        '<button class="btn ghost" onclick="dispenserServiceForm(\''+d.customerId+'\')">Service</button>' +
+        '<button class="btn danger cp-del" onclick="deleteRecord(\'dispenser\',\''+d.id+'\')" ' +
+        'aria-label="Delete dispenser entry of '+esc(c?c.name:'Customer')+'">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No dispensers out</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>') +
     '<div class="section-title">Issued / Returned \u00b7 '+esc(r.label)+'</div>' +
     ((issuedList.length||returnedList.length)
       ? issuedList.map(function(d){ var c=custById(d.customerId);
           return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
             '<div class="meta">Issued '+fmtDate(d.issueDate)+' \u00b7 '+esc(d.type)+(d.serial?' \u00b7 Serial '+esc(d.serial):'')+
-            ' \u00b7 Deposit '+money(d.deposit||0)+'</div></div><span class="status-badge st-out">Issued</span></div></div>'; }).join('') +
+            ' \u00b7 Deposit '+money(d.deposit||0)+'</div></div><span class="status-badge st-out">Issued</span></div>' +
+            '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'dispenser\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>'; }).join('') +
         returnedList.map(function(d){ var c=custById(d.customerId);
           return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
             '<div class="meta">Returned '+fmtDate(d.returnDate)+' \u00b7 '+esc(d.type)+(d.serial?' \u00b7 Serial '+esc(d.serial):'')+
             (d.returnCondition?' \u00b7 '+esc(d.returnCondition):'')+' \u00b7 Refund '+money(d.refund||0)+'</div></div>' +
-            '<span class="status-badge st-delivered">Returned</span></div></div>'; }).join('')
+            '<span class="status-badge st-delivered">Returned</span></div>' +
+            '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'dispenserReturn\',\''+d.id+'\')">'+icon('trash')+'Delete Return</button></div></div>'; }).join('')
       : '<div class="empty"><div class="big">No dispenser issued or returned in this period</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>');
 }
 function dispenserIssueForm(customerId){
@@ -12942,7 +13182,7 @@ function stockHtml(){
             '<span class="status-badge st-pending">Pending approval</span></div>'+
             '<div class="actions"><button class="btn sale" onclick="approveStockLoad(\''+d.id+'\')">APPROVE</button>'+
             '<button class="btn ghost" onclick="stockLoadPdf(\''+d.id+'\',\'download\')">PDF</button>'+
-            '<button class="btn danger" onclick="deleteRecord(\'stockLoad\',\''+d.id+'\')">Delete</button></div></div>';
+            '<button class="btn danger" onclick="deleteRecord(\'stockLoad\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
         }).join('') : '') +
     '<div class="card" style="padding:10px 12px"><div class="bold">Vehicle Load \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px"><b>'+bottleFlowStats().loaded+'</b> \u2212 <b>'+bottleFlowStats().sold+'</b> = ' +
@@ -12960,11 +13200,12 @@ function stockHtml(){
           '<div class="meta">'+fmtDate(d.date)+' · Full '+d.fullQty+' · Empty '+d.emptyQty+' · Damaged '+d.damagedQty+' · Other '+d.otherQty+
           (d.fromName?' · From '+esc(d.fromName):'')+(d.toName?' → '+esc(d.toName):'')+'</div></div>'+
           '<span class="status-badge '+(d.status==='approved'?'st-delivered':'st-pending')+'">'+esc(d.status)+'</span></div>'+
-          '<div class="actions"><button class="btn magenta small" onclick="stockLoadPdf(\''+d.id+'\',\'download\')">PDF</button></div></div>';
+          '<div class="actions"><button class="btn magenta small" onclick="stockLoadPdf(\''+d.id+'\',\'download\')">PDF</button>' +
+          '<button class="btn danger small" onclick="deleteRecord(\'stockLoad\',\''+d.id+'\')">Delete Entry</button></div></div>';
       }).join(''):'<div class="empty"><div class="big">No loading/unloading in this period</div><button class="btn magenta" onclick="stockLoadForm(\'loading\')">Load Bottles</button><button class="btn ghost" onclick="stockLoadForm(\'unloading\')">Unload</button></div>') +
     '<div class="section-title">Stock Movements \u00b7 '+esc(r.label)+'</div>' +
-    (moves.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th class="num">Full</th><th class="num">Empty</th><th class="num">Damaged</th></tr>'+
-      moves.map(function(m){return '<tr><td>'+fmtDate(m.date)+'</td><td style="text-transform:capitalize">'+esc(m.type)+(m.vehicle?' · '+esc(m.vehicle):'')+'</td><td class="num">'+m.full+'</td><td class="num">'+m.empty+'</td><td class="num">'+m.damaged+'</td></tr>';}).join('')+'</table></div>'
+    (moves.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th class="num">Full</th><th class="num">Empty</th><th class="num">Damaged</th><th></th></tr>'+
+      moves.map(function(m){return '<tr><td>'+fmtDate(m.date)+'</td><td style="text-transform:capitalize">'+esc(m.type)+(m.vehicle?' \u00b7 '+esc(m.vehicle):'')+'</td><td class="num">'+m.full+'</td><td class="num">'+m.empty+'</td><td class="num">'+m.damaged+'</td><td><button type="button" class="btn danger hist-del" onclick="deleteStockMove(\''+m.id+'\')" aria-label="Delete stock entry '+esc(m.type)+' '+fmtDate(m.date)+'">'+icon('trash')+'Delete</button></td></tr>';}).join('')+'</table></div>'
       :'<div class="empty"><div class="big">No stock movements in this period</div><button class="btn magenta" onclick="stockLoadForm(\'loading\')">Load Bottles</button></div>');
 }
 function stockMoveForm(type){
@@ -12985,10 +13226,12 @@ function stockMoveForm(type){
   document.getElementById('stock-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target), date=d.date||todayStr();
     var full=num(d.full), empty=num(d.empty), damaged=num(d.damaged);
+    var prevStock={full:S.stock.full,empty:S.stock.empty,damaged:S.stock.damaged};
     if(type==='load'){ S.stock.full+=full; S.stock.empty+=empty; S.stock.damaged+=damaged; }
     else if(type==='unload'){ S.stock.full-=full; S.stock.empty-=empty; S.stock.damaged-=damaged; }
     else { S.stock={full:full,empty:empty,damaged:damaged}; }
-    S.stockMoves.push({id:uid(),date:date,type:type,full:full,empty:empty,damaged:damaged,vehicle:d.vehicle||'',notes:d.notes||''});
+    S.stockMoves.push({id:uid(),date:date,type:type,full:full,empty:empty,damaged:damaged,vehicle:d.vehicle||'',notes:d.notes||'',
+      prevStock:type==='adjust'?prevStock:null});
     logAudit('Saved','Stock',title+' · Full '+full+' · Empty '+empty);
     save(); render(); toast(title+' saved');
     receiptSheet(title+' Receipt',fmtDate(date),[['Full',String(full)],['Empty',String(empty)],['Damaged',String(damaged)],['Vehicle',d.vehicle||'-']]
@@ -13093,6 +13336,18 @@ function cashHtml(){
       '<button type="button" onclick="reconcileForm()">'+icon('check')+'Reconcile</button>' +
       '<button type="button" onclick="go(\'accounts\')">'+icon('receipt')+'Accounts</button></div>' +
     driverHtml +
+    (function(){
+      var recs=dfFilter(S.reconciliations).slice().sort(function(a,b){return a.date<b.date?1:-1;});
+      if(!recs.length) return '';
+      return '<div class="cs-notcash-title">Reconcile Entries \u00b7 '+esc(r.label)+'</div>' +
+        recs.map(function(x){
+          return '<div class="cs-driver"><div class="top"><span class="nm">'+esc(x.driver)+'</span>' +
+            '<button type="button" class="btn danger hist-del" onclick="deleteRecord(\'reconciliation\',\''+x.id+'\')" ' +
+            'aria-label="Delete reconcile entry of '+esc(x.driver)+'">'+icon('trash')+'Delete Entry</button></div>' +
+            '<span class="meta">'+fmtDate(x.date)+' \u00b7 Collected <b>'+money(x.expectedCash||0)+
+            '</b> \u00b7 Handed Over <b>'+money(x.actualCash||0)+'</b> \u00b7 Difference '+money(x.difference||0)+'</span></div>';
+        }).join('');
+    })() +
     '<div class="cs-notcash-title">Cash Entries \u00b7 '+esc(r.label)+'</div>' +
     (entries.length
       ? '<div class="cs-entries">'+entries.map(function(e){
@@ -13101,7 +13356,9 @@ function cashHtml(){
             '<span class="tx"><span class="t">'+esc(m.category)+'</span>' +
             '<span class="s">'+fmtDate(m.date)+(m.notes?' \u00b7 '+esc(m.notes):'')+'</span></span>' +
             '<span class="am"><span class="a '+(isIn?'in':'out')+'">'+(isIn?'+':'\u2212')+' '+money(m.amount)+'</span>' +
-            '<span class="bal">Balance '+money(e.bal)+'</span></span></div>';
+            '<span class="bal">Balance '+money(e.bal)+'</span></span>' +
+            '<button type="button" class="btn danger del" onclick="deleteCashEntry(\''+m.id+'\')" ' +
+            'aria-label="Delete cash entry '+esc(m.category)+' '+money(m.amount)+'">'+icon('trash')+'Delete</button></div>';
         }).join('')+'</div>'
       : '<div class="empty"><div class="big">No cash entries in this period</div>'+esc(r.label)+
         '<br><button class="btn magenta" onclick="cashMoveForm(\'in\')">+ Cash In</button></div>') +
@@ -15999,15 +16256,114 @@ function removeCashMatch(category,amount,date,notesPart){
 }
 function deleteRecord(kind,id){
   if(kind==='coupon'){ deleteCouponEntry(id); return; }
-  var labels={sale:'this sale bill',collection:'this collection',coupon:'this coupon sale',order:'this order',
-    expense:'this expense',purchase:'this purchase',invoice:'this invoice',service:'this service request',
-    dispenserService:'this dispenser service record',stockLoad:'this stock document'};
-  var saleRec=kind==='sale'?S.sales.find(function(x){return x.id===id;}):null;
-  var saleCust=saleRec?custById(saleRec.customerId):null;
-  confirmAction(saleRec?'Delete Bill #'+saleRec.no+'?':'Delete '+(labels[kind]||'this record')+'?',
-    saleRec?((saleCust?saleCust.name+' \u00b7 ':'')+fmtDate(saleRec.date)+' \u00b7 '+saleRec.qty+' bottle(s) \u00b7 '+money(saleRec.total)+' \u00b7 '+saleRec.payMode+
-      '. Bottles, coupons, credit, advance and cash go back automatic. This cannot be undone.')
-    :'This cannot be undone. Balances and stock will be adjusted back where needed.','Confirm Delete',function(){
+  var labels={sale:'this sale bill',collection:'this Money Taken entry',order:'this delivery order',
+    expense:'this expense entry',purchase:'this refill bill',invoice:'this invoice',
+    service:'this service request',dispenserService:'this dispenser service entry',
+    stockLoad:'this stock document',charge:'this charge entry',deposit:'this deposit entry',
+    bottleTx:'this bottle entry',dispenser:'this dispenser entry',
+    dispenserReturn:'this dispenser return',skip:'this skip entry',
+    reconciliation:'this reconcile entry',product:'this product',staff:'this salesman',
+    route:'this beat',vehicle:'this vehicle',supplier:'this supplier'};
+  function findIn(list){ return (list||[]).find(function(x){return x.id===id;})||null; }
+  var rec=null, cust=null, title='', detail='';
+  if(kind==='sale'){ rec=findIn(S.sales); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Bill #'+rec.no+'?';
+      detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+rec.qty+' bottle(s) \u00b7 '+
+        money(rec.total)+' \u00b7 '+rec.payMode+
+        '. Bottles, coupons, credit, advance and cash go back automatic.'; } }
+  else if(kind==='collection'){ rec=findIn(S.collections); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Money Entry?';
+      var after=cust?(cust.balance||0)+rec.amount:0;
+      detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+(rec.mode||'Cash')+
+        ' \u00b7 Money taken '+money(rec.amount)+
+        ((rec.advanceReceived||0)>0.005?' (Advance received '+money(rec.advanceReceived)+')':'')+
+        '. '+(cust?'Balance '+balanceText(cust)+' \u2192 '+
+          (after>0.005?'Due '+money(after):after<-0.005?'Advance '+money(-after):'No balance')+'. ':'')+
+        (rec.mode==='Cash'?'Cash '+money(rec.amount)+' will be removed from cash. ':'')+
+        'Credit List / Advance List khud theek ho jayegi.'; } }
+  else if(kind==='order'){ rec=findIn(S.orders); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Order DO #'+rec.no+'?';
+      detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.deliveryDate)+' \u00b7 '+rec.qty+
+        ' bottle(s) \u00b7 '+rec.status+'.'+
+        (rec.saleId?' Sale bill alag rahega, sirf order entry delete hogi.':''); } }
+  else if(kind==='expense'){ rec=findIn(S.expenses);
+    if(rec){ title='Delete Expense Entry?';
+      detail=rec.category+' \u00b7 '+fmtDate(rec.date)+' \u00b7 '+money(rec.amount)+
+        ' \u00b7 '+(rec.method||'Cash')+(rec.paidTo?' \u00b7 '+rec.paidTo:'')+
+        '. Cash statement se bhi hat jayega.'; } }
+  else if(kind==='purchase'){ rec=findIn(S.purchases);
+    if(rec){ title='Delete Refill Bill?';
+      detail=(rec.supplierName||'Company')+' \u00b7 '+fmtDate(rec.date)+' \u00b7 '+rec.qty+
+        ' bottles \u00b7 Bill '+money(rec.total)+' \u00b7 Paid '+money(purchasePaid(rec))+
+        ' \u00b7 Pending '+money(purchasePayable(rec))+
+        '. Full bottles, Company Payable aur payment cash sab wapas ho jayega.'; } }
+  else if(kind==='invoice'){ rec=findIn(S.invoices); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Invoice '+rec.number+'?';
+      detail=(cust?cust.name+' \u00b7 ':'')+money(rec.total)+' \u00b7 '+rec.status+'.'+
+        (rec.status==='paid'?' Paid entry (Money Taken) bhi delete hogi \u2014 balance aur cash wapas ho jayega.':''); } }
+  else if(kind==='service'){ rec=findIn(S.serviceRequests); cust=rec&&rec.customerId?custById(rec.customerId):null;
+    if(rec){ title='Delete Service Request?';
+      detail=rec.title+(cust?' \u00b7 '+cust.name:'')+' \u00b7 '+rec.status+'.'; } }
+  else if(kind==='dispenserService'){ rec=findIn(S.dispenserServices); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Dispenser Service Entry?';
+      detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.serviceDate)+' \u00b7 '+rec.serviceType+
+        ' \u00b7 Charges '+money(rec.charges||0)+' \u00b7 Paid '+money(rec.paidAmount||0)+
+        '. Balance aur cash wapas ho jayega.'; } }
+  else if(kind==='stockLoad'){ rec=findIn(S.stockLoads);
+    if(rec){ title='Delete Stock Document '+rec.docNo+'?';
+      detail=rec.kind+' \u00b7 '+fmtDate(rec.date)+' \u00b7 Full '+rec.fullQty+' \u00b7 Empty '+
+        rec.emptyQty+' \u00b7 Damaged '+rec.damagedQty+' \u00b7 '+rec.status+'.'+
+        (rec.status==='approved'?' Stock bhi wapas ho jayega.':''); } }
+  else if(kind==='charge'){ rec=findIn(S.charges); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Charge Entry?';
+      detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+(rec.kind||'Charge')+
+        ' \u00b7 '+money(rec.amount)+'. Customer balance se '+money(rec.amount)+' kam ho jayega.'; } }
+  else if(kind==='deposit'){ rec=findIn(S.deposits); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Deposit Entry?';
+      detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+(rec.kind||'Deposit')+
+        ' \u00b7 '+money(rec.amount)+' \u00b7 '+(rec.method||'Cash')+
+        '. Deposit held aur cash wapas ho jayega.'; } }
+  else if(kind==='bottleTx'){ rec=findIn(S.bottleTx); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Bottle '+(rec.type==='issue'?'Issue':'Return')+' Entry?';
+      detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+rec.qty+' bottle(s)'+
+        (rec.deposit?' \u00b7 Deposit '+money(rec.deposit):'')+
+        (rec.charge?' \u00b7 Charge '+money(rec.charge):'')+
+        (rec.refund?' \u00b7 Refund '+money(rec.refund):'')+
+        '. Bottles with customer, deposit, stock aur cash sab wapas ho jayega.'; } }
+  else if(kind==='dispenser'){ rec=findIn(S.dispensers); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Dispenser Entry?';
+      detail=(cust?cust.name+' \u00b7 ':'')+rec.type+(rec.serial?' \u00b7 Serial '+rec.serial:'')+
+        ' \u00b7 Issued '+fmtDate(rec.issueDate)+' \u00b7 Deposit '+money(rec.deposit||0)+
+        (rec.status==='returned'?' \u00b7 Returned '+fmtDate(rec.returnDate)+
+          ' \u00b7 Refund '+money(rec.refund||0):' \u00b7 With customer')+
+        '. Deposit cash'+(rec.status==='returned'?', refund aur balance charge':'')+' wapas ho jayega.'; } }
+  else if(kind==='dispenserReturn'){ rec=findIn(S.dispensers); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Dispenser Return?';
+      detail=(cust?cust.name+' \u00b7 ':'')+rec.type+(rec.serial?' \u00b7 Serial '+rec.serial:'')+
+        ' \u00b7 Returned '+fmtDate(rec.returnDate)+' \u00b7 Refund '+money(rec.refund||0)+
+        ((rec.balanceAdded||0)>0?' \u00b7 Balance charge '+money(rec.balanceAdded):'')+
+        '. Dispenser phir customer ke paas (out) ho jayega, refund cash aur balance charge wapas ho jayega.'; } }
+  else if(kind==='skip'){ rec=findIn(S.skips); cust=rec?custById(rec.customerId):null;
+    if(rec){ title='Delete Skip Entry?';
+      detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+(rec.reason||'')+
+        '. Customer phir pending me aa jayega.'; } }
+  else if(kind==='reconciliation'){ rec=findIn(S.reconciliations);
+    if(rec){ title='Delete Reconcile Entry?';
+      detail=rec.driver+' \u00b7 '+fmtDate(rec.date)+' \u00b7 Handed over '+money(rec.actualCash||0)+
+        '. Driver cash hisaab se hat jayega.'; } }
+  else if(kind==='product'||kind==='staff'||kind==='route'||kind==='vehicle'||kind==='supplier'){
+    var map={product:S.products,staff:S.staff,route:S.routes,vehicle:S.vehicleRecords,supplier:S.suppliers};
+    rec=findIn(map[kind]);
+    if(rec){ title='Delete '+rec.name+'?';
+      detail=kind==='supplier'
+        ? 'Supplier delete ho jayega. Purane refill bills aur Company Payable record me rahenge.'
+        : kind==='product'
+        ? 'Product delete ho jayega. Purani purchase/sale entries record me rahengi.'
+        : 'Ye entry delete ho jayegi. Purani entries me naam record me rahega.'; } }
+  if(!rec){ toast('Entry not found'); return; }
+  confirmAction(title||('Delete '+(labels[kind]||'this entry')+'?'),
+    (detail||'Balances and stock will be adjusted back where needed.')+
+    ' This cannot be undone.','Confirm Delete',function(){
     if(kind==='sale'){
       var s=S.sales.find(function(x){return x.id===id;}); if(!s) return;
       var c=custById(s.customerId);
@@ -16015,29 +16371,37 @@ function deleteRecord(kind,id){
       if(c){ c.bottlesHeld=(c.bottlesHeld||0)-s.qty+s.emptyReturned;
         if(s.couponUsed) c.couponsRemaining=(c.couponsRemaining||0)+s.couponUsed;
         if(s.balanceDue) c.balance=(c.balance||0)-s.balanceDue;
-        if(s.advanceUsed) c.balance=(c.balance||0)-s.advanceUsed; }
+        if(s.advanceUsed) c.balance=(c.balance||0)-s.advanceUsed;
+        snapBalance(c); }
       S.stock.full+=s.qty; S.stock.empty-=s.emptyReturned;
       removeSmallSaleForBill(s); /* small bottle stock comes back too */
       if((s.cashAdded!=null?s.cashAdded:s.paid)>0)
         removeCashMatch('Sale',s.cashAdded!=null?s.cashAdded:s.paid,s.date,'Bill #'+s.no);
       if(s.orderId){ var o=S.orders.find(function(x){return x.id===s.orderId;}); if(o&&o.status==='delivered'){o.status='pending';o.saleId='';} }
       S.sales=S.sales.filter(function(x){return x.id!==id;});
-      logAudit('Deleted','Sale','Bill #'+s.no+' · '+(c?c.name:'')+' · '+money(s.total));
+      logAudit('Deleted','Sale','Bill #'+s.no+' \u00b7 '+(c?c.name:'')+' \u00b7 '+money(s.total));
     }else if(kind==='collection'){
       var x=S.collections.find(function(r){return r.id===id;}); if(!x) return;
-      var cc=custById(x.customerId); if(cc) cc.balance=(cc.balance||0)+x.amount;
+      var cc=custById(x.customerId);
+      if(cc){ cc.balance=(cc.balance||0)+x.amount; snapBalance(cc); }
       if(x.mode==='Cash') removeCashMatch('Collection',x.amount,x.date,cc?cc.name:'');
+      /* Sale ke saath li gayi old due / advance entry delete ho to
+         sale ka link bhi saaf — dobara reverse nahi hoga. */
+      S.sales.forEach(function(s){
+        if(s.collectionId===x.id){ s.dueCollected=0; s.collectionId=''; }
+        if(s.advanceCollectionId===x.id){ s.advanceReceived=0; s.advanceCollectionId=''; }
+      });
       S.collections=S.collections.filter(function(r){return r.id!==id;});
-      logAudit('Deleted','Collection',(cc?cc.name:'')+' · '+money(x.amount));
+      logAudit('Deleted','Collection',(cc?cc.name:'')+' \u00b7 '+money(x.amount));
     }else if(kind==='order'){
       var od=S.orders.find(function(r){return r.id===id;});
       S.orders=S.orders.filter(function(r){return r.id!==id;});
-      logAudit('Deleted','Delivery order',od?('DO #'+od.no+' · '+((custById(od.customerId)||{}).name||'')):'');
+      logAudit('Deleted','Delivery order',od?('DO #'+od.no+' \u00b7 '+((custById(od.customerId)||{}).name||'')):'');
     }else if(kind==='expense'){
       var e=S.expenses.find(function(r){return r.id===id;}); if(!e) return;
-      if(e.method==='Cash') removeCashMatch('Expense: '+e.category,e.amount,e.date,e.paidTo||'');
+      if(e.method==='Cash') removeCashMatch('Expense: '+e.category,e.amount,e.date,e.paidTo||e.note||'');
       S.expenses=S.expenses.filter(function(r){return r.id!==id;});
-      logAudit('Deleted','Expense',e.category+' · '+money(e.amount));
+      logAudit('Deleted','Expense',e.category+' \u00b7 '+money(e.amount));
     }else if(kind==='purchase'){
       var p=S.purchases.find(function(r){return r.id===id;}); if(!p) return;
       if(p.addsStock) S.stock.full-=p.qty;
@@ -16049,29 +16413,226 @@ function deleteRecord(kind,id){
         removeCashMatch('Supplier Payment',purchaseInitialPaid(p),p.date,p.supplierName||'');
       }
       S.purchases=S.purchases.filter(function(r){return r.id!==id;});
-      logAudit('Deleted','Purchase',(p.itemName||'')+' · '+money(p.total));
+      logAudit('Deleted','Purchase',(p.itemName||'')+' \u00b7 '+money(p.total));
     }else if(kind==='invoice'){
-      var inv=S.invoices.find(function(r){return r.id===id;});
+      var inv=S.invoices.find(function(r){return r.id===id;}); if(!inv) return;
+      if(inv.status==='paid'){
+        var ic=custById(inv.customerId);
+        var coll=S.collections.find(function(x){
+          return x.customerId===inv.customerId&&(x.notes||'')==='Invoice '+inv.number+' paid'; });
+        if(coll){
+          if(ic){ ic.balance=(ic.balance||0)+coll.amount; snapBalance(ic); }
+          if(coll.mode==='Cash') removeCashMatch('Collection',coll.amount,coll.date,ic?ic.name:'');
+          S.collections=S.collections.filter(function(x){return x.id!==coll.id;});
+        }
+      }
       S.invoices=S.invoices.filter(function(r){return r.id!==id;});
-      logAudit('Deleted','Invoice',inv?inv.number:'');
+      logAudit('Deleted','Invoice',inv.number+' \u00b7 '+money(inv.total));
     }else if(kind==='service'){
+      var sr=S.serviceRequests.find(function(r){return r.id===id;});
       S.serviceRequests=S.serviceRequests.filter(function(r){return r.id!==id;});
-      logAudit('Deleted','Service request','');
+      logAudit('Deleted','Service request',sr?sr.title:'');
     }else if(kind==='dispenserService'){
       var sv=S.dispenserServices.find(function(r){return r.id===id;}); if(!sv) return;
       var sc=custById(sv.customerId);
-      if(sc) sc.balance=(sc.balance||0)-(sv.charges||0)+(sv.paidAmount||0);
+      if(sc){ sc.balance=(sc.balance||0)-(sv.charges||0)+(sv.paidAmount||0); snapBalance(sc); }
       if(sv.method==='Cash'&&sv.paidAmount>0) removeCashMatch('Dispenser Service',sv.paidAmount,sv.serviceDate,sc?sc.name:'');
       S.dispenserServices=S.dispenserServices.filter(function(r){return r.id!==id;});
-      logAudit('Deleted','Dispenser service',(sc?sc.name:'')+' · '+sv.serviceType);
+      logAudit('Deleted','Dispenser service',(sc?sc.name:'')+' \u00b7 '+sv.serviceType);
     }else if(kind==='stockLoad'){
-      var doc=S.stockLoads.find(function(r){return r.id===id;});
-      if(doc&&doc.status==='approved'){ toast('Approved document cannot be deleted — make an adjusting document'); return; }
+      var doc=S.stockLoads.find(function(r){return r.id===id;}); if(!doc) return;
+      if(doc.status==='approved'){
+        if(doc.kind==='unloading'){
+          S.stock.full+=doc.fullQty; S.stock.empty+=doc.emptyQty; S.stock.damaged+=doc.damagedQty;
+        }else{
+          S.stock.full-=doc.fullQty; S.stock.empty-=doc.emptyQty; S.stock.damaged-=doc.damagedQty;
+        }
+        S.stockMoves=S.stockMoves.filter(function(m){
+          return !(m.type===doc.kind&&m.date===doc.date&&
+            (m.notes||'').indexOf(doc.docNo)===0); });
+      }
       S.stockLoads=S.stockLoads.filter(function(r){return r.id!==id;});
-      logAudit('Deleted','Stock document',doc?doc.docNo:'');
+      logAudit('Deleted','Stock document',doc.docNo+' \u00b7 '+doc.kind);
+    }else if(kind==='charge'){
+      var ch=S.charges.find(function(r){return r.id===id;}); if(!ch) return;
+      var chc=custById(ch.customerId);
+      if(chc){ chc.balance=(chc.balance||0)-(ch.amount||0); snapBalance(chc); }
+      S.charges=S.charges.filter(function(r){return r.id!==id;});
+      logAudit('Deleted','Charge',(chc?chc.name:'')+' \u00b7 '+(ch.kind||'')+' \u00b7 '+money(ch.amount));
+    }else if(kind==='deposit'){
+      var dep=S.deposits.find(function(r){return r.id===id;}); if(!dep) return;
+      var dc2=custById(dep.customerId);
+      if(dc2&&dep.kind==='Bottle')
+        dc2.bottleDepositHeld=Math.max(0,(dc2.bottleDepositHeld||0)-(dep.amount||0));
+      if(dep.method==='Cash') removeCashMatch('Deposit',dep.amount,dep.date,dc2?dc2.name:'');
+      S.deposits=S.deposits.filter(function(r){return r.id!==id;});
+      logAudit('Deleted','Deposit',(dc2?dc2.name:'')+' \u00b7 '+(dep.kind||'')+' \u00b7 '+money(dep.amount));
+    }else if(kind==='bottleTx'){
+      var bt=S.bottleTx.find(function(r){return r.id===id;}); if(!bt) return;
+      var bc=custById(bt.customerId);
+      if(bt.type==='issue'){
+        if(bc){ bc.bottlesHeld=(bc.bottlesHeld||0)-bt.qty+(bt.emptiesReceived||0);
+          bc.bottleDepositHeld=Math.max(0,(bc.bottleDepositHeld||0)-(bt.deposit||0)); }
+        S.stock.empty-=(bt.emptiesReceived||0);
+        if(bt.deposit) removeCashMatch('Bottle Deposit',bt.deposit,bt.date,bc?bc.name:'');
+      }else{
+        if(bc){ bc.bottlesHeld=(bc.bottlesHeld||0)+bt.qty;
+          bc.bottleDepositHeld=(bc.bottleDepositHeld||0)+(bt.refund||0); }
+        if(bt.returnType==='Damaged'||bt.returnType==='Lost') S.stock.damaged-=bt.qty;
+        else S.stock.empty-=bt.qty;
+        if(bt.charge) removeCashMatch('Bottle Charge',bt.charge,bt.date,bc?bc.name:'');
+        if(bt.refund) removeCashMatch('Deposit Refund',bt.refund,bt.date,bc?bc.name:'');
+      }
+      S.bottleTx=S.bottleTx.filter(function(r){return r.id!==id;});
+      logAudit('Deleted','Bottle '+(bt.type==='issue'?'issue':'return'),
+        (bc?bc.name:'')+' \u00b7 '+bt.qty+' bottles');
+    }else if(kind==='dispenser'||kind==='dispenserReturn'){
+      var disp=S.dispensers.find(function(r){return r.id===id;}); if(!disp) return;
+      var dspc=custById(disp.customerId);
+      if(disp.status==='returned'){
+        if(dspc&&(disp.balanceAdded||0)>0){
+          dspc.balance=(dspc.balance||0)-disp.balanceAdded; snapBalance(dspc);
+          var ci=(S.charges||[]).findIndex(function(x){
+            return x.customerId===disp.customerId&&
+              Math.abs((x.amount||0)-disp.balanceAdded)<0.005&&
+              /^Dispenser (Lost|Damage)$/.test(x.kind||''); });
+          if(ci>=0) S.charges.splice(ci,1);
+        }
+        if(disp.refund) removeCashMatch('Dispenser Deposit Refund',disp.refund,disp.returnDate,dspc?dspc.name:'');
+      }
+      if(kind==='dispenserReturn'){
+        disp.status='out'; disp.returnDate=''; disp.returnCondition='';
+        disp.charge=0; disp.refund=0; disp.balanceAdded=0;
+        logAudit('Deleted','Dispenser return',(dspc?dspc.name:'')+' \u00b7 '+disp.type);
+      }else{
+        if(disp.deposit){
+          /* Ek saath kai dispenser issue hue hon to cash ek hi entry
+             me total gaya tha — us me se sirf is dispenser ka
+             deposit kam karo. */
+          var dmi=S.cashMoves.findIndex(function(m){
+            return m.category==='Dispenser Deposit'&&m.date===disp.issueDate&&
+              m.amount>=disp.deposit-0.005&&
+              (!dspc||(m.notes||'').indexOf(dspc.name)>=0); });
+          if(dmi>=0){
+            S.cashMoves[dmi].amount=Math.round((S.cashMoves[dmi].amount-disp.deposit)*100)/100;
+            if(S.cashMoves[dmi].amount<=0.005) S.cashMoves.splice(dmi,1);
+          }
+        }
+        S.dispensers=S.dispensers.filter(function(r){return r.id!==id;});
+        logAudit('Deleted','Dispenser',(dspc?dspc.name:'')+' \u00b7 '+disp.type+
+          (disp.serial?' \u00b7 '+disp.serial:''));
+      }
+    }else if(kind==='skip'){
+      var sk=S.skips.find(function(r){return r.id===id;});
+      S.skips=S.skips.filter(function(r){return r.id!==id;});
+      logAudit('Deleted','Skip',sk?((custById(sk.customerId)||{}).name||''):'');
+    }else if(kind==='reconciliation'){
+      var rc=S.reconciliations.find(function(r){return r.id===id;});
+      S.reconciliations=S.reconciliations.filter(function(r){return r.id!==id;});
+      logAudit('Deleted','Reconcile',rc?(rc.driver+' \u00b7 '+money(rc.actualCash||0)):'');
+    }else if(kind==='product'||kind==='staff'||kind==='route'||kind==='vehicle'||kind==='supplier'){
+      var map2={product:'products',staff:'staff',route:'routes',vehicle:'vehicleRecords',supplier:'suppliers'};
+      var list=S[map2[kind]]||[];
+      var item=list.find(function(r){return r.id===id;}); if(!item) return;
+      S[map2[kind]]=list.filter(function(r){return r.id!==id;});
+      /* Settings wali purani list se bhi naam hatao, warna reload
+         par entry wapas aa jayegi. */
+      if(kind==='staff') S.settings.salesmen=(S.settings.salesmen||[])
+        .filter(function(n){return n!==item.name;});
+      if(kind==='route') S.settings.areas=(S.settings.areas||[])
+        .filter(function(n){return n!==item.name;});
+      if(kind==='vehicle'){
+        var lbl=item.name+(item.plate?' ('+item.plate+')':'');
+        S.settings.vehicles=(S.settings.vehicles||[])
+          .filter(function(n){return n!==lbl&&n!==item.name;});
+      }
+      if(kind==='product'&&typeof smbFilter!=='undefined'&&smbFilter===id) smbFilter='all';
+      logAudit('Deleted',kind,item.name);
     }
-    save(); render(); toast('Deleted');
+    save(); render(); toast('Entry deleted \u2014 hisaab wapas \u2713');
   });
+}
+/* Cash Entries: manual Cash In / Opening entry yahin se delete.
+   Sale / Collection / Expense waghera se bani cash entry usi
+   feature ki entry se delete hogi (full reversal), warna balance
+   aur cash ka hisaab alag ho jayega — yahan se seedha wahan bhejo. */
+function deleteCashEntry(id){
+  var m=(S.cashMoves||[]).find(function(x){return x.id===id;}); if(!m) return;
+  var cat=String(m.category||'');
+  var auto=[
+    [/^Sale$/,'delivery','Sale bill'],
+    [/^Collection$/,'collections','Money Taken entry'],
+    [/^Coupon Sale$/,'coupons','Coupon entry'],
+    [/^Expense:/,'expenses','Expense entry'],
+    [/^Supplier Payment$/,'suppliers','Company payment entry'],
+    [/^Bottle (Deposit|Charge)$|^Deposit Refund$/,'bottlesOut','Bottle entry'],
+    [/^Dispenser (Deposit|Deposit Refund)$/,'dispensersOut','Dispenser entry'],
+    [/^Dispenser Service$/,'service','Dispenser service entry'],
+    [/^Deposit$/,'accounts','Deposit entry']
+  ];
+  for(var i=0;i<auto.length;i++){
+    if(auto[i][0].test(cat)){
+      var view=auto[i][1], what=auto[i][2];
+      openSheet('<h2>Delete This Entry</h2><div class="sub">'+esc(cat)+' \u00b7 '+
+        fmtDate(m.date)+' \u00b7 '+money(m.amount)+(m.notes?' \u00b7 '+esc(m.notes):'')+'</div>' +
+        '<p class="muted">Ye cash entry <b>'+esc(what)+'</b> se bani hai. Wahan ' +
+        '<b>Delete Entry</b> dabane se balance, cash aur advance sab ek saath wapas ho jayega.</p>' +
+        '<div class="actions"><button class="btn magenta" onclick="closeSheet();go(\''+view+'\')">Open '+esc(what)+'</button>' +
+        '<button class="btn ghost" onclick="closeSheet()">Close</button></div>');
+      return;
+    }
+  }
+  confirmAction('Delete Cash Entry?',
+    cat+' \u00b7 '+fmtDate(m.date)+' \u00b7 '+(m.dir==='in'?'+ ':'\u2212 ')+money(m.amount)+
+    (m.notes?' \u00b7 '+m.notes:'')+'. Cash in Hand se hat jayega.',
+    'Confirm Delete',function(){
+      S.cashMoves=S.cashMoves.filter(function(x){return x.id!==id;});
+      logAudit('Deleted','Cash entry',cat+' \u00b7 '+money(m.amount));
+      save(); render(); toast('Cash entry deleted \u2713');
+    });
+}
+/* Stock Movements: document se bani movement document delete se
+   wapas hogi; manual Load/Unload/Adjust yahin se delete. */
+function deleteStockMove(id){
+  var m=(S.stockMoves||[]).find(function(x){return x.id===id;}); if(!m) return;
+  if(['loading','unloading','receive','transfer'].indexOf(m.type)>=0){
+    var doc=(S.stockLoads||[]).find(function(d){
+      return d.kind===m.type&&d.date===m.date&&(m.notes||'').indexOf(d.docNo)===0; });
+    if(doc){ deleteRecord('stockLoad',doc.id); return; }
+  }
+  confirmAction('Delete Stock Entry?',
+    m.type+' \u00b7 '+fmtDate(m.date)+' \u00b7 Full '+m.full+' \u00b7 Empty '+m.empty+
+    ' \u00b7 Damaged '+m.damaged+'. '+
+    (m.type==='adjust'
+      ? (m.prevStock?'Stock pehle wali halat par wapas ho jayega.'
+        :'Purani stock halat saved nahi hai \u2014 sirf ye record delete hoga, stock nahi badlega.')
+      : 'Stock wapas ho jayega.'),
+    'Confirm Delete',function(){
+      if(m.type==='load'){ S.stock.full-=m.full; S.stock.empty-=m.empty; S.stock.damaged-=m.damaged; }
+      else if(m.type==='unload'){ S.stock.full+=m.full; S.stock.empty+=m.empty; S.stock.damaged+=m.damaged; }
+      else if(m.type==='adjust'&&m.prevStock){
+        S.stock={full:m.prevStock.full,empty:m.prevStock.empty,damaged:m.prevStock.damaged}; }
+      S.stockMoves=S.stockMoves.filter(function(x){return x.id!==id;});
+      logAudit('Deleted','Stock entry',m.type+' \u00b7 Full '+m.full);
+      save(); render(); toast('Stock entry deleted \u2713');
+    });
+}
+/* Purani refill bill ki initial payment (alag payment entry nahi):
+   delete par paid 0, Company Payable wapas, cash wapas. */
+function deleteLegacySupplierPayment(purchaseId){
+  var p=(S.purchases||[]).find(function(x){return x.id===purchaseId;}); if(!p) return;
+  var paid=purchaseInitialPaid(p); if(paid<=0.005) return;
+  confirmAction('Delete Company Payment?',
+    money(paid)+' paid on '+fmtDate(p.date)+' \u00b7 '+(p.supplierName||'Company')+
+    ' will be removed. Company Payable will go back up by '+money(paid)+
+    (p.method==='Cash'?' and cash will come back.':'.'),
+    'Confirm Delete',function(){
+      if(p.method==='Cash')
+        removeCashMatch('Supplier Payment',paid,p.date,p.supplierName||'');
+      p.paidAmount=0;
+      logAudit('Deleted','Company payment',(p.supplierName||'Company')+' \u00b7 '+money(paid));
+      save(); render(); toast('Payment deleted \u00b7 Payable '+money(companyPayableNow()));
+    });
 }
 function archiveRecord(kind,id){
   var map={customer:S.customers,staff:S.staff,route:S.routes,vehicle:S.vehicleRecords,supplier:S.suppliers,product:S.products};
@@ -16282,10 +16843,13 @@ function orderCard(o){
     '<div>'+orderStatusBadge(o)+'</div></div>' +
     (o.approvalStatus==='pending_approval'&&o.status==='pending'
       ? '<div class="actions"><button class="btn sale" onclick="approveOrder(\''+o.id+'\')">Approve</button>' +
-        '<button class="btn danger" onclick="rejectOrder(\''+o.id+'\')">Reject</button></div>'
+        '<button class="btn danger" onclick="rejectOrder(\''+o.id+'\')">Reject</button>' +
+        '<button class="btn danger cp-del" onclick="deleteRecord(\'order\',\''+o.id+'\')">'+icon('trash')+'Delete Entry</button></div>'
       : (o.status==='pending'||o.status==='out')
       ? '<div class="actions"><button class="btn sale" onclick="deliverOrderForm(\''+o.id+'\')">Deliver '+o.qty+'<small>'+money(o.total||0)+' \u00b7 all filled, just CONFIRM</small></button>' +
-        '<button class="btn skip" onclick="skipOrderForm(\''+o.id+'\')">Skip</button></div>' : '') +
+        '<button class="btn skip" onclick="skipOrderForm(\''+o.id+'\')">Skip</button>' +
+        '<button class="btn danger cp-del" onclick="deleteRecord(\'order\',\''+o.id+'\')">'+icon('trash')+'Delete Entry</button></div>'
+      : '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'order\',\''+o.id+'\')">'+icon('trash')+'Delete Entry</button></div>') +
     '<details class="more-fields" style="margin:8px 0 0"><summary>More \u2014 Call, WhatsApp, Edit, PDF\u2026</summary><div class="actions">' +
     (c&&(c.lat&&c.lng)?'<a class="btn ghost small" target="_blank" rel="noopener" href="'+mapsLink(c.lat,c.lng)+'">Map</a>':'') +
     (c&&c.locationUrl?'<a class="btn ghost small" target="_blank" rel="noopener" href="'+esc(c.locationUrl)+'">Location</a>':'') +
@@ -16296,8 +16860,6 @@ function orderCard(o){
         '<button class="btn ghost small" onclick="saleForm(\''+o.customerId+'\',\''+o.id+'\')">Sale Form</button>' +
         '<button class="btn ghost small" onclick="orderForm(\''+o.customerId+'\',\''+o.id+'\')">Edit</button>' +
         '<button class="btn danger small" onclick="setOrderStatus(\''+o.id+'\',\'cancelled\')">Cancel</button>' : '') +
-    ((o.status==='delivered'||o.status==='cancelled'||o.status==='skipped')
-      ? '<button class="btn danger small" onclick="deleteRecord(\'order\',\''+o.id+'\')">Delete</button>' : '') +
     '<button class="btn ghost small" onclick="orderPdf(\''+o.id+'\',\'download\')">PDF</button>' +
     '</div></details></div>';
 }
@@ -16964,7 +17526,8 @@ function staffHtml(){
         (x.monthlyTarget?' · '+Math.min(100,Math.round(salesMonth/x.monthlyTarget*100))+'% of monthly target':'')+'</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="staffForm(\''+x.id+'\')">Edit</button>' +
         (x.phone?'<a class="btn wa small" target="_blank" rel="noopener" href="'+waLink(x.phone,'Hello '+x.name+', this is '+S.settings.business+'.')+'">WhatsApp</a>':'') +
-        '<button class="btn danger small" onclick="archiveRecord(\'staff\',\''+x.id+'\')">'+(x.active===false?'Restore':'Archive')+'</button></div></div>';
+        '<button class="btn ghost small" onclick="archiveRecord(\'staff\',\''+x.id+'\')">'+(x.active===false?'Restore':'Archive')+'</button>' +
+        '<button class="btn danger small" onclick="deleteRecord(\'staff\',\''+x.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No salesmen yet</div><button class="btn magenta" onclick="staffForm()">+ Add Salesman</button></div>');
 }
 function staffForm(id){
@@ -17023,7 +17586,8 @@ function beatsHtml(){
         '<div class="meta">Driver: <b>'+esc(r.driver||'-')+'</b>'+(r.helper?' · Helper: '+esc(r.helper):'')+(r.vehicle?' · '+esc(r.vehicle):'')+(r.days?' · Days: '+esc(r.days):'')+'</div>' +
         '<div class="meta">'+S.customers.filter(function(c){return c.area===r.name;}).length+' customers in this beat</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="routeForm(\''+r.id+'\')">Edit</button>' +
-        '<button class="btn danger small" onclick="archiveRecord(\'route\',\''+r.id+'\')">'+(r.active===false?'Restore':'Archive')+'</button></div></div>';
+        '<button class="btn ghost small" onclick="archiveRecord(\'route\',\''+r.id+'\')">'+(r.active===false?'Restore':'Archive')+'</button>' +
+        '<button class="btn danger small" onclick="deleteRecord(\'route\',\''+r.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No beats yet</div><button class="btn magenta" onclick="routeForm()">+ Add Beat</button></div>') +
     '<div class="row-between" style="margin-top:20px"><div class="section-title" style="margin:0">Vehicles</div>' +
     '<button class="btn magenta small" onclick="vehicleForm()">+ Add Vehicle</button></div>' +
@@ -17031,7 +17595,8 @@ function beatsHtml(){
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(v.name)+(v.active===false?' <span class="status-badge st-cancelled">Archived</span>':'')+'</div>' +
         '<div class="meta">'+esc(v.type||'')+(v.plate?' · Plate '+esc(v.plate):'')+(v.notes?' · '+esc(v.notes):'')+'</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="vehicleForm(\''+v.id+'\')">Edit</button>' +
-        '<button class="btn danger small" onclick="archiveRecord(\'vehicle\',\''+v.id+'\')">'+(v.active===false?'Restore':'Archive')+'</button></div></div>';
+        '<button class="btn ghost small" onclick="archiveRecord(\'vehicle\',\''+v.id+'\')">'+(v.active===false?'Restore':'Archive')+'</button>' +
+        '<button class="btn danger small" onclick="deleteRecord(\'vehicle\',\''+v.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No vehicles yet</div><button class="btn magenta" onclick="vehicleForm()">+ Add Vehicle</button></div>');
 }
 function routeForm(id){
@@ -17322,7 +17887,7 @@ function suppliersHtml(){
       '<div class="actions">' +
       (due>0.005?'<button class="btn collect" onclick="payCompanyForm(\''+p.id+'\')">Pay Company \u00b7 '+money(due)+'</button>':'') +
       '<button class="btn ghost small" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>' +
-      '<button class="btn ghost small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">Delete</button>' +
+      '<button class="btn danger small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">'+icon('trash')+'Delete Entry</button>' +
       '</div></div>';
   }
   function payLine(x,dayDate){
@@ -17331,7 +17896,9 @@ function suppliersHtml(){
       esc(pay.method||'Cash')+
       (p.date!==dayDate?' \u00b7 for '+fmtDate(p.date)+' bill':'')+
       ' \u00b7 Bill remaining '+(due>0.005?money(due):'Clear \u2713')+'</span>' +
-      (pay.legacy?'':'<button class="btn danger small" onclick="deleteSupplierPayment(\''+pay.id+'\')">Delete</button>') +
+      (pay.legacy
+        ? '<button class="btn danger small" onclick="deleteLegacySupplierPayment(\''+p.id+'\')">Delete Entry</button>'
+        : '<button class="btn danger small" onclick="deleteSupplierPayment(\''+pay.id+'\')">Delete Entry</button>') +
       '</div>';
   }
   function dateCard(d){
@@ -17521,9 +18088,9 @@ function suppliersHtml(){
     purchasePaymentsAll(p).forEach(function(pay){
       txns.push({date:pay.date||p.date,kind:'pay',seq:txns.length,
         name:p.supplierName||'Company',amount:num(pay.amount),
-        method:pay.method||'Cash'});
+        method:pay.method||'Cash',payId:pay.id,purchaseId:p.id,legacy:!!pay.legacy});
     });
-    txns.push({date:p.date,kind:'refill',seq:txns.length,
+    txns.push({date:p.date,kind:'refill',seq:txns.length,purchaseId:p.id,
       name:p.supplierName||'Company',qty:num(p.qty),due:purchasePayable(p)});
   });
   txns.sort(function(a,b){
@@ -17537,14 +18104,20 @@ function suppliersHtml(){
       return '<div class="sup2-txn"><span class="ic pay">'+icon('check')+'</span>' +
         '<span class="tx"><span class="t">Payment to '+esc(x.name)+'</span>' +
         '<span class="s">'+txnDate(x.date)+' \u00b7 '+esc(x.method)+'</span></span>' +
-        '<span class="r"><span class="amt">- '+moneyShort(x.amount)+'</span></span></div>';
+        '<span class="r"><span class="amt">- '+moneyShort(x.amount)+'</span>' +
+        '<button type="button" class="btn danger hist-del" onclick="'+
+          (x.legacy?'deleteLegacySupplierPayment(\''+x.purchaseId+'\')'
+                   :'deleteSupplierPayment(\''+x.payId+'\')')+
+          '" aria-label="Delete company payment '+money(x.amount)+' to '+esc(x.name)+'">'+icon('trash')+'Delete</button></span></div>';
     }
     return '<div class="sup2-txn"><span class="ic refill">'+icon('drop')+'</span>' +
       '<span class="tx"><span class="t">New Refill - '+fmtCount(x.qty)+' Bottles</span>' +
       '<span class="s">'+txnDate(x.date)+' \u00b7 '+esc(x.name)+'</span></span>' +
       '<span class="r">'+(x.due>0.005
         ? '<span class="pill">Pending</span><span class="due">'+moneyShort(x.due)+' to pay</span>'
-        : '<span class="pill clear">Clear \u2713</span>')+'</span></div>';
+        : '<span class="pill clear">Clear \u2713</span>')+
+        '<button type="button" class="btn danger hist-del" onclick="deleteRecord(\'purchase\',\''+x.purchaseId+'\')" ' +
+        'aria-label="Delete refill entry '+fmtCount(x.qty)+' bottles from '+esc(x.name)+'">'+icon('trash')+'Delete</button></span></div>';
   }).join('')
   : '<div class="sup2-empty">No transactions yet.<br>' +
     'Tap New Refill to add your first refill.</div>';
@@ -17634,7 +18207,8 @@ function suppliersHtml(){
         (due>0.005?'<button class="btn collect" onclick="payCompanyForm(\'\',\''+s.id+'\')">Pay Company</button>':'') +
         '<button class="btn sale small" style="flex:none" onclick="purchaseForm(\''+s.id+'\')">New Refill</button>' +
         '<button class="btn ghost small" onclick="supplierForm(\''+s.id+'\')">Edit</button>' +
-        '<button class="btn ghost small" onclick="archiveRecord(\'supplier\',\''+s.id+'\')">'+(s.active===false?'Restore':'Archive')+'</button></div></div>';
+        '<button class="btn ghost small" onclick="archiveRecord(\'supplier\',\''+s.id+'\')">'+(s.active===false?'Restore':'Archive')+'</button>' +
+        '<button class="btn danger small" onclick="deleteRecord(\'supplier\',\''+s.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join('')
     :'<div class="small muted" style="padding:4px 0 10px">Adding a supplier is optional \u2014 a refill saves without one too.</div>') +
     '</details>';
@@ -19064,7 +19638,7 @@ function serviceHtml(){
         '<span class="status-badge '+(r.status==='done'?'st-delivered':r.status==='in_progress'?'st-out':'st-pending')+'">'+esc(r.status.replace('_',' '))+'</span></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="serviceForm(\''+r.id+'\')">Edit</button>' +
         (r.status!=='done'?'<button class="btn sale small" style="flex:none" onclick="setServiceStatus(\''+r.id+'\',\'done\')">Mark Done</button>':'') +
-        '<button class="btn danger small" onclick="deleteRecord(\'service\',\''+r.id+'\')">Delete</button></div></div>';
+        '<button class="btn danger small" onclick="deleteRecord(\'service\',\''+r.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No service requests</div><button class="btn magenta" onclick="serviceForm()">+ New Request</button></div>') +
     '<div class="section-title">Dispenser Service Records \u00b7 '+esc(r.label)+'</div>' +
     (svcList.length?svcList.map(function(x){
@@ -19076,7 +19650,7 @@ function serviceHtml(){
         '<div class="meta">Charges '+money(x.charges||0)+' · Paid '+money(x.paidAmount||0)+' · '+esc(x.method||'Cash')+(x.remarks?' · '+esc(x.remarks):'')+'</div></div></div>' +
         '<div class="actions"><button class="btn magenta small" onclick="dispenserServicePdf(\''+x.id+'\',\'download\')">PDF</button>' +
         '<button class="btn blue small" onclick="dispenserServicePdf(\''+x.id+'\',\'share\')">Share PDF</button>' +
-        '<button class="btn danger small" onclick="deleteRecord(\'dispenserService\',\''+x.id+'\')">Delete</button></div></div>';
+        '<button class="btn danger small" onclick="deleteRecord(\'dispenserService\',\''+x.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No dispenser service records yet</div><button class="btn magenta" onclick="dispenserServiceForm()">+ Dispenser Service</button></div>');
 }
 function setServiceStatus(id,status){
@@ -19207,7 +19781,8 @@ function productsHtml(){
         '<div class="meta">'+esc(p.category||'bottle')+' · Price <b>'+money(p.price)+'</b>'+(p.deposit?' · Deposit '+money(p.deposit):'')+(p.costPrice?' · Cost '+money(p.costPrice):'')+'</div>' +
         '<div class="meta">Stock — Full: <b>'+(p.stockFull||0)+'</b> · Empty: '+(p.stockEmpty||0)+' · Damaged: '+(p.stockDamaged||0)+(p.lowStockAlert?' · Low alert at '+p.lowStockAlert:'')+'</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="productForm(\''+p.id+'\')">Edit</button>' +
-        '<button class="btn danger small" onclick="archiveRecord(\'product\',\''+p.id+'\')">'+(p.active===false?'Restore':'Archive')+'</button></div></div>';
+        '<button class="btn ghost small" onclick="archiveRecord(\'product\',\''+p.id+'\')">'+(p.active===false?'Restore':'Archive')+'</button>' +
+        '<button class="btn danger small" onclick="deleteRecord(\'product\',\''+p.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No products yet</div><button class="btn magenta" onclick="productForm()">+ Add Product</button></div>');
 }
 function productForm(id){
@@ -19287,6 +19862,17 @@ function accountsHtml(){
       Object.keys(driverRows).map(function(name){ var r=driverRows[name];
         return '<tr><td>'+esc(name)+'</td><td class="num">'+r.stops+'</td><td class="num">'+money(r.cash)+'</td><td class="num">'+money(r.other)+'</td></tr>'; }).join('')+
       '</table></div>':'<p class="muted small">No collections recorded in this period.</p>') + '</div>' +
+    '<div class="section-title">Money Taken Entries \u00b7 '+esc(r.label)+'</div>' +
+    (function(){
+      var mlist=dfFilter(S.collections).slice().sort(function(a,b){
+        var ka=(a.date||'')+String(a.createdAt||''), kb=(b.date||'')+String(b.createdAt||'');
+        return ka<kb?1:ka>kb?-1:0;
+      });
+      return mlist.length
+        ? '<div class="cp-del-hint">Har entry par customer ka naam hai. Wrong entry? <b>Delete Entry</b> dabao \u2014 balance, cash aur advance wapas ho jayega.</div>' +
+          mlist.map(moneyTakenEntryHtml).join('')
+        : '<div class="empty"><div class="big">No money taken in this period</div>'+esc(r.label)+'</div>';
+    })() +
     '<div class="section-title">Invoices \u00b7 '+esc(r.label)+'</div>' +
     (invList.length?invList.slice().reverse().map(function(inv){
       var c=custById(inv.customerId);
@@ -19299,7 +19885,7 @@ function accountsHtml(){
         (c&&c.phone?'<a class="btn wa small" target="_blank" rel="noopener" href="'+waLink(c.phone,S.settings.business+' — Invoice '+inv.number+'\n'+c.name+'\nPeriod: '+fmtDate(inv.periodStart)+' to '+fmtDate(inv.periodEnd)+'\nTotal: '+money(inv.total)+(inv.dueDate?'\nDue: '+fmtDate(inv.dueDate):'')+'\nThank you!')+'">WhatsApp</a>':'') +
         (inv.status==='draft'?'<button class="btn ghost small" onclick="setInvoiceStatus(\''+inv.id+'\',\'sent\')">Mark Sent</button>':'') +
         (inv.status!=='paid'?'<button class="btn sale small" style="flex:none" onclick="setInvoiceStatus(\''+inv.id+'\',\'paid\')">Mark Paid</button>':'') +
-        '<button class="btn danger small" onclick="deleteRecord(\'invoice\',\''+inv.id+'\')">Delete</button></div></div>';
+        '<button class="btn danger small" onclick="deleteRecord(\'invoice\',\''+inv.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No invoices in this period</div><button class="btn magenta" onclick="generateInvoiceForm()">Generate Invoice</button></div>') +
     '<div class="section-title">Deposits &amp; Charges \u00b7 '+esc(r.label)+'</div>' +
     '<div class="actions" style="margin-bottom:9px"><button class="btn ghost" onclick="depositForm()">Record Deposit</button>' +
@@ -19308,11 +19894,13 @@ function accountsHtml(){
       ? depList.slice().reverse().map(function(d){ var c=custById(d.customerId);
           return '<div class="list-row"><div class="head"><div><div class="title">Deposit · '+esc(c?c.name:'')+'</div>' +
             '<div class="meta">'+fmtDate(d.date)+' · '+esc(d.kind)+' · '+esc(d.method)+(d.note?' · '+esc(d.note):'')+'</div></div>' +
-            '<div class="bal ok">'+money(d.amount)+'</div></div></div>'; }).join('') +
+            '<div class="bal ok">'+money(d.amount)+'</div></div>' +
+            '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'deposit\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>'; }).join('') +
         chgList.slice().reverse().map(function(d){ var c=custById(d.customerId);
           return '<div class="list-row"><div class="head"><div><div class="title">Charge · '+esc(c?c.name:'')+'</div>' +
             '<div class="meta">'+fmtDate(d.date)+' · '+esc(d.kind)+(d.note?' · '+esc(d.note):'')+'</div></div>' +
-            '<div class="bal">'+money(d.amount)+'</div></div></div>'; }).join('')
+            '<div class="bal">'+money(d.amount)+'</div></div>' +
+            '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'charge\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>'; }).join('')
       :'<div class="empty"><div class="big">No deposits or charges in this period</div><button class="btn magenta" onclick="depositForm()">Record Deposit</button><button class="btn ghost" onclick="chargeForm()">Record Charge</button></div>');
 }
 function generateInvoiceForm(customerId){
