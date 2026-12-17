@@ -4044,6 +4044,71 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
   .asale-amt .amt{font-size:14.5px}
 }
 
+/* ---------- CUSTOMER RATE CARD (feature 81) ----------
+   Jawad ke chune hue poster design jaisa: dark emerald + gold
+   hero, cream customer rows, bara rate. Rates asli data se —
+   standard rates Settings se, har customer ka apna rate. */
+.rcard-hero{background:linear-gradient(155deg,#0A5C46,#04382E 68%);
+  border:1.5px solid #C9A227;border-radius:20px;padding:18px 16px 14px;
+  margin-bottom:12px;box-shadow:var(--shadow);text-align:center;color:#FFF8E7}
+.rcard-hero .biz{font-size:12px;font-weight:800;letter-spacing:.22em;
+  text-transform:uppercase;color:#E3C565}
+.rcard-hero .biz svg{width:26px;height:26px;vertical-align:-7px;margin-right:6px}
+.rcard-hero h2{font-family:Georgia,'Times New Roman',serif;font-size:31px;
+  line-height:1.12;margin:8px 0 2px;color:#F3D98B;font-weight:700}
+.rcard-hero .sub{font-size:11.5px;font-weight:800;letter-spacing:.3em;
+  text-transform:uppercase;color:#CDE6E1}
+.rcard-std{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:14px}
+.rcard-std .box{background:rgba(255,248,231,.08);border:1px solid rgba(227,197,101,.45);
+  border-radius:14px;padding:10px 6px;min-width:0}
+.rcard-std .k{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;
+  text-transform:uppercase;color:#CDE6E1;line-height:1.35}
+.rcard-std .v{display:block;font-size:17px;font-weight:800;color:#FFF8E7;margin-top:3px;
+  font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.rcard-hero .edit-rates{margin-top:12px;background:linear-gradient(150deg,#E3C565,#C9A227);
+  color:#04382E;border:none;border-radius:99px;padding:10px 20px;
+  font-size:14px;font-weight:800;min-height:44px}
+.rcard-hero .edit-rates:focus-visible{outline:3px solid #FFF8E7;outline-offset:2px}
+.rcard-list{background:#FDFBF4;border:1.5px solid #E7DCCF;border-radius:20px;
+  box-shadow:var(--shadow);overflow:hidden;margin-bottom:12px}
+.rcard-row{padding:13px 14px}
+.rcard-row+.rcard-row{border-top:1px solid #F0E7D6}
+.rcard-top{display:flex;align-items:flex-start;gap:11px}
+.rcard-rank{flex:none;width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(150deg,#0A5C46,#04382E);color:#E3C565;
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px}
+.rcard-rank.gold{background:linear-gradient(150deg,#E3C565,#C9A227);color:#04382E}
+.rcard-main{flex:1;min-width:0}
+.rcard-main .nm{display:block;font-size:16.5px;font-weight:800;color:#17352E;overflow-wrap:anywhere}
+.rcard-main .sb{display:block;font-size:12.5px;font-weight:600;color:#62706C;
+  margin-top:2px;overflow-wrap:anywhere}
+.rcard-rate{flex:none;text-align:right}
+.rcard-rate .amt{display:block;font-size:20px;font-weight:800;color:#04382E;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.rcard-rate .amt small{font-size:12px;color:#9A7B1E}
+.rcard-rate .per{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.rcard-rate .book{display:block;font-size:11.5px;font-weight:800;color:#9A7B1E;margin-top:2px}
+.rcard-acts{display:flex;gap:8px;margin-top:11px;flex-wrap:wrap}
+.rcard-acts .btn{flex:1;min-height:44px;white-space:nowrap}
+.rcard-prod{display:flex;align-items:center;gap:11px;padding:12px 14px}
+.rcard-prod+.rcard-prod{border-top:1px solid #F0E7D6}
+.rcard-prod .ic{flex:none;width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(150deg,#0A5C46,#04382E);color:#E3C565;
+  display:flex;align-items:center;justify-content:center}
+.rcard-prod .ic svg{width:20px;height:20px}
+.rcard-prod .main{flex:1;min-width:0}
+.rcard-prod .nm{display:block;font-size:15.5px;font-weight:800;color:#17352E;overflow-wrap:anywhere}
+.rcard-prod .sb{display:block;font-size:12px;font-weight:600;color:#62706C;margin-top:1px}
+.rcard-prod .amt{flex:none;font-size:18px;font-weight:800;color:#04382E;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.rcard-prod .amt small{font-size:11.5px;color:#9A7B1E}
+@media(max-width:460px){
+  .rcard-hero h2{font-size:26px}
+  .rcard-std .v{font-size:15px}
+  .rcard-rate .amt{font-size:18px}
+  .rcard-row{padding:12px}
+}
+
 @media(max-width:460px){
   .vpet-kpis,.vpet-facts{gap:7px}
   .vpet-kpi{padding:11px 8px;border-radius:16px}
@@ -4533,7 +4598,8 @@ var ICONS = {
   fuel:'<path d="M5 21V6a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v15M3 21h14M15 10l3 3v5a2 2 0 0 0 4 0V9.5L19.5 7M8 8h4v4H8z" stroke-linejoin="round"/>',
   food:'<path d="M4 17h16M5 17a7 7 0 0 1 14 0M12 10V8M10 8h4M3 21h18" stroke-linecap="round" stroke-linejoin="round"/>',
   bag:'<path d="M5 8h14l-1 13H6z" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/>',
-  drop:'<path d="M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3z" stroke-linejoin="round"/>'
+  drop:'<path d="M12 3c3.5 4.2 6 7.6 6 10.5a6 6 0 0 1-12 0C6 10.6 8.5 7.2 12 3z" stroke-linejoin="round"/>',
+  tag:'<path d="M3 3h8l10 10-8 8L3 11z" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.8"/>'
 };
 function icon(name){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">'+(ICONS[name]||'')+'</svg>'; }
 
@@ -4584,6 +4650,7 @@ function render(){
   else if(view==='expenses') body = expensesHtml();
   else if(view==='petrol') body = petrolHtml();
   else if(view==='areaSale') body = areaSaleHtml();
+  else if(view==='rateCard') body = rateCardHtml();
   else if(view==='service') body = serviceHtml();
   else if(view==='products') body = productsHtml();
   else if(view==='accounts') body = accountsHtml();
@@ -4609,7 +4676,7 @@ function render(){
   if(search && viewParam && viewParam.keepSearch){ search.value = viewParam.q||''; search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
 }
 function navBtn(v,label,ic){
-  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','route','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','service','products','accounts'].indexOf(view)>=0);
+  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','route','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','rateCard','service','products','accounts'].indexOf(view)>=0);
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
 var navStack=[];
@@ -4632,7 +4699,7 @@ function helpHint(){ return ''; }
 function flowBarHtml(){
   /* Back + search in ONE row, no hint block: content starts right away,
      less scrolling on every screen. */
-  var ownSearch=['customers','customersList','delivery','route','reminder','orders','audit','areaSale'].indexOf(view)>=0;
+  var ownSearch=['customers','customersList','delivery','route','reminder','orders','audit','areaSale','rateCard'].indexOf(view)>=0;
   return '<div class="flow-bar">' +
     '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button>' +
     (ownSearch?'':easySearchHtml(null,true)) + '</div>' +
@@ -5892,6 +5959,7 @@ function showMenu(){
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
     item('Money','pin','teal','Area Sale Report',moneyShort(areaSaleStats().total)+' sale \u00b7 '+dateRange().short+' \u00b7 area-wise bills, bottles, share',"go('areaSale')"),
+    item('Money','tag','amber','Customer Rate Card',rateCardCustomers().length+' customers \u00b7 har customer ka bottle rate, area wise',"go('rateCard')"),
     item('Money','credit','red','Credit List',money(totalCredit())+' to collect \u00b7 '+monthLabel(shiftMonth(todayStr().slice(0,7),-1))+' remaining '+money(creditMonthStats(shiftMonth(todayStr().slice(0,7),-1)).remaining),"go('credit')"),
     item('Money','receipt','magenta','Customer Monthly Bill',monthLabel(todayStr().slice(0,7))+' \u00b7 bottles, total bill, paid, remaining \u00b7 PDF / WhatsApp','showMonthlyBill()'),
     item('Money','collection','green','Advance List',money(totalAdvance())+' advance held \u00b7 '+advanceCustomers().length+' customers',"go('advance')"),
@@ -8363,6 +8431,7 @@ function customersListHtml(){
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Customers List</h1>' +
     '<button class="btn magenta" onclick="customerForm()">+ New Customer</button></div>' +
     '<p class="muted small">Showing '+rows.length+' of '+base.length+' customers</p>' +
+    '<button type="button" class="btn ghost block" style="margin:0 0 10px" onclick="go(\'rateCard\')">'+icon('tag')+' Customer Rate Card \u2014 har customer ka rate \u203a</button>' +
     '<div class="cl-totals">' +
       total('Customers',String(rows.length)) +
       total('Bottles',String(totBottles)) +
@@ -16606,6 +16675,234 @@ function areaSaleWhatsAppHref(){
     lines.push((i+1)+'. '+g.name+': '+money(g.total)+' ('+g.share.toFixed(1)+'%, '+g.bills+' bills)');
   });
   if(!st.rows.length) lines.push('No sale in this period.');
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+
+/* ================= CUSTOMER RATE CARD (feature 81) =================
+   Poster design jaisa emerald + gold card, lekin rates asli data
+   se: standard rates Settings se, bottle sizes Products se, aur
+   har customer ka apna rate (kis ko kitne mein bottle). Rate par
+   tap = wahi se rate change, PDF / WhatsApp 1 tap. */
+var rateCardFilter={q:'',area:'',rate:''};
+function rateCardCustomers(){
+  return visibleCustomers().filter(function(c){return !c.deleted;});
+}
+function rateCardRows(){
+  var q=rateCardFilter.q.trim().toLowerCase();
+  return rateCardCustomers().filter(function(c){
+    return (!rateCardFilter.area||(c.area||'')===rateCardFilter.area) &&
+      (rateCardFilter.rate===''||num(c.rate)===num(rateCardFilter.rate)) &&
+      custMatches(c,q);
+  }).sort(function(a,b){
+    if(num(b.rate)!==num(a.rate)) return num(b.rate)-num(a.rate);
+    return a.name.localeCompare(b.name);
+  });
+}
+function rateCardStats(list){
+  var rates=list.map(function(c){return num(c.rate);}).filter(function(r){return r>0;});
+  return {count:list.length,
+    avg:rates.length?rates.reduce(function(a,b){return a+b;},0)/rates.length:0,
+    low:rates.length?Math.min.apply(null,rates):0,
+    high:rates.length?Math.max.apply(null,rates):0};
+}
+function rateCardFilterLabel(){
+  return (rateCardFilter.area||'All Areas')+
+    (rateCardFilter.rate!==''?' · Rate '+money(rateCardFilter.rate):'')+
+    (rateCardFilter.q?' · search: '+rateCardFilter.q:'');
+}
+function rateCardHtml(){
+  var base=rateCardCustomers(), rows=rateCardRows(), st=rateCardStats(base);
+  var areas=[];
+  base.forEach(function(c){ var a=c.area||''; if(a&&areas.indexOf(a)<0) areas.push(a); });
+  areas.sort(function(a,b){return a.localeCompare(b);});
+  if(rateCardFilter.area&&areas.indexOf(rateCardFilter.area)<0) rateCardFilter.area='';
+  var rateGroups={};
+  base.forEach(function(c){ var r=num(c.rate); rateGroups[r]=(rateGroups[r]||0)+1; });
+  var rateKeys=Object.keys(rateGroups).map(Number).sort(function(a,b){return b-a;});
+  var leaflets=num(S.settings.couponLeaflets);
+  var products=(S.products||[]).filter(function(p){
+    return p.active!==false&&num(p.price)>0; });
+  function stdBox(k,v){
+    return '<span class="box"><span class="k">'+k+'</span><span class="v">'+v+'</span></span>';
+  }
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Customer Rate Card</h1>' +
+    '<button class="btn magenta" onclick="rateCardPdf(\'download\')">'+icon('pdf')+' PDF</button></div>' +
+    '<p class="muted small" style="margin:4px 2px 10px">Har customer ka bottle rate · '+
+      esc(rateCardFilterLabel())+'</p>' +
+    '<div class="rcard-hero">' +
+      '<div class="biz">'+icon('drop')+esc(S.settings.business)+'</div>' +
+      '<h2>Customer Rate Card</h2>' +
+      '<div class="sub">Bottle Rate List</div>' +
+      '<div class="rcard-std">' +
+        stdBox('5 Gallon Bottle',money(S.settings.bottlePrice)) +
+        stdBox('Coupon Rate',money(S.settings.couponRate)) +
+        stdBox('Bottle Deposit',money(S.settings.bottleDeposit)) +
+      '</div>' +
+      (!isSalesman()
+        ? '<button type="button" class="edit-rates" onclick="go(\'settings\')">Edit Standard Rates</button>'
+        : '') +
+    '</div>' +
+    '<div class="asale-kpis">' +
+      '<div class="asale-kpi dark"><span class="k">Customers '+icon('customers')+'</span>' +
+        '<span class="v">'+st.count+'</span>' +
+        '<span class="s" style="color:#CDE6E1">'+areas.length+' area'+(areas.length===1?'':'s')+'</span></div>' +
+      '<div class="asale-kpi"><span class="k">Average Rate '+icon('tag')+'</span>' +
+        '<span class="v"><small>AED</small> '+money(st.avg).replace('AED ','')+'</span>' +
+        '<span class="s">per bottle</span></div>' +
+      '<div class="asale-kpi"><span class="k">Lowest Rate '+icon('bottle')+'</span>' +
+        '<span class="v"><small>AED</small> '+money(st.low).replace('AED ','')+'</span>' +
+        '<span class="s">per bottle</span></div>' +
+      '<div class="asale-kpi"><span class="k">Highest Rate '+icon('profit')+'</span>' +
+        '<span class="v"><small>AED</small> '+money(st.high).replace('AED ','')+'</span>' +
+        '<span class="s">per bottle</span></div>' +
+    '</div>' +
+    (products.length
+      ? '<div class="dexp-sec"><span class="t">Bottle Sizes &amp; Prices</span>' +
+          '<span class="small muted" style="font-weight:700">'+products.length+' product'+(products.length===1?'':'s')+'</span></div>' +
+        '<div class="rcard-list">' + products.map(function(p){
+          return '<div class="rcard-prod"><span class="ic" aria-hidden="true">'+icon('bottle')+'</span>' +
+            '<span class="main"><span class="nm">'+esc(p.name)+'</span>' +
+            (p.sizeLabel?'<span class="sb">'+esc(p.sizeLabel)+'</span>':'')+'</span>' +
+            '<span class="amt"><small>AED</small> '+money(p.price).replace('AED ','')+'</span></div>';
+        }).join('') + '</div>'
+      : (!isSalesman()
+        ? '<button type="button" class="btn ghost block" style="margin-bottom:12px" onclick="go(\'products\')">'+
+            icon('product')+' Add Bottle Sizes &amp; Prices \u203a</button>'
+        : '')) +
+    (areas.length
+      ? '<div class="asale-select"><div class="asale-select-head">'+icon('pin')+
+          '<span class="t">Select Area</span>' +
+          '<span class="now">'+esc(rateCardFilter.area||'All Areas')+'</span></div>' +
+          '<div class="chips">' +
+            '<button type="button" class="chip'+(!rateCardFilter.area?' active':'')+'" ' +
+              'aria-pressed="'+(!rateCardFilter.area)+'" onclick="rateCardFilter.area=\'\';render()">All Areas</button>' +
+            areas.map(function(a){
+              return '<button type="button" class="chip'+(rateCardFilter.area===a?' active':'')+'" ' +
+                'aria-pressed="'+(rateCardFilter.area===a)+'" data-a="'+esc(a)+'" ' +
+                'onclick="rateCardFilter.area=this.dataset.a;render()">'+esc(a)+'</button>';
+            }).join('') + '</div></div>'
+      : '') +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search rate card" placeholder="Search name, phone, area" value="'+esc(rateCardFilter.q)+'" oninput="rateCardFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    (rateCardFilter.q?'<button class="btn ghost" onclick="rateCardFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
+    (rateKeys.length>1
+      ? '<div class="chips">' +
+          '<button type="button" class="chip'+(rateCardFilter.rate===''?' active':'')+'" ' +
+            'aria-pressed="'+(rateCardFilter.rate==='')+'" onclick="rateCardFilter.rate=\'\';render()">All Rates ('+base.length+')</button>' +
+          rateKeys.map(function(r){
+            var active=rateCardFilter.rate!==''&&num(rateCardFilter.rate)===r;
+            return '<button type="button" class="chip'+(active?' active':'')+'" ' +
+              'aria-pressed="'+active+'" data-r="'+r+'" ' +
+              'onclick="rateCardFilter.rate=this.dataset.r;render()">'+money(r)+' ('+rateGroups[r]+')</button>';
+          }).join('') + '</div>'
+      : '') +
+    '<div class="dexp-sec"><span class="t">Customer Rates</span>' +
+      '<span class="small muted" style="font-weight:700">Showing '+rows.length+' of '+base.length+' · highest rate first</span></div>' +
+    (rows.length
+      ? '<div class="rcard-list">' + rows.map(function(c,i){
+          var phone=c.whatsapp||c.phone||'';
+          var book=leaflets>0?num(c.rate)*leaflets:0;
+          return '<div class="rcard-row"><div class="rcard-top">' +
+            '<span class="rcard-rank'+(i===1?' gold':'')+'" aria-hidden="true">'+(i+1)+'</span>' +
+            '<span class="rcard-main"><span class="nm">'+esc(c.name)+'</span>' +
+              '<span class="sb">'+esc(c.area||'No area')+' · '+qcPayMode(c)+
+              (phone?' · '+esc(phone):'')+'</span></span>' +
+            '<span class="rcard-rate"><span class="amt"><small>AED</small> '+
+              money(c.rate).replace('AED ','')+'</span>' +
+              '<span class="per">per bottle / coupon</span>' +
+              (book>0?'<span class="book">Coupon book ('+leaflets+') '+money(book)+'</span>':'') +
+            '</span></div>' +
+            '<div class="rcard-acts">' +
+              '<button type="button" class="btn ghost small" onclick="editCustomerRate(\''+c.id+'\')" ' +
+                'aria-label="Edit rate for '+esc(c.name)+', now '+money(c.rate)+'">'+icon('edit')+' Edit Rate</button>' +
+              (phone
+                ? '<a class="btn wa small" target="_blank" rel="noopener" href="'+esc(customerRateWhatsAppHref(c))+'" ' +
+                    'aria-label="Send rate card to '+esc(c.name)+' on WhatsApp">'+icon('whatsapp')+' WhatsApp</a>'
+                : '') +
+              '<button type="button" class="btn ghost small" onclick="customerDetail(\''+c.id+'\')" ' +
+                'aria-label="Open '+esc(c.name)+'">Open Customer</button>' +
+            '</div></div>';
+        }).join('') + '</div>'
+      : (base.length
+        ? '<div class="empty"><div class="big">No customer matches</div>' +
+            '<button class="btn ghost" style="margin-top:14px" onclick="rateCardFilter={q:\'\',area:\'\',rate:\'\'};render()">Show All Customers</button></div>'
+        : '<div class="empty"><div class="big">No customers yet</div>' +
+            'Customer add karo, us ka rate yahan card par aayega.' +
+            '<br><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>')) +
+    '<div class="actions pdf-bar">' +
+      '<button type="button" class="btn magenta pdf" onclick="rateCardPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(rateCardWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>';
+}
+function editCustomerRate(id){
+  var c=custById(id); if(!c) return;
+  var rates=[];
+  rateCardCustomers().forEach(function(x){
+    var r=num(x.rate); if(r>0&&rates.indexOf(r)<0) rates.push(r); });
+  [num(S.settings.bottlePrice),num(S.settings.couponRate)].forEach(function(r){
+    if(r>0&&rates.indexOf(r)<0) rates.push(r); });
+  rates.sort(function(a,b){return a-b;});
+  openSheet('<h2>Edit Rate — '+esc(c.name)+'</h2>' +
+    '<div class="sub">'+esc(c.area||'No area')+' · '+qcPayMode(c)+' · abhi rate '+money(c.rate)+' per bottle</div>' +
+    field('New Rate for 1 Bottle / Coupon (AED)',
+      '<input id="rcard-rate-input" type="number" step="0.25" min="0" inputmode="decimal" value="'+num(c.rate)+'" />') +
+    (rates.length
+      ? '<div class="chips" style="margin-top:10px">' + rates.map(function(r){
+          return '<button type="button" class="chip'+(num(c.rate)===r?' active':'')+'" data-r="'+r+'" ' +
+            'onclick="document.getElementById(\'rcard-rate-input\').value=this.dataset.r">'+money(r)+'</button>';
+        }).join('') + '</div>'
+      : '') +
+    '<button type="button" class="btn magenta block" onclick="saveCustomerRate(\''+c.id+'\')">SAVE RATE</button>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="closeSheet();customerDetail(\''+c.id+'\')">Open Customer</button>');
+}
+function saveCustomerRate(id){
+  var c=custById(id); if(!c) return;
+  var el=document.getElementById('rcard-rate-input');
+  var rate=num(el?el.value:0);
+  if(rate<=0){ toast('Enter rate — AED 0 se zyada'); return; }
+  var old=num(c.rate);
+  c.rate=Math.round(rate*100)/100;
+  logAudit('Edited','Customer rate',c.name+' · '+money(old)+' → '+money(c.rate));
+  save(); closeSheet(); render();
+  toast(c.name+' rate '+money(c.rate)+' save ho gaya');
+}
+function customerRateWhatsAppHref(c){
+  var leaflets=num(S.settings.couponLeaflets);
+  var lines=['*'+S.settings.business+' — Customer Rate Card*','',
+    'Assalam-o-Alaikum '+c.name+',',
+    'Aap ka bottle rate: *'+money(c.rate)+' per bottle*'];
+  if(leaflets>0) lines.push('Coupon book ('+leaflets+' coupons): '+money(num(c.rate)*leaflets));
+  lines.push('Bottle deposit: '+money(S.settings.bottleDeposit));
+  if(S.settings.phone) lines.push('','Order: '+S.settings.phone);
+  return waLink(c.whatsapp||c.phone||'',lines.join('\n'));
+}
+function rateCardPdf(mode){
+  var rows=rateCardRows(), st=rateCardStats(rateCardCustomers());
+  var leaflets=num(S.settings.couponLeaflets);
+  genericPdf('Customer Rate Card - '+rateCardFilterLabel(),
+    ['#','Customer','Area','Phone','Payment','Rate / Bottle','Coupon Book'],
+    [0.4,2,1,1.2,0.9,1.1,1.1],
+    ['right','left','left','left','left','right','right'],
+    rows.map(function(c,i){ return [i+1,c.name,c.area||'-',c.phone||c.whatsapp||'-',
+      qcPayMode(c),money(c.rate),leaflets>0?money(num(c.rate)*leaflets):'-']; }),
+    [['Customers',String(st.count)],
+     ['Average Rate',money(st.avg)],
+     ['Lowest Rate',money(st.low)],
+     ['Highest Rate',money(st.high)],
+     ['Standard Bottle Price',money(S.settings.bottlePrice)]],
+    'NahrAlFirdous-CustomerRateCard-'+todayStr()+'.pdf',mode,
+    [['Date',fmtDate(todayStr())],['Filter',rateCardFilterLabel()]]);
+}
+function rateCardWhatsAppHref(){
+  var rows=rateCardRows(), st=rateCardStats(rateCardCustomers());
+  var lines=['*'+S.settings.business+' — Customer Rate Card*',
+    rateCardFilterLabel()+' · '+fmtDate(todayStr()),'',
+    'Standard: 5 Gallon '+money(S.settings.bottlePrice)+
+      ' · Coupon '+money(S.settings.couponRate)+
+      ' · Deposit '+money(S.settings.bottleDeposit),
+    'Customers: '+st.count+' · Average rate: '+money(st.avg),''];
+  rows.forEach(function(c,i){
+    lines.push((i+1)+'. '+c.name+(c.area?' ('+c.area+')':'')+': '+money(c.rate));
+  });
+  if(!rows.length) lines.push('No customer in this filter.');
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 
