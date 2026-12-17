@@ -4397,6 +4397,7 @@ function isStandalone(){ return window.matchMedia('(display-mode: standalone)').
 
 function render(){
   var app = document.getElementById('app');
+  customerMode=false; if(view==='orders') view='home';
   if(customerMode){ app.innerHTML = customerOrderHtml();
     enhanceNumberInputs(app); enhanceEasyForms(app,true);
     var cof=document.getElementById('cust-order-form');
@@ -5332,7 +5333,6 @@ function pinHtml(){
         ((pinMode==='login' || (pinMode==='set' && pinStep===1))
           ? '<button type="button" class="pin-link" onclick="forgotPin()">Forgot PIN? Reset by email</button>' : '') +
         '<button type="button" class="pin-link muted-link" onclick="showInstall()">Install App</button>' +
-        '<button type="button" class="pin-link" onclick="openCustomerMode()">Customer Order</button>' +
       '</div>' +
     '</div></div></div>';
 }
@@ -5724,7 +5724,6 @@ function showSyncSheet(){
 function showMenu(){
   var u=currentUser(), admin=!isSalesman();
   var alerts=computeAlerts().length;
-  var openOrders=S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length;
   function item(group,iconName,cls,label,sub,action,badge,adminOnly){
     if(adminOnly&&!admin) return '';
     var showSub=/^(\d|AED)/.test(String(sub||''))?sub:'';
@@ -5739,10 +5738,7 @@ function showMenu(){
     item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + every day line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
     item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';go('customers')"),
     item('Daily work','orders','teal','Customers List',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 phone, bottles, rate, credit, coupons, days',"go('customersList')"),
-    item('Daily work','orders','magenta','Delivery Orders',openOrders+' open orders',"go('orders')",openOrders||''),
     item('Daily work','delivery','magenta','Sales & Delivery',pendingCustomers().length+' pending \u00b7 '+weekdayFull(todayStr())+' customers',"go('delivery')",pendingCustomers().length||''),
-    item('Daily work','store','amber','One-Time Sale','Sale without a regular customer',"go('orders')"),
-    item('Daily work','cart','green','Customer Order','Order screen for customers','openCustomerMode()'),
     item('Daily work','alert','red','Alerts',alerts+' alerts need attention',"go('alerts')",alerts||''),
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','credit','red','Credit List',money(totalCredit())+' to collect \u00b7 '+monthLabel(shiftMonth(todayStr().slice(0,7),-1))+' remaining '+money(creditMonthStats(shiftMonth(todayStr().slice(0,7),-1)).remaining),"go('credit')"),
@@ -7775,16 +7771,14 @@ function homeHtml(){
   var saleTotal=sumBy(dfFilter(visibleSales()),function(s){return s.total;});
   var cashToday=sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;});
   var collToday=sumBy(dfFilter(S.collections),function(c){return c.amount;});
-  var openOrders=S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length;
   var alertsCount=computeAlerts().length;
   /* Home shows daily work only. Every other feature stays in More / All Features. */
   var tiles=[
     ['coupon','Coupons',"go('coupons')",'amber',''],
-    ['orders','Orders',"go('orders')",'magenta',openOrders||''],
     ['customers','Customers',"go('customers')",'blue',''],
     ['orders','Customers List',"go('customersList')",'teal','']
   ];
-  var tilesHtml='<div class="tile-group">Also Today</div><div class="tiles" style="grid-template-columns:repeat(4,1fr)">' +
+  var tilesHtml='<div class="tile-group">Also Today</div><div class="tiles" style="grid-template-columns:repeat(3,1fr)">' +
     tiles.map(function(x){
       return '<button class="tile" onclick="'+x[2]+'">'+(x[4]!==''?'<span class="badge">'+x[4]+'</span>':'') +
         '<span class="ic '+x[3]+'">'+icon(x[0])+'</span><span class="t">'+x[1]+'</span></button>';
@@ -8448,8 +8442,8 @@ function customerDetail(id){
         }).join('')+'</div>' + pdfButtons("customerDispenserPdf('"+c.id+"',",'Dispenser History PDF')
       : '<p class="muted">No dispenser issued to this customer yet. Use Issue Dispenser above.</p>') +
     detailSection('Activity Summary',['Last Delivery','Last Payment','Total Sales (Bottles)','Total Coupon Sales','Total Collections','Total Bottles Delivered','Total Empty Returned','Remarks']) +
-    '<details class="more-fields"><summary>More \u2014 order, service, deposit, charge\u2026</summary>' +
-    '<div class="actions"><button class="btn ghost small" onclick="orderForm(\''+c.id+'\')">Delivery Order</button>'+
+    '<details class="more-fields"><summary>More \u2014 service, deposit, charge\u2026</summary>' +
+    '<div class="actions">'+
     '<button class="btn ghost small" onclick="dispenserServiceForm(\''+c.id+'\')">Dispenser Service</button>'+
     '<button class="btn ghost small" onclick="depositForm(\''+c.id+'\')">Deposit</button>'+
     '<button class="btn ghost small" onclick="chargeForm(\''+c.id+'\')">Charge</button></div>' +
@@ -8705,7 +8699,6 @@ function routeHtml(){
     }
     groupsHtml+=routeStopHtml(stop,target);
   });
-  var openOrders=S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length;
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Delivery Route List</h1>' +
     '<button class="btn magenta" onclick="saleForm()">Sell Bottles</button></div>' +
     dateFilterBar() +
@@ -8750,8 +8743,6 @@ function routeHtml(){
           '<button class="btn ghost" onclick="customerForm()">+ Add Customer</button></div></div>') +
     '<details class="more-fields" style="margin-top:12px"><summary>More</summary><div class="actions">' +
       '<button class="btn ghost" onclick="go(\'delivery\')">Today\u2019s Delivery</button>' +
-      '<button class="btn ghost" onclick="go(\'orders\')">Delivery Orders ('+openOrders+' open)</button>' +
-      '<button class="btn ghost" onclick="orderForm()">+ Delivery Order</button>' +
     '</div></details>';
 }
 function routePdf(mode){
@@ -8986,8 +8977,6 @@ function deliveryHtml(){
     ' \u00b7 Skipped '+skipped.length+' \u00b7 Pending ('+weekdayCode(target)+') '+pend.length+'</div></div>' +
     pdfButtons("deliveryPdf(",'Delivery PDF \u00b7 '+esc(r.short)) +
     '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="go(\'route\')">Delivery Route List</button>' +
-    '<button class="btn ghost" onclick="go(\'orders\')">Delivery Orders ('+S.orders.filter(function(o){return o.status==='pending'||o.status==='out';}).length+' open)</button>' +
-    '<button class="btn ghost" onclick="orderForm()">+ Delivery Order</button>' +
     '<button class="btn ghost" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>' +
     '</details>' +
     '<div class="searchbar"><input id="list-search" type="search" aria-label="Search delivery customers" placeholder="Search" value="'+esc(deliverySearch)+'" oninput="deliverySearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
@@ -11703,7 +11692,7 @@ function reportsHtml(){
   var cards=reportCards(), r=dateRange();
   var card=null;
   cards.forEach(function(c){ if(c.type===reportFilter.type) card=c; });
-  var more=[['coupons','Coupons Sold'],['do','Orders'],['overview','Profit'],
+  var more=[['coupons','Coupons Sold'],['overview','Profit'],
             ['delivery','Delivery'],['area','Sale by Area'],['driver','Sale by Driver'],
             ['expenses','Expenses'],['purchases','Purchases'],['targets','Targets'],
             ['dispensers','Dispensers'],['cash','Cash In / Out']];
@@ -11830,7 +11819,6 @@ function settingsHtml(){
       field('Business Email','<input name="email" type="email" value="'+esc(st.email||'')+'" />') +
       field('Banks (comma separated)','<input name="banks" value="'+esc(st.banks||'')+'" placeholder="e.g. Emirates NBD, Mashreq" />') +
     '</div>' +
-    field('Note Shown to Customers','<input name="deliveryNote" value="'+esc(st.deliveryNote||'')+'" placeholder="Shown on Customer Order screen" />') +
     field('Payment Terms (WhatsApp reminder)','<input name="paymentTerms" value="'+esc(st.paymentTerms||'')+'" placeholder="e.g. Please pay within 7 days" />') +
   '</div>' +
   '<div class="card"><div class="bold" style="margin-bottom:9px">Alert Limits</div>' +
@@ -13890,11 +13878,6 @@ function reminderText(c){
 function computeAlerts(){
   var today=todayStr(), st=S.settings, out=[];
   function push(kind,sev,title,sub,onclick){ out.push({kind:kind,severity:sev,title:title,sub:sub,onclick:onclick}); }
-  S.orders.filter(function(o){return o.approvalStatus==='pending_approval'&&o.status==='pending';}).forEach(function(o){
-    var c=custById(o.customerId);
-    push('Customer order','high','New customer order to approve — '+(c?c.name:'Customer'),
-      o.qty+' x '+(o.productName||'Bottle')+' · '+fmtDate(o.deliveryDate)+' · '+(o.slot||''),'go(\'orders\')');
-  });
   if(st.lowStockThreshold>0 && S.stock.full<=st.lowStockThreshold)
     push('Low full bottles',S.stock.full===0?'high':'medium','Low full bottles — add New Refill',
       S.stock.full+' full left (alert at '+st.lowStockThreshold+') · '+S.stock.empty+' empty',
@@ -14655,7 +14638,6 @@ function exportHtml(){
     ['sales','Sales Report CSV',dfFilter(S.sales).length+' bills \u00b7 '+r.label],
     ['collections','Collection Report CSV',dfFilter(S.collections).length+' payments \u00b7 '+r.label],
     ['coupons','Coupon Issue CSV',dfFilter(S.couponSales).length+' coupon sales \u00b7 '+r.label],
-    ['orders','Delivery Orders CSV',S.orders.filter(function(o){return dfIn(o.deliveryDate);}).length+' orders \u00b7 '+r.label],
     ['bottles','Bottles Out CSV','Bottles held by each customer (now)'],
     ['dispensers','Dispensers Out CSV','Dispensers held, serials and next service (now)'],
     ['expenses','Expenses CSV',dfFilter(S.expenses).length+' expenses \u00b7 '+r.label],
@@ -14697,7 +14679,6 @@ function exportPdf(mode){
     [['Period',r.label],['Customers',S.customers.length],
      ['Sales bills ('+r.short+')',dfFilter(S.sales).length],['Collections ('+r.short+')',dfFilter(S.collections).length],
      ['Coupon sales ('+r.short+')',dfFilter(S.couponSales).length],
-     ['Delivery orders ('+r.short+')',S.orders.filter(function(o){return dfIn(o.deliveryDate);}).length],
      ['Expenses ('+r.short+')',dfFilter(S.expenses).length],
      ['Purchases ('+r.short+')',dfFilter(S.purchases).length],
      ['Audit entries ('+r.short+')',S.auditLog.filter(function(x){return dfIn(String(x.createdAt||'').slice(0,10));}).length],
