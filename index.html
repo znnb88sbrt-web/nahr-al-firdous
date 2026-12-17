@@ -3962,6 +3962,16 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
    Jawad ke chune hue design jaisa: 2x2 KPI card (Total Sales
    dark emerald), Sales by Area donut + share list, trend chart,
    Area-wise Performance ranking bar ke saath. */
+.asale-select{background:#fff;border:1.5px solid #E7DCCF;border-radius:18px;
+  padding:12px 14px 6px;margin-bottom:12px;box-shadow:var(--shadow)}
+.asale-select-head{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.asale-select-head svg{width:20px;height:20px;color:#C9A227;flex:none}
+.asale-select-head .t{font-size:16px;font-weight:800;color:#04382E}
+.asale-select-head .now{margin-left:auto;font-size:12.5px;font-weight:800;color:#9A7B1E;
+  text-align:right;overflow-wrap:anywhere}
+.asale-select .chips{margin-bottom:6px}
+.asale-select .chip{min-height:46px;padding:10px 18px;font-size:15px}
+.asale-select .none{font-size:13.5px;font-weight:600;color:var(--muted);margin:0 0 8px}
 .asale-kpis{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:12px}
 .asale-kpi{background:#fff;border:1.5px solid #E7DCCF;border-radius:18px;
   padding:13px 14px;min-width:0;box-shadow:var(--shadow)}
@@ -4622,7 +4632,7 @@ function helpHint(){ return ''; }
 function flowBarHtml(){
   /* Back + search in ONE row, no hint block: content starts right away,
      less scrolling on every screen. */
-  var ownSearch=['customers','customersList','delivery','route','reminder','orders','audit'].indexOf(view)>=0;
+  var ownSearch=['customers','customersList','delivery','route','reminder','orders','audit','areaSale'].indexOf(view)>=0;
   return '<div class="flow-bar">' +
     '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button>' +
     (ownSearch?'':easySearchHtml(null,true)) + '</div>' +
@@ -5873,7 +5883,6 @@ function showMenu(){
   }
   var items=[
     item('Daily work','route','magenta','Delivery Route List',pendingCustomers().length+' left today \u00b7 '+scheduledCustomersFor(todayStr()).length+' stops \u00b7 '+weekdayFull(todayStr()),"go('route')",pendingCustomers().length||''),
-    item('Daily work','alert','amber','Today Delivery Reminder',pendingCustomers().length+' pending today \u00b7 '+routeStopsFor(todayStr()).length+' deliveries \u00b7 WhatsApp reminder',"go('reminder')",pendingCustomers().length||''),
     item('Daily work','cash','green','Daily Closing','Same as Cash Statement — Total Sale, Average Rate, Cash in Hand','showDailyClosing()'),
     item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + every day line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
     item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';custFilter.area='';go('customers')"),
@@ -5889,7 +5898,6 @@ function showMenu(){
     item('Money','collection','green','Money Taken & Cash',money(totalCredit())+' to collect',"go('accounts')",'',true),
     item('Money','coupon','amber','Coupons','Sell coupons — amount auto from customer rate',"go('coupons')"),
     item('Money','expense','red','Daily Expenses',money(sumBy(S.expenses.filter(function(e){return e.date===todayStr();}),function(e){return e.amount||0;}))+' expense today \u00b7 Petrol, Food, Other',"go('expenses')"),
-    item('Money','fuel','amber','Vehicle Petrol Report',moneyShort(petrolStats(petrolEntries().filter(function(e){return e.date&&e.date.indexOf(todayStr().slice(0,7))===0;})).total)+' petrol this month \u00b7 litres, KM, mileage',"go('petrol')"),
     item('Money','supplier','amber','Company Payable',money(companyPayableNow())+' to pay company \u00b7 Pay Company',"go('suppliers')",companyPayableNow()>0.005?moneyShort(companyPayableNow()):'',true),
     item('Bottles & dispensers','bottle','blue','Give Bottles','Give bottles to a customer',"bottleTxForm('issue')"),
     item('Bottles & dispensers','bottleReturn','teal','Bottle Return','Take bottles back from a customer',"bottleTxForm('return')"),
@@ -11985,7 +11993,7 @@ function reportsHtml(){
   cards.forEach(function(c){ if(c.type===reportFilter.type) card=c; });
   var more=[['coupons','Coupons Sold'],
             ['delivery','Delivery'],['area','Area Sale'],['driver','Sale by Driver'],
-            ['expenses','Expenses'],['petrol','Vehicle Petrol'],['purchases','Purchases'],['targets','Targets'],
+            ['expenses','Expenses'],['purchases','Purchases'],['targets','Targets'],
             ['dispensers','Dispensers'],['cash','Cash In / Out']];
   var isMore=more.some(function(t){return t[0]===reportFilter.type;});
   var data=reportData(reportFilter.type);
@@ -15877,11 +15885,6 @@ function expensesHtml(){
         '<span class="dexp-bar"><i style="width:'+catPct+'%"></i></span>' +
         '<span class="pct">'+catPct+'%</span></button>';
     }).join('') + '</div>' +
-    '<button type="button" class="more-btn" style="margin:12px 0 2px" onclick="go(\'petrol\')" aria-label="Open Vehicle Petrol Report">' +
-      '<span class="qa-ic ic amber">'+icon('fuel')+'</span>' +
-      '<span style="flex:1;min-width:0"><span class="mt">Vehicle Petrol Report</span>' +
-      '<span class="ms">'+moneyShort(petrolStats(dfFilter(petrolEntries())).total)+' petrol \u00b7 '+esc(r.short)+' \u00b7 litres, KM, mileage</span></span>' +
-      '<span style="font-size:24px;font-weight:700;color:var(--gold)">\u203a</span></button>' +
     '<div class="dexp-sec"><span class="t">'+listTitle+'</span>' +
       '<button type="button" class="add" onclick="expenseForm()">'+icon('plus')+'Add</button></div>' +
     '<div class="dexp-list">' +
@@ -16378,13 +16381,39 @@ function petrolWhatsAppHref(){
    chart, Area-wise Performance ranking bar ke saath.
    Sale wohi hai jo baaki app me hai: bill total (s.total) ka sum,
    customer ke area ke hisaab se. Sirf 72 add hai, 71 nahi. */
-function areaSaleStats(from,to){
+/* Selected area for this report only ('' = All Areas). Kept in memory,
+   so menu/report totals elsewhere always stay All Areas. */
+var areaSaleArea='';
+function saleAreaName(x){
+  var c=custById(x.customerId);
+  return (c&&String(c.area||'').trim())?String(c.area).trim():'No area';
+}
+function areaSaleAreaNames(){
+  var names=[], seen={};
+  function add(a){
+    a=String(a||'').trim(); if(!a) return;
+    var k=a.toLowerCase(); if(seen[k]) return;
+    seen[k]=1; names.push(a);
+  }
+  beatNames().forEach(add);
+  (S.settings.areas||[]).forEach(add);
+  S.customers.forEach(function(c){ if(!c.deleted) add(c.area); });
+  visibleSales().forEach(function(x){ var n=saleAreaName(x); if(n!=='No area') add(n); });
+  names.sort(function(a,b){return a.localeCompare(b);});
+  if(visibleSales().some(function(x){return saleAreaName(x)==='No area';})) names.push('No area');
+  return names;
+}
+function selectAreaSaleArea(name){ areaSaleArea=name||''; render(); }
+function areaSaleStats(from,to,area){
   var r=(from!==undefined)?{from:from,to:to}:dateRange();
-  var sales=visibleSales().filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  var sel=String(area||'').trim().toLowerCase();
+  var sales=visibleSales().filter(function(x){
+    return inRange(x.date||'',r.from,r.to)&&
+      (!sel||saleAreaName(x).toLowerCase()===sel);
+  });
   var groups={};
   sales.forEach(function(x){
-    var c=custById(x.customerId);
-    var name=(c&&String(c.area||'').trim())?String(c.area).trim():'No area';
+    var name=saleAreaName(x);
     if(!groups[name]) groups[name]={name:name,bills:0,bottles:0,total:0,cust:{}};
     var g=groups[name];
     g.bills++; g.bottles+=x.qty||0; g.total+=x.total||0;
@@ -16406,11 +16435,11 @@ function areaSaleStats(from,to){
     customers:Object.keys(custSet).length,
     avgBill:sales.length?total/sales.length:0};
 }
-function areaSalePrevStats(r){
+function areaSalePrevStats(r,area){
   var days=(r.from&&r.to)?Math.max(1,daysBetween(r.from,r.to)+1):1;
   if(!r.from) return {stats:null,label:'previous period'};
   var prevTo=addDays(r.from,-1), prevFrom=addDays(prevTo,-(days-1));
-  return {stats:areaSaleStats(prevFrom,prevTo),
+  return {stats:areaSaleStats(prevFrom,prevTo,area),
     label:dateFilter.preset==='today'?'yesterday':
       dateFilter.preset==='month'?'last month':
       dateFilter.preset==='year'?'last year':'previous period'};
@@ -16429,7 +16458,10 @@ function openAreaCustomers(name){
   go('customers');
 }
 function areaSaleHtml(){
-  var r=dateRange(), st=areaSaleStats(), prev=areaSalePrevStats(r);
+  var areaNames=areaSaleAreaNames();
+  if(areaSaleArea&&areaNames.indexOf(areaSaleArea)<0) areaSaleArea='';
+  var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea),
+      prev=areaSalePrevStats(r,areaSaleArea);
   var prevByArea={};
   if(prev.stats) prev.stats.rows.forEach(function(g){ prevByArea[g.name]=g.total; });
   var colors=['#0A5C46','#2A8A6E','#C9A227','#E3C565','#93B8A6'];
@@ -16456,7 +16488,23 @@ function areaSaleHtml(){
   var maxArea=st.rows.length?st.rows[0].total:0;
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Area Sale Report</h1>' +
     '<button class="btn magenta" onclick="areaSalePdf(\'download\')">'+icon('pdf')+' PDF</button></div>' +
-    '<p class="muted small" style="margin:4px 2px 10px">Sales Performance by Area \u00b7 All Areas</p>' +
+    '<p class="muted small" style="margin:4px 2px 10px">Sales Performance by Area \u00b7 '+
+      esc(areaSaleArea||'All Areas')+'</p>' +
+    '<div class="asale-select"><div class="asale-select-head">'+icon('pin')+
+      '<span class="t">Select Area</span>' +
+      '<span class="now">'+esc(areaSaleArea||'All Areas')+'</span></div>' +
+      (areaNames.length
+        ? '<div class="chips">' +
+            '<button type="button" class="chip'+(!areaSaleArea?' active':'')+'" ' +
+              'aria-pressed="'+(!areaSaleArea)+'" onclick="selectAreaSaleArea(\'\')">All Areas</button>' +
+            areaNames.map(function(a){
+              return '<button type="button" class="chip'+(areaSaleArea===a?' active':'')+'" ' +
+                'aria-pressed="'+(areaSaleArea===a)+'" data-a="'+esc(a)+'" ' +
+                'onclick="selectAreaSaleArea(this.dataset.a)">'+esc(a)+'</button>';
+            }).join('') + '</div>'
+        : '<p class="none">No area yet. Add an area first, then select it here.</p>' +
+          '<div class="chips"><button type="button" class="chip" onclick="routeForm()">+ Add Area</button></div>') +
+    '</div>' +
     dateFilterBar() +
     '<div class="asale-kpis">' +
       '<div class="asale-kpi dark"><span class="k">Total Sales '+icon('wallet')+'</span>' +
@@ -16487,7 +16535,7 @@ function areaSaleHtml(){
                 '<span class="amt">'+money(g.total)+'<small>'+g.share.toFixed(1)+'%</small></span></div>';
             }).join('') + '</div></div>'
         : '<div class="empty" style="margin:0;border:none;box-shadow:none">' +
-            '<div class="big">No sale in this period</div>'+esc(r.label)+'</div>') +
+            '<div class="big">No sale'+(areaSaleArea?' in '+esc(areaSaleArea):'')+' in this period</div>'+esc(r.label)+'</div>') +
     '</div>' +
     '<div class="vpet-chart" role="img" aria-label="'+esc(trendTitle)+', total '+money(st.total)+'">' +
       '<div class="vpet-chart-head"><span class="t">'+esc(trendTitle)+' <b>'+money(st.total)+'</b></span>' +
@@ -16524,7 +16572,9 @@ function areaSaleHtml(){
       '</button>';
     }).join('')
     :'<div class="empty" style="margin:0;border:none;box-shadow:none">' +
-      '<div class="big">No area sale yet</div>Add a sale and the area account will show here.</div>') +
+      '<div class="big">No area sale yet</div>'+(areaSaleArea
+        ? 'No sale in '+esc(areaSaleArea)+' in this period. Tap All Areas to see every area.'
+        : 'Add a sale and the area account will show here.')+'</div>') +
     '</div>' +
     '<p class="muted small" style="margin:0 2px 10px">Tap an area to open its customers \u00b7 '+
       'Total Sale '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles</p>' +
@@ -16533,8 +16583,8 @@ function areaSaleHtml(){
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(areaSaleWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>';
 }
 function areaSalePdf(mode){
-  var r=dateRange(), st=areaSaleStats();
-  genericPdf('Area Sale Report - '+r.label,
+  var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea);
+  genericPdf('Area Sale Report - '+(areaSaleArea||'All Areas')+' - '+r.label,
     ['Area','Bills','Bottles','Customers','Share','Sales'],
     [1.8,0.8,0.9,1,0.8,1.2],['left','right','right','right','right','right'],
     st.rows.map(function(g){return [g.name,g.bills,g.bottles,g.customers,
@@ -16545,11 +16595,12 @@ function areaSalePdf(mode){
      ['Avg. Bill Value',money(st.avgBill)],
      ['Active Areas',String(st.rows.length)]],
     'NahrAlFirdous-AreaSale-'+todayStr()+'.pdf',mode,
-    [['Period',r.label],['Areas',String(st.rows.length)]]);
+    [['Period',r.label],['Area',areaSaleArea||'All Areas ('+st.rows.length+')']]);
 }
 function areaSaleWhatsAppHref(){
-  var r=dateRange(), st=areaSaleStats();
-  var lines=['*'+S.settings.business+' \u2014 Area Sale Report*',r.label,'',
+  var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea);
+  var lines=['*'+S.settings.business+' \u2014 Area Sale Report*',
+    (areaSaleArea||'All Areas')+' \u00b7 '+r.label,'',
     'Total Sales: '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles',''];
   st.rows.forEach(function(g,i){
     lines.push((i+1)+'. '+g.name+': '+money(g.total)+' ('+g.share.toFixed(1)+'%, '+g.bills+' bills)');
