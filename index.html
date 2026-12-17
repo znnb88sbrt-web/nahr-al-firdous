@@ -5741,6 +5741,7 @@ function showMenu(){
     item('Daily work','delivery','magenta','Sales & Delivery',pendingCustomers().length+' pending \u00b7 '+weekdayFull(todayStr())+' customers',"go('delivery')",pendingCustomers().length||''),
     item('Daily work','alert','red','Alerts',alerts+' alerts need attention',"go('alerts')",alerts||''),
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
+    item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
     item('Money','credit','red','Credit List',money(totalCredit())+' to collect \u00b7 '+monthLabel(shiftMonth(todayStr().slice(0,7),-1))+' remaining '+money(creditMonthStats(shiftMonth(todayStr().slice(0,7),-1)).remaining),"go('credit')"),
     item('Money','receipt','magenta','Customer Monthly Bill',monthLabel(todayStr().slice(0,7))+' \u00b7 bottles, total bill, paid, remaining \u00b7 PDF / WhatsApp','showMonthlyBill()'),
     item('Money','collection','green','Advance List',money(totalAdvance())+' advance held \u00b7 '+advanceCustomers().length+' customers',"go('advance')"),
@@ -6823,6 +6824,114 @@ function monthlyAccountPdf(mode){
       m.days.some(function(d){return d.advanceUsed>0.005;})?12:11,'No days in this month'),
     totals:dailyClosingRows(st)},
     'NahrAlFirdous-MonthlyAccount-'+m.key+'.pdf',mode);
+}
+
+/* ================= PROFIT REPORT (60) =================
+   Short hisaab, Jawad formula: Total Sale - Refill Bill - Expenses
+   = Bottle Profit, + Small Bottles Profit + Charges & Service
+   = Net Profit. Coupon sale alag se nahi jodte — wohi paisa bottle
+   sale me pehle se hai, do dafa ginna ghalat hoga. Period wahi
+   Today / Month / Year / From-To jo pure app me chalta hai. */
+function profitReportStats(){
+  var st=dailyClosingStats(), r=st.range;
+  var smb=smallBottleStats(r.from,r.to);
+  var charges=sumBy((S.charges||[]).filter(function(x){return inRange(x.date,r.from,r.to);}),
+      function(x){return x.amount||0;})+
+    sumBy((S.dispenserServices||[]).filter(function(x){return inRange(x.serviceDate,r.from,r.to);}),
+      function(x){return x.charges||0;});
+  var bottleProfit=st.netProfit;
+  var net=bottleProfit+smb.profit+charges;
+  return {range:r,st:st,smb:smb,charges:charges,
+    bottleProfit:bottleProfit,netProfit:net,
+    perBottle:st.bottlesDelivered>0?bottleProfit/st.bottlesDelivered:0,
+    margin:st.totalSaleValue>0?Math.round(bottleProfit/st.totalSaleValue*100):null};
+}
+function profitReportRows(p){
+  var st=p.st;
+  var rows=[
+    ['Total Sale ('+st.bottlesDelivered+' bottles)',money(st.totalSaleValue)],
+    ['- Refill Bill ('+st.purchaseQty+' bottles)','- '+money(st.purchaseCost)],
+    ['- Expenses','- '+money(st.expensesTotal)],
+    ['Bottle '+(p.bottleProfit<0?'Loss':'Profit'),money(p.bottleProfit)]];
+  if(Math.abs(p.smb.profit)>0.005||p.smb.soldQty)
+    rows.push(['+ Small Bottles Profit',money(p.smb.profit)]);
+  if(p.charges>0.005) rows.push(['+ Charges & Service','+ '+money(p.charges)]);
+  rows.push(['Net '+(p.netProfit<0?'Loss':'Profit'),money(p.netProfit)],
+    ['Profit Per Bottle',money(p.perBottle)],
+    ['Average Rate',money(st.averageRate)]);
+  return rows;
+}
+function showProfitReport(){
+  var p=profitReportStats(), st=p.st, r=p.range;
+  function line(opCls,ic,title,sub,amount,amtCls,result){
+    return '<div class="cs-line'+(result?' result':'')+'">' +
+      '<span class="cs-op '+opCls+'" aria-hidden="true">'+icon(ic)+'</span>' +
+      '<span class="tx"><span class="t">'+esc(title)+'</span>' +
+      (sub?'<span class="s">'+esc(sub)+'</span>':'')+'</span>' +
+      '<span class="a '+amtCls+'">'+amount+'</span></div>';
+  }
+  openSheet('<h2>Profit Report</h2>' +
+    '<div class="sub">'+esc(r.label)+' · '+st.bottlesDelivered+' bottles · '+
+      st.bills+' bill'+(st.bills===1?'':'s')+'</div>' +
+    dateFilterBar('showProfitReport()') +
+    '<div class="db-premium dc-premium">' +
+    '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('profit')+'</span>' +
+      '<span class="p-tx"><span class="p-t">Net '+(p.netProfit<0?'Loss':'Profit')+'</span>' +
+      '<span class="p-s">'+esc(r.short)+' · Sale − Refill Bill − Expenses'+
+        (Math.abs(p.smb.profit)>0.005?' + Small Bottles':'')+
+        (p.charges>0.005?' + Charges':'')+'</span></span></div>' +
+    '<div class="cs-ledger" aria-label="Profit report: total sale minus refill bill minus expenses equals bottle profit, plus small bottles profit and charges, equals net profit">' +
+      line('in','cash','Total Sale',
+        st.bottlesDelivered+' bottles delivered · Average Rate '+money(st.averageRate),
+        money(st.totalSaleValue),'in') +
+      line('out','supplier','\u2212 Refill Bill',
+        st.purchaseQty+' bottles refill'+(st.supplierPayableNow>0.005
+          ? ' · Company Payable '+money(st.supplierPayableNow)+' remaining'
+          : ' · Company Payable Clear \u2713'),
+        '\u2212 '+money(st.purchaseCost),'out') +
+      line('out','expense','\u2212 Expenses',
+        st.expensesCount+(st.expensesCount===1?' expense':' expenses'),
+        '\u2212 '+money(st.expensesTotal),'out') +
+      line('eq','bottle','Bottle '+(p.bottleProfit<0?'Loss':'Profit'),
+        money(st.totalSaleValue)+' \u2212 '+money(st.purchaseCost)+' \u2212 '+money(st.expensesTotal)+
+          (p.margin!==null?' · margin '+p.margin+'%':''),
+        money(p.bottleProfit),p.bottleProfit<0?'neg':'',true) +
+      (Math.abs(p.smb.profit)>0.005||p.smb.soldQty
+        ? line('in','product','+ Small Bottles Profit',
+            p.smb.soldQty+' sold · '+money(p.smb.soldAmt)+' sale',
+            (p.smb.profit<0?'\u2212 '+money(-p.smb.profit):'+ '+money(p.smb.profit)),
+            p.smb.profit<0?'out':'in')
+        : '') +
+      (p.charges>0.005
+        ? line('in','service','+ Charges & Service','Dispenser charges and service',
+            '+ '+money(p.charges),'in')
+        : '') +
+      line('eq','profit','Net '+(p.netProfit<0?'Loss':'Profit'),
+        'Profit per bottle '+money(p.perBottle)+' · '+st.bottlesDelivered+' bottles',
+        money(p.netProfit),p.netProfit<0?'neg':'',true) +
+    '</div></div>' +
+    '<div class="report-send dc-send">' +
+      '<button type="button" class="btn magenta pdf" onclick="profitReportPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(profitReportWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
+}
+function profitReportWhatsAppHref(){
+  var p=profitReportStats();
+  var lines=['*'+S.settings.business+' — Profit Report*',p.range.label,''];
+  profitReportRows(p).forEach(function(row){ lines.push(row[0]+': '+row[1]); });
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+function profitReportPdf(mode){
+  var p=profitReportStats(), st=p.st;
+  deliverPdf({title:'Profit Report',subtitle:p.range.label,
+    meta:[['Period',p.range.label],
+          ['Net '+(p.netProfit<0?'Loss':'Profit'),money(p.netProfit)],
+          ['Bottles Delivered',String(st.bottlesDelivered)],
+          ['Profit Per Bottle',money(p.perBottle)]],
+    head:['Item','Amount'],widths:[2.2,1],align:['left','right'],
+    rows:profitReportRows(p),
+    totals:[['Net '+(p.netProfit<0?'Loss':'Profit'),money(p.netProfit)]]},
+    'NahrAlFirdous-ProfitReport-'+todayStr()+'.pdf',mode);
 }
 
 /* Chart buckets follow the selected date/range */
@@ -11463,26 +11572,26 @@ function reportData(type){
       csvHead:['Date','DO','Customer','Qty','Rate','Total','Status','Beat','Salesman']};
   }
   if(type==='overview'||type==='profit'){
-    var salesTotal=sumBy(S.sales.filter(function(x){return inRange(x.date,r.from,r.to);}),function(x){return x.total;});
-    var couponTotal=sumBy(S.couponSales.filter(function(x){return inRange(x.date,r.from,r.to);}),function(x){return x.total;});
-    var chargesTotal=sumBy(S.charges.filter(function(x){return inRange(x.date,r.from,r.to);}),function(x){return x.amount;})+
-      sumBy(S.dispenserServices.filter(function(x){return inRange(x.serviceDate,r.from,r.to);}),function(x){return x.charges||0;});
-    var purchasesTotal=sumBy(S.purchases.filter(function(x){return inRange(x.date,r.from,r.to);}),function(x){return x.total||0;});
-    var expensesTotal=sumBy(S.expenses.filter(function(x){return inRange(x.date,r.from,r.to);}),function(x){return x.amount;});
-    var profit=salesTotal+couponTotal+chargesTotal-purchasesTotal-expensesTotal;
+    /* Wahi Profit Report hisaab: Sale - Refill Bill - Expenses
+       + Small Bottles Profit + Charges = Net Profit. */
+    var pr=profitReportStats(), pst=pr.st;
     var collTotal=sumBy(S.collections.filter(function(x){return inRange(x.date,r.from,r.to);}),function(x){return x.amount;});
-    return {title:'Business Overview — Profit & Loss',range:r,head:['Item','Amount'],
-      rows:[['Sales',money(salesTotal)],['Coupon sales',money(couponTotal)],['Charges & service',money(chargesTotal)],
-            ['Purchases / refills','-'+money(purchasesTotal)],['Expenses','-'+money(expensesTotal)],
+    return {title:'Profit Report',range:r,head:['Item','Amount'],
+      rows:profitReportRows(pr).concat([
             ['Collections (all methods)',money(collTotal)],
             ['Coupons used',String(sumBy(couponRedemptions(r.from,r.to),function(s){return s.couponUsed||0;}))+' ('+money(sumBy(couponRedemptions(r.from,r.to),couponUsedValue))+')'],
-            ['Coupons used today',String(couponUsedStats().today.count)+' ('+money(couponUsedStats().today.value)+')'],
             ['Outstanding credit',money(totalCredit())],
             ['Advance held',money(totalAdvance())],
+            ['Company payable',money(companyPayableNow())],
             ['Bottles out',String(bottlesOutTotal())],['Dispensers out',String(dispensersOutList().length)],
-            ['Full stock',String(S.stock.full)],['Empty stock',String(S.stock.empty)]],
-      totals:[['Profit / Loss',money(profit)]],
-      csv:[['Sales',salesTotal],['Coupon sales',couponTotal],['Coupons used',sumBy(couponRedemptions(r.from,r.to),function(s){return s.couponUsed||0;})],['Coupon value used',sumBy(couponRedemptions(r.from,r.to),couponUsedValue)],['Charges',chargesTotal],['Purchases',purchasesTotal],['Expenses',expensesTotal],['Profit/Loss',profit]],
+            ['Full stock',String(S.stock.full)],['Empty stock',String(S.stock.empty)]]),
+      totals:[['Net '+(pr.netProfit<0?'Loss':'Profit'),money(pr.netProfit)],
+              ['Bottle '+(pr.bottleProfit<0?'Loss':'Profit'),money(pr.bottleProfit)],
+              ['Profit Per Bottle',money(pr.perBottle)]],
+      csv:[['Total Sale',pst.totalSaleValue],['Refill Bill',pst.purchaseCost],
+           ['Expenses',pst.expensesTotal],['Bottle Profit',pr.bottleProfit],
+           ['Small Bottles Profit',pr.smb.profit],['Charges',pr.charges],
+           ['Net Profit',pr.netProfit],['Profit Per Bottle',pr.perBottle]],
       csvHead:['Item','Amount']};
   }
   if(type==='area'||type==='driver'){
@@ -11585,7 +11694,7 @@ function reportData(type){
 function reportPlainTitle(type,data){
   var titles={sales:'Sale',collections:'Money Taken',credit:'Credit List',advance:'Advance List',
     couponsUsed:'Coupons Used',bottles:'Bottles With Customers',customers:'Customers',
-    coupons:'Coupons Sold',do:'Orders',overview:'Profit',delivery:'Delivery',
+    coupons:'Coupons Sold',do:'Orders',overview:'Profit Report',delivery:'Delivery',
     area:'Sale by Area',driver:'Sale by Driver',expenses:'Expenses',
     purchases:'Purchases',targets:'Targets',dispensers:'Dispensers With Customers',
     stock:'Stock',cash:'Cash In / Out'};
@@ -11594,7 +11703,7 @@ function reportPlainTitle(type,data){
 function reportCards(){
   var r=dateRange();
   var sales=dfFilter(S.sales), coll=dfFilter(S.collections);
-  var credit=creditGivenStats(), coupons=couponUsedStats();
+  var credit=creditGivenStats(), coupons=couponUsedStats(), pr=profitReportStats();
   var custs=visibleCustomers().filter(function(c){return !c.deleted;});
   var mustPay=custs.filter(function(c){return (c.balance||0)>0;}).length;
   return [
@@ -11604,6 +11713,15 @@ function reportCards(){
      headlineLabel:'Total sale \u00b7 '+r.short,
      sub:sales.length+' bill'+(sales.length===1?'':'s')+' \u00b7 '+
        sumBy(sales,function(x){return x.qty||0;})+' bottles \u00b7 Avg '+money(dailyClosingStats().averageRate)+'/bottle'},
+    {type:'overview',icon:'profit',cls:'green',label:'Profit Report',
+     bigCls:pr.netProfit<0?'red':'green',
+     big:moneyShort(pr.netProfit),
+     headline:money(pr.netProfit),
+     headlineLabel:'Net '+(pr.netProfit<0?'loss':'profit')+' \u00b7 '+r.short,
+     sub:'Sale '+moneyShort(pr.st.totalSaleValue)+' \u2212 Refill '+moneyShort(pr.st.purchaseCost)+
+       ' \u2212 Expenses '+moneyShort(pr.st.expensesTotal)+
+       (Math.abs(pr.smb.profit)>0.005?' + Small '+moneyShort(pr.smb.profit):'')+
+       ' \u00b7 '+money(pr.perBottle)+'/bottle'},
     {type:'collections',icon:'collection',cls:'green',label:'Money Taken',bigCls:'green',
      big:moneyShort(sumBy(coll,function(x){return x.amount;})),
      headline:money(sumBy(coll,function(x){return x.amount;})),
@@ -11692,7 +11810,7 @@ function reportsHtml(){
   var cards=reportCards(), r=dateRange();
   var card=null;
   cards.forEach(function(c){ if(c.type===reportFilter.type) card=c; });
-  var more=[['coupons','Coupons Sold'],['overview','Profit'],
+  var more=[['coupons','Coupons Sold'],
             ['delivery','Delivery'],['area','Sale by Area'],['driver','Sale by Driver'],
             ['expenses','Expenses'],['purchases','Purchases'],['targets','Targets'],
             ['dispensers','Dispensers'],['cash','Cash In / Out']];
