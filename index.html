@@ -5078,6 +5078,53 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
   .cl2-tile.last .v{font-size:14px}
 }
 
+
+/* ---------- CUSTOMER CARD: reference photo same-to-same ----------
+   Compact card, chota avatar, ek line name + Cash pill, area,
+   phone + days, 4 tiles (Bottles/Dispenser/Rate/Credit full value),
+   Coupons Left + Last Delivery. No New badge, no WhatsApp circle,
+   no bare tile/button. Rate AED 5.25 hamesha pura dikhega. */
+.cl2-card{padding:12px 13px;border-radius:22px;margin-bottom:11px}
+.cl2-head{gap:9px}
+.cl2-ava{width:44px;height:44px;border-radius:14px;font-size:17px}
+.cl2-namerow{gap:7px;align-items:center}
+.cl2-name{display:block;font-size:clamp(13.5px,3.8vw,16.5px);font-weight:700;
+  line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl2-pay{font-size:12px;font-weight:700;padding:3px 11px}
+.cl2-sub{font-size:13.5px;margin-top:3px;gap:5px;line-height:1.3}
+.cl2-sub svg{width:15px;height:15px}
+.cl2-sub2{gap:4px 16px;margin-top:3px}
+.cl2-tiles{grid-template-columns:.72fr .92fr 1.05fr 1.18fr;gap:6px;margin-top:11px}
+.cl2-tiles2{grid-template-columns:1fr 1.55fr;gap:6px;margin-top:6px}
+.cl2-tile{padding:8px 2px;border-radius:16px}
+.cl2-tile .k{font-size:9.5px;letter-spacing:.03em;line-height:1.3;overflow:visible;text-overflow:clip}
+.cl2-tile .v{font-size:19px;line-height:1.25;margin-top:2px;overflow:visible;text-overflow:clip}
+.cl2-tile .v.long{font-size:16.5px}
+.cl2-tile.last .v{font-size:15.5px;font-weight:700}
+.cl2-actions,.cl2-actions3{gap:6px;margin-top:8px}
+.cl2-btn{min-height:44px;padding:7px 6px;border-radius:13px;font-size:14px}
+.cl2-btn small{font-size:10.5px}
+@media(max-width:400px){
+  .cl2-card{padding:11px 12px;border-radius:20px}
+  .cl2-ava{width:42px;height:42px;font-size:16px;border-radius:13px}
+  .cl2-sub{font-size:13px}
+  .cl2-tile{padding:7px 1px;border-radius:14px}
+  .cl2-tile .k{font-size:9px;letter-spacing:.01em}
+  .cl2-tile .v{font-size:17.5px}
+  .cl2-tile .v.long{font-size:15.5px}
+  .cl2-tile.last .v{font-size:14.5px}
+}
+@media(max-width:340px){
+  .cl2-card{padding:10px}
+  .cl2-ava{width:38px;height:38px;font-size:15px;border-radius:12px}
+  .cl2-sub{font-size:12px}
+  .cl2-tiles,.cl2-tiles2{gap:4px}
+  .cl2-tile .k{font-size:8px;letter-spacing:0}
+  .cl2-tile .v{font-size:15.5px}
+  .cl2-tile .v.long{font-size:13.5px}
+  .cl2-tile.last .v{font-size:13px}
+}
+.db-watch-card.coupon{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -5576,6 +5623,7 @@ function render(){
     if(cof) cof.addEventListener('submit',function(e){ e.preventDefault(); placeCustomerOrder(e.target); });
     return; }
   if(!pinUnlocked){ app.innerHTML = pinHtml(); bindPin(); return; }
+  if(view==='route') view='dashboard'; /* Delivery Route List removed */
   if(view==='stock') view=isSalesman()?'home':'suppliers';
   if(isSalesman() && ['settings','cash','setup','export','audit','suppliers','staff'].indexOf(view)>=0) view='home';
   var body = '';
@@ -5585,7 +5633,6 @@ function render(){
   else if(view==='customers') body = customersHtml();
   else if(view==='customersList') body = customersListHtml();
   else if(view==='delivery') body = deliveryHtml();
-  else if(view==='route') body = routeHtml();
   else if(view==='reminder') body = deliveryReminderHtml();
   else if(view==='collections') body = collectionsHtml();
   else if(view==='credit') body = creditHtml();
@@ -5634,11 +5681,12 @@ function render(){
   if(search && viewParam && viewParam.keepSearch){ search.value = viewParam.q||''; search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
 }
 function navBtn(v,label,ic){
-  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','route','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','rateCard','service','products','accounts'].indexOf(view)>=0);
+  var active = (view===v) || (v==='home' && ['customers','customersList','delivery','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','rateCard','service','products','accounts'].indexOf(view)>=0);
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
 var navStack=[];
 function go(v,param){
+  if(v==='route') v='dashboard'; /* Delivery Route List removed */
   if(v!==view){ navStack.push({view:view,param:viewParam}); if(navStack.length>30) navStack.shift(); }
   /* Credit List hamesha All Credit se khule: pehli screen par har
      customer ka naam + kitna credit baaki. Month/date check usi
@@ -5657,7 +5705,7 @@ function helpHint(){ return ''; }
 function flowBarHtml(){
   /* Back + search in ONE row, no hint block: content starts right away,
      less scrolling on every screen. */
-  var ownSearch=['customers','customersList','delivery','route','reminder','orders','audit','areaSale','rateCard'].indexOf(view)>=0;
+  var ownSearch=['customers','customersList','delivery','reminder','orders','audit','areaSale','rateCard'].indexOf(view)>=0;
   return '<div class="flow-bar">' +
     '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button>' +
     (ownSearch?'':easySearchHtml(null,true)) + '</div>' +
@@ -6907,7 +6955,6 @@ function showMenu(){
       (badge?'<span class="mbadge">'+badge+'</span>':'')+'</button>'};
   }
   var items=[
-    item('Daily work','route','magenta','Delivery Route List',pendingCustomers().length+' left today \u00b7 '+scheduledCustomersFor(todayStr()).length+' stops \u00b7 '+weekdayFull(todayStr()),"go('route')",pendingCustomers().length||''),
     item('Daily work','cash','green','Daily Closing','Same as Cash Statement — Total Sale, Average Rate, Cash in Hand','showDailyClosing()'),
     item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + every day line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
     item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';custFilter.area='';go('customers')"),
@@ -8216,13 +8263,12 @@ function quickActionsHtml(){
       '<span class="qa-ic ic '+cls+'">'+icon(ic)+'</span>' +
       '<span style="min-width:0"><span class="qa-t">'+title+'</span><span class="qa-s">'+sub+'</span></span></button>';
   }
-  var left=pendingCustomers().length;
   var recent=recentCustomers(4);
   return '<div class="quick-head"><span class="qt">What do you want to do?</span>' +
     '<span class="qs">Only daily work \u2014 tap one</span></div>' +
     '<div class="quick-grid">' +
     qa('delivery','magenta','Sell Bottles','Tap a customer, then CONFIRM \u2014 all auto-filled','saleForm()',true) +
-    qa('route','amber','Delivery Route List',left+' left to visit today',"go('route')") +
+    qa('plus','amber','+ New Customer','Add, then sell straight away','customerForm()') +
     qa('supplier','green','New Refill','Full bottles auto add to Dashboard','purchaseForm()') +
     qa('collection','green','Take Money','Tap a name \u2014 full due amount is ready','collectionForm()') +
     '</div>' +
@@ -8259,7 +8305,7 @@ var PICKER_TITLES={
   sell:['Sell Bottles',''],
   money:['Take Money',''],
   coupon:['Sell Coupons',''],
-  'small-sale':['Small Bottle Sale','Pick the route customer — entry goes on his account'],
+  'small-sale':['Small Bottle Sale','Pick a customer — entry goes on his account'],
   'bottle-issue':['Give Bottles',''],
   'bottle-return':['Bottle Return',''],
   dispenser:['Give Dispenser',''],
@@ -8272,15 +8318,13 @@ var PICKER_TITLES={
 function pickerList(mode){
   var list=visibleCustomers().filter(function(c){return c.active!==false&&!c.deleted;});
   if(mode==='money') return list.slice().sort(function(a,b){return (b.balance||0)-(a.balance||0);});
-  if(mode==='sell'){
-    var pend={}; pendingCustomers().forEach(function(c){pend[c.id]=1;});
-    return sortRecentCustomers(list).sort(function(a,b){return (pend[b.id]?1:0)-(pend[a.id]?1:0);});
-  }
+  /* Sell: ALL customers (not only today's), recent first */
   return sortRecentCustomers(list);
 }
 function pickerSub(c,mode){
   var bits=[];
   if(c.area) bits.push(c.area);
+  if(c.phone||c.whatsapp) bits.push(c.phone||c.whatsapp);
   if(mode==='sell') bits.push('Usual '+(c.usualQty||1)+' bottle(s) \u00b7 Rate '+money(c.rate));
   if(dueOf(c)>0) bits.push('Due '+money(dueOf(c)));
   if(advanceOf(c)>0) bits.push('Advance '+money(advanceOf(c)));
@@ -8288,25 +8332,56 @@ function pickerSub(c,mode){
   if(mode==='coupon') bits.push((c.couponsRemaining||0)+' coupons left \u00b7 Rate '+money(c.rate));
   return bits.join(' \u00b7 ');
 }
-function customerPicker(mode){
+/* Sell Now (dashboard Sell Bottles card): product + qty yaad rakho,
+   phir ALL customers ki list kholo — customer khud choose kare,
+   ya + Add New Customer se naya bana kar seedha usi ko sell ho. */
+var sellNowIntent=null, pickerMode='';
+function pickerAddNew(){
+  if(!sellNowIntent&&pickerMode==='coupon')
+    sellNowIntent={kind:'coupon',productId:'',qty:S.settings.couponLeaflets||20,label:'Coupon'};
+  if(!sellNowIntent&&pickerMode==='small-sale')
+    sellNowIntent={kind:'small',
+      productId:(typeof smbDraft!=='undefined'&&smbDraft&&smbDraft.productId)?smbDraft.productId
+        :(typeof smbFilter!=='undefined'&&smbFilter!=='all'?smbFilter:''),
+      qty:(typeof smbDraft!=='undefined'&&smbDraft&&num(smbDraft.qty)>0)?num(smbDraft.qty):1,
+      label:'Small Bottle'};
+  if(sellNowIntent) sellNowIntent.keep=true;
+  if(pickerQuery) quickCustomerFromQuery(pickerQuery);
+  else customerForm();
+}
+function customerPicker(mode,fromSellNow){
+  if(!fromSellNow) sellNowIntent=null;
+  pickerMode=mode;
   var t=PICKER_TITLES[mode]||['Choose Customer',''];
   var list=pickerList(mode);
+  var sellMode=(mode==='sell'||mode==='coupon'||mode==='small-sale');
+  var title=sellNowIntent?'Sell Now \u2014 All Customers'
+    :(mode==='sell'?'Sell Bottles \u2014 All Customers':t[0]);
+  var sub=sellMode
+    ? list.length+' customer'+(list.length===1?'':'s')+' \u00b7 tap a name to sell'+
+      (sellNowIntent?' \u00b7 '+sellNowIntent.label+' \u00d7 '+sellNowIntent.qty:'')
+    : t[1];
   if(!list.length){
-    openSheet('<h2>'+t[0]+'</h2><div class="sub">Add a customer first.</div>'+
-      '<button class="btn magenta block" onclick="customerForm()">+ Add Customer</button>');
+    openSheet('<h2>'+title+'</h2><div class="sub">No customers yet. Add the first one, then sell straight away.</div>'+
+      '<button class="btn magenta block" style="min-height:54px;font-size:16px" onclick="pickerAddNew()">+ Add New Customer</button>');
+    pickerQuery='';
     return;
   }
-  openSheet('<h2>'+t[0]+'</h2><div class="sub">'+t[1]+'</div>' +
+  openSheet('<h2>'+title+'</h2><div class="sub">'+esc(sub)+'</div>' +
     '<div class="searchbar"><input type="search" id="picker-search" aria-label="Search customer" placeholder="Search name, phone, area" autocomplete="off" oninput="filterPicker(this.value)" /></div>' +
+    (sellMode
+      ? '<button type="button" class="btn magenta block" style="margin:0 0 10px;min-height:54px;font-size:16px" onclick="pickerAddNew()">+ Add New Customer</button>'
+      : '') +
     '<div id="picker-list">' + list.map(function(c){
       return '<button type="button" class="picker-btn" data-cust="'+c.id+'" onclick="pickerPick(\''+mode+'\',\''+c.id+'\')">' +
         '<span style="min-width:0"><span class="pb-name" style="display:block">'+esc(c.name)+'</span>' +
         '<span class="pb-sub">'+esc(pickerSub(c,mode))+'</span></span>' +
-        '<span class="pb-right">\u203a</span></button>';
+        '<span class="pb-right">'+(sellMode?'Sell \u203a':'\u203a')+'</span></button>';
     }).join('') + '</div>' +
     '<div class="easy-nomatch" id="picker-nomatch">No old customer matches.<br>' +
-    '<button type="button" class="btn magenta" style="margin-top:10px" onclick="quickCustomerFromQuery(pickerQuery)">+ Add as New Customer</button></div>' +
-    '<div class="actions"><button type="button" class="btn ghost" onclick="customerForm()">+ New Customer</button>' +
+    '<button type="button" class="btn magenta" style="margin-top:10px" onclick="pickerAddNew()">+ Add as New Customer</button></div>' +
+    '<div class="actions">' +
+    (sellMode?'':'<button type="button" class="btn ghost" onclick="customerForm()">+ New Customer</button>') +
     (mode==='sell'?'<button type="button" class="btn ghost" onclick="saleFormFull()">Full Sale Form</button>':'') +
     (mode==='money'?'<button type="button" class="btn ghost" onclick="collectionFormFull()">Full Form</button>':'') +
     (mode==='small-sale'?'<button type="button" class="btn ghost" onclick="pickerPick(\'small-sale\',\'\')">No Customer (Cash only)</button>':'') +
@@ -8329,6 +8404,9 @@ function filterPicker(q){
 }
 function pickerPick(mode,id){
   if(document.activeElement&&document.activeElement.blur) document.activeElement.blur();
+  if(sellNowIntent&&(mode==='sell'||mode==='coupon'||mode==='small-sale')){
+    sellNowToCustomer(id); return;
+  }
   if(mode==='sell') saleForm(id);
   else if(mode==='money') collectionForm(id);
   else if(mode==='coupon') couponForm(id);
@@ -8358,27 +8436,6 @@ function homeSearchLive(input){
   }).join(''):'<div class="small muted" style="padding:4px 2px">No old customer matches \u201c'+esc(raw)+'\u201d.</div>') +
     '<button type="button" class="search-add" onclick="quickCustomerFromQuery(homeSearchQuery)">+ Add \u201c'+esc(raw)+'\u201d as New Customer</button>';
 }
-/* Next customer card on Home: one tap to the usual-sale confirm */
-function nextCustomerCardHtml(){
-  var pend=pendingCustomers();
-  if(!pend.length){
-    if(scheduledCustomersFor(todayStr()).length)
-      return '<div class="next-card"><div class="nc-lbl">Today</div>' +
-        '<div class="nc-name">All customers done \u2713</div>' +
-        '<div class="nc-sub">Every '+weekdayFull(todayStr())+' customer has been visited.</div></div>';
-    return '';
-  }
-  var c=pend[0], t=qcTotals(c,c.usualQty||1);
-  return '<div class="next-card"><div class="nc-lbl">Next customer \u00b7 '+pend.length+' left today</div>' +
-    '<div class="nc-name">'+esc(c.name)+'</div>' +
-    '<div class="nc-sub">'+esc(c.area||'No area')+' \u00b7 Usual '+(c.usualQty||1)+' bottle(s) \u00b7 '+money(t.total)+
-      (dueOf(c)>0?' \u00b7 Due '+money(dueOf(c)):'')+(advanceOf(c)>0?' \u00b7 Advance '+money(advanceOf(c)):'')+'</div>' +
-    '<div class="actions"><button type="button" class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell '+(c.usualQty||1)+'<small>'+money(t.total)+'</small></button>' +
-    '<button type="button" class="btn skip" onclick="skipForm(\''+c.id+'\')">Skip</button>' +
-    ((c.balance||0)>0?'<button type="button" class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take '+money(c.balance)+'</button>':'') +
-    '</div></div>';
-}
-
 /* ================= EASY: 1-TAP USUAL ACTIONS =================
    Sell / Take Money on a customer open one pre-filled confirm sheet:
    usual bottles, empty = full (automatic), customer's payment type,
@@ -8485,6 +8542,7 @@ function undoSale(id){
 }
 /* ---- Sell: tap Sell -> CONFIRM (usual sale, all auto-filled) ---- */
 function saleForm(customerId,orderId){
+  if(customerId&&typeof sellNowIntent!=='undefined') sellNowIntent=null;
   var c=customerId?custById(customerId):null;
   if(c&&!orderId){ qcSell(c.id); return; }
   if(!customerId&&!orderId){ customerPicker('sell'); return; }
@@ -8778,69 +8836,33 @@ function undoMoney(){
 }
 
 /* ================= dashboard ================= */
-/* Dashboard small watch list (compact, top 3 each):
-   today route left · old credit stuck · coupons finishing */
+/* Dashboard watch: sirf Coupons Finishing. All Customers / Old Credit
+   watch cards, Search + New Customer row aur alerts banner Dashboard
+   se remove hain (Home / menu / header me sab waisa hi hai). */
 function dashboardWatchHtml(){
-  var today=todayStr();
   var custs=visibleCustomers().filter(function(c){return !c.deleted;});
-  var lastSale={}, lastPay={};
-  S.sales.forEach(function(s){
-    if(s.customerId&&s.date&&(!lastSale[s.customerId]||s.date>lastSale[s.customerId])) lastSale[s.customerId]=s.date;
-  });
-  S.collections.forEach(function(x){
-    if(x.customerId&&x.date&&(!lastPay[x.customerId]||x.date>lastPay[x.customerId])) lastPay[x.customerId]=x.date;
-  });
-  var routeAll=scheduledCustomersFor(today), routeLeft=pendingCustomers();
-  var creditDays=(S.settings.pendingCollectionDays||7);
-  var oldCredit=custs.filter(function(c){return (c.balance||0)>0;}).map(function(c){
-    var last=[lastSale[c.id]||'',lastPay[c.id]||'',c.created||''].sort().pop()||'';
-    return {c:c,days:last?daysBetween(last,today):0};
-  }).filter(function(r){return r.days>creditDays;})
-    .sort(function(a,b){return b.days-a.days||(b.c.balance||0)-(a.c.balance||0);});
   var couponLow=custs.filter(function(c){
     var left=c.couponsRemaining||0;
     return left<=3&&(qcPayMode(c)==='Coupon'||left>0);
   }).sort(function(a,b){return (a.couponsRemaining||0)-(b.couponsRemaining||0)||a.name.localeCompare(b.name);});
-  function card(cls,ic,title,sub,count,action,rows,empty){
-    return '<div class="db-watch-card '+cls+'">' +
-      '<button type="button" class="db-watch-head" onclick="'+action+'" aria-label="'+title+', '+count+'">' +
-      '<span class="ic">'+icon(ic)+'</span>' +
-      '<span class="t">'+title+'<small>'+sub+'</small></span>' +
-      '<span class="n">'+count+'</span><span class="chev">\u203a</span></button>' +
-      (rows.length?rows.join(''):'<div class="db-watch-empty">'+empty+'</div>') +
-      '</div>';
-  }
   function row(c,value){
     return '<button type="button" class="db-watch-row" onclick="customerDetail(\''+c.id+'\')" ' +
       'aria-label="'+esc(c.name)+', '+esc(value)+'">' +
       '<span class="nm">'+esc(c.name)+'</span><span class="vl">'+esc(value)+'</span></button>';
   }
-  function more(list){
-    return list.length>3?'<div class="db-watch-more">+'+(list.length-3)+' more</div>':'';
-  }
-  return '<div class="db-watch">' +
-    card('route','route','Delivery Route List',
-      routeAll.length?(routeLeft.length+' left \u00b7 '+routeAll.length+' total'):'No customers today',
-      routeLeft.length,"go('route')",
-      routeLeft.slice(0,3).map(function(c){
-        return row(c,(c.usualQty||1)+' btl'+(c.area?' \u00b7 '+c.area:''));
-      }).concat(more(routeLeft)),
-      routeAll.length?'All done \u2713':'No route today') +
-    card('credit','credit','Old Credit','Stuck > '+creditDays+' days',
-      oldCredit.length,"go('credit')",
-      oldCredit.slice(0,3).map(function(r){
-        return row(r.c,moneyShort(r.c.balance)+' \u00b7 '+r.days+'d');
-      }).concat(more(oldCredit)),
-      'Clear \u2713') +
-    card('coupon','coupon','Coupons Finishing','3 or less left',
-      couponLow.length,"custListFilter.pay='Coupon';go('customersList')",
-      couponLow.slice(0,3).map(function(c){
-        return row(c,(c.couponsRemaining||0)+' left');
-      }).concat(more(couponLow)),
-      'Clear \u2713') +
-    '</div>';
+  var rows=couponLow.slice(0,3).map(function(c){
+    return row(c,(c.couponsRemaining||0)+' left');
+  });
+  if(couponLow.length>3) rows.push('<div class="db-watch-more">+'+(couponLow.length-3)+' more</div>');
+  return '<div class="db-watch"><div class="db-watch-card coupon">' +
+    '<button type="button" class="db-watch-head" onclick="custListFilter.pay=\'Coupon\';go(\'customersList\')" aria-label="Coupons Finishing, '+couponLow.length+'">' +
+    '<span class="ic">'+icon('coupon')+'</span>' +
+    '<span class="t">Coupons Finishing<small>3 or less left</small></span>' +
+    '<span class="n">'+couponLow.length+'</span><span class="chev">\u203a</span></button>' +
+    (rows.length?rows.join(''):'<div class="db-watch-empty">Clear \u2713</div>') +
+    '</div></div>';
 }
-/* Premium mobile dashboard top — design jaisa greeting, route hero,
+/* Premium mobile dashboard top — design jaisa greeting,
    mini stats, quick Sell Bottles aur Cash Statement summary.
    Quantity/product sirf screen par rehta hai; Sell Now asal sale
    form kholta hai, koi sample entry save nahi hoti. */
@@ -8900,32 +8922,35 @@ function dashSellQty(delta){
 }
 function dashSellNow(){
   var sel=dashSellSelected(dashSellOptions()), qty=dashSellState.qty;
-  if(sel.kind==='small'){
-    smbFilter=sel.productId;
-    smallBottleForm('sale');
+  if(sel.kind==='product'){ sellNowIntent=null; go('products'); return; }
+  /* Sell Now = pehle ALL customers ki list (+ Add New Customer),
+     koi customer khud auto-select nahi hota. Product/qty wahi
+     rahega jo card par choose kiya tha. */
+  sellNowIntent={kind:sel.kind,productId:sel.productId,qty:qty,label:sel.label};
+  customerPicker(sel.kind==='small'?'small-sale':sel.kind==='coupon'?'coupon':'sell',true);
+}
+function sellNowToCustomer(id){
+  var it=sellNowIntent; sellNowIntent=null;
+  if(!it){ saleForm(id); return; }
+  if(it.kind==='small'){
+    smbFilter=it.productId;
+    smallBottleForm('sale',id);
     var smbQty=document.getElementById('smb-qty');
-    if(smbQty){ smbQty.value=qty; smbQty.dispatchEvent(new Event('input',{bubbles:true})); }
+    if(smbQty){ smbQty.value=it.qty; smbQty.dispatchEvent(new Event('input',{bubbles:true})); }
     return;
   }
-  if(sel.kind==='coupon'){
-    var pend=pendingCustomers();
-    if(pend.length){
-      couponForm(pend[0].id);
-      var cpQty=document.getElementById('cp-qty');
-      if(cpQty){ cpQty.value=qty; cpQty.dispatchEvent(new Event('input',{bubbles:true})); }
-    }else couponForm();
+  if(it.kind==='coupon'){
+    couponForm(id);
+    var cpQty=document.getElementById('cp-qty');
+    if(cpQty){ cpQty.value=it.qty; cpQty.dispatchEvent(new Event('input',{bubbles:true})); }
     return;
   }
-  if(sel.kind==='product'){ go('products'); return; }
-  var next=pendingCustomers()[0];
-  if(next){
-    saleForm(next.id);
-    if(typeof qcSale!=='undefined'&&qcSale){
-      qcSale.qty=qty;
-      if(!qcSale.emptyTouched) qcSale.empty=qty;
-      openSheet(qcSellHtml());
-    }
-  }else saleForm();
+  saleForm(id);
+  if(typeof qcSale!=='undefined'&&qcSale){
+    qcSale.qty=it.qty;
+    if(!qcSale.emptyTouched) qcSale.empty=it.qty;
+    openSheet(qcSellHtml());
+  }
 }
 function dashboardPremiumHtml(r,st){
   var now=new Date(), hour=now.getHours();
@@ -8935,17 +8960,7 @@ function dashboardPremiumHtml(r,st){
   var vehicle=(S.settings.vehicles||[])[0]||'';
   var meta=fmtDateDay(todayStr())+(vehicle?' \u00b7 '+vehicle:'')+
     (user.beat?' \u00b7 '+user.beat:'');
-  var stops=routeStopsFor(todayStr()), rs=routeSummary(stops);
-  var nextStop=stops.filter(function(x){return x.status==='pending';})[0]||null;
-  var areaCounts={};
-  stops.forEach(function(x){
-    if(x.area&&x.area!=='No area') areaCounts[x.area]=(areaCounts[x.area]||0)+1;
-  });
-  var areas=Object.keys(areaCounts).sort(function(a,b){
-    return areaCounts[b]-areaCounts[a]||a.localeCompare(b); });
-  var routeTitle=areas.length?areas.slice(0,2).join(' & '):
-    (rs.total?'Today\u2019s Route':'No Stops Today');
-  var donePct=rs.total?Math.round(rs.done/rs.total*100):0;
+  var allCustCount=visibleCustomers().filter(function(c){return !c.deleted;}).length;
   var options=dashSellOptions(), sel=dashSellSelected(options);
   var prev=reportPreviousRange(r);
   var prevCollections=prev?sumBy((S.collections||[]).filter(function(x){
@@ -8963,59 +8978,17 @@ function dashboardPremiumHtml(r,st){
       '<div class="meta">'+icon('pin')+'<span>'+esc(meta)+'</span></div></div>' +
       '<span class="mdash-duty"><i></i>'+(isSalesman()?'On Duty':'Admin')+'</span></div>' +
     dateFilterBar() +
-    '<div class="mdash-route">' +
-      '<div class="mdash-route-top"><span class="mdash-route-first"><i></i>ROUTE FIRST</span>' +
-      '<button type="button" class="mdash-route-chip" onclick="go(\'route\')" ' +
-        'aria-label="Open today route list"><span>'+
-        esc(user.beat||(areas.length?areas.length+' area'+(areas.length===1?'':'s'):weekdayCode(todayStr())))+
-        '</span> \u203a</button></div>' +
-      '<div class="mdash-route-grid"><div style="min-width:0">' +
-        '<div class="k">Today\u2019s Route</div><h2>'+esc(routeTitle)+'</h2>' +
-        '<div class="mdash-route-meta">' +
-          '<span>'+icon('pin')+rs.total+' stop'+(rs.total===1?'':'s')+'</span>' +
-          '<span>'+icon('bottle')+rs.bottlesToTake+' bottles to take</span>' +
-          (rs.creditToCollect>0.005?'<span>'+icon('credit')+moneyShort(rs.creditToCollect)+' to collect</span>':'') +
-        '</div></div>' +
-        '<button type="button" class="mdash-next" onclick="'+
-          (nextStop?"saleForm('"+nextStop.c.id+"')":"go('route')")+'" ' +
-          'aria-label="'+esc(nextStop?'Next stop '+nextStop.c.name+', '+nextStop.area:'Open route list')+'">' +
-          '<span class="pin">'+icon('pin')+'</span>' +
-          '<span class="k2">'+(nextStop?'Next Stop':'Route')+'</span>' +
-          '<span class="nm">'+esc(nextStop?nextStop.c.name:(rs.total?'All Stops Done \u2713':'No Route Today'))+'</span>' +
-          '<span class="sb">'+esc(nextStop
-            ? nextStop.area+' \u00b7 '+(nextStop.qty||1)+' bottle'+((nextStop.qty||1)===1?'':'s')+
-              (dueOf(nextStop.c)>0?' \u00b7 Due '+moneyShort(dueOf(nextStop.c)):'')
-            : (rs.total?rs.done+' done \u00b7 '+rs.skipped+' skipped':'Add customers or delivery days'))+
-          '</span></button>' +
-      '</div>' +
-      '<div class="mdash-progress"><div class="mdash-progress-head">' +
-        '<span>'+rs.done+' of '+rs.total+' Stops Completed</span><b>'+donePct+'%</b></div>' +
-        '<div class="mdash-bar" aria-hidden="true"><i style="width:'+donePct+'%"></i></div></div>' +
-      '<div class="mdash-route-stats">' +
-        '<div class="mdash-route-stat"><span class="v">'+icon('bottle')+fmtCount(rs.bottlesToTake)+'</span>' +
-          '<span class="s">Bottles to Take</span></div>' +
-        '<div class="mdash-route-stat"><span class="v">'+icon('check')+fmtCount(rs.done)+' Done</span>' +
-          '<span class="s">Delivered</span></div>' +
-        '<div class="mdash-route-stat"><span class="v">'+icon('clock')+fmtCount(rs.pending)+' Left</span>' +
-          '<span class="s">Pending Stops</span></div>' +
-      '</div>' +
-      '<div class="mdash-route-actions">' +
-        '<button type="button" class="mdash-continue" onclick="'+
-          (nextStop?"saleForm('"+nextStop.c.id+"')":"go('route')")+'">' +
-          (nextStop?'Continue Route':'Open Route')+'<span class="arr">\u2192</span></button>' +
-        '<button type="button" class="mdash-allstops" onclick="go(\'route\')">View All Stops \u203a</button>' +
-      '</div></div>' +
     '<div class="mdash-minis">' +
       '<button type="button" class="mdash-mini" onclick="go(\'delivery\')" ' +
         'aria-label="Bottles delivered '+esc(r.label)+': '+st.bottlesDelivered+'">' +
         '<span class="row"><span class="ic">'+icon('drop')+'</span>' +
         '<span class="v">'+fmtCount(st.bottlesDelivered)+'</span></span>' +
         '<span class="s">Bottles Delivered \u00b7 '+esc(r.short)+'</span></button>' +
-      '<button type="button" class="mdash-mini amber" onclick="go(\'route\')" ' +
-        'aria-label="Pending stops today: '+rs.pending+'">' +
-        '<span class="row"><span class="ic">'+icon('clock')+'</span>' +
-        '<span class="v">'+fmtCount(rs.pending)+'</span></span>' +
-        '<span class="s">Pending Stops \u00b7 Today</span></button>' +
+      '<button type="button" class="mdash-mini amber" onclick="go(\'customersList\')" ' +
+        'aria-label="All customers: '+allCustCount+'">' +
+        '<span class="row"><span class="ic">'+icon('customers')+'</span>' +
+        '<span class="v">'+fmtCount(allCustCount)+'</span></span>' +
+        '<span class="s">All Customers \u00b7 Total</span></button>' +
       '<button type="button" class="mdash-mini green" onclick="go(\'bottlesOut\')" ' +
         'aria-label="Empty bottles returned '+esc(r.label)+': '+st.emptyReturnedBills+'">' +
         '<span class="row"><span class="ic">'+icon('check')+'</span>' +
@@ -9110,7 +9083,6 @@ function dashboardHtml(){
   var recent=periodSales.slice().sort(function(a,b){
     return a.date<b.date?1:a.date>b.date?-1:(b.no||0)-(a.no||0); }).slice(0,3);
   var isToday=dateFilter.preset==='today';
-  var alerts=computeAlerts();
   var schedToday=scheduledCustomersFor(todayStr()).length, pendToday=pendingCustomers().length;
   var doneToday=Math.max(0,schedToday-pendToday);
   var donePct=schedToday?Math.round(doneToday/schedToday*100):0;
@@ -9163,16 +9135,12 @@ function dashboardHtml(){
     /* ---- daily work tiles (Sell Bottles card removed from Dashboard) ---- */
     '<div class="db-work">' +
       '<div class="db-work-stack">' +
-        workRow('route','cust','Delivery Route List',"go('route')",pendingCustomers().length||'') +
+        workRow('customers','cust','All Customers',"go('customersList')",visibleCustomers().filter(function(c){return !c.deleted;}).length||'') +
         workRow('supplier','truck','New Refill','purchaseForm()') +
         workRow('collection','money','Take Money','collectionForm()') +
       '</div>' +
     '</div>' +
     dashboardWatchHtml() +
-    homeSearchHtml() +
-    nextCustomerCardHtml() +
-    (alerts.length?'<button type="button" class="d-alert" onclick="go(\'alerts\')"><span class="alert-ic high">'+icon('alert')+'</span>' +
-      '<span style="flex:1;min-width:0">'+alerts.length+' alerts · '+esc(alerts[0].title)+'</span><span>›</span></button>':'') +
     (!isSalesman()&&(S.customers.length===0||S.products.length===0||beatNames().length===0||S.staff.length===0)
       ? '<button type="button" class="btn magenta block" style="margin-bottom:8px" onclick="go(\'setup\')">First Setup</button>' : '') +
     /* ---- vehicle bottle tank + monthly ---- */
@@ -9292,23 +9260,7 @@ function homeHtml(){
       '<span style="flex:1;min-width:0"><span class="mt">More</span>' +
       '</span>' +
       '<span style="font-size:24px;font-weight:700;color:var(--gold)">\u203a</span></button>';
-  var routeTarget=deliveryTargetDate();
-  var routeStops=routeStopsFor(routeTarget), rs=routeSummary(routeStops);
-  var routeFlow=bottleFlowStats(routeTarget,routeTarget);
   return quickActionsHtml() + homeSearchHtml() + dateFilterBar() +
-    '<div class="route-card"><div class="label">Delivery Route List \u00b7 '+esc(fmtDateDay(routeTarget))+(routeTarget===t?' \u00b7 Today':'')+'</div>' +
-    '<div class="big">'+(rs.total
-      ? (rs.pending?rs.pending+' left \u00b7 '+rs.total+' stops':'All '+rs.total+' stops done \u2713')
-      : 'No route customers')+'</div>' +
-    '<div class="small" style="opacity:.95;margin-bottom:6px"><b>'+rs.bottlesToTake+' bottles to take</b> \u00b7 '+
-      rs.done+' done'+(rs.skipped?' \u00b7 '+rs.skipped+' skipped':'')+
-      (rs.creditToCollect>0?' \u00b7 '+money(rs.creditToCollect)+' credit to collect':'')+'</div>' +
-    '<div class="small" style="opacity:.95;margin-bottom:12px">Vehicle: '+routeFlow.loaded+
-      ' \u2212 '+routeFlow.sold+' = <b>'+routeFlow.remainingFull+' full</b> \u00b7 '+routeFlow.emptyInVehicle+' empty</div>' +
-    '<div class="actions" style="margin-top:0">' +
-      '<button class="btn" style="background:#fff;color:var(--blue)" onclick="go(\'route\')">OPEN ROUTE LIST ('+rs.pending+')</button>' +
-      '<button class="btn" style="background:var(--gold);color:#fff" onclick="go(\'delivery\')">Today\u2019s Delivery</button>' +
-    '</div></div>' +
     dailyClosingCard() +
     bottleFlowCards() +
     creditGivenCard() +
@@ -9452,14 +9404,12 @@ function custCardHeadHtml(c,pay){
   return '<div class="cl2-head"><span class="cl2-ava" aria-hidden="true">'+esc(initial)+'</span>' +
     '<div class="cl2-main"><div class="cl2-namerow">' +
       '<button type="button" class="cl2-namebtn" onclick="customerDetail(\''+c.id+'\')" aria-label="Open '+esc(c.name)+' ledger">' +
-      '<span class="cl2-name">'+esc(c.name)+
-        (custIsNew(c)?'<span class="cl2-new">New</span>':'')+'</span></button>' +
+      '<span class="cl2-name">'+esc(c.name)+'</span></button>' +
       '<span class="cl2-pay '+pay.toLowerCase()+'">'+pay+'</span></div>' +
     '<div class="cl2-sub">'+icon('pin')+'<span>'+esc(c.area||'No area')+'</span></div>' +
     '<div class="cl2-sub cl2-sub2">' +
       (phone?'<span class="cl2-meta">'+icon('phone')+'<a class="cl2-phone" href="tel:'+esc(String(phone).replace(/[^+0-9]/g,''))+'" aria-label="Call '+esc(c.name)+'">'+esc(phone)+'</a></span>':'') +
       '<span class="cl2-meta">'+icon('calendar')+'<span>'+esc(deliveryDaysLabel(c))+'</span></span>' +
-      (wa?'<a class="cl2-wa" target="_blank" rel="noopener" href="'+esc(waLink(wa,'Hello '+c.name+', this is '+S.settings.business+' Drinking Water.'))+'" aria-label="WhatsApp '+esc(c.name)+'">'+icon('whatsapp')+'</a>':'') +
     '</div></div></div>';
 }
 /* Tiles like the photo: Bottles | Dispenser | Rate AED | Credit AED,
@@ -9469,7 +9419,7 @@ function custTilesHtml(c,disp,credit,coupons,lastLabel){
   var creditCls=credit>0?' due':credit<0?' advance':'';
   function tile(cls,label,value){
     return '<div class="cl2-tile '+cls+'"><span class="k">'+label+'</span>' +
-      '<span class="v'+(String(value).length>9?' long':'')+'">'+esc(value)+'</span></div>';
+      '<span class="v'+(String(value).length>7?' long':'')+'">'+esc(value)+'</span></div>';
   }
   return '<div class="cl2-tiles">' +
     tile('bottles','Bottles',c.bottlesHeld||0) +
@@ -9666,10 +9616,7 @@ function customersListHtml(){
     return '<div class="cl2-card">' +
       custCardHeadHtml(c,r.pay) +
       custTilesHtml(c,r.disp,r.credit,r.coupons,lastLabel) +
-      '<div class="cl2-actions">' +
-        '<button type="button" class="cl2-btn order" onclick="saleForm(\''+c.id+'\')">+ New Sale</button>' +
-        '<button type="button" class="cl2-btn ledger" onclick="customerDetail(\''+c.id+'\')">Ledger \u203a</button>' +
-      '</div></div>';
+      '</div>';
   }
   return custHeroHtml(activeCount,base.length,totCredit,dueCount,totBottles,totDisp) +
     '<div class="cl2-sheet">' +
@@ -9774,6 +9721,9 @@ function quickChips(group,values,current){
 }
 function quickCustomerForm(prefill){
   prefill=prefill||{};
+  if(typeof sellNowIntent!=='undefined'&&sellNowIntent){
+    if(sellNowIntent.keep) delete sellNowIntent.keep; else sellNowIntent=null;
+  }
   var visible=visibleCustomers().filter(function(x){return !x.deleted;});
   var lastCust=visible.slice(-1)[0]||S.customers.filter(function(x){return !x.deleted;}).slice(-1)[0]||null;
   var u=currentUser();
@@ -9824,7 +9774,7 @@ function quickDupCheck(){
   box.innerHTML=hits.length
     ? '<div class="qc-dup-note">Already saved? Tap to sell \u2014 no need to add again:</div>' +
       hits.map(function(c){
-        return '<button type="button" class="picker-btn" onclick="saleForm(\''+c.id+'\')">' +
+        return '<button type="button" class="picker-btn" onclick="sellNowToCustomer(\''+c.id+'\')">' +
           '<span style="min-width:0"><span class="pb-name" style="display:block">'+esc(c.name)+'</span>' +
           '<span class="pb-sub">'+esc([c.area,c.phone||c.whatsapp,deliveryDaysLabel(c)].filter(Boolean).join(' \u00b7 '))+'</span></span>' +
           '<span class="pb-right">Sell \u203a</span></button>';
@@ -9859,9 +9809,9 @@ function quickSaveCustomer(sell){
   S.customers.push(cust);
   logAudit('Created','Customer',name+(cust.area?' \u00b7 '+cust.area:'')+' \u00b7 Delivery: '+cust.deliveryDays);
   save(); closeSheet(); render();
-  if(sell) saleForm(cust.id);
+  if(sell) sellNowToCustomer(cust.id);
   else toastActions('Customer saved \u00b7 '+name,
-    [['Sell Now',"saleForm('"+cust.id+"')",true],['Add Another','customerForm()']]);
+    [['Sell Now',"sellNowToCustomer('"+cust.id+"')",true],['Add Another','customerForm()']]);
 }
 function customerFormFull(id,prefill){
   prefill=prefill||{};
@@ -9943,7 +9893,7 @@ function customerFormFull(id,prefill){
     var isNew=!c, newCust=isNew?S.customers[S.customers.length-1]:null;
     save(); closeSheet(); render();
     if(isNew&&newCust) toastActions('Customer saved \u00b7 '+newCust.name,
-      [['Sell Now',"saleForm('"+newCust.id+"')",true],['Add Another','customerForm()']]);
+      [['Sell Now',"sellNowToCustomer('"+newCust.id+"')",true],['Add Another','customerForm()']]);
     else toast('Customer saved \u00b7 Delivery: '+extra.deliveryDays);
   });
 }
@@ -10101,12 +10051,9 @@ function statementText(c){
     '\nBottles with you: '+(c.bottlesHeld||0)+'\nCoupons remaining: '+(c.couponsRemaining||0)+'\nThank you.';
 }
 
-/* ================= delivery route list =================
-   Us din ke scheduled customers + us din ke open delivery orders,
-   area-wise number wale stop. Pending pehle, phir Skipped, phir
-   Done — driver ko jo baaki hai wohi sab se upar dikhe. Sale ho
-   jaye to stop khud Done ho jata hai, Skip ho to Skipped. */
-var routeFilter='all', routeArea='', routeSearch='';
+/* ================= today's scheduled stops (internal) =================
+   Delivery Reminder ke liye: us din ke scheduled customers + open
+   delivery orders. Delivery Route List screen removed hai. */
 function routeStopsFor(dateStr){
   var visibleIds={}; visibleCustomers().forEach(function(c){visibleIds[c.id]=1;});
   var salesBy={}, skipBy={};
@@ -10168,82 +10115,9 @@ function routeSummary(stops){
     deliveredQty:sumBy(stops,function(x){return x.saleQty||0;})
   };
 }
-function routeStopHtml(stop,target){
-  var c=stop.c, wa=custWhatsApp(c);
-  var badge=stop.status==='done'
-    ? '<span class="status-badge st-delivered">Done \u2713</span>'
-    : stop.status==='skipped'
-      ? '<span class="status-badge st-skipped">Skipped</span>'
-      : '<span class="status-badge st-pending">Pending</span>';
-  var meta=[esc(stop.area)];
-  if(c.address) meta.push(esc(c.address));
-  var meta2=[];
-  if(c.phone) meta2.push(esc(c.phone));
-  meta2.push('Delivery: '+esc(deliveryDaysLabel(c)));
-  if(stop.order) meta2.push('Order DO #'+stop.order.no+(stop.order.slot?' \u00b7 '+esc(stop.order.slot):''));
-  var statusLine='';
-  if(stop.status==='done'&&stop.sales.length){
-    statusLine='<div class="route-meta"><b>'+stop.saleQty+' full delivered</b> \u00b7 '+stop.saleEmpty+
-      ' empty back \u00b7 '+money(stop.saleTotal)+
-      (stop.lastSale?' \u00b7 Bill #'+stop.lastSale.no+' \u00b7 '+esc(stop.lastSale.payMode):'')+'</div>';
-  } else if(stop.status==='done'&&stop.order){
-    statusLine='<div class="route-meta"><b>'+(stop.order.qty||0)+' bottles delivered</b> \u00b7 Order DO #'+stop.order.no+'</div>';
-  } else if(stop.status==='skipped'){
-    var reason=(stop.skip&&stop.skip.reason)||(stop.order&&stop.order.skipReason)||'';
-    statusLine='<div class="route-meta">Skipped'+(reason?' \u00b7 '+esc(reason):'')+'</div>';
-  }
-  var due=dueOf(c), adv=advanceOf(c);
-  var balanceFact=due>0.005
-    ? '<span class="route-fact due"><span class="k">Due</span><span class="v">'+moneyShort(due)+'</span></span>'
-    : adv>0.005
-      ? '<span class="route-fact adv"><span class="k">Advance</span><span class="v">'+moneyShort(adv)+'</span></span>'
-      : '<span class="route-fact"><span class="k">Balance</span><span class="v">Clear</span></span>';
-  var facts='<div class="route-facts">' +
-    '<span class="route-fact take"><span class="k">'+(stop.status==='done'?'Delivered':'Take')+'</span><span class="v">'+
-      (stop.status==='done'?stop.saleQty:stop.qty)+' btl</span></span>' +
-    '<span class="route-fact"><span class="k">With Customer</span><span class="v">'+(c.bottlesHeld||0)+'</span></span>' +
-    '<span class="route-fact"><span class="k">Coupons Left</span><span class="v">'+(c.couponsRemaining||0)+'</span></span>' +
-    balanceFact + '</div>';
-  var takeMoney=due>0.005
-    ? '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take '+moneyShort(due)+'</button>' : '';
-  var actions='';
-  if(stop.status==='pending'){
-    var sellBtn=(stop.order&&(stop.order.status==='pending'||stop.order.status==='out'))
-      ? '<button class="btn sale" onclick="deliverOrderForm(\''+stop.order.id+'\')">Deliver '+stop.qty+'</button>'
-      : '<button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell '+stop.qty+'</button>';
-    actions='<div class="actions">'+sellBtn+
-      (target===todayStr()?'<button class="btn skip" onclick="skipForm(\''+c.id+'\')">Skip</button>':'')+
-      takeMoney+'</div>';
-  } else if(stop.status==='skipped'){
-    actions='<div class="actions"><button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell '+stop.qty+' Anyway</button>'+
-      takeMoney+'</div>';
-  } else if(stop.lastSale||takeMoney){
-    actions='<div class="actions">'+
-      (stop.lastSale?'<button class="btn ghost" onclick="showInvoice(\''+stop.lastSale.id+'\')">Invoice</button>'+
-        '<button class="btn blue" onclick="editSaleForm(\''+stop.lastSale.id+'\')">Edit Sale</button>':'')+
-      takeMoney+'</div>';
-  }
-  var waText='Hello '+c.name+', this is '+S.settings.business+'. '+
-    (stop.status==='done'
-      ? 'Your water delivery for '+fmtDate(target)+' is done. Thank you!'
-      : 'Your water delivery ('+stop.qty+' bottle'+(stop.qty===1?'':'s')+') is on our route for '+fmtDate(target)+'. Thank you!');
-  var links='<div class="route-links">' +
-    (c.phone?'<a class="btn ghost" href="tel:'+esc(c.phone)+'">Call</a>':'') +
-    (wa?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,waText)+'">WhatsApp</a>':'') +
-    ((c.lat&&c.lng)?'<a class="btn ghost" target="_blank" rel="noopener" href="'+mapsLink(c.lat,c.lng)+'">Map</a>'
-      :(c.locationUrl?'<a class="btn ghost" target="_blank" rel="noopener" href="'+esc(c.locationUrl)+'">Location</a>':'')) +
-    '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Full Detail</button></div>';
-  return '<div class="list-row route-stop '+stop.status+'">' +
-    '<div class="route-stop-head"><span class="route-no" aria-hidden="true">'+stop.no+'</span>' +
-    '<span class="route-main"><span class="route-name" style="display:block">'+esc(c.name)+'</span>' +
-    '<span class="route-meta" style="display:block">'+meta.join(' \u00b7 ')+'</span>' +
-    '<span class="route-meta" style="display:block">'+meta2.join(' \u00b7 ')+'</span>' +
-    statusLine + '</span>' + badge + '</div>' +
-    facts + actions + links + '</div>';
-}
 function routeWhatsAppHref(stops,target){
   var rs=routeSummary(stops);
-  var lines=['*'+S.settings.business+' — Delivery Route List*',fmtDateDay(target),
+  var lines=['*'+S.settings.business+' — Today\u2019s Delivery*',fmtDateDay(target),
     rs.pending+' left \u00b7 '+rs.total+' stops \u00b7 '+rs.bottlesToTake+' bottles to take',''];
   stops.forEach(function(stop){
     var c=stop.c;
@@ -10257,104 +10131,6 @@ function routeWhatsAppHref(stops,target){
   });
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
-function routeHtml(){
-  var target=deliveryTargetDate();
-  var stops=routeStopsFor(target), rs=routeSummary(stops);
-  var areas=[];
-  stops.forEach(function(x){ if(areas.indexOf(x.area)<0) areas.push(x.area); });
-  if(routeArea&&areas.indexOf(routeArea)<0) routeArea='';
-  var shown=stops.filter(function(stop){
-    if(routeFilter!=='all'&&stop.status!==routeFilter) return false;
-    if(routeArea&&stop.area!==routeArea) return false;
-    if(routeSearch&&!custMatches(stop.c,routeSearch)) return false;
-    return true;
-  });
-  function statusChip(value,label,count){
-    return '<button type="button" class="chip'+(routeFilter===value?' active':'')+'" aria-pressed="'+
-      (routeFilter===value?'true':'false')+'" onclick="routeFilter=\''+value+'\';render()">'+label+' ('+count+')</button>';
-  }
-  var groupsHtml='', lastArea=null;
-  shown.forEach(function(stop){
-    if(stop.area!==lastArea){
-      lastArea=stop.area;
-      var group=shown.filter(function(x){return x.area===lastArea;});
-      var groupPending=group.filter(function(x){return x.status==='pending';});
-      groupsHtml+='<div class="route-area-head"><span class="t">'+esc(lastArea)+'</span>' +
-        '<span class="s">'+group.length+' stop'+(group.length===1?'':'s')+
-        (groupPending.length?' \u00b7 '+groupPending.length+' left \u00b7 '+
-          sumBy(groupPending,function(x){return x.qty||0;})+' btl':' \u00b7 all done \u2713')+'</span></div>';
-    }
-    groupsHtml+=routeStopHtml(stop,target);
-  });
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Delivery Route List</h1>' +
-    '<button class="btn magenta" onclick="saleForm()">Sell Bottles</button></div>' +
-    dateFilterBar() +
-    '<div class="total-banner route-hero"><div class="label">Route \u00b7 '+esc(fmtDateDay(target))+
-      (target===todayStr()?' \u00b7 Today':'')+'</div>' +
-    '<div class="amount">'+(rs.total
-      ? rs.pending+' <small>left \u00b7 '+rs.total+' stops</small>'
-      : 'No stops')+'</div>' +
-    '<div class="small" style="opacity:.95"><b>'+rs.bottlesToTake+' bottles to take</b> \u00b7 '+
-      rs.done+' done'+(rs.skipped?' \u00b7 '+rs.skipped+' skipped':'')+
-      ' \u00b7 '+rs.emptiesWithPending+' empties with pending customers</div></div>' +
-    '<div class="route-stats">' +
-      '<div class="route-stat pending"><span class="k">Pending</span><span class="v">'+rs.pending+'</span><span class="s">stops left</span></div>' +
-      '<div class="route-stat done"><span class="k">Done</span><span class="v">'+rs.done+'</span><span class="s">'+rs.deliveredQty+' bottles delivered</span></div>' +
-      '<div class="route-stat bottles"><span class="k">Bottles to Take</span><span class="v">'+rs.bottlesToTake+'</span><span class="s">for pending stops</span></div>' +
-      '<div class="route-stat credit"><span class="k">Credit to Collect</span><span class="v">'+moneyShort(rs.creditToCollect)+'</span><span class="s">from pending stops</span></div>' +
-    '</div>' +
-    vehicleLoadNoteHtml(target) +
-    '<div class="actions" style="margin-bottom:9px">' +
-      '<button class="btn magenta pdf" onclick="routePdf(\'download\')">'+icon('pdf')+'Route List PDF</button>' +
-      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(routeWhatsAppHref(stops,target))+'">WhatsApp Route</a>' +
-    '</div>' +
-    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search route customers" placeholder="Search name, phone, area" value="'+esc(routeSearch)+'" oninput="routeSearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
-    (routeSearch?'<button class="btn ghost" onclick="routeSearch=\'\';render()">Clear</button>':'') + '</div>' +
-    '<div class="chips route-chips">' +
-      statusChip('all','All',rs.total)+statusChip('pending','Pending',rs.pending)+
-      statusChip('done','Done',rs.done)+statusChip('skipped','Skipped',rs.skipped) + '</div>' +
-    (areas.length>1
-      ? '<div class="chips route-chips"><button type="button" class="chip'+(!routeArea?' active':'')+'" onclick="routeArea=\'\';render()">All Areas</button>' +
-        areas.map(function(area){
-          return '<button type="button" class="chip'+(routeArea===area?' active':'')+'" data-area="'+esc(area)+
-            '" onclick="routeArea=this.dataset.area;render()">'+esc(area)+'</button>';
-        }).join('') + '</div>'
-      : '') +
-    (shown.length?groupsHtml
-      :stops.length
-        ? '<div class="empty"><div class="big">No stop matches</div>' +
-          '<button class="btn ghost" onclick="routeFilter=\'all\';routeArea=\'\';routeSearch=\'\';render()">Show Full Route</button></div>'
-        : '<div class="empty"><div class="big">No route customers for '+weekdayFull(target)+'</div>' +
-          'Customers with '+weekdayCode(target)+' or Every Day delivery will show here.' +
-          '<div class="actions" style="justify-content:center"><button class="btn magenta" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button>' +
-          '<button class="btn ghost" onclick="customerForm()">+ Add Customer</button></div></div>') +
-    '<details class="more-fields" style="margin-top:12px"><summary>More</summary><div class="actions">' +
-      '<button class="btn ghost" onclick="go(\'delivery\')">Today\u2019s Delivery</button>' +
-    '</div></details>';
-}
-function routePdf(mode){
-  var target=deliveryTargetDate(), stops=routeStopsFor(target), rs=routeSummary(stops);
-  deliverPdf({title:'Delivery Route List - '+weekdayFull(target),subtitle:fmtDateDay(target),
-    meta:[['Route Day',fmtDateDay(target)],['Stops',String(rs.total)],
-          ['Pending',String(rs.pending)],['Done',String(rs.done)],['Skipped',String(rs.skipped)],
-          ['Bottles to Take',String(rs.bottlesToTake)]],
-    head:['#','Customer','Area','Phone','Take','With Cust.','Coupons','Due / Advance','Status'],
-    widths:[0.35,1.9,1.1,1.05,0.55,0.75,0.75,1.05,0.8],
-    align:['right','left','left','left','right','right','right','right','left'],
-    rows:pdfRowsOrEmpty(stops.map(function(stop){
-      var c=stop.c;
-      return [stop.no,c.name+(c.address?' - '+c.address:''),stop.area,c.phone||'-',
-        stop.status==='done'?stop.saleQty:stop.qty,c.bottlesHeld||0,c.couponsRemaining||0,
-        balanceText(c),stop.status==='done'?'Done':stop.status==='skipped'?'Skipped':'Pending'];
-    }),9,'No route customers'),
-    note:'',
-    totals:[['Total Stops',String(rs.total)],['Pending',String(rs.pending)],
-            ['Bottles to Take',String(rs.bottlesToTake)],
-            ['Bottles Delivered',String(rs.deliveredQty)],
-            ['Credit to Collect (Pending)',money(rs.creditToCollect)]]},
-    'NahrAlFirdous-RouteList-'+target+'.pdf',mode);
-}
-
 /* ================= TODAY DELIVERY REMINDER (feature 12) =================
    Aaj ki delivery ek nazar me: kitni deliveries, kitni bottles,
    kitne pending — aur har pending customer ko ek tap WhatsApp
@@ -10403,7 +10179,7 @@ function remindAllSheet(){
         '</div></div>';
     }).join('') +
     '<a class="btn ghost block" target="_blank" rel="noopener" href="'+
-      esc(routeWhatsAppHref(stops,target))+'">Share Full List on WhatsApp</a>' +
+      esc(routeWhatsAppHref(stops,target))+'">Share Today\u2019s Delivery on WhatsApp</a>' +
     '<button class="btn ghost block" style="margin-top:9px" onclick="closeSheet()">Close</button>');
 }
 function deliveryReminderHtml(){
@@ -10498,7 +10274,6 @@ function deliveryReminderHtml(){
           areas.length+' area'+(areas.length===1?'':'s')+' today</small></span></span>' +
       '</div>' +
       '<div class="drem-hero-actions">' +
-        '<button type="button" class="drem-view-route" onclick="go(\'route\')">View Route \u2192</button>' +
         '<button type="button" class="drem-remind-all" onclick="remindAllSheet()">'+
           icon('alert')+'Remind All'+(rs.pending?' ('+rs.pending+')':'')+'</button>' +
       '</div></div>' +
@@ -10532,8 +10307,7 @@ function deliveryReminderHtml(){
           '<div class="actions" style="justify-content:center">' +
           '<button class="btn magenta" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button>' +
           '<button class="btn ghost" onclick="customerForm()">+ Add Customer</button></div></div>') +
-    '<button type="button" class="drem-route-btn" onclick="go(\'route\')">'+
-      icon('delivery')+'Open Today\u2019s Route \u2192</button>';
+    '';
 }
 
 /* ================= delivery / pending / skip ================= */
@@ -10563,12 +10337,12 @@ function deliveryHtml(){
     ' \u00b7 Coupons used '+sumBy(done,function(x){return x.couponUsed||0;})+
     ' \u00b7 Skipped '+skipped.length+' \u00b7 Pending ('+weekdayCode(target)+') '+pend.length+'</div></div>' +
     pdfButtons("deliveryPdf(",'Delivery PDF \u00b7 '+esc(r.short)) +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="go(\'route\')">Delivery Route List</button>' +
+    '<div class="actions" style="margin-bottom:9px">' +
     '<button class="btn ghost" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>' +
     '</details>' +
     '<div class="searchbar"><input id="list-search" type="search" aria-label="Search delivery customers" placeholder="Search" value="'+esc(deliverySearch)+'" oninput="deliverySearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
     (deliverySearch?'<button class="btn ghost" onclick="deliverySearch=\'\';render()">Clear</button>':'') + '</div>' +
-    '<div class="section-title">Route Customers \u00b7 '+esc(fmtDateDay(target))+' \u00b7 Pending '+pend.length+'</div>' +
+    '<div class="section-title">Pending Customers \u00b7 '+esc(fmtDateDay(target))+' \u00b7 Pending '+pend.length+'</div>' +
     (pendShown.length?pendShown.map(customerRow).join('')
       :deliverySearch&&pend.length
         ? '<div class="empty"><div class="big">No customer matches your search</div><button class="btn ghost" onclick="deliverySearch=\'\';render()">Clear Search</button></div>'
@@ -10612,7 +10386,7 @@ function pendingHtml(kind){
     '<p class="muted small">'+list.length+' customers'+(note?' \u00b7 '+esc(note):' \u00b7 '+esc(r.label))+'</p>' +
     pdfButtons("pendingPdf('"+kind+"',",title+' PDF \u00b7 '+esc(r.short)) +
     (list.length?list.map(function(c){return (c._reason?'<div class="note-box" style="margin-bottom:6px">Skip reason: '+esc(c._reason)+'</div>':'')+customerRow(c);}).join('')
-      :'<div class="empty"><div class="big">Nothing here</div><button class="btn magenta" onclick="go(\'route\')">Delivery Route List</button></div>');
+       :'<div class="empty"><div class="big">Nothing here</div><button class="btn magenta" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>');
 }
 function skipFormFull(customerId){
   var c=custById(customerId);
@@ -12330,11 +12104,11 @@ function smallBottleForm(kind,customerId){
         ? '<div class="cp-cust"><div style="min-width:0"><div class="nm">'+esc(cust.name)+'</div>' +
           '<div class="sb">'+(cust.area?esc(cust.area)+' \u00b7 ':'')+esc(balanceText(cust))+'</div></div>' +
           '<button type="button" class="btn ghost chg" onclick="smbPickCustomer()">Change</button></div>'
-        : '<div class="field"><label>Route Customer</label>' +
+        : '<div class="field"><label>Customer</label>' +
           '<button type="button" class="picker-btn" onclick="smbPickCustomer()" ' +
-          'aria-label="Pick route customer from list">' +
-          '<span style="min-width:0"><span class="pb-name" style="display:block">Pick Route Customer</span>' +
-          '<span class="pb-sub">Tap a name from the route list \u00b7 needed for Credit</span></span>' +
+          'aria-label="Pick customer from all customers list">' +
+          '<span style="min-width:0"><span class="pb-name" style="display:block">Pick Customer</span>' +
+          '<span class="pb-sub">Tap a name from all customers \u00b7 needed for Credit</span></span>' +
           '<span class="pb-right">\u203a</span></button></div>')) +
     (prods.length?'<div class="field"><label>Product</label><div class="smb-pick">' +
       prods.map(function(pr){ return pickBtn(pr.id,pr.name,isPur?pr.costPrice:pr.price,pr.id===selId); }).join('') +
@@ -12375,7 +12149,7 @@ function smallBottleForm(kind,customerId){
     var part=Math.max(0,Math.round((total-advUsed)*100)/100);
     var payText='';
     if(!isPur){
-      if(mode==='Credit'&&!cust) payText=' · Pick route customer for Credit';
+      if(mode==='Credit'&&!cust) payText=' · Pick a customer for Credit';
       else if(mode==='Credit') payText=' · Added to Due ('+cust.name+'): '+money(part);
       else payText=' · Cash to Take: '+money(part);
       if(advUsed>0.005) payText+=' · Advance used '+money(advUsed);
@@ -12395,7 +12169,7 @@ function smallBottleForm(kind,customerId){
     if(rate<=0){ toast('Enter price per bottle'); return; }
     var mode=isPur?'':(d.payMode==='Credit'?'Credit':'Cash');
     if(mode==='Credit'&&!cust){
-      toast('Pick a route customer first for Credit');
+      toast('Pick a customer first for Credit');
       smbPickCustomer(); return;
     }
     var saveBtn=document.getElementById('smb-save-btn');
@@ -14551,11 +14325,9 @@ function dashboardPdf(mode){
     'NahrAlFirdous-Dashboard-'+todayStr()+'.pdf',mode);
 }
 function homePdf(mode){
-  var r=dateRange(), routeTarget=deliveryTargetDate(), routeRs=routeSummary(routeStopsFor(routeTarget));
+  var r=dateRange();
   deliverPdf({title:'Home Summary',subtitle:r.label,
-    meta:[['Period',r.label],['Delivery Route List',fmtDateDay(routeTarget)],
-          ['Route Stops',String(routeRs.total)],['Route Pending',String(routeRs.pending)],
-          ['Route Done',String(routeRs.done)],['Bottles to Take',String(routeRs.bottlesToTake)]],
+    meta:[['Period',r.label],['All Customers',String(visibleCustomers().filter(function(c){return !c.deleted;}).length)]],
     head:['Item','Count / Amount'],widths:[3,1.6],align:['left','right'],
     rows:[['Daily Closing - Cash Remaining ('+r.short+')',money(dailyClosingStats().cashRemaining)],
           ['Average Rate ('+r.short+')',money(dailyClosingStats().averageRate)],
@@ -14681,8 +14453,8 @@ function deliveryPdf(mode){
     .concat(skipped.map(function(x){var c=custById(x.customerId);
       return [fmtDate(x.date),'Skipped',c?c.name:'',c?c.area||'-':'-',c?deliveryDaysLabel(c):'-','','',x.reason||''];}))
     .concat(pend.map(function(c){return [fmtDate(target),'Pending',c.name,c.area||'-',deliveryDaysLabel(c),'','',money(c.balance||0)];}));
-  deliverPdf({title:'Delivery / Sale - Route '+weekdayFull(target),subtitle:fmtDateDay(target)+' - '+r.label,
-    meta:[['Route Day',fmtDateDay(target)],['Period',r.label],
+  deliverPdf({title:'Delivery / Sale - '+weekdayFull(target),subtitle:fmtDateDay(target)+' - '+r.label,
+    meta:[['Delivery Day',fmtDateDay(target)],['Period',r.label],
           ['Scheduled ('+weekdayCode(target)+')',String(scheduled.length)],
           ['Pending ('+weekdayCode(target)+')',String(pend.length)],
           ['Delivered',String(done.length)],['Skipped',String(skipped.length)]],
@@ -14713,7 +14485,7 @@ function pendingPdf(kind,mode){
   }
   deliverPdf({title:title+(kind==='skipped'?'':' - '+weekdayFull(target)),
     subtitle:(kind==='skipped'?r.label:fmtDateDay(target)+' - '+r.label),
-    meta:[['Route Day',fmtDateDay(target)],['Period',r.label],['Customers',String(list.length)],
+    meta:[['Delivery Day',fmtDateDay(target)],['Period',r.label],['Customers',String(list.length)],
           ['Scheduled ('+weekdayCode(target)+')',String(scheduledCustomersFor(target).length)]],
     head:['Customer','Area','Delivery Days','Phone','Balance','Bottles','Note'],widths:[2,1.1,1.3,1.2,1,0.7,1.9],
     align:['left','left','left','left','right','right','left'],
@@ -16752,7 +16524,7 @@ function staffHtml(){
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Salesmen</h1>' +
     '<button class="btn magenta" onclick="staffForm()">+ Add Salesman</button></div>' +
     dateFilterBar() + pdfButtons("staffPdf(",'Salesmen PDF \u00b7 '+esc(r.short)) +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="go(\'route\')">Delivery Route List</button>' +
+    '<div class="actions" style="margin-bottom:9px">' +
     '<button class="btn ghost" onclick="go(\'beats\')">Areas &amp; Vehicles</button></div>' +
     (S.staff.length?S.staff.map(function(x){
       var salesMonth=sumBy(S.sales.filter(function(s){return s.salesman===x.name&&s.date.indexOf(month)===0;}),function(s){return s.total;});
