@@ -6014,6 +6014,165 @@ html[data-theme="dark"] .gg-daily tr td{background:transparent}
 html[data-theme="dark"] .gg-daily tr.alt td{background:#1B3D36}
 html[data-theme="dark"] .gg-daily tr.gg-total td{background:#04282A;color:#fff}
 html[data-theme="dark"] .gg-daily tr.gg-total td:last-child{color:#E8B48C}
+
+/* ===== Customers compact + professional (Jawad 2026-12-18) =====
+   Same colours, everything much smaller: slim hero, thin KPI strip,
+   small search/chips, customer card = head + ONE stats strip + one
+   compact action row. Covers Our Customers + Customers List. */
+.cl2-hero{padding:10px 12px 20px;border-radius:17px}
+.cl2-hero-top{gap:7px;flex-wrap:nowrap}
+.cl2-hero h1{font-size:20px;white-space:nowrap}
+.cl2-active{font-size:10.5px;padding:2px 8px}
+.cl2-add{min-height:38px;padding:7px 12px;font-size:13px;gap:4px}
+.cl2-add svg{width:15px;height:15px}
+.cl2-stats{margin-top:8px;border-radius:11px}
+.cl2-stat{padding:6px 9px}
+.cl2-stat .k{font-size:8.5px;gap:3px}
+.cl2-stat .k svg{width:11px;height:11px}
+.cl2-stat .v{font-size:16px;line-height:1.2;margin-top:0}
+.cl2-stat .v small{font-size:10px}
+.cl2-sheet{padding:9px 8px 4px;margin:-12px -2px 0;border-radius:17px}
+.cl2-search{border-radius:11px;padding:0 6px 0 10px;margin-bottom:7px}
+.cl2-search>svg{width:17px;height:17px}
+.cl2-search input{min-height:40px;font-size:14px}
+.cl2-clear{min-height:36px;font-size:12px;padding:6px}
+.cl2-chips{flex-wrap:nowrap;overflow-x:auto;gap:5px;margin-bottom:2px;padding-bottom:3px;
+  scrollbar-width:none}
+.cl2-chips::-webkit-scrollbar{display:none}
+.cl2-chip{flex:none;min-height:34px;padding:5px 10px;border-radius:9px;font-size:12.5px;gap:4px}
+.cl2-chip svg{width:13px;height:13px}
+.cl2-chip .n{font-size:10.5px;padding:1px 6px}
+.cl2-sortrow{margin:4px 2px 6px;gap:7px}
+.cl2-showing{font-size:11.5px}
+.cl2-sort{font-size:12px}
+.cl2-sort select{min-height:34px;padding:5px 2px;max-width:104px}
+.cl2-rate-link{display:flex;align-items:center;gap:5px;width:100%;text-align:left;
+  font-size:12px;font-weight:800;color:var(--emerald);padding:6px 2px;min-height:36px}
+.cl2-rate-link svg{width:14px;height:14px}
+.cl2-sheet .date-filter{padding:7px 9px;margin-bottom:7px;border-radius:12px}
+.cl2-sheet .df-row{display:flex;align-items:center;gap:8px}
+.cl2-sheet .df-showing{font-size:11px;flex:none}
+.cl2-sheet .df-chips{display:flex;flex:1;gap:5px}
+.cl2-sheet .df-chip{flex:1;min-height:34px;padding:5px 2px;font-size:12px}
+.cl2-sheet .more-fields{margin:2px 0 6px}
+.cl2-sheet .more-fields>summary{padding:7px 2px;min-height:36px;font-size:13px}
+.cl2-card{padding:9px 10px;margin-bottom:8px;border-radius:15px}
+.cl2-head{gap:9px}
+.cl2-ava{width:38px;height:38px;border-radius:11px;font-size:16px}
+.cl2-name{font-size:15px;line-height:1.2}
+.cl2-pay{font-size:11px;padding:2px 9px}
+.cl2-sub{font-size:12px;margin-top:2px;gap:4px}
+.cl2-sub svg{width:13px;height:13px}
+.cl2-sub2{margin-top:1px;gap:4px 12px}
+.cl2-wa{width:28px;height:28px}
+.cl2-wa svg{width:15px;height:15px}
+.cl2-tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:8px}
+.cl2-tiles2{grid-template-columns:1fr 1.6fr;gap:5px;margin-top:5px}
+.cl2-tile{border-radius:10px;padding:5px 3px;border-width:1px}
+.cl2-tile .k{font-size:8.5px;letter-spacing:.03em}
+.cl2-tile .v{font-size:14.5px;line-height:1.2;margin-top:1px}
+.cl2-tile .v.long{font-size:12px}
+.cl2-tile.last .v{font-size:12.5px}
+.cl2-actions,.cl2-actions3{margin-top:8px;gap:6px}
+.cl2-btn{min-height:40px;padding:6px 5px;border-radius:10px;font-size:13.5px}
+.cl2-btn small{font-size:10px}
+html[data-theme="dark"] .cl2-tile .k{color:#B9D8CF}
+html[data-theme="dark"] .cl2-tile.bottles .k{color:#8FE3D4}
+html[data-theme="dark"] .cl2-tile.dispenser .k{color:#F2C9A4}
+html[data-theme="dark"] .cl2-tile.credit .k{color:#C4D2CC}
+html[data-theme="dark"] .cl2-tile.coupons .k{color:#F0D9A8}
+html[data-theme="dark"] .cl2-tile.last .k{color:#8FE3D4}
+html[data-theme="dark"] .cl2-sub{color:#B9CFC8}
+
+/* ===== Coupon Book Report: SECOND compact pass (Jawad 2026-12-18) =====
+   Pehla pass kaafi nahi tha — hero slim strip, KPI ek patli strip,
+   donut chhota, customer card thin list row (~95px), remaining
+   prominent badge, recent activity patli rows. Same colours. */
+.cbook-hero{padding:8px 12px;border-radius:14px;margin-bottom:6px}
+.cbook-hero .biz{display:none}
+.cbook-hero h1{font-size:18px;margin:0;display:inline}
+.cbook-hero .sub{display:inline;font-size:11px;margin-left:8px}
+.cbook-pills{display:inline-flex;margin:6px 0 0;gap:5px;flex-wrap:wrap}
+.cbook-pill{padding:2px 8px;font-size:10.5px}
+.cbook-kpis{gap:5px;margin-bottom:6px}
+.cbook-kpi{border-radius:11px;padding:6px 8px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.cbook-kpi .ic{width:24px;height:24px;margin:0;flex:none}
+.cbook-kpi .ic svg{width:13px;height:13px}
+.cbook-kpi .k{font-size:9px;width:100%}
+.cbook-kpi .v{font-size:19px;line-height:1.1}
+.cbook-kpi .s{font-size:10px;line-height:1.25;flex:1;min-width:0}
+.cbook-issue{gap:5px;margin-bottom:6px}
+.cbook-issue .btn{min-height:40px;font-size:13px;border-radius:11px;padding:5px}
+.cbook-issue .btn svg{width:16px;height:16px}
+.cbook-issue small{font-size:10px}
+.cbook-card{border-radius:13px;padding:8px 10px;margin-bottom:6px}
+.cbook-donut-row{gap:12px}
+.cbook-donut{width:64px;height:64px}
+.cbook-donut .hole{width:42px;height:42px}
+.cbook-donut .hole b{font-size:13px}
+.cbook-donut .hole small{font-size:7.5px}
+.cbook-leg{padding:2.5px 0;font-size:12.5px}
+.cbook-leg .amt{font-size:12.5px}
+.cbook-asof{margin-top:5px;padding-top:5px;font-size:10.5px}
+.cbook-head{margin:8px 2px 5px}
+.cbook-head .t{font-size:15.5px}
+.cbook-book{border-radius:12px;padding:8px 10px;margin-bottom:6px}
+.cbook-book-top{gap:8px;align-items:center}
+.cbook-cover{width:28px;height:36px}
+.cbook-cover svg{width:14px;height:14px}
+.cbook-cover small{display:none}
+.cbook-book-main .nm{font-size:14px}
+.cbook-book-main .sb{font-size:11px;margin-top:1px;line-height:1.3}
+.cbook-bar{height:4px;margin-top:5px}
+.cbook-book-foot{margin-top:3px;font-size:10.5px}
+.cbook-left{flex:none;text-align:center;min-width:44px;border-radius:10px;padding:4px 6px;
+  background:#FEF3DC;border:1px solid #F0D9A8}
+.cbook-left b{display:block;font-size:19px;line-height:1.05;color:#8A5A00}
+.cbook-left small{display:block;font-size:9px;font-weight:800;letter-spacing:.05em;
+  text-transform:uppercase;color:#8A5A00}
+.cbook-left.low{background:#FDF0EE;border-color:#F0B8AC}
+.cbook-left.low b,.cbook-left.low small{color:#B42318}
+.cbook-left.zero{background:#F2F7F5;border-color:#DCE5E2}
+.cbook-left.zero b,.cbook-left.zero small{color:#71807B}
+.cbook-book .cpn-low-note{margin-top:5px;font-size:11px}
+.cbook-book .actions{margin-top:6px}
+.cbook-book .actions .btn{min-height:36px;font-size:12px}
+.cbook-act{padding:6px 0;gap:8px}
+.cbook-act .ic{width:26px;height:26px}
+.cbook-act .ic svg{width:13px;height:13px}
+.cbook-act .nm{font-size:13px}
+.cbook-act .sb{font-size:10.5px}
+.cbook-act .qty{font-size:14px}
+.cbook-act-acts{margin-top:5px;gap:5px}
+.cbook-act-acts .btn{min-height:36px;font-size:11.5px}
+.cbook-export{gap:5px;margin-bottom:6px}
+.cbook-export .btn{min-height:40px;font-size:13px;border-radius:11px}
+.cpn-history>summary{padding:8px 2px;font-size:13px;min-height:38px}
+html[data-theme="dark"] .cbook-left{background:#3A2E14;border-color:#8A6A3B}
+html[data-theme="dark"] .cbook-left b,html[data-theme="dark"] .cbook-left small{color:#F0D9A8}
+html[data-theme="dark"] .cbook-left.low{background:#3D1F1A;border-color:#8A4A3B}
+html[data-theme="dark"] .cbook-left.low b,html[data-theme="dark"] .cbook-left.low small{color:#FFB3A7}
+html[data-theme="dark"] .cbook-left.zero{background:#1B3D36;border-color:var(--line)}
+html[data-theme="dark"] .cbook-left.zero b,html[data-theme="dark"] .cbook-left.zero small{color:var(--muted)}
+html[data-theme="dark"] .cbook-book-main .sb,html[data-theme="dark"] .cbook-book-foot{color:#B9CFC8}
+
+.cl2-tiles6{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cl2-main .cl2-sub{display:inline-flex;margin-top:2px}
+.cl2-main .cl2-sub2{margin-left:10px}
+.cl2-card .actions{margin-top:7px;gap:6px}
+.cl2-card .actions .btn{min-height:38px;font-size:12.5px;padding:6px 8px;border-radius:10px}
+.cbook-book{padding:7px 10px}
+.cbook-book .actions{margin-top:5px}
+
+.cl2-sortrow{flex-wrap:nowrap}
+.cl2-showing{flex:none;max-width:34%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl2-sort{flex:1;min-width:0}
+.cl2-sort .easy-chips{flex-wrap:nowrap;overflow-x:auto;margin:0;scrollbar-width:none}
+.cl2-sort .easy-chips::-webkit-scrollbar{display:none}
+.cl2-sort .easy-chips .chip{flex:none;min-height:32px;padding:5px 9px;font-size:11.5px}
+.cl2-tile{padding:4px 3px}
+.cl2-tile .v{font-size:13.5px}
+.cbook-book .cpn-low-note{margin-top:3px;font-size:10.5px}
 </style>
 </head>
 <body>
@@ -11408,12 +11567,11 @@ function custTilesHtml(c,disp,credit,coupons,lastLabel){
     return '<div class="cl2-tile '+cls+'"><span class="k">'+label+'</span>' +
       '<span class="v'+(String(value).length>7?' long':'')+'">'+esc(value)+'</span></div>';
   }
-  return '<div class="cl2-tiles">' +
+  return '<div class="cl2-tiles cl2-tiles6">' +
     tile('bottles','Bottles',c.bottlesHeld||0) +
     tile('dispenser','Dispenser',disp) +
     tile('rate','Rate',moneyShort(c.rate)) +
     tile('credit'+creditCls,credit<0?'Advance':'Credit',moneyShort(Math.abs(credit))) +
-  '</div><div class="cl2-tiles2">' +
     tile('coupons','Coupons Left',coupons) +
     tile('last','Last Delivery',lastLabel||'No delivery yet') +
   '</div>';
@@ -12412,6 +12570,7 @@ function deliveryReminderHtml(){
       '<div class="drem-hero-actions">' +
         '<button type="button" class="drem-remind-all" onclick="remindAllSheet()">'+
           icon('alert')+'Remind All'+(rs.pending?' ('+rs.pending+')':'')+'</button>' +
+        '<button type="button" class="drem-remind-all" onclick="deliveryReminderPdf(\'download\')" aria-label="Delivery Reminder PDF">'+icon('pdf')+'PDF</button>' +
       '</div></div>' +
     '<div class="drem-stats">' +
       '<div class="drem-stat"><span class="ic em">'+icon('bottle')+'</span>' +
@@ -13171,13 +13330,11 @@ function couponsHtml(){
         '<span class="cbook-status '+status[0]+'">\u25cf '+status[1]+'</span></div>' +
         '<span class="sb">Issued '+fmtCount(x.issued)+' \u00b7 Used '+fmtCount(x.used)+
         ' \u00b7 Remaining <b>'+fmtCount(x.remaining)+'</b>'+
-        (x.free?' \u00b7 '+fmtCount(x.free)+' free':'')+'</span>' +
+        (x.free?' \u00b7 '+fmtCount(x.free)+' free':'')+
+        ' \u00b7 '+pct+'% used'+(c.area?' \u00b7 '+esc(c.area):'')+' \u00b7 Rate '+money(c.rate)+'</span>' +
         '<span class="cbook-bar"><i style="width:'+pct+'%"></i></span>' +
-        '<div class="cbook-book-foot"><span class="pct">'+pct+'% used</span>' +
-        '<span>'+(c.area?esc(c.area)+' \u00b7 ':'')+'Rate '+money(c.rate)+'</span></div>' +
-        '</div></div>' +
-        (x.remaining>0&&x.remaining<=5?'<div class="cpn-low-note">\u26a0 Coupons finishing soon \u2014 only '+fmtCount(x.remaining)+' left</div>'
-          :x.remaining<=0?'<div class="cpn-low-note" style="color:var(--muted)">Coupons finished \u2014 issue a new book</div>':'') +
+        '</div><div class="cbook-left'+(x.remaining<=0?' zero':x.remaining<=5?' low':'')+'"><b>'+fmtCount(x.remaining)+'</b><small>left</small></div></div>' +
+        (x.remaining>0&&x.remaining<=5?'<div class="cpn-low-note">\u26a0 Finishing soon \u2014 only '+fmtCount(x.remaining)+' left</div>':'') +
         '<div class="actions"><button class="btn issue" onclick="couponForm(\''+c.id+'\')">'+icon('plus')+'Issue Coupons</button>' +
         '<button class="btn danger cp-del" onclick="showCustomerCouponEntries(\''+c.id+'\')" aria-label="Delete coupon entry for '+esc(c.name)+'">'+icon('trash')+'Delete</button>' +
         '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Customer</button></div></div>';
@@ -16188,27 +16345,24 @@ function pdfText(s){
     .replace(/[^\x20-\x7E]/g,'').replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)');
 }
 function buildPdf(doc, logo){
-  /* doc: {title, subtitle, meta:[[k,v]..], head:[], rows:[[]], widths:[fractions], totals:[[k,v]..], note}
-     Design 1 (Jawad's first pick, restored at his request): deep emerald
-     header band with a gold wave edge, logo in a gold ring with the gold
-     serif business name under it, big gold serif title with ornament and
-     italic subtitle, date / contact / TRN stacked at the right, details
-     listed under the header, emerald table head with gold text and gold
-     grid lines, final total in an emerald-and-gold pill, "Pure Water.
-     Pure Life." closing line, emerald footer band with page numbers.
-     Every PDF in the app is made here, so every PDF gets this design. */
-  var W=doc.landscape?842:595,H=doc.landscape?595:842,M=42,CW=W-M*2;
-  var EM='#04382E',EM2='#0A5C46',GOLD='#C9A227',GOLDL='#E3C565',GOLDD='#9A7B1E',
-      CREAM='#FDFBF4',PAPER='#FFFFFF',INK='#17352E',MUTED='#718078',GRID='#DCC691',
-      ALT='#F7F2E2',BLUE='#1E9BD8';
+  /* doc: {title, subtitle, meta:[[k,v]..], head:[], rows:[[]],
+     widths:[fractions], align:[], totals:[[k,v]..], note, landscape}
+     UNIFIED DESIGN (Jawad 2026-12-18): har PDF Daily Closing PDF
+     jaisa — deep teal header band (logo + business + title), copper
+     accent line, light-teal KPI boxes (meta) copper top edge ke
+     saath, teal numbered section header, copper table head, patli
+     alternating rows, bold naam/aakhri column, dark-teal total bar
+     gold-light amount ke saath, neeche sirf chhota page number.
+     Content/columns/totals har document ke apne hi rehte hain —
+     sirf design ek hai. Wide table (>=7 column) khud landscape. */
+  var head=doc.head&&doc.head.length?doc.head:(doc.rows&&doc.rows.length?['Details']:[]);
+  var landscape=!!doc.landscape||head.length>=7;
+  var W=landscape?842:595,H=landscape?595:842,M=36,CW=W-M*2;
+  var TEAL='#063B3B',TEAL2='#0A5C5C',COPPER='#B87333',COPPERL='#E8B48C',
+      COPPERD='#9A5A24',INK='#14312F',MUTED='#62706C',ALT='#EFF5F2',
+      KPIBG='#E4F0EE',KPIBD='#C8DDD8',GRID='#D8C9B4',ROWLN='#E7EFEA',
+      WHITE='#FFFFFF',SUBTX='#CDE6E1';
   var pages=[], ops=[], y=0;
-  function rgb(hex){ var n=parseInt(hex.slice(1),16); return (((n>>16)&255)/255).toFixed(3)+' '+(((n>>8)&255)/255).toFixed(3)+' '+((n&255)/255).toFixed(3); }
-  function Y(yy){ return (H-yy).toFixed(1); }
-  /* Real per-letter widths (Helvetica / Helvetica-Bold / Times), so
-     "does it fit?" is answered honestly - the old average width let
-     wide words overflow and forced the '..' cuts Jawad complained
-     about. Nothing in a PDF is shortened any more: text wraps to
-     the next line, or shrinks a little, but it always shows whole. */
   var CHARW={
     F1:{a:.556,b:.556,c:.5,d:.556,e:.556,f:.278,g:.556,h:.556,i:.222,j:.222,k:.5,l:.222,m:.833,n:.556,o:.556,p:.556,q:.556,r:.333,s:.5,t:.278,u:.556,v:.5,w:.722,x:.5,y:.5,z:.5,
         A:.667,B:.667,C:.722,D:.722,E:.667,F:.611,G:.778,H:.722,I:.278,J:.5,K:.667,L:.556,M:.833,N:.722,O:.778,P:.667,Q:.778,R:.722,S:.667,T:.611,U:.722,V:.667,W:.944,X:.667,Y:.667,Z:.611},
@@ -16271,202 +16425,132 @@ function buildPdf(doc, logo){
     if(cur||!lines.length) lines.push(cur);
     return lines;
   }
+
+  function rgb(hex){ var n=parseInt(hex.slice(1),16);
+    return (((n>>16)&255)/255).toFixed(3)+' '+(((n>>8)&255)/255).toFixed(3)+' '+((n&255)/255).toFixed(3); }
+  function Y(yy){ return (H-yy).toFixed(1); }
   function text(x,yy,str,size,font,color,align,tracking){
     var w=textW(str,size,font,tracking);
     var tx=align==='right'?x-w:align==='center'?x-w/2:x;
     ops.push(rgb(color||INK)+' rg BT /'+font+' '+size+' Tf '+(tracking||0).toFixed(2)+' Tc '+
       tx.toFixed(1)+' '+Y(yy)+' Td ('+pdfText(str)+') Tj ET');
   }
-  function rect(x,yy,w,h,color){ ops.push(rgb(color)+' rg '+x.toFixed(1)+' '+Y(yy+h)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f'); }
+  function rect(x,yy,w,h,color){
+    ops.push(rgb(color)+' rg '+x.toFixed(1)+' '+Y(yy+h)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f');
+  }
   function line(x1,y1,x2,y2,color,width){
-    ops.push(rgb(color||GRID)+' RG '+(width||0.8)+' w '+x1.toFixed(1)+' '+Y(y1)+' m '+x2.toFixed(1)+' '+Y(y2)+' l S');
+    ops.push(rgb(color||GRID)+' RG '+(width||0.7)+' w '+x1.toFixed(1)+' '+Y(y1)+
+      ' m '+x2.toFixed(1)+' '+Y(y2)+' l S');
   }
-  function rrPath(x,yy,w,h,r){
-    var k=r*0.5523;
-    return x+r+' '+Y(yy)+' m '+(x+w-r)+' '+Y(yy)+' l '+(x+w-r+k).toFixed(1)+' '+Y(yy)+' '+(x+w)+' '+Y(yy+r-k)+' '+(x+w)+' '+Y(yy+r)+
-      ' c '+(x+w)+' '+Y(yy+h-r)+' l '+(x+w)+' '+Y(yy+h-r+k)+' '+(x+w-r+k).toFixed(1)+' '+Y(yy+h)+' '+(x+w-r)+' '+Y(yy+h)+
-      ' c '+(x+r)+' '+Y(yy+h)+' l '+(x+r-k).toFixed(1)+' '+Y(yy+h)+' '+x+' '+Y(yy+h-r+k)+' '+x+' '+Y(yy+h-r)+
-      ' c '+x+' '+Y(yy+r)+' l '+x+' '+Y(yy+r-k)+' '+(x+r-k).toFixed(1)+' '+Y(yy)+' '+(x+r)+' '+Y(yy)+' c h';
-  }
-  function circlePath(cx,cy,r){
-    var k=r*0.5523;
-    return cx+' '+Y(cy-r)+' m '+(cx+k).toFixed(1)+' '+Y(cy-r)+' '+(cx+r)+' '+Y(cy-k)+' '+(cx+r)+' '+Y(cy)+
-      ' c '+(cx+r)+' '+Y(cy+k)+' '+(cx+k).toFixed(1)+' '+Y(cy+r)+' '+cx+' '+Y(cy+r)+
-      ' c '+(cx-k).toFixed(1)+' '+Y(cy+r)+' '+(cx-r)+' '+Y(cy+k)+' '+(cx-r)+' '+Y(cy)+
-      ' c '+(cx-r)+' '+Y(cy-k)+' '+(cx-k).toFixed(1)+' '+Y(cy-r)+' '+cx+' '+Y(cy-r)+' c';
-  }
-  function diamond(cx,cy,r,color){
-    ops.push(rgb(color)+' rg '+cx.toFixed(1)+' '+Y(cy-r)+' m '+(cx+r).toFixed(1)+' '+Y(cy)+' l '+
-      cx.toFixed(1)+' '+Y(cy+r)+' l '+(cx-r).toFixed(1)+' '+Y(cy)+' l h f');
-  }
-  function ornament(cx,cy,half,color){
-    line(cx-half,cy,cx-12,cy,color||GOLD,0.9); line(cx+12,cy,cx+half,cy,color||GOLD,0.9);
-    diamond(cx,cy,4.5,GOLDL); diamond(cx-9,cy,2,GOLD); diamond(cx+9,cy,2,GOLD);
-  }
-  function dropBadge(cx,cy,r){
-    ops.push(rgb(PAPER)+' rg '+circlePath(cx,cy,r)+' f');
-    ops.push(rgb(GOLD)+' RG 1.2 w '+circlePath(cx,cy,r)+' S');
-    var d=r*0.58;
-    ops.push(rgb(BLUE)+' rg '+cx+' '+Y(cy-d)+' m '+(cx+d*0.95).toFixed(1)+' '+Y(cy-d*0.05)+' '+
-      (cx+d*0.78).toFixed(1)+' '+Y(cy+d*0.8)+' '+cx+' '+Y(cy+d)+' c '+(cx-d*0.78).toFixed(1)+' '+Y(cy+d*0.8)+' '+
-      (cx-d*0.95).toFixed(1)+' '+Y(cy-d*0.05)+' '+cx+' '+Y(cy-d)+' c h f');
-    ops.push('1 1 1 rg '+circlePath(cx-d*0.32,cy+d*0.28,d*0.2)+' f');
-  }
-  /* emerald header band with the gold wave bottom edge (design 1) */
-  var bandL=doc.landscape?126:172, bandR=doc.landscape?104:138;
-  function wavePath(dy){
-    return '0 '+Y(bandL+dy)+' m '+(W*0.34).toFixed(1)+' '+Y(bandL+20+dy)+' '+(W*0.58).toFixed(1)+' '+
-      Y(bandR-24+dy)+' '+W+' '+Y(bandR+dy)+' c';
+  function tealBar(x,yy,w,h){
+    var stops=[[14,107,98],[10,92,92],[8,74,74],[6,59,59],[6,59,59]];
+    var seg=28,sw=w/seg;
+    for(var i=0;i<seg;i++){
+      var t=i/(seg-1)*4,lo=Math.min(3,Math.floor(t)),f=t-lo;
+      var c=[0,1,2].map(function(k){return Math.round(stops[lo][k]+(stops[lo+1][k]-stops[lo][k])*f);});
+      ops.push((c[0]/255).toFixed(3)+' '+(c[1]/255).toFixed(3)+' '+(c[2]/255).toFixed(3)+
+        ' rg '+(x+i*sw).toFixed(1)+' '+Y(yy+h)+' '+(sw+0.6).toFixed(1)+' '+h.toFixed(1)+' re f');
+    }
   }
   function header(){
-    rect(0,0,W,H,CREAM);
-    ops.push(rgb(EM)+' rg 0 '+Y(0)+' m '+W+' '+Y(0)+' l '+W+' '+Y(bandR)+' l '+
-      (W*0.58).toFixed(1)+' '+Y(bandR-24)+' '+(W*0.34).toFixed(1)+' '+Y(bandL+20)+' 0 '+Y(bandL)+' c h f');
-    ops.push(rgb(GOLD)+' RG 2.2 w '+wavePath(0)+' S');
-    ops.push(rgb(GOLDL)+' RG 0.8 w '+wavePath(7)+' S');
-    diamond(W*0.90,30,3,GOLDL); diamond(W*0.94,52,2,GOLD); diamond(W*0.86,58,1.8,GOLD);
-    /* logo in a gold ring + gold serif name under it */
-    var logoD=doc.landscape?68:92, logoCx=doc.landscape?M+46:M+62, logoCy=doc.landscape?48:68;
+    rect(0,0,W,H,WHITE);
+    rect(0,0,W,78,TEAL); rect(0,78,W,3,COPPER);
     if(logo){
-      var r=logoD/2;
-      ops.push('q '+circlePath(logoCx,logoCy,r)+' W n');
-      ops.push(logoD+' 0 0 '+logoD+' '+(logoCx-r)+' '+Y(logoCy+r)+' cm /Im1 Do Q');
-      ops.push(rgb(GOLD)+' RG 1.8 w '+circlePath(logoCx,logoCy,r)+' S');
-      ops.push(rgb(GOLDL)+' RG 0.7 w '+circlePath(logoCx,logoCy,r+3.5)+' S');
-    }else{
-      dropBadge(logoCx,logoCy,logoD/2);
-    }
-    var biz=String(S.settings.business||'Nahr Al Firdous').toUpperCase();
-    var nameY=doc.landscape?100:134;
-    var nameSize=fitSize(biz,doc.landscape?168:196,doc.landscape?12.5:15,'F3',0.3,8);
-    text(logoCx,nameY,biz,nameSize,'F3',GOLDL,'center',0.3);
-    var dwY=nameY+(doc.landscape?14:16);
-    text(logoCx,dwY,'DRINKING WATER',7,'F2','#FFF8E7','center',2.4);
-    line(logoCx-92,dwY-2.5,logoCx-70,dwY-2.5,GOLD,0.9);
-    line(logoCx+70,dwY-2.5,logoCx+92,dwY-2.5,GOLD,0.9);
-    /* date / contact / TRN stacked at the right of the band */
-    var stack=[['Date',fmtDate(todayStr())]];
-    if(S.settings.phone) stack.push(['Contact',S.settings.phone]);
-    if(S.settings.trn) stack.push(['TRN',S.settings.trn]);
-    var sx=W-M-104, sy=doc.landscape?30:46, sGap=doc.landscape?24:31;
-    stack.forEach(function(pair,i){
-      var yy=sy+i*sGap;
-      diamond(sx-10,yy-3,2.6,GOLDL);
-      text(sx,yy,pair[0].toUpperCase()+':',7.5,'F2',GOLDL,'left',1);
-      text(sx,yy+13,pair[1],fitSize(pair[1],104,10,'F2',0,7),'F2','#FFFFFF');
-    });
-    /* big gold serif title, ornament, italic subtitle */
-    var title=String(doc.title||'').toUpperCase();
-    var zoneL=doc.landscape?196:200, zoneR=sx-24;
-    var titleCx=(zoneL+zoneR)/2, avail=zoneR-zoneL;
-    var tSize=fitSize(title,avail,doc.landscape?31:33,'F3',0.4,12);
-    var titleY=doc.landscape?60:78;
-    text(titleCx,titleY,title,tSize,'F3',GOLDL,'center',0.4);
-    ornament(titleCx,titleY+16,Math.min(76,avail/2-6));
-    if(doc.subtitle){
-      var subSize=fitSize(doc.subtitle,avail,12.5,'F4',0,9.5);
-      if(textW(doc.subtitle,subSize,'F4')<=avail){
-        text(titleCx,titleY+38,doc.subtitle,subSize,'F4','#FFF8E7','center');
-      }else{
-        /* long subtitle: whole, on two lines, never cut */
-        wrapText(doc.subtitle,avail,10.5,'F4').forEach(function(ln,li){
-          text(titleCx,titleY+32+li*14,ln,10.5,'F4','#FFF8E7','center');
-        });
-      }
-    }
-    /* details under the header, label : value in columns */
-    y=bandL+(doc.landscape?30:36);
-    var items=(doc.meta||[]).slice();
-    if(items.length){
-      var cols=doc.landscape?3:2, gap=20;
-      var colW=(CW-gap*(cols-1))/cols;
-      /* Label and value both whole: the value shrinks a little to
-         stay on one line, and only wraps (growing its row) when
-         even that is not enough - e.g. the Filter line. */
-      var cells=items.map(function(pair){
-        var lab=String(pair[0]).toUpperCase()+':', val=String(pair[1]==null?'':pair[1]);
-        var labSize=fitSize(lab,colW*0.62,8.5,'F2',0.6,6.5);
-        var lw=textW(lab,labSize,'F2',0.6)+9;
-        var availV=colW-lw, valSize=fitSize(val,availV,10.5,'F2',0,8.5), lines, below=false;
-        if(textW(val,valSize,'F2')<=availV){ lines=[val]; }
-        else if(availV>=70){ valSize=9.5; lines=wrapText(val,availV,valSize,'F2'); }
-        else{ below=true; valSize=9.5; lines=wrapText(val,colW,valSize,'F2'); }
-        var h=(below?13:0)+(lines.length-1)*12+19;
-        return {lab:lab,labSize:labSize,lw:lw,lines:lines,valSize:valSize,below:below,h:h};
+      ops.push('q 34 0 0 34 '+M+' '+Y(64)+' cm /Im1 Do Q');
+      ops.push(rgb(COPPER)+' RG 1.4 w '+M+' '+Y(64)+' 34 34 re S');
+    }else rect(M,30,34,34,TEAL2);
+    var bizBase=String(S.settings.business||'Nahr Al Firdous').replace(/\s*Drinking Water\s*$/i,'');
+    var biz=bizBase+' Drinking Water — '+(doc.title||'Report');
+    var rightW=landscape?330:0;
+    text(M+42,landscape?44:40,biz,fitSize(biz,CW-42-rightW,14,'F2',0,9),'F2',WHITE);
+    var sub=String(doc.subtitle||fmtDate(todayStr())).toUpperCase();
+    text(M+42,landscape?58:54,sub,fitSize(sub,CW-42-rightW,8,'F2',1.4,6),'F2',COPPERL,'left',1.4);
+    var metaLine='Date '+fmtDate(todayStr())+'  ·  All amounts in AED';
+    if(S.settings.phone) metaLine+='  ·  '+S.settings.phone;
+    if(S.settings.trn) metaLine+='  ·  TRN '+S.settings.trn;
+    if(landscape) text(W-M,52,metaLine,fitSize(metaLine,rightW,9,'F1',0,6.5),'F1',SUBTX,'right');
+    else text(M+42,68,metaLine,fitSize(metaLine,CW-42,8,'F1',0,6.5),'F1',SUBTX);
+    y=92;
+  }
+  function kpiBoxes(){
+    var items=(doc.meta||[]).filter(function(p){return p&&String(p[1]==null?'':p[1])!=='';});
+    if(!items.length) return;
+    var cols=items.length<=4?items.length:(landscape?4:2);
+    var gap=8,kw=(CW-gap*(cols-1))/cols,kh=42;
+    for(var r0=0;r0<items.length;r0+=cols){
+      if(y+kh>H-40){ pages.push(ops); ops=[]; header(); }
+      items.slice(r0,r0+cols).forEach(function(pair,i){
+        var kx=M+i*(kw+gap);
+        rect(kx,y,kw,kh,KPIBG); rect(kx,y,kw,3.5,COPPER);
+        ops.push(rgb(KPIBD)+' RG 0.7 w '+kx.toFixed(1)+' '+Y(y+kh)+' '+kw.toFixed(1)+' '+kh+' re S');
+        var label=String(pair[0]).toUpperCase();
+        text(kx+9,y+15,label,fitSize(label,kw-16,7.5,'F2',0.6,5.5),'F2',COPPERD,'left',0.6);
+        var val=String(pair[1]==null?'':pair[1]);
+        var vsize=fitSize(val,kw-16,12.5,'F2',0,8);
+        if(textW(val,vsize,'F2')<=kw-16){
+          text(kx+9,y+33,val,vsize,'F2',TEAL);
+        }else{
+          wrapText(val,kw-16,9.5,'F2').slice(0,2).forEach(function(ln,li){
+            text(kx+9,y+27+li*11,ln,9.5,'F2',TEAL);
+          });
+        }
       });
-      for(var r0=0;r0<cells.length;r0+=cols){
-        var rowCells=cells.slice(r0,r0+cols);
-        var rowH=Math.max.apply(null,rowCells.map(function(c){return c.h;}));
-        rowCells.forEach(function(c,ci){
-          var x=M+ci*(colW+gap);
-          text(x,y,c.lab,c.labSize,'F2',GOLDD,'left',0.6);
-          var vx=c.below?x:x+c.lw, vy=y+(c.below?13:0);
-          c.lines.forEach(function(ln,li){ text(vx,vy+li*12,ln,c.valSize,'F2',INK); });
-          line(x,y+rowH-13,x+colW,y+rowH-13,GRID,0.5);
-        });
-        y+=rowH;
-      }
-      y+=14;
+      y+=kh+8;
     }
+    y+=2;
   }
-  function footer(pageNo,totalPages){
-    rect(0,H-32,W,32,EM);
-    line(0,H-32,W,H-32,GOLD,1.6);
-    dropBadge(M+2,H-16,10);
-    var footLine=String(S.settings.business||'Nahr Al Firdous').toUpperCase()+'  -  DRINKING WATER';
-    text(M+20,H-12,footLine,fitSize(footLine,CW-120,8.5,'F3',1,6.5),'F3',GOLDL,'left',1);
-    text(W-M,H-12,'Page '+pageNo+' of '+totalPages,8.5,'F1','#FFF8E7','right');
-  }
-  function newPage(withHead){ pages.push(ops); ops=[]; header(); if(withHead!==false) tableHead(); }
-  var colX=[], colW=[];
-  var head=doc.head&&doc.head.length?doc.head:(doc.rows&&doc.rows.length?['Details']:[]);
+  var colX=[],colW=[];
   if(head.length){
     var widths=doc.widths||head.map(function(){return 1/head.length;});
-    var sum=widths.reduce(function(a,b){return a+b;},0), x=M;
+    var sum=widths.reduce(function(a,b){return a+b;},0),x=M;
     widths.forEach(function(w,i){ colW[i]=CW*w/sum; colX[i]=x; x+=colW[i]; });
   }
-  /* Wide tables (Customers List has 11 columns) get a slightly
-     smaller font so more fits whole on one line; whatever still
-     does not fit wraps and the row grows - never '..' again. */
-  var bodySize=head.length>=10?8:head.length>=8?8.5:9.5;
-  var headSize=head.length>=10?7.5:head.length>=8?8:9;
-  var headTrack=head.length>=8?0.25:0.8;
+  var bodySize=head.length>=10?7.5:head.length>=8?8:8.5;
+  var headSize=head.length>=10?7:7.5;
   function cellX(i,align){
-    return align==='left'?colX[i]+7:align==='center'?colX[i]+colW[i]/2:colX[i]+colW[i]-7;
+    return align==='left'?colX[i]+5:align==='center'?colX[i]+colW[i]/2:colX[i]+colW[i]-5;
+  }
+  function sectionBar(continued){
+    tealBar(M,y,CW,25);
+    line(M,y+25,M+CW,y+25,COPPER,2);
+    text(M+9,y+17,'01',11.5,'F2',COPPERL);
+    var title=String(doc.title||'Details').toUpperCase()+(continued?' (CONTINUED)':'');
+    var right=(doc.rows?doc.rows.length:0)+' RECORD'+((doc.rows&&doc.rows.length===1)?'':'S');
+    var rightW=textW(right,8,'F2',0.8)+16;
+    text(M+32,y+12,title,fitSize(title,CW-42-rightW,10,'F2',0,7),'F2',WHITE);
+    if(doc.subtitle) text(M+32,y+21.5,String(doc.subtitle),
+      fitSize(doc.subtitle,CW-42-rightW,7.5,'F1',0,6),'F1',SUBTX);
+    text(M+CW-9,y+16,right,8,'F2',COPPERL,'right',0.8);
+    y+=25;
   }
   function tableHead(){
     if(!head.length) return;
     var cells=head.map(function(h,i){
-      var label=String(h).toUpperCase(), avail=colW[i]-12, size=headSize;
-      label.split(' ').forEach(function(word){
-        size=Math.min(size,fitSize(word,avail,headSize,'F2',headTrack,5.5));
-      });
-      return {lines:wrapText(label,avail,size,'F2',headTrack),size:size};
+      var label=String(h).toUpperCase(),avail=colW[i]-10;
+      return wrapText(label,avail,headSize,'F2',0.4).slice(-2);
     });
-    var maxLines=Math.max.apply(null,cells.map(function(c){return c.lines.length;}));
-    var hh=Math.max(26,maxLines*11+13), r=7;
-    ops.push(rgb(EM)+' rg '+M+' '+Y(y+hh)+' m '+M+' '+Y(y+r)+' l '+M+' '+Y(y)+' '+(M+r*0.55)+' '+Y(y)+' '+(M+r)+' '+Y(y)+
-      ' c '+(W-M-r)+' '+Y(y)+' l '+(W-M-r*0.55)+' '+Y(y)+' '+(W-M)+' '+Y(y)+' '+(W-M)+' '+Y(y+r)+
-      ' c '+(W-M)+' '+Y(y+hh)+' l h f');
-    line(M,y+hh,W-M,y+hh,GOLD,1.6);
-    cells.forEach(function(c,i){
+    var maxLines=Math.max.apply(null,cells.map(function(c){return c.length;}));
+    var hh=maxLines*8+7;
+    cells.forEach(function(lines,i){
       var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
-      var firstY=y+hh/2-(c.lines.length-1)*5.5+3.5;
-      c.lines.forEach(function(ln,li){
-        text(cellX(i,align),firstY+li*11,ln,c.size,'F2',GOLDL,align,headTrack);
+      lines.forEach(function(ln,li){
+        text(cellX(i,align),y+hh-4-(lines.length-1-li)*8,ln,headSize,'F2',COPPERD,align,0.4);
       });
     });
     y+=hh;
+    line(M,y,M+CW,y,GRID,0.8);
   }
-  header(); tableHead();
+  function newTablePage(){
+    pages.push(ops); ops=[]; header(); sectionBar(true); tableHead();
+  }
+  header(); kpiBoxes();
+  if(head.length){ sectionBar(false); tableHead(); }
   (doc.rows||[]).forEach(function(row,ri){
     var cells=row.map(function(cell,i){
       if(colX[i]==null) return null;
-      var s=String(cell==null?'':cell), avail=colW[i]-12, size=bodySize, lines=null;
+      var s=String(cell==null?'':cell),avail=colW[i]-10,size=bodySize,lines=null;
       if(textW(s,bodySize,'F1')>avail&&s.length<=22){
-        /* short values (AED 5.00, a phone, a date) shrink a touch
-           and stay whole on one line instead of breaking in two */
-        var shrunk=fitSize(s,avail,bodySize,'F1',0,7);
+        var shrunk=fitSize(s,avail,bodySize,'F1',0,6.5);
         if(textW(s,shrunk,'F1')<=avail){ size=shrunk; lines=[s]; }
       }
       if(!lines) lines=wrapText(s,avail,bodySize,'F1');
@@ -16474,95 +16558,71 @@ function buildPdf(doc, logo){
     });
     var maxLines=1;
     cells.forEach(function(c){ if(c) maxLines=Math.max(maxLines,c.lines.length); });
-    var lineH=bodySize+3, rowH=Math.max(21,maxLines*lineH+9);
-    if(y+rowH>H-52){ newPage(); }
-    rect(M,y,CW,rowH,ri%2===1?ALT:PAPER);
+    var rowH=Math.max(14.5,maxLines*10+4);
+    if(y+rowH>H-34) newTablePage();
+    if(ri%2===0) rect(M,y,CW,rowH,ALT);
     cells.forEach(function(c,i){
       if(!c) return;
       var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
-      var firstY=y+rowH/2-(c.lines.length-1)*lineH/2+bodySize*0.36;
+      var bold=(i===0||i===row.length-1);
       c.lines.forEach(function(ln,li){
-        text(cellX(i,align),firstY+li*lineH,ln,c.size,'F1',INK,align);
+        text(cellX(i,align),y+rowH/2+(li-(c.lines.length-1)/2)*10+3,ln,c.size,
+          bold?'F2':'F1',bold?TEAL:INK,align);
       });
     });
     y+=rowH;
-    line(M,y,W-M,y,GRID,0.7);
-    colX.forEach(function(cx2,i){ if(i>0) line(cx2,y-rowH,cx2,y,GRID,0.5); });
-    line(M,y-rowH,M,y,GRID,0.7); line(W-M,y-rowH,W-M,y,GRID,0.7);
+    line(M,y,M+CW,y,ROWLN,0.5);
   });
   if(doc.totals&&doc.totals.length){
-    y+=14;
-    var bw=Math.min(doc.landscape?400:344,CW*0.82), bx=W-M-bw, pad=15;
-    /* Labels wrap whole and the row grows; a long value shrinks. */
-    var totalRows=doc.totals.map(function(t,i){
-      var last=i===doc.totals.length-1, val=String(t[1]);
-      var valFont=last?'F3':'F2';
-      var valSize=fitSize(val,bw*0.52,last?14:10.5,valFont,0,last?9.5:8);
-      var vw=textW(val,valSize,valFont);
-      var labAvail=Math.max(80,bw-pad*2-vw-16);
-      var lab=last?String(t[0]).toUpperCase():String(t[0]);
-      var lines=wrapText(lab,labAvail,last?10.5:10,last?'F2':'F1',last?0.5:0);
-      var h=last?Math.max(32,lines.length*13+16):Math.max(21,lines.length*12+9);
-      return {last:last,val:val,valSize:valSize,valFont:valFont,vw:vw,lines:lines,h:h};
-    });
-    var boxH=totalRows.reduce(function(a,r){return a+r.h;},0);
-    if(y+boxH>H-56){ newPage(false); }
-    var ty=y;
-    totalRows.forEach(function(r){
-      if(r.last){
-        /* final total: emerald pill with gold edge (design 1) */
-        ops.push(rgb(EM)+' rg '+rrPath(bx,ty,bw,r.h,9)+' f');
-        ops.push(rgb(GOLD)+' RG 1.2 w '+rrPath(bx,ty,bw,r.h,9)+' S');
-        var firstY=ty+r.h/2-(r.lines.length-1)*6.5+4;
-        r.lines.forEach(function(ln,li){
-          text(bx+pad,firstY+li*13,ln,10.5,'F2',GOLDL,'left',0.5);
+    y+=8;
+    doc.totals.forEach(function(t,i){
+      var last=i===doc.totals.length-1;
+      var label=String(t[0]),val=String(t[1]==null?'':t[1]);
+      var valW=Math.min(CW*0.42,textW(val,last?12:9.5,'F2')+24);
+      var labLines=wrapText(label,CW-valW-24,last?9.5:8.5,'F2');
+      var h=last?Math.max(22,labLines.length*11+9):Math.max(16,labLines.length*10+5);
+      if(y+h>H-34){ pages.push(ops); ops=[]; header(); }
+      if(last){
+        rect(M,y,CW,h,TEAL); line(M,y,M+CW,y,COPPER,1.6);
+        labLines.forEach(function(ln,li){
+          text(M+10,y+h/2+(li-(labLines.length-1)/2)*11+3.5,ln,9.5,'F2',WHITE);
         });
-        text(W-M-pad,ty+r.h/2+r.valSize*0.36,r.val,r.valSize,'F3','#FFFFFF','right');
+        text(M+CW-10,y+h/2+4.2,val,fitSize(val,valW,12,'F2',0,8),'F2',COPPERL,'right');
       }else{
-        var baseY=ty+14+(r.lines.length-1)*12;
-        r.lines.forEach(function(ln,li){
-          text(bx+pad,ty+14+li*12,ln,10,'F1',INK);
+        if(i%2===0) rect(M,y,CW,h,ALT);
+        labLines.forEach(function(ln,li){
+          text(M+10,y+h/2+(li-(labLines.length-1)/2)*10+3,ln,8.5,'F1',INK);
         });
-        var lastLine=r.lines[r.lines.length-1];
-        var lx2=bx+pad+textW(lastLine,10,'F1')+8, rx2=W-M-pad-r.vw-8;
-        if(rx2>lx2+8) ops.push(rgb(GOLDD)+' RG 0.8 w [1.5 2.5] 0 d '+lx2.toFixed(1)+' '+Y(baseY-2)+' m '+rx2.toFixed(1)+' '+Y(baseY-2)+' l S [] 0 d');
-        text(W-M-pad,baseY,r.val,r.valSize,'F2',EM2,'right');
+        text(M+CW-10,y+h/2+3.2,val,fitSize(val,valW,9.5,'F2',0,7),'F2',TEAL,'right');
+        line(M,y+h,M+CW,y+h,ROWLN,0.5);
       }
-      ty+=r.h;
+      y+=h;
     });
-    y=ty;
   }
-  /* closing line above the footer, like design 1 */
-  var noteLines=doc.note?wrapText(doc.note,CW-20,12,'F4'):null;
-  var closeH=noteLines?74+(noteLines.length-1)*16:92;
-  if(y+closeH>H-44){ newPage(false); }
-  y+=24; ornament(W/2,y,64,GOLD); y+=26;
-  if(noteLines){
-    noteLines.forEach(function(ln,li){ text(W/2,y+li*16,ln,12,'F4',EM2,'center'); });
-  }else{
-    text(W/2,y,'Pure Water. Pure Life.',13.5,'F4',EM2,'center');
-    var thanks='Thank you for choosing '+String(S.settings.business||'Nahr Al Firdous')+'.';
-    text(W/2,y+18,thanks,fitSize(thanks,CW-20,9,'F1',0,7),'F1',MUTED,'center');
+  if(doc.note){
+    var noteLines=wrapText(doc.note,CW-20,8.5,'F1');
+    if(y+16+noteLines.length*11>H-34){ pages.push(ops); ops=[]; header(); }
+    y+=16;
+    noteLines.forEach(function(ln,li){ text(W/2,y+li*11,ln,8.5,'F1',MUTED,'center'); });
+    y+=noteLines.length*11;
   }
   pages.push(ops);
   var totalPages=pages.length;
-  pages=pages.map(function(pageOps,i){
-    var saveOps=ops; ops=pageOps; footer(i+1,totalPages); var out=ops; ops=saveOps; return out;
+  pages.forEach(function(pageOps,i){
+    ops=pageOps;
+    text(W-M,H-16,'Page '+(i+1)+' of '+totalPages,8,'F1',COPPERD,'right');
   });
   /* assemble objects */
   var objects=[];
   function addObj(body){ objects.push(body); return objects.length; }
   var font1=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
   var font2=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
-  var font3=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Times-Bold /Encoding /WinAnsiEncoding >>');
-  var font4=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Times-Italic /Encoding /WinAnsiEncoding >>');
-  var font5=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Times-Roman /Encoding /WinAnsiEncoding >>');
   var imageId=null;
   if(logo){
     objects.push({stream:logo,dict:'<< /Type /XObject /Subtype /Image /Width 256 /Height 256 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+logo.length+' >>'});
     imageId=objects.length;
   }
-  var pageIds=[], contentIds=[];
+  var pageIds=[],contentIds=[];
   pages.forEach(function(pageOps){
     var content=pageOps.join('\n');
     objects.push({stream:content,dict:'<< /Length '+content.length+' >>'});
@@ -16570,13 +16630,15 @@ function buildPdf(doc, logo){
   });
   var pagesIdPlaceholder=objects.length+pages.length+1;
   pages.forEach(function(pageOps,i){
-    var resources='<< /Font << /F1 '+font1+' 0 R /F2 '+font2+' 0 R /F3 '+font3+' 0 R /F4 '+font4+' 0 R /F5 '+font5+' 0 R >>'+(imageId?' /XObject << /Im1 '+imageId+' 0 R >>':'')+' >>';
-    pageIds.push(addObj('<< /Type /Page /Parent '+pagesIdPlaceholder+' 0 R /MediaBox [0 0 '+W+' '+H+'] /Resources '+resources+' /Contents '+contentIds[i]+' 0 R >>'));
+    var resources='<< /Font << /F1 '+font1+' 0 R /F2 '+font2+' 0 R >>'+
+      (imageId?' /XObject << /Im1 '+imageId+' 0 R >>':'')+' >>';
+    pageIds.push(addObj('<< /Type /Page /Parent '+pagesIdPlaceholder+' 0 R /MediaBox [0 0 '+W+' '+H+
+      '] /Resources '+resources+' /Contents '+contentIds[i]+' 0 R >>'));
   });
-  var pagesId=addObj('<< /Type /Pages /Kids ['+pageIds.map(function(id){return id+' 0 R';}).join(' ')+'] /Count '+pageIds.length+' >>');
+  var pagesId=addObj('<< /Type /Pages /Kids ['+pageIds.map(function(id){return id+' 0 R';}).join(' ')+
+    '] /Count '+pageIds.length+' >>');
   var catalogId=addObj('<< /Type /Catalog /Pages '+pagesId+' 0 R >>');
-  /* serialize */
-  var chunks=[], offsets=[], length=0;
+  var chunks=[],offsets=[],length=0;
   function push(data){
     var bytes=typeof data==='string'?new TextEncoder().encode(data):data;
     chunks.push(bytes); length+=bytes.length;
@@ -18039,6 +18101,57 @@ function genericPdf(title,head,widths,align,rows,totals,filename,mode,meta,note)
   deliverPdf({title:title,subtitle:fmtDate(todayStr()),meta:meta||[['Date',fmtDate(todayStr())],['Records',String(rows.length)]],
     head:head,widths:widths,align:align,rows:pdfRowsOrEmpty(rows,head.length,'No records yet'),totals:totals||[],note:note||''},
     filename,mode);
+}
+/* Jawad 2026-12-18: jahan PDF option nahi tha wahan bhi PDF —
+   Delivery Reminder aur Suppliers / Company Payable summary. */
+function deliveryReminderPdf(mode){
+  var target=todayStr(), stops=routeStopsFor(target), rs=routeSummary(stops);
+  deliverPdf({title:'Delivery Reminder',subtitle:fmtDateDay(target),
+    meta:[['Date',fmtDateDay(target)],['Total Customers',String(rs.total)],
+          ['Pending',String(rs.pending)],['Bottles To Take',String(rs.bottlesToTake)]],
+    head:['#','Customer','Area','Phone','Bottles','Status','Due / Advance','Coupons Left'],
+    widths:[0.4,2,1.2,1.2,0.8,1,1.2,1],
+    align:['center','left','left','left','right','left','right','right'],
+    rows:pdfRowsOrEmpty(stops.map(function(stop,i){
+      var c=stop.c;
+      return [String(stop.no||i+1),c.name,c.area||'-',c.phone||'-',
+        String(stop.status==='done'?stop.saleQty:stop.qty),
+        stop.status==='done'?'Delivered':stop.status==='skipped'?'Skipped':'Pending',
+        dueOf(c)>0.005?'Due '+money(dueOf(c)):(advanceOf(c)>0.005?'Advance '+money(advanceOf(c)):'-'),
+        String(c.couponsRemaining||0)];
+    }),8,'No delivery scheduled today'),
+    totals:[['Delivered',String(rs.done)],['Skipped',String(rs.skipped)],
+            ['Pending Deliveries',String(rs.pending)]]},
+    'NahrAlFirdous-DeliveryReminder-'+target+'.pdf',mode);
+}
+function suppliersPdf(mode){
+  var list=(S.suppliers||[]).slice();
+  var rows=list.map(function(sup){
+    var bills=S.purchases.filter(function(x){return x.supplierId===sup.id;});
+    var total=sumBy(bills,function(x){return x.total||0;});
+    var paid=sumBy(bills,purchasePaid), due=companyPayableNow(sup.id);
+    return [sup.name+(sup.active===false?' (Archived)':''),sup.area||'-',sup.phone||'-',
+      String(bills.length),money(total),money(paid),due>0.005?money(due):'Clear'];
+  });
+  var noSup=S.purchases.filter(function(x){return !x.supplierId;});
+  if(noSup.length){
+    rows.push(['No Supplier / Direct','-','-',String(noSup.length),
+      money(sumBy(noSup,function(x){return x.total||0;})),
+      money(sumBy(noSup,purchasePaid)),
+      companyPayableNow()-sumBy(list,function(sup){return companyPayableNow(sup.id);})>0.005
+        ? money(companyPayableNow()-sumBy(list,function(sup){return companyPayableNow(sup.id);})):'Clear']);
+  }
+  deliverPdf({title:'Suppliers — Company Payable',subtitle:fmtDate(todayStr()),
+    meta:[['Suppliers',String(list.length)],['Refill Bills',String(S.purchases.length)],
+          ['Total Bills',money(sumBy(S.purchases,function(x){return x.total||0;}))],
+          ['Payable Now',money(companyPayableNow())]],
+    head:['Supplier','Area','Phone','Bills','Total Bills','Paid','Payable Now'],
+    widths:[2,1.1,1.2,0.7,1.2,1.2,1.2],
+    align:['left','left','left','right','right','right','right'],
+    rows:pdfRowsOrEmpty(rows,7,'No suppliers yet'),
+    totals:[['Total Paid',money(sumBy(S.purchases,purchasePaid))],
+            ['Company Payable Now',money(companyPayableNow())]]},
+    'NahrAlFirdous-Suppliers-'+todayStr()+'.pdf',mode);
 }
 function removeCashMatch(category,amount,date,notesPart){
   var i=S.cashMoves.findIndex(function(m){ return m.category===category && Math.abs(m.amount-amount)<0.005 &&
@@ -19982,13 +20095,15 @@ function suppliersHtml(){
           (selDue-supPayAmt<=0.005?' \u00b7 Clear \u2713':'')) +
     '</div>' +
     '<div class="sup2-sec"><span class="t">Recent Transactions</span>' +
+      '<button type="button" class="link" onclick="suppliersPdf(\'download\')" aria-label="Suppliers Company Payable PDF">PDF</button>' +
       '<button type="button" class="link" onclick="supScrollTo(\'sup-refill-data\')">See All</button></div>' +
     '<div class="sup2-recent">'+recentHtml+'</div>';
 
   return supTop + '<div id="sup-refill-data">' + dateWise + '</div>' +
     '<details class="sup-more"><summary>More \u00b7 Suppliers</summary>' +
     '<div class="section-title">Suppliers ('+S.suppliers.length+')</div>' +
-    '<div class="actions" style="padding-bottom:10px"><button class="btn ghost" onclick="supplierForm()">+ Add Supplier</button></div>' +
+    '<div class="actions" style="padding-bottom:10px"><button class="btn ghost" onclick="supplierForm()">+ Add Supplier</button>' +
+    '<button class="btn magenta pdf" onclick="suppliersPdf(\'download\')">'+icon('pdf')+'Suppliers PDF</button></div>' +
     (S.suppliers.length?S.suppliers.map(function(s){
       var due=companyPayableNow(s.id);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(s.name)+(s.active===false?' <span class="status-badge st-cancelled">Archived</span>':'')+'</div>' +
