@@ -7403,7 +7403,7 @@ function defaultState(){
     version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'', cash225DeleteId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
-      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0,
+      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'',
       address:'', email:'', deliveryNote:'', paymentTerms:'', banks:'',
       lowStockThreshold:20, inactiveDays:14, chequeDueDays:7, pendingCollectionDays:7, serviceDueDays:7,
       lastBackupAt:'',
@@ -7555,6 +7555,94 @@ function applyOneTimeCash225Delete(){
   }
   if(changed) cash225JustDeleted=true;
   return changed;
+}
+
+/* One-time auto-delete of old loading (owner confirmed 19 Dec 2026:
+   "Nahi ap delete krdo" — no button for him, and "Oska backup nahi
+   chahiye" — no backup snapshot). When the app next opens, every
+   refill/loading purchase entry is deleted EXCEPT 17 Dec 2026 wali
+   179 paid + 2 free bottles wali loading. Safety guards:
+   - Keep entry must match (17 Dec 2026, 179 paid + 2 free, either
+     one entry of 181 loading or 179 wali + 2 free wali alag entry).
+     Match na mile to kuch bhi delete NAHI hota (abort, flag bhi
+     nahi lagta, taaki online data aane par dobara check ho).
+   - settings.autoDeleteOldLoading20261219 flag data ke saath sync
+     hota hai, is liye ye sirf ek dafa chalta hai, doosre phone par
+     dobara nahi.
+   - Delete bilkul waisa hi hai jaisa Delete Entry button karta hai:
+     full stock, Company Payable, supplier payments aur unki cash
+     entries sab wapas. Sales/customer/expense/dispenser data ko
+     haath nahi lagta. Sirf audit log mein ek entry banti hai. */
+var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v1';
+var oldLoadingJustDeleted=false; /* toast after PIN login, not over the PIN screen */
+function deletePurchaseEntryInternal(p){
+  if(!p) return;
+  if(p.addsStock){ if(!S.stock) S.stock={full:0,empty:0,damaged:0}; S.stock.full=num(S.stock.full)-num(p.qty); }
+  var payIds=purchasePaymentRecords(p).map(function(x){return x.id;});
+  if(payIds.length){
+    S.cashMoves=(S.cashMoves||[]).filter(function(m){return payIds.indexOf(m.ref)<0;});
+    S.supplierPayments=(S.supplierPayments||[]).filter(function(x){return x.purchaseId!==p.id;});
+  }else if(purchaseInitialPaid(p)>0&&p.method==='Cash'){
+    removeCashMatch('Supplier Payment',purchaseInitialPaid(p),p.date,p.supplierName||'');
+  }
+  S.purchases=(S.purchases||[]).filter(function(r){return r.id!==p.id;});
+}
+function findKeepLoadingEntries(){
+  var day=(S.purchases||[]).filter(function(p){
+    return isRefillPurchase(p)&&p.date==='2026-12-17'; });
+  if(!day.length) return null;
+  /* Ek hi entry: 179 paid + 2 free = 181 loading. */
+  var single=day.filter(function(p){
+    return purchasePaidQty(p)===179&&purchaseFreeQty(p)===2; });
+  if(single.length===1) return single;
+  if(single.length>1) return null; /* ambiguous — kuch delete nahi */
+  /* Do entries: 179 paid wali + 2 free wali (freeQty 2, ya bill
+     AED 0.20 / note me free likha ho — purani entry aisi thi). */
+  var main=day.filter(function(p){
+    return purchasePaidQty(p)===179&&purchaseFreeQty(p)===0; });
+  var free=day.filter(function(p){
+    return num(p.qty)===2&&(purchaseFreeQty(p)===2||num(p.total)<=0.205||
+      /free/i.test(p.note||'')||/free/i.test(p.itemName||'')); });
+  if(main.length===1&&free.length){
+    free.sort(function(a,b){
+      return (purchaseFreeQty(b)===2)-(purchaseFreeQty(a)===2); });
+    return [main[0],free[0]];
+  }
+  /* Ya 17 Dec ki saari entries mila kar 179 paid + 2 free hon. */
+  var paid=sumBy(day,purchasePaidQty), freeQty=sumBy(day,purchaseFreeQty),
+      qty=sumBy(day,function(p){return num(p.qty);});
+  if(qty===181&&paid===179&&freeQty===2) return day;
+  return null;
+}
+function applyOneTimeOldLoadingDelete(){
+  if(!S||!S.settings||S.settings.autoDeleteOldLoading20261219) return false;
+  if(!Array.isArray(S.purchases)) return false;
+  var keep=findKeepLoadingEntries();
+  if(!keep) return false; /* keep entry nahi mili — abort, flag nahi */
+  var keepIds=keep.map(function(p){return p.id;});
+  var remove=S.purchases.filter(function(p){
+    return isRefillPurchase(p)&&keepIds.indexOf(p.id)<0; });
+  var removedQty=sumBy(remove,function(p){return num(p.qty);});
+  var removedBill=sumBy(remove,function(p){return num(p.total);});
+  remove.forEach(deletePurchaseEntryInternal);
+  S.settings.autoDeleteOldLoading20261219=new Date().toISOString();
+  if(remove.length){
+    try{ logAudit('Deleted','Old loading',
+      remove.length+' purani loading entries delete · '+removedQty+
+      ' bottles · Bill '+money(removedBill)+
+      ' · Sirf 17 Dec 2026 wali 179 paid + 2 free loading rakhi'); }catch(e){}
+  }
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+  if(remove.length){
+    var m=syncMeta(); m.dirty=true;
+    /* Force the cleaned state online only from a phone that has
+       synced before; a fresh phone must pull the real data first
+       (the delete then applies on the pulled data). */
+    if(m.baseVersion>0) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
+    m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+    oldLoadingJustDeleted=true;
+  }
+  return remove.length>0;
 }
 function hashPw(p){ var h=5381; for(var i=0;i<p.length;i++){ h=((h<<5)+h+p.charCodeAt(i))>>>0; } return 'h'+h.toString(36); }
 
@@ -9143,7 +9231,8 @@ function finishPinAuth(body, pin, toastMsg){
   rememberPin(pin).then(function(){
     pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinNeedConfirm=false; pinAttempts=0;
     S.loggedIn = true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
-    if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='All data cleared — fresh start'; }
+    if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; oldLoadingJustDeleted=false; toastMsg='All data cleared — fresh start'; }
+    else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='Purani loading delete ho gayi, sirf 179 + 2 free wali rahi'; }
     else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toastMsg='Remaining balance is now AED 0'; }
     else if(cash225JustDeleted){ cash225JustDeleted=false; toastMsg='Cash December AED 225 deleted'; }
     toast(toastMsg || 'Welcome to Nahr Al Firdous');
@@ -9154,7 +9243,8 @@ function finishPinAuth(body, pin, toastMsg){
 function unlockOffline(){
   pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinAttempts=0;
   S.loggedIn = true; view='dashboard'; render(); setSyncState('offline');
-  if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; toast('All data cleared — online data will clear when internet returns'); }
+  if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; oldLoadingJustDeleted=false; toast('All data cleared — online data will clear when internet returns'); }
+  else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toast('Purani loading delete ho gayi, sirf 179 + 2 free wali rahi'); }
   else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toast('Remaining balance is now AED 0'); }
   else if(cash225JustDeleted){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); }
   else toast('No internet — data will save on this phone and sync when internet returns');
@@ -17985,6 +18075,9 @@ function backupRestore(input){
           S.dataResetId=DATA_RESET_ID; /* a restored backup must not be wiped by the one-time reset */
           S.cashResetId=CASH_RESET_ID; /* nor its cash balance zeroed again */
           S.cash225DeleteId=CASH225_DELETE_ID; /* nor the AED 225 delete run again */
+          if(!S.settings) S.settings={};
+          if(!S.settings.autoDeleteOldLoading20261219)
+            S.settings.autoDeleteOldLoading20261219=new Date().toISOString(); /* restored backup par old loading dobara delete nahi hogi */
           logAudit('Restored','Full backup',data.customers.length+' customers, '+data.sales.length+' sales');
           save(); render(); toast('Backup restored — all data loaded');
         });
@@ -19397,16 +19490,21 @@ function applyRemote(remoteData,version){
      (fresh phone, or another phone added entries first): delete it
      from this newest data too, then upload the cleaned state. */
   var cash225Changed=applyOneTimeCash225Delete();
+  var oldLoadingChanged=applyOneTimeOldLoadingDelete();
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
   suppressSync=false;
-  var m=syncMeta(); m.baseVersion=version; m.dirty=cash225Changed;
+  var m=syncMeta(); m.baseVersion=version; m.dirty=cash225Changed||oldLoadingChanged;
   if(S.dataResetId===DATA_RESET_ID) m.pendingResetId='';
   if(S.cashResetId===CASH_RESET_ID) m.pendingCashResetId='';
   if(cash225Changed) m.pendingCash225DeleteId=CASH225_DELETE_ID;
   else if(S.cash225DeleteId===CASH225_DELETE_ID) m.pendingCash225DeleteId='';
+  if(oldLoadingChanged) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
+  else if(S.settings&&S.settings.autoDeleteOldLoading20261219) m.pendingOldLoadingDeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
-  if(cash225Changed){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); scheduleSync(); }
+  if(oldLoadingChanged){ oldLoadingJustDeleted=false; cash225JustDeleted=false;
+    toast('Purani loading delete ho gayi, sirf 179 + 2 free wali rahi'); scheduleSync(); }
+  else if(cash225Changed){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); scheduleSync(); }
 }
 function localHasData(){ return S.customers.length||S.sales.length||S.collections.length||S.couponSales.length; }
 function remoteHasData(d){ return !!(d&&((d.customers||[]).length||(d.sales||[]).length||(d.collections||[]).length||(d.couponSales||[]).length)); }
@@ -19436,7 +19534,7 @@ function syncNow(manual){
         body:JSON.stringify({id:'main',data:syncPayload(),version:1,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
         .then(function(r){
           if(!r.ok) return sbError(r).then(function(e){ throw e; });
-          m.baseVersion=1; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+          m.baseVersion=1; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
           setSyncState('synced'); if(manual) toast('Synced \u2014 data is now online'); });
     }
     /* One-time reset pending: the zeroed state must overwrite the old online
@@ -19474,7 +19572,23 @@ function syncNow(manual){
       if(manual) toast('Synced');
       return;
     }
-    var forceUpload=resetPending||cashResetPending||cash225Pending;
+    /* Same for the one-time old loading delete: the cleaned state
+       must overwrite the old online loading — never pull it back.
+       If the online data already has the delete, or another phone
+       added newer entries while old loading was still online, take
+       the online data instead (applyRemote deletes the old loading
+       from that newest data and uploads it), so no entry is lost. */
+    var oldLoadingPending=(m.pendingOldLoadingDeleteId===OLD_LOADING_DELETE_ID&&
+      S.settings&&!!S.settings.autoDeleteOldLoading20261219);
+    if(oldLoadingPending&&remote.data&&
+       ((remote.data.settings&&remote.data.settings.autoDeleteOldLoading20261219)||
+        remote.version!==m.baseVersion)){
+      m.pendingOldLoadingDeleteId=''; setSyncMeta(m);
+      applyRemote(remote.data,remote.version);
+      if(manual) toast('Synced');
+      return;
+    }
+    var forceUpload=resetPending||cashResetPending||cash225Pending||oldLoadingPending;
     if(!forceUpload&&!m.dirty&&remote.version===m.baseVersion){
       /* Nothing changed and online data is the same - do not upload again. */
       m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
@@ -19506,7 +19620,7 @@ function syncNow(manual){
       .then(function(r){ if(!r.ok) return sbError(r).then(function(e){ throw e; }); return r.json(); })
       .then(function(updated){
         if(!updated.length){ syncBusy=false; return syncNow(manual); }
-        m.baseVersion=newVersion; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+        m.baseVersion=newVersion; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
         setSyncState('synced'); if(manual) toast('Synced'); else if(resetPending) toast('All data cleared online too — fresh start');
         else if(cashResetPending) toast('Remaining balance is now AED 0');
         else if(cash225Pending) toast('Cash December AED 225 deleted online too');
@@ -19976,15 +20090,7 @@ function deleteRecord(kind,id){
       logAudit('Deleted','Expense',e.category+' \u00b7 '+money(e.amount));
     }else if(kind==='purchase'){
       var p=S.purchases.find(function(r){return r.id===id;}); if(!p) return;
-      if(p.addsStock) S.stock.full-=p.qty;
-      var payIds=purchasePaymentRecords(p).map(function(x){return x.id;});
-      if(payIds.length){
-        S.cashMoves=S.cashMoves.filter(function(m){return payIds.indexOf(m.ref)<0;});
-        S.supplierPayments=(S.supplierPayments||[]).filter(function(x){return x.purchaseId!==id;});
-      }else if(purchaseInitialPaid(p)>0&&p.method==='Cash'){
-        removeCashMatch('Supplier Payment',purchaseInitialPaid(p),p.date,p.supplierName||'');
-      }
-      S.purchases=S.purchases.filter(function(r){return r.id!==id;});
+      deletePurchaseEntryInternal(p);
       logAudit('Deleted','Purchase',(p.itemName||'')+' \u00b7 '+money(p.total));
     }else if(kind==='invoice'){
       var inv=S.invoices.find(function(r){return r.id===id;}); if(!inv) return;
@@ -24169,6 +24275,7 @@ function stockLoadPdf(id,mode){
 applyOneTimeDataReset();
 applyOneTimeCashReset();
 applyOneTimeCash225Delete();
+applyOneTimeOldLoadingDelete();
 pinMode = pinStore().set ? 'login' : 'set';
 handleAuthHash();
 fetchLogo(); /* Keep the logo ready for PDFs so taps never wait */
