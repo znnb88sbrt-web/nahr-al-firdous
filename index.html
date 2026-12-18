@@ -11547,8 +11547,7 @@ function ggSectionHtml(sec){
       cell(s.available,'Total Available')+'<span class="op">-</span>'+
       cell(s.delivered,'Delivered')+'<span class="op">=</span>'+
       cell(s.fullLeft,s.fullLeft+' Full Left · '+s.emptyBack+' Empty Back',true)+
-      '</div>'+stockNote+autoStockFixStatusHtml()+
-      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" onclick="openingStockForm()">Set Opening Stock'+(s.opening!==0?' · '+s.opening:'')+'</button></div></div>';
+      '</div>'+stockNote+'</div>';
   }
   if(sec.type==='cashblock'){
     return '<div class="gg-cashblock"><div class="k">'+esc(sec.no)+' · '+esc(sec.title)+'</div>'+
