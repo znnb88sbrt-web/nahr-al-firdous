@@ -7438,7 +7438,7 @@ function defaultState(){
     version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'', cash225DeleteId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
-      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'', autoFixStockV4_20261219:'', autoFixStockV5_20261219:'',
+      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'', autoFixStockV4_20261219:'', autoFixStockV5_20261219:'', autoFixStockV6_20261219:'', deletedLoadingIds:[],
       address:'', email:'', deliveryNote:'', paymentTerms:'', banks:'',
       lowStockThreshold:20, inactiveDays:14, chequeDueDays:7, pendingCollectionDays:7, serviceDueDays:7,
       lastBackupAt:'',
@@ -7609,11 +7609,43 @@ function applyOneTimeCash225Delete(){
      full stock, Company Payable, supplier payments aur unki cash
      entries sab wapas. Sales/customer/expense/dispenser data ko
      haath nahi lagta. Sirf audit log mein ek entry banti hai. */
-var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v5';
+var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v6';
 var oldLoadingJustDeleted=false; /* toast after PIN login, not over the PIN screen */
 var oldLoadingAbortMsg=''; /* diagnostic toast if keep entry na mile */
+/* V6 permanent deletion tombstones (19 Dec 2026). Root cause of
+   Loaded 501 / Full Left 320 with Opening 188: sync is whole-state
+   replace (applyRemote), not a merge. The cleaned state (flag set,
+   Opening 188) was uploaded, then an older/other state containing
+   the old purchases was pulled back; because the v5 flag was
+   already set in that state, applyOneTimeOldLoadingDelete returned
+   immediately and the restored purchases stayed. Tombstones fix
+   this permanently: deleted refill purchase IDs are stored in
+   settings.deletedLoadingIds (synced with the data), union-merged
+   on every applyRemote/restore, and any tombstoned entry that
+   reappears is deleted again (stock/payments/cash reversed). */
+function deletedLoadingIds(){
+  if(!S.settings) S.settings={};
+  if(!Array.isArray(S.settings.deletedLoadingIds)) S.settings.deletedLoadingIds=[];
+  return S.settings.deletedLoadingIds;
+}
+function addDeletedLoadingTombstones(ids){
+  var list=deletedLoadingIds();
+  (ids||[]).forEach(function(id){
+    if(id&&list.indexOf(id)<0) list.push(id);
+  });
+  return list;
+}
+function enforceDeletedLoadingTombstones(){
+  var ids=deletedLoadingIds();
+  if(!ids.length||!Array.isArray(S.purchases)) return 0;
+  var restored=S.purchases.filter(function(x){
+    return ids.indexOf(x.id)>=0; });
+  restored.forEach(deletePurchaseEntryInternal);
+  return restored.length;
+}
 function deletePurchaseEntryInternal(p){
   if(!p) return;
+  if(isRefillPurchase(p)) addDeletedLoadingTombstones([p.id]);
   if(p.addsStock){ if(!S.stock) S.stock={full:0,empty:0,damaged:0}; S.stock.full=num(S.stock.full)-num(p.qty); }
   var payIds=purchasePaymentRecords(p).map(function(x){return x.id;});
   if(payIds.length){
@@ -7686,18 +7718,20 @@ function loadingEntriesSummary(){
    Returns '' when there is nothing to report. */
 function autoStockFixStatusHtml(){
   if(!S||!S.settings) return '';
-  var done=!!S.settings.autoFixStockV5_20261219;
+  var done=!!S.settings.autoFixStockV6_20261219;
   var pv=null,cur=null;
   try{ pv=manualLoadingPreview(); cur=ggReportData(pv.from,pv.to); }catch(e){}
   if(done){
-    if(cur&&cur.stock.loaded===181&&cur.stock.start===0)
+    if(cur&&cur.stock.loaded===181&&cur.stock.start===0&&cur.stock.fullLeft===0)
       return '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#E6F4EA;color:#14532D;font-size:12.5px;line-height:1.45">'+
-        '<b>Old loading deleted</b> — Start 0, Loaded 181, Full Left '+cur.stock.fullLeft+'.</div>';
-    return '';
+        '<b>Old loading removed from app data</b> — Start 0, Loaded 181, Full Left 0.</div>';
+    /* Flag set but old entries are back (sync restore): fall through
+       to the diagnostic below instead of hiding the problem. */
   }
   var opening=openingFullStock();
-  var guard=opening===-132||(cur&&cur.stock.loaded===501&&
-    cur.stock.delivered===181&&cur.stock.fullLeft===0);
+  var guard=opening===-132||opening===188||
+    (cur&&cur.stock.loaded===501&&cur.stock.delivered===181)||
+    (pv&&pv.keep&&pv.remove.length>0);
   if(!guard) return '';
   var reason;
   if(!pv||!pv.keep)
@@ -7705,8 +7739,9 @@ function autoStockFixStatusHtml(){
   else if(!pv.remove.length)
     reason='no old loading left to delete, Opening is '+opening;
   else
-    reason='waiting to run — '+pv.remove.length+' old entries, Loaded '+
-      (cur?cur.stock.loaded:'?')+', Opening '+opening;
+    reason='waiting to run — '+pv.remove.length+' old entries ('+
+      loadingEntriesSummary()+'), Loaded '+
+      (cur?cur.stock.loaded:'?')+', Full Left '+(cur?cur.stock.fullLeft:'?')+', Opening '+opening;
   return '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF4E5;color:#7A3E00;font-size:12.5px;line-height:1.45">'+
     '<b>Auto stock fix waiting:</b> '+esc(reason)+'.</div>';
 }
@@ -7729,21 +7764,43 @@ function applyOneTimeOldLoadingDelete(){
      Start Stock = 0 and Full Left = Loaded - Delivered = 0
      (Opening becomes 188). No backup (owner said no), audit
      entry only, cleaned state force-syncs online. */
-  if(!S||!S.settings||S.settings.autoFixStockV5_20261219) return false;
+  if(!S||!S.settings) return false;
   if(!Array.isArray(S.purchases)) return false;
+  /* Tombstones first, always: entries deleted before must never
+     come back through sync, even if the v6 flag is already set. */
+  var tombstoned=enforceDeletedLoadingTombstones();
   var keep=findKeepLoadingEntries();
   var pv=manualLoadingPreview();
   var cur=ggReportData(pv.from,pv.to);
   var openingBefore=openingFullStock();
   /* Already correct: nothing to delete, Start 0, Loaded 181. */
   if(keep&&!pv.remove.length&&cur.stock.start===0&&cur.stock.loaded===181&&
-     cur.stock.fullLeft===cur.stock.loaded-cur.stock.delivered){
-    S.settings.autoFixStockV5_20261219=new Date().toISOString();
+     cur.stock.fullLeft===0){
+    var wasDone=!!S.settings.autoFixStockV6_20261219;
+    S.settings.autoFixStockV6_20261219=
+      S.settings.autoFixStockV6_20261219||new Date().toISOString();
+    S.settings.autoFixStockV5_20261219=
+      S.settings.autoFixStockV5_20261219||new Date().toISOString();
     try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
-    return false;
+    if(tombstoned&&!wasDone){ oldLoadingJustDeleted=true; }
+    if(tombstoned){
+      var mm=syncMeta(); mm.dirty=true;
+      if(mm.baseVersion>0) mm.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
+      mm.localUpdatedAt=new Date().toISOString(); setSyncMeta(mm);
+    }
+    return !!tombstoned;
   }
-  var guard=openingBefore===-132||(cur.stock.loaded===501&&
-    cur.stock.delivered===181&&cur.stock.fullLeft===0);
+  /* V6 guard: his exact states (Opening -132 / Full 0, or Opening
+     188 / Loaded 501 / Full 320 after sync restored the old
+     purchases), or any state where keep is found and old refill
+     entries beyond the keep pair still exist in Dec 2026 data. */
+  /* Once v6 has succeeded, never auto-delete again (new loading
+     entered later is legit) — only tombstone enforcement above
+     keeps deleted entries from returning via sync. */
+  if(S.settings.autoFixStockV6_20261219&&!tombstoned) return false;
+  var guard=openingBefore===-132||openingBefore===188||
+    (cur.stock.loaded===501&&cur.stock.delivered===181)||
+    (keep&&pv.remove.length>0&&cur.stock.loaded>181);
   if(!guard) return false; /* not his stock case: stay silent, retry later */
   if(!keep){
     oldLoadingAbortMsg='Auto stock fix waiting: keep entry (179 + 2) not found — '+
@@ -7768,8 +7825,10 @@ function applyOneTimeOldLoadingDelete(){
     S.settings.autoFixStock132_20261219||new Date().toISOString();
   S.settings.autoFixStockV4_20261219=
     S.settings.autoFixStockV4_20261219||new Date().toISOString();
-  S.settings.autoFixStockV5_20261219=new Date().toISOString();
-  try{ logAudit('Deleted','Old loading (auto v5)',
+  S.settings.autoFixStockV5_20261219=
+    S.settings.autoFixStockV5_20261219||new Date().toISOString();
+  S.settings.autoFixStockV6_20261219=new Date().toISOString();
+  try{ logAudit('Deleted','Old loading (auto v6)',
     removedCount+' old loading entries deleted · '+removedQty+
     ' bottles · Bill '+money(removedBill)+
     ' · Only the 179 + 2 loading was kept'+
@@ -7927,6 +7986,7 @@ function confirmDeleteAllOldLoading(){
         S.settings.autoFixStock132_20261219=new Date().toISOString();
         S.settings.autoFixStockV4_20261219=new Date().toISOString();
         S.settings.autoFixStockV5_20261219=new Date().toISOString();
+        S.settings.autoFixStockV6_20261219=new Date().toISOString();
       }
       logAudit('Deleted','Old loading (manual bulk)',
         cur.remove.length+' old loading entries deleted · '+cur.removedQty+
@@ -7943,7 +8003,7 @@ function confirmDeleteAllOldLoading(){
         if(typeof scheduleSync==='function') scheduleSync();
       }catch(e){}
       render();
-      toast('Old loading deleted — Loaded is now '+d.stock.loaded+
+      toast('Old loading removed from app data — Loaded is now '+d.stock.loaded+
         ', Full Left '+target);
       deleteOldLoadingSheet();
     });
@@ -9551,7 +9611,7 @@ function finishPinAuth(body, pin, toastMsg){
     pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinNeedConfirm=false; pinAttempts=0;
     S.loggedIn = true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
     if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; oldLoadingJustDeleted=false; toastMsg='All data cleared — fresh start'; }
-    else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='Old loading deleted — Start Stock 0, Loaded 181, Full Left 0'; }
+    else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='Old loading removed from app data — Loaded 181, Full Left 0'; }
     else if(oldLoadingAbortMsg){ toastMsg=oldLoadingAbortMsg; oldLoadingAbortMsg=''; }
     else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toastMsg='Remaining balance is now AED 0'; }
     else if(cash225JustDeleted){ cash225JustDeleted=false; toastMsg='Cash December AED 225 deleted'; }
@@ -9564,7 +9624,7 @@ function unlockOffline(){
   pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinAttempts=0;
   S.loggedIn = true; view='dashboard'; render(); setSyncState('offline');
   if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; oldLoadingJustDeleted=false; toast('All data cleared — online data will clear when internet returns'); }
-  else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toast('Old loading deleted — Start Stock 0, Loaded 181, Full Left 0'); }
+  else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toast('Old loading removed from app data — Loaded 181, Full Left 0'); }
   else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
   else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toast('Remaining balance is now AED 0'); }
   else if(cash225JustDeleted){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); }
@@ -18593,7 +18653,16 @@ function backupRestore(input){
         data.customers.length+' customers, '+data.sales.length+' sales). Download a fresh backup first if unsure.',
         'Restore — Replace All',function(){
           var keepAuth=S.auth, keepLogin=S.loggedIn;
+          var keepTombstones=(S.settings&&Array.isArray(S.settings.deletedLoadingIds))
+            ?S.settings.deletedLoadingIds.slice():[];
           S=normalizeState(data); if(!S.auth) S.auth=keepAuth; S.loggedIn=keepLogin;
+          if(!S.settings) S.settings={};
+          var restoredTombstones=Array.isArray(S.settings.deletedLoadingIds)
+            ?S.settings.deletedLoadingIds.slice():[];
+          S.settings.deletedLoadingIds=[];
+          addDeletedLoadingTombstones(keepTombstones);
+          addDeletedLoadingTombstones(restoredTombstones);
+          enforceDeletedLoadingTombstones();
           S.dataResetId=DATA_RESET_ID; /* a restored backup must not be wiped by the one-time reset */
           S.cashResetId=CASH_RESET_ID; /* nor its cash balance zeroed again */
           S.cash225DeleteId=CASH225_DELETE_ID; /* nor the AED 225 delete run again */
@@ -20013,9 +20082,21 @@ function syncPayload(){
 }
 function applyRemote(remoteData,version){
   var keepAuth=S.auth, keepLogin=S.loggedIn, base=defaultState();
+  /* Union deletion tombstones from this phone and the online data
+     BEFORE replacing state, so a pulled older state can never
+     resurrect deleted old loading entries. */
+  var localTombstones=(S.settings&&Array.isArray(S.settings.deletedLoadingIds))
+    ?S.settings.deletedLoadingIds.slice():[];
+  var remoteTombstones=(remoteData.settings&&
+    Array.isArray(remoteData.settings.deletedLoadingIds))
+    ?remoteData.settings.deletedLoadingIds.slice():[];
   for(var k in base){ if(remoteData[k]===undefined) remoteData[k]=base[k]; }
   suppressSync=true;
   S=normalizeState(remoteData); S.auth=keepAuth; S.loggedIn=keepLogin||!!sbSession();
+  if(!S.settings) S.settings={};
+  S.settings.deletedLoadingIds=[];
+  addDeletedLoadingTombstones(localTombstones);
+  addDeletedLoadingTombstones(remoteTombstones);
   /* Pulled online data may still hold the old AED 225 cash entry
      (fresh phone, or another phone added entries first): delete it
      from this newest data too, then upload the cleaned state. */
@@ -20029,11 +20110,11 @@ function applyRemote(remoteData,version){
   if(cash225Changed) m.pendingCash225DeleteId=CASH225_DELETE_ID;
   else if(S.cash225DeleteId===CASH225_DELETE_ID) m.pendingCash225DeleteId='';
   if(oldLoadingChanged) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
-  else if(S.settings&&S.settings.autoFixStockV5_20261219) m.pendingOldLoadingDeleteId='';
+  else if(S.settings&&S.settings.autoFixStockV6_20261219&&!oldLoadingChanged) m.pendingOldLoadingDeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
   if(oldLoadingChanged){ oldLoadingJustDeleted=false; cash225JustDeleted=false;
-    toast('Old loading deleted — Start Stock 0, Loaded 181, Full Left 0'); scheduleSync(); }
+    toast('Old loading removed from app data — Loaded 181, Full Left 0'); scheduleSync(); }
   else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
   else if(cash225Changed){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); scheduleSync(); }
 }
@@ -20110,9 +20191,13 @@ function syncNow(manual){
        the online data instead (applyRemote deletes the old loading
        from that newest data and uploads it), so no entry is lost. */
     var oldLoadingPending=(m.pendingOldLoadingDeleteId===OLD_LOADING_DELETE_ID&&
-      S.settings&&!!S.settings.autoFixStockV5_20261219);
+      S.settings&&(!!S.settings.autoFixStockV6_20261219||
+        (Array.isArray(S.settings.deletedLoadingIds)&&
+         S.settings.deletedLoadingIds.length>0)));
     if(oldLoadingPending&&remote.data&&
-       ((remote.data.settings&&remote.data.settings.autoFixStockV5_20261219)||
+       ((remote.data.settings&&remote.data.settings.autoFixStockV6_20261219&&
+         !(remote.data.purchases||[]).some(function(x){
+           return (S.settings.deletedLoadingIds||[]).indexOf(x.id)>=0; }))||
         remote.version!==m.baseVersion)){
       m.pendingOldLoadingDeleteId=''; setSyncMeta(m);
       applyRemote(remote.data,remote.version);
