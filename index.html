@@ -8027,6 +8027,14 @@ html[data-theme="dark"] .h3-row .amt b.gold{color:#E8C97A}
 .h3-tile .h3-ic{height:42px}
 .h3-tile b{font-size:12px;text-align:center;line-height:1.15}
 .h3 .more-fields{margin-top:12px}
+/* Dashboard ONLY matching 3D icons (Jawad strict: nothing else changes).
+   Same containers/sizes/text; glossy icon fills the existing icon box. */
+.mdash svg.d3svg{width:100%!important;height:100%!important;display:block;overflow:visible}
+.mdash .ic:has(>svg.d3svg),.mdash .p-ic:has(>svg.d3svg),.mdash .qa-ic:has(>svg.d3svg){background:transparent!important;box-shadow:none!important}
+.mdash .mdash-bottle svg.d3svg{width:25px!important;height:35px!important}
+.mdash .mdash-option .ic{display:flex;justify-content:center}
+.mdash .mdash-option .ic svg.d3svg{width:20px!important;height:20px!important}
+.mdash .db-tank-foot .ic svg.d3svg{width:40px!important;height:40px!important;flex:none;margin:-5.5px}
 @media(max-width:360px){.h3-hero .v{font-size:32px}.h3-act b{font-size:11.5px}.h3-kpi b{font-size:13.5px}}
 </style>
 </head>
@@ -12969,7 +12977,7 @@ function monthlyBottleTargetStats(){
 }
 function monthlyBottleTargetCard(){
   var t=monthlyBottleTargetStats(), done=t.target>0&&t.left===0;
-  var head='<span class="db-target-head"><span class="ic">'+icon('target')+'</span>' +
+  var head='<span class="db-target-head"><span class="ic">'+home3dIcon('target',29)+'</span>' +
     '<span class="t">Monthly Bottle Target<small>'+esc(t.label)+'</small></span>' +
     (t.target?'<span class="pct">'+t.pct+'%</span>':'') +
     '<span class="chev">›</span></span>';
@@ -13918,7 +13926,7 @@ function dashboardWatchHtml(){
   if(couponLow.length>3) rows.push('<div class="db-watch-more">+'+(couponLow.length-3)+' more</div>');
   return '<div class="db-watch"><div class="db-watch-card coupon">' +
     '<button type="button" class="db-watch-head" onclick="custListFilter.pay=\'Coupon\';go(\'customersList\')" aria-label="Coupons Finishing, '+couponLow.length+'">' +
-    '<span class="ic">'+icon('coupon')+'</span>' +
+    '<span class="ic">'+home3dIcon('coupon',25)+'</span>' +
     '<span class="t">Coupons Finishing<small>3 or less left</small></span>' +
     '<span class="n">'+couponLow.length+'</span><span class="chev">\u203a</span></button>' +
     (rows.length?rows.join(''):'<div class="db-watch-empty">Clear \u2713</div>') +
@@ -14047,12 +14055,12 @@ function dashboardPremiumHtml(r,st){
         '<span class="s">Empty Returned \u00b7 '+esc(r.short)+'</span></button>' +
     '</div>' +
     '<div class="mdash-sell"><div class="mdash-sell-head">' +
-      '<span class="ic">'+icon('drop')+'</span>' +
+      '<span class="ic">'+home3dIcon('bottle',28)+'</span>' +
       '<span class="tx"><span class="t">Sell Bottles</span>' +
       '<span class="s">Quick Sale \u00b7 Counter</span></span>' +
       '<span class="mdash-new">NEW SALE</span></div>' +
       '<div class="mdash-sell-grid">' +
-        '<div class="mdash-bottle" aria-hidden="true">'+icon('bottleFull')+
+        '<div class="mdash-bottle" aria-hidden="true">'+home3dIcon('jug',35)+
           '<b>'+esc(S.settings.business)+'</b><small>Premium Water</small></div>' +
         '<div><div class="mdash-options" role="group" aria-label="Choose product">' +
           options.map(function(o){
@@ -14061,7 +14069,7 @@ function dashboardPremiumHtml(r,st){
               'data-kind="'+esc(o.kind)+'" data-product-id="'+esc(o.productId)+'" ' +
               'aria-pressed="'+(active?'true':'false')+'" onclick="dashSellPick(this)" ' +
               'aria-label="'+esc(o.label)+', '+esc(o.sub)+', '+money(o.price)+'">' +
-              '<span class="ic">'+icon(o.icon)+'</span>' +
+              '<span class="ic">'+home3dIcon(o.icon==='coupon'?'coupon':(o.icon==='product'?'small':'jug'),20)+'</span>' +
               '<span class="nm">'+esc(o.label)+'</span>' +
               '<span class="sb">'+esc(o.sub)+'</span>' +
               '<span class="pr">'+esc(moneyShort(o.price))+'</span></button>';
@@ -14112,7 +14120,7 @@ function dashboardHtml(){
   var tankPct=tankTotal?Math.round(Math.max(0,f.remainingFull)/tankTotal*100):0;
   function workRow(ic,cls,label,action,badge){
     return '<button type="button" class="db-work-row" onclick="'+action+'">' +
-      '<span class="ic '+cls+'">'+icon(ic)+'</span><span class="t">'+label+'</span>' +
+      '<span class="ic '+cls+'">'+home3dIcon(ic==='customers'?'people':(ic==='supplier'?'jugGreen':'cash'),32)+'</span><span class="t">'+label+'</span>' +
       (badge?'<span class="badge">'+badge+'</span>':'') +
       '<span class="chev">›</span></button>';
   }
@@ -14125,7 +14133,7 @@ function dashboardHtml(){
       '<span class="s">'+esc(r.short)+' \u00b7 same formula</span></div>' +
     /* ---- hisaab: Cash Statement, pura same format ---- */
     '<div class="db-cashstmt"><div class="db-premium">' +
-    '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('wallet')+'</span>' +
+    '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+home3dIcon('wallet',24)+'</span>' +
       '<span class="p-tx"><span class="p-t">Cash Statement</span>' +
       '<span class="p-s">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles delivered</span></span>' +
       '<span class="p-act">' +
@@ -14135,18 +14143,18 @@ function dashboardHtml(){
     cashStatementLedgerHtml(st,true) + '</div>' +
     '<div class="db-cs-links">' +
       '<button type="button" class="db-cs-link" onclick="go(\'credit\')" aria-label="Credit List, '+money(totalCredit())+' to collect">' +
-        '<span class="qa-ic ic red">'+icon('credit')+'</span>' +
+        '<span class="qa-ic ic red">'+home3dIcon('card',32)+'</span>' +
         '<span style="flex:1;min-width:0"><span class="mt">Credit List</span>' +
         '<span class="ms">'+S.customers.filter(function(c){return !c.deleted&&(c.balance||0)>0;}).length+' customers \u00b7 '+money(totalCredit())+' to collect</span></span>' +
         '<span class="chev">\u203a</span></button>' +
       '<button type="button" class="db-cs-link" onclick="go(\'advance\')" aria-label="Advance List, '+money(totalAdvance())+' advance held">' +
-        '<span class="qa-ic ic green">'+icon('collection')+'</span>' +
+        '<span class="qa-ic ic green">'+home3dIcon('cash',32)+'</span>' +
         '<span style="flex:1;min-width:0"><span class="mt">Advance List</span>' +
         '<span class="ms">'+advanceCustomers().length+' customers \u00b7 '+money(totalAdvance())+' held \u00b7 auto-used on next sale</span></span>' +
         '<span class="chev">\u203a</span></button>' +
       (!isSalesman()
         ? '<button type="button" class="db-cs-link wide" onclick="'+(st.supplierPayableNow>0.005?'payCompanyForm()':'go(\'suppliers\')')+'" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
-          '<span class="qa-ic ic amber">'+icon('supplier')+'</span>' +
+          '<span class="qa-ic ic amber">'+home3dIcon('building',32)+'</span>' +
           '<span style="flex:1;min-width:0"><span class="mt">Company Payable</span>' +
           '<span class="ms">'+(st.supplierPayableNow>0.005
             ? money(st.supplierPayableNow)+' remaining \u00b7 Pay Company \u203a'
@@ -14168,7 +14176,7 @@ function dashboardHtml(){
     /* ---- vehicle bottle tank + monthly ---- */
     '<div class="db-lower">' +
     '<div class="db-tank">' +
-      '<div class="db-tank-head"><span class="ic">'+icon('delivery')+'</span>' +
+      '<div class="db-tank-head"><span class="ic">'+home3dIcon('truck',31)+'</span>' +
       '<span class="t">Vehicle Bottles<span class="s">Refill Loaded '+f.loaded+' · Sold '+f.sold+'</span></span></div>' +
       '<div class="db-tank-bar" aria-hidden="true"><i style="width:'+tankPct+'%"></i></div>' +
       '<div class="db-tank-legend"><span><b>●</b> Full '+Math.max(0,f.remainingFull)+'</span>' +
@@ -14184,13 +14192,13 @@ function dashboardHtml(){
         '<span class="s">Returned '+f.emptyReturnedTotal+' − Unloaded '+f.unloaded+'</span></button>' +
       '</div>' +
       '<button type="button" class="db-tank-foot" onclick="go(\'dispensersOut\')">' +
-        '<span class="ic disp2">'+icon('dispenser')+'</span>' +
+        '<span class="ic disp2">'+home3dIcon('dispenser',29)+'</span>' +
         '<span class="body"><span class="k">Dispensers Out</span>' +
         '<span class="s">Bottles out '+bottlesOutTotal()+' · Company Payable '+moneyShort(st.supplierPayableNow)+'</span></span>' +
         '<span class="v db-num">'+dispensersOutList().length+'</span><span class="chev">›</span></button>' +
     '</div>' +
     '<button type="button" class="db-month" onclick="showMonthlyAccount()" aria-label="Monthly Sale Account '+esc(mon.label)+'">' +
-      '<span class="db-month-head"><span class="ic">'+icon('calendar')+'</span>' +
+      '<span class="db-month-head"><span class="ic">'+home3dIcon('calendar',29)+'</span>' +
       '<span class="t">Monthly · '+esc(mon.label)+'</span><span class="chev">›</span></span>' +
       '<span class="db-month-cols">' +
         '<span class="col"><span class="k">Sale</span><span class="v">'+moneyShort(mst.totalSaleValue)+'</span></span>' +
@@ -14269,7 +14277,7 @@ function saleRow(s){
 /* ================= home ================= */
 
 /* Home 3D matching icons: har feature ka apna glossy icon, no SVG filter */
-function home3dIcon(kind){
+function home3dIcon(kind,size){
   var G={
   bottle:'<ellipse cx="24" cy="44" rx="17" ry="2.6" fill="#0A5C3F" opacity=".18"/>'+
   '<rect x="11" y="3" width="7.5" height="5.5" rx="1.6" fill="#F6B73C" stroke="#B96F14" stroke-width="1.2"/>'+
@@ -14292,8 +14300,16 @@ function home3dIcon(kind){
   moon:'<rect x="10" y="6" width="28" height="36" rx="4" fill="#fff" stroke="#C9D8D2" stroke-width="1.6"/><path d="M31 13a8.5 8.5 0 1 0 3.6 11.4A10 10 0 0 1 31 13z" fill="#F6B73C"/><path d="M16 33h16M16 38h11" stroke="#0A5C3F" stroke-width="2.8" stroke-linecap="round"/>',
   people:mgPerson(17,26,1.02,'#0E7C86')+mgPerson(32,28,.9,'#F08A24'),
   list:'<rect x="12" y="5" width="24" height="38" rx="3.5" fill="#fff" stroke="#C9D8D2" stroke-width="1.6"/><rect x="12" y="5" width="24" height="8" rx="3.5" fill="#DCEEE6"/><circle cx="17.5" cy="20" r="1.9" fill="#0A9E5F"/><circle cx="17.5" cy="27" r="1.9" fill="#F08A24"/><circle cx="17.5" cy="34" r="1.9" fill="#1E88D6"/><path d="M22 20h9M22 27h9M22 34h7" stroke="#0A5C3F" stroke-width="2.7" stroke-linecap="round"/>',
-  more:mgPerson(24,25,1.18,'#0A5C3F')
+  more:mgPerson(24,25,1.18,'#0A5C3F'),
+  wallet:'<ellipse cx="24" cy="40" rx="17" ry="2.6" fill="#0A5C3F" opacity=".18"/><rect x="5" y="13" width="38" height="25" rx="5" fill="#E8A00C" stroke="#B96F14" stroke-width="1.7"/><path d="M5 18a5 5 0 0 1 5-5h28a5 5 0 0 1 5 5v3H5z" fill="#F6B73C"/><rect x="29" y="23" width="14" height="9" rx="4.5" fill="#B96F14"/><circle cx="34" cy="27.5" r="2.7" fill="#FFF3D6"/><ellipse cx="16" cy="16.5" rx="8" ry="2.2" fill="#fff" opacity=".55"/>',
+  building:'<ellipse cx="24" cy="43" rx="17" ry="2.4" fill="#0A5C3F" opacity=".18"/><path d="M8 42V18l10 6V18l10 6V12h10v30z" fill="#F6B73C" stroke="#B96F14" stroke-width="1.7" stroke-linejoin="round"/><path d="M28 12V6h10v6" fill="#D98A12"/><rect x="12" y="31" width="5" height="6" rx="1" fill="#fff"/><rect x="21" y="31" width="5" height="6" rx="1" fill="#fff"/><rect x="31" y="20" width="4" height="5" rx="1" fill="#FFF3D6"/><rect x="31" y="29" width="4" height="5" rx="1" fill="#fff"/><ellipse cx="16" cy="20" rx="6" ry="2" fill="#fff" opacity=".45" transform="rotate(-18 16 20)"/>',
+  calendar:'<ellipse cx="24" cy="43" rx="16" ry="2.4" fill="#0A5C3F" opacity=".18"/><rect x="7" y="10" width="34" height="31" rx="5" fill="#fff" stroke="#C9D8D2" stroke-width="1.7"/><path d="M7 15a5 5 0 0 1 5-5h24a5 5 0 0 1 5 5v6H7z" fill="#1E88D6"/><path d="M15 6v9M33 6v9" stroke="#33475A" stroke-width="3.6" stroke-linecap="round"/><circle cx="16" cy="28" r="2.6" fill="#0A5C3F"/><circle cx="24" cy="28" r="2.6" fill="#E8A00C"/><circle cx="32" cy="28" r="2.6" fill="#5FC3F2"/><circle cx="16" cy="35" r="2.6" fill="#5FC3F2"/><circle cx="24" cy="35" r="2.6" fill="#E5483F"/><ellipse cx="16" cy="13.5" rx="7" ry="2" fill="#fff" opacity=".55"/>',
+  target:'<ellipse cx="23" cy="43" rx="15" ry="2.4" fill="#0A5C3F" opacity=".18"/><circle cx="23" cy="25" r="17" fill="#fff" stroke="#D8E2DC" stroke-width="1.7"/><circle cx="23" cy="25" r="12.5" fill="#E5483F"/><circle cx="23" cy="25" r="8" fill="#fff"/><circle cx="23" cy="25" r="3.8" fill="#E5483F"/><path d="M23 25 38 10" stroke="#B96F14" stroke-width="3.2" stroke-linecap="round"/><path d="M38 10l-7 .8M38 10l-.8 7" stroke="#E8A00C" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><ellipse cx="16" cy="14" rx="6" ry="2.4" fill="#fff" opacity=".65" transform="rotate(-24 16 14)"/>',
+  small:'<ellipse cx="24" cy="44" rx="11" ry="2.4" fill="#0A5C3F" opacity=".18"/><rect x="20" y="3" width="8" height="5.5" rx="1.6" fill="#084E86"/><path d="M20.5 8.5h7l3 5v25a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5v-25z" fill="#5FC3F2" stroke="#0B6FA8" stroke-width="1.7" stroke-linejoin="round"/><path d="M17.5 30c2.4-2.2 4.4 1.4 6.8-.6 2-1.7 4-.8 6.2.6v8.5a5 5 0 0 1-5 5h-3a5 5 0 0 1-5-5z" fill="#1E88D6" opacity=".85"/><rect x="19.6" y="14" width="2.8" height="25" rx="1.4" fill="#fff" opacity=".75"/>',
+  jugGreen:'<ellipse cx="24" cy="45" rx="15" ry="2.4" fill="#0A5C3F" opacity=".18"/><rect x="18.5" y="2" width="11" height="6.5" rx="1.8" fill="#F6B73C" stroke="#B96F14" stroke-width="1.3"/><path d="M19.5 8.5h9l5 6v23.5a6 6 0 0 1-6 6h-7a6 6 0 0 1-6-6V14.5z" fill="#2FA84F" stroke="#177245" stroke-width="1.7" stroke-linejoin="round"/><path d="M14.8 21h18.4M14.8 28h18.4M14.8 35h18.4" stroke="#177245" stroke-width="2.1"/><rect x="17.2" y="15.5" width="3.6" height="25" rx="1.8" fill="#fff" opacity=".65"/><rect x="17" y="23" width="14" height="6.5" rx="1.3" fill="#fff" opacity=".95"/><text x="24" y="27.8" font-size="5" font-weight="800" text-anchor="middle" fill="#0A5C3F">NAHR</text>',
+  dispenser:'<ellipse cx="24" cy="45.5" rx="15" ry="2.3" fill="#0A5C3F" opacity=".2"/><rect x="20.5" y="16" width="7" height="6" rx="1.2" fill="#084E86"/><path d="M16 3.5h16a3.5 3.5 0 0 1 3.5 3.5v6.5l-5 4h-13l-5-4V7A3.5 3.5 0 0 1 16 3.5z" fill="#5FC3F2" stroke="#0B6FA8" stroke-width="1.8" stroke-linejoin="round"/><path d="M12.8 9h22.4M14 13.2h20" stroke="#0B6FA8" stroke-width="1.8"/><rect x="15.6" y="5" width="3" height="9" rx="1.5" fill="#fff" opacity=".75"/><rect x="12.5" y="21.5" width="23" height="23" rx="4" fill="#F7FBFA" stroke="#8FAF9F" stroke-width="1.9"/><path d="M12.5 25.5a4 4 0 0 1 4-4h15a4 4 0 0 1 4 4v2.5h-23z" fill="#0A5C3F"/><circle cx="19" cy="32.5" r="3.1" fill="#E5483F" stroke="#B02A22" stroke-width="1.2"/><circle cx="29" cy="32.5" r="3.1" fill="#1E88D6" stroke="#0B6FA8" stroke-width="1.2"/><path d="M19 35.6v2.6M29 35.6v2.6" stroke="#5A6E64" stroke-width="2.4" stroke-linecap="round"/><rect x="16.5" y="39.5" width="15" height="3.4" rx="1.7" fill="#B9CFC6"/><rect x="14.8" y="24" width="2.6" height="17" rx="1.3" fill="#fff" opacity=".7"/>'
   };
+  if(size) return '<svg class="d3svg" xmlns="http://www.w3.org/2000/svg" width="'+size+'" height="'+size+'" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+(G[kind]||G.bottle)+'</svg>';
   return '<span class="h3-ic" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 48 48" focusable="false">'+(G[kind]||G.bottle)+'</svg></span>';
 }
 function homeHtml(){
