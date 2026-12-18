@@ -4806,6 +4806,138 @@ html[data-theme="dark"] .pdet-card.ppb .s{color:#CFE8D2}
   .pdet-card .v{font-size:13px}
   .pdet-card.ppb .v{font-size:14px}
 }
+
+/* Reports Design 2 (Jawad approved): list style, KPI strip,
+   Trend + Sale Mix combined, no Recent Activity, thin closing
+   rows, All Reports 2-col slim rows, Coupons Sold included. */
+.rd2 .mrep-head{margin:0 0 8px}
+.rd2 .mrep-head h1{font-size:29px}
+.rd2 .mrep-head .sub{font-size:11.5px}
+.rd2 .mrep-date{font-size:11.5px;padding:7px 9px;min-height:38px}
+.rd2 .mrep-tabs{margin-bottom:8px}
+.rd2-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:8px}
+.rd2-kpi{display:block;width:100%;text-align:left;background:#FDFBF4;
+  border:1.5px solid #E7DCCF;border-top:4px solid #0A5C46;border-radius:12px;
+  box-shadow:var(--shadow);padding:6px 7px 7px;min-width:0}
+.rd2-kpi.red{border-top-color:#D63A2F}
+.rd2-kpi.gold{border-top-color:#C9A227}
+.rd2-kpi.active{border-color:#0A5C46;box-shadow:inset 0 0 0 1px #0A5C46,var(--shadow)}
+.rd2-kpi .k{display:block;font-size:8.5px;font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;color:#5F7064;line-height:1.2;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.rd2-kpi .v{display:block;font-size:16.5px;font-weight:800;color:#04382E;
+  line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.rd2-kpi.red .v{color:#D63A2F}
+.rd2-kpi .s{display:block;font-size:9.5px;font-weight:600;color:#5F7064;
+  line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd2-combo{background:#FFF9EA;border:1.5px solid #E7DCCF;border-radius:16px;
+  box-shadow:var(--shadow);padding:10px 11px 8px;margin-bottom:8px;min-width:0}
+.rd2-combo-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.rd2-combo-head .t{font-size:15px;font-weight:800;color:#17352E;line-height:1.2;min-width:0}
+.rd2-combo-head .t small{display:block;font-size:10px;font-weight:600;color:#5F7064;margin-top:1px}
+.rd2-combo-head .peak{flex:none;font-size:11px;font-weight:800;color:#9A7B1E;
+  text-align:right;font-variant-numeric:tabular-nums;padding-top:2px}
+.rd2 .mrep-trend{height:86px}
+.rd2 .mrep-trend-info{margin-top:4px;padding:4px 8px;font-size:11px}
+.rd2-mix{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;
+  border-top:1.5px dashed #E3C565;margin-top:7px;padding-top:5px}
+.rd2-mixrow{display:flex;align-items:center;gap:5px;width:100%;text-align:left;
+  padding:4px 0;min-width:0;color:inherit}
+.rd2-mixrow .dot{flex:none;width:7px;height:7px;border-radius:50%;background:#0A5C46}
+.rd2-mixrow .dot.red{background:#D63A2F}
+.rd2-mixrow .dot.gold{background:#C9A227}
+.rd2-mixrow .dot.green{background:#2FA36B}
+.rd2-mixrow .nm{flex:1;min-width:0;font-size:11px;letter-spacing:-.01em;font-weight:600;color:#1E2B25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd2-mixrow .val{flex:none;font-size:11px;letter-spacing:-.01em;font-weight:800;color:#04382E;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.rd2-mixrow .val.red{color:#D63A2F}
+.rd2-closing{display:grid;gap:7px;margin-bottom:4px}
+.rd2-close-row{display:flex;align-items:center;gap:7px;background:#FDFBF4;
+  border:1.5px solid #E7DCCF;border-radius:14px;box-shadow:var(--shadow);
+  padding:8px 10px;min-width:0}
+.rd2-close-row .ic{flex:none;width:30px;height:30px;border-radius:10px;
+  background:linear-gradient(150deg,#0A5C46,#04382E);color:#E3C565;
+  display:flex;align-items:center;justify-content:center}
+.rd2-close-row .ic svg{width:18px;height:18px}
+.rd2-close-main{flex:1;min-width:0;text-align:left;padding:0;color:inherit}
+.rd2-close-main .t{display:block;font-size:12px;letter-spacing:-.01em;font-weight:800;color:#17352E;
+  line-height:1.25}
+.rd2-close-main .s{display:block;font-size:10px;font-weight:600;color:#5F7064;
+  line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd2-close-right{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.rd2-close-right .amt{font-size:15px;font-weight:800;color:#04382E;
+  font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.15}
+.rd2-close-actions{display:flex;gap:5px}
+.rd2-close-actions button,.rd2-close-actions a{display:inline-flex;align-items:center;
+  gap:3px;padding:4px 7px;border-radius:8px;font-size:10.5px;font-weight:800;
+  text-decoration:none;line-height:1.2}
+.rd2-close-actions svg{width:12px;height:12px;flex:none}
+.rd2-close-actions .pdf{background:linear-gradient(150deg,#0A5C46,#04382E);color:#FFF8E7}
+.rd2-close-actions .wa{background:#22B455;color:#fff}
+.rd2 .mrep-sec-head{margin:10px 2px 6px}
+.rd2 .mrep-sec-head .t{font-size:17px}
+.rd2-all{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:9px}
+.rd2-rep{background:#FDFBF4;border:1.5px solid #E7DCCF;border-radius:13px;
+  box-shadow:var(--shadow);min-width:0;overflow:hidden}
+.rd2-rep.active{border-color:#0A5C46;background:#EFF6EE;
+  box-shadow:inset 0 3px 0 #C9A227,var(--shadow)}
+.rd2-rep-main{display:flex;align-items:center;gap:5px;width:100%;text-align:left;
+  padding:8px 9px 2px;min-width:0;color:inherit}
+.rd2-rep-main .ic{flex:none;width:24px;height:24px;border-radius:9px;
+  display:flex;align-items:center;justify-content:center;
+  background:#DDF2E3;color:#0A5C46}
+.rd2-rep-main .ic svg{width:16px;height:16px}
+.rd2-rep-main .tx{flex:1;min-width:0}
+.rd2-rep-main .lb{display:block;font-size:11px;letter-spacing:-.01em;font-weight:800;color:#17352E;
+  line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd2-rep-main .sb{display:block;font-size:9.5px;font-weight:600;color:#5F7064;
+  line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd2-rep-main .val{flex:none;font-size:12.5px;font-weight:800;color:#04382E;
+  font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.02em}
+.rd2-rep-main .val.red{color:#D63A2F}
+.rd2-rep-main .val.green{color:#0E7A3E}
+.rd2-rep-actions{display:flex;justify-content:flex-end;gap:11px;padding:1px 9px 7px}
+.rd2-rep-actions button,.rd2-rep-actions a{display:inline-flex;align-items:center;
+  gap:3px;font-size:10.5px;font-weight:800;text-decoration:none;padding:2px 0}
+.rd2-rep-actions svg{width:12px;height:12px;flex:none}
+.rd2-rep-actions .pdf{color:#0A5C46}
+.rd2-rep-actions .wa{color:#0E7A3E}
+.rd2-kpi:focus-visible,.rd2-mixrow:focus-visible,.rd2-close-main:focus-visible,
+.rd2-close-actions button:focus-visible,.rd2-close-actions a:focus-visible,
+.rd2-rep-main:focus-visible,.rd2-rep-actions button:focus-visible,
+.rd2-rep-actions a:focus-visible{outline:3px solid #C9A227;outline-offset:2px}
+html[data-theme="dark"] .rd2-kpi,html[data-theme="dark"] .rd2-combo,
+html[data-theme="dark"] .rd2-close-row,html[data-theme="dark"] .rd2-rep{
+  background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] .rd2-kpi .v,html[data-theme="dark"] .rd2-combo-head .t,
+html[data-theme="dark"] .rd2-mixrow .nm,html[data-theme="dark"] .rd2-mixrow .val,
+html[data-theme="dark"] .rd2-close-main .t,html[data-theme="dark"] .rd2-close-right .amt,
+html[data-theme="dark"] .rd2-rep-main .lb,html[data-theme="dark"] .rd2-rep-main .val{
+  color:var(--ink)}
+html[data-theme="dark"] .rd2-kpi .k,html[data-theme="dark"] .rd2-kpi .s,
+html[data-theme="dark"] .rd2-combo-head .t small,
+html[data-theme="dark"] .rd2-close-main .s,html[data-theme="dark"] .rd2-rep-main .sb{
+  color:var(--muted)}
+html[data-theme="dark"] .rd2-kpi.red .v,html[data-theme="dark"] .rd2-mixrow .val.red,
+html[data-theme="dark"] .rd2-rep-main .val.red{color:#FFB3A7}
+html[data-theme="dark"] .rd2-rep-main .val.green{color:#7BE495}
+html[data-theme="dark"] .rd2-rep.active{background:#14332D}
+html[data-theme="dark"] .rd2-rep-actions .pdf{color:#7BE495}
+html[data-theme="dark"] .rd2-rep-actions .wa{color:#7BE495}
+@media(max-width:380px){
+  .rd2-kpis{gap:5px}
+  .rd2-kpi{padding:5px 6px 6px}
+  .rd2-kpi .v{font-size:15px}
+  .rd2-mix{gap:0 9px}
+  .rd2-mixrow .nm,.rd2-mixrow .val{font-size:11px}
+  .rd2-close-row{gap:7px;padding:7px 8px}
+  .rd2-close-right .amt{font-size:14.5px}
+  .rd2-rep-main{padding:7px 7px 2px;gap:6px}
+  .rd2-rep-main .ic{width:27px;height:27px}
+  .rd2-rep-main .val{font-size:13.5px}
+}
 .mrep-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
   margin:16px 2px 9px}
 .mrep-sec-head .t{font-family:Georgia,'Times New Roman',serif;font-size:21px;
@@ -18711,14 +18843,17 @@ function reportCards(){
   var credit=creditGivenStats(), coupons=couponUsedStats(), pr=profitReportStats();
   var custs=visibleCustomers().filter(function(c){return !c.deleted;});
   var mustPay=custs.filter(function(c){return (c.balance||0)>0;}).length;
+  var soldRows=dfFilter(S.couponSales);
+  var soldCount=sumBy(soldRows,function(x){return x.paidQty||0;});
+  var soldTotal=sumBy(soldRows,function(x){return x.total||0;});
   return [
-    {type:'sales',icon:'delivery',cls:'magenta',label:'Sale',
+    {type:'sales',icon:'delivery',cls:'magenta',label:'Sale',short:sales.length+' bills \u00b7 '+sumBy(sales,function(x){return x.qty||0;})+' btl',
      big:moneyShort(sumBy(sales,function(x){return x.total;})),
      headline:money(sumBy(sales,function(x){return x.total;})),
      headlineLabel:'Total sale \u00b7 '+r.short,
      sub:sales.length+' bill'+(sales.length===1?'':'s')+' \u00b7 '+
        sumBy(sales,function(x){return x.qty||0;})+' bottles \u00b7 Avg '+money(dailyClosingStats().averageRate)+'/bottle'},
-    {type:'overview',icon:'profit',cls:'green',label:'Profit Report',
+    {type:'overview',icon:'profit',cls:'green',label:'Profit Report',short:money(pr.perBottle)+'/bottle',
      bigCls:pr.netProfit<0?'red':'green',
      big:moneyShort(pr.netProfit),
      headline:money(pr.netProfit),
@@ -18727,34 +18862,44 @@ function reportCards(){
        ' \u2212 Expenses '+moneyShort(pr.st.expensesTotal)+
        (Math.abs(pr.smb.profit)>0.005?' + Small '+moneyShort(pr.smb.profit):'')+
        ' \u00b7 '+money(pr.perBottle)+'/bottle'},
-    {type:'collections',icon:'collection',cls:'green',label:'Money Taken',bigCls:'green',
+    {type:'collections',icon:'collection',cls:'green',label:'Money Taken',bigCls:'green',short:'Cash in hand',
      big:moneyShort(sumBy(coll,function(x){return x.amount;})),
      headline:money(sumBy(coll,function(x){return x.amount;})),
      headlineLabel:'Money taken \u00b7 '+r.short,
      sub:coll.length+' payment'+(coll.length===1?'':'s')+' \u00b7 Cash in hand now '+moneyShort(cashInHand())},
-    {type:'credit',icon:'credit',cls:'red',label:'Credit Given',bigCls:'red',
+    {type:'credit',icon:'credit',cls:'red',label:'Credit Given',bigCls:'red',short:credit.customers+' customers',
      big:moneyShort(credit.total),headline:money(credit.total),
      headlineLabel:'Credit given \u00b7 '+r.short,
      sub:credit.bills+' bill'+(credit.bills===1?'':'s')+' \u00b7 '+credit.customers+
        ' customer'+(credit.customers===1?'':'s')+' \u00b7 To collect now '+moneyShort(credit.balanceNow)},
-    {type:'advance',icon:'collection',cls:'green',label:'Advance Held',bigCls:'green',
+    {type:'advance',icon:'collection',cls:'green',label:'Advance Held',bigCls:'green',short:advanceCustomers().length+' customers',
      big:moneyShort(totalAdvance()),headline:money(totalAdvance()),
      headlineLabel:'Advance held now',
      sub:advanceCustomers().length+' customer'+(advanceCustomers().length===1?'':'s')+
        ' \u00b7 Advance received '+moneyShort(sumBy(coll,function(x){return x.advanceReceived||0;}))+' \u00b7 '+r.short},
-    {type:'couponsUsed',icon:'coupon',cls:'amber',label:'Coupons Used',
+    {type:'couponsUsed',icon:'coupon',cls:'amber',label:'Coupons Used',short:moneyShort(coupons.period.value).replace('AED ','')+' value \u00b7 '+coupons.period.bills+' bills',
      big:String(coupons.period.count),
      headline:coupons.period.count+' coupon'+(coupons.period.count===1?'':'s'),
      headlineLabel:'Coupons used \u00b7 '+r.short+' \u00b7 '+money(coupons.period.value),
      sub:moneyShort(coupons.period.value)+' value \u00b7 '+coupons.period.bills+
        ' bill'+(coupons.period.bills===1?'':'s')+' \u00b7 Today '+coupons.today.count},
-    {type:'bottles',icon:'bottlesOut',cls:'blue',label:'Bottles',
+    {type:'coupons',icon:'coupon',cls:'amber',label:'Coupons Sold',bigCls:'green',
+     short:soldCount+' coupon'+(soldCount===1?'':'s'),
+     big:moneyShort(soldTotal),
+     headline:money(soldTotal),
+     headlineLabel:'Coupons sold \u00b7 '+r.short+' \u00b7 '+soldCount+' coupons',
+     sub:soldCount+' coupon'+(soldCount===1?'':'s')+' \u00b7 Cash '+
+       moneyShort(sumBy(soldRows.filter(function(x){return x.payMode==='Cash';}),
+         function(x){return x.total||0;}))+' \u00b7 Credit '+
+       moneyShort(sumBy(soldRows.filter(function(x){return x.payMode!=='Cash';}),
+         function(x){return x.total||0;}))},
+    {type:'bottles',icon:'bottlesOut',cls:'blue',label:'Bottles',short:'With customers',
      big:String(bottlesOutTotal()),
      headline:bottlesOutTotal()+' bottle'+(bottlesOutTotal()===1?'':'s'),
      headlineLabel:'With customers now',
      sub:'With customers now \u00b7 Delivered '+sumBy(sales,function(x){return x.qty||0;})+
        ' \u00b7 Empty back '+sumBy(sales,function(x){return x.emptyReturned||0;})+' \u00b7 '+r.short},
-    {type:'customers',icon:'customers',cls:'teal',label:'Customers',
+    {type:'customers',icon:'customers',cls:'teal',label:'Customers',short:mustPay+' must pay',
      big:String(custs.length),
      headline:custs.length+' customer'+(custs.length===1?'':'s'),
      headlineLabel:'All customers now',
@@ -19045,53 +19190,6 @@ function reportTrendCardHtml(trend){
           ' \u00b7 Tap any bar for its value'
         : 'No sales in this period')+'</div></div>';
 }
-function reportRecentActivityHtml(r){
-  var entries=[];
-  visibleSales().filter(function(x){return inRange(x.date||'',r.from,r.to);}).forEach(function(s){
-    var c=custById(s.customerId);
-    var status=(s.balanceDue||0)>0.005?'Credit':((s.couponUsed||0)>0?'Coupon':'Paid');
-    entries.push({sort:s.createdAt||s.date+'T23:59:59',no:s.no||0,cls:status.toLowerCase(),
-      icon:status==='Credit'?'credit':(status==='Coupon'?'coupon':'bottle'),
-      title:(c?c.name:'Customer')+' \u00b7 Bill #'+s.no,
-      sub:fmtDate(s.date)+(couponSaleTime(s)?' \u00b7 '+couponSaleTime(s):'')+' \u00b7 '+
-        fmtCount(s.qty||0)+' bottle'+((s.qty||0)===1?'':'s')+' \u00b7 '+(s.payMode||'Cash'),
-      amount:money(s.total||0),status:status,action:"showInvoice('"+s.id+"')"});
-  });
-  (S.collections||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);}).forEach(function(x){
-    var c=custById(x.customerId);
-    entries.push({sort:x.createdAt||x.date+'T23:59:58',no:0,cls:'paid',icon:'collection',
-      title:(c?c.name:'Customer')+' \u00b7 Money Taken',
-      sub:fmtDate(x.date)+(couponSaleTime(x)?' \u00b7 '+couponSaleTime(x):'')+' \u00b7 '+(x.mode||'Cash'),
-      amount:'+ '+money(x.amount||0),status:'Collected',action:"selectReport('collections')"});
-  });
-  (S.couponSales||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);}).forEach(function(x){
-    var c=custById(x.customerId);
-    var credit=x.payMode&&x.payMode!=='Cash';
-    entries.push({sort:x.createdAt||x.date+'T23:59:57',no:0,cls:credit?'credit':'coupon',icon:'coupon',
-      title:(c?c.name:'Customer')+' \u00b7 Coupon Book',
-      sub:fmtDate(x.date)+(couponSaleTime(x)?' \u00b7 '+couponSaleTime(x):'')+' \u00b7 '+
-        fmtCount(x.paidQty||0)+' paid coupon'+((x.paidQty||0)===1?'':'s')+' \u00b7 '+(x.payMode||'Cash'),
-      amount:money(x.total||0),status:credit?'Credit':'Coupon Sale',
-      action:"selectReport('coupons')"});
-  });
-  entries.sort(function(a,b){
-    return a.sort<b.sort?1:a.sort>b.sort?-1:(b.no-a.no);
-  });
-  entries=entries.slice(0,5);
-  if(!entries.length){
-    return '<div class="mrep-card mrep-activity"><div class="mrep-empty">' +
-      '<b>No activity for this date</b>'+esc(r.label)+'</div></div>';
-  }
-  return '<div class="mrep-card mrep-activity">'+entries.map(function(e){
-    return '<button type="button" class="mrep-act '+e.cls+'" onclick="'+e.action+'" ' +
-      'aria-label="'+esc(e.title)+', '+esc(e.amount)+', '+esc(e.status)+'">' +
-      '<span class="ic">'+icon(e.icon)+'</span>' +
-      '<span class="main"><span class="nm">'+esc(e.title)+'</span>' +
-      '<span class="sb">'+esc(e.sub)+'</span></span>' +
-      '<span class="amt"><b>'+esc(e.amount)+'</b>' +
-      '<span class="mrep-status '+e.cls+'">'+esc(e.status)+'</span></span></button>';
-  }).join('')+'</div>';
-}
 /* Small Sale summary (Jawad approved): KPI strip + thin rows + band.
    Numbers come from reportData('sales').saleSummary, same period. */
 function saleReportSummaryHtml(data,r){
@@ -19141,8 +19239,7 @@ function reportsHtml(){
   var cards=reportCards(), r=dateRange();
   var card=null;
   cards.forEach(function(c){ if(c.type===reportFilter.type) card=c; });
-  var more=[['coupons','Coupons Sold'],
-            ['delivery','Delivery'],['area','Area Sale'],['driver','Sale by Driver'],
+  var more=[['delivery','Delivery'],['area','Area Sale'],['driver','Sale by Driver'],
             ['expenses','Expenses'],['purchases','Purchases'],['targets','Targets'],
             ['dispensers','Dispensers'],['cash','Cash In / Out']];
   var isMore=more.some(function(t){return t[0]===reportFilter.type;});
@@ -19252,7 +19349,65 @@ function reportsHtml(){
      aria:'Customers: '+custs.length+' total, '+newCusts+' new, '+activeCusts+' bought in '+r.label+', '+mustPay+' must pay'}
   ];
 
-  return '<div class="mrep">' +
+  /* Reports Design 2 mix rows (Coupons Sold included) */
+  var mixRows=[
+    {type:'collections',dot:'',label:'Cash',
+     val:mixAmt2(st.saleCashPart)+' \u00b7 '+mixPct(st.saleCashPart)+'%',
+     aria:'Cash '+money(st.saleCashPart)+', '+mixPct(st.saleCashPart)+'% of sale mix'},
+    {type:'couponsUsed',dot:'green',label:'Coupon Used',
+     val:mixAmt2(st.couponUsedValue)+' \u00b7 '+mixPct(st.couponUsedValue)+'%',
+     aria:'Coupons used '+money(st.couponUsedValue)+', '+mixPct(st.couponUsedValue)+'% of sale mix'},
+    {type:'credit',dot:'red',label:'Credit',red:1,
+     val:mixAmt2(st.creditBottle)+' \u00b7 '+mixPct(st.creditBottle)+'%',
+     aria:'Credit '+money(st.creditBottle)+', '+mixPct(st.creditBottle)+'% of sale mix'},
+    {type:'expenses',dot:'red',label:'Expenses',red:1,
+     val:mixAmt2(st.expensesTotal),
+     aria:'Expenses '+money(st.expensesTotal)+', '+expHint},
+    {type:'purchases',dot:'gold',label:'Supplier',
+     val:mixAmt2(mixSupplierTotal)+(mixSupplierPending>0.005?' Pend.':(mixSupplierTotal>0.005?' Paid':'')),
+     aria:'Supplier amount '+money(mixSupplierTotal)+', pending '+money(mixSupplierPending)},
+    {type:'collections',dot:'green',label:'Collected',
+     val:mixAmt2(mixCollected),
+     aria:'Collected amount, old credit: '+money(mixCollected)},
+    {type:'coupons',dot:'gold',label:'Coupons Sold',
+     val:mixAmt2(mixCouponSoldTotal)+' \u00b7 '+fmtCount(mixCouponSoldCount),
+     aria:'Coupons sold '+money(mixCouponSoldTotal)+', '+mixCouponSoldCount+' coupons'},
+    {type:'customers',dot:'',label:'Customers',
+     val:fmtCount(custs.length)+' \u00b7 '+fmtCount(mustPay)+' pay',
+     aria:'Customers: '+custs.length+' total, '+mustPay+' must pay'}
+  ];
+  var rd2Kpis=[
+    {type:'sales',cls:'',label:'Total Sales',value:mixAmt2(st.totalSaleValue),
+     sub:'AED \u00b7 Avg '+mixAmt2(st.averageRate),
+     aria:'Total sales, '+r.label+': '+money(st.totalSaleValue)+'. Average rate '+money(st.averageRate)},
+    {type:'collections',cls:'',label:'Money Rec.',value:mixAmt2(st.collectionsTotal),
+     sub:'AED \u00b7 '+st.collectionsCount+' pay',
+     aria:'Money received, '+r.label+': '+money(st.collectionsTotal)+'. '+st.collectionsCount+' payments'},
+    {type:'credit',cls:'red',label:'Credit Sales',value:mixAmt2(credit.total),
+     sub:credit.bills+' bill'+(credit.bills===1?'':'s'),
+     aria:'Credit sales, '+r.label+': '+money(credit.total)+'. '+credit.bills+' bills'},
+    {type:'sales',cls:'gold',label:'Bottles',value:fmtCount(st.bottlesDelivered),
+     sub:st.bills+' bill'+(st.bills===1?'':'s'),
+     aria:'Bottles delivered, '+r.label+': '+st.bottlesDelivered+'. '+st.bills+' bills'}
+  ];
+  var rd2Monthly=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7));
+  function rd2CloseRow(ic,title,sub,amt,openFn,pdfFn,waHref,aria){
+    return '<div class="rd2-close-row">' +
+      '<span class="ic" aria-hidden="true">'+icon(ic)+'</span>' +
+      '<button type="button" class="rd2-close-main" onclick="'+openFn+'" ' +
+        'aria-label="'+esc(aria)+'">' +
+        '<span class="t">'+esc(title)+'</span>' +
+        '<span class="s">'+esc(sub)+'</span></button>' +
+      '<span class="rd2-close-right"><span class="amt">'+esc(amt)+'</span>' +
+        '<span class="rd2-close-actions">' +
+          '<button type="button" class="pdf" aria-label="'+esc(title)+' PDF" ' +
+            'onclick="'+pdfFn+'">'+icon('pdf')+'PDF</button>' +
+          '<a class="wa" target="_blank" rel="noopener" aria-label="'+esc(title)+' on WhatsApp" ' +
+            'href="'+esc(waHref)+'">'+icon('whatsapp')+'WhatsApp</a>' +
+        '</span></span></div>';
+  }
+
+  return '<div class="mrep rd2">' +
     '<div class="mrep-head"><div class="tx"><h1>Reports</h1>' +
       '<div class="sub">Business Overview \u00b7 <b>'+esc(r.label)+'</b></div></div>' +
       '<button type="button" class="mrep-date" onclick="setDatePreset(\'range\');render()" ' +
@@ -19275,70 +19430,68 @@ function reportsHtml(){
         '<label><span>To date</span><input type="date" aria-label="To date" value="'+esc(dateFilter.to)+
           '" onchange="dateFilter.to=this.value;dateFilter.preset=\'range\';render()" /></label></div>'
       : '') +
-    '<div class="mrep-hero">'+reportSparkSvg(trend.buckets) +
-      '<button type="button" class="mrep-hero-main" onclick="selectReport(\'sales\')" ' +
-        'aria-label="Total sales, '+esc(r.label)+': '+money(st.totalSaleValue)+'. '+
-        st.bottlesDelivered+' bottles, '+st.bills+' bills. Average rate '+money(st.averageRate)+'">' +
-        '<span class="mrep-hero-top"><span class="lbl">'+icon('profit')+'Total Sales</span>' +
-        '<span class="chart-ic" aria-hidden="true">'+icon('dashboard')+'</span></span>' +
-        '<span class="amt">'+heroAmount+'</span>' +
-        '<span class="mrep-hero-meta">'+
-          reportChangeHtml(st.totalSaleValue,prevSt?prevSt.totalSaleValue:0)+
-          '<span>'+compareLabel+'</span><span>\u00b7</span>' +
-          '<span>'+fmtCount(st.bottlesDelivered)+' bottles</span><span>\u00b7</span>' +
-          '<span>Avg '+money(st.averageRate)+'</span></span>' +
-      '</button></div>' +
-    '<div class="mrep-kpis">'+kpis.map(function(k){
-      var active=reportFilter.type===k.type;
-      return '<button type="button" class="mrep-kpi '+k.cls+(active?' active':'')+'" ' +
-        'aria-pressed="'+(active?'true':'false')+'" ' +
-        'aria-label="'+esc(k.label)+', '+esc(r.label)+': '+esc(k.value)+'. '+esc(k.sub)+'" ' +
-        'onclick="selectReport(\''+k.type+'\')">' +
-        '<span class="ic">'+icon(k.icon)+'</span>' +
+    '<div class="rd2-kpis">'+rd2Kpis.map(function(k){
+      var active=reportFilter.type===k.type&&k.label!=='Bottles';
+      return '<button type="button" class="rd2-kpi '+k.cls+(active?' active':'')+'" ' +
+        'aria-label="'+esc(k.aria)+'" onclick="selectReport(\''+k.type+'\')">' +
         '<span class="k">'+esc(k.label)+'</span>' +
         '<span class="v">'+esc(k.value)+'</span>' +
-        '<span class="foot"><span class="s">'+esc(k.sub)+'</span>'+k.change+'</span>' +
-        '</button>';
+        '<span class="s">'+esc(k.sub)+'</span></button>';
     }).join('')+'</div>' +
-    reportTrendCardHtml(trend) +
-    '<div class="mrep-mix3 mrep-mix8">' +
-      '<div class="mrep-mix3-head"><span class="t">Sale Mix<span class="per">'+esc(r.short)+'</span></span>' +
-        '<span class="b">'+fmtCount(st.bottlesDelivered)+' Bottles</span></div>' +
-      '<div class="mrep-mix3-grid">'+mixBoxes.map(function(b){
-        return '<button type="button" class="mrep-mix3-box '+b.cls+'" ' +
-          'aria-label="'+esc(b.aria)+'" onclick="selectReport(\''+b.type+'\')">' +
-          '<span class="k">'+esc(b.label)+'</span>' +
-          '<span class="v">'+(b.aed?'<small>AED</small> ':'')+esc(b.value)+'</span>' +
-          '<span class="s'+(b.red?' red':'')+'">'+esc(b.sub)+'</span></button>';
+    '<div class="rd2-combo">' +
+      '<div class="rd2-combo-head"><div class="t">Sales Trend + Sale Mix' +
+        '<small>'+esc(trend.subtitle)+'</small></div>' +
+        '<span class="peak">'+(trend.peak
+          ? 'Peak '+esc(trend.peak.peakLabel)+' \u00b7 '+esc(money(trend.peak.total))
+          : 'No sales in this period')+'</span></div>' +
+      reportTrendSvg(trend)+reportTrendLabels(trend) +
+      '<div class="mrep-trend-info" id="mrep-trend-info" aria-live="polite">' +
+        (trend.peak
+          ? 'Peak '+esc(trend.peak.peakLabel)+' \u00b7 '+esc(money(trend.peak.total))+
+            ' \u00b7 Tap any bar for its value'
+          : 'No sales in this period')+'</div>' +
+      '<div class="rd2-mix">'+mixRows.map(function(m){
+        return '<button type="button" class="rd2-mixrow" aria-label="'+esc(m.aria)+'" ' +
+          'onclick="selectReport(\''+m.type+'\')">' +
+          '<span class="dot '+m.dot+'" aria-hidden="true"></span>' +
+          '<span class="nm">'+esc(m.label)+'</span>' +
+          '<span class="val'+(m.red?' red':'')+'">'+esc(m.val)+'</span></button>';
       }).join('')+'</div>' +
-      '<div class="mrep-mix3-foot">Amounts in AED \u00b7 '+fmtCount(activeCusts)+' bought '+
-        esc(dateFilter.preset==='today'?'today':dateFilter.preset==='week'?'this week':
-          dateFilter.preset==='month'?'this month':dateFilter.preset==='year'?'this year':'in this period')+
-        (newCusts?' \u00b7 '+fmtCount(newCusts)+' new':'')+'</div>' +
     '</div>' +
-    '<div class="mrep-sec-head"><span class="t">Recent Activity</span>' +
-      '<button type="button" class="mrep-viewall" onclick="selectReport(\'sales\')">See All \u203a</button></div>' +
-    reportRecentActivityHtml(r) +
-    '<div class="mrep-sec-head"><span class="t">Daily &amp; Monthly Closing</span>' +
-      '<span class="s">Cash in Hand</span></div>' +
-    dailyClosingCard() +
-    monthlyAccountCard() +
+    '<div class="rd2-closing">' +
+      rd2CloseRow('moon','Daily Closing \u00b7 Night Summary',
+        r.short+' \u00b7 '+fmtCount(st.bottlesDelivered)+' bottles \u00b7 '+
+          st.bills+' bill'+(st.bills===1?'':'s'),
+        money(st.statementCashInHand),'showDailyClosing()',
+        "dailyClosingPdf('download')",dailyClosingWhatsAppHref(),
+        'Daily Closing, Night Summary, '+r.label+'. Cash in hand '+
+          money(st.statementCashInHand)+'. Tap for full closing') +
+      rd2CloseRow('calendar','Monthly Sale Account',
+        rd2Monthly.label+' \u00b7 '+fmtCount(rd2Monthly.totals.bottlesDelivered)+' bottles',
+        money(rd2Monthly.totals.statementCashInHand),'showMonthlyAccount()',
+        "monthlyAccountPdf('download')",monthlyAccountWhatsAppHref(),
+        'Monthly Sale Account, '+rd2Monthly.label+'. Cash in hand '+
+          money(rd2Monthly.totals.statementCashInHand)+'. Tap for full monthly account') +
+    '</div>' +
     '<div class="mrep-sec-head"><span class="t">All Reports</span>' +
       '<span class="s">Tap \u00b7 PDF \u00b7 WhatsApp</span></div>' +
-    '<div class="report-grid mrep-all">' + cards.map(function(c){
+    '<div class="rd2-all">' + cards.map(function(c){
       var active=reportFilter.type===c.type;
-      return '<div class="report-card'+(active?' active':'')+'">' +
-        '<button type="button" class="report-main" aria-pressed="'+(active?'true':'false')+'" ' +
+      return '<div class="rd2-rep'+(active?' active':'')+'">' +
+        '<button type="button" class="rd2-rep-main" aria-pressed="'+(active?'true':'false')+'" ' +
           'aria-label="'+esc(c.label)+' report, '+esc(r.label)+': '+esc(c.big)+'. '+esc(c.sub)+'" ' +
           'onclick="selectReport(\''+c.type+'\')">' +
           '<span class="ic '+c.cls+'">'+icon(c.icon)+'</span>' +
-          '<span class="report-label">'+esc(c.label)+'</span>' +
-          '<span class="report-big'+(c.bigCls?' '+c.bigCls:'')+'">'+esc(c.big)+'</span>' +
-          '<span class="report-sub">'+esc(c.sub)+'</span>' +
+          '<span class="tx"><span class="lb">'+esc(c.label)+'</span>' +
+          '<span class="sb">'+esc(c.short||c.sub)+'</span></span>' +
+          '<span class="val'+(c.bigCls?' '+c.bigCls:'')+'">'+
+            esc(c.big.replace('AED ',''))+'</span>' +
         '</button>' +
-        '<div class="report-actions">' +
-          '<button type="button" class="ra-pdf" aria-label="'+esc(c.label)+' PDF" onclick="reportPdf(\''+c.type+'\',\'download\')">'+icon('pdf')+'PDF</button>' +
-          '<a class="ra-wa" target="_blank" rel="noopener" aria-label="'+esc(c.label)+' on WhatsApp" href="'+esc(reportWhatsAppHref(c.type))+'">'+icon('whatsapp')+'WhatsApp</a>' +
+        '<div class="rd2-rep-actions">' +
+          '<button type="button" class="pdf" aria-label="'+esc(c.label)+' PDF" ' +
+            'onclick="reportPdf(\''+c.type+'\',\'download\')">'+icon('pdf')+'PDF</button>' +
+          '<a class="wa" target="_blank" rel="noopener" aria-label="'+esc(c.label)+' on WhatsApp" ' +
+            'href="'+esc(reportWhatsAppHref(c.type))+'">'+icon('whatsapp')+'WA</a>' +
         '</div></div>';
     }).join('') + '</div>' +
     '<details class="more-fields"'+(isMore?' open':'')+'>' +
