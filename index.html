@@ -7809,6 +7809,48 @@ html[data-theme="dark"] .pr-box.refill{background:#3A2E1B;border-color:#6B5322}
 html[data-theme="dark"] .pr-v{color:var(--ink)}
 html[data-theme="dark"] .pr-box.refill .pr-v{color:#E8C97A}
 html[data-theme="dark"] .pr-exp .a{color:#FF8577}
+
+/* ===== Dashboard Cash Statement Design 1 extra-small (Jawad) =====
+   Thin ledger: Total/Average/Bottles KPI strip, one-line minus/plus
+   rows, Cash in Hand band. Dashboard only (.cs-small). */
+.db-cashstmt .db-premium-head{padding:6px 10px;gap:6px}
+.db-cashstmt .db-premium-head .p-ic{width:24px;height:24px;border-radius:8px}
+.db-cashstmt .db-premium-head .p-t{font-size:13.5px}
+.db-cashstmt .db-premium-head .p-s{font-size:10px}
+.db-cashstmt .db-premium-head .d-link{min-height:28px;padding:3px 7px;font-size:11px}
+.cs-ledger.cs-small{display:block;padding:8px 10px 7px;margin-bottom:0}
+.csx-kpis{display:grid;grid-template-columns:1.35fr .82fr .68fr;gap:6px;margin-bottom:3px}
+.csx-kpi{min-width:0;border-radius:11px;padding:6px 9px;background:#EAF3EA;border:1px solid #D5E3D2}
+.csx-kpi.main{background:linear-gradient(140deg,#0B5C40,#043D2B);border-color:#043D2B}
+.csx-kpi .k{display:block;font-size:9.5px;font-weight:800;letter-spacing:.07em;
+  text-transform:uppercase;color:#9A7B1E;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csx-kpi.main .k{color:var(--gold-light)}
+.csx-kpi .v{display:block;font-size:16px;font-weight:800;line-height:1.25;color:#043D2B;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.csx-kpi.main .v{color:#fff}
+.csx-row{display:flex;align-items:baseline;gap:6px;padding:4.5px 2px;min-width:0}
+.csx-row + .csx-row{border-top:1px solid #E7EFEC}
+.csx-row .t{flex:1;min-width:0;font-size:13px;font-weight:800;color:var(--navy);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.csx-row .s{font-size:11px;font-weight:600;color:var(--muted)}
+.csx-row .a{flex:none;font-size:13.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.csx-row .a.out{color:#C62828}.csx-row .a.in{color:#1E8E3E}
+.csx-band{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:6px;padding:8px 11px;border-radius:12px;
+  background:linear-gradient(140deg,#0B5C40,#043D2B)}
+.csx-band .t{font-size:15px;font-weight:800;color:#fff;white-space:nowrap}
+.csx-band .a{font-size:19px;font-weight:800;color:#E8C97A;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.csx-band .a.neg{color:#FFB3A7}
+.csx-payable{padding-top:5px;text-align:right;font-size:11px;font-weight:700;color:var(--muted)}
+.csx-payable b{color:#9A7B1E}
+html[data-theme="dark"] .csx-kpi{background:#1B4038;border-color:var(--line)}
+html[data-theme="dark"] .csx-kpi .v{color:var(--ink)}
+html[data-theme="dark"] .csx-kpi .k{color:var(--gold-light)}
+html[data-theme="dark"] .csx-row{border-top-color:var(--line)}
+html[data-theme="dark"] .csx-row .a.out{color:#FF8577}
+html[data-theme="dark"] .csx-row .a.in{color:#4CC46A}
+html[data-theme="dark"] .csx-payable b{color:var(--gold-light)}
 </style>
 </head>
 <body>
@@ -11340,7 +11382,48 @@ function cashStatementRows(st){
 }
 /* Same exact Cash Statement lines, reused by Night Closing and
    Monthly Report so all three hisaab read the same way. */
-function cashStatementLedgerHtml(st){
+function cashStatementLedgerHtml(st,compact){
+  if(compact){
+    /* Dashboard Design 1 extra-small: same lines, same order, same
+       formula — KPI strip + one-line rows + Cash in Hand band. */
+    function amt(x){ return money(x).slice(4); }
+    function row(sign,title,sub,amount,cls){
+      return '<div class="csx-row"><span class="t">'+sign+' '+esc(title)+
+        (sub?' <span class="s">'+esc(sub)+'</span>':'')+'</span>'+
+        '<span class="a '+cls+'">'+sign+' '+amount+'</span></div>';
+    }
+    return '<div class="cs-ledger cs-small" aria-label="Cash statement: total sale value, average rate, bottles delivered, minus used coupon, minus credit, minus expenses, minus refill paid to company, plus coupon sale, plus collections, equals cash in hand. Company payable remaining is not minus until paid">' +
+      '<div class="csx-kpis">' +
+        '<div class="csx-kpi main"><span class="k">Total Sale</span>' +
+          '<span class="v">'+money(st.statementTotalSaleValue)+'</span></div>' +
+        '<div class="csx-kpi"><span class="k">Average</span>' +
+          '<span class="v">'+amt(st.averageRate)+'</span></div>' +
+        '<div class="csx-kpi"><span class="k">Bottles</span>' +
+          '<span class="v">'+st.bottlesDelivered+'</span></div>' +
+      '</div>' +
+      row('\u2212','Used Coupon',st.couponUsedCount+' coupons',amt(st.couponUsedValue),'out') +
+      row('\u2212','Credit','pay later',amt(st.creditBottle),'out') +
+      (st.advanceUsed>0.005
+        ? row('\u2212','Advance Used','left '+money(st.advanceBalanceNow),amt(st.advanceUsed),'out')
+        : '') +
+      row('\u2212','Expenses',st.expensesCount+(st.expensesCount===1?' expense':' expenses'),amt(st.expensesTotal),'out') +
+      row('\u2212','Refill Paid',
+        st.supplierPayableNow>0.005?'payable '+amt(st.supplierPayableNow)+' left':'payable clear \u2713',
+        amt(st.refillPaidCash),'out') +
+      row('+','Coupon Sale',st.couponsSold+' coupons sold'+
+        (st.couponCreditSale>0?' \u00b7 '+money(st.couponCreditSale)+' credit':''),
+        amt(st.couponCashSale),'in') +
+      row('+','Collections',st.collectionsCount+(st.collectionsCount===1?' collection':' collections')+
+        (st.advanceReceivedCash>0.005?' \u00b7 advance '+money(st.advanceReceivedCash):''),
+        amt(st.cashCollections),'in') +
+      '<div class="csx-band"><span class="t">Cash in Hand</span>' +
+        '<span class="a'+(st.statementCashInHand<0?' neg':'')+'">'+money(st.statementCashInHand)+'</span></div>' +
+      '<div class="csx-payable">Company Payable '+
+        (st.supplierPayableNow>0.005
+          ? 'remaining <b>'+money(st.supplierPayableNow)+'</b>'
+          : '<b>Clear \u2713</b>')+'</div>' +
+    '</div>';
+  }
   function line(opCls,opHtml,title,subTitle,amount,amtCls){
     return '<div class="cs-line'+(opCls==='eq'?' result':'')+'">' +
       '<span class="cs-op '+opCls+'" aria-hidden="true">'+opHtml+'</span>' +
@@ -13855,7 +13938,7 @@ function dashboardHtml(){
       '<button type="button" class="d-link" onclick="dailyClosingPdf(\'download\')" aria-label="Cash Statement PDF, '+esc(r.short)+'">'+icon('pdf')+'PDF</button>' +
       '<a class="d-link wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'" aria-label="Cash Statement on WhatsApp">'+icon('whatsapp')+'WhatsApp</a>' +
       '</span></div>' +
-    cashStatementLedgerHtml(st) + '</div>' +
+    cashStatementLedgerHtml(st,true) + '</div>' +
     '<div class="db-cs-links">' +
       '<button type="button" class="db-cs-link" onclick="go(\'credit\')" aria-label="Credit List, '+money(totalCredit())+' to collect">' +
         '<span class="qa-ic ic red">'+icon('credit')+'</span>' +
