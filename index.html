@@ -7245,6 +7245,39 @@ html[data-theme="dark"] .sup6 .sup2-stat.pend .k,html[data-theme="dark"] .sup6 .
 .sup6 .rf-bill .actions .btn.collect{flex:1.7 1 0;font-size:11.5px}
 .sup6 .rf-bill .actions .btn svg{width:13px;height:13px;flex:none}
 .sup6 .rf-bill .bt{font-size:13px}.sup6 .rf-bill .bt .due{font-size:12.5px}
+
+/* ===== More menu: 3D icon grid (Design 5 light / Design 6 dark, Jawad approved) ===== */
+.menu3d .searchbar{margin:8px 0 4px}
+.menu3d .searchbar input{min-height:40px;padding:8px 14px;border-radius:12px;font-size:15px}
+.menu3d-group{margin-top:10px}
+.menu3d-gh{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:#0A5C3F;margin:0 2px 7px}
+.menu3d-gh::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,rgba(201,162,39,.75),rgba(201,162,39,.05))}
+html[data-theme="dark"] .menu3d-gh{color:#E8C97A}
+.menu3d-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px 3px}
+.menu3d-item{position:relative;background:none;border:0;padding:1px 0 0;margin:0;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;color:#123B2E;font:inherit;-webkit-tap-highlight-color:transparent}
+html[data-theme="dark"] .menu3d-item{color:#EAF5EE}
+.menu3d-item:active .menu3d-tile{transform:scale(.93)}
+.menu3d-tile{position:relative;width:44px;height:44px;border-radius:14px;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none;
+  box-shadow:inset 0 1.5px 1.5px rgba(255,255,255,.75),inset 0 -7px 10px rgba(0,0,0,.22),inset 2px 0 5px rgba(255,255,255,.18),0 7px 13px var(--glow,rgba(4,61,43,.3));
+  transition:transform .12s ease}
+.menu3d-tile::before{content:"";position:absolute;left:3px;right:3px;top:2px;height:46%;border-radius:12px 12px 50% 50%/12px 12px 100% 100%;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.06));pointer-events:none;z-index:2}
+.menu3d-tile::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);pointer-events:none;z-index:2}
+.menu3d-tile svg{width:35px;height:35px;position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}
+.menu3d-label{font-size:10.5px;font-weight:700;line-height:1.14;text-align:center;min-height:24px;max-width:72px;overflow-wrap:break-word}
+.menu3d-badge{position:absolute;top:-5px;right:calc(50% - 31px);z-index:3;min-width:19px;height:19px;padding:0 5px;border-radius:99px;
+  background:linear-gradient(160deg,#F6D98B,#C9A227 60%,#A8861B);color:#3D2E04;font-size:10.5px;font-weight:800;line-height:19px;text-align:center;white-space:nowrap;
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.8),0 3px 6px rgba(120,90,10,.4);border:1.5px solid #FFFDF4}
+html[data-theme="dark"] .menu3d-badge{border-color:#0B2E20}
+.menu3d-badge.wide{font-size:8.5px;right:calc(50% - 38px)}
+.g-emerald{background:linear-gradient(155deg,#1E9E6A,#0A5C3F 55%,#043D2B);--glow:rgba(10,92,63,.42)}
+.g-teal{background:linear-gradient(155deg,#2EC4B6,#0E7C86 55%,#075A63);--glow:rgba(14,124,134,.42)}
+.g-gold{background:linear-gradient(155deg,#F2D488,#D9A93B 55%,#A87C14);--glow:rgba(201,162,39,.45)}
+.g-blue{background:linear-gradient(155deg,#6EC6F5,#1E88D6 55%,#0B5FA5);--glow:rgba(30,136,214,.42)}
+.g-red{background:linear-gradient(155deg,#FF9A8A,#E5483F 55%,#B02A22);--glow:rgba(229,72,63,.4)}
+.g-orange{background:linear-gradient(155deg,#FFC46B,#F08A24 55%,#C2610C);--glow:rgba(240,138,36,.42)}
+.g-slate{background:linear-gradient(155deg,#B9C9D6,#6E8598 55%,#46596A);--glow:rgba(110,133,152,.42)}
+@media(max-width:360px){.menu3d-tile{width:41px;height:41px}.menu3d-tile svg{width:32px;height:32px}.menu3d-label{font-size:10px}}
 </style>
 </head>
 <body>
@@ -9236,24 +9269,99 @@ function showSyncSheet(){
 }
 
 
+
+/* ===== 3D menu glyphs: har icon apne option jaisa ===== */
+function mgBottle(x,y,sc,arrow){
+  return '<g transform="translate('+x+' '+y+') scale('+sc+')">'+
+  '<rect x="20" y="2" width="8" height="6" rx="1.6" fill="#0B5FA5"/><rect x="20" y="2" width="8" height="2.4" rx="1.2" fill="#6EC6F5"/>'+
+  '<path d="M20.5 8h7l3.4 5.4V38a5.5 5.5 0 0 1-5.5 5.5h-2.8A5.5 5.5 0 0 1 17.1 38V13.4z" fill="#8FD8F7" stroke="#EAF7FF" stroke-width="1.4"/>'+
+  '<path d="M17.4 20h13.2M17.4 27h13.2M17.4 34h13.2" stroke="#2E9BD8" stroke-width="1.7" opacity=".65"/>'+
+  '<rect x="19.6" y="14" width="3" height="25" rx="1.5" fill="#fff" opacity=".55"/>'+
+  (arrow?'<path d="M33 12h9M38.5 7.5 43 12l-4.5 4.5" fill="none" stroke="#FFD34D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>';
+}
+function mgDispenser(x,y,sc,arrow){
+  return '<g transform="translate('+x+' '+y+') scale('+sc+')">'+
+  '<rect x="20" y="1" width="8" height="5" rx="1.4" fill="#0B5FA5"/>'+
+  '<path d="M20.5 6h7l2.6 4.2v4H17.9v-4z" fill="#8FD8F7" stroke="#EAF7FF" stroke-width="1.2"/>'+
+  '<rect x="14" y="14" width="20" height="29" rx="3.5" fill="#F7FBFA" stroke="#C9D8D2" stroke-width="1.3"/>'+
+  '<rect x="14" y="14" width="20" height="7" rx="3.5" fill="#DCEEE6"/>'+
+  '<circle cx="20" cy="26" r="2.6" fill="#E5483F"/><circle cx="28" cy="26" r="2.6" fill="#1E88D6"/>'+
+  '<path d="M20 29v3M28 29v3" stroke="#7A8B84" stroke-width="2" stroke-linecap="round"/>'+
+  '<rect x="17.5" y="35" width="13" height="3.4" rx="1.6" fill="#B9CFC6"/>'+
+  (arrow?'<path d="M35 10h8M39.5 5.5 44 10l-4.5 4.5" fill="none" stroke="#FFD34D" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>';
+}
+function mgPerson(cx,cy,sc,shirt){
+  return '<g transform="translate('+cx+' '+cy+') scale('+sc+')"><circle cx="0" cy="-7" r="6" fill="#F2C49B"/><path d="M-6.5-8a6.5 6.5 0 0 1 13 0z" fill="#3A2A1E"/><path d="M-10 14c1-7 5-10 10-10s9 3 10 10z" fill="'+shirt+'"/></g>';
+}
+function menuGlyph(label){
+  var G={
+  'Daily Closing':'<rect x="8" y="10" width="32" height="30" rx="4" fill="#fff"/><rect x="8" y="10" width="32" height="9" rx="4" fill="#E5483F"/><path d="M15 6v8M33 6v8" stroke="#7A8B84" stroke-width="3.4" stroke-linecap="round"/><path d="m16 30 5.5 5.5L33 24" fill="none" stroke="#0A9E5F" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Monthly Sale Account':'<rect x="8" y="10" width="32" height="30" rx="4" fill="#fff"/><rect x="8" y="10" width="32" height="9" rx="4" fill="#E5483F"/><path d="M15 6v8M33 6v8" stroke="#7A8B84" stroke-width="3.4" stroke-linecap="round"/><rect x="14" y="29" width="4.6" height="7" rx="1" fill="#1E88D6"/><rect x="21.5" y="25" width="4.6" height="11" rx="1" fill="#F08A24"/><rect x="29" y="22" width="4.6" height="14" rx="1" fill="#0A9E5F"/>',
+  'All Customers':mgPerson(18,26,1.05,'#0E7C86')+mgPerson(32,28,.9,'#F08A24'),
+  'Customers List':'<rect x="12" y="6" width="24" height="36" rx="3.5" fill="#fff"/><rect x="12" y="6" width="24" height="8" rx="3.5" fill="#DCEEE6"/><path d="M17 21h14M17 27h14M17 33h9" stroke="#0A5C3F" stroke-width="2.8" stroke-linecap="round"/>',
+  'Cash Statement':'<rect x="5" y="14" width="38" height="21" rx="3.5" fill="#2FA84F" stroke="#D9F2DF" stroke-width="1.6"/><rect x="9" y="18" width="30" height="13" rx="2" fill="none" stroke="#D9F2DF" stroke-width="1.6"/><circle cx="24" cy="24.5" r="5" fill="#F6D98B"/><text x="24" y="28.5" font-size="9" font-weight="800" text-anchor="middle" fill="#7A5A06">$</text>',
+  'Profit Report':'<rect x="8" y="8" width="32" height="32" rx="4" fill="#fff"/><path d="M13 33 21 24l5 4 9-11" fill="none" stroke="#F08A24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 17h7v7" fill="none" stroke="#E5483F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Area Sale Report':'<path d="M24 43S10 31 10 19a14 14 0 0 1 28 0c0 12-14 24-14 24z" fill="#E5483F"/><ellipse cx="18.5" cy="13" rx="4.5" ry="3" fill="#fff" opacity=".5"/><circle cx="24" cy="19" r="6" fill="#fff"/><circle cx="24" cy="19" r="3" fill="#0E7C86"/>',
+  'Customer Rate Card':'<path d="M8 8h17l15 15-13 13L12 21z" fill="#F6D98B" stroke="#FFF3D6" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.4" fill="#fff"/><text x="27" y="31" font-size="13" font-weight="800" text-anchor="middle" fill="#8A6408">%</text>',
+  'Credit List':'<path d="M14 5h24v38H14z" fill="#B02A22"/><path d="M14 5h6v38h-6z" fill="#7E1B14"/><rect x="23" y="12" width="11" height="3" rx="1.5" fill="#fff"/><rect x="23" y="19" width="11" height="3" rx="1.5" fill="#F2B8B2"/><rect x="23" y="26" width="8" height="3" rx="1.5" fill="#F2B8B2"/><circle cx="33" cy="36" r="5.5" fill="#F6D98B"/><text x="33" y="39.5" font-size="8.5" font-weight="800" text-anchor="middle" fill="#7A5A06">$</text>',
+  'Customer Monthly Bill':'<path d="M13 5h22v38l-3.7-2.8L27.6 43l-3.6-2.8L20.4 43l-3.7-2.8L13 43z" fill="#fff"/><path d="M18 14h12M18 21h12M18 28h8" stroke="#0A5C3F" stroke-width="2.8" stroke-linecap="round"/>',
+  'Advance List':'<circle cx="18" cy="24" r="12" fill="#F6D98B" stroke="#FFF3D6" stroke-width="1.8"/><circle cx="18" cy="24" r="8.5" fill="none" stroke="#C9A227" stroke-width="1.8"/><text x="18" y="29" font-size="13" font-weight="800" text-anchor="middle" fill="#8A6408">$</text><path d="M31 24h10M36.5 18.5 42 24l-5.5 5.5" fill="none" stroke="#BFF3E2" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Money Taken & Cash':'<path d="M6 31c7-1 12-4 17-8l3 3c-4 5-9 8-15 9z" fill="#F2C49B"/><path d="M6 31v8h9v-9z" fill="#0E7C86"/><circle cx="31" cy="15" r="9" fill="#F6D98B" stroke="#FFF3D6" stroke-width="1.8"/><text x="31" y="19.5" font-size="12" font-weight="800" text-anchor="middle" fill="#8A6408">$</text>',
+  'Coupons':'<path d="M15 6h22a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H15z" fill="#F6D98B"/><path d="M15 6v36" stroke="#A87C14" stroke-width="4"/><path d="M22 15h12M22 22h12" stroke="#8A6408" stroke-width="2.8" stroke-linecap="round"/><circle cx="32" cy="33" r="4.6" fill="#0A5C3F"/><path d="m29.8 33 1.7 1.7 3-3.2" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Daily Expenses':'<path d="M13 5h22v38l-3.7-2.8L27.6 43l-3.6-2.8L20.4 43l-3.7-2.8L13 43z" fill="#fff"/><path d="M18 14h12M18 21h12" stroke="#B02A22" stroke-width="2.8" stroke-linecap="round"/><circle cx="31" cy="32" r="7" fill="#E5483F"/><path d="M27.5 32h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
+  'Company Payable':'<path d="M7 41V20l11 7V20l11 7V13h6v28z" fill="#F2F6F4"/><path d="M29 13V6h6v7" fill="#D9E4DE"/><rect x="12" y="32" width="5" height="5" fill="#1E88D6"/><rect x="21" y="32" width="5" height="5" fill="#F08A24"/><rect x="30" y="32" width="5" height="5" fill="#0A9E5F"/><circle cx="38" cy="10" r="3" fill="#fff" opacity=".75"/><circle cx="42" cy="6" r="2.2" fill="#fff" opacity=".55"/>',
+  'Suppliers & Refill Bills':'<path d="M7 41V20l11 7V20l11 7V13h6v28z" fill="#F2F6F4"/><path d="M29 13V6h6v7" fill="#D9E4DE"/><rect x="12" y="32" width="5" height="5" fill="#1E88D6"/><rect x="21" y="32" width="5" height="5" fill="#F08A24"/><rect x="30" y="32" width="5" height="5" fill="#0A9E5F"/>',
+  'Give Bottles':mgBottle(0,1,.96,false),
+  'Bottle Return':mgBottle(-4,1,.96,true),
+  'Bottles with Customers':mgBottle(-5,1,.92,false)+mgPerson(35,31,.72,'#B02A22'),
+  'Give Dispenser':mgDispenser(0,1,.96,false),
+  'Dispenser Return':mgDispenser(-4,1,.96,true),
+  'Dispensers with Customers':mgDispenser(-5,1,.92,false)+mgPerson(35,31,.72,'#0A5C3F'),
+  'Complaints & Service':'<path d="M8 9h32v22H24l-9 8v-8H8z" fill="#fff" stroke-linejoin="round"/><path d="M15 17h18M15 23h11" stroke="#C2610C" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="10" r="6" fill="#E5483F"/><text x="38" y="14" font-size="10" font-weight="800" text-anchor="middle" fill="#fff">!</text>',
+  'Dispenser Service':'<path d="M31 7a9 9 0 0 0-8.6 11.6L9 32a5 5 0 0 0 7 7l13.4-13.4A9 9 0 0 0 41 17l-6.5 6.5-5.5-2-2-5.5z" fill="#E8EEF2" stroke="#B9C9D6" stroke-width="1.4" stroke-linejoin="round"/>',
+  'Small Bottles':'<rect x="20" y="5" width="8" height="6" rx="1.6" fill="#0B5FA5"/><path d="M20.5 11h7l2.6 4.6V37a5 5 0 0 1-5 5h-2.2a5 5 0 0 1-5-5V15.6z" fill="#8FD8F7" stroke="#EAF7FF" stroke-width="1.4"/><rect x="18.6" y="24" width="10.8" height="9" rx="1.6" fill="#fff"/><path d="M20.6 28.5h6.8" stroke="#0A5C3F" stroke-width="2" stroke-linecap="round"/>',
+  'Products & Prices':'<path d="M10 20 24 13l14 7v15L24 42 10 35z" fill="#E8A24B"/><path d="M10 20l14 7 14-7M24 27v15" fill="none" stroke="#B96F14" stroke-width="2.2"/><path d="M30 8l8 4v8l-8 4-8-4v-8z" fill="#2EC4B6"/><path d="M22 12l8 4 8-4M30 16v8" fill="none" stroke="#0E7C86" stroke-width="1.8"/>',
+  'Salesmen':'<path d="M10 20a14 12 0 0 1 28 0z" fill="#F6B73C"/><rect x="7" y="19" width="34" height="4.6" rx="2.3" fill="#E08A00"/><circle cx="24" cy="29" r="5.5" fill="#F2C49B"/><path d="M13 43c1.4-6.4 5.6-9.5 11-9.5S33.6 36.6 35 43z" fill="#0E7C86"/>',
+  'Areas & Vehicles':'<path d="M12 40c10-2 4-12 12-15s6-8 11-12" fill="none" stroke="#BFF3E2" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 6.5"/><circle cx="11" cy="41" r="4.6" fill="#F6D98B"/><path d="M36 22s-8-7-8-12.5a8 8 0 0 1 16 0C44 15 36 22 36 22z" fill="#E5483F" transform="translate(-1 -3)"/><circle cx="35" cy="6.5" r="3" fill="#fff"/>',
+  'First Setup':'<rect x="8" y="9" width="32" height="30" rx="4.5" fill="#fff"/><path d="M14 18h20M14 25h20M14 32h20" stroke="#B9CFC6" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="18" r="3.6" fill="#0A9E5F"/><circle cx="29" cy="25" r="3.6" fill="#F08A24"/><circle cx="18" cy="32" r="3.6" fill="#E5483F"/>',
+  'Save / Restore Copy':'<path d="M15 36a9 9 0 0 1-.8-18A13 13 0 0 1 39 21a8.5 8.5 0 0 1-3 15z" fill="#fff"/><path d="M24 22v12M18.5 29 24 34.5 29.5 29" fill="none" stroke="#1E88D6" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  'History':'<path d="M10 13a15 15 0 1 1-2 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M7 6v8h8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 16v9l6.5 4" fill="none" stroke="#FFE1B0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Reports':'<path d="M13 5h15l8 8v30H13z" fill="#fff"/><path d="M28 5v8h8" fill="#DCEEE6"/><rect x="18" y="29" width="4" height="8" rx="1" fill="#1E88D6"/><rect x="24" y="24" width="4" height="13" rx="1" fill="#F08A24"/><rect x="30" y="20" width="4" height="17" rx="1" fill="#0A9E5F"/>',
+  'Settings':'<path d="M24 6l3 5.2 6-1.4 1 6 6 1.6-2.2 5.7 4.4 4.3-4.4 4.3 2.2 5.7-6 1.6-1 6-6-1.4L24 49l-3-5-6 1.4-1-6-6-1.6 2.2-5.7L5.8 27.8l4.4-4.3L8 17.8l6-1.6 1-6 6 1.4z" fill="#DCE6EE" transform="translate(0 -3) scale(.96)"/><circle cx="24" cy="24" r="7" fill="#46596A"/><circle cx="24" cy="24" r="3.4" fill="#B9C9D6"/>',
+  'Install App':'<rect x="15" y="5" width="18" height="38" rx="4" fill="#123B2E"/><rect x="18" y="9" width="12" height="27" rx="2" fill="#BFF3E2"/><path d="M24 14v11M19.5 20.5 24 25l4.5-4.5" fill="none" stroke="#0A5C3F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="39.5" r="1.9" fill="#F6D98B"/>',
+  'Logout':'<path d="M28 7h9a3 3 0 0 1 3 3v28a3 3 0 0 1-3 3h-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M8 24h24M25 16l8 8-8 8" fill="none" stroke="#FFE1B0" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  return '<svg viewBox="0 0 48 48" aria-hidden="true">'+(G[label]||G['Reports'])+'</svg>';
+}
+var MENU3D_TILE={
+  'Daily Closing':'g-emerald','Monthly Sale Account':'g-teal','All Customers':'g-gold','Customers List':'g-emerald',
+  'Cash Statement':'g-emerald','Profit Report':'g-teal','Area Sale Report':'g-blue','Customer Rate Card':'g-gold',
+  'Credit List':'g-red','Customer Monthly Bill':'g-emerald','Advance List':'g-teal','Money Taken & Cash':'g-gold',
+  'Coupons':'g-gold','Daily Expenses':'g-red','Company Payable':'g-orange','Give Bottles':'g-blue',
+  'Bottle Return':'g-teal','Bottles with Customers':'g-gold','Give Dispenser':'g-emerald','Dispenser Return':'g-blue',
+  'Dispensers with Customers':'g-orange','Complaints & Service':'g-orange','Dispenser Service':'g-teal',
+  'Small Bottles':'g-blue','Products & Prices':'g-gold','Salesmen':'g-emerald','Areas & Vehicles':'g-teal',
+  'Suppliers & Refill Bills':'g-orange','First Setup':'g-gold','Save / Restore Copy':'g-blue','History':'g-orange',
+  'Reports':'g-emerald','Settings':'g-slate','Install App':'g-teal','Logout':'g-red'
+};
+
 /* ================= menu & install ================= */
 function showMenu(){
   var u=currentUser(), admin=!isSalesman();
   var alerts=computeAlerts().length;
   function item(group,iconName,cls,label,sub,action,badge,adminOnly){
     if(adminOnly&&!admin) return '';
-    var showSub=/^(\d|AED)/.test(String(sub||''))?sub:'';
-    return {group:group,html:'<button class="menu-item" onclick="closeSheet();'+action+'"><span class="ic '+cls+'">'+icon(iconName)+'</span>'+
-      '<span style="flex:1;min-width:0"><span class="mt" style="display:block">'+label+'</span>'+(showSub?'<span class="ms">'+showSub+'</span>':'')+'</span>'+
-      (badge?'<span class="mbadge">'+badge+'</span>':'')+'</button>'};
+    var b=String(badge==null?'':badge);
+    return {group:group,html:'<button type="button" class="menu3d-item" data-search="'+esc((label+' '+(sub||'')).toLowerCase())+'" onclick="closeSheet();'+action+'">'+
+      '<span class="menu3d-tile '+(MENU3D_TILE[label]||'g-emerald')+'">'+menuGlyph(label)+'</span>'+
+      (b?'<span class="menu3d-badge'+(b.length>3?' wide':'')+'">'+esc(b)+'</span>':'')+
+      '<span class="menu3d-label">'+label+'</span></button>'};
   }
   var items=[
     item('Daily work','cash','green','Daily Closing','Same as Cash Statement — Total Sale, Average Rate, Cash in Hand','showDailyClosing()'),
     item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + every day line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
-    item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';custFilter.area='';go('customers')"),
+    item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';custFilter.area='';go('customers')",S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length||''),
     item('Daily work','orders','teal','Customers List',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 phone, bottles, rate, credit, coupons, days',"go('customersList')"),
-    item('Daily work','delivery','magenta','Sales & Delivery',pendingCustomers().length+' pending \u00b7 '+weekdayFull(todayStr())+' customers',"go('delivery')",pendingCustomers().length||''),
-    item('Daily work','alert','red','Alerts',alerts+' alerts need attention',"go('alerts')",alerts||''),
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
     item('Money','pin','teal','Area Sale Report',moneyShort(areaSaleStats().total)+' sale \u00b7 '+dateRange().short+' \u00b7 area-wise bills, bottles, share',"go('areaSale')"),
@@ -9285,32 +9393,34 @@ function showMenu(){
     item('Admin control','settings','blue','Settings','Prices, PIN, targets and app settings',"go('settings')",'',true)
   ].filter(Boolean);
   var groups=[]; items.forEach(function(i){ if(groups.indexOf(i.group)<0) groups.push(i.group); });
-  openSheet('<h2>More \u2014 All Features</h2><div class="sub">'+esc(S.settings.business)+' \u00b7 '+esc(u.name)+(u.beat?' · Area: '+esc(u.beat):'')+'</div>' +
+  function appItem(label,action){
+    return '<button type="button" class="menu3d-item" data-search="'+esc(label.toLowerCase())+'" onclick="'+action+'">'+
+      '<span class="menu3d-tile '+(MENU3D_TILE[label]||'g-teal')+'">'+menuGlyph(label)+'</span>'+
+      '<span class="menu3d-label">'+label+'</span></button>';
+  }
+  openSheet('<div class="menu3d"><h2>More \u2014 All Features</h2><div class="sub" style="margin-bottom:2px">'+esc(S.settings.business)+' \u00b7 '+esc(u.name)+(u.beat?' · Area: '+esc(u.beat):'')+'</div>' +
     '<div class="searchbar"><input id="menu-search" type="search" aria-label="Search features" placeholder="Search" autocomplete="off" oninput="menuSearch(this.value)" /></div>' +
     '<div id="menu-list">' +
     groups.map(function(g){
-      return '<div class="menu-group">'+g+'</div>'+items.filter(function(i){return i.group===g;}).map(function(i){return i.html;}).join('');
+      return '<div class="menu3d-group"><div class="menu3d-gh">'+g+'</div><div class="menu3d-grid">'+items.filter(function(i){return i.group===g;}).map(function(i){return i.html;}).join('')+'</div></div>';
     }).join('') +
-    '<div class="menu-group">App</div>' +
-    '<button class="menu-item" onclick="showInstall()"><span class="ic teal">'+icon('install')+'</span><span><span class="mt" style="display:block">Install App</span></span></button>' +
-    '<button class="menu-item" onclick="logout()"><span class="ic red">'+icon('back')+'</span><span><span class="mt" style="display:block">Logout</span></span></button>' +
-    '</div>');
+    '<div class="menu3d-group"><div class="menu3d-gh">App</div><div class="menu3d-grid">' +
+    appItem('Install App','showInstall()') + appItem('Logout','logout()') +
+    '</div></div></div></div>');
 }
 function menuSearch(q){
   q=String(q||'').trim().toLowerCase();
   var list=document.getElementById('menu-list'); if(!list) return;
-  var group=null, groupHas=false;
-  Array.prototype.forEach.call(list.children,function(el){
-    if(el.classList.contains('menu-group')){
-      if(group) group.style.display=groupHas?'':'none';
-      group=el; groupHas=false;
-    } else if(el.classList.contains('menu-item')){
-      var show=!q||el.textContent.toLowerCase().indexOf(q)>=0;
+  Array.prototype.forEach.call(list.querySelectorAll('.menu3d-group'),function(g){
+    var any=false;
+    Array.prototype.forEach.call(g.querySelectorAll('.menu3d-item'),function(el){
+      var hay=el.getAttribute('data-search')||el.textContent.toLowerCase();
+      var show=!q||hay.indexOf(q)>=0;
       el.style.display=show?'':'none';
-      if(show) groupHas=true;
-    }
+      if(show) any=true;
+    });
+    g.style.display=any?'':'none';
   });
-  if(group) group.style.display=groupHas?'':'none';
 }
 function showInstall(){
   if(isStandalone()){ openSheet('<h2>App Installed</h2><div class="sub">Nahr Al Firdous is already on your Home Screen and opening full-screen like an app.</div><button class="btn magenta block" onclick="closeSheet()">OK</button>'); return; }
