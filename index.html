@@ -4592,9 +4592,36 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
 .mrep-viewall{flex:none;font-size:12.5px;font-weight:800;color:#9A7B1E;
   padding:8px 2px;min-height:40px;white-space:nowrap}
 .mrep-trend{width:100%;height:132px;display:block}
-.mrep-trend-labels{display:flex;justify-content:space-between;gap:4px;margin-top:3px;
+.mrep-trend-labels{position:relative;height:16px;margin-top:3px;
   font-size:10.5px;font-weight:700;color:#5F7064}
-.mrep-trend-labels span{min-width:0;text-align:center;flex:1;white-space:nowrap;overflow:hidden}
+.mrep-trend-labels span{position:absolute;top:0;transform:translateX(-50%);
+  text-align:center;white-space:nowrap}
+/* Sales Trend period behaviour: bars + line, gold peak, tap value */
+.mrep-trend-meta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 0 2px}
+.mrep-trend-meta .tot{font-size:13px;font-weight:700;color:#5F7064}
+.mrep-trend-meta .tot b{font-size:19px;color:#04382E;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mrep-trend-meta .peak{font-size:11.5px;white-space:nowrap;font-weight:800;color:#9A7B1E;text-align:right;font-variant-numeric:tabular-nums}
+.mrep-trend .grid{stroke:#E7DCCF;stroke-width:1}
+.mrep-trend .bar{fill:#0E7A5F}
+.mrep-trend .bar.peak{fill:#C9A227}
+.mrep-trend .line{fill:none;stroke:#04382E;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
+.mrep-trend .dot{fill:#FDFBF4;stroke:#C9A227;stroke-width:1.6}
+.mrep-trend .peak-val{font-size:11px;font-weight:800;fill:#04382E}
+.mrep-trend .tap{fill:transparent;cursor:pointer}
+.mrep-trend-info{margin-top:7px;background:#EFF6EE;border-radius:9px;padding:6px 10px;
+  font-size:12px;font-weight:800;color:#0A5C46;text-align:center;font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .mrep-trend-meta .tot{color:var(--muted)}
+html[data-theme="dark"] .mrep-trend-meta .tot b{color:var(--ink)}
+html[data-theme="dark"] .mrep-trend-meta .peak{color:var(--gold-light)}
+html[data-theme="dark"] .mrep-trend .grid{stroke:var(--line)}
+html[data-theme="dark"] .mrep-trend .bar{fill:#2FA36B}
+html[data-theme="dark"] .mrep-trend .bar.peak{fill:#E3C565}
+html[data-theme="dark"] .mrep-trend .line{stroke:#BDEBD2}
+html[data-theme="dark"] .mrep-trend .dot{fill:#14332D}
+html[data-theme="dark"] .mrep-trend .peak-val{fill:var(--ink)}
+html[data-theme="dark"] .mrep-trend-info{background:#14332D;color:#BDEBD2}
+.summary-box .row-between>span{min-width:0;overflow-wrap:anywhere}
+.summary-box .row-between>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
 .mrep-split{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:9px;margin-bottom:10px}
 .mrep-split .mrep-card{margin-bottom:0}
 .mrep-mix-row{display:flex;align-items:center;gap:12px}
@@ -18099,7 +18126,17 @@ function reportData(type){
           advanceUsed:sumBy(rows,function(x){return x.advanceUsed||0;}),
           bottlesDelivered:sumBy(rows,function(x){return x.qty||0;})};
         part.averageRate=part.bottlesDelivered?(part.cashSaleValue+part.otherPaidValue+part.advanceUsed+part.couponUsedValue+part.creditBottle)/part.bottlesDelivered:0;
-        return [['Total Sales',money(sumBy(rows,function(x){return x.total||0;}))],['Bottles Delivered',String(part.bottlesDelivered)],['Cash Sale',money(part.cashSaleValue)],['Used Coupons Value',part.couponUsedCount+' ('+money(part.couponUsedValue)+')'],['Credit Given (bottles)',money(part.creditBottle)],['Advance Used',money(part.advanceUsed)],['Average Rate',money(part.averageRate)],['Average Formula',averageFormulaText(part)],['Cash Remaining',money(dc.cashRemaining)]]; })(),
+        /* Display-only rows (same period): Cash Remaining formula
+           is unchanged, nothing here is subtracted again. */
+        var supplierBills=(S.purchases||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);});
+        var supplierBillTotal=sumBy(supplierBills,function(x){return x.total||0;});
+        var supplierPaidOnBills=sumBy(supplierBills,purchasePaid);
+        var supplierPendingOnBills=sumBy(supplierBills,purchasePayable);
+        var collectedOldCredit=sumBy((S.collections||[]).filter(function(x){
+          return inRange(x.date||'',r.from,r.to);}),function(x){
+            return x.dueCleared!=null?num(x.dueCleared)
+              :Math.max(0,num(x.amount)-num(x.advanceReceived)); });
+        return [['Total Sales',money(sumBy(rows,function(x){return x.total||0;}))],['Bottles Delivered',String(part.bottlesDelivered)],['Cash Sale',money(part.cashSaleValue)],['Used Coupons Value',part.couponUsedCount+' ('+money(part.couponUsedValue)+')'],['Credit Given (bottles)',money(part.creditBottle)],['Advance Used',money(part.advanceUsed)],['Average Rate',money(part.averageRate)],['Average Formula',averageFormulaText(part)],['Expenses',money(dc.expensesTotal)],['Supplier Bills',money(supplierBillTotal)+' \u00b7 Paid '+money(supplierPaidOnBills)+' \u00b7 Pending '+money(supplierPendingOnBills)],['Collected Amount (Old Credit)',money(collectedOldCredit)],['Cash Remaining',money(dc.cashRemaining)]]; })(),
       csv:rows.map(function(s){var c=custById(s.customerId);return [s.date,s.no,c?c.name:'',s.qty,s.emptyReturned,s.rate,s.amount,s.vat,s.total,s.payMode,s.paid,s.balanceDue];}),
       csvHead:['Date','Bill','Customer','Full','Empty','Rate','Amount','VAT','Total','Payment','Paid','Due']};
   }
@@ -18549,42 +18586,113 @@ function reportChangeHtml(current,previous){
   var arrow=pct>0.05?'\u25b2':(pct<-0.05?'\u25bc':'\u2022');
   return '<span class="mrep-change '+cls+'">'+arrow+' '+Math.abs(pct).toFixed(1)+'%</span>';
 }
+/* Sales Trend period behaviour (Jawad approved examples):
+   Today = hour by hour (8am-8pm, wider if a sale is outside),
+   Week = Sun-Sat day by day, Month = ALL days 1..28/30/31,
+   Year = Jan-Dec month by month. Sale value is the same bill
+   total (s.total) the trend always used. From-To keeps the old
+   daily/monthly buckets. Other report totals are untouched. */
 function reportTrendData(){
-  var r=dateRange(), out=[];
-  function bucket(label,from,to){
-    var list=visibleSales().filter(function(x){return inRange(x.date||'',from,to);});
+  var r=dateRange(), out=[], sales=visibleSales(), t=todayStr();
+  function makeBucket(label,peakLabel,list,from,to){
     var cust={}; list.forEach(function(x){ if(x.customerId) cust[x.customerId]=1; });
-    return {label:label,from:from,to:to,
-      total:sumBy(list,function(x){return x.total||0;}),
+    return {label:label,peakLabel:peakLabel||label,from:from||'',to:to||'',
+      total:Math.round(sumBy(list,function(x){return x.total||0;})*100)/100,
       bills:list.length,
       bottles:sumBy(list,function(x){return x.qty||0;}),
       customers:Object.keys(cust).length};
   }
+  function dateBucket(label,peakLabel,from,to){
+    return makeBucket(label,peakLabel,
+      sales.filter(function(x){return inRange(x.date||'',from,to);}),from,to);
+  }
+  function finish(subtitle,labelIndexes){
+    var total=Math.round(sumBy(out,function(b){return b.total;})*100)/100;
+    var peak=out[0]||null;
+    out.forEach(function(b){ if(peak&&b.total>peak.total) peak=b; });
+    return {title:subtitle,subtitle:subtitle,buckets:out,total:total,
+      peak:(peak&&peak.total>0.005)?peak:null,
+      labelIndexes:labelIndexes||out.map(function(b,i){return i;}),
+      period:dateFilter.preset};
+  }
+  function hourLabel(h){
+    if(h===0) return '12am';
+    if(h===12) return '12pm';
+    return h<12?h+'am':(h-12)+'pm';
+  }
   if(dateFilter.preset==='today'){
-    for(var i=6;i>=0;i--){
-      var ds=addDays(todayStr(),-i);
-      out.push(bucket(weekdayCode(ds),ds,ds));
+    var byHour={}, startH=8, endH=20;
+    sales.filter(function(x){return x.date===t;}).forEach(function(x){
+      var d=x.createdAt?new Date(x.createdAt):null;
+      var h=(d&&!isNaN(d))?d.getHours():8;
+      if(!byHour[h]) byHour[h]=[];
+      byHour[h].push(x);
+      if(h<startH) startH=h;
+      if(h>endH) endH=h;
+    });
+    var picks=[];
+    for(var h=startH;h<=endH;h++){
+      out.push(makeBucket(hourLabel(h),hourLabel(h),byHour[h]||[],t,t));
+      if((h-startH)%2===0) picks.push(h-startH);
     }
-    return {title:'Last 7 days',buckets:out};
+    return finish('Today \u00b7 '+fmtDate(t)+' \u00b7 Hour by hour',picks);
   }
-  var days=Math.round((new Date(r.to+'T00:00:00')-new Date(r.from+'T00:00:00'))/864e5)+1;
+  if(dateFilter.preset==='week'){
+    var dow=new Date(t+'T00:00:00').getDay();
+    var sunday=addDays(t,-dow);
+    for(var i=0;i<7;i++){
+      var ds=addDays(sunday,i);
+      out.push(dateBucket(weekdayCode(ds),weekdayCode(ds),ds,ds));
+    }
+    return finish('Week \u00b7 '+fmtDate(sunday).replace(/ \d{4}$/,'')+' to '+fmtDate(addDays(sunday,6)).replace(/ \d{4}$/,'')+
+      ' \u00b7 Day by day');
+  }
+  if(dateFilter.preset==='month'){
+    var key=t.slice(0,7), y=parseInt(key.slice(0,4),10), m=parseInt(key.slice(5,7),10);
+    var last=new Date(y,m,0).getDate();
+    for(var d=1;d<=last;d++){
+      var day=key+'-'+String(d).padStart(2,'0');
+      out.push(dateBucket(String(d),fmtDate(day).replace(' '+y,''),day,day));
+    }
+    var dayPicks=[1,5,10,15,20,25,last].filter(function(v,idx,arr){
+      return v<=last&&arr.indexOf(v)===idx;
+    }).map(function(v){return v-1;});
+    return finish(monthLabel(key)+' \u00b7 1 to '+last+' days',dayPicks);
+  }
+  if(dateFilter.preset==='year'){
+    var yr=t.slice(0,4), months=['Jan','Feb','Mar','Apr','May','Jun',
+      'Jul','Aug','Sep','Oct','Nov','Dec'];
+    for(var mm=1;mm<=12;mm++){
+      var mk=yr+'-'+String(mm).padStart(2,'0');
+      var mFrom=mk+'-01';
+      var mTo=mk+'-'+String(new Date(parseInt(yr,10),mm,0).getDate()).padStart(2,'0');
+      out.push(dateBucket(months[mm-1],months[mm-1],mFrom,mTo));
+    }
+    return finish(yr+' \u00b7 Jan to Dec');
+  }
+  var days=(r.from&&r.to)
+    ? Math.round((new Date(r.to+'T00:00:00')-new Date(r.from+'T00:00:00'))/864e5)+1 : 1;
   if(days<=31){
-    for(var d=0;d<days;d++){
-      var day=addDays(r.from,d);
-      out.push(bucket(days<=7?weekdayCode(day):String(parseInt(day.slice(8,10),10)),day,day));
+    for(var dd=0;dd<days;dd++){
+      var dday=addDays(r.from,dd);
+      out.push(dateBucket(days<=7?weekdayCode(dday):String(parseInt(dday.slice(8,10),10)),
+        fmtDate(dday),dday,dday));
     }
-    return {title:days===1?fmtDate(r.from):fmtDate(r.from)+' \u2013 '+fmtDate(r.to),buckets:out};
+    return finish(r.label+' \u00b7 Day by day',
+      out.map(function(b,idx){return idx;}).filter(function(idx){
+        return out.length<=7||idx===0||idx===out.length-1||idx%5===4;
+      }));
   }
-  var key=r.from.slice(0,7), lastKey=r.to.slice(0,7), guard=0;
-  while(key<=lastKey&&guard<36){
-    var y=parseInt(key.slice(0,4),10), m=parseInt(key.slice(5,7),10);
-    var monthFrom=key+'-01';
-    var monthTo=key+'-'+String(new Date(y,m,0).getDate()).padStart(2,'0');
-    out.push(bucket(monthLabel(key).slice(0,3),
+  var mkey=r.from.slice(0,7), lastKey=r.to.slice(0,7), guard=0;
+  while(mkey<=lastKey&&guard<36){
+    var yy=parseInt(mkey.slice(0,4),10), mn=parseInt(mkey.slice(5,7),10);
+    var monthFrom=mkey+'-01';
+    var monthTo=mkey+'-'+String(new Date(yy,mn,0).getDate()).padStart(2,'0');
+    out.push(dateBucket(monthLabel(mkey).slice(0,3),monthLabel(mkey),
       monthFrom<r.from?r.from:monthFrom,monthTo>r.to?r.to:monthTo));
-    key=shiftMonth(key,1); guard++;
+    mkey=shiftMonth(mkey,1); guard++;
   }
-  return {title:'By month \u00b7 '+r.short,buckets:out};
+  return finish(r.label+' \u00b7 Month by month');
 }
 function reportTrendPoints(buckets,width,height,padX,top,bottom){
   var max=Math.max.apply(null,buckets.map(function(b){return b.total;}).concat([1]));
@@ -18603,43 +18711,92 @@ function reportSparkSvg(buckets){
     '<path d="'+line+'" fill="none" stroke="#E3C565" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"></path>' +
     '</svg>';
 }
-function reportTrendSvg(buckets){
-  var pts=reportTrendPoints(buckets,320,132,10,16,112);
+function showReportTrendValue(el){
+  var info=document.getElementById('mrep-trend-info');
+  if(!info||!el) return;
+  var bills=parseInt(el.getAttribute('data-bills')||'0',10);
+  info.textContent=el.getAttribute('data-label')+' \u00b7 '+
+    el.getAttribute('data-value')+' \u00b7 '+bills+' bill'+(bills===1?'':'s');
+}
+function reportTrendSvg(trend){
+  var buckets=trend.buckets||[];
+  var max=Math.max.apply(null,buckets.map(function(b){return b.total;}).concat([0]));
+  var slot=buckets.length?300/buckets.length:300;
+  var barW=Math.max(3,Math.min(26,slot*0.62));
+  var pts=buckets.map(function(b,i){
+    return {x:10+slot*(i+0.5),
+      y:116-(max>0?(Math.max(0,b.total)/max)*98:0),bucket:b};
+  });
   var line=pts.map(function(p,i){return (i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1);}).join(' ');
-  var area=line+' L'+pts[pts.length-1].x.toFixed(1)+' 116 L'+pts[0].x.toFixed(1)+' 116 Z';
-  var maxPt=pts[0];
-  pts.forEach(function(p){ if(p.bucket.total>maxPt.bucket.total) maxPt=p; });
-  var last=pts[pts.length-1];
-  var labelX=Math.min(282,Math.max(38,maxPt.x));
-  var labelY=Math.max(15,maxPt.y-9);
+  var area=pts.length?line+' L'+pts[pts.length-1].x.toFixed(1)+' 116 L'+
+    pts[0].x.toFixed(1)+' 116 Z':'';
+  var peakIdx=-1;
+  buckets.forEach(function(b,i){ if(max>0.005&&b.total>=max-0.005&&peakIdx<0) peakIdx=i; });
+  var peakPt=peakIdx>=0?pts[peakIdx]:null;
+  var labelX=peakPt?Math.min(282,Math.max(38,peakPt.x)):160;
+  var labelY=peakPt?Math.max(14,peakPt.y-8):14;
   return '<svg class="mrep-trend" viewBox="0 0 320 132" preserveAspectRatio="none" role="img" ' +
-      'aria-label="Sales trend. Highest '+esc(money(maxPt.bucket.total))+' on '+esc(maxPt.bucket.label)+
-      '. Latest '+esc(money(last.bucket.total))+'.">' +
+      'aria-label="Sales trend, '+esc(trend.subtitle)+'. Total '+esc(money(trend.total))+
+      (trend.peak?'. Peak '+esc(trend.peak.peakLabel)+' '+esc(money(trend.peak.total)):'')+
+      '. Tap a bar to see its value.">' +
     '<defs><linearGradient id="mrepTrendFill" x1="0" y1="0" x2="0" y2="1">' +
-      '<stop offset="0%" stop-color="#2FA36B" stop-opacity=".42"></stop>' +
-      '<stop offset="100%" stop-color="#2FA36B" stop-opacity=".04"></stop>' +
+      '<stop offset="0%" stop-color="#2FA36B" stop-opacity=".34"></stop>' +
+      '<stop offset="100%" stop-color="#2FA36B" stop-opacity=".03"></stop>' +
     '</linearGradient></defs>' +
-    '<path d="M10 28H310M10 57H310M10 86H310M10 116H310" stroke="#E7DCCF" stroke-width="1"></path>' +
-    '<path d="'+area+'" fill="url(#mrepTrendFill)"></path>' +
-    '<path d="'+line+'" fill="none" stroke="#0A5C46" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"></path>' +
-    pts.map(function(p){
-      return '<circle cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+'" r="2.4" fill="#FDFBF4" stroke="#C9A227" stroke-width="1.6"></circle>';
+    '<path class="grid" d="M10 18H310M10 51H310M10 83H310M10 116H310" fill="none"></path>' +
+    pts.map(function(p,i){
+      var h=p.bucket.total>0?Math.max(3,116-p.y):0;
+      return h?'<rect class="bar'+(i===peakIdx?' peak':'')+'" x="'+(p.x-barW/2).toFixed(1)+
+        '" y="'+(116-h).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+h.toFixed(1)+
+        '" rx="'+Math.min(4,barW/2).toFixed(1)+'"></rect>':'';
     }).join('') +
-    (maxPt.bucket.total>0
-      ? '<text x="'+labelX.toFixed(1)+'" y="'+labelY.toFixed(1)+'" text-anchor="middle" ' +
-        'font-size="11" font-weight="700" fill="#04382E">'+esc(moneyShort(maxPt.bucket.total))+'</text>'
+    (area?'<path d="'+area+'" fill="url(#mrepTrendFill)"></path>':'') +
+    (line?'<path class="line" d="'+line+'"></path>':'') +
+    pts.map(function(p){
+      return '<circle class="dot" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+
+        '" r="'+(buckets.length>20?'1.8':'2.4')+'"></circle>';
+    }).join('') +
+    (peakPt
+      ? '<text class="peak-val" x="'+labelX.toFixed(1)+'" y="'+labelY.toFixed(1)+
+        '" text-anchor="middle">'+esc(moneyShort(peakPt.bucket.total))+'</text>'
       : '') +
+    pts.map(function(p,i){
+      return '<rect class="tap" x="'+(10+slot*i).toFixed(1)+'" y="0" width="'+
+        slot.toFixed(1)+'" height="132" data-label="'+esc(p.bucket.peakLabel)+
+        '" data-value="'+esc(money(p.bucket.total))+'" data-bills="'+p.bucket.bills+
+        '" onclick="showReportTrendValue(this)"><title>'+
+        esc(p.bucket.peakLabel)+' \u00b7 '+esc(money(p.bucket.total))+
+        ' \u00b7 '+p.bucket.bills+' bill'+(p.bucket.bills===1?'':'s')+
+        '</title></rect>';
+    }).join('') +
     '</svg>';
 }
-function reportTrendLabels(buckets){
-  var picks=[], count=Math.min(7,buckets.length);
-  for(var i=0;i<count;i++){
-    var idx=count===1?0:Math.round(i*(buckets.length-1)/(count-1));
-    if(picks.indexOf(idx)<0) picks.push(idx);
-  }
-  return '<div class="mrep-trend-labels" aria-hidden="true">'+picks.map(function(idx){
-    return '<span>'+esc(buckets[idx].label)+'</span>';
+function reportTrendLabels(trend){
+  var buckets=trend.buckets||[], picks=trend.labelIndexes||[];
+  if(!picks.length) picks=buckets.map(function(b,i){return i;});
+  /* Keep each label under its own bar: a full-width row of slots,
+     only the picked slots carry text. */
+  return '<div class="mrep-trend-labels" aria-hidden="true">'+buckets.map(function(b,i){
+    return picks.indexOf(i)>=0
+      ? '<span style="left:'+((i+0.5)/buckets.length*100).toFixed(2)+'%">'+esc(b.label)+'</span>'
+      : '';
   }).join('')+'</div>';
+}
+function reportTrendCardHtml(trend){
+  return '<div class="mrep-card"><div class="mrep-card-head">' +
+    '<div class="t">Sales Trend<small>'+esc(trend.subtitle)+'</small></div>' +
+    '<button type="button" class="mrep-viewall" onclick="selectReport(\'sales\')">View All \u203a</button></div>' +
+    '<div class="mrep-trend-meta"><span class="tot">Total Sales <b>'+
+      esc(money(trend.total))+'</b></span>' +
+      '<span class="peak">'+(trend.peak
+        ? 'Peak: '+esc(trend.peak.peakLabel)+' \u00b7 '+esc(money(trend.peak.total))
+        : 'No sales in this period')+'</span></div>' +
+    reportTrendSvg(trend)+reportTrendLabels(trend) +
+    '<div class="mrep-trend-info" id="mrep-trend-info" aria-live="polite">'+
+      (trend.peak
+        ? 'Peak '+esc(trend.peak.peakLabel)+' \u00b7 '+esc(money(trend.peak.total))+
+          ' \u00b7 Tap any bar for its value'
+        : 'No sales in this period')+'</div></div>';
 }
 function reportRecentActivityHtml(r){
   var entries=[];
@@ -18830,10 +18987,7 @@ function reportsHtml(){
         '<span class="foot"><span class="s">'+esc(k.sub)+'</span>'+k.change+'</span>' +
         '</button>';
     }).join('')+'</div>' +
-    '<div class="mrep-card"><div class="mrep-card-head">' +
-      '<div class="t">Sales Trend<small>'+esc(trend.title)+' \u00b7 '+esc(r.label)+'</small></div>' +
-      '<button type="button" class="mrep-viewall" onclick="selectReport(\'sales\')">View All \u203a</button></div>' +
-      reportTrendSvg(trend.buckets)+reportTrendLabels(trend.buckets)+'</div>' +
+    reportTrendCardHtml(trend) +
     '<div class="mrep-mix3">' +
       '<div class="mrep-mix3-head"><span class="t">Sale Mix \u00b7 '+esc(r.short)+'</span>' +
         '<span class="b">'+fmtCount(st.bottlesDelivered)+' Bottles</span></div>' +
