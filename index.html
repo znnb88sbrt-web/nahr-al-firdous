@@ -7391,6 +7391,23 @@ html[data-theme="dark"] .cu-left.zero{background:#3A1D1A;color:#FF9B8F}
 html[data-theme="dark"] .cu-left.low{background:#33240E;color:#F2B25C}
 html[data-theme="dark"] .cu-left.ok{background:#123B2A;color:#4CC46A}
 html[data-theme="dark"] .cu-foot b{color:#E8F2EC}
+/* Credit Given — Coupons Used Design 3 jaisa grouped + Full Detail */
+.dgrp-sum.four{grid-template-columns:1.25fr .7fr .85fr 1.2fr}
+.dgrp-sum.four .v{font-size:16px}
+.dgrp-sum.four .k{font-size:8.5px;letter-spacing:.03em}
+.dgrp-sum .v.red{color:#FF9B8F}
+.dgrp-sum .v.green{color:#7BE495}
+.cg-row{margin-bottom:7px}
+.cg-bal{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;line-height:1.35}
+.cg-bal.due{background:#FDECEA;color:#C0392B}
+.cg-bal.clear{background:#E2F4E7;color:#1E7A3C}
+.cg-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:4px}
+.cg-amt{font-size:14.5px;font-weight:900;color:#C0392B;white-space:nowrap;font-variant-numeric:tabular-nums}
+.cg-take{width:100%;min-height:44px;font-size:15px;font-weight:800;margin-bottom:9px}
+.dgrp-btns.three{grid-template-columns:repeat(3,1fr)}
+html[data-theme="dark"] .cg-bal.due{background:#3A1D1A;color:#FF9B8F}
+html[data-theme="dark"] .cg-bal.clear{background:#123B2A;color:#4CC46A}
+html[data-theme="dark"] .cg-amt{color:#FF9B8F}
 /* Bottles Out grouped (dispenser jaisa): bottle glyph entry me */
 .dgrp-entry .bic{width:30px;height:42px;flex:none;position:relative}
 .dgrp-entry .bic::before{content:"";position:absolute;left:9px;top:0;width:12px;height:7px;border-radius:3px 3px 0 0;background:#0A5C3F;border:1.5px solid #043D2B}
@@ -10629,47 +10646,154 @@ function creditGivenCard(){
       (st.balanceCustomers?' ('+st.balanceCustomers+' customer'+(st.balanceCustomers===1?'':'s')+')':'')+'</span>' +
     '</span><span class="chev">\u203a</span></button>';
 }
+var creditGivenReturnCustomerId='';
+function creditGivenGroups(entries){
+  var map={}, groups=[];
+  (entries||[]).forEach(function(e){
+    var key=e.customerId||'';
+    if(!map[key]){ var c=custById(key);
+      map[key]={customerId:key,cust:c,items:[],amount:0,bottles:0,
+        balance:c?num(c.balance):0}; groups.push(map[key]); }
+    map[key].items.push(e); map[key].amount+=num(e.amount);
+    if(e.kind==='sale') map[key].bottles+=num(e.qty);
+  });
+  groups.sort(function(a,b){
+    return Math.max(0,b.balance)-Math.max(0,a.balance) || b.amount-a.amount; });
+  return groups;
+}
+function creditBalancePill(c){
+  var bal=c?num(c.balance):0;
+  if(bal>0.005) return '<span class="cg-bal due">Balance Now '+money(bal)+'</span>';
+  if(bal<-0.005) return '<span class="cg-bal clear">Advance '+money(-bal)+'</span>';
+  return '<span class="cg-bal clear">Balance Now AED 0 · Clear</span>';
+}
 function showCreditGiven(){
   var st=creditGivenStats(), r=st.range;
-  var rows=st.entries.map(function(e){
-    var c=custById(e.customerId), time=couponSaleTime(e);
-    var detail=e.kind==='sale'
-      ? 'Bill #'+e.no+' \u00b7 '+e.qty+' bottle(s) \u00b7 Bill '+money(e.total)+
-        (e.paid>0?' \u00b7 Paid '+money(e.paid):' \u00b7 '+esc(e.payMode))
-      : e.kind==='small'
-      ? esc(e.productName||'Small Bottle')+' \u00b7 '+e.qty+' bottle(s) \u00b7 Credit'
-      : 'Coupon book \u00b7 '+e.qty+' paid coupon(s) \u00b7 '+esc(e.payMode);
-    return '<div class="list-row" style="box-shadow:none;border:1px solid var(--line)"><div class="head"><div style="min-width:0">' +
-      '<div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-      '<div class="meta">'+fmtDate(e.date)+(time?' \u00b7 '+time:'')+' \u00b7 '+detail+
-      (e.salesman?' \u00b7 '+esc(e.salesman):'')+'</div>' +
-      '<div class="meta">Balance now: <b>'+money(c?c.balance||0:0)+'</b>'+(c&&c.area?' \u00b7 '+esc(c.area):'')+'</div></div>' +
-      '<div class="bal">'+money(e.amount)+'<div class="small">credit</div></div></div>' +
-      '<div class="actions">' +
-      (e.kind==='sale'?'<button class="btn ghost" onclick="showInvoice(\''+e.id+'\')">Invoice</button>' +
-        '<button class="btn blue cp-del" onclick="editSaleForm(\''+e.id+'\')">'+icon('edit')+'Edit Sale</button>' +
-        '<button class="btn danger cp-del" onclick="deleteRecord(\'sale\',\''+e.id+'\')">'+icon('trash')+'Delete Entry</button>'
-        : e.kind==='coupon'
-        ? '<button class="btn danger cp-del" onclick="deleteCouponEntry(\''+e.id+'\')">'+icon('trash')+'Delete Entry</button>'
-        : '<button class="btn danger cp-del" onclick="deleteSmallBottle(\'sale\',\''+e.id+'\')">'+icon('trash')+'Delete Entry</button>') +
-      (c&&(c.balance||0)>0?'<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take Money</button>':'') +
-      '</div></div>';
+  var groups=creditGivenGroups(st.entries);
+  var rows=groups.map(function(g){
+    var c=g.cust, name=c?c.name:'Customer';
+    var meta=[c&&c.area?c.area:'', g.bottles+' bottle(s)',
+      g.items.length+' bill'+(g.items.length===1?'':'s')].filter(function(v){return v;}).join(' \u00b7 ');
+    return '<div class="list-row dgrp-row cg-row">' +
+      '<div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+      '<div class="dgrp-main"><span class="t">'+esc(name)+'</span>' +
+      '<span class="m">'+esc(meta)+'</span>' + creditBalancePill(c) + '</div>' +
+      '<div class="cg-side"><span class="cg-amt">'+money(g.amount)+'</span>' +
+      '<button type="button" class="dgrp-detail-btn" onclick="creditGivenCustomerDetail(\''+g.customerId+'\')" ' +
+      'aria-label="Full Detail '+esc(name)+'">Full Detail \u203a</button></div></div>';
   }).join('');
   openSheet('<h2>Credit Given</h2><div class="sub">'+esc(r.label)+'</div>' + sheetTopPdfRow("creditGivenPdf('download')",'Credit Given') +
     dateFilterBar('showCreditGiven()') +
-    '<div class="summary-box">' +
-    '<div class="row-between grand" style="border-top:none;margin-top:0;padding-top:0"><span>Credit given \u00b7 '+esc(r.short)+'</span><span>'+money(st.total)+'</span></div>' +
-    '<div class="row-between"><span>Bills / customers</span><b>'+st.bills+' bills \u00b7 '+st.customers+' customers</b></div>' +
-    '<div class="row-between"><span>Bottles ('+st.bottleBills+')</span><b>'+money(st.bottleTotal)+'</b></div>' +
-    '<div class="row-between"><span>Coupon credit ('+st.couponBills+')</span><b>'+money(st.couponTotal)+'</b></div>' +
-    (st.smallBills?'<div class="row-between"><span>Small bottle credit ('+st.smallBills+')</span><b>'+money(st.smallTotal)+'</b></div>':'') +
-    '<div class="row-between"><span>Collected \u00b7 '+esc(r.short)+'</span><b>'+money(st.collected)+'</b></div>' +
-    '<div class="row-between"><span>To Collect</span><b style="color:var(--red)">'+money(st.balanceNow)+'</b></div></div>' +
+    '<div class="dgrp-sum four">' +
+    '<div class="c"><span class="v">'+moneyShort(st.total)+'</span><span class="k">Credit Given</span></div>' +
+    '<div class="c"><span class="v">'+st.bills+'</span><span class="k">Bills</span></div>' +
+    '<div class="c"><span class="v">'+st.customers+'</span><span class="k">Customers</span></div>' +
+    '<div class="c"><span class="v red">'+moneyShort(st.balanceNow)+'</span><span class="k">To Collect</span></div></div>' +
+    '<div class="cu-note">One line per customer \u2014 tap Full Detail for bill history</div>' +
     (rows || '<div class="empty"><div class="big">No credit given in this period</div>'+esc(r.label)+
       '<br><button class="btn magenta" onclick="saleForm()">Sell Bottles</button></div>') +
+    '<div class="cu-foot"><span>Bottles ('+st.bottleBills+') <b>'+money(st.bottleTotal)+'</b></span>' +
+    '<span>Coupon credit ('+st.couponBills+') <b>'+money(st.couponTotal)+'</b></span>' +
+    (st.smallBills?'<span>Small bottle credit ('+st.smallBills+') <b>'+money(st.smallTotal)+'</b></span>':'') +
+    '<span>Collected <b>'+money(st.collected)+'</b></span>' +
+    '<span>To Collect <b style="color:var(--red)">'+money(st.balanceNow)+'</b></span></div>' +
     pdfButtons("creditGivenPdf(",'Credit Given PDF \u00b7 '+esc(r.short)) +
     '<button class="btn ghost block" onclick="closeSheet();go(\'credit\')">Credit List</button>' +
     '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+}
+function creditGivenCustomerDetail(customerId){
+  var st=creditGivenStats(), r=st.range;
+  var items=st.entries.filter(function(e){return e.customerId===customerId;});
+  var c=custById(customerId), name=c?c.name:'Customer';
+  var given=sumBy(items,function(e){return e.amount;});
+  var collected=sumBy((S.collections||[]).filter(function(x){
+    return x.customerId===customerId && inRange(x.date||'',r.from,r.to); }),
+    function(x){return x.amount;});
+  var balanceNow=c?num(c.balance):0;
+  /* Balance chain: period start balance reconstructed so that
+     start + credit given - collected = balance now (other charges
+     in the period are folded into the start figure). */
+  var running=Math.round((balanceNow-given+collected)*100)/100;
+  var afterById={};
+  items.slice().reverse().forEach(function(e){
+    var before=running;
+    running=Math.round((running+num(e.amount))*100)/100;
+    afterById[e.kind+':'+e.id]={before:before,after:running};
+  });
+  var entries=items.map(function(e){
+    var time=couponSaleTime(e);
+    var title=e.kind==='sale' ? 'Bill #'+e.no+' \u00b7 '+money(e.amount)+' credit'
+      : e.kind==='small' ? esc(e.productName||'Small Bottle')+' \u00b7 '+money(e.amount)+' credit'
+      : 'Coupon book \u00b7 '+money(e.amount)+' credit';
+    var detail=e.kind==='sale'
+      ? e.qty+' bottle(s) \u00b7 Bill '+money(e.total)+
+        (e.paid>0?' \u00b7 Paid '+money(e.paid):' \u00b7 '+esc(e.payMode))
+      : e.kind==='small'
+      ? e.qty+' bottle(s) \u00b7 Bill '+money(e.total)+' \u00b7 Credit'
+      : e.qty+' paid coupon(s) \u00b7 Bill '+money(e.total)+' \u00b7 '+esc(e.payMode);
+    var chain=afterById[e.kind+':'+e.id]||{before:0,after:0};
+    var btns=e.kind==='sale'
+      ? '<div class="dgrp-btns three">' +
+        '<button class="btn ghost" onclick="showInvoice(\''+e.id+'\')">Invoice</button>' +
+        '<button class="btn dgrp-edit" onclick="creditGivenEditEntry(\''+e.id+'\',\''+customerId+'\')">\u270e Edit Sale</button>' +
+        '<button class="btn danger" onclick="creditGivenDeleteEntry(\'sale\',\''+e.id+'\',\''+customerId+'\')">Delete Entry</button></div>'
+      : e.kind==='coupon'
+      ? '<div class="dgrp-btns two">' +
+        '<button class="btn dgrp-edit" onclick="creditGivenEditCoupon(\''+e.id+'\',\''+customerId+'\')">\u270e Edit</button>' +
+        '<button class="btn danger" onclick="creditGivenDeleteEntry(\'coupon\',\''+e.id+'\',\''+customerId+'\')">Delete Entry</button></div>'
+      : '<div class="dgrp-btns two">' +
+        '<button class="btn danger" onclick="creditGivenDeleteEntry(\'small\',\''+e.id+'\',\''+customerId+'\')">Delete Entry</button></div>';
+    return '<div class="dgrp-entry"><div class="top"><div class="bic"></div>' +
+      '<div class="dgrp-main"><span class="t">'+title+'</span>' +
+      '<span class="m">'+fmtDate(e.date)+(time?' \u00b7 '+time:'')+
+      (e.salesman?' \u00b7 '+esc(e.salesman):'')+' \u00b7 '+detail+'</span>' +
+      '<span class="m">Balance '+money(chain.before)+' + Credit '+money(e.amount)+
+      ' \u2192 '+money(chain.after)+'</span></div>' +
+      '<span class="cg-amt">'+money(e.amount)+'</span></div>' + btns + '</div>';
+  }).join('');
+  openSheet('<div class="dgrp-sheet-head"><div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+    '<div><h2>'+esc(name)+'</h2><div class="sub">Credit Given \u00b7 Full Detail \u00b7 '+esc(r.label)+
+    (c&&c.area?' \u00b7 '+esc(c.area):'')+'</div></div></div>' +
+    sheetTopPdfRow("creditGivenPdf('download')",'Credit Given') +
+    '<div class="dgrp-sum">' +
+    '<div class="c"><span class="v">'+moneyShort(given)+'</span><span class="k">Credit Given</span></div>' +
+    '<div class="c"><span class="v green">'+moneyShort(collected)+'</span><span class="k">Collected</span></div>' +
+    '<div class="c"><span class="v '+(balanceNow>0.005?'red':'green')+'">'+moneyShort(Math.max(0,balanceNow))+'</span><span class="k">Balance Now</span></div></div>' +
+    (c&&balanceNow>0.005
+      ? '<button class="btn collect cg-take" onclick="creditGivenTakeMoney(\''+customerId+'\')">Take Money \u00b7 '+money(balanceNow)+'</button>'
+      : '') +
+    (entries || '<div class="empty"><div class="big">No credit given in this period</div>'+esc(r.label)+'</div>') +
+    '<button class="btn ghost block" onclick="showCreditGiven()">\u2190 Back to Credit Given</button>' +
+    '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+}
+function creditGivenEditEntry(saleId,customerId){
+  creditGivenReturnCustomerId=customerId||'';
+  editSaleForm(saleId);
+}
+function creditGivenEditCoupon(id,customerId){
+  creditGivenReturnCustomerId=customerId||'';
+  editCouponEntry(id);
+}
+function creditGivenDeleteEntry(kind,id,customerId){
+  creditGivenReturnCustomerId=customerId||'';
+  if(kind==='sale') deleteRecord('sale',id);
+  else if(kind==='coupon') deleteCouponEntry(id);
+  else deleteSmallBottle('sale',id);
+}
+function creditGivenTakeMoney(customerId){
+  creditGivenReturnCustomerId=customerId||'';
+  collectionForm(customerId);
+}
+function creditGivenReturn(){
+  if(!creditGivenReturnCustomerId) return false;
+  var id=creditGivenReturnCustomerId; creditGivenReturnCustomerId='';
+  creditGivenCustomerDetail(id); return true;
+}
+function entryReturnCancel(){
+  if(creditGivenReturn()) return;
+  if(couponUsedReturnCustomerId){ var id=couponUsedReturnCustomerId;
+    couponUsedReturnCustomerId=''; couponUsedCustomerDetail(id); return; }
+  closeSheet();
 }
 function creditGivenPdf(mode){
   var st=creditGivenStats(), r=st.range;
@@ -11424,8 +11548,7 @@ function ggSectionHtml(sec){
       cell(s.delivered,'Delivered')+'<span class="op">=</span>'+
       cell(s.fullLeft,s.fullLeft+' Full Left · '+s.emptyBack+' Empty Back',true)+
       '</div>'+stockNote+autoStockFixStatusHtml()+
-      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" onclick="openingStockForm()">Set Opening Stock'+(s.opening!==0?' · '+s.opening:'')+'</button>' +
-      '<button type="button" class="btn ghost small" style="border:2px solid #B3261E;color:#B3261E;font-weight:800" onclick="deleteOldLoadingSheet()">Delete Old Loading</button></div></div>';
+      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" onclick="openingStockForm()">Set Opening Stock'+(s.opening!==0?' · '+s.opening:'')+'</button></div></div>';
   }
   if(sec.type==='cashblock'){
     return '<div class="gg-cashblock"><div class="k">'+esc(sec.no)+' · '+esc(sec.title)+'</div>'+
@@ -12929,7 +13052,7 @@ function qcSellRestHtml(){
       (advUsed>0?' \u00b7 '+advanceLeftText(advLeft):'')+'</div>':'') +
     '<button type="button" class="qc-confirm green" onclick="qcConfirmSale()">'+
       ((over&&st.overWarned)||(couponShort&&st.couponWarned)?'CONFIRM ANYWAY':'CONFIRM SALE')+'</button>' +
-    '<div class="qc-row"><button type="button" onclick="closeSheet()">Cancel</button>' +
+    '<div class="qc-row"><button type="button" onclick="entryReturnCancel()">Cancel</button>' +
       '<button type="button" onclick="saleFormFull(\''+c.id+'\')">Full Sale Form</button></div>';
 }
 function qcSellQty(d){
@@ -13116,7 +13239,8 @@ function qcConfirmMoney(thenSell){
   logAudit('Created',advPart>0.005?'Advance':'Collection',cust.name+' · '+money(st.amount)+' · Cash'+
     (advPart>0.005?' · Advance received '+money(advPart):''));
   save(); closeSheet(); render();
-  if(thenSell){ toast('Money saved \u00b7 '+balanceText(cust)); saleForm(cust.id); return; }
+  if(thenSell){ creditGivenReturnCustomerId=''; toast('Money saved \u00b7 '+balanceText(cust)); saleForm(cust.id); return; }
+  if(creditGivenReturnCustomerId){ toast('Money saved \u00b7 '+balanceText(cust)); creditGivenReturn(); return; }
   doneToast('Money saved \u00b7 '+balanceText(cust),'undoMoney()',cust.id);
 }
 function undoMoney(){
@@ -15041,7 +15165,7 @@ function saleFormFull(customerId,orderId){
     showStep(wizStep+1);
   });
   document.getElementById('wiz-back').addEventListener('click',function(){
-    if(wizStep===1) closeSheet(); else showStep(wizStep-1);
+    if(wizStep===1) entryReturnCancel(); else showStep(wizStep-1);
   });
   document.querySelectorAll('.cust-pick').forEach(function(b){
     b.addEventListener('click',function(){
@@ -15292,6 +15416,7 @@ function editSaleForm(saleId){
     logAudit('Edited','Sale','Bill #'+s.no+' · '+cust.name+' · '+qty+' bottles · '+money(t.total)+' · '+mode);
     save(); render();
     if(couponUsedReturnCustomerId){ var _cuRet=s.customerId; couponUsedReturnCustomerId=''; couponUsedCustomerDetail(_cuRet); }
+    else if(creditGivenReturnCustomerId){ creditGivenReturn(); }
     else showInvoice(s.id);
     toast('Bill #'+s.no+' updated ✓ · '+cust.name+' · '+money(t.total)+
       (due>0?' · Due '+money(due):' · Nothing due'));
@@ -15728,7 +15853,7 @@ function editCouponEntry(id){
       field('VAT %','<input name="vatRate" type="number" step="0.5" min="0" value="'+vatRate+'" />') +
     '</div>' +
     field('Serial From','<input name="serialFrom" type="number" step="1" value="'+esc(k.serialFrom||'')+'" placeholder="e.g. 1001" />') +
-    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="showCustomerCouponEntries(\''+c.id+'\')">Cancel</button>' +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="if(!creditGivenReturn())showCustomerCouponEntries(\''+c.id+'\')">Cancel</button>' +
     '<button class="btn magenta" type="submit">SAVE EDIT</button></div></form>');
   document.getElementById('coupon-edit-form').addEventListener('submit',function(e){
     e.preventDefault();
@@ -15767,7 +15892,7 @@ function editCouponEntry(id){
     logAudit('Edited','Coupon sale',cust.name+' \u00b7 '+money(rate)+' \u00d7 '+qty+' = '+money(amount));
     save(); render();
     toast('Coupon entry edited \u2713');
-    showCustomerCouponEntries(cust.id);
+    if(!creditGivenReturn()) showCustomerCouponEntries(cust.id);
   });
 }
 function deleteCouponEntry(id){
@@ -15806,10 +15931,11 @@ function deleteCouponEntry(id){
     logAudit('Deleted','Coupon sale',(cust?cust.name:'')+' \u00b7 '+rec.paidQty+' coupons \u00b7 '+money(rec.total));
     save(); render();
     toast('Coupon entry deleted \u2014 balances back \u2713');
+    creditGivenReturn();
   };
   openSheet('<h2>Delete Coupon Entry?</h2><div class="sub">'+esc(c?c.name:'Customer')+' \u00b7 '+fmtDate(k.date)+'</div>' +
     '<div class="summary-box">'+rows+'</div>' +
-    '<div class="actions"><button class="btn ghost" onclick="closeSheet()">No, Keep</button>' +
+    '<div class="actions"><button class="btn ghost" onclick="entryReturnCancel()">No, Keep</button>' +
     '<button class="btn danger cp-del" style="background:var(--red);color:#fff" onclick="doConfirmAction()">'+icon('trash')+'Yes, Delete Entry</button></div>');
 }
 function collectionText(x){
@@ -16077,7 +16203,7 @@ function collectionFormFull(customerId){
     field('Date','<input name="date" type="date" value="'+todayStr()+'" />','Today is ready') +
     field('Collected By','<select name="collectedBy">'+nameOptions(staffNames(),'','Select salesman / driver')+'</select>') +
     field('Notes','<input name="notes" placeholder="Optional" />') + '</details>' +
-    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="entryReturnCancel()">Cancel</button>' +
     '<button class="btn collect" type="submit" style="background:var(--blue);color:#fff">SAVE MONEY</button></div></form>');
   document.getElementById('coll-customer').addEventListener('change',function(){
     var cc=custById(this.value);
@@ -16986,6 +17112,7 @@ function deleteSmallBottle(kind,id){
       r?(r.productName||'Small Bottle')+' · '+r.qty+' × '+money(r.rate)+' = '+money(r.total)+
         (r.name?' · '+r.name:'')+(r.payMode?' · '+r.payMode:''):'Entry removed');
     save(); render(); toast('Entry deleted — stock is back');
+    creditGivenReturn();
   });
 }
 function smallBottleRows(st){
@@ -19445,7 +19572,7 @@ function receiptSheet(title,sub,summaryRows,doc,filename){
     '<div class="summary-box">'+summaryRows.map(function(r){
       return '<div class="row-between"><span>'+esc(r[0])+'</span><b>'+esc(r[1])+'</b></div>';}).join('')+'</div>' +
     pdfButtons("lastReceiptPdf(",'Download PDF') +
-    '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+    '<button class="btn ghost block" onclick="if(!creditGivenReturn())closeSheet()">Close</button>');
 }
 function lastReceiptPdf(mode){ if(lastReceipt) deliverPdf(lastReceipt.doc,lastReceipt.filename,mode); }
 function pdfRowsOrEmpty(rows,cols,msg){
@@ -20770,7 +20897,7 @@ function confirmAction(title,msg,btnLabel,fn){
   var yes=String(btnLabel||'Yes').replace(/^confirm\s+/i,'');
   if(!/^yes\b/i.test(yes)) yes='Yes, '+yes;
   openSheet('<h2>'+esc(title)+'</h2><div class="sub">'+esc(msg)+'</div>' +
-    '<div class="actions"><button class="btn ghost" onclick="closeSheet()">No, Keep</button>' +
+    '<div class="actions"><button class="btn ghost" onclick="entryReturnCancel()">No, Keep</button>' +
     '<button class="btn skip" style="background:var(--red);color:#fff" onclick="doConfirmAction()">'+esc(yes)+'</button></div>');
 }
 function doConfirmAction(){ var fn=pendingConfirm; pendingConfirm=null; closeSheet(); if(fn) fn(); }
@@ -21152,6 +21279,7 @@ function deleteRecord(kind,id){
     }
     save(); render(); toast('Entry deleted \u2014 account reversed \u2713');
     if(kind==='sale'&&couponUsedReturnCustomerId){ var _cuDel=couponUsedReturnCustomerId; couponUsedReturnCustomerId=''; couponUsedCustomerDetail(_cuDel); }
+    else if(kind==='sale'&&creditGivenReturnCustomerId){ creditGivenReturn(); }
   });
 }
 /* Cash Entries: manual Cash In / Opening entry yahin se delete.
@@ -22808,8 +22936,7 @@ function suppliersHtml(){
           '" onchange="refillPeriod.to=this.value;refillPeriod.mode=\'range\';render()" /></label></div></div>'
       : '') +
     '';
-  var dateWise='<button type="button" class="btn ghost block" style="border:2px solid #B3261E;color:#B3261E;font-weight:800;min-height:50px;margin-bottom:10px" onclick="deleteOldLoadingSheet()">Delete Old Loading</button>' +
-    '<div class="sup6-refill-head"><span class="t">Refill Data</span>' +
+  var dateWise='<div class="sup6-refill-head"><span class="t">Refill Data</span>' +
     '<button type="button" class="sup6-refill-pdf" onclick="refillDateWisePdf(\'download\')" ' +
     'aria-label="Refill PDF, '+esc(sel.label)+'">Refill PDF</button></div>' +
     dateBar +
