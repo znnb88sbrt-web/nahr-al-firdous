@@ -6740,6 +6740,385 @@ html[data-theme="dark"] .credit-row.d3 .actions.d3-actions .btn.wa{color:#3ED97A
 html[data-theme="dark"] .credit-row.d3 .actions.d3-actions .btn.ghost{color:#EBC48C}
 html[data-theme="dark"] .credit-row.d3 .entry-row.compact .et .t{color:var(--ink)}
 html[data-theme="dark"] .credit-row.d3 .entry-row.compact+.entry-row.compact{border-top-color:#2C554B}
+
+/* ===== DESIGN 3 EXTRA-SMALL: ALL CARDS (Jawad 2026-12-18) =====
+   Approved mockups design3-cards-01..12: thin teal header band + gold
+   pill, 3-column stat strip, slim divided action row, thin meta lines.
+   EXCEPTION (Jawad): Sell Bottles card change nahi karna — .mdash-sell
+   (Dashboard) aur .qa-btn.primary (Home Sell Bottles) ko is layer me
+   bilkul nahi chhua gaya. Credit card pehle se isi design me hai
+   (Last | This | Total), wo bhi waisa hi rakha hai. */
+
+/* ---- shared card shell ---- */
+.card,.list-row,.cl2-card,.cbook-book,.cbook-card,.mrep-card,.report-card,
+.dexp-list,.sup2-recent,.drem-row,.asale-card,.rcard-prod,.rcard-row,
+.bottle-card,.coupon-today,.credit-today,.closing-card,.entry-row,
+.alert-row,.step-row,.menu-item,.picker-btn,.summary-box,.empty{
+  border-radius:14px;margin-bottom:7px}
+.card{padding:8px 10px}
+.list-row{padding:8px 10px}
+.list-row .title{font-size:14px;line-height:1.25}
+.list-row .meta{font-size:11px;line-height:1.35}
+.list-row .bal{font-size:14.5px;line-height:1.25}
+.section-title{font-size:14px;margin:10px 2px 5px}
+h1.view-title,.view-title{font-size:18px;margin:2px 2px 7px}
+.flow-bar{margin-bottom:7px}
+.flow-bar .btn,.back-btn{min-height:36px;padding:5px 11px;font-size:12.5px}
+.date-filter{padding:7px 9px;margin-bottom:7px;border-radius:13px}
+.df-chip,.date-filter .chip{min-height:32px;padding:4px 8px;font-size:12px}
+.chip{min-height:32px;padding:4px 10px;font-size:12px}
+.easy-chip{min-height:34px;padding:5px 10px;font-size:12px}
+.more-fields{margin-top:6px}
+.more-fields>summary{padding:6px 2px;min-height:36px;font-size:13px}
+.empty{padding:13px 11px}
+.empty .big{font-size:14.5px;margin-bottom:7px}
+.total-banner{padding:9px 11px;border-radius:14px}
+.total-banner .amount{font-size:22px}
+table{font-size:12px}
+th{padding:4px 5px;font-size:10px}
+td{padding:4px 5px;font-size:12px}
+
+/* teal header band on list cards (Delivery, Advance, Collections,
+   Bottles/Dispensers Out, Staff, Service, Products, Alerts...) */
+.list-row:has(>.head){padding:0;overflow:hidden}
+.list-row>.head{background:linear-gradient(135deg,#0B4F4A,#0E5F57);
+  padding:6px 10px;gap:8px;align-items:center}
+.list-row>.head .title{color:#fff;font-size:14.5px;font-weight:800}
+.list-row>.head .meta{color:#BFE0D8}
+.list-row>.head .bal{color:#EBC48C}
+.list-row>.head .bal .small{color:#FFB59D}
+.list-row:has(>.head)>:not(.head):not(.actions){margin-left:10px;margin-right:10px}
+.list-row:has(>.head)>.actions{margin-top:6px}
+.card:has(>h3){overflow:hidden}
+.card>h3{background:linear-gradient(135deg,#0B4F4A,#0E5F57);color:#fff;
+  margin:-8px -10px 8px;padding:6px 10px;font-size:14.5px;line-height:1.3}
+
+/* slim divided action rows inside cards */
+.card .actions,.list-row .actions,.cl2-actions3,.cbook-book .actions,
+.cbook-act-acts,.drem-actions,.closing-actions,.rcard-acts,.entry-row .actions{
+  display:flex;gap:0;margin-top:6px;border-top:1px dashed var(--line)}
+.card .actions .btn,.list-row .actions .btn,.cl2-actions3 .cl2-btn,
+.cbook-book .actions .btn,.cbook-act-acts .btn,.drem-actions .btn,
+.closing-actions .btn,.rcard-acts .btn,.entry-row .actions .btn{
+  flex:1 1 0;min-width:0;min-height:36px;padding:5px 4px;font-size:12.5px;
+  font-weight:800;border-radius:0;background:transparent;box-shadow:none;
+  border:0;border-bottom:0;color:var(--ink);white-space:normal;line-height:1.25}
+.card .actions .btn+.btn,.list-row .actions .btn+.btn,
+.cl2-actions3 .cl2-btn+.cl2-btn,.cbook-book .actions .btn+.btn,
+.cbook-act-acts .btn+.btn,.drem-actions .btn+.btn,
+.closing-actions .btn+.btn,.rcard-acts .btn+.btn,
+.entry-row .actions .btn+.btn{border-left:1px solid var(--line)}
+.card .actions .btn.magenta,.card .actions .btn.blue,.card .actions .btn.collect,
+.list-row .actions .btn.magenta,.list-row .actions .btn.blue,.list-row .actions .btn.collect,
+.cl2-actions3 .cl2-btn.ledger,.drem-actions .btn.magenta{color:#0A7C7C}
+.card .actions .btn.wa,.list-row .actions .btn.wa,.drem-actions .btn.wa{color:#1E9E4A}
+.card .actions .btn.danger,.list-row .actions .btn.danger,
+.cl2-actions3 .cl2-btn.skipb,.cbook-book .actions .btn.danger{color:#D32F2F}
+.card .actions .btn.ghost,.list-row .actions .btn.ghost,
+.cl2-actions3 .cl2-btn.collectb{color:#8A5A00}
+html[data-theme="dark"] .card .actions,html[data-theme="dark"] .list-row .actions,
+html[data-theme="dark"] .cl2-actions3,html[data-theme="dark"] .cbook-book .actions,
+html[data-theme="dark"] .cbook-act-acts,html[data-theme="dark"] .drem-actions,
+html[data-theme="dark"] .closing-actions,html[data-theme="dark"] .rcard-acts{
+  border-top-color:#2C554B}
+html[data-theme="dark"] .card .actions .btn,html[data-theme="dark"] .list-row .actions .btn,
+html[data-theme="dark"] .cl2-actions3 .cl2-btn,html[data-theme="dark"] .cbook-book .actions .btn,
+html[data-theme="dark"] .cbook-act-acts .btn,html[data-theme="dark"] .drem-actions .btn,
+html[data-theme="dark"] .closing-actions .btn,html[data-theme="dark"] .rcard-acts .btn{
+  color:var(--ink)}
+html[data-theme="dark"] .card .actions .btn+.btn,
+html[data-theme="dark"] .list-row .actions .btn+.btn,
+html[data-theme="dark"] .cl2-actions3 .cl2-btn+.cl2-btn,
+html[data-theme="dark"] .cbook-book .actions .btn+.btn,
+html[data-theme="dark"] .cbook-act-acts .btn+.btn,
+html[data-theme="dark"] .drem-actions .btn+.btn,
+html[data-theme="dark"] .closing-actions .btn+.btn,
+html[data-theme="dark"] .rcard-acts .btn+.btn{border-left-color:#234A42}
+html[data-theme="dark"] .card .actions .btn.magenta,
+html[data-theme="dark"] .card .actions .btn.blue,
+html[data-theme="dark"] .card .actions .btn.collect,
+html[data-theme="dark"] .list-row .actions .btn.magenta,
+html[data-theme="dark"] .list-row .actions .btn.blue,
+html[data-theme="dark"] .list-row .actions .btn.collect,
+html[data-theme="dark"] .cl2-actions3 .cl2-btn.ledger{color:#3EC6B8}
+html[data-theme="dark"] .card .actions .btn.wa,
+html[data-theme="dark"] .list-row .actions .btn.wa{color:#3ED97A}
+html[data-theme="dark"] .card .actions .btn.danger,
+html[data-theme="dark"] .list-row .actions .btn.danger,
+html[data-theme="dark"] .cl2-actions3 .cl2-btn.skipb{color:#FF9D8A}
+html[data-theme="dark"] .card .actions .btn.ghost,
+html[data-theme="dark"] .list-row .actions .btn.ghost,
+html[data-theme="dark"] .cl2-actions3 .cl2-btn.collectb{color:#EBC48C}
+.pdf-bar{margin:5px 0}
+.pdf-bar .btn,.btn.pdf{min-height:38px;font-size:13px}
+.btn.block{min-height:42px}
+
+/* stat strips: one bordered strip, divided cells, accent last cell */
+.mdash-minis,.cbook-kpis,.dexp-hero-stats,.sup2-stats,.drem-stats,
+.asale-kpis,.vpet-kpis,.closing-grid,.rf-grid,.mrep-kpis,.grid3{
+  gap:0;border:1px solid var(--line);border-radius:13px;overflow:hidden;margin-bottom:8px}
+.mdash-mini,.cbook-kpi,.dexp-hero-stat,.sup2-stat,.drem-stat,.asale-kpi,
+.vpet-kpi,.closing-grid .mini,.rf-cell,.mrep-kpi,.grid3 .stat{
+  border:0;border-radius:0;padding:7px 9px;min-height:0}
+.mdash-mini+.mdash-mini,.cbook-kpi+.cbook-kpi,.dexp-hero-stat+.dexp-hero-stat,
+.sup2-stat+.sup2-stat,.drem-stat+.drem-stat,.asale-kpi+.asale-kpi,
+.vpet-kpi+.vpet-kpi,.closing-grid .mini+.mini,.rf-cell+.rf-cell,
+.grid3 .stat+.stat{border-left:1px solid var(--line)}
+.mrep-kpi:nth-child(even){border-left:1px solid var(--line)}
+.mrep-kpi:nth-child(n+3){border-top:1px solid var(--line)}
+.mdash-mini{display:flex;flex-direction:column;align-items:flex-start}
+.mdash-mini .ic{display:none}
+.mdash-mini .s{order:-1;font-size:9px;font-weight:800;letter-spacing:.04em;
+  text-transform:uppercase;margin:0 0 2px}
+.mdash-mini .v{font-size:19px;line-height:1.15}
+.mdash-mini:last-child{background:#FBF3E4}
+.mdash-mini:last-child .v,.mdash-mini:last-child .s{color:#8A5A00}
+.cbook-kpi:last-child,.sup2-stat:last-child,.drem-stat:last-child{background:#FBF3E4}
+html[data-theme="dark"] .mdash-minis,html[data-theme="dark"] .cbook-kpis,
+html[data-theme="dark"] .dexp-hero-stats,html[data-theme="dark"] .sup2-stats,
+html[data-theme="dark"] .drem-stats,html[data-theme="dark"] .asale-kpis,
+html[data-theme="dark"] .vpet-kpis,html[data-theme="dark"] .closing-grid,
+html[data-theme="dark"] .rf-grid,html[data-theme="dark"] .mrep-kpis,
+html[data-theme="dark"] .grid3{border-color:#234A42}
+html[data-theme="dark"] .mdash-mini+.mdash-mini,
+html[data-theme="dark"] .cbook-kpi+.cbook-kpi,
+html[data-theme="dark"] .dexp-hero-stat+.dexp-hero-stat,
+html[data-theme="dark"] .sup2-stat+.sup2-stat,
+html[data-theme="dark"] .drem-stat+.drem-stat,
+html[data-theme="dark"] .asale-kpi+.asale-kpi,
+html[data-theme="dark"] .vpet-kpi+.vpet-kpi,
+html[data-theme="dark"] .closing-grid .mini+.mini,
+html[data-theme="dark"] .rf-cell+.rf-cell,
+html[data-theme="dark"] .grid3 .stat+.stat{border-left-color:#234A42}
+html[data-theme="dark"] .mdash-mini:last-child,
+html[data-theme="dark"] .cbook-kpi:last-child,
+html[data-theme="dark"] .sup2-stat:last-child,
+html[data-theme="dark"] .drem-stat:last-child{background:#3A2E14}
+html[data-theme="dark"] .mdash-mini:last-child .v,
+html[data-theme="dark"] .mdash-mini:last-child .s{color:#EBC48C}
+.stat .label{font-size:9.5px;text-transform:uppercase;letter-spacing:.04em}
+.stat .value{font-size:16px!important}
+
+/* heroes: slim teal bands */
+.cl2-hero,.cbook-hero,.dexp-hero,.sup2-hero,.mrep-hero,.drem-hero,
+.rcard-hero,.smb-hero,.cs-hero,.credit-banner{padding:9px 11px;border-radius:14px;margin-bottom:7px}
+.cl2-hero{padding-bottom:16px}
+.cl2-hero-top{flex-wrap:wrap;gap:6px}
+.cl2-hero h1{font-size:18px}
+.cl2-active{font-size:10px;padding:2px 7px}
+.cl2-add{min-height:36px;padding:6px 10px;font-size:12.5px;margin-left:auto}
+.cl2-stats{margin-top:7px}
+.cl2-stat{padding:5px 8px}
+.cl2-stat .v{font-size:15px}
+.cl2-sheet{padding:8px 7px 3px;border-radius:15px}
+html[data-theme="dark"] .cl2-sheet{background:#0E2A26}
+html[data-theme="dark"] .cl2-showing{color:#A8C4BC}
+.cl2-search input{min-height:40px}
+.mrep h1{font-size:21px}
+.mrep-hero .amt,.mrep-hero-main .amt{font-size:23px}
+.mrep-hero-meta{font-size:11px;margin-top:4px}
+.mrep-kpi .ic{display:none}
+.mrep-kpi .k{font-size:9.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
+.mrep-kpi .v{font-size:17px}
+.mrep-kpi .s{font-size:10.5px}
+.mrep-card{padding:8px 10px}
+.mrep-card-head .t{font-size:15px}
+.mrep-act{padding:6px 0}
+.report-grid{gap:6px}
+.report-card{padding:8px 10px}
+.report-row{padding:7px 9px;margin-bottom:6px}
+.dexp-hero .amt,.sup2-amount,.smb-hero .amount,.cs-hero .amt{font-size:24px}
+.dexp-ring{width:48px;height:48px}
+.dexp-cats{gap:0;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.dexp-cat{border:0;border-radius:0;padding:8px}
+.dexp-cat+.dexp-cat{border-left:1px solid var(--line)}
+.dexp-cat .ic{width:30px;height:30px}
+.dexp-cat .ic svg{width:16px;height:16px}
+.dexp-cat .nm{font-size:13px;margin-top:4px}
+.dexp-cat .amt{font-size:14px}
+.dexp-list,.sup2-recent{padding:1px 9px}
+.dexp-row,.sup2-txn{padding:7px 1px}
+.dexp-row .ic{width:32px;height:32px}
+.sup2-actions{gap:6px;margin-bottom:7px}
+.sup2-act{padding:8px 9px}
+.sup2-act .ic{width:30px;height:30px;margin-bottom:5px}
+.sup2-companies{gap:6px}
+.sup2-co{padding:8px 10px}
+.btn.pay-co,.btn.new-refill{min-height:46px;font-size:15px}
+.drem-row{padding:8px 9px}
+.drem-ava{width:34px;height:34px;font-size:14px}
+.drem-name{font-size:14px}
+.drem-addr{font-size:11px}
+
+/* Customers card = mockup 4 */
+.cl2-card{padding:0;overflow:hidden;margin-bottom:8px}
+.cl2-head{background:linear-gradient(135deg,#0B4F4A,#0E5F57);padding:6px 10px;gap:8px}
+.cl2-ava{width:34px;height:34px;border-radius:10px;font-size:15px;
+  background:rgba(255,255,255,.14);color:#EBC48C}
+.cl2-name{color:#fff;font-size:15px}
+.cl2-sub{color:#BFE0D8;font-size:11px;margin-top:1px}
+.cl2-sub .cl2-phone{color:#7FD1C0}
+.cl2-pay{font-size:10px;font-weight:900;letter-spacing:.05em;padding:3px 9px;
+  background:#EBC48C;color:#4A3205}
+.cl2-tiles{gap:0;margin-top:0;border-bottom:1px solid var(--line)}
+.cl2-tile{border:0;border-radius:0;padding:5px 4px;text-align:left}
+.cl2-tile:nth-child(3n+2),.cl2-tile:nth-child(3n){border-left:1px solid var(--line)}
+.cl2-tile:nth-child(n+4){border-top:1px solid var(--line)}
+.cl2-tile .k{font-size:8.5px}
+.cl2-tile .v{font-size:13.5px;text-align:left}
+.cl2-tile.rate{background:#FBF3E4}
+.cl2-tile.rate .v{color:#8A5A00}
+.cl2-actions3{margin-top:0;border-top:0}
+.cl2-actions3 .cl2-btn small{display:inline;font-size:10px;margin-left:4px}
+html[data-theme="dark"] .cl2-card{background:#0E2A26;border-color:#234A42}
+html[data-theme="dark"] .cl2-tiles{border-bottom-color:#234A42}
+html[data-theme="dark"] .cl2-tile:nth-child(3n+2),
+html[data-theme="dark"] .cl2-tile:nth-child(3n){border-left-color:#234A42}
+html[data-theme="dark"] .cl2-tile:nth-child(n+4){border-top-color:#234A42}
+html[data-theme="dark"] .cl2-tile.rate{background:#3A2E14}
+html[data-theme="dark"] .cl2-tile.rate .v{color:#EBC48C}
+.cust-key{gap:0;border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.cust-key .ck{border:0;border-radius:0;padding:7px 9px}
+.cust-key .ck+.ck{border-left:1px solid var(--line)}
+
+/* Coupon card = mockup 5 */
+.cbook-book{padding:0;overflow:hidden;margin-bottom:8px}
+.cbook-book-top{background:linear-gradient(135deg,#0B4F4A,#0E5F57);
+  padding:6px 10px;gap:8px}
+.cbook-cover{width:26px;height:32px}
+.cbook-book-main .nm{color:#fff;font-size:14.5px}
+.cbook-book-main .sb{color:#BFE0D8;font-size:11px}
+.cbook-left{min-width:46px;border-radius:9px;padding:3px 6px}
+.cbook-bar{margin:7px 10px 0}
+.cbook-book-foot{margin:3px 10px 0}
+.cbook-book .cpn-low-note{margin:3px 10px 0}
+.cbook-book .actions{margin-top:6px}
+.cbook-card{padding:8px 10px}
+.cbook-donut{width:56px;height:56px}
+.cbook-donut .hole{width:37px;height:37px}
+.cbook-leg{padding:2px 0;font-size:12px}
+.cbook-issue .btn{min-height:38px}
+.cbook-export .btn{min-height:38px}
+.cbook-act{padding:6px 0}
+html[data-theme="dark"] .cbook-book{background:#0E2A26;border-color:#234A42}
+
+/* Home (Sell Bottles primary button untouched) */
+.qa-btn:not(.primary){padding:8px 10px;border-radius:13px;gap:9px}
+.qa-btn:not(.primary) .qa-ic{width:34px;height:34px;border-radius:10px}
+.qa-btn:not(.primary) .qa-t{font-size:14px}
+.qa-btn:not(.primary) .qa-s{font-size:10.5px}
+.quick-grid{gap:6px}
+.recent-btn{min-height:42px;padding:6px 9px;border-radius:12px}
+.tile{min-height:64px;padding:8px 4px 6px;border-radius:13px}
+.tile .ic{width:32px;height:32px;margin-bottom:3px}
+.more-btn{min-height:46px;padding:8px 10px;border-radius:13px}
+.bottle-card,.coupon-today,.credit-today{padding:8px 10px}
+.bottle-card .num,.coupon-today .num,.credit-today .num{font-size:18px}
+.closing-card{padding:9px 10px;border-radius:14px}
+.closing-cash{font-size:21px;padding:7px 9px;margin:6px 0}
+.closing-actions .btn{min-height:38px}
+
+/* Dashboard other cards (Sell Bottles untouched) */
+.mdash-greet{margin:1px 0 7px}
+.mdash-greet h1{font-size:23px}
+.mdash .date-filter{margin-bottom:8px}
+.db-work-row,.db-cs-link{min-height:44px;padding:7px 10px}
+.db-tank,.db-month,.db-target,.db-watch{padding:9px 10px;border-radius:14px}
+.db-tank-btn{padding:7px 9px}
+.db-month-cols{gap:0}
+.cs-ledger{padding:8px 9px}
+.cs-line{padding:5px 2px}
+.cs-line:first-child .a,.cs-line:nth-child(2) .a{font-size:16.5px}
+.cs-line.result{padding:8px 11px}
+.cs-line.result .a{font-size:19px}
+
+/* Daily / Monthly report cards: same structure, mockup density */
+.gg-kpis{gap:0;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.gg-kpi{border:0;border-radius:0;padding:6px 8px}
+.gg-kpi+.gg-kpi{border-left:1px solid var(--line)}
+.gg-kpi .v{font-size:16px}
+.gg-sec{margin-bottom:8px;border-radius:13px}
+.gg-sec-head{padding:5px 9px;font-size:12.5px}
+.gg td{padding:4px 6px}
+.gg-edit-btn{min-height:30px;padding:4px 8px;font-size:11px}
+html[data-theme="dark"] .gg-kpis{border-color:#234A42}
+html[data-theme="dark"] .gg-kpi+.gg-kpi{border-left-color:#234A42}
+
+/* Advance / Collections / Cash / Stock / Staff / Beats / Service /
+   Products / Alerts / Menu / forms: thin rows everywhere */
+.entry-row{padding:6px 8px;margin-bottom:5px;border-radius:11px}
+.entry-del{min-height:34px;font-size:11.5px}
+.alert-row,.step-row{padding:8px 9px;gap:8px}
+.alert-ic{width:30px;height:30px}
+.menu-item{min-height:46px;padding:7px 9px;gap:9px}
+.menu-item .qa-ic{width:34px;height:34px}
+.picker-btn{min-height:48px;padding:8px 10px}
+.sheet{padding:11px 12px 14px}
+.sheet h2{font-size:17px;margin:1px 0 7px}
+.field{margin-bottom:8px}
+.field label,.easy-label{font-size:11.5px;margin-bottom:3px}
+input,select,textarea,.field input,.field select,.field textarea{
+  min-height:42px;padding:7px 10px;font-size:14px;border-radius:11px}
+.nc-sec{margin-bottom:8px}
+.nc-area,.nc-rate,.nc-issue,.nc-day,.nc-pay{min-height:38px;padding:6px 9px;font-size:12.5px}
+.summary-box{padding:7px 9px}
+.summary-box .row-between,.row-between.grand{padding:3.5px 0;font-size:12.5px}
+.invoice{font-size:12px}
+.inv-head{padding-bottom:7px;margin-bottom:7px}
+.inv-head .logo{width:40px;height:40px}
+.asale-donut{width:88px;height:88px}
+.asale-row,.rcard-row{padding:8px 9px}
+.vpet-bars,.vpet-bar-wrap{height:84px}
+
+/* Design 3 fixes after visual check */
+body .card .actions .btn,body .list-row .actions .btn,
+body .cbook-book .actions .btn,body .cbook-act-acts .btn,
+body .drem-actions .btn,body .closing-actions .btn,body .rcard-acts .btn{
+  background:transparent;box-shadow:none}
+.mdash-mini{padding:6px 8px}
+.mdash-mini .s{font-size:8.5px;line-height:1.3}
+.mdash-mini .v{font-size:18px}
+.more-fields>summary{min-height:34px;padding:6px 9px}
+.list-row .more-fields{margin:6px 10px 8px}
+.dexp-cats{grid-template-columns:repeat(3,minmax(0,1fr))}
+.dexp-cat{padding:7px 5px;overflow:hidden}
+.dexp-cat .nm{font-size:12.5px}
+.dexp-cat .amt{font-size:13px}
+.dexp-bar{display:block;height:5px;margin-top:6px}
+.dexp-cat .pct{font-size:10.5px;margin-top:2px}
+.sup2-act{padding:7px 8px}
+.sup2-act .ic{width:28px;height:28px;margin-bottom:4px}
+.sup2-act .t{font-size:13px}
+.sup2-act .s{font-size:10px}
+.sup2-act .arr{display:none}
+.mrep-hero{padding:9px 11px}
+.mrep-hero .amt,.mrep-hero-main .amt{font-size:21px}
+.mrep-hero .chart-ic{width:34px;height:34px}
+.cl2-tile.credit.advance{background:#E7F6EC}
+.cl2-tile.credit.due{background:#FDECEC}
+html[data-theme="dark"] .cl2-tile.credit.advance{background:#173B2A}
+html[data-theme="dark"] .cl2-tile.credit.advance .k{color:#7FE0A8}
+html[data-theme="dark"] .cl2-tile.credit.advance .v{color:#B9F2CD}
+html[data-theme="dark"] .cl2-tile.credit.due{background:#3D1E1A}
+html[data-theme="dark"] .cl2-tile.credit.due .k{color:#FF9D8A}
+html[data-theme="dark"] .cl2-tile.credit.due .v{color:#FFC4B8}
+
+/* Design 3 density fix 2 */
+.cbook-bar{margin:4px 0 0}
+.cbook-book-top{padding:5px 10px}
+.cbook-book .actions .btn{min-height:34px}
+.cbook-kpi .ic{display:none}
+.cbook-kpi{padding:6px 8px}
+.cbook-kpi .v{font-size:18px}
+.cbook-issue .btn{min-height:36px}
+.cbook-donut{width:48px;height:48px}
+.cbook-donut .hole{width:32px;height:32px}
+.cbook-hero{padding:7px 11px}
+.mdash-greet h1{font-size:21px}
+.mdash .date-filter{padding:6px 9px;margin-bottom:7px}
+.mdash-minis{margin-bottom:7px}
+.mdash-sec-head{margin:10px 2px 7px}
+.db-tank,.db-month,.db-target,.db-watch{padding:8px 9px}
 </style>
 </head>
 <body>
