@@ -7378,6 +7378,13 @@ html[data-theme="dark"] .dgrp-pdfs .btn{background:#0E2A26;color:#E8F2EC;border-
 html[data-theme="dark"] .dgrp-cond{background:#123B2A;color:#4CC46A}
 html[data-theme="dark"] .dgrp-btns .btn.dgrp-edit{background:#2A2110;border-color:#8A6A1F;color:#E8C97A}
 html[data-theme="dark"] .dgrp-btns .btn.danger{background:#3A1D1A;color:#FF9B8F;border-color:#6E3530}
+/* Bottles Out grouped (dispenser jaisa): bottle glyph entry me */
+.dgrp-entry .bic{width:30px;height:42px;flex:none;position:relative}
+.dgrp-entry .bic::before{content:"";position:absolute;left:9px;top:0;width:12px;height:7px;border-radius:3px 3px 0 0;background:#0A5C3F;border:1.5px solid #043D2B}
+.dgrp-entry .bic::after{content:"";position:absolute;left:2px;right:2px;top:7px;bottom:0;border-radius:7px 7px 9px 9px;background:linear-gradient(180deg,#D6EEFA,#8FCBEF 55%,#5FA8D8);border:1.5px solid #2E7FB8;box-shadow:inset 0 6px 0 rgba(255,255,255,.55),inset 0 -7px 0 rgba(255,255,255,.28)}
+.dgrp-cond.ret{background:#E8F0FE;color:#1E5AA8}
+html[data-theme="dark"] .dgrp-cond.ret{background:#16283F;color:#8FC1F5}
+.dgrp-btns.two{grid-template-columns:1fr 1fr}
 @media(max-width:380px){
   .dgrp-sum .v{font-size:16.5px}
   .dgrp-main .t{font-size:13.5px}
@@ -16368,42 +16375,224 @@ function smallBottlesPdf(mode){
 }
 
 /* ================= bottles ================= */
+/* Bottles Out grouped by customer (dispenser jaisa, Jawad):
+   ek customer = ek patli line + gold xN bottles badge (count
+   saaf parha jaye, dark-on-teal wala masla khatam), Full Detail
+   sheet me issue/return history Edit/Delete ke saath. */
 function bottlesOutHtml(){
   var r=dateRange();
-  var list=visibleCustomers().filter(function(c){return (c.bottlesHeld||0)!==0;}).sort(function(a,b){return (b.bottlesHeld||0)-(a.bottlesHeld||0);});
+  var list=visibleCustomers().filter(function(c){return (c.bottlesHeld||0)!==0;})
+    .sort(function(a,b){return (b.bottlesHeld||0)-(a.bottlesHeld||0);});
   var tx=dfFilter(S.bottleTx).slice().sort(function(a,b){return a.date<b.date?1:-1;});
   var issued=sumBy(tx.filter(function(x){return x.type==='issue';}),function(x){return x.qty;});
   var returned=sumBy(tx.filter(function(x){return x.type==='return';}),function(x){return x.qty;});
   var delivered=sumBy(dfFilter(S.sales),function(x){return x.qty;});
   var empties=sumBy(dfFilter(S.sales),function(x){return x.emptyReturned||0;});
+  var depositTotal=sumBy(S.customers,function(c){return c.bottleDepositHeld||0;});
   return '<h1 class="view-title">Bottles Out</h1>' + dateFilterBar() +
-    '<div class="total-banner"><div class="label">TOTAL BOTTLES WITH CUSTOMERS (NOW)</div><div class="amount">'+bottlesOutTotal()+'</div>' +
-    '<div class="small" style="opacity:.92">'+list.length+' customers · Deposit held: '+money(sumBy(S.customers,function(c){return c.bottleDepositHeld||0;}))+'</div></div>' +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="bottleTxForm(\'issue\')">ISSUE</button>' +
-    '<button class="btn collect" onclick="bottleTxForm(\'return\')">RETURN</button>' +
+    '<div class="dgrp-sum">' +
+      '<div class="c"><span class="k">With Customers</span><span class="v">'+bottlesOutTotal()+'</span><span class="s">bottles \u00b7 '+list.length+' customers</span></div>' +
+      '<div class="c"><span class="k">Deposit Held</span><span class="v">'+moneyShort(depositTotal)+'</span><span class="s">total</span></div>' +
+      '<div class="c"><span class="k">'+esc(r.short)+'</span><span class="v">'+issued+' / '+returned+'</span><span class="s">issued / returned</span></div>' +
     '</div>' +
-    '<div class="card" style="padding:10px 12px"><div class="bold">Bottle Activity \u00b7 '+esc(r.label)+'</div>' +
-    '<div class="small muted" style="margin-top:3px">Issued '+issued+' \u00b7 Returned '+returned+
-    ' \u00b7 Delivered on bills '+delivered+' \u00b7 Empty returned on bills '+empties+'</div></div>' +
-    pdfButtons("bottlesOutPdf(",'Bottles Out PDF \u00b7 '+esc(r.short)) + pdfButtons("bottleHistoryPdf(",'Bottle Issue / Return PDF \u00b7 '+esc(r.short)) +
-    '<div class="section-title">Bottles With Customers (Now)</div>' +
+    '<div class="dgrp-act"><button class="btn sale" onclick="bottleTxForm(\'issue\')">+ ISSUE</button>' +
+    '<button class="btn collect" onclick="bottleTxForm(\'return\')">RETURN</button></div>' +
+    '<div class="dgrp-pdfs">' +
+      '<button class="btn" onclick="bottlesOutPdf(\'download\')">'+icon('pdf')+'Bottles Out PDF</button>' +
+      '<button class="btn" onclick="bottleHistoryPdf(\'download\')">'+icon('pdf')+'Issue / Return PDF</button>' +
+    '</div>' +
+    '<div class="dgrp-actline">Bottle Activity \u00b7 '+esc(r.label)+' \u00b7 Issued '+issued+
+      ' \u00b7 Returned '+returned+' \u00b7 Delivered on bills '+delivered+
+      ' \u00b7 Empty returned on bills '+empties+'</div>' +
+    '<div class="section-title">Bottles With Customers \u00b7 '+bottlesOutTotal()+'</div>' +
     (list.length?list.map(function(c){
-      return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c.name)+'</div>' +
-        '<div class="meta">'+esc(c.area||'')+(c.phone?' · '+esc(c.phone):'')+' · Deposit held '+money(c.bottleDepositHeld||0)+'</div></div>' +
-        '<div class="bal" style="color:var(--magenta)">'+(c.bottlesHeld||0)+'<div class="small">bottles</div></div></div>' +
-        '<div class="actions"><button class="btn sale" onclick="bottleTxForm(\'issue\',\''+c.id+'\')">ISSUE</button>' +
-        '<button class="btn collect" onclick="bottleTxForm(\'return\',\''+c.id+'\')">RETURN</button></div></div>';
+      return '<div class="list-row dgrp-row">' +
+        '<div class="dgrp-ava">'+esc(dispenserInitials(c.name))+'</div>' +
+        '<div class="dgrp-main"><span class="t">'+esc(c.name)+'</span>' +
+        '<span class="m">'+esc(c.area||'')+
+        ((c.bottleDepositHeld||0)>0?' \u00b7 Dep '+moneyShort(c.bottleDepositHeld):' \u00b7 Dep AED 0')+'</span>' +
+        '<span class="dgrp-hidden">'+esc((c.area||'')+' '+(c.phone||'')+' '+(c.bottlesHeld||0)+' bottles')+'</span></div>' +
+        '<span class="dgrp-count">\u00d7'+(c.bottlesHeld||0)+'</span>' +
+        '<button type="button" class="dgrp-detail-btn" onclick="bottleCustomerDetail(\''+c.id+'\')" ' +
+        'aria-label="Full Detail '+esc(c.name)+'">Full Detail \u203a</button></div>';
     }).join(''):'<div class="empty"><div class="big">No bottles out</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue Bottles</button></div>') +
     '<div class="section-title">Issue / Return \u00b7 '+esc(r.label)+'</div>' +
-    (tx.length?tx.map(function(x){ var c=custById(x.customerId);
-      return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-        '<div class="meta">'+fmtDate(x.date)+' \u00b7 '+(x.type==='issue'?'Issued':'Returned'+(x.returnType?' ('+esc(x.returnType)+')':''))+
-        (x.deposit?' \u00b7 Deposit '+money(x.deposit):'')+(x.charge?' \u00b7 Charge '+money(x.charge):'')+
-        (x.refund?' \u00b7 Refund '+money(x.refund):'')+'</div></div>' +
-        '<div class="bal '+(x.type==='return'?'ok':'')+'">'+x.qty+'<div class="small">bottles</div></div></div>' +
-        '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'bottleTx\',\''+x.id+'\')" ' +
-        'aria-label="Delete bottle '+(x.type==='issue'?'issue':'return')+' entry of '+esc(c?c.name:'Customer')+'">'+icon('trash')+'Delete Entry</button></div></div>';
-    }).join(''):'<div class="empty"><div class="big">No bottle issue/return in this period</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue</button><button class="btn ghost" onclick="bottleTxForm(\'return\')">Return</button></div>');
+    (tx.length
+      ? bottleHistoryGroups(tx,'issue').map(function(g){ return bottleHistoryRow(g,'issue'); }).join('') +
+        bottleHistoryGroups(tx,'return').map(function(g){ return bottleHistoryRow(g,'return'); }).join('')
+      : '<div class="empty"><div class="big">No bottle issue/return in this period</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue</button><button class="btn ghost" onclick="bottleTxForm(\'return\')">Return</button></div>');
+}
+function bottleHistoryGroups(tx,kind){
+  var map={}, groups=[];
+  tx.filter(function(x){return x.type===kind;}).forEach(function(x){
+    var key=x.customerId||'';
+    if(!map[key]){ map[key]={customerId:key,cust:custById(key),items:[],qty:0}; groups.push(map[key]); }
+    map[key].items.push(x); map[key].qty+=(x.qty||0);
+  });
+  groups.forEach(function(g){
+    g.items.sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:0; });
+    var dates=g.items.map(function(x){return x.date;}).filter(Boolean).sort();
+    g.range=dates.length?(dates[0]===dates[dates.length-1]
+      ? dispenserShortDate(dates[0])
+      : dispenserShortDate(dates[0])+'\u2013'+dispenserShortDate(dates[dates.length-1])):'';
+  });
+  groups.sort(function(a,b){ return b.qty-a.qty; });
+  return groups;
+}
+function bottleHistoryRow(g,kind){
+  var name=g.cust?g.cust.name:'Customer';
+  return '<div class="list-row dgrp-row">' +
+    '<div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+    '<div class="dgrp-main"><span class="t">'+esc(name)+'</span>' +
+    '<span class="m">'+(kind==='issue'?'Issued':'Returned')+(g.range?' \u00b7 '+esc(g.range):'')+
+    ' \u00b7 '+g.items.length+' entr'+(g.items.length===1?'y':'ies')+'</span>' +
+    '<span class="dgrp-hidden">'+esc((g.cust&&g.cust.area||'')+' '+g.qty+' bottles')+'</span></div>' +
+    '<span class="dgrp-count">\u00d7'+g.qty+'</span>' +
+    '<button type="button" class="dgrp-detail-btn" onclick="bottleHistoryDetail(\''+g.customerId+'\',\''+kind+'\')" ' +
+    'aria-label="Full Detail '+esc(name)+'">Full Detail \u203a</button></div>';
+}
+function bottleTxEntryHtml(x){
+  var isIssue=x.type==='issue';
+  return '<div class="dgrp-entry"><div class="top"><div class="bic"></div>' +
+    '<div class="dgrp-main"><span class="t">'+(isIssue?'Issued':'Returned')+' \u00d7'+x.qty+' bottles</span>' +
+    '<span class="m">'+fmtDate(x.date)+
+    (isIssue
+      ? ((x.emptiesReceived||0)>0?' \u00b7 Empty received '+x.emptiesReceived:'')+
+        ((x.deposit||0)>0?' \u00b7 Deposit '+money(x.deposit):'')
+      : ((x.returnType?' \u00b7 '+esc(x.returnType):''))+
+        ((x.charge||0)>0?' \u00b7 Charge '+money(x.charge):'')+
+        ((x.refund||0)>0?' \u00b7 Refund '+money(x.refund):''))+
+    (x.notes?' \u00b7 '+esc(x.notes):'')+'</span></div>' +
+    '<span class="dgrp-cond'+(isIssue?'':' ret')+'">'+(isIssue?'Issued':'Returned')+'</span></div>' +
+    '<div class="dgrp-btns two">' +
+    '<button class="btn dgrp-edit" onclick="bottleTxEditForm(\''+x.id+'\')">\u270e Edit</button>' +
+    '<button class="btn danger" onclick="deleteRecord(\'bottleTx\',\''+x.id+'\')" ' +
+    'aria-label="Delete bottle '+(isIssue?'issue':'return')+' entry">'+icon('trash')+'Delete</button>' +
+    '</div></div>';
+}
+function bottleCustomerDetail(customerId){
+  var cust=custById(customerId);
+  var name=cust?cust.name:'Customer';
+  var items=(S.bottleTx||[]).filter(function(x){return x.customerId===customerId;})
+    .slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  openSheet('<div class="dgrp-sheet-head"><div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+    '<div><h2>'+esc(name)+'</h2><div class="sub">Bottles \u00b7 Full Detail'+
+    (cust&&cust.area?' \u00b7 '+esc(cust.area):'')+(cust&&cust.phone?' \u00b7 '+esc(cust.phone):'')+'</div></div></div>' +
+    '<div class="dgrp-sum">' +
+      '<div class="c"><span class="k">Bottles</span><span class="v">\u00d7'+(cust?cust.bottlesHeld||0:0)+'</span><span class="s">with customer</span></div>' +
+      '<div class="c"><span class="k">Deposit</span><span class="v">'+moneyShort(cust?cust.bottleDepositHeld||0:0)+'</span><span class="s">total held</span></div>' +
+      '<div class="c"><span class="k">Entries</span><span class="v">'+items.length+'</span><span class="s">issue / return</span></div>' +
+    '</div>' +
+    '<div class="dgrp-act"><button class="btn sale" onclick="bottleTxForm(\'issue\',\''+customerId+'\')">+ ISSUE</button>' +
+    '<button class="btn collect" onclick="bottleTxForm(\'return\',\''+customerId+'\')">RETURN</button></div>' +
+    (items.length?items.map(bottleTxEntryHtml).join('')
+      :'<div class="empty"><div class="big">No bottle issue/return history</div></div>') +
+    '<button class="btn collect block" style="min-height:46px;margin-top:4px" onclick="closeSheet()">Close</button>');
+}
+function bottleHistoryDetail(customerId,kind){
+  var cust=custById(customerId), name=cust?cust.name:'Customer';
+  var r=dateRange();
+  var items=dfFilter(S.bottleTx).filter(function(x){
+    return x.customerId===customerId&&x.type===kind;
+  }).slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  var qty=sumBy(items,function(x){return x.qty||0;});
+  openSheet('<div class="dgrp-sheet-head"><div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+    '<div><h2>'+esc(name)+'</h2><div class="sub">'+(kind==='issue'?'Issued':'Returned')+
+    ' \u00b7 '+esc(r.label)+' \u00b7 Full Detail</div></div></div>' +
+    '<div class="dgrp-sum">' +
+      '<div class="c"><span class="k">'+(kind==='issue'?'Issued':'Returned')+'</span><span class="v">\u00d7'+qty+'</span><span class="s">bottles</span></div>' +
+      '<div class="c"><span class="k">Entries</span><span class="v">'+items.length+'</span><span class="s">in period</span></div>' +
+      '<div class="c"><span class="k">Now Held</span><span class="v">\u00d7'+(cust?cust.bottlesHeld||0:0)+'</span><span class="s">bottles</span></div>' +
+    '</div>' +
+    (items.length?items.map(bottleTxEntryHtml).join('')
+      :'<div class="empty"><div class="big">No entries in this period</div></div>') +
+    '<button class="btn collect block" style="min-height:46px;margin-top:4px" onclick="closeSheet()">Close</button>');
+}
+/* Bottle entry Edit: pehle purani entry ke asraat wapas, phir
+   nayi values lagao — bilkul delete + dobara entry jaisa hisaab,
+   lekin entry id/date history wahi rehti hai. */
+function bottleTxReverse(x,cust){
+  if(x.type==='issue'){
+    if(cust){ cust.bottlesHeld=(cust.bottlesHeld||0)-x.qty+(x.emptiesReceived||0);
+      cust.bottleDepositHeld=Math.max(0,(cust.bottleDepositHeld||0)-(x.deposit||0)); }
+    S.stock.empty-=(x.emptiesReceived||0);
+    if(x.deposit) removeCashMatch('Bottle Deposit',x.deposit,x.date,cust?cust.name:'');
+  }else{
+    if(cust){ cust.bottlesHeld=(cust.bottlesHeld||0)+x.qty;
+      cust.bottleDepositHeld=(cust.bottleDepositHeld||0)+(x.refund||0); }
+    if(x.returnType==='Damaged'||x.returnType==='Lost') S.stock.damaged-=x.qty;
+    else S.stock.empty-=x.qty;
+    if(x.charge) removeCashMatch('Bottle Charge',x.charge,x.date,cust?cust.name:'');
+    if(x.refund) removeCashMatch('Deposit Refund',x.refund,x.date,cust?cust.name:'');
+  }
+}
+function bottleTxApply(x,cust){
+  if(x.type==='issue'){
+    if(cust){ cust.bottlesHeld=(cust.bottlesHeld||0)+x.qty-(x.emptiesReceived||0);
+      cust.bottleDepositHeld=(cust.bottleDepositHeld||0)+(x.deposit||0); }
+    S.stock.empty+=(x.emptiesReceived||0);
+    if(x.deposit) addCash(x.date,'in',x.deposit,'Bottle Deposit',cust?cust.name:'');
+  }else{
+    if(cust){ cust.bottlesHeld=(cust.bottlesHeld||0)-x.qty;
+      cust.bottleDepositHeld=Math.max(0,(cust.bottleDepositHeld||0)-(x.refund||0)); }
+    if(x.returnType==='Damaged'||x.returnType==='Lost') S.stock.damaged+=x.qty;
+    else S.stock.empty+=x.qty;
+    if(x.charge) addCash(x.date,'in',x.charge,'Bottle Charge',(cust?cust.name:'')+' \u00b7 '+x.returnType);
+    if(x.refund) addCash(x.date,'out',x.refund,'Deposit Refund',cust?cust.name:'');
+  }
+}
+function bottleTxEditForm(id){
+  var x=(S.bottleTx||[]).find(function(r){return r.id===id;});
+  if(!x){ toast('Entry not found'); return; }
+  var cust=custById(x.customerId), isIssue=x.type==='issue';
+  function retOpts(sel){
+    return ['Empty','Damaged','Lost','Other Company'].map(function(o){
+      return '<option'+(o===sel?' selected':'')+'>'+o+'</option>';
+    }).join('');
+  }
+  openSheet('<h2>Edit Bottle '+(isIssue?'Issue':'Return')+'</h2>' +
+    '<div class="sub">'+esc(cust?cust.name:'')+' \u00b7 currently holds '+(cust?cust.bottlesHeld||0:0)+
+    ' bottles \u00b7 Deposit held '+money(cust?cust.bottleDepositHeld||0:0)+'</div>' +
+    '<form id="bt-edit-form">' +
+    '<div class="field-row">' +
+      field((isIssue?'Bottles Issued':'Bottles Returned')+' *',
+        '<input name="qty" type="number" step="1" min="1" value="'+x.qty+'" required />') +
+      field('Date','<input name="date" type="date" value="'+esc(x.date||todayStr())+'" />') +
+    '</div>' +
+    (isIssue
+      ? '<div class="field-row">' +
+          field('Empty Bottles Received','<input name="emptiesReceived" type="number" step="1" min="0" value="'+(x.emptiesReceived||0)+'" />') +
+          field('Deposit Total (AED)','<input name="deposit" type="number" step="0.5" min="0" value="'+(x.deposit||0)+'" />') +
+        '</div>'
+      : field('Return Type','<select name="returnType">'+retOpts(x.returnType||'Empty')+'</select>') +
+        '<div class="field-row">' +
+          field('Damage / Lost Charge (AED)','<input name="charge" type="number" step="0.5" min="0" value="'+(x.charge||0)+'" />') +
+          field('Deposit Refund (AED)','<input name="refund" type="number" step="0.5" min="0" value="'+(x.refund||0)+'" />') +
+        '</div>') +
+    field('Notes','<input name="notes" value="'+esc(x.notes||'')+'" placeholder="Optional" />') +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="bottleCustomerDetail(\''+x.customerId+'\')">Cancel</button>' +
+    '<button class="btn magenta" type="submit">SAVE CHANGES</button></div></form>');
+  document.getElementById('bt-edit-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    var qty=Math.round(num(d.qty));
+    if(qty<=0){ toast('Enter quantity'); return; }
+    var heldAfterReverse=(cust?cust.bottlesHeld||0:0)+(isIssue?-x.qty+(x.emptiesReceived||0):x.qty);
+    if(!isIssue&&qty>heldAfterReverse){
+      toast('Customer holds only '+heldAfterReverse+' bottles'); return;
+    }
+    if(isIssue&&num(d.emptiesReceived)<0||num(d.deposit)<0||num(d.charge)<0||num(d.refund)<0){
+      toast('Invalid amount'); return;
+    }
+    bottleTxReverse(x,cust);
+    x.qty=qty; x.date=d.date||x.date; x.notes=d.notes||'';
+    if(isIssue){ x.emptiesReceived=Math.round(num(d.emptiesReceived)); x.deposit=num(d.deposit); }
+    else{ x.returnType=d.returnType; x.charge=num(d.charge); x.refund=num(d.refund); }
+    bottleTxApply(x,cust);
+    logAudit('Edited','Bottle '+(isIssue?'issue':'return'),
+      (cust?cust.name:'')+' \u00b7 '+qty+' bottles \u00b7 '+fmtDate(x.date));
+    save(); render(); toast('Bottle entry updated');
+    bottleCustomerDetail(x.customerId);
+  });
 }
 function bottleTxForm(type,customerId){
   if(!customerId&&S.customers.length){ customerPicker(type==='issue'?'bottle-issue':'bottle-return'); return; }
