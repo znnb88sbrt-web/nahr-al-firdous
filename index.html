@@ -7193,6 +7193,31 @@ html[data-theme="dark"] .top-pdf-btn{background:#0B5C40;border-color:#C9A227;col
 .sup6 .rf-bill .actions .btn{min-height:36px;font-size:12.5px;padding:6px 10px;border-radius:10px;white-space:nowrap}
 .sup6 .rf-bill .actions .btn.collect{flex:1.5;min-height:36px;font-size:12.5px}
 .sup6 .rf-payline{font-size:12px;margin-top:6px;padding-top:6px}
+.sup6 .rf-today-head,.sup6 .rf-date-head{align-items:center}
+.sup6 .rf-today-head .s,.sup6 .rf-date-head .ds{margin-left:auto;text-align:right;white-space:nowrap}
+.sup6 .rf-detail-btn{flex:none;background:#FFF3D6;border:1px solid #E3C878;color:#8A5A00;font-size:11.5px;font-weight:800;min-height:32px;padding:5px 10px;border-radius:999px;cursor:pointer;white-space:nowrap}
+.sup6 .rf-detail-btn .chev{display:inline-block;transition:transform .2s}
+.sup6 .rf-open .rf-detail-btn{background:#0A5C3F;border-color:#0A5C3F;color:#F3D9A4}
+.sup6 .rf-open .rf-detail-btn .chev{transform:rotate(90deg)}
+.sup6 .rf-detail{display:none}
+.sup6 .rf-today-head .t,.sup6 .rf-date-head .d{flex:none;white-space:nowrap}
+.sup6 .rf-today-head .s,.sup6 .rf-date-head .ds{white-space:normal;max-width:96px;line-height:1.15;font-size:9px}
+.sup6 .rf-cell .v{font-size:12.5px;letter-spacing:-.2px}
+.sup6 .rf-detail-btn{padding:5px 8px}
+.rfd-sum{display:grid;grid-template-columns:1fr 1.15fr 1fr;gap:0;border-radius:11px;overflow:hidden;margin:8px 0}
+.rfd-actions{display:flex;gap:7px;margin:10px 0 4px}
+.rfd-actions .btn{flex:1;min-height:40px}
+.rfd-sub{font-size:12px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}
+.rfd-payhist{font-size:12px;color:var(--muted);margin-top:3px;line-height:1.5}
+.rfd-payhist b{color:var(--green,#0A9E5F)}
+.sup6 .oldest-pill{flex:none;background:#C0392B;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2.5px 7px;border-radius:999px;white-space:nowrap}
+.sup6 .sup-stmt-row{display:flex;gap:7px;margin-top:7px}
+.sup6 .sup-stmt-row .btn{flex:1;min-height:38px;font-size:13px}
+.rfd-suprow{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}
+html[data-theme="dark"] .rfd-payhist{color:#A8C4BC}
+.sup6 .rf-open .rf-detail{display:block}
+html[data-theme="dark"] .sup6 .rf-detail-btn{background:#2A2110;border-color:#8A6A1F;color:#E8C97A}
+html[data-theme="dark"] .sup6 .rf-open .rf-detail-btn{background:#0A5C3F;border-color:#C9A227;color:#F3D9A4}
 .sup6 .rf-total{padding:8px 11px;border-radius:13px;font-size:12.5px;line-height:1.5;margin:2px 0 8px}
 .sup6 .rf-total b{color:#F3D9A4}
 .sup6 .sup-more{margin:6px 0;border-radius:13px}
@@ -7261,9 +7286,9 @@ html[data-theme="dark"] .menu3d-item{color:#EAF5EE}
   box-shadow:inset 0 1.5px 1.5px rgba(255,255,255,.75),inset 0 -7px 10px rgba(0,0,0,.22),inset 2px 0 5px rgba(255,255,255,.18),0 7px 13px var(--glow,rgba(4,61,43,.3));
   transition:transform .12s ease}
 .menu3d-tile::before{content:"";position:absolute;left:3px;right:3px;top:2px;height:46%;border-radius:12px 12px 50% 50%/12px 12px 100% 100%;
-  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,.06));pointer-events:none;z-index:2}
+  background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.03));pointer-events:none;z-index:0}
 .menu3d-tile::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.28);pointer-events:none;z-index:2}
-.menu3d-tile svg{width:35px;height:35px;position:relative;z-index:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.28))}
+.menu3d-tile svg{width:38px;height:38px;position:relative;z-index:2;filter:drop-shadow(0 1.5px 1.5px rgba(0,0,0,.45))}
 .menu3d-label{font-size:10.5px;font-weight:700;line-height:1.14;text-align:center;min-height:24px;max-width:72px;overflow-wrap:break-word}
 .menu3d-badge{position:absolute;top:-5px;right:calc(50% - 31px);z-index:3;min-width:19px;height:19px;padding:0 5px;border-radius:99px;
   background:linear-gradient(160deg,#F6D98B,#C9A227 60%,#A8861B);color:#3D2E04;font-size:10.5px;font-weight:800;line-height:19px;text-align:center;white-space:nowrap;
@@ -9273,11 +9298,11 @@ function showSyncSheet(){
 /* ===== 3D menu glyphs: har icon apne option jaisa ===== */
 function mgBottle(x,y,sc,arrow){
   return '<g transform="translate('+x+' '+y+') scale('+sc+')">'+
-  '<rect x="20" y="2" width="8" height="6" rx="1.6" fill="#0B5FA5"/><rect x="20" y="2" width="8" height="2.4" rx="1.2" fill="#6EC6F5"/>'+
-  '<path d="M20.5 8h7l3.4 5.4V38a5.5 5.5 0 0 1-5.5 5.5h-2.8A5.5 5.5 0 0 1 17.1 38V13.4z" fill="#8FD8F7" stroke="#EAF7FF" stroke-width="1.4"/>'+
-  '<path d="M17.4 20h13.2M17.4 27h13.2M17.4 34h13.2" stroke="#2E9BD8" stroke-width="1.7" opacity=".65"/>'+
-  '<rect x="19.6" y="14" width="3" height="25" rx="1.5" fill="#fff" opacity=".55"/>'+
-  (arrow?'<path d="M33 12h9M38.5 7.5 43 12l-4.5 4.5" fill="none" stroke="#FFD34D" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>';
+  '<rect x="18.5" y="1.5" width="11" height="6.5" rx="1.8" fill="#084E86"/><rect x="18.5" y="1.5" width="11" height="2.6" rx="1.3" fill="#6EC6F5"/>'+
+  '<path d="M19.5 8h9l5 6v24.5a6 6 0 0 1-6 6h-7a6 6 0 0 1-6-6V14z" fill="#5FC3F2" stroke="#074A7A" stroke-width="1.7" stroke-linejoin="round"/>'+
+  '<path d="M14.8 20.5h18.4M14.8 27.5h18.4M14.8 34.5h18.4" stroke="#0B6FA8" stroke-width="2.1"/>'+
+  '<rect x="17.2" y="15" width="3.6" height="26" rx="1.8" fill="#fff" opacity=".65"/>'+
+  (arrow?'<path d="M35 11h8M39 6.5 43.5 11 39 15.5" fill="none" stroke="#FFD34D" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/>':'')+'</g>';
 }
 function mgDispenser(x,y,sc,arrow){
   return '<g transform="translate('+x+' '+y+') scale('+sc+')">'+
@@ -9309,27 +9334,27 @@ function menuGlyph(label){
   'Money Taken & Cash':'<path d="M6 31c7-1 12-4 17-8l3 3c-4 5-9 8-15 9z" fill="#F2C49B"/><path d="M6 31v8h9v-9z" fill="#0E7C86"/><circle cx="31" cy="15" r="9" fill="#F6D98B" stroke="#FFF3D6" stroke-width="1.8"/><text x="31" y="19.5" font-size="12" font-weight="800" text-anchor="middle" fill="#8A6408">$</text>',
   'Coupons':'<path d="M15 6h22a3 3 0 0 1 3 3v30a3 3 0 0 1-3 3H15z" fill="#F6D98B"/><path d="M15 6v36" stroke="#A87C14" stroke-width="4"/><path d="M22 15h12M22 22h12" stroke="#8A6408" stroke-width="2.8" stroke-linecap="round"/><circle cx="32" cy="33" r="4.6" fill="#0A5C3F"/><path d="m29.8 33 1.7 1.7 3-3.2" stroke="#fff" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"/>',
   'Daily Expenses':'<path d="M13 5h22v38l-3.7-2.8L27.6 43l-3.6-2.8L20.4 43l-3.7-2.8L13 43z" fill="#fff"/><path d="M18 14h12M18 21h12" stroke="#B02A22" stroke-width="2.8" stroke-linecap="round"/><circle cx="31" cy="32" r="7" fill="#E5483F"/><path d="M27.5 32h7" stroke="#fff" stroke-width="3" stroke-linecap="round"/>',
-  'Company Payable':'<path d="M7 41V20l11 7V20l11 7V13h6v28z" fill="#F2F6F4"/><path d="M29 13V6h6v7" fill="#D9E4DE"/><rect x="12" y="32" width="5" height="5" fill="#1E88D6"/><rect x="21" y="32" width="5" height="5" fill="#F08A24"/><rect x="30" y="32" width="5" height="5" fill="#0A9E5F"/><circle cx="38" cy="10" r="3" fill="#fff" opacity=".75"/><circle cx="42" cy="6" r="2.2" fill="#fff" opacity=".55"/>',
-  'Suppliers & Refill Bills':'<path d="M7 41V20l11 7V20l11 7V13h6v28z" fill="#F2F6F4"/><path d="M29 13V6h6v7" fill="#D9E4DE"/><rect x="12" y="32" width="5" height="5" fill="#1E88D6"/><rect x="21" y="32" width="5" height="5" fill="#F08A24"/><rect x="30" y="32" width="5" height="5" fill="#0A9E5F"/>',
+  'Company Payable':'<path d="M7 41V20l11 7V20l11 7V13h6v28z" fill="#F2F6F4" stroke="#5A4632" stroke-width="1.6" stroke-linejoin="round"/><path d="M29 13V6h6v7" fill="#D9E4DE"/><rect x="12" y="32" width="5" height="5" fill="#1E88D6"/><rect x="21" y="32" width="5" height="5" fill="#F08A24"/><rect x="30" y="32" width="5" height="5" fill="#0A9E5F"/><circle cx="38" cy="10" r="3" fill="#fff" opacity=".75"/><circle cx="42" cy="6" r="2.2" fill="#fff" opacity=".55"/>',
+  'Suppliers & Refill Bills':'<path d="M7 41V20l11 7V20l11 7V13h6v28z" fill="#F2F6F4" stroke="#5A4632" stroke-width="1.6" stroke-linejoin="round"/><path d="M29 13V6h6v7" fill="#D9E4DE"/><rect x="12" y="32" width="5" height="5" fill="#1E88D6"/><rect x="21" y="32" width="5" height="5" fill="#F08A24"/><rect x="30" y="32" width="5" height="5" fill="#0A9E5F"/>',
   'Give Bottles':mgBottle(0,1,.96,false),
   'Bottle Return':mgBottle(-4,1,.96,true),
   'Bottles with Customers':mgBottle(-5,1,.92,false)+mgPerson(35,31,.72,'#B02A22'),
   'Give Dispenser':mgDispenser(0,1,.96,false),
   'Dispenser Return':mgDispenser(-4,1,.96,true),
   'Dispensers with Customers':mgDispenser(-5,1,.92,false)+mgPerson(35,31,.72,'#0A5C3F'),
-  'Complaints & Service':'<path d="M8 9h32v22H24l-9 8v-8H8z" fill="#fff" stroke-linejoin="round"/><path d="M15 17h18M15 23h11" stroke="#C2610C" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="10" r="6" fill="#E5483F"/><text x="38" y="14" font-size="10" font-weight="800" text-anchor="middle" fill="#fff">!</text>',
-  'Dispenser Service':'<path d="M31 7a9 9 0 0 0-8.6 11.6L9 32a5 5 0 0 0 7 7l13.4-13.4A9 9 0 0 0 41 17l-6.5 6.5-5.5-2-2-5.5z" fill="#E8EEF2" stroke="#B9C9D6" stroke-width="1.4" stroke-linejoin="round"/>',
-  'Small Bottles':'<rect x="20" y="5" width="8" height="6" rx="1.6" fill="#0B5FA5"/><path d="M20.5 11h7l2.6 4.6V37a5 5 0 0 1-5 5h-2.2a5 5 0 0 1-5-5V15.6z" fill="#8FD8F7" stroke="#EAF7FF" stroke-width="1.4"/><rect x="18.6" y="24" width="10.8" height="9" rx="1.6" fill="#fff"/><path d="M20.6 28.5h6.8" stroke="#0A5C3F" stroke-width="2" stroke-linecap="round"/>',
-  'Products & Prices':'<path d="M10 20 24 13l14 7v15L24 42 10 35z" fill="#E8A24B"/><path d="M10 20l14 7 14-7M24 27v15" fill="none" stroke="#B96F14" stroke-width="2.2"/><path d="M30 8l8 4v8l-8 4-8-4v-8z" fill="#2EC4B6"/><path d="M22 12l8 4 8-4M30 16v8" fill="none" stroke="#0E7C86" stroke-width="1.8"/>',
-  'Salesmen':'<path d="M10 20a14 12 0 0 1 28 0z" fill="#F6B73C"/><rect x="7" y="19" width="34" height="4.6" rx="2.3" fill="#E08A00"/><circle cx="24" cy="29" r="5.5" fill="#F2C49B"/><path d="M13 43c1.4-6.4 5.6-9.5 11-9.5S33.6 36.6 35 43z" fill="#0E7C86"/>',
-  'Areas & Vehicles':'<path d="M12 40c10-2 4-12 12-15s6-8 11-12" fill="none" stroke="#BFF3E2" stroke-width="3.4" stroke-linecap="round" stroke-dasharray="1 6.5"/><circle cx="11" cy="41" r="4.6" fill="#F6D98B"/><path d="M36 22s-8-7-8-12.5a8 8 0 0 1 16 0C44 15 36 22 36 22z" fill="#E5483F" transform="translate(-1 -3)"/><circle cx="35" cy="6.5" r="3" fill="#fff"/>',
-  'First Setup':'<rect x="8" y="9" width="32" height="30" rx="4.5" fill="#fff"/><path d="M14 18h20M14 25h20M14 32h20" stroke="#B9CFC6" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="18" r="3.6" fill="#0A9E5F"/><circle cx="29" cy="25" r="3.6" fill="#F08A24"/><circle cx="18" cy="32" r="3.6" fill="#E5483F"/>',
-  'Save / Restore Copy':'<path d="M15 36a9 9 0 0 1-.8-18A13 13 0 0 1 39 21a8.5 8.5 0 0 1-3 15z" fill="#fff"/><path d="M24 22v12M18.5 29 24 34.5 29.5 29" fill="none" stroke="#1E88D6" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>',
-  'History':'<path d="M10 13a15 15 0 1 1-2 12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M7 6v8h8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 16v9l6.5 4" fill="none" stroke="#FFE1B0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
-  'Reports':'<path d="M13 5h15l8 8v30H13z" fill="#fff"/><path d="M28 5v8h8" fill="#DCEEE6"/><rect x="18" y="29" width="4" height="8" rx="1" fill="#1E88D6"/><rect x="24" y="24" width="4" height="13" rx="1" fill="#F08A24"/><rect x="30" y="20" width="4" height="17" rx="1" fill="#0A9E5F"/>',
-  'Settings':'<path d="M24 6l3 5.2 6-1.4 1 6 6 1.6-2.2 5.7 4.4 4.3-4.4 4.3 2.2 5.7-6 1.6-1 6-6-1.4L24 49l-3-5-6 1.4-1-6-6-1.6 2.2-5.7L5.8 27.8l4.4-4.3L8 17.8l6-1.6 1-6 6 1.4z" fill="#DCE6EE" transform="translate(0 -3) scale(.96)"/><circle cx="24" cy="24" r="7" fill="#46596A"/><circle cx="24" cy="24" r="3.4" fill="#B9C9D6"/>',
-  'Install App':'<rect x="15" y="5" width="18" height="38" rx="4" fill="#123B2E"/><rect x="18" y="9" width="12" height="27" rx="2" fill="#BFF3E2"/><path d="M24 14v11M19.5 20.5 24 25l4.5-4.5" fill="none" stroke="#0A5C3F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="39.5" r="1.9" fill="#F6D98B"/>',
-  'Logout':'<path d="M28 7h9a3 3 0 0 1 3 3v28a3 3 0 0 1-3 3h-9" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M8 24h24M25 16l8 8-8 8" fill="none" stroke="#FFE1B0" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>'
+  'Complaints & Service':'<path d="M8 9h32v22H24l-9 8v-8H8z" fill="#fff" stroke="#8A4A00" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 17h18M15 23h11" stroke="#C2610C" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="10" r="6" fill="#E5483F"/><text x="38" y="14" font-size="10" font-weight="800" text-anchor="middle" fill="#fff">!</text>',
+  'Dispenser Service':'<path d="M31 7a9 9 0 0 0-8.6 11.6L9 32a5 5 0 0 0 7 7l13.4-13.4A9 9 0 0 0 41 17l-6.5 6.5-5.5-2-2-5.5z" fill="#D7E3EC" stroke="#33475A" stroke-width="1.8" stroke-linejoin="round"/>',
+  'Small Bottles':'<rect x="19.5" y="4" width="9" height="6.5" rx="1.6" fill="#084E86"/><path d="M20 10.5h8l3.2 5V37a5.5 5.5 0 0 1-5.5 5.5h-3.4A5.5 5.5 0 0 1 16.8 37V15.5z" fill="#5FC3F2" stroke="#074A7A" stroke-width="1.7" stroke-linejoin="round"/><rect x="18.6" y="24" width="10.8" height="9" rx="1.6" fill="#fff"/><path d="M20.6 28.5h6.8" stroke="#0A5C3F" stroke-width="2" stroke-linecap="round"/>',
+  'Products & Prices':'<path d="M10 20 24 13l14 7v15L24 42 10 35z" fill="#E8A24B" stroke="#7A4A08" stroke-width="1.6" stroke-linejoin="round"/><path d="M10 20l14 7 14-7M24 27v15" fill="none" stroke="#B96F14" stroke-width="2.2"/><path d="M30 8l8 4v8l-8 4-8-4v-8z" fill="#2EC4B6"/><path d="M22 12l8 4 8-4M30 16v8" fill="none" stroke="#0E7C86" stroke-width="1.8"/>',
+  'Salesmen':'<path d="M10 20a14 12 0 0 1 28 0z" fill="#F6B73C" stroke="#8A5A00" stroke-width="1.5"/><rect x="7" y="19" width="34" height="4.6" rx="2.3" fill="#E08A00"/><circle cx="24" cy="29" r="5.5" fill="#F2C49B"/><path d="M13 43c1.4-6.4 5.6-9.5 11-9.5S33.6 36.6 35 43z" fill="#0E7C86"/>',
+  'Areas & Vehicles':'<path d="M12 40c10-2 4-12 12-15s6-8 11-12" fill="none" stroke="#FFD34D" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 7"/><circle cx="11" cy="41" r="4.6" fill="#F6D98B"/><path d="M36 22s-8-7-8-12.5a8 8 0 0 1 16 0C44 15 36 22 36 22z" fill="#E5483F" transform="translate(-1 -3)"/><circle cx="35" cy="6.5" r="3" fill="#fff"/>',
+  'First Setup':'<rect x="8" y="9" width="32" height="30" rx="4.5" fill="#fff" stroke="#8A6408" stroke-width="1.8"/><path d="M14 18h20M14 25h20M14 32h20" stroke="#B9CFC6" stroke-width="3" stroke-linecap="round"/><circle cx="20" cy="18" r="3.6" fill="#0A9E5F"/><circle cx="29" cy="25" r="3.6" fill="#F08A24"/><circle cx="18" cy="32" r="3.6" fill="#E5483F"/>',
+  'Save / Restore Copy':'<path d="M15 36a9 9 0 0 1-.8-18A13 13 0 0 1 39 21a8.5 8.5 0 0 1-3 15z" fill="#fff" stroke="#0B5FA5" stroke-width="1.7"/><path d="M24 22v12M18.5 29 24 34.5 29.5 29" fill="none" stroke="#1E88D6" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>',
+  'History':'<path d="M10 13a15 15 0 1 1-2 12" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/><path d="M7 6v8h8" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 16v9l6.5 4" fill="none" stroke="#FFE1B0" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Reports':'<path d="M13 5h15l8 8v30H13z" fill="#fff" stroke="#0A5C3F" stroke-width="1.8" stroke-linejoin="round"/><path d="M28 5v8h8" fill="#DCEEE6"/><rect x="18" y="29" width="4" height="8" rx="1" fill="#1E88D6"/><rect x="24" y="24" width="4" height="13" rx="1" fill="#F08A24"/><rect x="30" y="20" width="4" height="17" rx="1" fill="#0A9E5F"/>',
+  'Settings':'<path d="M24 6l3 5.2 6-1.4 1 6 6 1.6-2.2 5.7 4.4 4.3-4.4 4.3 2.2 5.7-6 1.6-1 6-6-1.4L24 49l-3-5-6 1.4-1-6-6-1.6 2.2-5.7L5.8 27.8l4.4-4.3L8 17.8l6-1.6 1-6 6 1.4z" fill="#C7D5E0" stroke="#33475A" stroke-width="1.6" transform="translate(0 -3) scale(.96)"/><circle cx="24" cy="24" r="7" fill="#46596A"/><circle cx="24" cy="24" r="3.4" fill="#B9C9D6"/>',
+  'Install App':'<rect x="15" y="5" width="18" height="38" rx="4" fill="#0B2E20" stroke="#BFF3E2" stroke-width="1.7"/><rect x="18" y="9" width="12" height="27" rx="2" fill="#BFF3E2"/><path d="M24 14v11M19.5 20.5 24 25l4.5-4.5" fill="none" stroke="#0A5C3F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24" cy="39.5" r="1.9" fill="#F6D98B"/>',
+  'Logout':'<path d="M28 7h9a3 3 0 0 1 3 3v28a3 3 0 0 1-3 3h-9" fill="none" stroke="#fff" stroke-width="4.6" stroke-linecap="round"/><path d="M8 24h24M25 16l8 8-8 8" fill="none" stroke="#FFE1B0" stroke-width="4.6" stroke-linecap="round" stroke-linejoin="round"/>'
   };
   return '<svg viewBox="0 0 48 48" aria-hidden="true">'+(G[label]||G['Reports'])+'</svg>';
 }
@@ -21000,6 +21025,217 @@ function supConfirmPay(){
              ['Company Payable (Remaining)',money(remainingAfter)]]},
     'NahrAlFirdous-PayCompany-'+date+'.pdf');
 }
+var refillPendingOnly=false;
+function supplierStatementData(){
+  var today=todayStr(),monthKey=today.slice(0,7),paidThisMonth=0;
+  (S.purchases||[]).forEach(function(p){
+    purchasePaymentsAll(p).forEach(function(pay){
+      if(String(pay.date||'').slice(0,7)===monthKey) paidThisMonth+=num(pay.amount);
+    });
+  });
+  var unpaid=unpaidPurchases();
+  var recent=(S.purchases||[]).slice().sort(function(a,b){
+    return a.date<b.date?1:a.date>b.date?-1:0;}).slice(0,15);
+  var pays=[];
+  (S.purchases||[]).forEach(function(p){
+    purchasePaymentsAll(p).forEach(function(pay){
+      pays.push({pay:pay,purchase:p});
+    });
+  });
+  pays.sort(function(a,b){return a.pay.date<b.pay.date?1:a.pay.date>b.pay.date?-1:0;});
+  return {payable:companyPayableNow(),paidThisMonth:Math.round(paidThisMonth*100)/100,
+    pendingBottles:sumBy(unpaid,function(p){return num(p.qty);}),
+    unpaidCount:unpaid.length,recent:recent,recentPays:pays.slice(0,10)};
+}
+function supplierStatementPdf(){
+  var d=supplierStatementData();
+  var rows=d.recent.map(function(p){
+    return [fmtDate(p.date),p.supplierName||'Company',fmtCount(p.qty)+' bottles',
+      money(p.total),money(purchasePaid(p)),
+      purchasePayable(p)>0.005?money(purchasePayable(p)):'Clear'];
+  });
+  deliverPdf({title:'Supplier Statement',subtitle:fmtDate(todayStr()),
+    meta:[['Total Payable',money(d.payable)],
+          ['Paid This Month',money(d.paidThisMonth)],
+          ['Pending Bottles',fmtCount(d.pendingBottles)+' bottles'],
+          ['Pending Bills',String(d.unpaidCount)]],
+    head:['Date','Supplier','Loading','Bill','Paid','Pending'],
+    widths:[1.05,1.6,0.95,1,1,1.1],
+    align:['left','left','right','right','right','right'],
+    rows:pdfRowsOrEmpty(rows,6,'No refill bills yet'),
+    totals:[['Total Payable',money(d.payable)],
+            ['Paid This Month',money(d.paidThisMonth)],
+            ['Pending Bottles',fmtCount(d.pendingBottles)+' bottles']],
+    note:'Recent payments: '+(d.recentPays.length?d.recentPays.map(function(x){
+      return fmtDate(x.pay.date)+' '+money(x.pay.amount)+' ('+(x.pay.method||'Cash')+')';
+    }).join(' \u00b7 '):'none')},
+    'NahrAlFirdous-SupplierStatement-'+todayStr()+'.pdf','download');
+}
+function supplierStatementWhatsApp(){
+  var d=supplierStatementData();
+  var lines=['*Supplier Statement \u00b7 '+fmtDate(todayStr())+'*',
+    'Total Payable: '+money(d.payable),
+    'Paid This Month: '+money(d.paidThisMonth),
+    'Pending Bottles: '+fmtCount(d.pendingBottles)+' \u00b7 Pending Bills: '+d.unpaidCount];
+  if(d.recent.length){
+    lines.push('Recent bills:');
+    d.recent.slice(0,8).forEach(function(p){
+      lines.push('\u2022 '+fmtDate(p.date)+' \u00b7 '+(p.supplierName||'Company')+' \u00b7 '+
+        fmtCount(p.qty)+' bottles \u00b7 Bill '+money(p.total)+
+        ' \u00b7 Pending '+(purchasePayable(p)>0.005?money(purchasePayable(p)):'Clear'));
+    });
+  }
+  if(d.recentPays.length){
+    lines.push('Recent payments:');
+    d.recentPays.slice(0,5).forEach(function(x){
+      lines.push('\u2022 '+fmtDate(x.pay.date)+' \u00b7 Paid '+money(x.pay.amount)+
+        ' \u00b7 '+(x.pay.method||'Cash'));
+    });
+  }
+  window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank');
+}
+function refillDayData(dateStr){
+  var bills=(S.purchases||[]).filter(function(p){return p.date===dateStr;});
+  var payments=[];
+  (S.purchases||[]).forEach(function(p){
+    purchasePaymentsAll(p).forEach(function(pay){
+      if((pay.date||p.date)===dateStr) payments.push({pay:pay,purchase:p});
+    });
+  });
+  var qty=sumBy(bills,function(p){return num(p.qty);});
+  var bill=sumBy(bills,function(p){return num(p.total);});
+  var paidThatDay=sumBy(payments,function(x){return num(x.pay.amount);});
+  /* Pending Remaining us date ke baad (running, suppliers screen jaisa) */
+  var byDate={};
+  (S.purchases||[]).forEach(function(p){
+    if(!byDate[p.date]) byDate[p.date]={bill:0,paid:0};
+    byDate[p.date].bill+=num(p.total);
+    purchasePaymentsAll(p).forEach(function(pay){
+      var ds=pay.date||p.date;
+      if(!byDate[ds]) byDate[ds]={bill:0,paid:0};
+      byDate[ds].paid+=num(pay.amount);
+    });
+  });
+  var running=0,pendingAfter=0;
+  Object.keys(byDate).sort().forEach(function(ds){
+    running+=byDate[ds].bill-byDate[ds].paid;
+    if(ds<=dateStr) pendingAfter=Math.max(0,running);
+  });
+  if(dateStr===todayStr()) pendingAfter=companyPayableNow();
+  var bySup={};
+  bills.forEach(function(p){
+    var k=p.supplierName||'Company';
+    if(!bySup[k]) bySup[k]={name:k,qty:0,bill:0,paid:0,pending:0};
+    bySup[k].qty+=num(p.qty); bySup[k].bill+=num(p.total);
+    bySup[k].paid+=purchasePaid(p); bySup[k].pending+=purchasePayable(p);
+  });
+  return {date:dateStr,bills:bills,payments:payments,qty:qty,bill:bill,
+    paidThatDay:paidThatDay,pendingAfter:pendingAfter,
+    suppliers:Object.keys(bySup).map(function(k){return bySup[k];})};
+}
+function refillDayDetail(dateStr){
+  var d=refillDayData(dateStr);
+  var isToday=dateStr===todayStr();
+  var y=new Date(todayStr()+'T00:00:00'); y.setDate(y.getDate()-1);
+  var title=isToday?'Today Refill':(dateStr===todayStr(y)?'Yesterday':weekdayFull(dateStr));
+  function cell(cls,k,v){
+    return '<div class="rf-cell '+cls+'"><span class="k">'+k+'</span><span class="v">'+v+'</span></div>';
+  }
+  var oldestUnpaid=unpaidPurchases()[0];
+  var entries=d.bills.map(function(p){
+    var paid=purchasePaid(p),due=purchasePayable(p);
+    var hist=purchasePaymentsAll(p).map(function(pay){
+      return '<div>\u2713 <b>Paid '+money(pay.amount)+'</b> \u00b7 '+fmtDate(pay.date||p.date)+
+        ' \u00b7 '+esc(pay.method||'Cash')+'</div>';
+    }).join('');
+    var meta=[];
+    if(p.itemName&&String(p.itemName).toLowerCase()!=='water bottle refill') meta.push(esc(p.itemName));
+    if(p.note) meta.push(esc(p.note));
+    if(p.time) meta.push(esc(p.time));
+    return '<div class="rf-bill"><div class="bt"><span>'+esc(p.supplierName||'Company')+
+      ' \u00b7 '+fmtCount(p.qty)+' bottles</span>'+
+      (oldestUnpaid&&p.id===oldestUnpaid.id?'<span class="oldest-pill">Oldest</span>':'')+
+      (due>0.005?'<span class="due">Pending '+money(due)+'</span>':'<span class="ok">Clear \u2713</span>')+'</div>'+
+      '<div class="bm">'+fmtCount(p.qty)+' \u00d7 '+money(p.unitCost)+' = Bill <b>'+money(p.total)+
+      '</b> \u00b7 Paid <b>'+money(paid)+'</b>'+(meta.length?' \u00b7 '+meta.join(' \u00b7 '):'')+'</div>'+
+      (hist?'<div class="rfd-payhist">'+hist+'</div>':'')+
+      '<div class="actions">'+
+      (due>0.005?'<button class="btn collect" onclick="payCompanyForm(\''+p.id+'\')">Pay Company \u00b7 '+moneyShort(due)+'</button>':'')+
+      '<button class="btn ghost small" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>'+
+      '<button class="btn danger small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">'+icon('trash')+'Delete Entry</button>'+
+      '</div></div>';
+  }).join('');
+  var oldPays=d.payments.filter(function(x){return x.purchase.date!==dateStr;}).map(function(x){
+    return '<div class="rf-payline"><span>\u2713 Paid '+money(x.pay.amount)+' \u00b7 '+
+      esc(x.pay.method||'Cash')+' \u00b7 for '+fmtDate(x.purchase.date)+' bill \u00b7 '+
+      esc(x.purchase.supplierName||'Company')+'</span></div>';
+  }).join('');
+  var supHtml=d.suppliers.length>1
+    ? '<div class="rfd-sub">Supplier-wise</div>'+d.suppliers.map(function(x){
+        return '<div class="rfd-suprow"><span><b>'+esc(x.name)+'</b> \u00b7 '+fmtCount(x.qty)+' bottles</span>'+
+          '<span>Bill '+money(x.bill)+' \u00b7 Paid '+money(x.paid)+
+          ' \u00b7 <b style="color:#C0392B">Pending '+money(x.pending)+'</b></span></div>';
+      }).join('')
+    : '';
+  openSheet('<div class="sup6"><h2>'+title+' \u00b7 Full Detail</h2>'+
+    '<div class="sub">'+fmtDate(dateStr)+' ('+weekdayCode(dateStr)+')</div>'+
+    '<div class="rfd-sum rf-grid">'+
+      cell('','Loading',fmtCount(d.qty)+' <small>bottles</small>')+
+      cell('paid','Bill / Paid',moneyShort(d.bill)+' / '+(d.paidThatDay>0.005?moneyShort(d.paidThatDay):'0'))+
+      cell('pend'+(d.pendingAfter<=0.005?' clear':''),'Pending Remaining',
+        d.pendingAfter>0.005?money(d.pendingAfter):'Clear \u2713')+
+    '</div>'+
+    '<div class="rfd-actions">'+
+      '<button class="btn collect" onclick="refillDayPdf(\''+dateStr+'\')">Refill PDF</button>'+
+      '<button class="btn ghost" onclick="refillDayWhatsApp(\''+dateStr+'\')">WhatsApp</button>'+
+    '</div>'+
+    (entries?'<div class="rfd-sub">Entries \u00b7 '+d.bills.length+'</div>'+entries
+      :'<div class="empty"><div class="big">No refill this day</div>Loading nahi hui is date par.</div>')+
+    (oldPays?'<div class="rfd-sub">Old bill payments this day</div>'+oldPays:'')+
+    supHtml+
+    '<button class="btn ghost block" style="margin-top:14px" onclick="closeSheet()">Close</button></div>');
+}
+function refillDayPdf(dateStr){
+  var d=refillDayData(dateStr);
+  var rows=d.bills.map(function(p){
+    return [p.supplierName||'Company',fmtCount(p.qty)+' bottles',money(p.unitCost),
+      money(p.total),money(purchasePaid(p)),
+      purchasePayable(p)>0.005?money(purchasePayable(p)):'Clear'];
+  });
+  deliverPdf({title:'Refill Full Detail',subtitle:fmtDate(dateStr),
+    meta:[['Date',fmtDate(dateStr)+' ('+weekdayCode(dateStr)+')'],
+          ['Loading',fmtCount(d.qty)+' bottles'],
+          ['Pending Remaining',d.pendingAfter>0.005?money(d.pendingAfter):'Clear']],
+    head:['Supplier','Loading','Rate','Bill','Paid','Pending'],
+    widths:[1.7,1,0.9,1,1,1.1],
+    align:['left','right','right','right','right','right'],
+    rows:pdfRowsOrEmpty(rows,6,'No refill this day'),
+    totals:[['Total Loading',fmtCount(d.qty)+' bottles'],
+            ['Total Bill',money(d.bill)],
+            ['Paid This Day',money(d.paidThatDay)],
+            ['Pending Remaining',d.pendingAfter>0.005?money(d.pendingAfter):'Clear']]},
+    'NahrAlFirdous-RefillDetail-'+dateStr+'.pdf','download');
+}
+function refillDayWhatsApp(dateStr){
+  var d=refillDayData(dateStr);
+  var lines=['*Refill Full Detail \u00b7 '+fmtDate(dateStr)+'*',
+    'Loading: '+fmtCount(d.qty)+' bottles',
+    'Bill: '+money(d.bill)+' \u00b7 Paid This Day: '+money(d.paidThatDay),
+    'Pending Remaining: '+(d.pendingAfter>0.005?money(d.pendingAfter):'Clear')];
+  d.bills.forEach(function(p){
+    lines.push('\u2022 '+(p.supplierName||'Company')+' \u00b7 '+fmtCount(p.qty)+' \u00d7 '+
+      money(p.unitCost)+' = '+money(p.total)+' \u00b7 Paid '+money(purchasePaid(p))+
+      ' \u00b7 Pending '+(purchasePayable(p)>0.005?money(purchasePayable(p)):'Clear'));
+  });
+  if(d.suppliers.length>1){
+    lines.push('Supplier-wise:');
+    d.suppliers.forEach(function(x){
+      lines.push('\u2022 '+x.name+': '+fmtCount(x.qty)+' bottles \u00b7 Bill '+money(x.bill)+
+        ' \u00b7 Pending '+money(x.pending));
+    });
+  }
+  window.open('https://wa.me/?text='+encodeURIComponent(lines.join('\n')),'_blank');
+}
 function suppliersHtml(){
   /* EASY: upar 2 kaam — Pay Company ya New Refill.
      Us ke neeche refill ka pora data date-wise khula dikhega:
@@ -21087,15 +21323,20 @@ function suppliersHtml(){
         : '<button class="btn danger small" onclick="deleteSupplierPayment(\''+pay.id+'\')">Delete Entry</button>') +
       '</div>';
   }
+  function detailBtn(ds){
+    return '<button type="button" class="rf-detail-btn" ' +
+      'onclick="refillDayDetail(\''+ds+'\')">Full Detail <span class="chev">\u203a</span></button>';
+  }
   function dateCard(d){
     var isY=d.date===yesterday;
+    var hasOldest=unpaid.length&&d.bills.some(function(p){return p.id===unpaid[0].id;});
     return '<div class="rf-date">' +
       '<div class="rf-date-head"><span class="d">'+(isY?'Yesterday':weekdayFull(d.date))+'</span>' +
+      (hasOldest?'<span class="oldest-pill">Oldest</span>':'') +
+      detailBtn(d.date) +
       '<span class="ds">'+fmtDate(d.date).toUpperCase()+(isY?' \u00b7 YESTERDAY':'')+'</span></div>' +
       grid(d,'Paid This Day',d.runningPending,
         {loading:d.qty>0?'':'No loading this day'}) +
-      d.bills.map(billRow).join('') +
-      d.payments.map(function(x){return payLine(x,d.date);}).join('') +
       '</div>';
   }
 
@@ -21103,10 +21344,11 @@ function suppliersHtml(){
     ' bottles, bill '+money(td.bill)+', paid today '+money(td.paidThatDay)+
     ', pending remaining '+money(payable)+'">' +
     '<div class="rf-today-head"><div class="t">Today Refill</div>' +
+    ((unpaid.length&&td.bills.some(function(p){return p.id===unpaid[0].id;}))
+      ?'<span class="oldest-pill">Oldest</span>':'') +
+    detailBtn(today) +
     '<div class="s">'+fmtDate(today).toUpperCase()+' \u00b7 TODAY</div></div>' +
     grid(td,'Paid Today',payable,{}) +
-    td.bills.map(billRow).join('') +
-    td.payments.map(function(x){return payLine(x,today);}).join('') +
     '</div>';
 
   /* Date option: Today | Month | From-To | All — sirf chuni hui
@@ -21116,9 +21358,19 @@ function suppliersHtml(){
     return inRange(d.date,sel.from,sel.to);
   });
   var showToday=sel.isAll||inRange(today,sel.from,sel.to);
+  if(refillPendingOnly){
+    visDays=visDays.filter(function(d){return d.pendingOnBills>0.005;});
+    showToday=showToday&&td.pendingOnBills>0.005;
+  }
   var otherDays=visDays.filter(function(d){return d.date!==today;}).reverse();
   var pQty=0,pBill=0,pPaid=0;
-  visDays.forEach(function(d){ pQty+=d.qty; pBill+=d.bill; pPaid+=d.paidThatDay; });
+  visDays.forEach(function(d){
+    if(refillPendingOnly){
+      d.bills.forEach(function(p){
+        if(purchasePayable(p)>0.005){ pQty+=num(p.qty); pBill+=num(p.total); pPaid+=purchasePaid(p); }
+      });
+    }else{ pQty+=d.qty; pBill+=d.bill; pPaid+=d.paidThatDay; }
+  });
   /* Pending Remaining = chuni hui date ke end tak total baki
      (All / Today par yehi abhi ka TO PAY hai). */
   var pPending=payable;
@@ -21143,6 +21395,9 @@ function suppliersHtml(){
       rfChip('month','Month') +
       rfChip('range','From \u2013 To') +
       rfChip('all','All') +
+      '<button type="button" class="chip'+(refillPendingOnly?' active':'')+'" aria-pressed="'+
+        (refillPendingOnly?'true':'false')+
+        '" onclick="refillPendingOnly=!refillPendingOnly;render()">Pending Only</button>' +
     '</div>' +
     (sel.mode==='month'
       ? '<div class="chips">' +
@@ -21171,6 +21426,9 @@ function suppliersHtml(){
         '<div class="rf-total">Total \u00b7 '+esc(sel.label)+' \u00b7 Loading <b>'+fmtCount(pQty)+' bottles</b> \u00b7 Bill <b>'+money(pBill)+'</b><br>' +
         'Paid <b>'+money(pPaid)+'</b> \u00b7 Pending Remaining <b>'+
         (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>'
+      : refillPendingOnly
+      ? '<div class="empty"><div class="big">No pending bills</div>' +
+        'Is period me koi pending refill bill nahi hai \u2014 sab clear hai.</div>'
       : sel.isAll
       ? '<div class="empty"><div class="big">No refill yet</div>' +
         'Tap New Refill \u2014 loading, paid and pending will show here date wise.</div>'
@@ -21330,6 +21588,10 @@ function suppliersHtml(){
       ' \u00b7 <span id="sup-method-txt">'+esc(supPayMethod)+'</span></span>' +
       '<button type="button" class="sup2-change" onclick="supCycleMethod()" ' +
         'aria-label="Change payment method">Change \u203a</button></div>' +
+    '<div class="sup-stmt-row">' +
+      '<button type="button" class="btn ghost" onclick="supplierStatementPdf()">Statement PDF</button>' +
+      '<button type="button" class="btn ghost" onclick="supplierStatementWhatsApp()">Statement WhatsApp</button>' +
+    '</div>' +
     '<div class="sup2-sec"><span class="t">Recent Transactions</span>' +
       '<button type="button" class="link" onclick="suppliersPdf(\'download\')" aria-label="Suppliers Company Payable PDF">PDF</button>' +
       '<button type="button" class="link" onclick="supScrollTo(\'sup-refill-data\')">See All</button></div>' +
