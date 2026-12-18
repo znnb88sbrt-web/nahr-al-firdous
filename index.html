@@ -7438,7 +7438,7 @@ function defaultState(){
     version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'', cash225DeleteId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
-      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'',
+      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'',
       address:'', email:'', deliveryNote:'', paymentTerms:'', banks:'',
       lowStockThreshold:20, inactiveDays:14, chequeDueDays:7, pendingCollectionDays:7, serviceDueDays:7,
       lastBackupAt:'',
@@ -7601,15 +7601,17 @@ function applyOneTimeCash225Delete(){
      one entry of 181 loading or 179 wali + 2 free wali alag entry).
      Match na mile to kuch bhi delete NAHI hota (abort, flag bhi
      nahi lagta, taaki online data aane par dobara check ho).
-   - settings.autoDeleteOldLoading20261219 flag data ke saath sync
+   - settings.autoDeleteOldLoading20261219v2 flag data ke saath sync
      hota hai, is liye ye sirf ek dafa chalta hai, doosre phone par
-     dobara nahi.
+     dobara nahi. V2 me Full Left preserve hota hai: delete ke baad
+     Opening Full Stock deleted qty jitna barh jata hai.
    - Delete bilkul waisa hi hai jaisa Delete Entry button karta hai:
      full stock, Company Payable, supplier payments aur unki cash
      entries sab wapas. Sales/customer/expense/dispenser data ko
      haath nahi lagta. Sirf audit log mein ek entry banti hai. */
-var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v1';
+var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v2';
 var oldLoadingJustDeleted=false; /* toast after PIN login, not over the PIN screen */
+var oldLoadingAbortMsg=''; /* diagnostic toast if keep entry na mile */
 function deletePurchaseEntryInternal(p){
   if(!p) return;
   if(p.addsStock){ if(!S.stock) S.stock={full:0,empty:0,damaged:0}; S.stock.full=num(S.stock.full)-num(p.qty); }
@@ -7622,57 +7624,65 @@ function deletePurchaseEntryInternal(p){
   }
   S.purchases=(S.purchases||[]).filter(function(r){return r.id!==p.id;});
 }
+/* V2 relaxed keep-match: v1 ki shartein (2 wali entry par freeQty=2
+   ya bill <=0.205 ya note me "free", aur ambiguous par abort) zyada
+   sakht thi — Jawad ki 2-bottle entry bill AED 0.20, rate 0.10, note
+   "Free refil" thi, phir bhi delete nahi hua (Loaded 501 hi raha).
+   V2 sirf date + qty dekhta hai: 17 Dec 2026 ki 179 wali + 2 wali
+   entry (rate/note/freeQty kuch bhi ho), ya ek hi 181 wali entry. */
 function findKeepLoadingEntries(){
   var day=(S.purchases||[]).filter(function(p){
-    return isRefillPurchase(p)&&p.date==='2026-12-17'; });
+    return String(p.date||'').slice(0,10)==='2026-12-17'; });
   if(!day.length) return null;
-  /* Ek hi entry: 179 paid + 2 free = 181 loading. */
-  var single=day.filter(function(p){
-    return purchasePaidQty(p)===179&&purchaseFreeQty(p)===2; });
-  if(single.length===1) return single;
-  if(single.length>1) return null; /* ambiguous — kuch delete nahi */
-  /* Do entries: 179 paid wali + 2 free wali (freeQty 2, ya bill
-     AED 0.20 / note me free likha ho — purani entry aisi thi). */
-  var main=day.filter(function(p){
-    return purchasePaidQty(p)===179&&purchaseFreeQty(p)===0; });
-  var free=day.filter(function(p){
-    return num(p.qty)===2&&(purchaseFreeQty(p)===2||num(p.total)<=0.205||
-      /free/i.test(p.note||'')||/free/i.test(p.itemName||'')); });
-  if(main.length===1&&free.length){
-    free.sort(function(a,b){
-      return (purchaseFreeQty(b)===2)-(purchaseFreeQty(a)===2); });
-    return [main[0],free[0]];
-  }
-  /* Ya 17 Dec ki saari entries mila kar 179 paid + 2 free hon. */
-  var paid=sumBy(day,purchasePaidQty), freeQty=sumBy(day,purchaseFreeQty),
-      qty=sumBy(day,function(p){return num(p.qty);});
-  if(qty===181&&paid===179&&freeQty===2) return day;
+  var single=day.filter(function(p){ return num(p.qty)===181; });
+  if(single.length) return [single[0]];
+  var main=day.filter(function(p){ return num(p.qty)===179; });
+  var two=day.filter(function(p){ return num(p.qty)===2; });
+  if(main.length&&two.length) return [main[0],two[0]];
   return null;
 }
 function applyOneTimeOldLoadingDelete(){
-  if(!S||!S.settings||S.settings.autoDeleteOldLoading20261219) return false;
+  if(!S||!S.settings||S.settings.autoDeleteOldLoading20261219v2) return false;
   if(!Array.isArray(S.purchases)) return false;
   var keep=findKeepLoadingEntries();
-  if(!keep) return false; /* keep entry nahi mili — abort, flag nahi */
+  if(!keep){
+    /* Abort: kuch delete nahi. Agar loading entries maujood hain lekin
+       keep pair nahi mila to diagnostic toast, taaki Jawad screenshot
+       bhej sake. Khali data (fresh phone, sync pull baqi) par chup. */
+    if((S.purchases||[]).some(isRefillPurchase))
+      oldLoadingAbortMsg='Purani loading delete nahi hui: 17 Dec wali 179 + 2 entry nahi mili';
+    return false;
+  }
+  oldLoadingAbortMsg='';
   var keepIds=keep.map(function(p){return p.id;});
   var remove=S.purchases.filter(function(p){
     return isRefillPurchase(p)&&keepIds.indexOf(p.id)<0; });
   var removedQty=sumBy(remove,function(p){return num(p.qty);});
   var removedBill=sumBy(remove,function(p){return num(p.total);});
+  /* Full Left preserve karo: delete se stock.full removedQty kam ho
+     jayega (132 -> -188). Opening Full Stock utna hi barha do, taaki
+     Full Left wapas 132 ho aur Start Stock minus na rahe:
+     Start 132 + Loaded 181 - Delivered 181 = 132 Full Left. */
+  var fullLeftBefore=num(S.stock&&S.stock.full);
+  var openingBefore=openingFullStock();
   remove.forEach(deletePurchaseEntryInternal);
-  S.settings.autoDeleteOldLoading20261219=new Date().toISOString();
+  var openingAdjust=0;
+  if(remove.length){
+    openingAdjust=Math.max(0,Math.round(fullLeftBefore-num(S.stock&&S.stock.full)));
+    if(openingAdjust) applyOpeningFullStock(openingBefore+openingAdjust);
+  }
+  S.settings.autoDeleteOldLoading20261219v2=new Date().toISOString();
   if(remove.length){
     try{ logAudit('Deleted','Old loading',
       remove.length+' purani loading entries delete · '+removedQty+
       ' bottles · Bill '+money(removedBill)+
-      ' · Sirf 17 Dec 2026 wali 179 paid + 2 free loading rakhi'); }catch(e){}
+      ' · Sirf 17 Dec 2026 wali 179 + 2 loading rakhi'+
+      ' · Opening Full Stock '+openingBefore+' -> '+openingFullStock()+
+      ' (+'+openingAdjust+') · Full Left '+fullLeftBefore+' bottles barkarar'); }catch(e){}
   }
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
   if(remove.length){
     var m=syncMeta(); m.dirty=true;
-    /* Force the cleaned state online only from a phone that has
-       synced before; a fresh phone must pull the real data first
-       (the delete then applies on the pulled data). */
     if(m.baseVersion>0) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
     m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
     oldLoadingJustDeleted=true;
@@ -9267,7 +9277,8 @@ function finishPinAuth(body, pin, toastMsg){
     pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinNeedConfirm=false; pinAttempts=0;
     S.loggedIn = true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
     if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; oldLoadingJustDeleted=false; toastMsg='All data cleared — fresh start'; }
-    else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='Purani loading delete ho gayi, sirf 179 + 2 free wali rahi'; }
+    else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='Purani loading delete ho gayi, stock theek kar diya'; }
+    else if(oldLoadingAbortMsg){ toastMsg=oldLoadingAbortMsg; oldLoadingAbortMsg=''; }
     else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toastMsg='Remaining balance is now AED 0'; }
     else if(cash225JustDeleted){ cash225JustDeleted=false; toastMsg='Cash December AED 225 deleted'; }
     toast(toastMsg || 'Welcome to Nahr Al Firdous');
@@ -9279,7 +9290,8 @@ function unlockOffline(){
   pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinAttempts=0;
   S.loggedIn = true; view='dashboard'; render(); setSyncState('offline');
   if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; oldLoadingJustDeleted=false; toast('All data cleared — online data will clear when internet returns'); }
-  else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toast('Purani loading delete ho gayi, sirf 179 + 2 free wali rahi'); }
+  else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toast('Purani loading delete ho gayi, stock theek kar diya'); }
+  else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
   else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toast('Remaining balance is now AED 0'); }
   else if(cash225JustDeleted){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); }
   else toast('No internet — data will save on this phone and sync when internet returns');
@@ -18391,7 +18403,9 @@ function backupRestore(input){
           S.cash225DeleteId=CASH225_DELETE_ID; /* nor the AED 225 delete run again */
           if(!S.settings) S.settings={};
           if(!S.settings.autoDeleteOldLoading20261219)
-            S.settings.autoDeleteOldLoading20261219=new Date().toISOString(); /* restored backup par old loading dobara delete nahi hogi */
+            S.settings.autoDeleteOldLoading20261219=new Date().toISOString();
+          if(!S.settings.autoDeleteOldLoading20261219v2)
+            S.settings.autoDeleteOldLoading20261219v2=new Date().toISOString(); /* restored backup par old loading dobara delete nahi hogi */
           logAudit('Restored','Full backup',data.customers.length+' customers, '+data.sales.length+' sales');
           save(); render(); toast('Backup restored — all data loaded');
         });
@@ -19813,11 +19827,12 @@ function applyRemote(remoteData,version){
   if(cash225Changed) m.pendingCash225DeleteId=CASH225_DELETE_ID;
   else if(S.cash225DeleteId===CASH225_DELETE_ID) m.pendingCash225DeleteId='';
   if(oldLoadingChanged) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
-  else if(S.settings&&S.settings.autoDeleteOldLoading20261219) m.pendingOldLoadingDeleteId='';
+  else if(S.settings&&S.settings.autoDeleteOldLoading20261219v2) m.pendingOldLoadingDeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
   if(oldLoadingChanged){ oldLoadingJustDeleted=false; cash225JustDeleted=false;
-    toast('Purani loading delete ho gayi, sirf 179 + 2 free wali rahi'); scheduleSync(); }
+    toast('Purani loading delete ho gayi, stock theek kar diya'); scheduleSync(); }
+  else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
   else if(cash225Changed){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); scheduleSync(); }
 }
 function localHasData(){ return S.customers.length||S.sales.length||S.collections.length||S.couponSales.length; }
@@ -19893,9 +19908,9 @@ function syncNow(manual){
        the online data instead (applyRemote deletes the old loading
        from that newest data and uploads it), so no entry is lost. */
     var oldLoadingPending=(m.pendingOldLoadingDeleteId===OLD_LOADING_DELETE_ID&&
-      S.settings&&!!S.settings.autoDeleteOldLoading20261219);
+      S.settings&&!!S.settings.autoDeleteOldLoading20261219v2);
     if(oldLoadingPending&&remote.data&&
-       ((remote.data.settings&&remote.data.settings.autoDeleteOldLoading20261219)||
+       ((remote.data.settings&&remote.data.settings.autoDeleteOldLoading20261219v2)||
         remote.version!==m.baseVersion)){
       m.pendingOldLoadingDeleteId=''; setSyncMeta(m);
       applyRemote(remote.data,remote.version);
