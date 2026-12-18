@@ -5306,6 +5306,115 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
   .nc-open-btn b{font-size:13.5px}
   .nc-sell{font-size:15.5px}
 }
+
+/* ===== Green + Gold Daily / Monthly Closing Report (Jawad PDF design) =====
+   Scoped to .gg-report and the two dashboard cards (.gg-card) only. */
+.gg-report{background:#fff;color:#17352E;border-radius:14px;padding:12px 10px 14px;margin:4px 0 12px;
+  box-shadow:0 2px 10px rgba(6,59,59,.10);font-variant-numeric:tabular-nums}
+.gg-head{display:flex;align-items:flex-start;gap:9px;flex-wrap:wrap}
+.gg-head .gg-logo{width:38px;height:38px;border-radius:9px;object-fit:cover;border:1.5px solid #C9A227;flex:none;background:#063B2E}
+.gg-head .gg-htx{flex:1;min-width:170px}
+.gg-head .gg-biz{font-size:15.5px;font-weight:800;color:#063B2E;line-height:1.2}
+.gg-head .gg-biz span{color:#9A7B1E;font-weight:600}
+.gg-head .gg-page{font-size:10px;font-weight:700;letter-spacing:.14em;color:#9A7B1E;text-transform:uppercase;margin-top:2px}
+.gg-head .gg-meta{font-size:11.5px;color:#62706C;text-align:right;line-height:1.5}
+.gg-head .gg-meta b{color:#063B2E}
+.gg-rule{height:0;border-top:2.5px solid #063B2E;border-bottom:1px solid #C9A227;margin:8px 0 10px;padding-bottom:2px}
+.gg-kpis{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
+@media(min-width:640px){.gg-kpis{grid-template-columns:repeat(4,1fr)}}
+.gg-kpi{background:#E7F2E9;border:1px solid #CFE3D4;border-top:3.5px solid #C9A227;border-radius:10px;padding:8px 10px;min-width:0}
+.gg-kpi .k{display:block;font-size:10px;font-weight:800;letter-spacing:.09em;color:#9A7B1E;text-transform:uppercase;line-height:1.3}
+.gg-kpi .v{display:block;font-size:21px;font-weight:800;color:#063B2E;line-height:1.2;overflow-wrap:anywhere}
+.gg-kpi .v small{font-size:11px;font-weight:700;color:#9A7B1E}
+.gg-kpi .s{display:block;font-size:11px;color:#62706C;line-height:1.35}
+.gg-cols{display:grid;grid-template-columns:1fr;gap:10px}
+.gg-cols>*{min-width:0}
+/* Sections always stack full width: the sheet is max 620px, so multi-column
+   section layouts squeeze tables and overlap numbers (phone + desktop). */
+.gg-sec{margin-bottom:12px;min-width:0}
+.gg-sec-head{display:flex;align-items:center;gap:8px;padding:6px 10px;color:#063B2E;
+  background:linear-gradient(100deg,#B8860B 0%,#E3C565 30%,#F6E27A 50%,#D4AF37 72%,#E8C766 100%);
+  border-bottom:2.5px solid #063B2E}
+.gg-sec-head .no{font-size:15px;font-weight:800;flex:none}
+.gg-sec-head .tt{flex:1;min-width:0}
+.gg-sec-head .t{display:block;font-size:13px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;line-height:1.2}
+.gg-sec-head .s{display:block;font-size:11px;font-weight:600;line-height:1.3}
+.gg-sec-head .r{text-align:right;flex:none}
+.gg-sec-head .r b{display:block;font-size:14.5px;font-weight:800;line-height:1.2}
+.gg-sec-head .r span{display:block;font-size:10.5px;font-weight:600}
+.gg-twrap{overflow-x:auto;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;
+  scrollbar-width:thin;scrollbar-color:#C9A227 #EDF5EE}
+.gg-twrap::-webkit-scrollbar{height:6px}
+.gg-twrap::-webkit-scrollbar-thumb{background:#C9A227;border-radius:99px}
+.gg-twrap::-webkit-scrollbar-track{background:#EDF5EE}
+.gg-report table{border-collapse:collapse;width:100%;font-size:12.5px;table-layout:fixed}
+.gg-report td,.gg-report th{overflow-wrap:normal;word-break:normal}
+.gg-report th{font-size:10px;font-weight:800;letter-spacing:.06em;color:#9A7B1E;text-transform:uppercase;
+  text-align:right;padding:4px 6px 3px;border-bottom:1px solid #DCC691;white-space:normal;line-height:1.25;vertical-align:bottom}
+.gg-report th:first-child{text-align:left}
+.gg-report td{padding:2.5px 6px;line-height:1.3;text-align:right;vertical-align:top;white-space:nowrap}
+.gg-report td:first-child{text-align:left;white-space:normal}
+.gg-report td b,.gg-report td .b{font-weight:800;color:#063B2E}
+.gg-report tr.alt td{background:#EDF5EE}
+.gg-report tr.gg-total td{background:#063B2E;color:#fff;font-weight:800;padding:4px 6px;border-top:2px solid #C9A227}
+.gg-report tr.gg-total td:last-child{color:#E8C766}
+.gg-report .gg-empty{padding:7px 8px;font-size:12px;color:#62706C;background:#EDF5EE}
+.gg-edit-btn{flex:none;background:#063B2E;color:#E8C766;border:none;border-radius:7px;
+  font-size:12px;font-weight:800;padding:8px 10px;min-height:40px;min-width:70px;cursor:pointer;white-space:nowrap}
+.gg-stock{display:flex;align-items:flex-start;justify-content:space-between;gap:4px;padding:10px 4px 4px;text-align:center}
+.gg-stock .cell{flex:1;min-width:0}
+.gg-stock .n{display:block;font-size:27px;font-weight:800;color:#063B2E;line-height:1.1}
+.gg-stock .n.gold{color:#9A7B1E}
+.gg-stock .l{display:block;font-size:9.5px;font-weight:800;letter-spacing:.09em;color:#62706C;text-transform:uppercase;line-height:1.35}
+.gg-stock .op{font-size:17px;font-weight:800;color:#C9A227;padding-top:6px;flex:none}
+.gg-cashblock{background:#063B2E;color:#fff;border-top:3.5px solid #C9A227;padding:12px 14px;margin-bottom:12px}
+.gg-cashblock .k{font-size:11px;font-weight:800;letter-spacing:.12em;color:#E8C766;text-transform:uppercase}
+.gg-cashblock .v{font-size:31px;font-weight:800;line-height:1.2}
+.gg-cashblock .v small{font-size:13px;color:#E8C766;letter-spacing:.08em}
+.gg-cashblock .s{font-size:12px;color:#CDE6E1}
+@media(max-width:700px){
+  .gg-report{padding:10px 8px 12px}
+  .gg-head .gg-meta{text-align:left}
+  .gg-kpi .v{font-size:19px}
+  .gg-sec-head .t{font-size:12.5px}
+  .gg-sec-head .r b{font-size:13.5px}
+  .gg-stock{gap:2px;padding:8px 0 2px}
+  .gg-stock .n{font-size:20px}
+  .gg-stock .l{font-size:8.5px;letter-spacing:.05em}
+  .gg-stock .op{font-size:14px;padding-top:4px}
+  .gg-cashblock .v{font-size:27px}
+}
+.gg-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:10px 0}
+.gg-actions .btn{width:100%;justify-content:center;min-height:52px;font-size:15.5px;font-weight:800}
+.gg-actions .btn.gg-pdf{background:linear-gradient(150deg,#0A5C46,#063B2E);color:#fff;border-bottom:3px solid #C9A227}
+.gg-entry{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:#fff;
+  border:1px solid #CFE3D4;border-radius:12px;padding:10px 11px;margin-bottom:8px}
+.gg-entry .tx{flex:1;min-width:0}
+.gg-entry .t{display:block;font-size:14.5px;font-weight:800;color:#063B2E;line-height:1.25;overflow-wrap:anywhere}
+.gg-entry .s{display:block;font-size:12px;color:#62706C;line-height:1.4;overflow-wrap:anywhere}
+.gg-entry .btns{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end}
+.gg-entry .btns .btn{min-height:40px;padding:8px 11px;font-size:13px;font-weight:800}
+.gg-back-btn{display:block;width:100%;margin-top:12px;min-height:50px;border-radius:12px;
+  background:#063B2E;color:#E8C766;font-size:15px;font-weight:800;border-bottom:3px solid #C9A227;cursor:pointer}
+/* Dashboard Daily / Monthly cards — same white / green / gold look */
+.closing-card.gg-card{background:#fff;border:1.5px solid #CFE3D4;border-top:4px solid #C9A227;
+  color:#17352E;box-shadow:0 4px 14px rgba(6,59,59,.12)}
+.closing-card.gg-card .closing-main{color:#17352E}
+.closing-card.gg-card .closing-top .dc-title{color:#063B2E}
+.closing-card.gg-card .closing-top .dc-date{color:#9A7B1E}
+.closing-card.gg-card .closing-top .chev{color:#C9A227}
+.closing-card.gg-card .closing-cash-lbl{color:#62706C}
+.closing-card.gg-card .closing-cash{color:#063B2E;background:#E7F2E9;border:1px solid #CFE3D4;
+  border-radius:12px;padding:4px 12px;margin-top:4px}
+.closing-card.gg-card .closing-grid .mini{background:#E7F2E9;border:1px solid #CFE3D4}
+.closing-card.gg-card .closing-grid .mini .k{color:#9A7B1E}
+.closing-card.gg-card .closing-grid .mini .v{color:#063B2E}
+.closing-card.gg-card .dc-remain-line{color:#62706C;border-top:1px solid #CFE3D4}
+.closing-card.gg-card .dc-remain-line b{color:#063B2E}
+.closing-card.gg-card .dc-remain-line b.clear{color:#1F8F3E}
+.closing-card.gg-card .closing-actions .btn.magenta{background:linear-gradient(150deg,#0A5C46,#063B2E);
+  color:#fff;border-bottom:3px solid #C9A227}
+
 </style>
 </head>
 <body>
@@ -7870,10 +7979,1169 @@ function profitBoxHtml(st,title){
       '<span style="color:var(--'+(st.netProfit<0?'red':'green')+')">'+money(st.netProfit)+'</span></div>' +
     closingRow('Average Per Bottle',money(st.averageRate)));
 }
+
+/* ================= GREEN + GOLD CLOSING REPORTS (Daily + Monthly) =================
+   Jawad ka PDF demo design, app ke asal data par. Wahi formula jo
+   dailyClosingStats deta hai: Total Sale Value = Cash + Used Coupon
+   + Credit, Average Rate = Total / 5-gallon bottles, Cash in Hand
+   statementCashInHand hi hai. Small bottles hamesha separate account
+   — Total / Cash in Hand me kabhi nahi. Mixed bill (cash + coupon +
+   credit + advance used) har hisse me alag gina jata hai; bottles
+   hisse ke value ke hisaab se bant-te hain taaki section totals
+   KPI se milen. Row par Edit dabao = us customer ki entries, wahan
+   se purane Edit / Delete form khulte hain (koi naya delete logic
+   nahi). */
+var ggReturn=null, ggEntryStore=[], ggWatching=false;
+function ggN(x){ return num(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function ggM(x){ return 'AED '+ggN(x); }
+function ggQty(x){ var n=Math.round(num(x)*10)/10; return (n%1===0)?String(n):n.toFixed(1); }
+function ggPct(part,total){ return total>0.005?Math.round(part/total*100)+'%':'0%'; }
+function ggSaleParts(s){
+  var total=Math.max(0,num(s.total)), paid=Math.min(Math.max(0,num(s.paid)),total);
+  var mode=s.payMode||'Cash';
+  var cashPaid=(mode==='Cash'||mode==='Credit')?paid:0;
+  var otherPaid=(['Cash','Coupon','Credit'].indexOf(mode)<0)?paid:0;
+  var advance=num(s.advanceUsed), coupon=num(s.couponUsed)*num(s.rate), credit=num(s.balanceDue);
+  var cashComp=cashPaid+otherPaid+advance;
+  return {cashPaid:cashPaid,otherPaid:otherPaid,advance:advance,coupon:coupon,
+    credit:credit,cashComp:cashComp,compTotal:cashComp+coupon+credit};
+}
+/* Customer balance ka record-based farq ek date-had ke andar.
+   balanceBefore / balanceAt isi se bante hain — purani date ki
+   report me bhi usi din ka balance dikhe, aaj ka nahi. */
+function ggBalanceDelta(custId,loExclusive,hiInclusive){
+  function inD(d){ return d&&(!loExclusive||d>loExclusive)&&(!hiInclusive||d<=hiInclusive); }
+  var delta=0;
+  (S.sales||[]).forEach(function(s){ if(s.customerId===custId&&inD(s.date)) delta+=num(s.balanceDue)+num(s.advanceUsed); });
+  (S.couponSales||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.date)) delta+=(x.payMode==='Credit'?num(x.total):num(x.advanceUsed)); });
+  (S.smallSales||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.date)) delta+=(x.payMode==='Credit'?num(x.total):num(x.advanceUsed)); });
+  (S.collections||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.date)) delta-=num(x.amount); });
+  (S.charges||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.date)) delta+=num(x.amount); });
+  (S.dispenserServices||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.serviceDate)) delta+=num(x.charges)-num(x.paidAmount); });
+  return Math.round(delta*100)/100;
+}
+function ggBalanceAt(c,to){ return c?Math.round((num(c.balance)-ggBalanceDelta(c.id,to,''))*100)/100:0; }
+function ggBalanceBefore(c,from){ return c?Math.round((num(c.balance)-ggBalanceDelta(c.id,addDays(from,-1),''))*100)/100:0; }
+function ggCouponsAt(c,to){
+  if(!c) return 0;
+  var issuedAfter=sumBy((S.couponSales||[]).filter(function(x){return x.customerId===c.id&&x.date>to;}),
+    function(x){return num(x.paidQty)+num(x.freeQty);});
+  var usedAfter=sumBy((S.sales||[]).filter(function(x){return x.customerId===c.id&&x.date>to;}),
+    function(x){return num(x.couponUsed);});
+  return Math.max(0,num(c.couponsRemaining)-issuedAfter+usedAfter);
+}
+function ggFullLeftAt(to){
+  var purchAfter=sumBy((S.purchases||[]).filter(function(p){return p.addsStock&&p.date>to;}),
+    function(p){return num(p.qty);});
+  var soldAfter=sumBy((S.sales||[]).filter(function(s){return s.date>to;}),
+    function(s){return num(s.qty);});
+  var movesAfter=0;
+  (S.stockMoves||[]).forEach(function(m){
+    if(!(m.date>to)) return;
+    if(['load','loading','receive','transfer'].indexOf(m.type)>=0) movesAfter+=num(m.full);
+    else if(['unload','unloading'].indexOf(m.type)>=0) movesAfter-=num(m.full);
+  });
+  return num(S.stock&&S.stock.full)-(purchAfter-soldAfter+movesAfter);
+}
+function ggReportData(from,to){
+  var st=dailyClosingStats(from,to);
+  function inP(list){ return (list||[]).filter(function(x){return inRange(x.date||'',from,to);}); }
+  var sales=st.sales;
+  /* --- customer-wise sale hisse --- */
+  var agg={}, order=[];
+  function getAgg(id){
+    var key=id||'__none__';
+    if(!agg[key]){
+      var c=id?custById(id):null;
+      agg[key]={id:id||'',cust:c,name:c?c.name:'Walk-in Customer',area:c?(c.area||''):'',
+        del:0,empty:0,cashComp:0,cashPaid:0,otherPaid:0,advance:0,couponVal:0,couponUsed:0,
+        credit:0,delCash:0,delCoupon:0,delCredit:0,emptyCash:0,emptyCoupon:0,emptyCredit:0,
+        rateQty:0,rateSum:0,saleIds:[],cashIds:[],couponIds:[],creditIds:[]};
+      order.push(agg[key]);
+    }
+    return agg[key];
+  }
+  sales.forEach(function(s){
+    var a=getAgg(s.customerId), p=ggSaleParts(s), qty=num(s.qty), empty=num(s.emptyReturned);
+    var denom=p.compTotal>0.005?p.compTotal:(num(s.total)>0?num(s.total):1);
+    a.del+=qty; a.empty+=empty;
+    a.cashComp+=p.cashComp; a.cashPaid+=p.cashPaid; a.otherPaid+=p.otherPaid; a.advance+=p.advance;
+    a.couponVal+=p.coupon; a.couponUsed+=num(s.couponUsed); a.credit+=p.credit;
+    a.delCash+=qty*p.cashComp/denom; a.delCoupon+=qty*p.coupon/denom; a.delCredit+=qty*p.credit/denom;
+    a.emptyCash+=empty*p.cashComp/denom; a.emptyCoupon+=empty*p.coupon/denom; a.emptyCredit+=empty*p.credit/denom;
+    a.rateQty+=qty; a.rateSum+=num(s.rate)*qty;
+    a.saleIds.push(s.id);
+    if(p.cashComp>0.005) a.cashIds.push(s.id);
+    if(num(s.couponUsed)>0) a.couponIds.push(s.id);
+    if(p.credit>0.005) a.creditIds.push(s.id);
+  });
+  function saleEntries(ids){
+    return ids.map(function(id){
+      var s=(S.sales||[]).find(function(x){return x.id===id;});
+      if(!s) return null;
+      return {kind:'sale',id:id,label:'Bill #'+s.no+' · '+fmtDate(s.date),
+        sub:s.qty+' bottles · '+money(s.total)+' · '+(s.payMode||'Cash')+
+          (num(s.couponUsed)>0?' · '+s.couponUsed+' coupons used':'')+
+          (num(s.balanceDue)>0.005?' · Credit '+money(s.balanceDue):'')+
+          (num(s.advanceUsed)>0.005?' · Advance used '+money(s.advanceUsed):'')};
+    }).filter(Boolean);
+  }
+  var cashRows=order.filter(function(a){return a.cashComp>0.005;})
+    .sort(function(x,y){return y.cashComp-x.cashComp;});
+  var couponRows=order.filter(function(a){return a.couponUsed>0;})
+    .sort(function(x,y){return y.couponVal-x.couponVal;});
+  var creditRows=order.filter(function(a){return a.credit>0.005;})
+    .sort(function(x,y){return y.credit-x.credit;});
+  /* --- small bottles: separate account --- */
+  var smallMap={}, smallOrder=[];
+  inP(S.smallSales).forEach(function(x){
+    var name=x.productName||'Small Bottle';
+    if(!smallMap[name]){ smallMap[name]={name:name,qty:0,amount:0,ids:[]}; smallOrder.push(smallMap[name]); }
+    smallMap[name].qty+=num(x.qty); smallMap[name].amount+=num(x.total); smallMap[name].ids.push(x.id);
+  });
+  /* --- expenses --- */
+  var expMap={}, expOrder=[];
+  inP(S.expenses).forEach(function(e){
+    var key=(e.category||'Expense')+'|'+(e.method||'Cash');
+    if(!expMap[key]){ expMap[key]={name:e.category||'Expense',method:e.method||'Cash',amount:0,ids:[]}; expOrder.push(expMap[key]); }
+    expMap[key].amount+=num(e.amount); expMap[key].ids.push(e.id);
+  });
+  expOrder.sort(function(x,y){return y.amount-x.amount;});
+  /* --- supplier --- */
+  var supMap={}, supOrder=[];
+  function getSup(p){
+    var key=p.supplierId||('name:'+(p.supplierName||'Company'));
+    if(!supMap[key]){ supMap[key]={id:p.supplierId||'',name:p.supplierName||'Company',
+      before:0,newBill:0,paid:0,purchaseIds:[],payments:[]}; supOrder.push(supMap[key]); }
+    return supMap[key];
+  }
+  (S.purchases||[]).forEach(function(p){
+    var a=getSup(p);
+    if(p.date<from) a.before+=num(p.total);
+    else if(p.date<=to){ a.newBill+=num(p.total); a.purchaseIds.push(p.id); }
+    purchasePaymentsAll(p).forEach(function(pay){
+      if(pay.date<from) a.before-=num(pay.amount);
+      else if(pay.date<=to){ a.paid+=num(pay.amount); a.payments.push({pay:pay,purchase:p}); }
+    });
+  });
+  var supplierRows=supOrder.filter(function(a){
+    return Math.abs(a.before)>0.005||a.newBill>0.005||a.paid>0.005;
+  }).sort(function(x,y){return (y.before+y.newBill-y.paid)-(x.before+x.newBill-x.paid);});
+  /* --- old credit collected --- */
+  var collMap={}, collOrder=[];
+  inP(S.collections).forEach(function(x){
+    var key=x.customerId||'__none__';
+    if(!collMap[key]){
+      var c=x.customerId?custById(x.customerId):null;
+      collMap[key]={id:x.customerId||'',cust:c,name:c?c.name:'Customer',
+        collectedCash:0,collectedAll:0,ids:[]};
+      collOrder.push(collMap[key]);
+    }
+    var dueCleared=x.dueCleared!=null?num(x.dueCleared):Math.max(0,num(x.amount)-num(x.advanceReceived));
+    collMap[key].collectedAll+=dueCleared;
+    if(x.mode==='Cash') collMap[key].collectedCash+=dueCleared;
+    collMap[key].ids.push(x.id);
+  });
+  var oldCreditRows=collOrder.filter(function(a){return a.collectedAll>0.005;})
+    .sort(function(x,y){return y.collectedCash-x.collectedCash;});
+  /* --- coupons sold --- */
+  var csMap={}, csOrder=[];
+  inP(S.couponSales).forEach(function(x){
+    var key=x.customerId||'__none__';
+    if(!csMap[key]){
+      var c=x.customerId?custById(x.customerId):null;
+      csMap[key]={id:x.customerId||'',cust:c,name:c?c.name:'Customer',
+        coupons:0,free:0,received:0,rateSum:0,ids:[]};
+      csOrder.push(csMap[key]);
+    }
+    csMap[key].coupons+=num(x.paidQty); csMap[key].free+=num(x.freeQty);
+    if(x.payMode==='Cash') csMap[key].received+=Math.max(0,num(x.total)-num(x.advanceUsed));
+    csMap[key].rateSum+=num(x.rate)*num(x.paidQty);
+    csMap[key].ids.push(x.id);
+  });
+  csOrder.sort(function(x,y){return y.received-x.received;});
+  /* --- stock --- */
+  var movesNet=0;
+  (S.stockMoves||[]).forEach(function(m){
+    if(!inRange(m.date||'',from,to)) return;
+    if(['load','loading','receive','transfer'].indexOf(m.type)>=0) movesNet+=num(m.full);
+    else if(['unload','unloading'].indexOf(m.type)>=0) movesNet-=num(m.full);
+  });
+  var loaded=st.flow.loaded+movesNet;
+  var fullLeft=ggFullLeftAt(to);
+  var startStock=fullLeft-loaded+st.bottlesDelivered;
+  /* --- money in / out: statementCashInHand se exact milta hai --- */
+  var cashFromSales=st.cashSaleValue+st.otherPaidValue;
+  var moneyIn=[
+    {label:'+ Cash from Bottle Sales',sub:'Cash received on bills'+(st.advanceUsed>0.005?' · advance used '+ggM(st.advanceUsed)+' no cash':'')+(st.otherPaidValue>0.005?' · incl. cheque/bank '+ggM(st.otherPaidValue):''),amount:cashFromSales},
+    {label:'+ Coupons Sold',sub:'Cash received',amount:st.couponCashSale},
+    {label:'+ Collections',sub:'Cash received'+(st.advanceReceivedCash>0.005?' · incl. advance received '+ggM(st.advanceReceivedCash):''),amount:st.cashCollections}
+  ];
+  var moneyOut=[
+    {label:'- Paid to Supplier',sub:'Refill paid in cash',amount:st.refillPaidCash},
+    {label:'- Expenses',sub:'All expense entries',amount:st.expensesTotal},
+    {label:'- Other Payments',sub:'No other cash payments',amount:0}
+  ];
+  var moneyInTotal=sumBy(moneyIn,function(x){return x.amount;});
+  var moneyOutTotal=sumBy(moneyOut,function(x){return x.amount;});
+  return {st:st,from:from,to:to,agg:order,cashRows:cashRows,couponRows:couponRows,
+    creditRows:creditRows,smallRows:smallOrder,expenseRows:expOrder,
+    supplierRows:supplierRows,oldCreditRows:oldCreditRows,couponSoldRows:csOrder,
+    saleEntries:saleEntries,
+    stock:{start:startStock,loaded:loaded,available:startStock+loaded,
+      delivered:st.bottlesDelivered,fullLeft:fullLeft,emptyBack:st.flow.emptyReturnedTotal},
+    moneyIn:moneyIn,moneyOut:moneyOut,moneyInTotal:moneyInTotal,moneyOutTotal:moneyOutTotal,
+    cashFromSales:cashFromSales,
+    smallQty:sumBy(smallOrder,function(x){return x.qty;}),
+    smallAmount:sumBy(smallOrder,function(x){return x.amount;})};
+}
+
+function ggSec(no,title,sub,right,rightSub,head,widths,align,rows,total,editRows){
+  return {no:no,title:title,sub:sub||'',right:right||'',rightSub:rightSub||'',
+    head:head,widths:widths,align:align,rows:rows,total:total||null,editRows:editRows||null};
+}
+function ggEmptyRow(cols,msg){ var r=[msg]; while(r.length<cols) r.push(''); return r; }
+function ggDailyPages(d,word){
+  var st=d.st, T=word; /* 'Today' ya 'Period' */
+  var cashAmt=sumBy(d.cashRows,function(a){return a.cashComp;});
+  var cashDel=sumBy(d.cashRows,function(a){return a.delCash;});
+  var cashEmpty=sumBy(d.cashRows,function(a){return a.emptyCash;});
+  var sec01=ggSec('01','Cash — Paid '+T,
+    d.cashRows.length+' customer'+(d.cashRows.length===1?'':'s')+' · money received',
+    ggM(cashAmt),ggPct(cashAmt,st.statementTotalSaleValue)+' of sales',
+    ['Customer','Del.','Empty','Rate','Amount'],[2.2,0.7,0.8,0.8,1.1],
+    ['left','right','right','right','right'],
+    d.cashRows.length?d.cashRows.map(function(a){
+      return [a.name,ggQty(a.delCash),ggQty(a.emptyCash),
+        ggN(a.delCash>0?a.cashComp/a.delCash:0),ggN(a.cashComp)];
+    }):[ggEmptyRow(5,'No cash sales')],
+    ['Total Cash',ggQty(cashDel),ggQty(cashEmpty),
+      ggN(cashDel>0?cashAmt/cashDel:0),'AED '+ggN(cashAmt)],
+    d.cashRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.cashIds)};}));
+  var cpnDel=sumBy(d.couponRows,function(a){return a.delCoupon;});
+  var cpnEmpty=sumBy(d.couponRows,function(a){return a.emptyCoupon;});
+  var cpnBefore=0,cpnRemain=0,cpnRemainVal=0;
+  var cpnRows=d.couponRows.map(function(a){
+    var remain=ggCouponsAt(a.cust,d.to);
+    var before=Math.max(0,remain-a.couponUsed+
+      sumBy((S.couponSales||[]).filter(function(x){return x.customerId===a.id&&inRange(x.date,d.from,d.to);}),
+        function(x){return num(x.paidQty)+num(x.freeQty);}));
+    var rate=a.couponUsed>0?a.couponVal/a.couponUsed:0;
+    cpnBefore+=before; cpnRemain+=remain; cpnRemainVal+=remain*rate;
+    return [a.name,a.area||'—',ggQty(a.delCoupon),ggQty(a.emptyCoupon),
+      String(before),String(a.couponUsed),String(remain),ggN(remain*rate),ggN(a.couponVal)];
+  });
+  var sec02=ggSec('02','Coupons Used '+T+' — Full Details',
+    d.couponRows.length+' customer'+(d.couponRows.length===1?'':'s')+' · no cash',
+    ggM(st.couponUsedValue),'coupon value used',
+    ['Customer Name','Area','Del.','Empty Ret.','Before','Used '+T,'Remain.','Remain. Value','Value Used'],
+    [1.9,1.2,0.9,0.9,0.9,0.8,0.95,0.95,1],
+    ['left','left','right','right','right','right','right','right','right'],
+    cpnRows.length?cpnRows:[ggEmptyRow(9,'No coupons used')],
+    ['TOTAL — '+d.couponRows.length+' Customers','',ggQty(cpnDel),ggQty(cpnEmpty),
+      String(cpnBefore),String(st.couponUsedCount),String(cpnRemain),ggN(cpnRemainVal),
+      'AED '+ggN(st.couponUsedValue)],
+    d.couponRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.couponIds)};}));
+  var crDel=sumBy(d.creditRows,function(a){return a.delCredit;});
+  var crEmpty=sumBy(d.creditRows,function(a){return a.emptyCredit;});
+  var crPrev=0,crNow=0;
+  var crRows=d.creditRows.map(function(a){
+    var prev=Math.max(0,ggBalanceBefore(a.cust,d.from));
+    var now=Math.max(0,ggBalanceAt(a.cust,d.to));
+    crPrev+=prev; crNow+=now;
+    return [a.name,a.area||'—',ggQty(a.delCredit),ggQty(a.emptyCredit),
+      ggN(a.rateQty>0?a.rateSum/a.rateQty:0),ggN(prev),ggN(a.credit),ggN(now)];
+  });
+  var sec03=ggSec('03','Credit — Pay Later — Full Details',
+    d.creditRows.length+' customer'+(d.creditRows.length===1?'':'s')+' · collect later',
+    ggM(st.creditBottle),'credit '+(T==='Today'?'today':'in period'),
+    ['Customer Name','Area','Bottles Del.','Empty Ret.','Rate','Previous Credit','Credit '+T,'Total Now'],
+    [1.9,1.2,0.9,0.9,0.85,1,0.95,1.05],
+    ['left','left','right','right','right','right','right','right'],
+    crRows.length?crRows:[ggEmptyRow(8,'No credit given')],
+    ['TOTAL — '+d.creditRows.length+' Customers','',ggQty(crDel),ggQty(crEmpty),
+      ggN(crDel>0?st.creditBottle/crDel:0),ggN(crPrev),ggN(st.creditBottle),'AED '+ggN(crNow)],
+    d.creditRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.creditIds)};}));
+  var sec04=ggSec('04','Small Bottles Sold','Separate Account — Not in Total / Cash',
+    ggM(d.smallAmount),'',
+    ['Size / Product','Qty Sold','Rate','Amount'],[2.2,1,0.9,1.1],
+    ['left','right','right','right'],
+    d.smallRows.length?d.smallRows.map(function(x){
+      return [x.name,String(x.qty),ggN(x.qty>0?x.amount/x.qty:0),ggN(x.amount)];
+    }):[ggEmptyRow(4,'No small bottles sold')],
+    ['Total Sold',String(d.smallQty),'','AED '+ggN(d.smallAmount)],
+    d.smallRows.map(function(x){return {label:x.name,entries:x.ids.map(function(id){
+      var r=(S.smallSales||[]).find(function(y){return y.id===id;});
+      return r?{kind:'smallSale',id:id,customerId:r.customerId||'',
+        label:(r.productName||'Small Bottle')+' · '+fmtDate(r.date),
+        sub:r.qty+' × '+money(r.rate)+' = '+money(r.total)+' · '+(r.payMode||'Cash')+
+          (r.name?' · '+r.name:'')}:null;
+    }).filter(Boolean)};}));
+  var supplierBalance=sumBy(d.supplierRows,function(a){return a.before+a.newBill-a.paid;});
+  var sec05={type:'stock',no:'05',title:'Bottles — Loading & Stock',
+    sub:'Opening + Loaded - Delivered = Full Left',
+    right:d.stock.fullLeft+' FULL LEFT',rightSub:d.stock.emptyBack+' empty back',
+    stock:d.stock};
+  var sec06=ggSec('06','Expenses — Money Spent','Paid '+(T==='Today'?'today':'in period'),
+    ggM(st.expensesTotal),'',
+    ['Expense','Method','Amount'],[2.6,1.2,1.1],['left','right','right'],
+    d.expenseRows.length?d.expenseRows.map(function(e){
+      return [e.name,e.method,ggN(e.amount)];
+    }):[ggEmptyRow(3,'No expenses')],
+    ['Total Expenses','','AED '+ggN(st.expensesTotal)],
+    d.expenseRows.map(function(e){return {label:e.name,entries:e.ids.map(function(id){
+      var r=(S.expenses||[]).find(function(y){return y.id===id;});
+      return r?{kind:'expense',id:id,label:(r.category||'Expense')+' · '+fmtDate(r.date),
+        sub:money(r.amount)+' · '+(r.method||'Cash')+(r.paidTo?' · '+r.paidTo:'')}:null;
+    }).filter(Boolean)};}));
+  var supBefore=sumBy(d.supplierRows,function(a){return a.before;});
+  var supNew=sumBy(d.supplierRows,function(a){return a.newBill;});
+  var supPaid=sumBy(d.supplierRows,function(a){return a.paid;});
+  var sec07=ggSec('07','Supplier — Money We Owe','Opening + New Bills - Paid = Balance',
+    ggM(supplierBalance),'still owed',
+    ['Supplier','Before','New Bill','Paid','Balance'],[2.2,1,1,1,1.1],
+    ['left','right','right','right','right'],
+    d.supplierRows.length?d.supplierRows.map(function(a){
+      return [a.name,ggN(a.before),'+'+ggN(a.newBill),'-'+ggN(a.paid),
+        ggN(a.before+a.newBill-a.paid)];
+    }):[ggEmptyRow(5,'No supplier balance')],
+    ['Total Still Owed',ggN(supBefore),'+'+ggN(supNew),'-'+ggN(supPaid),'AED '+ggN(supplierBalance)],
+    d.supplierRows.map(function(a){
+      var entries=a.purchaseIds.map(function(id){
+        var p=(S.purchases||[]).find(function(y){return y.id===id;});
+        return p?{kind:'purchase',id:id,supplierId:p.supplierId||'',
+          label:'Refill Bill · '+fmtDate(p.date),
+          sub:p.qty+' bottles · Bill '+money(p.total)+' · Paid '+money(purchasePaid(p))+
+            ' · Pending '+money(purchasePayable(p))}:null;
+      }).filter(Boolean);
+      a.payments.forEach(function(x){
+        if(x.pay.legacy||String(x.pay.id).indexOf('initial-')===0){
+          entries.push({kind:'legacyPayment',id:x.purchase.id,
+            label:'Company Payment · '+fmtDate(x.pay.date),
+            sub:money(x.pay.amount)+' · '+(x.pay.method||'Cash')+' · with refill bill'});
+        }else{
+          entries.push({kind:'supplierPayment',id:x.pay.id,
+            label:'Company Payment · '+fmtDate(x.pay.date),
+            sub:money(x.pay.amount)+' · '+(x.pay.method||'Cash')});
+        }
+      });
+      if(a.id) entries.push({kind:'supplier',id:a.id,label:'Edit Supplier — '+a.name,sub:'Name, phone, area'});
+      return {label:a.name,entries:entries};
+    }));
+  var ocOwed=0,ocStill=0;
+  var ocRows=d.oldCreditRows.map(function(a){
+    var owed=Math.max(0,ggBalanceBefore(a.cust,d.from));
+    var still=Math.max(0,owed-a.collectedAll);
+    ocOwed+=owed; ocStill+=still;
+    return [a.name,ggN(owed),'+'+ggN(a.collectedCash),ggN(still)];
+  });
+  var ocCollected=sumBy(d.oldCreditRows,function(a){return a.collectedCash;});
+  var sec08=ggSec('08','Old Credit Collected '+T,'Customer-wise · cash received',
+    ggM(ocCollected),'',
+    ['Customer','Owed Before','Collected','Still Owed'],[2.6,1.1,1.1,1.1],
+    ['left','right','right','right'],
+    ocRows.length?ocRows:[ggEmptyRow(4,'No old credit collected')],
+    ['Total Collected',ggN(ocOwed),'AED '+ggN(ocCollected),ggN(ocStill)],
+    d.oldCreditRows.map(function(a){return {label:a.name,entries:a.ids.map(function(id){
+      var r=(S.collections||[]).find(function(y){return y.id===id;});
+      return r?{kind:'collection',id:id,customerId:r.customerId||'',
+        label:'Money Taken · '+fmtDate(r.date),
+        sub:money(r.amount)+' · '+(r.mode||'Cash')+
+          (num(r.advanceReceived)>0.005?' · Advance received '+money(r.advanceReceived):'')}:null;
+    }).filter(Boolean)};}));
+  var csCoupons=sumBy(d.couponSoldRows,function(a){return a.coupons;});
+  var sec09=ggSec('09','Coupons Sold '+T,'Customer-wise · cash received',
+    ggM(st.couponCashSale),'',
+    ['Customer','Coupons','Rate','Received'],[2.6,1,0.9,1.1],
+    ['left','right','right','right'],
+    d.couponSoldRows.length?d.couponSoldRows.map(function(a){
+      return [a.name,String(a.coupons)+(a.free?' +'+a.free+' free':''),
+        ggN(a.received>0&&a.coupons>0?a.received/a.coupons:(a.coupons>0?a.rateSum/a.coupons:0)),
+        '+'+ggN(a.received)];
+    }):[ggEmptyRow(4,'No coupons sold')],
+    ['Total Sold',String(csCoupons),'','AED '+ggN(st.couponCashSale)],
+    d.couponSoldRows.map(function(a){return {label:a.name,entries:a.ids.map(function(id){
+      var r=(S.couponSales||[]).find(function(y){return y.id===id;});
+      return r?{kind:'couponSale',id:id,customerId:r.customerId||'',
+        label:'Coupon Book · '+fmtDate(r.date),
+        sub:r.paidQty+' paid'+(r.freeQty?' + '+r.freeQty+' free':'')+' @ '+money(r.rate)+
+          ' · '+money(r.total)+' · '+(r.payMode||'Cash')}:null;
+    }).filter(Boolean)};}));
+  var sec10=ggSec('10','Total Sales '+T,
+    ggN(cashAmt)+' + '+ggN(st.couponUsedValue)+' + '+ggN(st.creditBottle)+' = '+ggN(st.statementTotalSaleValue),
+    ggM(st.statementTotalSaleValue),'',
+    ['Sales Type','Bottles','Amount'],[2.4,1,1.2],['left','right','right'],
+    [['Cash Sales — Money received · '+ggPct(cashAmt,st.statementTotalSaleValue),ggQty(cashDel),ggN(cashAmt)],
+     ['Coupons Used — No cash · '+ggPct(st.couponUsedValue,st.statementTotalSaleValue),ggQty(cpnDel),ggN(st.couponUsedValue)],
+     ['Credit Sales — Pay later · '+ggPct(st.creditBottle,st.statementTotalSaleValue),ggQty(crDel),ggN(st.creditBottle)]],
+    ['Total Sales',String(st.bottlesDelivered),'AED '+ggN(st.statementTotalSaleValue)],null);
+  var sec11=ggSec('11','Money In — Cash Received','Cash in hand calculation, part 1',
+    ggM(d.moneyInTotal),'',['Received From','Amount'],[3,1.2],['left','right'],
+    d.moneyIn.map(function(x){return [x.label+' — '+x.sub,ggN(x.amount)];}),
+    ['Total Money In','AED '+ggN(d.moneyInTotal)],null);
+  var sec12=ggSec('12','Money Out — Cash Paid','Cash in hand calculation, part 2',
+    ggM(d.moneyOutTotal),'',['Paid For','Amount'],[3,1.2],['left','right'],
+    d.moneyOut.map(function(x){return [x.label+' — '+x.sub,ggN(x.amount)];}),
+    ['Total Money Out','AED '+ggN(d.moneyOutTotal)],null);
+  var cashBlock={type:'cashblock',no:'13',title:'Cash in Hand Now',
+    amount:st.statementCashInHand,
+    sub:ggN(d.moneyInTotal)+' money in - '+ggN(d.moneyOutTotal)+' money out',
+    check:'NOT COUNTED'};
+  var secCheck={type:'check',no:'13',title:'Cash Check — Final Reconciliation',
+    sub:'System cash vs counted cash',right:'NOT COUNTED',
+    system:st.statementCashInHand,counted:null};
+  return {
+    supplierBalance:supplierBalance,ocCollected:ocCollected,
+    pages:[
+      {label:'Page 1 — Customer-Wise Daily Delivery',
+       kpis:[
+         {k:'Total Sales '+T,v:'<small>AED</small> '+ggN(st.statementTotalSaleValue),s:''},
+         {k:'5-Gallon Delivered',v:st.bottlesDelivered+' <small>bottles</small>',s:''},
+         {k:'5-Gallon Average Rate',v:'<small>AED</small> '+ggN(st.averageRate),s:''},
+         {k:'Cash in Hand (Page 3)',v:'<small>AED</small> '+ggN(st.statementCashInHand),s:''}],
+       blocks:[{cls:'gg-c2',widths:[0.38,0.62],cols:[[sec01,sec04],[sec02,sec03]]}]},
+      {label:'Page 2 — Loading, Expenses & Supplier',
+       kpis:[
+         {k:'Full Bottles Left',v:d.stock.fullLeft+' <small>of '+d.stock.available+' '+(T==='Today'?'today':'in period')+'</small>',s:st.bottlesDelivered+' delivered'},
+         {k:'Empty Bottles Back',v:d.stock.emptyBack+' <small>bottles</small>',s:st.bottlesOutNow+' still with customers'},
+         {k:'Supplier Balance Owed',v:'<small>AED</small> '+ggN(supplierBalance),s:ggN(supBefore)+' before + '+ggN(supNew)+' bills - '+ggN(supPaid)+' paid'},
+         {k:'Expenses '+T,v:'<small>AED</small> '+ggN(st.expensesTotal),s:d.expenseRows.map(function(e){return e.name;}).slice(0,4).join(', ').toLowerCase()}],
+       blocks:[{widths:[1],cols:[[sec05]]},
+               {cls:'gg-c2',widths:[0.42,0.58],cols:[[sec06,sec08],[sec07,sec09]]}]},
+      {label:'Page 3 — Sales Value and Cash Closing',
+       kpis:[
+         {k:'Total Sales '+T,v:'<small>AED</small> '+ggN(st.statementTotalSaleValue),s:st.bottlesDelivered+' x 5-gallon bottles only'},
+         {k:'5-Gallon Average Rate',v:'<small>AED</small> '+ggN(st.averageRate),s:ggN(st.statementTotalSaleValue)+' / '+st.bottlesDelivered+' bottles (5-gallon only)'},
+         {k:'Cash in Hand',v:'<small>AED</small> '+ggN(st.statementCashInHand),s:ggN(d.moneyInTotal)+' in - '+ggN(d.moneyOutTotal)+' out'},
+         {k:'Cash Check',v:'NOT COUNTED',s:'No counted-cash record in app'}],
+       blocks:[{cls:'gg-c3',widths:[0.33,0.34,0.33],cols:[[sec10],[sec11],[sec12]]},
+               {cls:'gg-cb',widths:[0.38,0.62],cols:[[cashBlock],[secCheck]]}]}
+    ]};
+}
+
+function ggCloneSec(sec,no,title,sub){
+  var c={},k; for(k in sec) c[k]=sec[k];
+  if(no) c.no=no; if(title) c.title=title; if(sub!=null) c.sub=sub;
+  return c;
+}
+function ggMonthlyPages(d,m){
+  var st=d.st;
+  var daily=ggDailyPages(d,'Period');
+  var secStock=ggCloneSec(daily.pages[1].blocks[0].cols[0][0],'02');
+  var secExp=ggCloneSec(daily.pages[1].blocks[1].cols[0][0],'03','Expenses — Money Spent','Paid by cash in '+m.label);
+  var secOld=ggCloneSec(daily.pages[1].blocks[1].cols[0][1],'05','Old Credit Collected','Customer-wise · cash received in '+m.label);
+  var secSup=ggCloneSec(daily.pages[1].blocks[1].cols[1][0],'04');
+  var secCpnSold=ggCloneSec(daily.pages[1].blocks[1].cols[1][1],'06','Coupons Sold','Customer-wise · cash received in '+m.label);
+  var secTotal=ggCloneSec(daily.pages[2].blocks[0].cols[0][0],'08','Total Sales');
+  var secIn=ggCloneSec(daily.pages[2].blocks[0].cols[1][0],'10');
+  var secOut=ggCloneSec(daily.pages[2].blocks[0].cols[2][0],'11','Money Out — Cash Paid');
+  var cashBlock=ggCloneSec(daily.pages[2].blocks[1].cols[0][0],'13','Cash in Hand — Month End');
+  var secCheck=daily.pages[2].blocks[1].cols[1][0];
+  /* --- customer-wise monthly account --- */
+  var collBy={};
+  (S.collections||[]).filter(function(x){return inRange(x.date||'',d.from,d.to);})
+    .forEach(function(x){
+      var due=x.dueCleared!=null?num(x.dueCleared):Math.max(0,num(x.amount)-num(x.advanceReceived));
+      collBy[x.customerId]=(collBy[x.customerId]||0)+due;
+    });
+  var rowsAgg=d.agg.slice();
+  var seen={}; rowsAgg.forEach(function(a){seen[a.id]=1;});
+  (S.customers||[]).forEach(function(c){
+    if(c.deleted||seen[c.id]) return;
+    var prev=ggBalanceBefore(c,d.from), now=ggBalanceAt(c,d.to);
+    if(Math.abs(prev)>0.005||Math.abs(now)>0.005||(collBy[c.id]||0)>0.005){
+      rowsAgg.push({id:c.id,cust:c,name:c.name,area:c.area||'',del:0,empty:0,cashComp:0,
+        couponVal:0,credit:0,saleIds:[]});
+    }
+  });
+  rowsAgg.sort(function(x,y){return y.del-x.del||String(x.name).localeCompare(String(y.name));});
+  var tDel=0,tEmpty=0,tCash=0,tCpn=0,tCredit=0,tPrev=0,tColl=0,tNow=0;
+  var custRows=rowsAgg.map(function(a){
+    var prev=a.cust?Math.max(0,ggBalanceBefore(a.cust,d.from)):0;
+    var now=a.cust?Math.max(0,ggBalanceAt(a.cust,d.to)):0;
+    var coll=collBy[a.id]||0;
+    tDel+=a.del; tEmpty+=a.empty; tCash+=a.cashComp; tCpn+=a.couponVal;
+    tCredit+=a.credit; tPrev+=prev; tColl+=coll; tNow+=now;
+    return [a.name,a.area||'—',String(a.del),String(a.empty),ggN(a.cashComp),
+      ggN(a.couponVal),ggN(a.credit),ggN(prev),ggN(coll),ggN(now)];
+  });
+  var sec01=ggSec('01','Customer-Wise Monthly Account',
+    rowsAgg.length+' customers · '+m.label+' · Balance Now = Previous + Credit Taken - Collected',
+    ggM(st.statementTotalSaleValue),st.bottlesDelivered+' bottles delivered',
+    ['Customer','Area','Bottles Del.','Empty Ret.','Cash Paid','Coupons Used','Credit Taken','Prev. Balance','Collected','Balance Now'],
+    [2,1.4,0.85,0.85,1,1,1,1,1,1.05],
+    ['left','left','right','right','right','right','right','right','right','right'],
+    custRows.length?custRows:[ggEmptyRow(10,'No customers')],
+    ['TOTAL — '+rowsAgg.length+' Customers','',String(tDel),String(tEmpty),ggN(tCash),
+      ggN(tCpn),ggN(tCredit),ggN(tPrev),ggN(tColl),'AED '+ggN(tNow)],
+    rowsAgg.map(function(a){
+      var entries=d.saleEntries(a.saleIds||[]);
+      (S.collections||[]).filter(function(x){return x.customerId===a.id&&inRange(x.date||'',d.from,d.to);})
+        .forEach(function(r){
+          entries.push({kind:'collection',id:r.id,customerId:r.customerId||'',
+            label:'Money Taken · '+fmtDate(r.date),
+            sub:money(r.amount)+' · '+(r.mode||'Cash')+
+              (num(r.advanceReceived)>0.005?' · Advance received '+money(r.advanceReceived):'')});
+        });
+      if(a.id) entries.push({kind:'customer',id:a.id,label:'Edit Customer — '+a.name,sub:'Name, area, rate, phone'});
+      return {label:a.name,entries:entries};
+    }));
+  var cashBottles=sumBy(d.agg,function(a){return a.delCash;});
+  var cpnBottles=sumBy(d.agg,function(a){return a.delCoupon;});
+  var crBottles=sumBy(d.agg,function(a){return a.delCredit;});
+  var kpiRow2=[
+    {k:'Cash Sales',v:'<small>AED</small> '+ggN(tCash),s:ggQty(cashBottles)+' bottles · '+ggPct(tCash,st.statementTotalSaleValue)+' of sales'},
+    {k:'Coupons Used',v:'<small>AED</small> '+ggN(tCpn),s:st.couponUsedCount+' coupons · '+ggQty(cpnBottles)+' bottles · '+ggPct(tCpn,st.statementTotalSaleValue)+' of sales'},
+    {k:'Credit Sales',v:'<small>AED</small> '+ggN(tCredit),s:ggQty(crBottles)+' bottles · '+ggPct(tCredit,st.statementTotalSaleValue)+' of sales'},
+    {k:'Small Bottles — Separate',v:'<small>AED</small> '+ggN(d.smallAmount),s:d.smallQty+' sold · not in total / cash'}];
+  /* --- outstanding at month end --- */
+  var oldStill=0;
+  d.oldCreditRows.forEach(function(a){
+    oldStill+=Math.max(0,Math.max(0,ggBalanceBefore(a.cust,d.from))-a.collectedAll);
+  });
+  var cpnRemainQty=0,cpnRemainVal=0;
+  (S.customers||[]).forEach(function(c){
+    if(c.deleted) return;
+    var q=ggCouponsAt(c,d.to); cpnRemainQty+=q;
+  });
+  var avgCpnRate=st.couponUsedCount>0?st.couponUsedValue/st.couponUsedCount:0;
+  cpnRemainVal=cpnRemainQty*avgCpnRate;
+  var sec07=ggSec('07','Outstanding at Month End','Credit to collect and coupons with customers',
+    ggM(oldStill+st.creditBottle),'credit outstanding',
+    ['Item','Qty','Amount'],[3,1.2,1.2],['left','right','right'],
+    [['Old Credit Still Owed','—',ggN(oldStill)],
+     ['Credit Sales — '+m.label,ggQty(crBottles)+' bottles',ggN(st.creditBottle)],
+     ['Coupons Remaining with Customers',cpnRemainQty+' coupons',ggN(cpnRemainVal)]],
+    ['Total Credit Outstanding','','AED '+ggN(oldStill+st.creditBottle)],null);
+  /* --- week-wise --- */
+  var weeks=[{label:'Week 1',from:1,to:7,bottles:0,amount:0,days:0},
+             {label:'Week 2',from:8,to:14,bottles:0,amount:0,days:0},
+             {label:'Week 3',from:15,to:21,bottles:0,amount:0,days:0},
+             {label:'Week 4',from:22,to:31,bottles:0,amount:0,days:0}];
+  m.days.forEach(function(day){
+    var dn=parseInt(day.date.slice(8,10),10);
+    var w=weeks[dn<=7?0:dn<=14?1:dn<=21?2:3];
+    w.bottles+=day.bottlesDelivered; w.amount+=day.statementTotalSaleValue; w.days++;
+  });
+  var sec09=ggSec('09','Week-Wise Sales',m.days.length+' days',ggM(st.statementTotalSaleValue),'',
+    ['Week','Bottles','Total'],[2.2,1,1.2],['left','right','right'],
+    weeks.filter(function(w){return w.days>0;}).map(function(w){
+      return [w.label+' ('+w.days+' days)',String(w.bottles),ggN(w.amount)];
+    }),
+    ['Total',String(st.bottlesDelivered),'AED '+ggN(st.statementTotalSaleValue)],null);
+  /* --- area-wise --- */
+  var areaMap={},areaOrder=[];
+  d.agg.forEach(function(a){
+    var area=a.area||'No Area';
+    if(!areaMap[area]){ areaMap[area]={area:area,bottles:0,amount:0}; areaOrder.push(areaMap[area]); }
+    areaMap[area].bottles+=a.del;
+    areaMap[area].amount+=a.cashComp+a.couponVal+a.credit;
+  });
+  areaOrder.sort(function(x,y){return y.amount-x.amount;});
+  var sec12=ggSec('12','Area-Wise Sales','Bottles and amount by area',
+    ggM(st.statementTotalSaleValue),'',
+    ['Area','Bottles','Amount'],[2.4,1,1.2],['left','right','right'],
+    areaOrder.length?areaOrder.map(function(a){
+      return [a.area+' ('+ggPct(a.amount,st.statementTotalSaleValue)+')',String(a.bottles),ggN(a.amount)];
+    }):[ggEmptyRow(3,'No sales')],
+    ['Total',String(st.bottlesDelivered),'AED '+ggN(st.statementTotalSaleValue)],null);
+  var emptyBack=st.flow.emptyReturnedTotal;
+  return {pages:[
+    {label:'Page 1 — Customer-Wise Monthly Account',
+     kpis:[
+       {k:'Total Sales — '+m.label,v:'<small>AED</small> '+ggN(st.statementTotalSaleValue),s:m.days.length+' days · 5-gallon only'},
+       {k:'5-Gallon Delivered',v:st.bottlesDelivered+' <small>bottles</small>',s:emptyBack+' empty returned'},
+       {k:'5-Gallon Average Rate',v:'<small>AED</small> '+ggN(st.averageRate),s:ggN(st.statementTotalSaleValue)+' / '+st.bottlesDelivered+' bottles'},
+       {k:'Cash in Hand (Page 3)',v:'<small>AED</small> '+ggN(st.statementCashInHand),s:'Cash check: not counted'}],
+     blocks:[{widths:[1],cols:[[sec01]]}],kpiRow2:kpiRow2},
+    {label:'Page 2 — Loading, Expenses & Supplier',
+     kpis:[
+       {k:'Full Bottles Left',v:d.stock.fullLeft+' <small>bottles</small>',s:'Month-end stock'},
+       {k:'Empty Bottles Back',v:emptyBack+' <small>bottles</small>',s:st.bottlesOutNow+' still with customers'},
+       {k:'Supplier Balance Owed',v:'<small>AED</small> '+ggN(daily.supplierBalance),s:''},
+       {k:'Expenses — '+m.label,v:'<small>AED</small> '+ggN(st.expensesTotal),s:d.expenseRows.map(function(e){return e.name;}).slice(0,4).join(', ').toLowerCase()}],
+     blocks:[{widths:[1],cols:[[secStock]]},
+             {cls:'gg-c2',widths:[0.46,0.54],cols:[[secExp,secOld],[secSup,secCpnSold,sec07]]}]},
+    {label:'Page 3 — Sales Value and Cash Closing',
+     kpis:[
+       {k:'Total Sales — '+m.label,v:'<small>AED</small> '+ggN(st.statementTotalSaleValue),s:st.bottlesDelivered+' x 5-gallon bottles only'},
+       {k:'5-Gallon Average Rate',v:'<small>AED</small> '+ggN(st.averageRate),s:ggN(st.statementTotalSaleValue)+' / '+st.bottlesDelivered+' bottles'},
+       {k:'Cash in Hand',v:'<small>AED</small> '+ggN(st.statementCashInHand),s:ggN(d.moneyInTotal)+' in - '+ggN(d.moneyOutTotal)+' out'},
+       {k:'Cash Check',v:'NOT COUNTED',s:'No counted-cash record in app'}],
+     blocks:[{cls:'gg-c3',widths:[0.33,0.34,0.33],cols:[[secTotal,sec09],[secIn],[secOut,sec12]]},
+             {cls:'gg-cb',widths:[0.38,0.62],cols:[[cashBlock],[secCheck]]}]}
+  ]};
+}
+
+function ggLogoImg(){
+  var img=document.querySelector('header.topbar .logo');
+  return img&&img.src?'<img class="gg-logo" src="'+img.src+'" alt="" />'
+    :'<span class="gg-logo" aria-hidden="true"></span>';
+}
+function ggHeadHtml(info,pageLabel){
+  return '<div class="gg-head">'+ggLogoImg()+
+    '<div class="gg-htx"><div class="gg-biz">'+esc(info.business)+' Drinking Water <span>— '+esc(info.title)+'</span></div>'+
+    '<div class="gg-page">'+esc(pageLabel)+'</div></div>'+
+    '<div class="gg-meta">'+esc(info.dateLabel)+' <b>'+esc(info.dateValue)+'</b> · Report No <b>'+esc(info.reportNo)+'</b> · All amounts in AED</div></div>'+
+    '<div class="gg-rule"></div>';
+}
+function ggKpisHtml(kpis){
+  return '<div class="gg-kpis">'+kpis.map(function(x){
+    return '<div class="gg-kpi"><span class="k">'+esc(x.k)+'</span><span class="v">'+x.v+'</span>'+
+      (x.s?'<span class="s">'+esc(x.s)+'</span>':'')+'</div>';
+  }).join('')+'</div>';
+}
+function ggSecHeadHtml(sec){
+  return '<div class="gg-sec-head"><span class="no">'+esc(sec.no)+'</span>'+
+    '<span class="tt"><span class="t">'+esc(sec.title)+'</span>'+
+    (sec.sub?'<span class="s">'+esc(sec.sub)+'</span>':'')+'</span>'+
+    (sec.right?'<span class="r"><b>'+esc(sec.right)+'</b>'+
+      (sec.rightSub?'<span>'+esc(sec.rightSub)+'</span>':'')+'</span>':'')+'</div>';
+}
+function ggSectionHtml(sec){
+  if(sec.type==='stock'){
+    var s=sec.stock;
+    function cell(n,l,gold){ return '<span class="cell"><span class="n'+(gold?' gold':'')+'">'+n+'</span><span class="l">'+l+'</span></span>'; }
+    return '<div class="gg-sec">'+ggSecHeadHtml(sec)+'<div class="gg-stock">'+
+      cell(s.start,'Start Stock')+'<span class="op">+</span>'+
+      cell(s.loaded,'Loaded')+'<span class="op">=</span>'+
+      cell(s.available,'Total Available')+'<span class="op">-</span>'+
+      cell(s.delivered,'Delivered')+'<span class="op">=</span>'+
+      cell(s.fullLeft,s.fullLeft+' Full Left · '+s.emptyBack+' Empty Back',true)+
+      '</div></div>';
+  }
+  if(sec.type==='cashblock'){
+    return '<div class="gg-cashblock"><div class="k">'+esc(sec.no)+' · '+esc(sec.title)+'</div>'+
+      '<div class="v">AED '+ggN(sec.amount)+' <small>'+esc(sec.check)+'</small></div>'+
+      '<div class="s">'+esc(sec.sub)+'</div></div>';
+  }
+  if(sec.type==='check'){
+    return '<div class="gg-sec">'+ggSecHeadHtml(sec)+
+      '<div class="gg-twrap"><table style="min-width:300px"><colgroup><col style="width:72%" /><col style="width:28%" /></colgroup><tbody>'+
+      '<tr class="alt"><td><b>Cash as per System</b> (calculated closing cash)</td><td><b>'+ggN(sec.system)+'</b></td></tr>'+
+      '<tr><td><b>Cash Counted by Hand</b> (at closing)</td><td>Not counted</td></tr>'+
+      '<tr class="alt"><td><b>Difference</b> (counted - system)</td><td>—</td></tr>'+
+      '</tbody></table></div></div>';
+  }
+  var hasEdit=sec.editRows&&sec.editRows.some(function(r){return r&&r.entries&&r.entries.length;});
+  var head='<tr>'+sec.head.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+
+    (hasEdit?'<th></th>':'')+'</tr>';
+  var body=sec.rows.map(function(row,i){
+    var editCell='';
+    if(hasEdit){
+      var er=sec.editRows[i];
+      if(er&&er.entries&&er.entries.length){
+        var idx=ggEntryStore.length;
+        ggEntryStore.push(er);
+        editCell='<td><button type="button" class="gg-edit-btn" onclick="ggShowEntries('+idx+')" '+
+          'aria-label="Edit or delete entries for '+esc(er.label)+'">✎ Edit</button></td>';
+      }else editCell='<td></td>';
+    }
+    return '<tr'+(i%2===0?' class="alt"':'')+'>'+row.map(function(cell,ci){
+      return '<td>'+(ci===0?'<b>'+esc(cell)+'</b>':esc(cell))+'</td>';
+    }).join('')+editCell+'</tr>';
+  }).join('');
+  var total=sec.total?'<tr class="gg-total">'+sec.total.map(function(cell){
+    return '<td>'+esc(cell)+'</td>';
+  }).join('')+(hasEdit?'<td></td>':'')+'</tr>':'';
+  /* Px column widths: table keeps a readable min-width and scrolls
+     sideways inside .gg-twrap on phone instead of squeezing/overlapping. */
+  var colPx=sec.widths.map(function(w,i){
+    return i===0?Math.min(200,Math.max(148,Math.round(w*74)))
+                 :Math.max(74,Math.round(w*74));
+  });
+  if(hasEdit) colPx.push(78);
+  var tableMin=colPx.reduce(function(a,b){return a+b;},0);
+  var cols='<colgroup>'+colPx.map(function(w){
+    return '<col style="width:'+w+'px" />';
+  }).join('')+'</colgroup>';
+  return '<div class="gg-sec">'+ggSecHeadHtml(sec)+
+    '<div class="gg-twrap"><table style="min-width:'+tableMin+'px">'+cols+
+    '<thead>'+head+'</thead><tbody>'+body+total+'</tbody></table></div></div>';
+}
+function ggReportHtml(info,pages){
+  ggEntryStore=[];
+  return pages.map(function(page){
+    var html='<div class="gg-report">'+ggHeadHtml(info,page.label)+ggKpisHtml(page.kpis);
+    page.blocks.forEach(function(block){
+      /* Stacked full-width in section-number order (01,02,03...),
+         not PDF column order (01,04,02,03). PDF layout unchanged. */
+      var secs=[];
+      block.cols.forEach(function(col){ col.forEach(function(sec){ secs.push(sec); }); });
+      secs.sort(function(a,b){ return (parseInt(a.no,10)||0)-(parseInt(b.no,10)||0); });
+      html+='<div class="gg-cols">'+secs.map(ggSectionHtml).join('')+'</div>';
+    });
+    if(page.kpiRow2) html+=ggKpisHtml(page.kpiRow2);
+    return html+'</div>';
+  }).join('');
+}
+function ggActionsHtml(pdfFn,waHref){
+  return '<div class="gg-actions">'+
+    '<button type="button" class="btn gg-pdf" onclick="'+pdfFn+'">'+icon('pdf')+'Download PDF</button>'+
+    '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(waHref)+'">'+icon('whatsapp')+'WhatsApp</a></div>';
+}
+/* Row Edit: us customer / entry ki list, purane Edit/Delete form.
+   Wapas report par aane ke liye Back button har sheet me lag jata
+   hai; sheet band ho to report khud fresh totals ke saath khul
+   jata hai. */
+function ggWatchSheet(){
+  if(ggWatching) return; ggWatching=true;
+  var root=document.getElementById('sheet-root');
+  if(!root||typeof MutationObserver==='undefined') return;
+  new MutationObserver(function(){
+    if(!ggReturn) return;
+    var sheet=root.querySelector('.sheet');
+    if(!sheet){
+      var back=ggReturn; ggReturn=null;
+      if(back==='monthly') showMonthlyAccount(); else showDailyClosing();
+      return;
+    }
+    if(sheet.querySelector('.gg-report')||sheet.querySelector('.gg-back-btn')||sheet.innerHTML.indexOf('Back to Report')>=0) return;
+    var btn=document.createElement('button');
+    btn.type='button'; btn.className='gg-back-btn'; btn.textContent='← Back to Report';
+    btn.onclick=function(){
+      var back=ggReturn; ggReturn=null;
+      if(back==='monthly') showMonthlyAccount(); else showDailyClosing();
+    };
+    sheet.appendChild(btn);
+  }).observe(root,{childList:true,subtree:true});
+}
+function ggEntryButtons(e){
+  var id=String(e.id).replace(/'/g,'');
+  var cust=String(e.customerId||'').replace(/'/g,'');
+  var sup=String(e.supplierId||'').replace(/'/g,'');
+  function btn(cls,label,fn){
+    return '<button type="button" class="btn '+cls+'" onclick="'+fn+'">'+label+'</button>';
+  }
+  if(e.kind==='sale') return btn('magenta','✎ Edit Bill',"editSaleForm('"+id+"')")+
+    btn('danger','Delete',"deleteRecord('sale','"+id+"')");
+  if(e.kind==='expense') return btn('magenta','✎ Edit',"expenseForm('"+id+"')")+
+    btn('danger','Delete',"deleteRecord('expense','"+id+"')");
+  if(e.kind==='couponSale') return btn('magenta','+ Issue Coupons',"couponForm('"+cust+"')")+
+    btn('danger','Delete Entry',"deleteCouponEntry('"+id+"')");
+  if(e.kind==='collection') return btn('magenta','+ Take Money',"collectionFormFull('"+cust+"')")+
+    btn('danger','Delete',"deleteRecord('collection','"+id+"')");
+  if(e.kind==='smallSale') return btn('magenta','+ New Sale',"smallBottleForm('sale','"+cust+"')")+
+    btn('danger','Delete',"deleteSmallBottle('sale','"+id+"')");
+  if(e.kind==='purchase') return btn('magenta','Pay Company',"payCompanyForm('"+id+"')")+
+    btn('ghost','+ New Refill',"purchaseForm('"+sup+"')")+
+    btn('danger','Delete Bill',"deleteRecord('purchase','"+id+"')");
+  if(e.kind==='supplierPayment') return btn('danger','Delete Payment',"deleteSupplierPayment('"+id+"')");
+  if(e.kind==='legacyPayment') return btn('danger','Delete Payment',"deleteLegacySupplierPayment('"+id+"')");
+  if(e.kind==='supplier') return btn('magenta','✎ Edit Supplier',"supplierForm('"+id+"')");
+  if(e.kind==='customer') return btn('magenta','✎ Edit Customer',"customerForm('"+id+"')");
+  return '';
+}
+function ggShowEntries(idx){
+  var er=ggEntryStore[idx]; if(!er) return;
+  ggWatchSheet();
+  openSheet('<h2>'+esc(er.label)+'</h2>'+
+    '<div class="sub">Edit / Delete — entry chunein. Kaam ke baad Back to Report dabayein, totals khud fresh ho jayenge.</div>'+
+    er.entries.map(function(e){
+      return '<div class="gg-entry"><span class="tx"><span class="t">'+esc(e.label)+'</span>'+
+        '<span class="s">'+esc(e.sub||'')+'</span></span>'+
+        '<span class="btns">'+ggEntryButtons(e)+'</span></div>';
+    }).join('')+
+    '<button type="button" class="btn ghost block" style="min-height:50px" onclick="closeSheet()">← Back to Report</button>');
+}
+
+/* Green + Gold report PDF: 3 page A4 landscape, PDF demo jaisa.
+   Zyada rows hon to continuation page khud ban jata hai. Baaki
+   saari PDFs purane buildPdf par hi rehti hain. */
+function ggBuildReportPdf(info,pages,logo){
+  var W=842,H=595,M=36,CW=W-M*2;
+  var GREEN='#063B2E',GREEN2='#0A5C46',GOLD='#C9A227',GOLDL='#E8C766',GOLDD='#9A7B1E',
+      INK='#17352E',MUTED='#62706C',ALT='#EDF5EE',KPIBG='#E7F2E9',GRID='#DCC691',WHITE='#FFFFFF';
+  function rgb(hex){ var n=parseInt(hex.slice(1),16);
+    return (((n>>16)&255)/255).toFixed(3)+' '+(((n>>8)&255)/255).toFixed(3)+' '+((n&255)/255).toFixed(3); }
+  function Y(yy){ return (H-yy).toFixed(1); }
+  /* Helvetica widths (avg per char class) — fit check ke liye */
+  function textW(s,size,bold){
+    var w=0,str=String(s==null?'':s);
+    for(var i=0;i<str.length;i++){
+      var ch=str[i];
+      if('ilj.,:;|! '.indexOf(ch)>=0) w+=0.28;
+      else if('mwMW'.indexOf(ch)>=0) w+=0.86;
+      else if(ch>='A'&&ch<='Z') w+=0.68;
+      else if(ch>='0'&&ch<='9') w+=0.556;
+      else w+=0.52;
+    }
+    return w*size*(bold?1.04:1);
+  }
+  function fitSize(s,maxW,size,bold,minSize){
+    var w=textW(s,size,bold);
+    if(w<=maxW) return size;
+    return Math.max(minSize||5.5,Math.floor(size*maxW/w*10)/10);
+  }
+  function wrap(s,maxW,size,bold){
+    var str=String(s==null?'':s).replace(/\s+/g,' ').trim();
+    if(!str) return [''];
+    var lines=[],cur='';
+    str.split(' ').forEach(function(word){
+      var trial=cur?cur+' '+word:word;
+      if(textW(trial,size,bold)<=maxW){ cur=trial; return; }
+      if(cur){ lines.push(cur); cur=''; }
+      while(word.length>1&&textW(word,size,bold)>maxW){
+        var n=1;
+        while(n<word.length&&textW(word.slice(0,n+1),size,bold)<=maxW) n++;
+        lines.push(word.slice(0,n)); word=word.slice(n);
+      }
+      cur=word;
+    });
+    if(cur||!lines.length) lines.push(cur);
+    return lines;
+  }
+  var ops=[], stretch=1;
+  function text(x,yy,s,size,bold,color,align,tracking){
+    var w=textW(s,size,bold)+(tracking||0)*String(s).length;
+    var tx=align==='right'?x-w:align==='center'?x-w/2:x;
+    ops.push(rgb(color||INK)+' rg BT /'+(bold?'F2':'F1')+' '+size+' Tf '+(tracking||0).toFixed(2)+
+      ' Tc '+tx.toFixed(1)+' '+Y(yy)+' Td ('+pdfText(s)+') Tj ET');
+  }
+  function rect(x,yy,w,h,color){
+    ops.push(rgb(color)+' rg '+x.toFixed(1)+' '+Y(yy+h)+' '+w.toFixed(1)+' '+h.toFixed(1)+' re f');
+  }
+  function line(x1,y1,x2,y2,color,width){
+    ops.push(rgb(color||GRID)+' RG '+(width||0.7)+' w '+x1.toFixed(1)+' '+Y(y1)+
+      ' m '+x2.toFixed(1)+' '+Y(y2)+' l S');
+  }
+  function goldBar(x,yy,w,h){
+    var stops=[[184,134,11],[227,197,101],[246,226,122],[212,175,55],[232,199,102]];
+    var seg=28,sw=w/seg;
+    for(var i=0;i<seg;i++){
+      var t=i/(seg-1)*4,lo=Math.min(3,Math.floor(t)),f=t-lo;
+      var c=[0,1,2].map(function(k){return Math.round(stops[lo][k]+(stops[lo+1][k]-stops[lo][k])*f);});
+      ops.push((c[0]/255).toFixed(3)+' '+(c[1]/255).toFixed(3)+' '+(c[2]/255).toFixed(3)+
+        ' rg '+(x+i*sw).toFixed(1)+' '+Y(yy+h)+' '+(sw+0.6).toFixed(1)+' '+h.toFixed(1)+' re f');
+    }
+  }
+  function header(pageLabel){
+    rect(0,0,W,H,WHITE);
+    if(logo){
+      ops.push('q 34 0 0 34 '+M+' '+Y(64)+' cm /Im1 Do Q');
+      ops.push(rgb(GOLD)+' RG 1.4 w '+M+' '+Y(64)+' 34 34 re S');
+    }else rect(M,30,34,34,GREEN);
+    var biz=info.business+' Drinking Water — '+info.title;
+    text(M+42,44,biz,fitSize(biz,470,14,true,9),true,GREEN);
+    text(M+42,58,pageLabel.toUpperCase(),8,true,GOLDD,'left',1.4);
+    var meta=info.dateLabel+' '+info.dateValue+'  ·  Report No '+info.reportNo+'  ·  All amounts in AED';
+    text(W-M,52,meta,fitSize(meta,330,9,false,7),false,MUTED,'right');
+    line(M,68,W-M,68,GREEN,2.2);
+    line(M,71.5,W-M,71.5,GOLD,0.9);
+    return 80;
+  }
+  function kpiRow(kpis,y){
+    var gap=10,kw=(CW-gap*3)/4,ks=Math.min(stretch,1.35),kh=50*ks;
+    kpis.forEach(function(x,i){
+      var kx=M+i*(kw+gap);
+      rect(kx,y,kw,kh,KPIBG);
+      rect(kx,y,kw,3.5,GOLD);
+      ops.push(rgb('#CFE3D4')+' RG 0.7 w '+kx.toFixed(1)+' '+Y(y+kh)+' '+kw.toFixed(1)+' '+kh+' re S');
+      var label=String(x.k).toUpperCase();
+      text(kx+10,y+16,label,fitSize(label,kw-18,8,true,6),true,GOLDD,'left',0.7);
+      var val=String(x.v).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+      text(kx+10,y+35*ks,val,fitSize(val,kw-18,17,true,10),true,GREEN);
+      if(x.s) text(kx+10,y+46*ks,String(x.s),fitSize(x.s,kw-18,7.5,false,6),false,MUTED);
+    });
+    return y+kh+10;
+  }
+  function secHead(sec,x,y,w){
+    goldBar(x,y,w,27);
+    line(x,y+27,x+w,y+27,GREEN,2);
+    text(x+9,y+18,sec.no,12,true,GREEN);
+    var rightW=sec.right?textW(sec.right,11,true)+14:0;
+    var title=String(sec.title).toUpperCase();
+    text(x+34,y+13,title,fitSize(title,w-44-rightW,10.5,true,7.5),true,GREEN);
+    if(sec.sub) text(x+34,y+23.5,sec.sub,fitSize(sec.sub,w-44-rightW,7.5,false,6),false,GREEN);
+    if(sec.right){
+      text(x+w-9,y+13,sec.right,11,true,GREEN,'right');
+      if(sec.rightSub) text(x+w-9,y+23.5,sec.rightSub,7.5,false,GREEN,'right');
+    }
+    return y+27;
+  }
+  function colGeom(sec,x,w){
+    var sum=sec.widths.reduce(function(a,b){return a+b;},0),cx=[],cw=[],cur=x;
+    sec.widths.forEach(function(f,i){ cw[i]=w*f/sum; cx[i]=cur; cur+=cw[i]; });
+    return {cx:cx,cw:cw};
+  }
+  function rowLines(sec,row,g){
+    return row.map(function(cell,i){
+      var size=sec.head.length>=9?7.5:8.5;
+      return wrap(cell,g.cw[i]-10,size,i===0);
+    });
+  }
+  function headH(sec,w){
+    var g=colGeom(sec,0,w),max=1;
+    sec.head.forEach(function(h,i){
+      max=Math.max(max,Math.min(2,wrap(String(h).toUpperCase(),g.cw[i]-10,7.5,true).length));
+    });
+    return max*8+7;
+  }
+  function rowH(sec,row,g){
+    var max=1;
+    rowLines(sec,row,g).forEach(function(l){max=Math.max(max,l.length);});
+    return Math.max(12.8,max*9.5+4)*stretch;
+  }
+  function secHeight(sec,w){
+    if(sec.type==='stock') return 27+52*Math.min(stretch,1.4)+8;
+    if(sec.type==='cashblock') return 66*Math.min(stretch,1.3)+8;
+    if(sec.type==='check') return 27+30+8;
+    var g=colGeom(sec,0,w),h=27+headH(sec,w);
+    sec.rows.forEach(function(r){h+=rowH(sec,r,g);});
+    if(sec.total) h+=16;
+    return h+8;
+  }
+  function drawSection(sec,x,y,w){
+    if(sec.type==='stock'){
+      var yy=secHead(sec,x,y,w),s=sec.stock;
+      var cells=[[s.start,'START STOCK'],['+',''],[s.loaded,'LOADED'],['=',''],
+        [s.available,'TOTAL AVAILABLE'],['-',''],[s.delivered,'DELIVERED'],['=',''],
+        [s.fullLeft,'FULL LEFT · '+s.emptyBack+' EMPTY BACK']];
+      var cw=w/cells.length;
+      cells.forEach(function(c,i){
+        var cx=x+cw*(i+0.5);
+        if(c[1]===''){ text(cx,yy+30,c[0],15,true,GOLD,'center'); }
+        else{
+          text(cx,yy+30,String(c[0]),24,true,i===cells.length-1?GOLDD:GREEN,'center');
+          var lab=c[1];
+          wrap(lab,cw-4,7.5,true).forEach(function(ln,li){
+            text(cx,yy+42+li*9,ln,7.5,true,MUTED,'center',0.6);
+          });
+        }
+      });
+      return yy+52*Math.min(stretch,1.4)+8;
+    }
+    if(sec.type==='cashblock'){
+      var cbh=66*Math.min(stretch,1.3); rect(x,y,w,cbh,GREEN);
+      rect(x,y,w,3.5,GOLD);
+      text(x+13,y+18,sec.no+' · '+String(sec.title).toUpperCase(),9,true,GOLDL,'left',1.2);
+      text(x+13,y+45,'AED '+ggN(sec.amount),24,true,WHITE);
+      text(x+w-13,y+45,sec.check,10,true,GOLDL,'right',1);
+      text(x+13,y+59,sec.sub,8,false,'#CDE6E1');
+      return y+cbh+8;
+    }
+    if(sec.type==='check'){
+      var cy=secHead(sec,x,y,w);
+      var cols=[['Cash as per System','(calculated closing cash)',ggN(sec.system)],
+                ['Cash Counted by Hand','(at closing)','Not counted'],
+                ['Difference','(counted - system)','—']];
+      var cw2=w/3;
+      cols.forEach(function(c,i){
+        var cx=x+i*cw2;
+        if(i%2===0) rect(cx,cy,cw2,28,ALT);
+        text(cx+8,cy+13,c[0],fitSize(c[0],cw2-98,9,true,6.5),true,GREEN);
+        text(cx+8,cy+24,c[1],7.5,false,MUTED);
+        text(cx+cw2-8,cy+18,c[2],fitSize(c[2],62,11,true,8),true,GREEN,'right');
+      });
+      return cy+36;
+    }
+    var ty=secHead(sec,x,y,w),g=colGeom(sec,x,w);
+    /* table head */
+    var hh=headH(sec,w);
+    sec.head.forEach(function(h,i){
+      var align=sec.align[i]||(i===0?'left':'right');
+      var lines=wrap(String(h).toUpperCase(),g.cw[i]-10,7.5,true).slice(-2);
+      lines.forEach(function(ln,li){
+        var tx=align==='left'?g.cx[i]+5:align==='center'?g.cx[i]+g.cw[i]/2:g.cx[i]+g.cw[i]-5;
+        text(tx,ty+hh-4-(lines.length-1-li)*8,ln,7.5,true,GOLDD,align,0.4);
+      });
+    });
+    ty+=hh;
+    line(x,ty,x+w,ty,GRID,0.8);
+    sec.rows.forEach(function(row,ri){
+      var h=rowH(sec,row,g),lines=rowLines(sec,row,g);
+      if(ri%2===0) rect(x,ty,w,h,ALT);
+      row.forEach(function(cell,i){
+        var align=sec.align[i]||(i===0?'left':'right');
+        var size=sec.head.length>=9?7.5:8.5;
+        lines[i].forEach(function(ln,li){
+          var tx=align==='left'?g.cx[i]+5:align==='center'?g.cx[i]+g.cw[i]/2:g.cx[i]+g.cw[i]-5;
+          var bold=(i===0||i===row.length-1);
+          text(tx,ty+h/2+(li-(lines[i].length-1)/2)*10+3,ln,size,bold,bold?GREEN:INK,align);
+        });
+      });
+      ty+=h;
+      line(x,ty,x+w,ty,'#E3EBE4',0.5);
+    });
+    if(sec.total){
+      rect(x,ty,w,16,GREEN);
+      line(x,ty,x+w,ty,GOLD,1.6);
+      sec.total.forEach(function(cell,i){
+        var align=sec.align[i]||(i===0?'left':'right');
+        var tx=align==='left'?g.cx[i]+5:align==='center'?g.cx[i]+g.cw[i]/2:g.cx[i]+g.cw[i]-5;
+        var last=i===sec.total.length-1;
+        text(tx,ty+11.5,String(cell),fitSize(cell,g.cw[i]-10,8.5,true,6.5),true,last?GOLDL:WHITE,align);
+      });
+      ty+=16;
+    }
+    return ty+8;
+  }
+  /* Section ko column me fit karo; rows zyada hon to bachi hui
+     rows continuation ke liye wapas do. */
+  function splitSection(sec,w,availH){
+    if(secHeight(sec,w)<=availH) return {fit:sec,rest:null};
+    if(!sec.rows||sec.type) return {fit:null,rest:sec};
+    var g=colGeom(sec,0,w),base=27+headH(sec,w)+(sec.total?16:0)+8,h=base,keep=[];
+    for(var i=0;i<sec.rows.length;i++){
+      var rh=rowH(sec,sec.rows[i],g);
+      if(h+rh>availH) break;
+      h+=rh; keep.push(sec.rows[i]);
+    }
+    if(!keep.length) return {fit:null,rest:sec};
+    var fit={},rest={},k;
+    for(k in sec){ fit[k]=sec[k]; rest[k]=sec[k]; }
+    fit.rows=keep; fit.total=null;
+    if(sec.editRows) fit.editRows=sec.editRows.slice(0,keep.length);
+    rest.rows=sec.rows.slice(keep.length);
+    if(sec.editRows) rest.editRows=sec.editRows.slice(keep.length);
+    rest.title=sec.title+' (continued)';
+    return {fit:fit,rest:rest};
+  }
+  var outPages=[],queue=pages.slice();
+  while(queue.length){
+    var page=queue.shift();
+    ops=[];
+    var bottom=H-34;
+    var availH=bottom-80;
+    function estHeight(sv){
+      stretch=sv;
+      var h=(page.kpis?50*Math.min(sv,1.35)+10:0)+(page.kpiRow2?50*Math.min(sv,1.35)+10:0);
+      page.blocks.forEach(function(block){
+        var gap0=14,totalW0=CW-gap0*(block.cols.length-1),colMax=0;
+        block.cols.forEach(function(col,ci){
+          var colW0=totalW0*block.widths[ci]/block.widths.reduce(function(a,b){return a+b;},0);
+          var colH=0;
+          col.forEach(function(sec){ colH+=secHeight(sec,colW0); });
+          colMax=Math.max(colMax,colH);
+        });
+        h+=colMax;
+      });
+      return h;
+    }
+    var chosen=1;
+    if(estHeight(1)<availH){
+      for(var sv=1.05;sv<=2.6;sv+=0.05){
+        if(estHeight(sv)<=availH) chosen=sv; else break;
+      }
+    }
+    stretch=Math.round(chosen*100)/100;
+    var y=header(page.label);
+    if(page.kpis) y=kpiRow(page.kpis,y);
+    var overflowBlocks=[];
+    page.blocks.forEach(function(block,bi){
+      var gap=14,totalW=CW-gap*(block.cols.length-1);
+      var colWs=block.widths.map(function(f){
+        return totalW*f/block.widths.reduce(function(a,b){return a+b;},0);
+      });
+      var blockTop=y,blockBottom=y,overflowCols=[];
+      var cx=M;
+      block.cols.forEach(function(col,ci){
+        var cy=blockTop,overflow=[];
+        col.forEach(function(sec){
+          if(overflow.length){ overflow.push(sec); return; }
+          var split=splitSection(sec,colWs[ci],bottom-cy);
+          if(split.fit) cy=drawSection(split.fit,cx,cy,colWs[ci]);
+          if(split.rest) overflow.push(split.rest);
+        });
+        blockBottom=Math.max(blockBottom,cy);
+        overflowCols.push(overflow);
+        cx+=colWs[ci]+gap;
+      });
+      y=blockBottom;
+      if(overflowCols.some(function(c){return c.length;})){
+        overflowBlocks.push({cls:block.cls,widths:block.widths,cols:overflowCols});
+        /* is page ke baaki blocks bhi continuation me */
+        for(var bj=bi+1;bj<page.blocks.length;bj++) overflowBlocks.push(page.blocks[bj]);
+        page.blocks=page.blocks.slice(0,bi+1);
+      }
+    });
+    if(page.kpiRow2&&!overflowBlocks.length){
+      if(y+50*Math.min(stretch,1.35)+10<=bottom) y=kpiRow(page.kpiRow2,y);
+      else overflowBlocks.push({kpiRow2:page.kpiRow2});
+    }
+    outPages.push(ops);
+    if(overflowBlocks.length){
+      var cont={label:page.label.replace(/Page \d+/,'Page (continued)'),kpis:null,blocks:[]};
+      overflowBlocks.forEach(function(b){
+        if(b.kpiRow2) cont.kpiRow2=b.kpiRow2; else cont.blocks.push(b);
+      });
+      if(!cont.blocks.length) cont.blocks=[{widths:[1],cols:[[]]}];
+      queue.unshift(cont);
+    }
+  }
+  /* page numbers + assemble */
+  var totalPages=outPages.length;
+  outPages.forEach(function(pageOps,i){
+    ops=pageOps;
+    text(W-M,H-16,'Page '+(i+1)+' of '+totalPages,8,false,GOLDD,'right');
+  });
+  var objects=[];
+  function addObj(body){ objects.push(body); return objects.length; }
+  var font1=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');
+  var font2=addObj('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+  var imageId=null;
+  if(logo){
+    objects.push({stream:logo,dict:'<< /Type /XObject /Subtype /Image /Width 256 /Height 256 /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+logo.length+' >>'});
+    imageId=objects.length;
+  }
+  var contentIds=[],pageIds=[];
+  outPages.forEach(function(pageOps){
+    var content=pageOps.join('\n');
+    objects.push({stream:content,dict:'<< /Length '+content.length+' >>'});
+    contentIds.push(objects.length);
+  });
+  var pagesIdPlaceholder=objects.length+outPages.length+1;
+  outPages.forEach(function(pageOps,i){
+    var resources='<< /Font << /F1 '+font1+' 0 R /F2 '+font2+' 0 R >>'+
+      (imageId?' /XObject << /Im1 '+imageId+' 0 R >>':'')+' >>';
+    pageIds.push(addObj('<< /Type /Page /Parent '+pagesIdPlaceholder+' 0 R /MediaBox [0 0 '+W+' '+H+
+      '] /Resources '+resources+' /Contents '+contentIds[i]+' 0 R >>'));
+  });
+  var pagesId=addObj('<< /Type /Pages /Kids ['+pageIds.map(function(id){return id+' 0 R';}).join(' ')+
+    '] /Count '+pageIds.length+' >>');
+  addObj('<< /Type /Catalog /Pages '+pagesId+' 0 R >>');
+  var chunks=[],offsets=[],length=0;
+  function push(data){
+    var bytes=typeof data==='string'?new TextEncoder().encode(data):data;
+    chunks.push(bytes); length+=bytes.length;
+  }
+  push('%PDF-1.4\n');
+  objects.forEach(function(obj,i){
+    offsets[i]=length;
+    push((i+1)+' 0 obj\n');
+    if(typeof obj==='string') push(obj+'\n');
+    else{ push(obj.dict+'\nstream\n'); push(obj.stream); push('\nendstream\n'); }
+    push('endobj\n');
+  });
+  var xrefPos=length;
+  var xref='xref\n0 '+(objects.length+1)+'\n0000000000 65535 f \n';
+  offsets.forEach(function(off){ xref+=String(off).padStart(10,'0')+' 00000 n \n'; });
+  push(xref);
+  push('trailer\n<< /Size '+(objects.length+1)+' /Root '+objects.length+' 0 R >>\nstartxref\n'+xrefPos+'\n%%EOF');
+  return new Blob(chunks,{type:'application/pdf'});
+}
+function ggDeliverReportPdf(info,pages,filename,mode){
+  if(!logoBytesCache&&typeof fetchLogo==='function'){
+    fetchLogo().then(function(){ ggDeliverReportPdf(info,pages,filename,mode); });
+    return;
+  }
+  var blob;
+  try{ blob=ggBuildReportPdf(info,pages,logoBytesCache); }
+  catch(e){ toast('PDF could not be created - please try again'); return; }
+  var file=null;
+  try{ file=new File([blob],filename,{type:'application/pdf'}); }catch(e){}
+  pdfReady={blob:blob,file:file,filename:filename,title:info.title};
+  if(mode==='share'||isIOSDevice()){
+    if(canSharePdfFile()){ sharePdfReady(); return; }
+    showPdfReadySheet(); return;
+  }
+  downloadPdfReady();
+}
+
 function dailyClosingCard(){
   var st=dailyClosingStats(), r=st.range;
   function mini(ic,k,v){ return '<span class="mini"><span class="k">'+icon(ic)+k+'</span><span class="v">'+v+'</span></span>'; }
-  return '<div class="closing-card">' +
+  return '<div class="closing-card gg-card">' +
     '<button type="button" class="closing-main" onclick="showDailyClosing()" ' +
       'aria-label="Daily Closing, Night Summary, '+esc(r.label)+'. Cash in hand '+money(st.statementCashInHand)+
       '. Total sale value '+money(st.statementTotalSaleValue)+'. Average rate '+money(st.averageRate)+
@@ -7907,72 +9175,65 @@ function closingRow(label,value,cls){
   return '<div class="row-between" style="padding:4px 0"><span>'+esc(label)+'</span>' +
     '<b'+(cls?' style="color:var(--'+cls+')"':'')+'>'+esc(value)+'</b></div>';
 }
-function showDailyClosing(note){
-  var st=dailyClosingStats(), r=st.range, f=st.flow;
-  var cpn=couponCustomerStats();
-  function btile(cls,ic,k,n,sub,neg){
-    return '<div class="dc-btile '+cls+'"><span class="bh"><span class="bi" aria-hidden="true">'+icon(ic)+'</span>' +
-      '<span class="k">'+k+'</span></span>' +
-      '<span class="n'+(neg?' neg':'')+'">'+n+'</span>' +
-      '<span class="s">'+sub+'</span></div>';
-  }
-  function remainRow(ic,cls,title,sub,action,label){
-    return '<button type="button" class="db-cs-link" onclick="'+action+'" aria-label="'+esc(label)+'">' +
-      '<span class="qa-ic ic '+cls+'">'+icon(ic)+'</span>' +
-      '<span style="flex:1;min-width:0"><span class="mt">'+title+'</span>' +
-      '<span class="ms">'+sub+'</span></span>' +
-      '<span class="chev">›</span></button>';
-  }
-  openSheet('<h2>Daily Closing · Night Summary</h2>' +
-    '<div class="sub">'+esc(r.label)+(note?' · '+esc(note):'')+
-      ' · '+st.bottlesDelivered+' bottles · '+st.bills+' bill'+(st.bills===1?'':'s')+'</div>' +
-    dateFilterBar('showDailyClosing()') +
-    /* Cash Statement premium card — dashboard jaisa hi, wahi formula */
-    '<div class="db-premium dc-premium">' +
-    '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('moon')+'</span>' +
-      '<span class="p-tx"><span class="p-t">Cash Statement</span>' +
-      '<span class="p-s">'+esc(r.short)+' · '+st.bottlesDelivered+' bottles delivered</span></span></div>' +
-    cashStatementLedgerHtml(st) + '</div>' +
-    /* Bottles: 4 bare number, zero ho tab bhi dikhe — raat ka check pura */
-    '<div class="dc-sec-title">'+icon('bottle')+'Bottles</div>' +
-    '<div class="dc-bottles">' +
-      btile('delivered','bottleFull','Delivered',String(st.bottlesDelivered),
-        st.bills+' bill'+(st.bills===1?'':'s')+' · '+esc(r.short)) +
-      btile('full','load','Full Remaining',String(f.remainingFull),
-        'Refill '+f.loaded+' − Sold '+f.sold,f.remainingFull<0) +
-      btile('empty','bottleReturn','Empty Returned',String(f.emptyReturnedTotal),
-        f.emptyInVehicle+' empty in vehicle') +
-      btile('out','bottlesOut','Bottles Out',String(st.bottlesOutNow),
-        'With customers now') +
-    '</div>' +
-    /* Baaki: raat ko jo reh gaya, tap kar ke seedha wahi screen */
-    '<div class="dc-sec-title">'+icon('clock')+'Remaining</div>' +
-    '<div class="dc-remain">' +
-      remainRow('credit','red','Credit Remaining',
-        st.creditBalanceNow>0.005
-          ? money(st.creditBalanceNow)+' · '+st.creditBalanceCustomers+' customer'+(st.creditBalanceCustomers===1?'':'s')+' · Credit List ›'
-          : 'Clear ✓ · no credit remaining',
-        "closeSheet();go('credit')",
-        'Credit List, '+money(st.creditBalanceNow)+' remaining, '+st.creditBalanceCustomers+' customers') +
-      (!isSalesman()
-        ? remainRow('supplier','amber','Company Payable',
-            st.supplierPayableNow>0.005
-              ? money(st.supplierPayableNow)+' remaining · Pay Company ›'
-              : 'Clear ✓ · refill bills',
-            st.supplierPayableNow>0.005?'payCompanyForm()':"closeSheet();go('suppliers')",
-            'Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company')
-        : '') +
-      remainRow('coupon','amber','Coupons With Customers',
-        fmtCount(cpn.totalRemaining)+' coupons · '+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')+' · Coupons ›',
-        "closeSheet();go('coupons')",
-        'Coupons with customers, '+cpn.totalRemaining+' remaining, '+cpn.customersWith+' customers') +
-    '</div>' +
-    '<div class="report-send dc-send">' +
-      '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
-      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
-    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="showMonthlyAccount()">Monthly Sale Account</button>' +
-    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
+
+function ggDailyInfo(st){
+  var r=st.range, single=r.from===r.to;
+  return {business:(S.settings.business||'Nahr Al Firdous').replace(/\s*Drinking Water\s*$/i,''),
+    title:'Daily Closing Report',dateLabel:'Date',
+    dateValue:single?fmtDateDay(r.from):r.label,
+    reportNo:'DCR-'+String(r.to||todayStr()).replace(/-/g,'')+'-001',
+    word:single?'Today':'Period'};
 }
+function ggMonthlyInfo(m){
+  return {business:(S.settings.business||'Nahr Al Firdous').replace(/\s*Drinking Water\s*$/i,''),
+    title:'Monthly Closing Report',dateLabel:'Month',dateValue:m.label,
+    reportNo:'MCR-'+m.key.replace('-','')+'-001'};
+}
+function showDailyClosing(note){
+  ggReturn=null; ggWatchSheet();
+  var st=dailyClosingStats(), r=st.range;
+  var d=ggReportData(r.from,r.to), info=ggDailyInfo(st);
+  var built=ggDailyPages(d,info.word);
+  openSheet('<h2>Daily Closing Report</h2>'+
+    '<div class="sub">'+esc(r.label)+(note?' · '+esc(note):'')+
+      ' · '+st.bottlesDelivered+' bottles · '+st.bills+' bill'+(st.bills===1?'':'s')+
+      ' · Row par ✎ Edit = data edit / delete</div>'+
+    dateFilterBar('showDailyClosing()')+
+    ggActionsHtml("dailyClosingPdf('download')",dailyClosingWhatsAppHref())+
+    ggReportHtml(info,built.pages)+
+    ggActionsHtml("dailyClosingPdf('download')",dailyClosingWhatsAppHref())+
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="showMonthlyAccount()">Monthly Closing Report</button>'+
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
+  /* Edit/Delete ke liye report yaad rakho: entry list khulte hi
+     ggReturn set hota hai, report band karne par nahi. */
+  ggArmReturn('daily');
+}
+function ggArmReturn(which){
+  var root=document.getElementById('sheet-root');
+  if(!root) return;
+  root.querySelectorAll('.gg-edit-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){ ggReturn=which; });
+  });
+}
+function ggWhatsAppLines(title,periodLabel,d,extraLines){
+  var st=d.st;
+  var lines=['*'+(S.settings.business||'Nahr Al Firdous')+' — '+title+'*',periodLabel,'',
+    'Total Sales: '+money(st.statementTotalSaleValue)+' · '+st.bottlesDelivered+' bottles · Avg '+money(st.averageRate),
+    'Cash Sales: '+money(st.saleCashPart),
+    'Coupons Used: '+st.couponUsedCount+' · '+money(st.couponUsedValue),
+    'Credit Sales: '+money(st.creditBottle),
+    'Small Bottles (Separate): '+d.smallQty+' · '+money(d.smallAmount),
+    'Expenses: '+money(st.expensesTotal),
+    'Supplier Balance Owed: '+money(d.supplierRows.reduce(function(a,x){return a+x.before+x.newBill-x.paid;},0)),
+    'Coupons Sold (Cash): '+money(st.couponCashSale),
+    'Collections (Cash): '+money(st.cashCollections),
+    'Money In: '+money(d.moneyInTotal)+' · Money Out: '+money(d.moneyOutTotal),
+    '*Cash in Hand: '+money(st.statementCashInHand)+'*',
+    'Cash Check: Not counted'];
+  if(extraLines&&extraLines.length) lines=lines.concat([''],extraLines);
+  return lines;
+}
+
 function dailyClosingRows(st){
   /* Exact Cash Statement lines, same order — aakhir me sirf baaki
      wali 2 line (Credit / Coupons remaining) taaki raat ka PDF
@@ -7984,23 +9245,16 @@ function dailyClosingRows(st){
     ['Coupons With Customers',fmtCount(cpn.totalRemaining)+' coupons']]);
 }
 function dailyClosingWhatsAppHref(){
-  var st=dailyClosingStats();
-  var lines=['*'+S.settings.business+' — Daily Closing / Night Summary*',st.range.label,''];
-  dailyClosingRows(st).forEach(function(row){ lines.push(row[0]+': '+row[1]); });
-  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+  var st=dailyClosingStats(), r=st.range;
+  var d=ggReportData(r.from,r.to);
+  return 'https://wa.me/?text='+encodeURIComponent(
+    ggWhatsAppLines('Daily Closing Report',r.label,d).join('\n'));
 }
 function dailyClosingPdf(mode){
   var st=dailyClosingStats(), r=st.range;
-  deliverPdf({title:'Daily Closing',subtitle:r.label,
-    meta:[['Period',r.label],['Cash in Hand',money(st.statementCashInHand)],
-          ['Total Sale Value',money(st.statementTotalSaleValue)],
-          ['Average Rate',money(st.averageRate)],
-          ['Bottles Delivered',String(st.bottlesDelivered)]],
-    head:['Item','Amount / Count'],widths:[3.2,1.7],align:['left','right'],
-    rows:dailyClosingRows(st),
-    totals:[['Cash in Hand',money(st.statementCashInHand)],
-            ['Average Rate',money(st.averageRate)]]},
-    'NahrAlFirdous-DailyClosing-'+todayStr()+'.pdf',mode);
+  var d=ggReportData(r.from,r.to), info=ggDailyInfo(st);
+  ggDeliverReportPdf(info,ggDailyPages(d,info.word).pages,
+    'NahrAlFirdous-DailyClosing-'+(r.to||todayStr())+'.pdf',mode);
 }
 
 /* ================= MONTHLY SALE ACCOUNT + DAILY ACCOUNT =================
@@ -8035,7 +9289,7 @@ function monthlyAccountStats(key){
 function monthlyAccountCard(){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
   function mini(ic,k,v){ return '<span class="mini"><span class="k">'+icon(ic)+k+'</span><span class="v">'+v+'</span></span>'; }
-  return '<div class="closing-card">' +
+  return '<div class="closing-card gg-card">' +
     '<button type="button" class="closing-main" onclick="showMonthlyAccount()" ' +
       'aria-label="Monthly Sale Account, '+esc(m.label)+'. Cash in hand '+money(st.statementCashInHand)+
       '. Total sale value '+money(st.statementTotalSaleValue)+'. Average rate '+money(st.averageRate)+
@@ -8149,147 +9403,60 @@ function openDayAccount(date){
   showDailyClosing();
 }
 function showMonthlyAccount(){
-  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals, t=todayStr(), f=st.flow;
+  ggReturn=null; ggWatchSheet();
+  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals, t=todayStr();
   var bt=(m.key===t.slice(0,7))?monthlyBottleTargetStats():null;
-  var cpn=couponCustomerStats();
-  function btile(cls,ic,k,n,sub,neg){
-    return '<div class="dc-btile '+cls+'"><span class="bh"><span class="bi" aria-hidden="true">'+icon(ic)+'</span>' +
-      '<span class="k">'+k+'</span></span>' +
-      '<span class="n'+(neg?' neg':'')+'">'+n+'</span>' +
-      '<span class="s">'+sub+'</span></div>';
-  }
-  function remainRow(ic,cls,title,sub,action,label){
-    return '<button type="button" class="db-cs-link" onclick="'+action+'" aria-label="'+esc(label)+'">' +
-      '<span class="qa-ic ic '+cls+'">'+icon(ic)+'</span>' +
-      '<span style="flex:1;min-width:0"><span class="mt">'+title+'</span>' +
-      '<span class="ms">'+sub+'</span></span>' +
-      '<span class="chev">›</span></button>';
-  }
-  var dayRows=m.days.slice().reverse().map(function(d){
-    var active=d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost||d.refillPaidCash;
-    return '<button type="button" class="month-day'+(d.date===t?' today':'')+'" onclick="openDayAccount(\''+d.date+'\')" ' +
-      'aria-label="'+esc(fmtDateDay(d.date))+'. Total sale value '+money(d.statementTotalSaleValue)+', '+d.bottlesDelivered+
-      ' bottles. Cash in hand '+money(d.statementCashInHand)+'">' +
-      '<span class="md-top"><span class="md-date">'+esc(fmtDateDay(d.date))+(d.date===t?' · Today':'')+'</span>' +
-      '<span class="md-sale">'+money(d.statementTotalSaleValue)+'</span></span>' +
+  var d=ggReportData(m.from,st.range.to), info=ggMonthlyInfo(m);
+  var built=ggMonthlyPages(d,m);
+  var dayRows=m.days.slice().reverse().map(function(day){
+    var active=day.bills||day.collectionsTotal||day.expensesTotal||day.couponSaleValue||day.purchaseCost||day.refillPaidCash;
+    return '<button type="button" class="month-day'+(day.date===t?' today':'')+'" onclick="openDayAccount(\''+day.date+'\')" '+
+      'aria-label="'+esc(fmtDateDay(day.date))+'. Total sale value '+money(day.statementTotalSaleValue)+', '+day.bottlesDelivered+
+      ' bottles. Cash in hand '+money(day.statementCashInHand)+'">'+
+      '<span class="md-top"><span class="md-date">'+esc(fmtDateDay(day.date))+(day.date===t?' · Today':'')+'</span>'+
+      '<span class="md-sale">'+money(day.statementTotalSaleValue)+'</span></span>'+
       '<span class="md-meta">'+(active
-        ? d.bottlesDelivered+' bottles \u00b7 Avg <b>'+money(d.averageRate)+'</b> \u00b7 Cash in Hand <b>'+money(d.statementCashInHand)+'</b>'
-        : 'Cash in Hand <b>'+money(d.statementCashInHand)+'</b>') +
+        ? day.bottlesDelivered+' bottles · Avg <b>'+money(day.averageRate)+'</b> · Cash in Hand <b>'+money(day.statementCashInHand)+'</b>'
+        : 'Cash in Hand <b>'+money(day.statementCashInHand)+'</b>')+
       '</span></button>';
   }).join('');
-  openSheet('<h2>Monthly Sale Account</h2>' +
-    '<div class="sub">'+esc(m.label)+
-      ' · '+st.bottlesDelivered+' bottles · '+st.bills+' bill'+(st.bills===1?'':'s')+'</div>' +
-    '<div class="month-nav">' +
-      '<button type="button" class="btn ghost" aria-label="Previous month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,-1)+'\')">‹ Prev</button>' +
-      '<input type="month" aria-label="Select month" value="'+esc(m.key)+'" onchange="if(this.value)setMonthlyAccountMonth(this.value)" />' +
-      '<button type="button" class="btn ghost" aria-label="Next month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,1)+'\')">Next ›</button></div>' +
-    /* Cash Statement premium card — Daily Closing jaisa hi, wahi formula */
-    '<div class="db-premium dc-premium">' +
-    '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('calendar')+'</span>' +
-      '<span class="p-tx"><span class="p-t">Cash Statement</span>' +
-      '<span class="p-s">'+esc(m.label)+' · '+st.bottlesDelivered+' bottles delivered</span></span></div>' +
-    cashStatementLedgerHtml(st) + '</div>' +
-    /* Bottles: 4 bare number, zero ho tab bhi dikhe — mahine ka check pura */
-    '<div class="dc-sec-title">'+icon('bottle')+'Bottles</div>' +
-    '<div class="dc-bottles">' +
-      btile('delivered','bottleFull','Delivered',String(st.bottlesDelivered),
-        st.bills+' bill'+(st.bills===1?'':'s')+' · '+esc(m.label)) +
-      btile('full','load','Full Remaining',String(f.remainingFull),
-        'Refill '+f.loaded+' − Sold '+f.sold,f.remainingFull<0) +
-      btile('empty','bottleReturn','Empty Returned',String(f.emptyReturnedTotal),
-        f.emptyInVehicle+' empty in vehicle') +
-      btile('out','bottlesOut','Bottles Out',String(st.bottlesOutNow),
-        'With customers now') +
-    '</div>' +
+  openSheet('<h2>Monthly Closing Report</h2>'+
+    '<div class="sub">'+esc(m.label)+' · '+st.bottlesDelivered+' bottles · '+st.bills+' bill'+(st.bills===1?'':'s')+
+      ' · Row par ✎ Edit = data edit / delete</div>'+
+    '<div class="month-nav">'+
+      '<button type="button" class="btn ghost" aria-label="Previous month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,-1)+'\')">‹ Prev</button>'+
+      '<input type="month" aria-label="Select month" value="'+esc(m.key)+'" onchange="if(this.value)setMonthlyAccountMonth(this.value)" />'+
+      '<button type="button" class="btn ghost" aria-label="Next month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,1)+'\')">Next ›</button></div>'+
+    ggActionsHtml("monthlyAccountPdf('download')",monthlyAccountWhatsAppHref())+
+    ggReportHtml(info,built.pages)+
     (bt&&bt.target
-      ? '<div class="dc-trip"><span class="bi" aria-hidden="true">'+icon('target')+'</span>' +
-        '<span style="min-width:0"><span class="t">Bottle Target · '+fmtCount(bt.done)+' / '+fmtCount(bt.target)+' · '+bt.pct+'%</span>' +
+      ? '<div class="dc-trip"><span class="bi" aria-hidden="true">'+icon('target')+'</span>'+
+        '<span style="min-width:0"><span class="t">Bottle Target · '+fmtCount(bt.done)+' / '+fmtCount(bt.target)+' · '+bt.pct+'%</span>'+
         '<span class="s">'+(bt.left
           ? fmtCount(bt.left)+' bottles left · '+fmtCount(bt.perDay)+'/day needed'
           : 'Complete ✓'+(bt.extra?' · '+fmtCount(bt.extra)+' bottles extra':''))+'</span></span></div>'
-      : '') +
-    /* Baaki: mahine ke aakhir me jo reh gaya, tap kar ke seedha wahi screen */
-    '<div class="dc-sec-title">'+icon('clock')+'Remaining</div>' +
-    '<div class="dc-remain">' +
-      remainRow('credit','red','Credit Remaining',
-        st.creditBalanceNow>0.005
-          ? money(st.creditBalanceNow)+' · '+st.creditBalanceCustomers+' customer'+(st.creditBalanceCustomers===1?'':'s')+' · Credit List ›'
-          : 'Clear ✓ · no credit remaining',
-        "closeSheet();go('credit')",
-        'Credit List, '+money(st.creditBalanceNow)+' remaining, '+st.creditBalanceCustomers+' customers') +
-      (!isSalesman()
-        ? remainRow('supplier','amber','Company Payable',
-            st.supplierPayableNow>0.005
-              ? money(st.supplierPayableNow)+' remaining · Pay Company ›'
-              : 'Clear ✓ · refill bills',
-            st.supplierPayableNow>0.005?'payCompanyForm()':"closeSheet();go('suppliers')",
-            'Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company')
-        : '') +
-      remainRow('coupon','amber','Coupons With Customers',
-        fmtCount(cpn.totalRemaining)+' coupons · '+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')+' · Coupons ›',
-        "closeSheet();go('coupons')",
-        'Coupons with customers, '+cpn.totalRemaining+' remaining, '+cpn.customersWith+' customers') +
-    '</div>' +
-    '<div class="report-send dc-send">' +
-      '<button type="button" class="btn magenta pdf" onclick="monthlyAccountPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
-      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(monthlyAccountWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
-    /* Har din ki ek line — tap = us din ki Daily Closing */
-    '<div class="dc-sec-title">'+icon('calendar')+'Daily · Tap a Day</div>' +
-    (dayRows||'<div class="empty"><div class="big">No days yet in this month</div></div>') +
-    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="showDailyClosing()">Daily Closing · Night Summary</button>' +
+      : '')+
+    ggActionsHtml("monthlyAccountPdf('download')",monthlyAccountWhatsAppHref())+
+    '<div class="dc-sec-title">'+icon('calendar')+'Daily · Tap a Day</div>'+
+    (dayRows||'<div class="empty"><div class="big">No days yet in this month</div></div>')+
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="showDailyClosing()">Daily Closing Report</button>'+
     '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
+  ggArmReturn('monthly');
 }
 function monthlyAccountWhatsAppHref(){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
   var bt=(m.key===todayStr().slice(0,7))?monthlyBottleTargetStats():null;
-  var lines=['*'+S.settings.business+' — Monthly Sale Account*',m.label,'']
-    .concat(bt&&bt.target?['*Bottle Target: '+fmtCount(bt.done)+' / '+fmtCount(bt.target)+' ('+bt.pct+'%)* · '+
-      (bt.left?fmtCount(bt.left)+' left · '+fmtCount(bt.perDay)+'/day needed':'Complete ✓'),'']:[]);
-  dailyClosingRows(st).forEach(function(row){ lines.push(row[0]+': '+row[1]); });
-  lines.push('','*Daily*');
-  m.days.forEach(function(d){
-    if(!(d.bills||d.collectionsTotal||d.expensesTotal||d.couponSaleValue||d.purchaseCost||d.refillPaidCash)) return;
-    lines.push(fmtDate(d.date)+' · Total Sale Value '+money(d.statementTotalSaleValue)+' · '+d.bottlesDelivered+' bottles'+
-      ' · Avg '+money(d.averageRate)+
-      ' · - Used Coupon '+money(d.couponUsedValue)+' · - Credit '+money(d.creditBottle)+
-      (d.advanceUsed>0.005?' · - Advance Used '+money(d.advanceUsed):'')+
-      ' · - Expenses '+money(d.expensesTotal)+' · - Refill Paid '+money(d.refillPaidCash)+
-      ' · + Coupon Sale '+money(d.couponCashSale)+' · + Collections '+money(d.cashCollections)+
-      ' · Cash in Hand '+money(d.statementCashInHand));
-  });
-  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+  var d=ggReportData(m.from,st.range.to);
+  var extra=bt&&bt.target?['Bottle Target: '+fmtCount(bt.done)+' / '+fmtCount(bt.target)+' ('+bt.pct+'%) · '+
+    (bt.left?fmtCount(bt.left)+' left · '+fmtCount(bt.perDay)+'/day needed':'Complete ✓')]:[];
+  return 'https://wa.me/?text='+encodeURIComponent(
+    ggWhatsAppLines('Monthly Closing Report',m.label,d,extra).join('\n'));
 }
 function monthlyAccountPdf(mode){
-  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
-  var bt=(m.key===todayStr().slice(0,7))?monthlyBottleTargetStats():null;
-  deliverPdf({landscape:true,title:'Monthly Sale Account',subtitle:m.label,
-    meta:[['Month',m.label],['Cash in Hand',money(st.statementCashInHand)],
-          ['Total Sale Value',money(st.statementTotalSaleValue)],
-          ['Average Rate',money(st.averageRate)],
-          ['Bottles Delivered',String(st.bottlesDelivered)]]
-      .concat(bt&&bt.target?[['Bottle Target',fmtCount(bt.done)+' / '+fmtCount(bt.target)+' ('+bt.pct+'%) · '+
-        (bt.left?fmtCount(bt.left)+' left · '+fmtCount(bt.perDay)+'/day':'Complete')]]:[]),
-    head:['Date','Total Sale Value','Bottles','Avg Rate','- Used Coupon','- Credit']
-      .concat(m.days.some(function(d){return d.advanceUsed>0.005;})?['- Advance Used']:[])
-      .concat(['- Expenses','- Refill Paid','+ Coupon Sale','+ Collections','Cash in Hand']),
-    note:'',
-    widths:[1.05,1.15,0.75,0.85,1.05,0.85]
-      .concat(m.days.some(function(d){return d.advanceUsed>0.005;})?[0.95]:[])
-      .concat([0.9,1.05,1,1,1.05]),
-    align:['left','right','right','right','right','right']
-      .concat(m.days.some(function(d){return d.advanceUsed>0.005;})?['right']:[])
-      .concat(['right','right','right','right','right']),
-    rows:pdfRowsOrEmpty(m.days.map(function(d){
-      function n(x){ return num(x).toFixed(2); }
-      return [fmtDate(d.date).replace(/ \d{4}$/,''),n(d.statementTotalSaleValue),d.bottlesDelivered,n(d.averageRate),
-              d.couponUsedCount+' ('+n(d.couponUsedValue)+')',n(d.creditBottle)]
-        .concat(m.days.some(function(x){return x.advanceUsed>0.005;})?[n(d.advanceUsed)]:[])
-        .concat([n(d.expensesTotal),n(d.refillPaidCash),n(d.couponCashSale),
-              n(d.cashCollections),n(d.statementCashInHand)]); }),
-      m.days.some(function(d){return d.advanceUsed>0.005;})?12:11,'No days in this month'),
-    totals:dailyClosingRows(st)},
-    'NahrAlFirdous-MonthlyAccount-'+m.key+'.pdf',mode);
+  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7));
+  var d=ggReportData(m.from,m.totals.range.to), info=ggMonthlyInfo(m);
+  ggDeliverReportPdf(info,ggMonthlyPages(d,m).pages,
+    'NahrAlFirdous-MonthlyClosing-'+m.key+'.pdf',mode);
 }
 
 /* ================= PROFIT REPORT (60) =================
