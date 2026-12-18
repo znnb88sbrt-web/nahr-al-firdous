@@ -10548,24 +10548,7 @@ function dashboardHtml(){
     '</div>' +
     /* ---- monthly bottle target: done / target / left / per day ---- */
     monthlyBottleTargetCard() +
-    /* ---- sale graph: daily 7 days + monthly 6 months, one card ---- */
-    saleGraphCard() +
-    /* ---- recent sales timeline ---- */
-    '<div class="d-head sales-head"><span class="t">Sales · '+esc(r.label)+'</span>' +
-      '<button type="button" class="d-link" onclick="go(\'delivery\')">All ›</button></div>' +
-    (recent.length?'<div class="cp-del-hint">Wrong sale? Tap a sale \u2014 <b>Edit Sale</b> and <b>Delete Sale</b> are inside.</div>':'') +
-    (recent.length
-      ? '<div class="d-sales">'+recent.map(function(s){
-          var c=custById(s.customerId), name=c?c.name:'Customer';
-          return '<button type="button" class="d-sale" onclick="showInvoice(\''+s.id+'\')">' +
-            '<span class="ava">'+esc(name.trim().charAt(0).toUpperCase()||'?')+'</span>' +
-            '<span class="body"><span class="n">'+esc(name)+'</span>' +
-            '<span class="m">#'+s.no+' · '+fmtDate(s.date)+' · '+s.qty+' full · '+s.emptyReturned+' empty · '+esc(s.payMode)+'</span></span>' +
-            '<span class="amt"><span class="a">'+money(s.total)+'</span>' +
-            (s.balanceDue>0?'<span class="due">Due '+moneyShort(s.balanceDue)+'</span>':'<span class="paid">Paid ✓</span>') +
-            '</span></button>';
-        }).join('')+'</div>'
-      : '<div class="empty"><div class="big">No sales yet</div><button class="btn magenta" onclick="saleForm()">Sell Bottles</button></div>') +
+    /* Sale Graph + recent Sales section removed from Dashboard at Jawad's request (2026-12-18). */
     /* ---- more: targets / summary / all time / pdf ---- */
     '<details class="more-fields"><summary>More</summary>' +
     '<div class="d-head" style="margin-top:4px"><span class="t">'+esc(sb.title)+'</span></div>' +
