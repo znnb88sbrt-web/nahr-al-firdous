@@ -4766,6 +4766,46 @@ html[data-theme="dark"] .srep-row .amt.green{color:#7BE495}
   .srep-row .amt{font-size:14px}
   .srep-band .amt{font-size:17px}
 }
+/* Profit Details extra-small cards (Jawad approved): 4 per row,
+   Profit/Bottle emerald + gold highlighted, Coupons Sold included */
+.pdet-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px}
+.pdet-card{background:#FDFBF4;border:1.5px solid #E7DCCF;border-radius:11px;
+  box-shadow:var(--shadow);padding:5px 6px 6px;min-width:0;min-height:52px}
+.pdet-card .k{display:block;font-size:9px;font-weight:800;line-height:1.15;
+  color:#5F7064;min-height:20px}
+.pdet-card .v{display:block;font-size:13.5px;font-weight:800;line-height:1.15;
+  color:#04382E;font-variant-numeric:tabular-nums;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.pdet-card .v.red{color:#D63A2F}
+.pdet-card .v.gold{color:#A98200}
+.pdet-card .v.green{color:#0E7A3E}
+.pdet-card .s{display:block;font-size:8.5px;font-weight:600;line-height:1.2;
+  color:#7A8A7E;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pdet-card.ppb{background:linear-gradient(150deg,#0E6B45,#04382E 80%);
+  border:2px solid #C9A227}
+.pdet-card.ppb .k{color:#E3C565;white-space:nowrap;font-size:8.5px}
+.pdet-card .v.sm{font-size:11.5px;letter-spacing:-.03em}
+.pdet-card.ppb .v{color:#E3C565;font-size:15px}
+.pdet-card.ppb .v small{font-size:9px;font-weight:800}
+.pdet-card.ppb .s{color:#CFE8D2}
+.pdet-foot{margin:6px 2px 0;font-size:11px;font-weight:600;color:#5F7064}
+html[data-theme="dark"] .pdet-card{background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] .pdet-card .k,html[data-theme="dark"] .pdet-card .s,
+html[data-theme="dark"] .pdet-foot{color:var(--muted)}
+html[data-theme="dark"] .pdet-card .v{color:var(--ink)}
+html[data-theme="dark"] .pdet-card .v.red{color:#FFB3A7}
+html[data-theme="dark"] .pdet-card .v.gold{color:#E3C565}
+html[data-theme="dark"] .pdet-card .v.green{color:#7BE495}
+html[data-theme="dark"] .pdet-card.ppb{background:linear-gradient(150deg,#0E6B45,#04382E 80%);
+  border-color:#C9A227}
+html[data-theme="dark"] .pdet-card.ppb .k,html[data-theme="dark"] .pdet-card.ppb .v{color:#E3C565}
+html[data-theme="dark"] .pdet-card.ppb .s{color:#CFE8D2}
+@media(max-width:380px){
+  .pdet-grid{gap:5px}
+  .pdet-card{padding:5px 6px 6px;min-height:55px}
+  .pdet-card .v{font-size:13px}
+  .pdet-card.ppb .v{font-size:14px}
+}
 .mrep-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
   margin:16px 2px 9px}
 .mrep-sec-head .t{font-family:Georgia,'Times New Roman',serif;font-size:21px;
@@ -18461,10 +18501,57 @@ function reportData(type){
        + Small Bottles Profit + Charges = Net Profit. */
     var pr=profitReportStats(), pst=pr.st;
     var collTotal=sumBy(S.collections.filter(function(x){return inRange(x.date,r.from,r.to);}),function(x){return x.amount;});
-    return {title:'Profit Report',range:r,head:['Item','Amount'],
+    var couponSoldRows=(S.couponSales||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);});
+    var couponSoldCount=sumBy(couponSoldRows,function(x){return x.paidQty||0;});
+    var couponSoldTotal=sumBy(couponSoldRows,function(x){return x.total||0;});
+    var couponSoldCash=sumBy(couponSoldRows.filter(function(x){return x.payMode==='Cash';}),
+      function(x){return x.total||0;});
+    var couponSoldCredit=couponSoldTotal-couponSoldCash;
+    var couponUsedCount=sumBy(couponRedemptions(r.from,r.to),function(s){return s.couponUsed||0;});
+    var couponUsedVal=sumBy(couponRedemptions(r.from,r.to),couponUsedValue);
+    /* Extra-small Profit Details cards (Jawad approved): same period
+       numbers, 4 per row on screen. Coupons Sold included. */
+    var amt=function(v){ var n=num(v);
+      return (n<0?'-':'')+Math.abs(n).toLocaleString('en-US',
+        {minimumFractionDigits:2,maximumFractionDigits:2}); };
+    var profitCards=[
+      {k:'Total Sale',v:amt(pst.totalSaleValue),s:fmtCount(pst.bottlesDelivered)+' btl'},
+      {k:'Refill Bill',v:'-'+amt(pst.purchaseCost),cls:'red',s:fmtCount(pst.purchaseQty)+' btl'},
+      {k:'Expenses',v:'-'+amt(pst.expensesTotal),cls:'red',
+       s:pst.expensesCount+(pst.expensesCount===1?' exp':' exp')},
+      {k:'Bottle '+(pr.bottleProfit<0?'Loss':'Profit'),v:amt(pr.bottleProfit),
+       cls:pr.bottleProfit<0?'red':''}];
+    if(Math.abs(pr.smb.profit)>0.005||pr.smb.soldQty)
+      profitCards.push({k:'Small Bottles Profit',v:amt(pr.smb.profit),
+        cls:pr.smb.profit<0?'red':'',s:fmtCount(pr.smb.soldQty)+' sold'});
+    if(pr.charges>0.005)
+      profitCards.push({k:'Charges & Service',v:amt(pr.charges),cls:'green'});
+    profitCards.push(
+      {k:'Net '+(pr.netProfit<0?'Loss':'Profit'),v:amt(pr.netProfit),
+       cls:pr.netProfit<0?'red':'',
+       s:pr.margin!==null?pr.margin+'% margin':''},
+      {k:'\u2605 Profit/Bottle',v:amt(pr.perBottle),ppb:1,
+       s:amt(pr.bottleProfit)+'\u00f7'+fmtCount(pst.bottlesDelivered)},
+      {k:'Average Rate',v:amt(pst.averageRate),s:'AED'},
+      {k:'Collections',v:amt(collTotal),s:'all methods'},
+      {k:'Coupons Used',v:fmtCount(couponUsedCount)+' \u00b7 '+amt(couponUsedVal),cls:'sm'},
+      {k:'Coupons Sold',v:fmtCount(couponSoldCount)+' \u00b7 '+amt(couponSoldTotal),
+       cls:'green sm',
+       s:'Cash '+Math.round(couponSoldCash)+', Cr '+Math.round(couponSoldCredit)},
+      {k:'Outstanding',v:amt(totalCredit()),cls:'red',s:'credit'},
+      {k:'Advance Held',v:amt(totalAdvance())},
+      {k:'Company Pay',v:amt(companyPayableNow()),cls:'gold',s:'payable'},
+      {k:'Bottles Out',v:fmtCount(bottlesOutTotal())},
+      {k:'Dispensers Out',v:fmtCount(dispensersOutList().length)},
+      {k:'Full Stock',v:fmtCount(S.stock.full)},
+      {k:'Empty Stock',v:fmtCount(S.stock.empty)},
+      {k:'Bills',v:fmtCount(pst.bills)},
+      {k:'Empty Back',v:fmtCount(pst.emptyReturnedBills)});
+    return {title:'Profit Report',range:r,head:['Item','Amount'],profitCards:profitCards,
       rows:profitReportRows(pr).concat([
             ['Collections (all methods)',money(collTotal)],
-            ['Coupons used',String(sumBy(couponRedemptions(r.from,r.to),function(s){return s.couponUsed||0;}))+' ('+money(sumBy(couponRedemptions(r.from,r.to),couponUsedValue))+')'],
+            ['Coupons used',String(couponUsedCount)+' ('+money(couponUsedVal)+')'],
+            ['Coupons Sold',String(couponSoldCount)+' ('+money(couponSoldTotal)+') \u00b7 Cash '+money(couponSoldCash)+' \u00b7 Credit '+money(couponSoldCredit)],
             ['Outstanding credit',money(totalCredit())],
             ['Advance held',money(totalAdvance())],
             ['Company payable',money(companyPayableNow())],
@@ -18472,11 +18559,13 @@ function reportData(type){
             ['Full stock',String(S.stock.full)],['Empty stock',String(S.stock.empty)]]),
       totals:[['Net '+(pr.netProfit<0?'Loss':'Profit'),money(pr.netProfit)],
               ['Bottle '+(pr.bottleProfit<0?'Loss':'Profit'),money(pr.bottleProfit)],
-              ['Profit Per Bottle',money(pr.perBottle)]],
+              ['Profit Per Bottle',money(pr.perBottle)],
+              ['Coupons Sold',String(couponSoldCount)+' ('+money(couponSoldTotal)+')']],
       csv:[['Total Sale',pst.totalSaleValue],['Refill Bill',pst.purchaseCost],
            ['Expenses',pst.expensesTotal],['Bottle Profit',pr.bottleProfit],
            ['Small Bottles Profit',pr.smb.profit],['Charges',pr.charges],
-           ['Net Profit',pr.netProfit],['Profit Per Bottle',pr.perBottle]],
+           ['Net Profit',pr.netProfit],['Profit Per Bottle',pr.perBottle],
+           ['Coupons Sold (count)',couponSoldCount],['Coupons Sold (AED)',couponSoldTotal]],
       csvHead:['Item','Amount']};
   }
   if(type==='area'){
@@ -19035,6 +19124,19 @@ function saleReportSummaryHtml(data,r){
     '<div class="srep-band"><span class="nm">Cash Remaining</span>' +
       '<span class="amt">'+esc(money(m.cashRemaining))+'</span></div>';
 }
+/* Profit Details extra-small cards: 4 per row, Profit/Bottle gold */
+function profitDetailsCardsHtml(data,r){
+  return '<div class="pdet-grid" aria-label="Profit details, '+esc(r.label)+'">' +
+    (data.profitCards||[]).map(function(c){
+      return '<div class="pdet-card'+(c.ppb?' ppb':'')+'" aria-label="'+
+        esc(c.k)+' '+esc(c.v)+(c.s?' '+esc(c.s):'')+'">' +
+        '<span class="k">'+esc(c.k)+'</span>' +
+        '<span class="v'+(c.cls?' '+c.cls:'')+'">'+
+          (c.ppb?'<small>AED</small> ':'')+esc(c.v)+'</span>' +
+        (c.s?'<span class="s">'+esc(c.s)+'</span>':'')+'</div>';
+    }).join('') + '</div>' +
+    '<div class="pdet-foot">Amounts in AED</div>';
+}
 function reportsHtml(){
   var cards=reportCards(), r=dateRange();
   var card=null;
@@ -19280,8 +19382,12 @@ function reportsHtml(){
           : '')
         )) +
     '</div>' +
-    '<div class="section-title">Details</div>' +
-    (data.rows.length
+    '<div class="section-title">'+
+      ((reportFilter.type==='profit'||reportFilter.type==='overview')&&data.profitCards
+        ? 'Profit Details \u00b7 '+esc(r.short) : 'Details')+'</div>' +
+    ((reportFilter.type==='profit'||reportFilter.type==='overview')&&data.profitCards
+      ? profitDetailsCardsHtml(data,r)
+      : (data.rows.length
       ? (reportFilter.type==='sales'&&data.saleIds
           ? data.saleIds.map(function(id){
               var s=S.sales.find(function(x){return x.id===id;});
@@ -19289,7 +19395,7 @@ function reportsHtml(){
             }).join('')
           : data.rows.map(function(row){ return reportRowHtml(data.head,row); }).join(''))
       : '<div class="empty"><div class="big">Nothing here for this date</div>'+esc(data.range.label||'')+
-        '<br><button type="button" class="btn magenta" onclick="setDatePreset(\'today\');render()">Show Today</button></div>') +
+        '<br><button type="button" class="btn magenta" onclick="setDatePreset(\'today\');render()">Show Today</button></div>')) +
     '</div>';
 }
 function downloadFile(name, content, type){
