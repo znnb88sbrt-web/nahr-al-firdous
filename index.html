@@ -7438,7 +7438,7 @@ function defaultState(){
     version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'', cash225DeleteId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
-      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'', autoFixStockV4_20261219:'',
+      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'', autoFixStockV4_20261219:'', autoFixStockV5_20261219:'',
       address:'', email:'', deliveryNote:'', paymentTerms:'', banks:'',
       lowStockThreshold:20, inactiveDays:14, chequeDueDays:7, pendingCollectionDays:7, serviceDueDays:7,
       lastBackupAt:'',
@@ -7609,7 +7609,7 @@ function applyOneTimeCash225Delete(){
      full stock, Company Payable, supplier payments aur unki cash
      entries sab wapas. Sales/customer/expense/dispenser data ko
      haath nahi lagta. Sirf audit log mein ek entry banti hai. */
-var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v4';
+var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v5';
 var oldLoadingJustDeleted=false; /* toast after PIN login, not over the PIN screen */
 var oldLoadingAbortMsg=''; /* diagnostic toast if keep entry na mile */
 function deletePurchaseEntryInternal(p){
@@ -7630,61 +7630,128 @@ function deletePurchaseEntryInternal(p){
    "Free refil" thi, phir bhi delete nahi hua (Loaded 501 hi raha).
    V2 sirf date + qty dekhta hai: 17 Dec 2026 ki 179 wali + 2 wali
    entry (rate/note/freeQty kuch bhi ho), ya ek hi 181 wali entry. */
+function refillEntriesList(){
+  return (S.purchases||[]).filter(isRefillPurchase);
+}
+function loadingEntryDate(p){ return String(p.date||'').slice(0,10); }
 function findKeepLoadingEntries(){
-  var day=(S.purchases||[]).filter(function(p){
-    return String(p.date||'').slice(0,10)==='2026-12-17'; });
-  if(!day.length) return null;
-  var single=day.filter(function(p){ return num(p.qty)===181; });
+  /* V5 flexible keep identification (19 Dec 2026). V4 only accepted
+     entries dated exactly 2026-12-17, so if Jawad's 179 + 2 loading
+     was entered on 18 Dec (or the date is stored differently) the
+     keep-match failed, v4 aborted, and Loaded stayed 501 even after
+     refresh. Order of matching, most specific first:
+     1. Bill AED 537.00 qty 179 + Bill AED 0.20 qty 2 (any date)
+     2. qty 179 + qty 2 on the same day in Dec 2026
+     3. qty 179 + qty 2 anywhere in Dec 2026
+     4. single qty 181 entry in Dec 2026 (179 paid + 2 free in one)
+     5. qty 179 + qty 2 any date (last resort)
+     Only refill/loading purchase entries are considered. */
+  var list=refillEntriesList();
+  if(!list.length) return null;
+  function near(v,t){ return Math.abs(num(v)-t)<0.011; }
+  var billMain=list.filter(function(p){return num(p.qty)===179&&near(p.total,537);});
+  var billTwo=list.filter(function(p){return num(p.qty)===2&&near(p.total,0.20);});
+  if(billMain.length&&billTwo.length) return [billMain[0],billTwo[0]];
+  var dec=list.filter(function(p){return loadingEntryDate(p).slice(0,7)==='2026-12';});
+  var days={};
+  dec.forEach(function(p){ var d=loadingEntryDate(p); (days[d]=days[d]||[]).push(p); });
+  for(var d in days){
+    var m=days[d].filter(function(p){return num(p.qty)===179;});
+    var t=days[d].filter(function(p){return num(p.qty)===2;});
+    if(m.length&&t.length) return [m[0],t[0]];
+  }
+  var decMain=dec.filter(function(p){return num(p.qty)===179;});
+  var decTwo=dec.filter(function(p){return num(p.qty)===2;});
+  if(decMain.length&&decTwo.length) return [decMain[0],decTwo[0]];
+  var single=dec.filter(function(p){return num(p.qty)===181;});
   if(single.length) return [single[0]];
-  var main=day.filter(function(p){ return num(p.qty)===179; });
-  var two=day.filter(function(p){ return num(p.qty)===2; });
-  if(main.length&&two.length) return [main[0],two[0]];
+  var anyMain=list.filter(function(p){return num(p.qty)===179;});
+  var anyTwo=list.filter(function(p){return num(p.qty)===2;});
+  if(anyMain.length&&anyTwo.length) return [anyMain[0],anyTwo[0]];
+  var anySingle=list.filter(function(p){return num(p.qty)===181;});
+  if(anySingle.length) return [anySingle[0]];
   return null;
 }
+function loadingEntriesSummary(){
+  var list=refillEntriesList().slice().sort(function(a,b){
+    return loadingEntryDate(a)<loadingEntryDate(b)?-1:1;});
+  if(!list.length) return 'no refill entries found';
+  return list.length+' refill entries: '+list.map(function(p){
+    return num(p.qty)+' bottles on '+(loadingEntryDate(p)||'no date')+
+      ' Bill '+money(p.total);
+  }).join('; ');
+}
+/* Diagnostic status for the report Loading section (v5): tells us
+   from Jawad's screenshot why the auto-fix has not run yet.
+   Returns '' when there is nothing to report. */
+function autoStockFixStatusHtml(){
+  if(!S||!S.settings) return '';
+  var done=!!S.settings.autoFixStockV5_20261219;
+  var pv=null,cur=null;
+  try{ pv=manualLoadingPreview(); cur=ggReportData(pv.from,pv.to); }catch(e){}
+  if(done){
+    if(cur&&cur.stock.loaded===181&&cur.stock.start===0)
+      return '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#E6F4EA;color:#14532D;font-size:12.5px;line-height:1.45">'+
+        '<b>Old loading deleted</b> — Start 0, Loaded 181, Full Left '+cur.stock.fullLeft+'.</div>';
+    return '';
+  }
+  var opening=openingFullStock();
+  var guard=opening===-132||(cur&&cur.stock.loaded===501&&
+    cur.stock.delivered===181&&cur.stock.fullLeft===0);
+  if(!guard) return '';
+  var reason;
+  if(!pv||!pv.keep)
+    reason='keep entry (179 + 2) not found — '+loadingEntriesSummary();
+  else if(!pv.remove.length)
+    reason='no old loading left to delete, Opening is '+opening;
+  else
+    reason='waiting to run — '+pv.remove.length+' old entries, Loaded '+
+      (cur?cur.stock.loaded:'?')+', Opening '+opening;
+  return '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF4E5;color:#7A3E00;font-size:12.5px;line-height:1.45">'+
+    '<b>Auto stock fix waiting:</b> '+esc(reason)+'.</div>';
+}
 function applyOneTimeOldLoadingDelete(){
-  /* V4 (owner 19 Dec 2026: "Krdo na ap yara" — do it yourself).
-     His real state after setting Opening -132 by hand: Full Left 0,
-     Start Stock -320, Loaded 501, Delivered 181. V3 aborted there
-     because it only applied when Full Left was exactly 132.
-     V4: delete every refill/loading entry except 17 Dec 179 + 2,
-     then set Opening Full Stock from the report reconstruction so
-     month Start Stock = 0 and Full Left = Loaded - Delivered
-     (181 - 181 = 0, Opening becomes 188). Also fixes the case
-     where old loading is already deleted but Start is not 0.
-     Guard: only his exact case (Loaded after delete 181 and
-     Delivered 181) or Opening -132; anything else aborts with a
-     diagnostic toast and changes nothing. No backup (owner said
-     no), audit entry only, cleaned state force-syncs online. */
-  if(!S||!S.settings||S.settings.autoFixStockV4_20261219) return false;
+  /* V5 (19 Dec 2026). Jawad refreshed with the new code loaded
+     (Monthly sections renumbered) but Start was still -320 and
+     Loaded 501: v4 did not delete. Root causes in v4 code:
+     1. Keep-match required the entries to be dated exactly
+        2026-12-17; any other entry date aborted the whole fix.
+     2. Once the v4 flag was set (already-correct branch, manual
+        bulk delete, restored backup, or synced from another
+        session) v4 never ran again, even if the data still had
+        the old loading.
+     V5: new flag, flexible keep identification (bill 537 + 0.20,
+     or 179 + 2 in Dec 2026, or single 181), flag is set ONLY on
+     success or when already correct, so it retries on every load
+     and every sync pull until it succeeds. Guard: Opening -132
+     OR month Loaded 501 + Delivered 181 + Full Left 0. After the
+     delete, Opening is set from the report reconstruction so
+     Start Stock = 0 and Full Left = Loaded - Delivered = 0
+     (Opening becomes 188). No backup (owner said no), audit
+     entry only, cleaned state force-syncs online. */
+  if(!S||!S.settings||S.settings.autoFixStockV5_20261219) return false;
   if(!Array.isArray(S.purchases)) return false;
   var keep=findKeepLoadingEntries();
-  if(!keep){
-    if((S.purchases||[]).some(isRefillPurchase))
-      oldLoadingAbortMsg='Old loading was not deleted: the 17 Dec 179 + 2 entry was not found';
-    return false;
-  }
   var pv=manualLoadingPreview();
   var cur=ggReportData(pv.from,pv.to);
-  var fullLeftBefore=num(S.stock&&S.stock.full);
   var openingBefore=openingFullStock();
   /* Already correct: nothing to delete, Start 0, Loaded 181. */
-  if(!pv.remove.length&&cur.stock.start===0&&cur.stock.loaded===181&&
+  if(keep&&!pv.remove.length&&cur.stock.start===0&&cur.stock.loaded===181&&
      cur.stock.fullLeft===cur.stock.loaded-cur.stock.delivered){
-    S.settings.autoDeleteOldLoading20261219v2=
-      S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
-    S.settings.autoFixStock132_20261219=
-      S.settings.autoFixStock132_20261219||new Date().toISOString();
-    S.settings.autoFixStockV4_20261219=new Date().toISOString();
+    S.settings.autoFixStockV5_20261219=new Date().toISOString();
     try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
     return false;
   }
-  var exactCase=(pv.loadedAfter===181&&pv.delivered===181);
-  if(!exactCase&&openingBefore!==-132){
-    oldLoadingAbortMsg='Stock was not changed: Loaded after delete would be '+
-      pv.loadedAfter+', Delivered '+pv.delivered+', Opening '+openingBefore;
-    return false;
+  var guard=openingBefore===-132||(cur.stock.loaded===501&&
+    cur.stock.delivered===181&&cur.stock.fullLeft===0);
+  if(!guard) return false; /* not his stock case: stay silent, retry later */
+  if(!keep){
+    oldLoadingAbortMsg='Auto stock fix waiting: keep entry (179 + 2) not found — '+
+      loadingEntriesSummary();
+    return false; /* flag NOT set: retry on next load / sync pull */
   }
   oldLoadingAbortMsg='';
+  var fullLeftBefore=num(S.stock&&S.stock.full);
   var removedQty=pv.removedQty, removedBill=pv.removedBill;
   var removedCount=pv.remove.length;
   pv.remove.forEach(deletePurchaseEntryInternal);
@@ -7699,11 +7766,13 @@ function applyOneTimeOldLoadingDelete(){
     S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
   S.settings.autoFixStock132_20261219=
     S.settings.autoFixStock132_20261219||new Date().toISOString();
-  S.settings.autoFixStockV4_20261219=new Date().toISOString();
-  try{ logAudit('Deleted','Old loading (auto v4)',
+  S.settings.autoFixStockV4_20261219=
+    S.settings.autoFixStockV4_20261219||new Date().toISOString();
+  S.settings.autoFixStockV5_20261219=new Date().toISOString();
+  try{ logAudit('Deleted','Old loading (auto v5)',
     removedCount+' old loading entries deleted · '+removedQty+
     ' bottles · Bill '+money(removedBill)+
-    ' · Only the 17 Dec 2026 179 + 2 loading was kept'+
+    ' · Only the 179 + 2 loading was kept'+
     ' · Opening Full Stock '+openingBefore+' -> '+openingFullStock()+
     ' · Start Stock '+cur.stock.start+' -> 0'+
     ' · Loaded '+cur.stock.loaded+' -> '+d.stock.loaded+
@@ -7788,15 +7857,15 @@ function deleteOldLoadingSheet(){
     'There is no refill / loading entry in the app.</div>';
   var bulk=pv.keep
     ? '<button type="button" class="btn block" style="background:#B3261E;color:#fff;min-height:52px;font-weight:800" ' +
-      'onclick="confirmDeleteAllOldLoading()">Delete All Except 179 + 2 (17 Dec)</button>' +
+      'onclick="confirmDeleteAllOldLoading()">Delete All Except 179 + 2</button>' +
       '<div class="small" style="margin:8px 0 12px;line-height:1.5">' +
-      'Only 17 Dec 179 paid + 2 free will remain. Stock and supplier balance will change.<br>' +
+      'Only the 179 paid + 2 free loading will remain. Stock and supplier balance will change.<br>' +
       '<b>After delete: Start 0, Loaded '+pv.loadedAfter+', Full Left '+pv.fullAfter+'</b>' +
       ' (Delivered '+pv.delivered+', Opening Full Stock '+pv.openingAfter+').<br>' +
       pv.remove.length+' old entr'+(pv.remove.length===1?'y':'ies')+' · '+
       pv.removedQty+' bottles · Bill '+money(pv.removedBill)+' will be deleted.</div>'
     : '<div style="background:#FDECEA;color:#8B1E14;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.5">' +
-      '<b>17 Dec 179 + 2 entry was not found</b>, so the bulk delete button is off. ' +
+      '<b>179 + 2 keep entry was not found</b> ('+esc(loadingEntriesSummary())+'), so the bulk delete button is off. ' +
       'You can still delete any entry below with its Delete button.</div>';
   openSheet('<h2>Delete Old Loading</h2>' +
     '<div class="sub">Delete old refill / loading entries yourself. '+
@@ -7833,16 +7902,16 @@ function deleteOneLoadingEntry(id){
 }
 function confirmDeleteAllOldLoading(){
   var pv=manualLoadingPreview();
-  if(!pv.keep){ toast('17 Dec 179 + 2 entry was not found'); return; }
+  if(!pv.keep){ toast('179 + 2 keep entry was not found'); return; }
   manualLoadingConfirm('Delete all old loading?',
-    'Only 17 Dec 179 paid + 2 free will remain. '+
+    'Only the 179 paid + 2 free loading will remain. '+
     pv.remove.length+' old entries, '+pv.removedQty+' bottles, Bill '+
     money(pv.removedBill)+' will be deleted. Stock and supplier balance will change. '+
     'After delete: Start 0, Loaded '+pv.loadedAfter+', Full Left '+pv.fullAfter+
     '. This cannot be undone.',
     'Yes, Delete All',function(){
       var cur=manualLoadingPreview();
-      if(!cur.keep){ toast('17 Dec 179 + 2 entry was not found'); return; }
+      if(!cur.keep){ toast('179 + 2 keep entry was not found'); return; }
       var openingBefore=openingFullStock();
       var fullBefore=num(S.stock&&S.stock.full);
       cur.remove.forEach(deletePurchaseEntryInternal);
@@ -7857,11 +7926,12 @@ function confirmDeleteAllOldLoading(){
           S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
         S.settings.autoFixStock132_20261219=new Date().toISOString();
         S.settings.autoFixStockV4_20261219=new Date().toISOString();
+        S.settings.autoFixStockV5_20261219=new Date().toISOString();
       }
       logAudit('Deleted','Old loading (manual bulk)',
         cur.remove.length+' old loading entries deleted · '+cur.removedQty+
         ' bottles · Bill '+money(cur.removedBill)+
-        ' · Only the 17 Dec 2026 179 + 2 loading was kept'+
+        ' · Only the 179 + 2 loading was kept'+
         ' · Opening Full Stock '+openingBefore+' -> '+openingFullStock()+
         ' · Full Left '+fullBefore+' -> '+num(S.stock&&S.stock.full)+' bottles');
       save();
@@ -11242,7 +11312,7 @@ function ggSectionHtml(sec){
       cell(s.available,'Total Available')+'<span class="op">-</span>'+
       cell(s.delivered,'Delivered')+'<span class="op">=</span>'+
       cell(s.fullLeft,s.fullLeft+' Full Left · '+s.emptyBack+' Empty Back',true)+
-      '</div>'+stockNote+
+      '</div>'+stockNote+autoStockFixStatusHtml()+
       '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" onclick="openingStockForm()">Set Opening Stock'+(s.opening!==0?' · '+s.opening:'')+'</button>' +
       '<button type="button" class="btn ghost small" style="border:2px solid #B3261E;color:#B3261E;font-weight:800" onclick="deleteOldLoadingSheet()">Delete Old Loading</button></div></div>';
   }
@@ -18744,7 +18814,9 @@ function backupRestore(input){
           if(!S.settings.autoFixStock132_20261219)
             S.settings.autoFixStock132_20261219=new Date().toISOString();
           if(!S.settings.autoFixStockV4_20261219)
-            S.settings.autoFixStockV4_20261219=new Date().toISOString(); /* restored backup: old loading delete dobara nahi chalega */
+            S.settings.autoFixStockV4_20261219=new Date().toISOString();
+          if(!S.settings.autoFixStockV5_20261219)
+            S.settings.autoFixStockV5_20261219=new Date().toISOString(); /* restored backup: old loading delete dobara nahi chalega */
           logAudit('Restored','Full backup',data.customers.length+' customers, '+data.sales.length+' sales');
           save(); render(); toast('Backup restored — all data loaded');
         });
@@ -20166,7 +20238,7 @@ function applyRemote(remoteData,version){
   if(cash225Changed) m.pendingCash225DeleteId=CASH225_DELETE_ID;
   else if(S.cash225DeleteId===CASH225_DELETE_ID) m.pendingCash225DeleteId='';
   if(oldLoadingChanged) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
-  else if(S.settings&&S.settings.autoFixStockV4_20261219) m.pendingOldLoadingDeleteId='';
+  else if(S.settings&&S.settings.autoFixStockV5_20261219) m.pendingOldLoadingDeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
   if(oldLoadingChanged){ oldLoadingJustDeleted=false; cash225JustDeleted=false;
@@ -20247,9 +20319,9 @@ function syncNow(manual){
        the online data instead (applyRemote deletes the old loading
        from that newest data and uploads it), so no entry is lost. */
     var oldLoadingPending=(m.pendingOldLoadingDeleteId===OLD_LOADING_DELETE_ID&&
-      S.settings&&!!S.settings.autoFixStockV4_20261219);
+      S.settings&&!!S.settings.autoFixStockV5_20261219);
     if(oldLoadingPending&&remote.data&&
-       ((remote.data.settings&&remote.data.settings.autoFixStockV4_20261219)||
+       ((remote.data.settings&&remote.data.settings.autoFixStockV5_20261219)||
         remote.version!==m.baseVersion)){
       m.pendingOldLoadingDeleteId=''; setSyncMeta(m);
       applyRemote(remote.data,remote.version);
