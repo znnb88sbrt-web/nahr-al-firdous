@@ -5851,6 +5851,169 @@ html[data-theme="dark"] .mdash .db-premium .cs-line .a.in{color:#4CC46A}
   .mdash .db-lower .db-tank,.mdash .db-lower .db-month{margin-top:0}
 }
 
+
+/* ===== Coupon Book Report: compact + professional (Jawad 2026-12-18) =====
+   Same colours, everything smaller; dark-mode readability fixes for
+   customer cards + More bar (were cream/white with light text). */
+.cbook-hero{padding:11px 13px 10px;border-radius:16px;margin-bottom:7px}
+.cbook-hero .biz{font-size:10px}
+.cbook-hero h1{font-size:21px;margin:3px 0 1px}
+.cbook-hero .sub{font-size:12px}
+.cbook-pills{gap:6px;margin-top:8px}
+.cbook-pill{padding:3px 9px;font-size:11.5px}
+.cbook-pill svg{width:13px;height:13px}
+.cbook-kpis{gap:6px;margin-bottom:7px}
+.cbook-kpi{border-radius:13px;padding:8px 9px}
+.cbook-kpi .ic{width:28px;height:28px;margin-bottom:5px}
+.cbook-kpi .ic svg{width:15px;height:15px}
+.cbook-kpi .k{font-size:9.5px}
+.cbook-kpi .v{font-size:20px;margin-top:0}
+.cbook-kpi .s{font-size:10.5px;line-height:1.3}
+.cbook-issue{gap:6px;margin-bottom:7px}
+.cbook-issue .btn{min-height:44px;font-size:14px;border-radius:13px;padding:6px 6px;gap:6px}
+.cbook-issue .btn svg{width:18px;height:18px}
+.cbook-issue small{font-size:10.5px}
+.cbook-card{border-radius:15px;padding:10px;margin-bottom:7px}
+.cbook-donut-row{gap:12px}
+.cbook-donut{width:92px;height:92px}
+.cbook-donut .hole{width:58px;height:58px;padding:3px}
+.cbook-donut .hole b{font-size:17px}
+.cbook-donut .hole small{font-size:9px}
+.cbook-leg{padding:4px 0;gap:7px;font-size:13px}
+.cbook-leg .dot{width:9px;height:9px}
+.cbook-leg .amt{font-size:13.5px}
+.cbook-leg .amt small{display:inline;margin-left:5px;font-size:10.5px}
+.cbook-asof{margin-top:7px;padding-top:7px;font-size:11.5px}
+.cbook-asof svg{width:14px;height:14px}
+.cbook-head{margin:10px 2px 6px}
+.cbook-head .t{font-size:17px}
+.cbook-head .n{font-size:11.5px}
+.cbook-book{border-radius:14px;padding:9px 10px;margin-bottom:7px}
+.cbook-book-top{gap:9px}
+.cbook-cover{width:34px;height:44px;border-radius:4px 7px 7px 4px}
+.cbook-cover svg{width:16px;height:16px}
+.cbook-cover small{font-size:6.5px}
+.cbook-book-main .nm{font-size:14.5px;gap:6px;line-height:1.2}
+.cbook-status{padding:1px 7px;font-size:10px}
+.cbook-book-main .sb{font-size:11.5px;margin-top:2px;line-height:1.35}
+.cbook-bar{height:5px;margin-top:6px}
+.cbook-book-foot{margin-top:4px;font-size:11px}
+.cbook-book .cpn-low-note{margin-top:6px;font-size:11.5px}
+.cbook-book .actions{margin-top:7px;gap:6px;flex-wrap:nowrap}
+.cbook-book .actions .btn{min-height:38px;font-size:12.5px;padding:6px 4px;flex:1 1 0;border-radius:10px;gap:4px}
+.cbook-book .actions .btn svg{width:15px;height:15px;flex:none}
+.cbook-book .actions .issue{flex:1.45 1 0}
+.cbook-act{padding:7px 0;gap:8px}
+.cbook-act .ic{width:30px;height:30px}
+.cbook-act .ic svg{width:15px;height:15px}
+.cbook-act .nm{font-size:13.5px;line-height:1.25}
+.cbook-act .sb{font-size:11px;line-height:1.35}
+.cbook-act .qty{font-size:15px}
+.cbook-act .qty small{font-size:10px}
+.cbook-act-acts{gap:6px;margin-top:6px;flex-wrap:nowrap}
+.cbook-act-acts .btn{min-height:38px;flex:1 1 0;font-size:12px;padding:6px 3px;border-radius:10px;gap:4px}
+.cbook-act-acts .btn svg{width:14px;height:14px;flex:none}
+.cbook-export{gap:6px;margin-bottom:7px}
+.cbook-export .btn{min-height:44px;font-size:14px;border-radius:13px;gap:6px}
+.cbook-export .btn svg{width:17px;height:17px}
+.cpn-history>summary{padding:11px 2px;font-size:14px}
+/* coupon screen dark-mode readability */
+html[data-theme="dark"] .cbook-book{background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+html[data-theme="dark"] .cbook-book-main .nm{color:var(--ink)}
+html[data-theme="dark"] .cbook-bar{background:#2B4B44}
+html[data-theme="dark"] .cbook-book-foot .pct{color:#4CC46A}
+html[data-theme="dark"] .cbook-issue .used-btn,html[data-theme="dark"] .cbook-export .shr{background:#1B3D36;color:var(--ink);border-color:#8A6A3B}
+html[data-theme="dark"] .cbook-donut .hole{background:var(--card)}
+html[data-theme="dark"] .cbook-leg+.cbook-leg{border-top-color:var(--line)}
+html[data-theme="dark"] .cbook-asof{border-top-color:var(--line)}
+html[data-theme="dark"] .cbook-act+.cbook-act{border-top-color:var(--line)}
+html[data-theme="dark"] .cbook-act .ic{background:#1E453C;color:#7BE495}
+html[data-theme="dark"] .cbook-act .qty{color:#4CC46A}
+html[data-theme="dark"] .sup-more{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] .sup-more>summary{color:var(--ink)}
+
+/* ===== Daily Closing Report: app colours (Jawad 2026-12-18) =====
+   Deep teal + copper + cream, same as Dashboard / Cash Statement.
+   Monthly report uses the same .gg-daily app-colour class. */
+.gg-daily{background:#FFFDF8;color:#14312F;border:1px solid #E7DCCF}
+.gg-daily .gg-head{background:linear-gradient(150deg,#0E6B62,#063B3B 72%);
+  border-bottom:3px solid #B87333;border-radius:12px;padding:10px 12px}
+.gg-daily .gg-head .gg-logo{border-color:#B87333;background:#063B3B}
+.gg-daily .gg-head .gg-biz{color:#fff}
+.gg-daily .gg-head .gg-biz span{color:#E8B48C}
+.gg-daily .gg-head .gg-page{color:#E8B48C}
+.gg-daily .gg-head .gg-meta{color:#CDE6E1}
+.gg-daily .gg-head .gg-meta b{color:#fff}
+.gg-daily .gg-rule{border-top-color:#063B3B;border-bottom-color:#B87333}
+.gg-daily .gg-kpi{background:#E4F0EE;border-color:#C8DDD8;border-top-color:#B87333}
+.gg-daily .gg-kpi .k{color:#9A5A24}
+.gg-daily .gg-kpi .v{color:#063B3B}
+.gg-daily .gg-kpi .v small{color:#9A5A24}
+.gg-daily .gg-sec-head{color:#fff;background:linear-gradient(100deg,#0E6B62,#063B3B 75%);
+  border-bottom:2.5px solid #B87333;border-radius:8px 8px 0 0}
+.gg-daily .gg-sec-head .no{color:#E8B48C}
+.gg-daily .gg-sec-head .s{color:#CDE6E1}
+.gg-daily .gg-sec-head .r b{color:#E8B48C}
+.gg-daily .gg-sec-head .r span{color:#CDE6E1}
+.gg-daily .gg-twrap{scrollbar-color:#B87333 #EFF5F2}
+.gg-daily .gg-twrap::-webkit-scrollbar-thumb{background:#B87333}
+.gg-daily .gg-twrap::-webkit-scrollbar-track{background:#EFF5F2}
+.gg-daily th{color:#9A5A24;border-bottom-color:#D8C9B4}
+.gg-daily td b,.gg-daily td .b{color:#063B3B}
+.gg-daily tr.alt td{background:#EFF5F2}
+.gg-daily tr.gg-total td{background:#063B3B;border-top-color:#B87333}
+.gg-daily tr.gg-total td:last-child{color:#E8B48C}
+.gg-daily .gg-empty{background:#EFF5F2}
+.gg-daily .gg-edit-btn{background:#063B3B;color:#E8B48C}
+.gg-daily .gg-stock .n{color:#063B3B}
+.gg-daily .gg-stock .n.gold{color:#9A5A24}
+.gg-daily .gg-stock .op{color:#B87333}
+.gg-daily .gg-cashblock{background:linear-gradient(150deg,#0E6B62,#063B3B 72%);border-top-color:#B87333;border-radius:0 0 10px 10px}
+.gg-daily .gg-cashblock .k,.gg-daily .gg-cashblock .v small{color:#E8B48C}
+/* Daily Closing dashboard card: app colours */
+.closing-card.gg-daily-card{border-color:#C8DDD8;border-top-color:#B87333}
+.closing-card.gg-daily-card .closing-top .dc-title{color:#063B3B}
+.closing-card.gg-daily-card .closing-top .dc-date{color:#9A5A24}
+.closing-card.gg-daily-card .closing-top .chev{color:#B87333}
+.closing-card.gg-daily-card .closing-cash{color:#063B3B;background:#E4F0EE;border-color:#C8DDD8}
+.closing-card.gg-daily-card .closing-grid .mini{background:#E4F0EE;border-color:#C8DDD8}
+.closing-card.gg-daily-card .closing-grid .mini .k{color:#9A5A24}
+.closing-card.gg-daily-card .closing-grid .mini .v{color:#063B3B}
+.closing-card.gg-daily-card .dc-remain-line{border-top-color:#C8DDD8}
+.closing-card.gg-daily-card .dc-remain-line b{color:#063B3B}
+.closing-card.gg-daily-card .closing-actions .btn.magenta{background:linear-gradient(150deg,#0E6B62,#063B3B);border-bottom-color:#B87333}
+/* Daily Closing in dark mode: blends with app dark theme */
+html[data-theme="dark"] .gg-report.gg-daily{background:var(--card);color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .gg-daily .gg-head{background:linear-gradient(150deg,#0E4A44,#04282A 75%)}
+html[data-theme="dark"] .gg-daily .gg-kpi{background:#1B4038;border-color:var(--line);border-top-color:#B87333}
+html[data-theme="dark"] .gg-daily .gg-kpi .k{color:var(--gold-light)}
+html[data-theme="dark"] .gg-daily .gg-kpi .v{color:var(--ink)}
+html[data-theme="dark"] .gg-daily .gg-kpi .v small{color:var(--gold-light)}
+html[data-theme="dark"] .gg-daily .gg-kpi .s{color:var(--muted)}
+html[data-theme="dark"] .gg-daily .gg-sec-head{background:linear-gradient(100deg,#0E4A44,#04282A 78%)}
+html[data-theme="dark"] .gg-daily th{color:var(--gold-light);border-bottom-color:var(--line)}
+html[data-theme="dark"] .gg-daily td{color:var(--ink)}
+html[data-theme="dark"] .gg-daily td b,html[data-theme="dark"] .gg-daily td .b{color:var(--ink)}
+html[data-theme="dark"] .gg-daily tr.alt td{background:#1B3D36}
+html[data-theme="dark"] .gg-daily tr.gg-total td{background:#04282A;color:#fff}
+html[data-theme="dark"] .gg-daily tr.gg-total td:last-child{color:#E8B48C}
+html[data-theme="dark"] .gg-daily .gg-empty{background:#1B3D36;color:var(--muted)}
+html[data-theme="dark"] .gg-daily .gg-stock .n{color:var(--ink)}
+html[data-theme="dark"] .gg-daily .gg-stock .n.gold{color:var(--gold-light)}
+html[data-theme="dark"] .gg-daily .gg-stock .l{color:var(--muted)}
+html[data-theme="dark"] .gg-daily .gg-cashblock{background:linear-gradient(150deg,#0E4A44,#04282A 75%)}
+html[data-theme="dark"] .closing-card.gg-daily-card{border-top-color:#B87333}
+html[data-theme="dark"] .closing-card.gg-daily-card .closing-cash{background:#1B4038}
+html[data-theme="dark"] .closing-card.gg-daily-card .closing-grid .mini{background:#1B4038}
+html[data-theme="dark"] .closing-card.gg-daily-card .closing-actions .btn.magenta{background:linear-gradient(150deg,#0E4A44,#04282A);border-bottom-color:#B87333}
+
+
+/* dark report tables: kill generic white th / even-row striping */
+html[data-theme="dark"] .gg-daily th{background:transparent}
+html[data-theme="dark"] .gg-daily tr td{background:transparent}
+html[data-theme="dark"] .gg-daily tr.alt td{background:#1B3D36}
+html[data-theme="dark"] .gg-daily tr.gg-total td{background:#04282A;color:#fff}
+html[data-theme="dark"] .gg-daily tr.gg-total td:last-child{color:#E8B48C}
 </style>
 </head>
 <body>
@@ -9125,7 +9288,7 @@ function ggSectionHtml(sec){
 function ggReportHtml(info,pages){
   ggEntryStore=[];
   return pages.map(function(page){
-    var html='<div class="gg-report">'+ggHeadHtml(info,page.label)+ggKpisHtml(page.kpis);
+    var html='<div class="gg-report gg-daily">' /* Daily + Monthly: app colours */+ggHeadHtml(info,page.label)+ggKpisHtml(page.kpis);
     page.blocks.forEach(function(block){
       /* Stacked full-width in section-number order (01,02,03...),
          not PDF column order (01,04,02,03). PDF layout unchanged. */
@@ -9213,8 +9376,15 @@ function ggShowEntries(idx){
    saari PDFs purane buildPdf par hi rehti hain. */
 function ggBuildReportPdf(info,pages,logo){
   var W=842,H=595,M=36,CW=W-M*2;
-  var GREEN='#063B2E',GREEN2='#0A5C46',GOLD='#C9A227',GOLDL='#E8C766',GOLDD='#9A7B1E',
-      INK='#17352E',MUTED='#62706C',ALT='#EDF5EE',KPIBG='#E7F2E9',GRID='#DCC691',WHITE='#FFFFFF';
+  var DAILY=true; /* Daily + Monthly PDF: app palette (Jawad 2026-12-18) */
+  /* Daily + Monthly Closing PDF: app palette (deep teal + copper + cream). */
+  var GREEN=DAILY?'#063B3B':'#063B2E',GREEN2=DAILY?'#0A5C5C':'#0A5C46',
+      GOLD=DAILY?'#B87333':'#C9A227',GOLDL=DAILY?'#E8B48C':'#E8C766',
+      GOLDD=DAILY?'#9A5A24':'#9A7B1E',INK=DAILY?'#14312F':'#17352E',
+      MUTED='#62706C',ALT=DAILY?'#EFF5F2':'#EDF5EE',KPIBG=DAILY?'#E4F0EE':'#E7F2E9',
+      GRID=DAILY?'#D8C9B4':'#DCC691',WHITE='#FFFFFF',
+      KPIBD=DAILY?'#C8DDD8':'#CFE3D4',ROWLN=DAILY?'#E7EFEA':'#E3EBE4',
+      SECTX=DAILY?WHITE:GREEN,SECNO=DAILY?GOLDL:GREEN;
   function rgb(hex){ var n=parseInt(hex.slice(1),16);
     return (((n>>16)&255)/255).toFixed(3)+' '+(((n>>8)&255)/255).toFixed(3)+' '+((n&255)/255).toFixed(3); }
   function Y(yy){ return (H-yy).toFixed(1); }
@@ -9269,7 +9439,8 @@ function ggBuildReportPdf(info,pages,logo){
       ' m '+x2.toFixed(1)+' '+Y(y2)+' l S');
   }
   function goldBar(x,yy,w,h){
-    var stops=[[184,134,11],[227,197,101],[246,226,122],[212,175,55],[232,199,102]];
+    var stops=DAILY?[[14,107,98],[10,92,92],[8,74,74],[6,59,59],[6,59,59]]
+      :[[184,134,11],[227,197,101],[246,226,122],[212,175,55],[232,199,102]];
     var seg=28,sw=w/seg;
     for(var i=0;i<seg;i++){
       var t=i/(seg-1)*4,lo=Math.min(3,Math.floor(t)),f=t-lo;
@@ -9280,17 +9451,17 @@ function ggBuildReportPdf(info,pages,logo){
   }
   function header(pageLabel){
     rect(0,0,W,H,WHITE);
+    if(DAILY){ rect(0,0,W,78,GREEN); rect(0,78,W,3,GOLD); }
     if(logo){
       ops.push('q 34 0 0 34 '+M+' '+Y(64)+' cm /Im1 Do Q');
       ops.push(rgb(GOLD)+' RG 1.4 w '+M+' '+Y(64)+' 34 34 re S');
     }else rect(M,30,34,34,GREEN);
     var biz=info.business+' Drinking Water — '+info.title;
-    text(M+42,44,biz,fitSize(biz,470,14,true,9),true,GREEN);
-    text(M+42,58,pageLabel.toUpperCase(),8,true,GOLDD,'left',1.4);
+    text(M+42,44,biz,fitSize(biz,470,14,true,9),true,DAILY?WHITE:GREEN);
+    text(M+42,58,pageLabel.toUpperCase(),8,true,DAILY?GOLDL:GOLDD,'left',1.4);
     var meta=info.dateLabel+' '+info.dateValue+'  ·  Report No '+info.reportNo+'  ·  All amounts in AED';
-    text(W-M,52,meta,fitSize(meta,330,9,false,7),false,MUTED,'right');
-    line(M,68,W-M,68,GREEN,2.2);
-    line(M,71.5,W-M,71.5,GOLD,0.9);
+    text(W-M,52,meta,fitSize(meta,330,9,false,7),false,DAILY?'#CDE6E1':MUTED,'right');
+    if(!DAILY){ line(M,68,W-M,68,GREEN,2.2); line(M,71.5,W-M,71.5,GOLD,0.9); }
     return 80;
   }
   function kpiRow(kpis,y){
@@ -9299,7 +9470,7 @@ function ggBuildReportPdf(info,pages,logo){
       var kx=M+i*(kw+gap);
       rect(kx,y,kw,kh,KPIBG);
       rect(kx,y,kw,3.5,GOLD);
-      ops.push(rgb('#CFE3D4')+' RG 0.7 w '+kx.toFixed(1)+' '+Y(y+kh)+' '+kw.toFixed(1)+' '+kh+' re S');
+      ops.push(rgb(KPIBD)+' RG 0.7 w '+kx.toFixed(1)+' '+Y(y+kh)+' '+kw.toFixed(1)+' '+kh+' re S');
       var label=String(x.k).toUpperCase();
       text(kx+10,y+16,label,fitSize(label,kw-18,8,true,6),true,GOLDD,'left',0.7);
       var val=String(x.v).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
@@ -9310,15 +9481,15 @@ function ggBuildReportPdf(info,pages,logo){
   }
   function secHead(sec,x,y,w){
     goldBar(x,y,w,27);
-    line(x,y+27,x+w,y+27,GREEN,2);
-    text(x+9,y+18,sec.no,12,true,GREEN);
+    line(x,y+27,x+w,y+27,DAILY?GOLD:GREEN,2);
+    text(x+9,y+18,sec.no,12,true,SECNO);
     var rightW=sec.right?textW(sec.right,11,true)+14:0;
     var title=String(sec.title).toUpperCase();
-    text(x+34,y+13,title,fitSize(title,w-44-rightW,10.5,true,7.5),true,GREEN);
-    if(sec.sub) text(x+34,y+23.5,sec.sub,fitSize(sec.sub,w-44-rightW,7.5,false,6),false,GREEN);
+    text(x+34,y+13,title,fitSize(title,w-44-rightW,10.5,true,7.5),true,SECTX);
+    if(sec.sub) text(x+34,y+23.5,sec.sub,fitSize(sec.sub,w-44-rightW,7.5,false,6),false,DAILY?'#CDE6E1':GREEN);
     if(sec.right){
-      text(x+w-9,y+13,sec.right,11,true,GREEN,'right');
-      if(sec.rightSub) text(x+w-9,y+23.5,sec.rightSub,7.5,false,GREEN,'right');
+      text(x+w-9,y+13,sec.right,11,true,DAILY?GOLDL:GREEN,'right');
+      if(sec.rightSub) text(x+w-9,y+23.5,sec.rightSub,7.5,false,DAILY?'#CDE6E1':GREEN,'right');
     }
     return y+27;
   }
@@ -9424,7 +9595,7 @@ function ggBuildReportPdf(info,pages,logo){
         });
       });
       ty+=h;
-      line(x,ty,x+w,ty,'#E3EBE4',0.5);
+      line(x,ty,x+w,ty,ROWLN,0.5);
     });
     if(sec.total){
       rect(x,ty,w,16,GREEN);
@@ -9604,7 +9775,7 @@ function ggDeliverReportPdf(info,pages,filename,mode){
 function dailyClosingCard(){
   var st=dailyClosingStats(), r=st.range;
   function mini(ic,k,v){ return '<span class="mini"><span class="k">'+icon(ic)+k+'</span><span class="v">'+v+'</span></span>'; }
-  return '<div class="closing-card gg-card">' +
+  return '<div class="closing-card gg-card gg-daily-card">' +
     '<button type="button" class="closing-main" onclick="showDailyClosing()" ' +
       'aria-label="Daily Closing, Night Summary, '+esc(r.label)+'. Cash in hand '+money(st.statementCashInHand)+
       '. Total sale value '+money(st.statementTotalSaleValue)+'. Average rate '+money(st.averageRate)+
@@ -9641,14 +9812,14 @@ function closingRow(label,value,cls){
 
 function ggDailyInfo(st){
   var r=st.range, single=r.from===r.to;
-  return {business:(S.settings.business||'Nahr Al Firdous').replace(/\s*Drinking Water\s*$/i,''),
+  return {kind:'daily',business:(S.settings.business||'Nahr Al Firdous').replace(/\s*Drinking Water\s*$/i,''),
     title:'Daily Closing Report',dateLabel:'Date',
     dateValue:single?fmtDateDay(r.from):r.label,
     reportNo:'DCR-'+String(r.to||todayStr()).replace(/-/g,'')+'-001',
     word:single?'Today':'Period'};
 }
 function ggMonthlyInfo(m){
-  return {business:(S.settings.business||'Nahr Al Firdous').replace(/\s*Drinking Water\s*$/i,''),
+  return {kind:'monthly',business:(S.settings.business||'Nahr Al Firdous').replace(/\s*Drinking Water\s*$/i,''),
     title:'Monthly Closing Report',dateLabel:'Month',dateValue:m.label,
     reportNo:'MCR-'+m.key.replace('-','')+'-001'};
 }
@@ -9752,7 +9923,7 @@ function monthlyAccountStats(key){
 function monthlyAccountCard(){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
   function mini(ic,k,v){ return '<span class="mini"><span class="k">'+icon(ic)+k+'</span><span class="v">'+v+'</span></span>'; }
-  return '<div class="closing-card gg-card">' +
+  return '<div class="closing-card gg-card gg-daily-card">' +
     '<button type="button" class="closing-main" onclick="showMonthlyAccount()" ' +
       'aria-label="Monthly Sale Account, '+esc(m.label)+'. Cash in hand '+money(st.statementCashInHand)+
       '. Total sale value '+money(st.statementTotalSaleValue)+'. Average rate '+money(st.averageRate)+
