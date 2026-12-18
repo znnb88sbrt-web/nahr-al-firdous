@@ -6668,6 +6668,22 @@ html[data-theme="dark"] .sup2-act.dark .t{color:#fff}
 .menu-item .ms{font-size:11px;line-height:1.35}
 .sheet input[type="search"],.sheet .search-input{min-height:44px;font-size:15px}
 .sheet h2{font-size:19px}
+
+/* Pending split boxes readability (Jawad screenshot fix): amounts
+   must never be white-on-light in dark mode. */
+.credit-split .cell.this .v{color:#0A4F4F}
+.credit-split .m{color:#54655F}
+html[data-theme="dark"] .credit-split .cell.this{background:#173F39!important;border-color:#2B5A50!important}
+html[data-theme="dark"] .credit-split .cell.last{background:#3A2E14!important;border-color:#6B5518!important}
+html[data-theme="dark"] .credit-split .cell.total{background:#3D1E1A!important;border-color:#7A3A30!important}
+html[data-theme="dark"] .credit-split .cell.this .k{color:#7FD1C0}
+html[data-theme="dark"] .credit-split .cell.last .k{color:#FFD9A8}
+html[data-theme="dark"] .credit-split .cell.total .k{color:#FF9D8A}
+html[data-theme="dark"] .credit-split .cell.this .v{color:#EAF6F2}
+html[data-theme="dark"] .credit-split .cell.last .v{color:#FFD9A8}
+html[data-theme="dark"] .credit-split .cell.total .v{color:#FF9D8A}
+html[data-theme="dark"] .credit-split .m{color:#A8C4BC}
+html[data-theme="dark"] .credit-split .cell.zero .v{color:#A8C4BC}
 </style>
 </head>
 <body>
@@ -12792,8 +12808,7 @@ function customerDetail(id){
         money(sumBy(pColl,function(x){return x.amount;}))+' \u00b7 Coupons sold '+sumBy(pCoup,function(x){return x.paidQty;})+
         ' \u00b7 Coupons used '+sumBy(pSales,function(x){return x.couponUsed||0;})+
         ' \u00b7 Records '+pe.length+'</div></div>' +
-        (pe.length?'<div class="cp-del-hint" style="margin-top:8px">Wrong entry? <b>Delete</b> dabao \u2014 balance, cash, bottles, coupons sab wapas ho jayega.</div>' +
-          '<div class="table-wrap" style="box-shadow:none;border:1px solid var(--line)"><table><tr><th>Date</th><th>Detail</th><th class="num">Amount</th><th></th></tr>'+
+        (pe.length?          '<div class="table-wrap" style="box-shadow:none;border:1px solid var(--line)"><table><tr><th>Date</th><th>Detail</th><th class="num">Amount</th><th></th></tr>'+
           pe.map(function(ev){return '<tr><td style="white-space:nowrap">'+fmtDate(ev.date)+'</td><td>'+(ev.saleId?'<button type="button" onclick="showInvoice(\''+ev.saleId+'\')" style="background:none;border:none;padding:0;font:inherit;color:var(--navy);font-weight:700;text-align:left;cursor:pointer">'+esc(ev.text)+' \u203a</button>':esc(ev.text))+'</td><td class="num">'+(ev.amount?money(ev.amount):'\u2014')+'</td><td>'+(ev.del?'<button type="button" class="btn danger hist-del" onclick="'+ev.del+'" aria-label="Delete entry: '+esc(ev.text)+'">'+icon('trash')+'Delete</button>':'')+'</td></tr>';}).join('')+'</table></div>'
           :'<p class="muted">No transactions in this period \u2014 '+esc(r.label)+'. Select From \u2013 To to view.</p>');
     })() +
@@ -13870,7 +13885,6 @@ function couponsHtml(){
       statCard('Coupon Sales (All Time)',money(sumBy(S.couponSales,function(x){return x.total;})),'blue','coupons') +
     '</div>' + pdfButtons("couponsListPdf(",'Coupons PDF \u00b7 '+esc(r.short)) +
     '<div class="section-title">Coupons Issued / Sold \u00b7 '+esc(r.label)+'</div>' +
-    '<div class="cp-del-hint">Wrong entry? Tap <b>Delete Entry</b> on that row \u2014 coupons, cash / credit and advance go back automatic.</div>' +
     (list.length?list.map(function(x){
       var c=custById(x.customerId);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
@@ -13913,8 +13927,7 @@ function showCustomerCouponEntries(customerId){
   openSheet('<h2>Delete Coupon Entry</h2><div class="sub">'+esc(c.name)+
     ' \u00b7 '+(c.couponsRemaining||0)+' coupons remaining</div>' +
     (rows.length
-      ? '<div class="cp-del-hint">Wrong entry par <b>Delete Entry</b> dabao \u2014 coupons, cash / credit aur advance wapas ho jayega.</div>' +
-        rows.map(function(x){
+      ? rows.map(function(x){
           return '<div class="list-row"><div class="head"><div><div class="title">'+
             fmtCount(num(x.paidQty)+num(x.freeQty))+' coupons \u00b7 '+money(x.total)+'</div>' +
             '<div class="meta">'+fmtDate(x.date)+' \u00b7 '+x.paidQty+' paid'+
@@ -14252,9 +14265,7 @@ function creditEntriesHtml(c,limit){
   var entries=customerCreditEntries(c);
   if(!entries.length) return '';
   var shown=limit?entries.slice(0,limit):entries;
-  return '<div class="entry-box"><div class="eh"><span class="t">Entries \u00b7 '+esc(c.name)+'</span>' +
-    '<span class="n">'+entries.length+' entr'+(entries.length===1?'y':'ies')+'</span></div>' +
-    '<div class="cp-del-hint">Wrong entry? <b>Delete Entry</b> dabao \u2014 balance, cash aur advance wapas ho jayega.</div>' +
+  return '<div class="entry-box">' +
     shown.map(entryRowHtml).join('') +
     (entries.length>shown.length
       ? '<button type="button" class="btn ghost entry-all" onclick="showCustomerCreditEntries(\''+c.id+'\')">' +
@@ -14266,8 +14277,7 @@ function showCustomerCreditEntries(customerId){
   var entries=customerCreditEntries(c);
   openSheet('<h2>Credit Entries</h2><div class="sub">'+esc(c.name)+' \u00b7 '+esc(balanceText(c))+'</div>' +
     (entries.length
-      ? '<div class="cp-del-hint">Wrong entry par <b>Delete Entry</b> dabao \u2014 balance, cash aur advance wapas ho jayega.</div>' +
-        entries.map(entryRowHtml).join('')
+      ? entries.map(entryRowHtml).join('')
       : '<div class="empty"><div class="big">No credit / payment entry</div>'+esc(c.name)+'</div>') +
     '<div class="actions">' +
     ((c.balance||0)>0.005?'<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Take Money \u00b7 '+money(dueOf(c))+'</button>':'') +
@@ -14308,8 +14318,7 @@ function advanceEntriesHtml(c,limit){
   var entries=customerAdvanceEntries(c);
   if(!entries.length) return '';
   var shown=limit?entries.slice(0,limit):entries;
-  return '<div class="entry-box"><div class="eh"><span class="t">Advance Entries \u00b7 '+esc(c.name)+'</span>' +
-    '<span class="n">'+entries.length+' entr'+(entries.length===1?'y':'ies')+'</span></div>' +
+  return '<div class="entry-box">' +
     shown.map(entryRowHtml).join('') +
     (entries.length>shown.length
       ? '<button type="button" class="btn ghost entry-all" onclick="showCustomerAdvanceEntries(\''+c.id+'\')">' +
@@ -14343,8 +14352,7 @@ function collectionsHtml(){
       statCard('Advance Held',money(totalAdvance()),'green','advance') +
     '</div>' + pdfButtons("collectionsListPdf(",'Money Taken PDF \u00b7 '+esc(r.short)) +
     '<div class="section-title">Money Taken Entries \u00b7 '+esc(r.label)+'</div>' +
-    (list.length?'<div class="cp-del-hint">Har entry par customer ka naam hai. Wrong entry? <b>Delete Entry</b> dabao \u2014 balance, cash aur advance wapas ho jayega.</div>' +
-      list.map(moneyTakenEntryHtml).join('')
+    (list.length?list.map(moneyTakenEntryHtml).join('')
       :'<div class="empty"><div class="big">No money taken in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>');
 }
 function collectionFormFull(customerId){
@@ -14759,7 +14767,6 @@ function advanceHtml(){
       '<button class="btn ghost" onclick="go(\'credit\')">Credit List</button></div>' +
     pdfButtons("advancePdf(",'Advance List PDF') +
     '<div class="section-title">Customers With Advance</div>' +
-    (list.length?'<div class="cp-del-hint">Wrong advance? Tap <b>Delete Advance</b> on that customer \u2014 advance becomes '+money(0)+' and cash goes back automatic.</div>':'') +
     (list.length?list.map(function(c){
       var wa=custWhatsApp(c);
       return '<div class="list-row"><div class="head"><div style="min-width:0"><span class="code">'+esc(c.code||'')+'</span>' +
@@ -22270,8 +22277,7 @@ function accountsHtml(){
         return ka<kb?1:ka>kb?-1:0;
       });
       return mlist.length
-        ? '<div class="cp-del-hint">Har entry par customer ka naam hai. Wrong entry? <b>Delete Entry</b> dabao \u2014 balance, cash aur advance wapas ho jayega.</div>' +
-          mlist.map(moneyTakenEntryHtml).join('')
+        ? mlist.map(moneyTakenEntryHtml).join('')
         : '<div class="empty"><div class="big">No money taken in this period</div>'+esc(r.label)+'</div>';
     })() +
     '<div class="section-title">Invoices \u00b7 '+esc(r.label)+'</div>' +
