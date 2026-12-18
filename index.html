@@ -7412,6 +7412,14 @@ html[data-theme="dark"] .dgrp-cond.ret{background:#16283F;color:#8FC1F5}
 html[data-theme="dark"] .bill6{background:#122B23;border-color:#24503F}
 html[data-theme="dark"] .bill6-main .t,html[data-theme="dark"] .bill6-amt .v{color:#EAF4EE}
 html[data-theme="dark"] .bill6-actions{background:#0E2A26}
+/* Coupon Design 1 - Bottom Band: LEFT zyada hara, kam narangi, khatam laal */
+.cbook-band{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 12px;color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.02em}
+.cbook-band.ok{background:linear-gradient(90deg,#1E9E4A,#157A38)}
+.cbook-band.low{background:linear-gradient(90deg,#E8871E,#D96F06)}
+.cbook-band.zero{background:linear-gradient(90deg,#D63A2F,#B3261E)}
+.cbook-band .st{flex:1;min-width:0;overflow-wrap:anywhere}
+.cbook-band-edit{flex:none;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.65);color:#fff;border-radius:99px;padding:4px 13px;font-size:12px;font-weight:800;min-height:30px;cursor:pointer}
+.cbook-band-edit:active{background:rgba(255,255,255,.38)}
 </style>
 </head>
 <body>
@@ -14923,10 +14931,12 @@ function couponsHtml(){
         ' \u00b7 '+pct+'% used'+(c.area?' \u00b7 '+esc(c.area):'')+' \u00b7 Rate '+money(c.rate)+'</span>' +
         '<span class="cbook-bar"><i style="width:'+pct+'%"></i></span>' +
         '</div><div class="cbook-left'+(x.remaining<=0?' zero':x.remaining<=5?' low':'')+'"><b>'+fmtCount(x.remaining)+'</b><small>left</small></div></div>' +
-        (x.remaining>0&&x.remaining<=5?'<div class="cpn-low-note">\u26a0 Finishing soon \u2014 only '+fmtCount(x.remaining)+' left</div>':'') +
         '<div class="actions"><button class="btn issue" onclick="couponForm(\''+c.id+'\')">'+icon('plus')+'Issue Coupons</button>' +
         '<button class="btn danger cp-del" onclick="showCustomerCouponEntries(\''+c.id+'\')" aria-label="Delete coupon entry for '+esc(c.name)+'">'+icon('trash')+'Delete</button>' +
-        '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Customer</button></div></div>';
+        '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Customer</button></div>' +
+        '<div class="cbook-band '+(x.remaining<=0?'zero':x.remaining<=5?'low':'ok')+'"><span class="st">' +
+        (x.remaining<=0?'\u2715 LEFT 0 \u00b7 Finished':x.remaining<=5?'\u26a0 LEFT '+fmtCount(x.remaining)+' \u00b7 Finishing Soon':'\u2713 LEFT '+fmtCount(x.remaining)+' \u00b7 OK') +
+        '</span><button type="button" class="cbook-band-edit" onclick="showCustomerCouponEntries(\''+c.id+'\')" aria-label="Edit coupon entries for '+esc(c.name)+'">\u270e Edit</button></div></div>';
     }).join('')
     :'<div class="empty"><div class="big">No coupons issued yet</div>Tap Issue Coupons \u2014 issued, used and remaining coupons per customer will show here.</div>') +
     '<div class="cbook-head"><span class="t">Recent Activity</span>' +
@@ -15003,7 +15013,7 @@ function showCustomerCouponEntries(customerId){
       if(a.date!==b.date) return a.date<b.date?1:-1;
       return String(b.createdAt||'')<String(a.createdAt||'')?-1:1;
     });
-  openSheet('<h2>Delete Coupon Entry</h2><div class="sub">'+esc(c.name)+
+  openSheet('<h2>Coupon Entries \u00b7 Edit / Delete</h2><div class="sub">'+esc(c.name)+
     ' \u00b7 '+(c.couponsRemaining||0)+' coupons remaining</div>' +
     sheetTopPdfRow("customerCouponEntriesPdf('"+c.id+"','download')",'Coupon Entries') +
     (rows.length
@@ -15013,7 +15023,8 @@ function showCustomerCouponEntries(customerId){
             '<div class="meta">'+fmtDate(x.date)+' \u00b7 '+x.paidQty+' paid'+
             (x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate)+' \u00b7 '+esc(x.payMode||'Cash')+
             (x.serialFrom?' \u00b7 Serial '+esc(x.serialFrom)+'\u2013'+esc(x.serialTo):'')+'</div></div></div>' +
-            '<div class="actions"><button class="btn danger cp-del" onclick="deleteCouponEntry(\''+x.id+'\')">'+
+            '<div class="actions"><button class="btn ghost" onclick="editCouponEntry(\''+x.id+'\')">✎ Edit</button>' +
+            '<button class="btn danger cp-del" onclick="deleteCouponEntry(\''+x.id+'\')">'+
             icon('trash')+'Delete Entry</button></div></div>';
         }).join('')
       : '<div class="empty"><div class="big">No issued entry for this customer</div>'+
@@ -15170,6 +15181,70 @@ function couponText(x){
    delete, advance used wapas advance me. Cash statement /
    Credit List couponSales se bante hain, woh khud theek ho
    jate hain jab entry delete hoti hai. */
+/* Coupon entry Edit (Design 1 band se): purani entry ke asraat
+   wapas kar ke nayi values lagti hain - coupons left, due/advance,
+   cash move - bilkul delete + dobara issue jaisa hisaab, id wahi. */
+function editCouponEntry(id){
+  var k=S.couponSales.find(function(r){return r.id===id;}); if(!k) return;
+  var c=custById(k.customerId); if(!c) return;
+  var vatRate=k.amount?Math.round((k.vat||0)/k.amount*1000)/10:(S.settings.vatRate||0);
+  openSheet('<h2>Edit Coupon Entry</h2><div class="sub">'+esc(c.name)+' \u00b7 '+(c.couponsRemaining||0)+' coupons remaining</div>' +
+  '<form id="coupon-edit-form">' +
+    '<div class="field-row">' +
+      field('Paid coupons *','<input name="paidQty" type="number" inputmode="numeric" step="1" min="0" value="'+(k.paidQty||0)+'" required />') +
+      field('Free leaflets','<input name="freeQty" type="number" inputmode="numeric" step="1" min="0" value="'+(k.freeQty||0)+'" />') +
+    '</div>' +
+    '<div class="field-row">' +
+      field('Rate per Coupon (AED)','<input name="rate" type="number" step="0.25" min="0" value="'+(k.rate||0)+'" />') +
+      field('Date','<input name="date" type="date" value="'+esc(k.date||todayStr())+'" />') +
+    '</div>' +
+    '<div class="field-row">' +
+      field('Payment','<select name="payMode"><option value="Cash"'+(k.payMode!=='Credit'?' selected':'')+'>Cash</option><option value="Credit"'+(k.payMode==='Credit'?' selected':'')+'>Credit</option></select>') +
+      field('VAT %','<input name="vatRate" type="number" step="0.5" min="0" value="'+vatRate+'" />') +
+    '</div>' +
+    field('Serial From','<input name="serialFrom" type="number" step="1" value="'+esc(k.serialFrom||'')+'" placeholder="e.g. 1001" />') +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="showCustomerCouponEntries(\''+c.id+'\')">Cancel</button>' +
+    '<button class="btn magenta" type="submit">SAVE EDIT</button></div></form>');
+  document.getElementById('coupon-edit-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var rec=S.couponSales.find(function(r){return r.id===id;}); if(!rec) return;
+    var cust=custById(rec.customerId); if(!cust) return;
+    var d=formData(e.target);
+    var qty=num(d.paidQty), free=num(d.freeQty), rate=num(d.rate);
+    if(qty<=0){ toast('Enter paid coupons'); return; }
+    /* purani entry reverse (remaining delta se, used coupons mehfooz) */
+    var oldQty=(rec.paidQty||0)+(rec.freeQty||0);
+    if(rec.payMode==='Credit') cust.balance=(cust.balance||0)-(rec.total||0);
+    else if(rec.advanceUsed) cust.balance=(cust.balance||0)-rec.advanceUsed;
+    snapBalance(cust);
+    if(rec.payMode!=='Credit'){
+      var oldAmt=rec.cashAdded!=null?rec.cashAdded:Math.max(0,(rec.total||0)-(rec.advanceUsed||0));
+      var ci=S.cashMoves.findIndex(function(m){return m.ref===rec.id;});
+      if(ci>=0) S.cashMoves.splice(ci,1);
+      else if(oldAmt>0.005) removeCashMatch('Coupon Sale',oldAmt,rec.date,cust.name);
+    }
+    /* nayi values apply */
+    var amount=rate*qty, vat=amount*num(d.vatRate)/100, total=amount+vat;
+    var advUsed=d.payMode==='Credit'?0:advanceUsedFor(cust,total);
+    var cashPart=Math.max(0,total-advUsed);
+    rec.date=d.date||rec.date; rec.paidQty=qty; rec.freeQty=free; rec.rate=rate;
+    rec.amount=amount; rec.vat=vat; rec.total=total; rec.payMode=d.payMode;
+    rec.advanceUsed=advUsed; rec.cashAdded=d.payMode==='Credit'?0:cashPart;
+    rec.serialFrom=d.serialFrom||'';
+    rec.serialTo=rec.serialFrom?String(num(rec.serialFrom)+qty+free-1):'';
+    cust.couponsRemaining=Math.max(0,(cust.couponsRemaining||0)+(qty+free)-oldQty);
+    if(d.payMode==='Credit'){ cust.balance=(cust.balance||0)+total; snapBalance(cust); }
+    else{
+      applyAdvanceUsed(cust,advUsed);
+      if(cashPart>0) addCash(rec.date,'in',cashPart,'Coupon Sale',cust.name+' \u00b7 '+qty+' coupons',rec.id);
+    }
+    rec.remainingAfter=cust.couponsRemaining;
+    logAudit('Edited','Coupon sale',cust.name+' \u00b7 '+money(rate)+' \u00d7 '+qty+' = '+money(amount));
+    save(); render();
+    toast('Coupon entry edited \u2713');
+    showCustomerCouponEntries(cust.id);
+  });
+}
 function deleteCouponEntry(id){
   var k=S.couponSales.find(function(r){return r.id===id;}); if(!k) return;
   var c=custById(k.customerId);
