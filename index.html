@@ -7329,6 +7329,62 @@ html[data-theme="dark"] .menu3d-badge{border-color:#0B2E20}
 .g-orange{background:linear-gradient(155deg,#FFC46B,#F08A24 55%,#C2610C);--glow:rgba(240,138,36,.42)}
 .g-slate{background:linear-gradient(155deg,#B9C9D6,#6E8598 55%,#46596A);--glow:rgba(110,133,152,.42)}
 @media(max-width:360px){.menu3d-tile{width:41px;height:41px}.menu3d-tile svg{width:32px;height:32px}.menu3d-label{font-size:10px}}
+
+/* ===== Dispensers Out: grouped by customer (Jawad approved design) =====
+   Ek customer = ek patli line, gold xN badge, Full Detail sheet me
+   saaray dispenser alag entries (RETURN/Service/Edit/Delete). */
+.dgrp-sum{display:grid;grid-template-columns:1fr 1fr 1fr;background:linear-gradient(160deg,#0A5C3F,#043D2B);border-radius:16px;border-bottom:3px solid var(--gold);color:#fff;overflow:hidden;margin-bottom:9px}
+.dgrp-sum .c{padding:9px 6px;text-align:center;min-width:0}
+.dgrp-sum .c+.c{border-left:1px solid rgba(255,255,255,.16)}
+.dgrp-sum .k{display:block;font-size:9.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#E8C97A;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgrp-sum .v{display:block;font-size:19px;font-weight:900;line-height:1.25;white-space:nowrap}
+.dgrp-sum .s{display:block;font-size:10.5px;font-weight:600;opacity:.85;white-space:nowrap}
+.dgrp-act{display:flex;gap:8px;margin-bottom:8px}
+.dgrp-act .btn{flex:1;min-height:44px;font-size:15px;font-weight:800}
+.dgrp-pdfs{display:flex;gap:8px;margin-bottom:6px}
+.dgrp-pdfs .btn{flex:1;min-height:38px;font-size:12.5px;font-weight:800;background:var(--card);color:var(--navy);border:1.5px solid #D9B45B;border-radius:12px;padding:6px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dgrp-actline{font-size:11.5px;font-weight:600;color:var(--muted);margin:2px 2px 8px}
+.dgrp-row{display:flex;align-items:center;gap:7px;padding:8px 10px}
+.dgrp-ava{width:37px;height:37px;border-radius:11px;background:linear-gradient(160deg,#0A5C3F,#043D2B);color:#F3D9A4;font-weight:900;font-size:13px;display:flex;align-items:center;justify-content:center;flex:none}
+.dgrp-main{flex:1;min-width:0}
+.dgrp-main .t{display:block;font-size:13.5px;font-weight:800;color:var(--navy);line-height:1.2;overflow-wrap:anywhere}
+.dgrp-main .m{display:block;font-size:10.5px;font-weight:600;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.dgrp-count{flex:none;background:linear-gradient(160deg,#F2D488,#C9A227);color:#3D2E04;border:1.5px solid #8A6A1F;border-radius:999px;padding:4px 9px;font-weight:900;font-size:13.5px;line-height:1.2}
+.dgrp-detail-btn{flex:none;background:#FFF3D6;border:1px solid #E3C878;color:#8A5A00;font-size:11px;font-weight:800;min-height:33px;padding:5px 8px;border-radius:999px;cursor:pointer;white-space:nowrap;font-family:inherit}
+.dgrp-entry .m,.dgrp-hist .m{white-space:normal;overflow:visible;text-overflow:clip}
+.dgrp-hidden{display:none}
+.dgrp-hist{display:flex;align-items:center;gap:9px;padding:8px 11px}
+.dgrp-hist .dgrp-main .t{font-size:13.5px}
+.dgrp-hist .btn{flex:none;min-height:34px;font-size:12px;padding:5px 10px}
+.dgrp-sheet-head{display:flex;align-items:center;gap:11px;margin-bottom:10px}
+.dgrp-sheet-head .dgrp-ava{width:48px;height:48px;border-radius:14px;font-size:16px}
+.dgrp-sheet-head h2{margin:0;font-size:19px;line-height:1.2;overflow-wrap:anywhere}
+.dgrp-sheet-head .sub{margin:2px 0 0}
+.dgrp-entry{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 11px;margin-bottom:8px}
+.dgrp-entry .top{display:flex;align-items:flex-start;gap:9px}
+.dgrp-entry .dic{width:34px;height:40px;flex:none;border:1.5px solid var(--line);border-radius:8px;background:linear-gradient(180deg,#BFE3F5 0 34%,var(--card) 34%);position:relative}
+.dgrp-entry .dic::before,.dgrp-entry .dic::after{content:"";position:absolute;left:7px;right:7px;height:3px;border-radius:2px}
+.dgrp-entry .dic::before{top:20px;background:#D64541}
+.dgrp-entry .dic::after{top:29px;background:#1E88D6}
+.dgrp-entry .t{display:block;font-size:15px;font-weight:800;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
+.dgrp-entry .m{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.4;margin-top:1px;overflow-wrap:anywhere}
+.dgrp-cond{flex:none;margin-left:auto;background:#E2F4E7;color:var(--green);border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+.dgrp-btns{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px}
+.dgrp-btns .btn{min-height:37px;font-size:12px;font-weight:800;padding:6px 3px;border-radius:10px;white-space:nowrap}
+.dgrp-btns .btn.dgrp-edit{background:#FFF3D6;border:1.5px solid #E3C878;color:#8A5A00}
+.dgrp-btns .btn.danger{background:#FDECEA;color:#C0392B;border:1px solid #F3C6C0}
+html[data-theme="dark"] .dgrp-detail-btn{background:#2A2110;border-color:#8A6A1F;color:#E8C97A}
+html[data-theme="dark"] .dgrp-pdfs .btn{background:#0E2A26;color:#E8F2EC;border-color:#8A6A1F}
+html[data-theme="dark"] .dgrp-cond{background:#123B2A;color:#4CC46A}
+html[data-theme="dark"] .dgrp-btns .btn.dgrp-edit{background:#2A2110;border-color:#8A6A1F;color:#E8C97A}
+html[data-theme="dark"] .dgrp-btns .btn.danger{background:#3A1D1A;color:#FF9B8F;border-color:#6E3530}
+@media(max-width:380px){
+  .dgrp-sum .v{font-size:16.5px}
+  .dgrp-main .t{font-size:13.5px}
+  .dgrp-count{font-size:13.5px;padding:4px 9px}
+  .dgrp-detail-btn{font-size:11px;padding:5px 8px}
+  .dgrp-ava{width:38px;height:38px}
+}
 </style>
 </head>
 <body>
@@ -16278,49 +16334,250 @@ function bottleTxForm(type,customerId){
 }
 
 /* ================= dispensers ================= */
+/* Dispensers Out grouped by customer (Jawad approved design):
+   ek customer = ek patli line + gold xN badge (13 dispenser = x13
+   ek hi jagah), Full Detail sheet me har dispenser alag entry
+   RETURN / Service / Edit / Delete ke saath. */
+function dispenserInitials(name){
+  var parts=String(name||'Customer').trim().split(/\s+/).filter(Boolean);
+  var ini=(parts[0]?parts[0].charAt(0):'C')+(parts[1]?parts[1].charAt(0):'');
+  return ini.toUpperCase();
+}
+function dispenserShortDate(ds){
+  if(!ds) return '';
+  var p=String(ds).split('-'); if(p.length!==3) return ds;
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  return p[2].replace(/^0/,'')+' '+months[parseInt(p[1],10)-1];
+}
+function dispenserDateRange(items){
+  var dates=items.map(function(d){return d.issueDate;}).filter(Boolean).sort();
+  if(!dates.length) return '';
+  var first=dates[0], last=dates[dates.length-1];
+  if(first===last) return dispenserShortDate(first);
+  if(first.slice(0,7)===last.slice(0,7))
+    return first.slice(8).replace(/^0/,'')+'\u2013'+dispenserShortDate(last);
+  if(first.slice(0,4)===last.slice(0,4))
+    return dispenserShortDate(first)+'\u2013'+dispenserShortDate(last);
+  return fmtDate(first)+'\u2013'+fmtDate(last);
+}
+function dispenserGroups(list){
+  var map={}, groups=[];
+  list.forEach(function(d){
+    var key=d.customerId||'';
+    if(!map[key]){ map[key]={customerId:key,cust:custById(key),items:[]}; groups.push(map[key]); }
+    map[key].items.push(d);
+  });
+  groups.forEach(function(g){
+    g.items.sort(function(a,b){
+      if(a.issueDate!==b.issueDate) return a.issueDate<b.issueDate?-1:1;
+      return String(a.serial||'')<String(b.serial||'')?-1:1;
+    });
+    g.deposit=sumBy(g.items,function(d){return d.deposit||0;});
+    var types=[];
+    g.items.forEach(function(d){ if(d.type&&types.indexOf(d.type)<0) types.push(d.type); });
+    g.typeText=types.join(' \u00b7 ');
+    g.range=dispenserDateRange(g.items);
+  });
+  groups.sort(function(a,b){
+    if(b.items.length!==a.items.length) return b.items.length-a.items.length;
+    return String(a.cust?a.cust.name:'').localeCompare(String(b.cust?b.cust.name:''));
+  });
+  return groups;
+}
 function dispensersOutHtml(){
   var r=dateRange();
   var list=dispensersOutList();
   var issuedList=S.dispensers.filter(function(d){return dfIn(d.issueDate);});
   var returnedList=S.dispensers.filter(function(d){return d.returnDate&&dfIn(d.returnDate);});
+  var svcCount=S.dispenserServices.filter(function(x){return dfIn(x.serviceDate);}).length;
+  var groups=dispenserGroups(list);
   return '<h1 class="view-title">Dispensers Out</h1>' + dateFilterBar() +
-    '<div class="total-banner"><div class="label">DISPENSERS WITH CUSTOMERS (NOW)</div><div class="amount">'+list.length+'</div>' +
-    '<div class="small" style="opacity:.92">Deposit held: '+money(sumBy(list,function(d){return d.deposit||0;}))+'</div></div>' +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn sale" onclick="dispenserIssueForm()">ISSUE</button>' +
-    '<button class="btn collect" onclick="dispenserReturnForm()">RETURN</button>' +
+    '<div class="dgrp-sum">' +
+      '<div class="c"><span class="k">With Customers</span><span class="v">'+list.length+'</span><span class="s">dispensers</span></div>' +
+      '<div class="c"><span class="k">Deposit Held</span><span class="v">'+moneyShort(sumBy(list,function(d){return d.deposit||0;}))+'</span><span class="s">total</span></div>' +
+      '<div class="c"><span class="k">'+esc(r.short)+'</span><span class="v">'+issuedList.length+' / '+returnedList.length+'</span><span class="s">issued / returned</span></div>' +
     '</div>' +
-    '<div class="card" style="padding:10px 12px"><div class="bold">Dispenser Activity \u00b7 '+esc(r.label)+'</div>' +
-    '<div class="small muted" style="margin-top:3px">Issued '+issuedList.length+' \u00b7 Returned '+returnedList.length+
-    ' \u00b7 Service records '+S.dispenserServices.filter(function(x){return dfIn(x.serviceDate);}).length+'</div></div>' +
-    pdfButtons("dispensersOutPdf(",'Dispensers Out PDF \u00b7 '+esc(r.short)) + pdfButtons("dispenserHistoryPdf(",'Dispenser Issue / Return PDF \u00b7 '+esc(r.short)) +
-    '<div class="section-title">Dispensers With Customers (Now)</div>' +
-    (list.length?list.map(function(d){
-      var c=custById(d.customerId);
-      return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-        '<div class="meta">'+esc(d.type)+(d.brand?' · '+esc(d.brand):'')+(d.serial?' · Serial '+esc(d.serial):'')+'</div>' +
-        '<div class="meta">Issued '+fmtDate(d.issueDate)+' · Deposit '+money(d.deposit||0)+(d.rent?' · Rent '+money(d.rent)+'/month':'')+' · '+esc(d.condition||'Good')+'</div></div></div>' +
-        (function(){ var svc=S.dispenserServices.filter(function(x){return x.customerId===d.customerId&&x.nextServiceDate;})
-            .sort(function(a,b){return a.nextServiceDate<b.nextServiceDate?-1:1;})[0];
-          return svc?'<div class="meta">Next service due: <b style="color:'+(svc.nextServiceDate<todayStr()?'var(--red)':'var(--green)')+'">'+fmtDate(svc.nextServiceDate)+'</b></div>':''; })() +
-        '<div class="actions"><button class="btn collect" onclick="dispenserReturnForm(\''+d.id+'\')">RETURN</button>' +
-        '<button class="btn ghost" onclick="dispenserServiceForm(\''+d.customerId+'\')">Service</button>' +
-        '<button class="btn danger cp-del" onclick="deleteRecord(\'dispenser\',\''+d.id+'\')" ' +
-        'aria-label="Delete dispenser entry of '+esc(c?c.name:'Customer')+'">'+icon('trash')+'Delete Entry</button></div></div>';
+    '<div class="dgrp-act"><button class="btn sale" onclick="dispenserIssueForm()">+ ISSUE</button>' +
+    '<button class="btn collect" onclick="dispenserReturnForm()">RETURN</button></div>' +
+    '<div class="dgrp-pdfs">' +
+      '<button class="btn" onclick="dispensersOutPdf(\'download\')">'+icon('pdf')+'Dispensers Out PDF</button>' +
+      '<button class="btn" onclick="dispenserHistoryPdf(\'download\')">'+icon('pdf')+'Issue / Return PDF</button>' +
+    '</div>' +
+    '<div class="dgrp-actline">Dispenser Activity \u00b7 '+esc(r.label)+' \u00b7 Issued '+issuedList.length+
+      ' \u00b7 Returned '+returnedList.length+' \u00b7 Service records '+svcCount+'</div>' +
+    '<div class="section-title">Dispensers With Customers \u00b7 '+list.length+'</div>' +
+    (groups.length?groups.map(function(g){
+      var name=g.cust?g.cust.name:'Customer';
+      var searchText=g.items.map(function(d){
+        return (d.serial||'')+' '+(d.brand||'')+' '+(d.type||'')+' '+(d.condition||'');
+      }).join(' ');
+      return '<div class="list-row dgrp-row">' +
+        '<div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+        '<div class="dgrp-main"><span class="t">'+esc(name)+'</span>' +
+        '<span class="m">'+esc(g.typeText)+(g.range?' \u00b7 '+esc(g.range):'')+
+        (g.deposit>0?' \u00b7 Dep '+moneyShort(g.deposit):'')+'</span>' +
+        '<span class="dgrp-hidden">'+esc(searchText)+'</span></div>' +
+        '<span class="dgrp-count">\u00d7'+g.items.length+'</span>' +
+        '<button type="button" class="dgrp-detail-btn" onclick="dispenserCustomerDetail(\''+g.customerId+'\')" ' +
+        'aria-label="Full Detail '+esc(name)+'">Full Detail \u203a</button></div>';
     }).join(''):'<div class="empty"><div class="big">No dispensers out</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>') +
     '<div class="section-title">Issued / Returned \u00b7 '+esc(r.label)+'</div>' +
     ((issuedList.length||returnedList.length)
-      ? issuedList.map(function(d){ var c=custById(d.customerId);
-          return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-            '<div class="meta">Issued '+fmtDate(d.issueDate)+' \u00b7 '+esc(d.type)+(d.serial?' \u00b7 Serial '+esc(d.serial):'')+
-            ' \u00b7 Deposit '+money(d.deposit||0)+'</div></div><span class="status-badge st-out">Issued</span></div>' +
-            '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'dispenser\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>'; }).join('') +
-        returnedList.map(function(d){ var c=custById(d.customerId);
-          return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-            '<div class="meta">Returned '+fmtDate(d.returnDate)+' \u00b7 '+esc(d.type)+(d.serial?' \u00b7 Serial '+esc(d.serial):'')+
-            (d.returnCondition?' \u00b7 '+esc(d.returnCondition):'')+' \u00b7 Refund '+money(d.refund||0)+'</div></div>' +
-            '<span class="status-badge st-delivered">Returned</span></div>' +
-            '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'dispenserReturn\',\''+d.id+'\')">'+icon('trash')+'Delete Return</button></div></div>'; }).join('')
+      ? dispenserHistoryGroups(issuedList,'issued').map(function(g){
+          return dispenserHistoryRow(g,'issued');
+        }).join('') +
+        dispenserHistoryGroups(returnedList,'returned').map(function(g){
+          return dispenserHistoryRow(g,'returned');
+        }).join('')
       : '<div class="empty"><div class="big">No dispenser issued or returned in this period</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>');
+}
+function dispenserHistoryGroups(list,kind){
+  var map={}, groups=[];
+  list.forEach(function(d){
+    var key=d.customerId||'';
+    if(!map[key]){ map[key]={customerId:key,cust:custById(key),items:[]}; groups.push(map[key]); }
+    map[key].items.push(d);
+  });
+  groups.forEach(function(g){
+    g.items.sort(function(a,b){
+      var da=kind==='returned'?(a.returnDate||''):a.issueDate;
+      var db=kind==='returned'?(b.returnDate||''):b.issueDate;
+      return da<db?-1:da>db?1:0;
+    });
+    var types=[];
+    g.items.forEach(function(d){ if(d.type&&types.indexOf(d.type)<0) types.push(d.type); });
+    g.typeText=types.join(' \u00b7 ');
+    var dates=g.items.map(function(d){return kind==='returned'?d.returnDate:d.issueDate;}).filter(Boolean).sort();
+    g.range=dates.length?(dates[0]===dates[dates.length-1]
+      ? dispenserShortDate(dates[0])
+      : dispenserShortDate(dates[0])+'\u2013'+dispenserShortDate(dates[dates.length-1])):'';
+  });
+  groups.sort(function(a,b){ return b.items.length-a.items.length; });
+  return groups;
+}
+function dispenserHistoryRow(g,kind){
+  var name=g.cust?g.cust.name:'Customer';
+  var searchText=g.items.map(function(d){
+    return (d.serial||'')+' '+(d.brand||'')+' '+(d.type||'');
+  }).join(' ');
+  return '<div class="list-row dgrp-row">' +
+    '<div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+    '<div class="dgrp-main"><span class="t">'+esc(name)+'</span>' +
+    '<span class="m">'+(kind==='issued'?'Issued':'Returned')+
+    (g.range?' \u00b7 '+esc(g.range):'')+'</span>' +
+    '<span class="dgrp-hidden">'+esc(searchText)+'</span></div>' +
+    '<span class="dgrp-count">\u00d7'+g.items.length+'</span>' +
+    '<button type="button" class="dgrp-detail-btn" onclick="dispenserHistoryDetail(\''+g.customerId+'\',\''+kind+'\')" ' +
+    'aria-label="Full Detail '+esc(name)+'">Full Detail \u203a</button></div>';
+}
+function dispenserHistoryDetail(customerId,kind){
+  var list=S.dispensers.filter(function(d){
+    return d.customerId===customerId&&(kind==='issued'?dfIn(d.issueDate):(d.returnDate&&dfIn(d.returnDate)));
+  });
+  var cust=custById(customerId), name=cust?cust.name:'Customer';
+  var r=dateRange();
+  openSheet('<div class="dgrp-sheet-head"><div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+    '<div><h2>'+esc(name)+'</h2><div class="sub">'+(kind==='issued'?'Issued':'Returned')+
+    ' \u00b7 '+esc(r.label)+' \u00b7 Full Detail</div></div></div>' +
+    (list.length?list.map(function(d){
+      return '<div class="dgrp-entry"><div class="top"><div class="dic"></div>' +
+        '<div class="dgrp-main"><span class="t">'+esc(d.serial||d.type||'Dispenser')+'</span>' +
+        '<span class="m">'+esc(d.type||'')+(d.brand?' \u00b7 '+esc(d.brand):'')+
+        (kind==='issued'
+          ? ' \u00b7 Issued '+fmtDate(d.issueDate)+' \u00b7 Deposit '+money(d.deposit||0)
+          : ' \u00b7 Returned '+fmtDate(d.returnDate)+(d.returnCondition?' \u00b7 '+esc(d.returnCondition):'')+
+            ' \u00b7 Refund '+money(d.refund||0))+'</span></div>' +
+        '<span class="dgrp-cond">'+(kind==='issued'?'Issued':'Returned')+'</span></div>' +
+        '<div class="dgrp-btns" style="grid-template-columns:1fr">' +
+        (kind==='issued'
+          ? '<button class="btn danger" onclick="deleteRecord(\'dispenser\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button>'
+          : '<button class="btn danger" onclick="deleteRecord(\'dispenserReturn\',\''+d.id+'\')">'+icon('trash')+'Delete Return</button>') +
+        '</div></div>';
+    }).join(''):'<div class="empty"><div class="big">No entries in this period</div></div>') +
+    '<button class="btn collect block" style="min-height:46px;margin-top:4px" onclick="closeSheet()">Close</button>');
+}
+function dispenserCustomerDetail(customerId){
+  var items=dispensersOutList().filter(function(d){return d.customerId===customerId;});
+  var cust=custById(customerId);
+  var name=cust?cust.name:'Customer';
+  if(!items.length){
+    openSheet('<h2>'+esc(name)+'</h2><div class="sub">Dispensers \u00b7 Full Detail</div>' +
+      '<div class="empty"><div class="big">No dispensers with this customer now</div></div>' +
+      '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+    return;
+  }
+  var g=dispenserGroups(items)[0];
+  var svc=S.dispenserServices.filter(function(x){return x.customerId===customerId&&x.nextServiceDate;})
+    .sort(function(a,b){return a.nextServiceDate<b.nextServiceDate?-1:1;})[0];
+  openSheet('<div class="dgrp-sheet-head"><div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+    '<div><h2>'+esc(name)+'</h2><div class="sub">Dispensers \u00b7 Full Detail</div></div></div>' +
+    '<div class="dgrp-sum">' +
+      '<div class="c"><span class="k">Dispensers</span><span class="v">\u00d7'+items.length+'</span><span class="s">with customer</span></div>' +
+      '<div class="c"><span class="k">Deposit</span><span class="v">'+moneyShort(g.deposit)+'</span><span class="s">total held</span></div>' +
+      '<div class="c"><span class="k">Issued</span><span class="v" style="font-size:15px;padding-top:3px">'+esc(g.range||'-')+'</span><span class="s">date range</span></div>' +
+    '</div>' +
+    (svc?'<div class="dgrp-actline">Next service due: <b style="color:'+(svc.nextServiceDate<todayStr()?'var(--red)':'var(--green)')+'">'+fmtDate(svc.nextServiceDate)+'</b></div>':'') +
+    items.map(function(d){
+      return '<div class="dgrp-entry"><div class="top"><div class="dic"></div>' +
+        '<div class="dgrp-main"><span class="t">'+esc(d.serial||d.type||'Dispenser')+'</span>' +
+        '<span class="m">'+esc(d.type||'')+(d.brand?' \u00b7 '+esc(d.brand):'')+
+        ' \u00b7 Issued '+fmtDate(d.issueDate)+' \u00b7 Deposit '+money(d.deposit||0)+
+        (d.rent?' \u00b7 Rent '+money(d.rent)+'/month':'')+'</span></div>' +
+        '<span class="dgrp-cond">'+esc(d.condition||'Good')+'</span></div>' +
+        '<div class="dgrp-btns">' +
+        '<button class="btn collect" onclick="dispenserReturnForm(\''+d.id+'\')">RETURN</button>' +
+        '<button class="btn ghost" onclick="dispenserServiceForm(\''+d.customerId+'\')">Service</button>' +
+        '<button class="btn dgrp-edit" onclick="dispenserEditForm(\''+d.id+'\')">\u270e Edit</button>' +
+        '<button class="btn danger" onclick="deleteRecord(\'dispenser\',\''+d.id+'\')" aria-label="Delete Entry '+esc(d.serial||d.type||'')+'">'+icon('trash')+'Delete</button>' +
+        '</div></div>';
+    }).join('') +
+    '<button class="btn collect block" style="min-height:46px;margin-top:4px" onclick="closeSheet()">Close</button>');
+}
+function dispenserEditForm(id){
+  var d=S.dispensers.find(function(x){return x.id===id;});
+  if(!d){ toast('Entry not found'); return; }
+  var cust=custById(d.customerId);
+  function selOpts(list,selected){
+    var opts=list.slice();
+    if(selected&&opts.indexOf(selected)<0) opts.push(selected);
+    return opts.map(function(o){
+      return '<option'+(o===selected?' selected':'')+'>'+esc(o)+'</option>';
+    }).join('');
+  }
+  openSheet('<h2>Edit Dispenser</h2><div class="sub">'+esc(cust?cust.name:'')+
+    (d.serial?' \u00b7 Serial '+esc(d.serial):'')+'</div><form id="disp-edit-form">' +
+    field('Customer *','<select name="customerId" required>'+customerOptions(d.customerId)+'</select>') +
+    '<div class="field-row">' +
+      field('Type','<select name="type">'+selOpts(['Hot & Cold','Cold Only','Normal','Bottom Loading'],d.type)+'</select>') +
+      field('Brand / Model','<input name="brand" value="'+esc(d.brand||'')+'" placeholder="Brand / model" />') +
+    '</div>' +
+    '<div class="field-row">' +
+      field('Serial Number','<input name="serial" value="'+esc(d.serial||'')+'" placeholder="Serial no." />') +
+      field('Condition','<select name="condition">'+selOpts(['New','Good','Used'],d.condition||'Good')+'</select>') +
+    '</div>' +
+    '<div class="field-row">' +
+      field('Issue Date','<input name="date" type="date" value="'+esc(d.issueDate||todayStr())+'" />') +
+      field('Deposit (AED)','<input name="deposit" type="number" step="1" min="0" value="'+(d.deposit||0)+'" />') +
+    '</div>' +
+    field('Monthly Rent (AED)','<input name="rent" type="number" step="1" min="0" value="'+(d.rent||0)+'" />') +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="dispenserCustomerDetail(\''+d.customerId+'\')">Cancel</button>' +
+    '<button class="btn magenta" type="submit">SAVE CHANGES</button></div></form>');
+  document.getElementById('disp-edit-form').addEventListener('submit',function(e){
+    e.preventDefault(); var f=formData(e.target), newCust=custById(f.customerId);
+    if(!newCust){ toast('Select a customer'); return; }
+    var oldDeposit=d.deposit||0, newDeposit=num(f.deposit);
+    if(newDeposit<0||num(f.rent)<0){ toast('Invalid amount'); return; }
+    d.customerId=newCust.id; d.type=f.type; d.brand=f.brand; d.serial=f.serial;
+    d.condition=f.condition; d.issueDate=f.date||d.issueDate;
+    d.deposit=newDeposit; d.rent=num(f.rent);
+    var diff=Math.round((newDeposit-oldDeposit)*100)/100;
+    if(diff>0) addCash(d.issueDate,'in',diff,'Dispenser Deposit',newCust.name);
+    else if(diff<0) addCash(d.issueDate,'out',-diff,'Dispenser Deposit',newCust.name);
+    logAudit('Edited','Dispenser',newCust.name+' \u00b7 '+d.type+
+      (d.serial?' \u00b7 '+d.serial:'')+' \u00b7 Deposit '+money(newDeposit));
+    save(); render(); toast('Dispenser updated');
+    dispenserCustomerDetail(newCust.id);
+  });
 }
 function dispenserIssueForm(customerId){
   if(!customerId&&S.customers.length){ customerPicker('dispenser'); return; }
