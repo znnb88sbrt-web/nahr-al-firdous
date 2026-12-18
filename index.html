@@ -7378,6 +7378,19 @@ html[data-theme="dark"] .dgrp-pdfs .btn{background:#0E2A26;color:#E8F2EC;border-
 html[data-theme="dark"] .dgrp-cond{background:#123B2A;color:#4CC46A}
 html[data-theme="dark"] .dgrp-btns .btn.dgrp-edit{background:#2A2110;border-color:#8A6A1F;color:#E8C97A}
 html[data-theme="dark"] .dgrp-btns .btn.danger{background:#3A1D1A;color:#FF9B8F;border-color:#6E3530}
+/* Coupons Used Design 3 — grouped thin rows + Full Detail */
+.cu-note{font-size:11.5px;font-weight:600;color:var(--muted);margin:2px 2px 8px}
+.cu-row{margin-bottom:7px}
+.cu-left{display:inline-block;margin-top:3px;padding:2px 8px;border-radius:999px;font-size:10.5px;font-weight:800;line-height:1.35}
+.cu-left.zero{background:#FDECEA;color:#C0392B}
+.cu-left.low{background:#FFF1DC;color:#9A5B00}
+.cu-left.ok{background:#E2F4E7;color:#1E7A3C}
+.cu-foot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 11px;font-size:11.5px;font-weight:700;color:var(--muted);margin:8px 0}
+.cu-foot b{color:var(--navy)}
+html[data-theme="dark"] .cu-left.zero{background:#3A1D1A;color:#FF9B8F}
+html[data-theme="dark"] .cu-left.low{background:#33240E;color:#F2B25C}
+html[data-theme="dark"] .cu-left.ok{background:#123B2A;color:#4CC46A}
+html[data-theme="dark"] .cu-foot b{color:#E8F2EC}
 /* Bottles Out grouped (dispenser jaisa): bottle glyph entry me */
 .dgrp-entry .bic{width:30px;height:42px;flex:none;position:relative}
 .dgrp-entry .bic::before{content:"";position:absolute;left:9px;top:0;width:12px;height:7px;border-radius:3px 3px 0 0;background:#0A5C3F;border:1.5px solid #043D2B}
@@ -10449,29 +10462,99 @@ function vehicleLoadNoteHtml(date){
     (st.remainingFull<0?'<br><b style="color:var(--red)">Warning: sold is more than refill \u2014 add New Refill first.</b>':'') +
     '</div></div>';
 }
+var couponUsedReturnCustomerId='';
+function couponUsedGroups(list){
+  var map={}, groups=[];
+  (list||[]).forEach(function(s){
+    var key=s.customerId||'';
+    if(!map[key]){ map[key]={customerId:key,cust:custById(key),items:[],coupons:0,value:0,bottles:0}; groups.push(map[key]); }
+    map[key].items.push(s); map[key].coupons+=num(s.couponUsed);
+    map[key].value+=couponUsedValue(s); map[key].bottles+=num(s.qty);
+  });
+  groups.sort(function(a,b){ return b.coupons-a.coupons || b.value-a.value; });
+  return groups;
+}
+function couponLeftPill(c){
+  var left=c?num(c.couponsRemaining):0;
+  if(left<=0) return '<span class="cu-left zero">LEFT 0 \u00b7 Finished</span>';
+  if(left<=5) return '<span class="cu-left low">LEFT '+fmtCount(left)+' \u00b7 Finishing Soon</span>';
+  return '<span class="cu-left ok">LEFT '+fmtCount(left)+' \u00b7 OK</span>';
+}
 function showCouponsUsedToday(){
-  var st=couponUsedStats(), t=todayStr();
-  var rows=st.periodList.map(function(s){
-    var c=custById(s.customerId), time=couponSaleTime(s);
-    var who=s.salesman||(c?c.salesman:'')||'';
-    return '<div class="list-row" style="box-shadow:none;border:1px solid var(--line)"><div class="head"><div>' +
-      '<div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-      '<div class="meta">Bill #'+s.no+(time?' · '+time:'')+(who?' · '+esc(who):'')+
-      ' · '+s.qty+' bottle(s) · Remaining: <b>'+(c?c.couponsRemaining||0:0)+'</b></div></div>' +
-      '<div class="bal ok">'+(s.couponUsed||0)+' coupon'+((s.couponUsed||0)===1?'':'s')+
-      '<div class="small">'+money(couponUsedValue(s))+'</div></div></div></div>';
+  var st=couponUsedStats();
+  var groups=couponUsedGroups(st.periodList);
+  var rows=groups.map(function(g){
+    var c=g.cust, name=c?c.name:'Customer';
+    return '<div class="list-row dgrp-row cu-row">' +
+      '<div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+      '<div class="dgrp-main"><span class="t">'+esc(name)+'</span>' +
+      '<span class="m">'+money(g.value)+' \u00b7 '+g.bottles+' bottle(s)</span>' +
+      couponLeftPill(c)+'</div>' +
+      '<span class="dgrp-count">\u00d7'+fmtCount(g.coupons)+'</span>' +
+      '<button type="button" class="dgrp-detail-btn" onclick="couponUsedCustomerDetail(\''+g.customerId+'\')" ' +
+      'aria-label="Full Detail '+esc(name)+'">Full Detail \u203a</button></div>';
   }).join('');
   openSheet('<h2>Coupons Used</h2><div class="sub">'+esc(st.range.label)+'</div>' + sheetTopPdfRow("couponsUsedTodayPdf('download')",'Coupons Used') +
     dateFilterBar('showCouponsUsedToday()') +
-    '<div class="summary-box">' +
-    '<div class="row-between grand" style="border-top:none;margin-top:0;padding-top:0"><span>Used \u00b7 '+esc(st.range.short)+'</span><span>'+st.period.count+' coupons \u00b7 '+money(st.period.value)+'</span></div>' +
-    '<div class="row-between"><span>Bills</span><b>'+st.period.bills+'</b></div>' +
-    '<div class="row-between"><span>Used today</span><b>'+st.today.count+' coupons \u00b7 '+money(st.today.value)+'</b></div>' +
-    '<div class="row-between"><span>Used this month</span><b>'+st.month.count+' coupons · '+money(st.month.value)+'</b></div>' +
-    '<div class="row-between"><span>Used all time</span><b>'+st.all.count+' coupons · '+money(st.all.value)+'</b></div></div>' +
+    '<div class="dgrp-sum">' +
+    '<div class="c"><span class="v">'+fmtCount(st.period.count)+'</span><span class="k">Used</span></div>' +
+    '<div class="c"><span class="v">'+money(st.period.value)+'</span><span class="k">Value</span></div>' +
+    '<div class="c"><span class="v">'+groups.length+'</span><span class="k">Customers</span></div></div>' +
+    '<div class="cu-note">One line per customer \u2014 tap Full Detail for bill history \u00b7 '+st.period.bills+' bill(s)</div>' +
     (rows || '<div class="empty"><div class="big">No coupons used in this period</div>'+esc(st.range.label)+'</div>') +
+    '<div class="cu-foot"><span>Used today <b>'+fmtCount(st.today.count)+'</b></span>' +
+    '<span>This month <b>'+fmtCount(st.month.count)+' \u00b7 '+money(st.month.value)+'</b></span>' +
+    '<span>All time <b>'+fmtCount(st.all.count)+'</b></span></div>' +
     pdfButtons("couponsUsedTodayPdf(",'Coupons Used PDF') +
     '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+}
+function couponUsedCustomerDetail(customerId){
+  var st=couponUsedStats();
+  var items=st.periodList.filter(function(s){return s.customerId===customerId;});
+  var c=custById(customerId), name=c?c.name:'Customer';
+  var coupons=sumBy(items,function(s){return num(s.couponUsed);});
+  var value=sumBy(items,couponUsedValue);
+  var left=c?num(c.couponsRemaining):0;
+  /* Remaining after each entry, reconstructed backwards from current
+     remaining: entries after the period also consumed coupons, so add
+     those back first. Coupon books issued after an entry make the
+     before/remaining chain approximate — labelled as remaining now. */
+  var afterPeriod=visibleSales().filter(function(s){
+    return s.customerId===customerId && num(s.couponUsed)>0 && String(s.date||'')>String(st.range.to||'9999-99-99'); });
+  var running=left+sumBy(afterPeriod,function(s){return num(s.couponUsed);});
+  var entries=items.map(function(s){
+    var time=couponSaleTime(s), who=s.salesman||(c?c.salesman:'')||'';
+    var remainAfter=running, before=running+num(s.couponUsed);
+    running=before;
+    return '<div class="dgrp-entry"><div class="top"><div class="bic"></div>' +
+      '<div class="dgrp-main"><span class="t">Bill #'+s.no+' \u00b7 '+fmtCount(s.couponUsed)+' coupon(s) \u00b7 '+money(couponUsedValue(s))+'</span>' +
+      '<span class="m">'+fmtDate(s.date)+(time?' \u00b7 '+time:'')+(who?' \u00b7 '+esc(who):'')+
+      ' \u00b7 '+num(s.qty)+' bottle(s) \u00b7 Empty back '+num(s.emptyReturned)+'</span>' +
+      '<span class="m">Before '+fmtCount(before)+' \u2192 Used '+fmtCount(s.couponUsed)+' \u2192 Remaining '+fmtCount(remainAfter)+'</span></div>' +
+      '<span class="dgrp-count">\u00d7'+fmtCount(s.couponUsed)+'</span></div>' +
+      '<div class="dgrp-btns two">' +
+      '<button class="btn dgrp-edit" onclick="couponUsedEditEntry(\''+s.id+'\',\''+customerId+'\')">\u270e Edit</button>' +
+      '<button class="btn danger" onclick="couponUsedDeleteEntry(\''+s.id+'\',\''+customerId+'\')">Delete</button>' +
+      '</div></div>';
+  }).join('');
+  openSheet('<div class="dgrp-sheet-head"><div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
+    '<div><h2>'+esc(name)+'</h2><div class="sub">Coupons Used \u00b7 Full Detail \u00b7 '+esc(st.range.label)+'</div></div></div>' +
+    sheetTopPdfRow("couponsUsedTodayPdf('download')",'Coupons Used') +
+    '<div class="dgrp-sum">' +
+    '<div class="c"><span class="v">'+fmtCount(coupons)+'</span><span class="k">Used</span></div>' +
+    '<div class="c"><span class="v">'+money(value)+'</span><span class="k">Value</span></div>' +
+    '<div class="c"><span class="v">'+fmtCount(left)+'</span><span class="k">Remaining Now</span></div></div>' +
+    (entries || '<div class="empty"><div class="big">No coupons used in this period</div>'+esc(st.range.label)+'</div>') +
+    '<button class="btn ghost block" onclick="showCouponsUsedToday()">\u2190 Back to Coupons Used</button>' +
+    '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+}
+function couponUsedEditEntry(saleId,customerId){
+  couponUsedReturnCustomerId=customerId||'';
+  editSaleForm(saleId);
+}
+function couponUsedDeleteEntry(saleId,customerId){
+  couponUsedReturnCustomerId=customerId||'';
+  deleteRecord('sale',saleId);
 }
 function couponsUsedTodayPdf(mode){
   var st=couponUsedStats();
@@ -15207,7 +15290,9 @@ function editSaleForm(saleId){
     if(s.orderId){ var o=S.orders.find(function(x){return x.id===s.orderId;});
       if(o){ o.status='delivered'; o.emptiesReturned=empty; o.couponUsed=couponUsed; o.saleId=s.id; } }
     logAudit('Edited','Sale','Bill #'+s.no+' · '+cust.name+' · '+qty+' bottles · '+money(t.total)+' · '+mode);
-    save(); render(); showInvoice(s.id);
+    save(); render();
+    if(couponUsedReturnCustomerId){ var _cuRet=s.customerId; couponUsedReturnCustomerId=''; couponUsedCustomerDetail(_cuRet); }
+    else showInvoice(s.id);
     toast('Bill #'+s.no+' updated ✓ · '+cust.name+' · '+money(t.total)+
       (due>0?' · Due '+money(due):' · Nothing due'));
   });
@@ -21066,6 +21151,7 @@ function deleteRecord(kind,id){
       logAudit('Deleted',kind,item.name);
     }
     save(); render(); toast('Entry deleted \u2014 account reversed \u2713');
+    if(kind==='sale'&&couponUsedReturnCustomerId){ var _cuDel=couponUsedReturnCustomerId; couponUsedReturnCustomerId=''; couponUsedCustomerDetail(_cuDel); }
   });
 }
 /* Cash Entries: manual Cash In / Opening entry yahin se delete.
