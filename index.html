@@ -7438,7 +7438,7 @@ function defaultState(){
     version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'', cash225DeleteId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
-      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'',
+      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'', autoFixStockV4_20261219:'',
       address:'', email:'', deliveryNote:'', paymentTerms:'', banks:'',
       lowStockThreshold:20, inactiveDays:14, chequeDueDays:7, pendingCollectionDays:7, serviceDueDays:7,
       lastBackupAt:'',
@@ -7609,7 +7609,7 @@ function applyOneTimeCash225Delete(){
      full stock, Company Payable, supplier payments aur unki cash
      entries sab wapas. Sales/customer/expense/dispenser data ko
      haath nahi lagta. Sirf audit log mein ek entry banti hai. */
-var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v3';
+var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v4';
 var oldLoadingJustDeleted=false; /* toast after PIN login, not over the PIN screen */
 var oldLoadingAbortMsg=''; /* diagnostic toast if keep entry na mile */
 function deletePurchaseEntryInternal(p){
@@ -7642,7 +7642,20 @@ function findKeepLoadingEntries(){
   return null;
 }
 function applyOneTimeOldLoadingDelete(){
-  if(!S||!S.settings||S.settings.autoFixStock132_20261219) return false;
+  /* V4 (owner 19 Dec 2026: "Krdo na ap yara" — do it yourself).
+     His real state after setting Opening -132 by hand: Full Left 0,
+     Start Stock -320, Loaded 501, Delivered 181. V3 aborted there
+     because it only applied when Full Left was exactly 132.
+     V4: delete every refill/loading entry except 17 Dec 179 + 2,
+     then set Opening Full Stock from the report reconstruction so
+     month Start Stock = 0 and Full Left = Loaded - Delivered
+     (181 - 181 = 0, Opening becomes 188). Also fixes the case
+     where old loading is already deleted but Start is not 0.
+     Guard: only his exact case (Loaded after delete 181 and
+     Delivered 181) or Opening -132; anything else aborts with a
+     diagnostic toast and changes nothing. No backup (owner said
+     no), audit entry only, cleaned state force-syncs online. */
+  if(!S||!S.settings||S.settings.autoFixStockV4_20261219) return false;
   if(!Array.isArray(S.purchases)) return false;
   var keep=findKeepLoadingEntries();
   if(!keep){
@@ -7650,42 +7663,50 @@ function applyOneTimeOldLoadingDelete(){
       oldLoadingAbortMsg='Old loading was not deleted: the 17 Dec 179 + 2 entry was not found';
     return false;
   }
+  var pv=manualLoadingPreview();
+  var cur=ggReportData(pv.from,pv.to);
   var fullLeftBefore=num(S.stock&&S.stock.full);
   var openingBefore=openingFullStock();
-  /* V3 (owner: delete the 132 too): correct account is
-     Start Stock 0 + Loaded 181 - Delivered 181 = Full Left 0.
-     Guard: only apply when Full Left is exactly 132 (state A: v2
-     already ran, Opening 320; state B: v2 not yet run, Loaded 501,
-     Start -188). Any other number = abort, nothing changes. */
-  if(fullLeftBefore!==132){
-    if(fullLeftBefore===0&&openingBefore===188){
-      S.settings.autoDeleteOldLoading20261219v2=S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
-      S.settings.autoFixStock132_20261219=new Date().toISOString();
-      try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
-    }else if((S.purchases||[]).some(isRefillPurchase)){
-      oldLoadingAbortMsg='Stock was not changed: Full Left is '+fullLeftBefore+', not 132';
-    }
+  /* Already correct: nothing to delete, Start 0, Loaded 181. */
+  if(!pv.remove.length&&cur.stock.start===0&&cur.stock.loaded===181&&
+     cur.stock.fullLeft===cur.stock.loaded-cur.stock.delivered){
+    S.settings.autoDeleteOldLoading20261219v2=
+      S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
+    S.settings.autoFixStock132_20261219=
+      S.settings.autoFixStock132_20261219||new Date().toISOString();
+    S.settings.autoFixStockV4_20261219=new Date().toISOString();
+    try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+    return false;
+  }
+  var exactCase=(pv.loadedAfter===181&&pv.delivered===181);
+  if(!exactCase&&openingBefore!==-132){
+    oldLoadingAbortMsg='Stock was not changed: Loaded after delete would be '+
+      pv.loadedAfter+', Delivered '+pv.delivered+', Opening '+openingBefore;
     return false;
   }
   oldLoadingAbortMsg='';
-  var keepIds=keep.map(function(p){return p.id;});
-  var remove=S.purchases.filter(function(p){
-    return isRefillPurchase(p)&&keepIds.indexOf(p.id)<0; });
-  var removedQty=sumBy(remove,function(p){return num(p.qty);});
-  var removedBill=sumBy(remove,function(p){return num(p.total);});
-  remove.forEach(deletePurchaseEntryInternal);
-  /* Opening target makes Full Left exactly 0: state A 320 -> 188
-     (full 132 -> 0), state B 0 -> 188 (full -188 -> 0 after delete). */
-  var fullAfterDelete=num(S.stock&&S.stock.full);
-  var openingTarget=Math.max(0,Math.round(openingBefore-fullAfterDelete));
-  applyOpeningFullStock(openingTarget);
-  S.settings.autoDeleteOldLoading20261219v2=S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
-  S.settings.autoFixStock132_20261219=new Date().toISOString();
-  try{ logAudit('Deleted','Old loading + 132 stock',
-    remove.length+' old loading entries deleted · '+removedQty+
+  var removedQty=pv.removedQty, removedBill=pv.removedBill;
+  var removedCount=pv.remove.length;
+  pv.remove.forEach(deletePurchaseEntryInternal);
+  /* Opening from reconstruction: Full Left target = Loaded -
+     Delivered, which makes Start Stock exactly 0. Exact state:
+     Opening -132 -> 188, Full Left stays 0. */
+  var d=ggReportData(pv.from,pv.to);
+  var target=d.stock.loaded-d.stock.delivered;
+  var delta=target-ggFullLeftAt(pv.to);
+  applyOpeningFullStock(openingFullStock()+delta);
+  S.settings.autoDeleteOldLoading20261219v2=
+    S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
+  S.settings.autoFixStock132_20261219=
+    S.settings.autoFixStock132_20261219||new Date().toISOString();
+  S.settings.autoFixStockV4_20261219=new Date().toISOString();
+  try{ logAudit('Deleted','Old loading (auto v4)',
+    removedCount+' old loading entries deleted · '+removedQty+
     ' bottles · Bill '+money(removedBill)+
     ' · Only the 17 Dec 2026 179 + 2 loading was kept'+
     ' · Opening Full Stock '+openingBefore+' -> '+openingFullStock()+
+    ' · Start Stock '+cur.stock.start+' -> 0'+
+    ' · Loaded '+cur.stock.loaded+' -> '+d.stock.loaded+
     ' · Full Left '+fullLeftBefore+' -> '+num(S.stock&&S.stock.full)+' bottles'); }catch(e){}
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
   var m=syncMeta(); m.dirty=true;
@@ -7835,6 +7856,7 @@ function confirmDeleteAllOldLoading(){
         S.settings.autoDeleteOldLoading20261219v2=
           S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
         S.settings.autoFixStock132_20261219=new Date().toISOString();
+        S.settings.autoFixStockV4_20261219=new Date().toISOString();
       }
       logAudit('Deleted','Old loading (manual bulk)',
         cur.remove.length+' old loading entries deleted · '+cur.removedQty+
@@ -9459,7 +9481,7 @@ function finishPinAuth(body, pin, toastMsg){
     pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinNeedConfirm=false; pinAttempts=0;
     S.loggedIn = true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
     if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; oldLoadingJustDeleted=false; toastMsg='All data cleared — fresh start'; }
-    else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='Old loading deleted, 132 stock removed — Full Left is now 0'; }
+    else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='Old loading deleted — Start Stock 0, Loaded 181, Full Left 0'; }
     else if(oldLoadingAbortMsg){ toastMsg=oldLoadingAbortMsg; oldLoadingAbortMsg=''; }
     else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toastMsg='Remaining balance is now AED 0'; }
     else if(cash225JustDeleted){ cash225JustDeleted=false; toastMsg='Cash December AED 225 deleted'; }
@@ -9472,7 +9494,7 @@ function unlockOffline(){
   pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinAttempts=0;
   S.loggedIn = true; view='dashboard'; render(); setSyncState('offline');
   if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; oldLoadingJustDeleted=false; toast('All data cleared — online data will clear when internet returns'); }
-  else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toast('Old loading deleted, 132 stock removed — Full Left is now 0'); }
+  else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toast('Old loading deleted — Start Stock 0, Loaded 181, Full Left 0'); }
   else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
   else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toast('Remaining balance is now AED 0'); }
   else if(cash225JustDeleted){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); }
@@ -10961,16 +10983,16 @@ function ggCloneSec(sec,no,title,sub){
 function ggMonthlyPages(d,m){
   var st=d.st;
   var daily=ggDailyPages(d,'Period');
-  var secStock=ggCloneSec(daily.pages[1].blocks[0].cols[0][0],'02');
-  var secExp=ggCloneSec(daily.pages[1].blocks[1].cols[0][0],'03','Expenses — Money Spent','Paid by cash in '+m.label);
-  var secOld=ggCloneSec(daily.pages[1].blocks[1].cols[0][1],'05','Old Credit Collected','Customer-wise · cash received in '+m.label);
-  var secSup=ggCloneSec(daily.pages[1].blocks[1].cols[1][0],'04');
-  var secCpnSold=ggCloneSec(daily.pages[1].blocks[1].cols[1][1],'06','Coupons Sold','Customer-wise · cash received in '+m.label);
-  var secTotal=ggCloneSec(daily.pages[2].blocks[0].cols[0][0],'08','Total Sales');
-  var secIn=ggCloneSec(daily.pages[2].blocks[0].cols[1][0],'10');
-  var secOut=ggCloneSec(daily.pages[2].blocks[0].cols[2][0],'11','Money Out — Cash Paid');
-  var cashBlock=ggCloneSec(daily.pages[2].blocks[1].cols[0][0],'13','Cash in Hand — Month End');
-  var secCheck=daily.pages[2].blocks[1].cols[1][0];
+  var secStock=ggCloneSec(daily.pages[1].blocks[0].cols[0][0],'03');
+  var secExp=ggCloneSec(daily.pages[1].blocks[1].cols[0][0],'04','Expenses — Money Spent','Paid by cash in '+m.label);
+  var secOld=ggCloneSec(daily.pages[1].blocks[1].cols[0][1],'06','Old Credit Collected','Customer-wise · cash received in '+m.label);
+  var secSup=ggCloneSec(daily.pages[1].blocks[1].cols[1][0],'05');
+  var secCpnSold=ggCloneSec(daily.pages[1].blocks[1].cols[1][1],'07','Coupons Sold','Customer-wise · cash received in '+m.label);
+  var secTotal=ggCloneSec(daily.pages[2].blocks[0].cols[0][0],'09','Total Sales');
+  var secIn=ggCloneSec(daily.pages[2].blocks[0].cols[1][0],'11');
+  var secOut=ggCloneSec(daily.pages[2].blocks[0].cols[2][0],'12','Money Out — Cash Paid');
+  var cashBlock=ggCloneSec(daily.pages[2].blocks[1].cols[0][0],'14','Cash in Hand — Month End');
+  var secCheck=ggCloneSec(daily.pages[2].blocks[1].cols[1][0],'14');
   /* --- customer-wise monthly account --- */
   var collBy={};
   (S.collections||[]).filter(function(x){return inRange(x.date||'',d.from,d.to);})
@@ -11020,6 +11042,54 @@ function ggMonthlyPages(d,m){
       if(a.id) entries.push({kind:'customer',id:a.id,label:'Edit Customer — '+a.name,sub:'Name, area, rate, phone'});
       return {label:a.name,entries:entries};
     }));
+  /* --- credit customers, customer-wise like Daily Closing 03 ---
+     Every customer with previous credit, credit taken this month,
+     or a balance now is listed by name — nothing hidden in a
+     combined outstanding total. Edit opens the credit bills,
+     collections and the customer record. */
+  var creditAgg=rowsAgg.filter(function(a){
+    var prev=a.cust?Math.max(0,ggBalanceBefore(a.cust,d.from)):0;
+    var now=a.cust?Math.max(0,ggBalanceAt(a.cust,d.to)):0;
+    return prev>0.005||a.credit>0.005||now>0.005;
+  }).sort(function(x,y){
+    var xn=x.cust?Math.max(0,ggBalanceAt(x.cust,d.to)):0;
+    var yn=y.cust?Math.max(0,ggBalanceAt(y.cust,d.to)):0;
+    return yn-xn||y.credit-x.credit;
+  });
+  var mcDel=0,mcEmpty=0,mcPrev=0,mcCredit=0,mcColl=0,mcNow=0;
+  var mcRows=creditAgg.map(function(a){
+    var prev=a.cust?Math.max(0,ggBalanceBefore(a.cust,d.from)):0;
+    var now=a.cust?Math.max(0,ggBalanceAt(a.cust,d.to)):0;
+    var coll=collBy[a.id]||0;
+    mcDel+=num(a.delCredit); mcEmpty+=num(a.emptyCredit);
+    mcPrev+=prev; mcCredit+=a.credit; mcColl+=coll; mcNow+=now;
+    return [a.name,a.area||'—',ggQty(num(a.delCredit)),ggQty(num(a.emptyCredit)),
+      ggN(a.rateQty>0?a.rateSum/a.rateQty:0),ggN(prev),ggN(a.credit),
+      ggN(coll),ggN(now)];
+  });
+  var secCredit=ggSec('02','Credit Customers — Pay Later — Full Details',
+    creditAgg.length+' customer'+(creditAgg.length===1?'':'s')+
+      ' · credit this month '+ggM(mcCredit)+' · collect later',
+    ggM(mcNow),'total credit now',
+    ['Customer Name','Area','Bottles Del.','Empty Ret.','Rate','Previous Credit','Credit This Month','Collected','Total Now'],
+    [1.9,1.1,0.85,0.85,0.8,1,1.05,0.95,1.05],
+    ['left','left','right','right','right','right','right','right','right'],
+    mcRows.length?mcRows:[ggEmptyRow(9,'No credit customers')],
+    ['TOTAL — '+creditAgg.length+' Customers','',ggQty(mcDel),ggQty(mcEmpty),
+      ggN(mcDel>0?mcCredit/mcDel:0),ggN(mcPrev),ggN(mcCredit),ggN(mcColl),
+      'AED '+ggN(mcNow)],
+    creditAgg.map(function(a){
+      var entries=d.saleEntries(a.creditIds||[]);
+      (S.collections||[]).filter(function(x){return x.customerId===a.id&&inRange(x.date||'',d.from,d.to);})
+        .forEach(function(r){
+          entries.push({kind:'collection',id:r.id,customerId:r.customerId||'',
+            label:'Money Taken · '+fmtDate(r.date),
+            sub:money(r.amount)+' · '+(r.mode||'Cash')+
+              (num(r.advanceReceived)>0.005?' · Advance received '+money(r.advanceReceived):'')});
+        });
+      if(a.id) entries.push({kind:'customer',id:a.id,label:'Edit Customer — '+a.name,sub:'Name, area, rate, phone'});
+      return {label:a.name,entries:entries};
+    }));
   var cashBottles=sumBy(d.agg,function(a){return a.delCash;});
   var cpnBottles=sumBy(d.agg,function(a){return a.delCoupon;});
   var crBottles=sumBy(d.agg,function(a){return a.delCredit;});
@@ -11040,7 +11110,7 @@ function ggMonthlyPages(d,m){
   });
   var avgCpnRate=st.couponUsedCount>0?st.couponUsedValue/st.couponUsedCount:0;
   cpnRemainVal=cpnRemainQty*avgCpnRate;
-  var sec07=ggSec('07','Outstanding at Month End','Credit to collect and coupons with customers',
+  var sec07=ggSec('08','Outstanding at Month End','Credit to collect and coupons with customers',
     ggM(oldStill+st.creditBottle),'credit outstanding',
     ['Item','Qty','Amount'],[3,1.2,1.2],['left','right','right'],
     [['Old Credit Still Owed','—',ggN(oldStill)],
@@ -11057,7 +11127,7 @@ function ggMonthlyPages(d,m){
     var w=weeks[dn<=7?0:dn<=14?1:dn<=21?2:3];
     w.bottles+=day.bottlesDelivered; w.amount+=day.statementTotalSaleValue; w.days++;
   });
-  var sec09=ggSec('09','Week-Wise Sales',m.days.length+' days',ggM(st.statementTotalSaleValue),'',
+  var sec09=ggSec('10','Week-Wise Sales',m.days.length+' days',ggM(st.statementTotalSaleValue),'',
     ['Week','Bottles','Total'],[2.2,1,1.2],['left','right','right'],
     weeks.filter(function(w){return w.days>0;}).map(function(w){
       return [w.label+' ('+w.days+' days)',String(w.bottles),ggN(w.amount)];
@@ -11072,7 +11142,7 @@ function ggMonthlyPages(d,m){
     areaMap[area].amount+=a.cashComp+a.couponVal+a.credit;
   });
   areaOrder.sort(function(x,y){return y.amount-x.amount;});
-  var sec12=ggSec('12','Area-Wise Sales','Bottles and amount by area',
+  var sec12=ggSec('13','Area-Wise Sales','Bottles and amount by area',
     ggM(st.statementTotalSaleValue),'',
     ['Area','Bottles','Amount'],[2.4,1,1.2],['left','right','right'],
     areaOrder.length?areaOrder.map(function(a){
@@ -11087,7 +11157,7 @@ function ggMonthlyPages(d,m){
        {k:'5-Gallon Delivered',v:st.bottlesDelivered+' <small>bottles</small>',s:emptyBack+' empty returned'},
        {k:'5-Gallon Average Rate',v:'<small>AED</small> '+ggN(st.averageRate),s:ggN(st.statementTotalSaleValue)+' / '+st.bottlesDelivered+' bottles'},
        {k:'Cash in Hand (Page 3)',v:'<small>AED</small> '+ggN(st.statementCashInHand),s:'Cash check: not counted'}],
-     blocks:[{widths:[1],cols:[[sec01]]}],kpiRow2:kpiRow2},
+     blocks:[{widths:[1],cols:[[sec01]]},{widths:[1],cols:[[secCredit]]}],kpiRow2:kpiRow2},
     {label:'Page 2 — Loading, Expenses & Supplier',
      kpis:[
        {k:'Full Bottles Left',v:d.stock.fullLeft+' <small>bottles</small>',s:'Month-end stock'},
@@ -11777,11 +11847,46 @@ function ggArmReturn(which){
 }
 function ggWhatsAppLines(title,periodLabel,d,extraLines){
   var st=d.st;
+  /* Credit customers by name, like the report section — previous
+     credit + credit in period - collected = total now. */
+  var waColl={};
+  (S.collections||[]).filter(function(x){return inRange(x.date||'',d.from,d.to);})
+    .forEach(function(x){
+      var due=x.dueCleared!=null?num(x.dueCleared):Math.max(0,num(x.amount)-num(x.advanceReceived));
+      waColl[x.customerId]=(waColl[x.customerId]||0)+due;
+    });
+  var waSeen={}, waCredit=[];
+  (d.agg||[]).forEach(function(a){
+    waSeen[a.id]=1;
+    var prev=a.cust?Math.max(0,ggBalanceBefore(a.cust,d.from)):0;
+    var now=a.cust?Math.max(0,ggBalanceAt(a.cust,d.to)):0;
+    if(prev>0.005||a.credit>0.005||now>0.005)
+      waCredit.push({name:a.name,area:a.area,prev:prev,credit:a.credit,
+        coll:waColl[a.id]||0,now:now});
+  });
+  (S.customers||[]).forEach(function(c){
+    if(c.deleted||waSeen[c.id]) return;
+    var prev=Math.max(0,ggBalanceBefore(c,d.from));
+    var now=Math.max(0,ggBalanceAt(c,d.to));
+    if(prev>0.005||now>0.005||(waColl[c.id]||0)>0.005)
+      waCredit.push({name:c.name,area:c.area||'',prev:prev,credit:0,
+        coll:waColl[c.id]||0,now:now});
+  });
+  waCredit.sort(function(x,y){return y.now-x.now;});
+  var waCreditLines=waCredit.length
+    ? ['Credit Customers ('+waCredit.length+'):'].concat(waCredit.map(function(a){
+        return '- '+a.name+(a.area?' ('+a.area+')':'')+': Prev '+money(a.prev)+
+          ' + Credit '+money(a.credit)+' - Collected '+money(a.coll)+
+          ' = Now '+money(a.now);
+      }))
+    : ['Credit Customers: none'];
   var lines=['*'+(S.settings.business||'Nahr Al Firdous')+' — '+title+'*',periodLabel,'',
     'Total Sales: '+money(st.statementTotalSaleValue)+' · '+st.bottlesDelivered+' bottles · Avg '+money(st.averageRate),
     'Cash Sales: '+money(st.saleCashPart),
     'Coupons Used: '+st.couponUsedCount+' · '+money(st.couponUsedValue),
-    'Credit Sales: '+money(st.creditBottle),
+    'Credit Sales: '+money(st.creditBottle)]
+    .concat(waCreditLines)
+    .concat([
     'Small Bottles (Separate): '+d.smallQty+' · '+money(d.smallAmount),
     'Expenses: '+money(st.expensesTotal),
     'Supplier Balance Owed: '+money(d.supplierRows.reduce(function(a,x){return a+x.before+x.newBill-x.paid;},0)),
@@ -11789,7 +11894,7 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines){
     'Collections (Cash): '+money(st.cashCollections),
     'Money In: '+money(d.moneyInTotal)+' · Money Out: '+money(d.moneyOutTotal),
     '*Cash in Hand: '+money(st.statementCashInHand)+'*',
-    'Cash Check: Not counted'];
+    'Cash Check: Not counted']);
   if(extraLines&&extraLines.length) lines=lines.concat([''],extraLines);
   return lines;
 }
@@ -18594,7 +18699,9 @@ function backupRestore(input){
           if(!S.settings.autoDeleteOldLoading20261219v2)
             S.settings.autoDeleteOldLoading20261219v2=new Date().toISOString();
           if(!S.settings.autoFixStock132_20261219)
-            S.settings.autoFixStock132_20261219=new Date().toISOString(); /* restored backup par old loading dobara delete nahi hogi */
+            S.settings.autoFixStock132_20261219=new Date().toISOString();
+          if(!S.settings.autoFixStockV4_20261219)
+            S.settings.autoFixStockV4_20261219=new Date().toISOString(); /* restored backup: old loading delete dobara nahi chalega */
           logAudit('Restored','Full backup',data.customers.length+' customers, '+data.sales.length+' sales');
           save(); render(); toast('Backup restored — all data loaded');
         });
@@ -20016,11 +20123,11 @@ function applyRemote(remoteData,version){
   if(cash225Changed) m.pendingCash225DeleteId=CASH225_DELETE_ID;
   else if(S.cash225DeleteId===CASH225_DELETE_ID) m.pendingCash225DeleteId='';
   if(oldLoadingChanged) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
-  else if(S.settings&&S.settings.autoFixStock132_20261219) m.pendingOldLoadingDeleteId='';
+  else if(S.settings&&S.settings.autoFixStockV4_20261219) m.pendingOldLoadingDeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
   if(oldLoadingChanged){ oldLoadingJustDeleted=false; cash225JustDeleted=false;
-    toast('Old loading deleted, 132 stock removed — Full Left is now 0'); scheduleSync(); }
+    toast('Old loading deleted — Start Stock 0, Loaded 181, Full Left 0'); scheduleSync(); }
   else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
   else if(cash225Changed){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); scheduleSync(); }
 }
@@ -20097,9 +20204,9 @@ function syncNow(manual){
        the online data instead (applyRemote deletes the old loading
        from that newest data and uploads it), so no entry is lost. */
     var oldLoadingPending=(m.pendingOldLoadingDeleteId===OLD_LOADING_DELETE_ID&&
-      S.settings&&!!S.settings.autoFixStock132_20261219);
+      S.settings&&!!S.settings.autoFixStockV4_20261219);
     if(oldLoadingPending&&remote.data&&
-       ((remote.data.settings&&remote.data.settings.autoFixStock132_20261219)||
+       ((remote.data.settings&&remote.data.settings.autoFixStockV4_20261219)||
         remote.version!==m.baseVersion)){
       m.pendingOldLoadingDeleteId=''; setSyncMeta(m);
       applyRemote(remote.data,remote.version);
