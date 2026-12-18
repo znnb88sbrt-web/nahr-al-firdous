@@ -7438,7 +7438,7 @@ function defaultState(){
     version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'', cash225DeleteId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
-      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'',
+      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'',
       address:'', email:'', deliveryNote:'', paymentTerms:'', banks:'',
       lowStockThreshold:20, inactiveDays:14, chequeDueDays:7, pendingCollectionDays:7, serviceDueDays:7,
       lastBackupAt:'',
@@ -7609,7 +7609,7 @@ function applyOneTimeCash225Delete(){
      full stock, Company Payable, supplier payments aur unki cash
      entries sab wapas. Sales/customer/expense/dispenser data ko
      haath nahi lagta. Sirf audit log mein ek entry banti hai. */
-var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v2';
+var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v3';
 var oldLoadingJustDeleted=false; /* toast after PIN login, not over the PIN screen */
 var oldLoadingAbortMsg=''; /* diagnostic toast if keep entry na mile */
 function deletePurchaseEntryInternal(p){
@@ -7642,15 +7642,29 @@ function findKeepLoadingEntries(){
   return null;
 }
 function applyOneTimeOldLoadingDelete(){
-  if(!S||!S.settings||S.settings.autoDeleteOldLoading20261219v2) return false;
+  if(!S||!S.settings||S.settings.autoFixStock132_20261219) return false;
   if(!Array.isArray(S.purchases)) return false;
   var keep=findKeepLoadingEntries();
   if(!keep){
-    /* Abort: kuch delete nahi. Agar loading entries maujood hain lekin
-       keep pair nahi mila to diagnostic toast, taaki Jawad screenshot
-       bhej sake. Khali data (fresh phone, sync pull baqi) par chup. */
     if((S.purchases||[]).some(isRefillPurchase))
-      oldLoadingAbortMsg='Purani loading delete nahi hui: 17 Dec wali 179 + 2 entry nahi mili';
+      oldLoadingAbortMsg='Old loading was not deleted: the 17 Dec 179 + 2 entry was not found';
+    return false;
+  }
+  var fullLeftBefore=num(S.stock&&S.stock.full);
+  var openingBefore=openingFullStock();
+  /* V3 (owner: delete the 132 too): correct account is
+     Start Stock 0 + Loaded 181 - Delivered 181 = Full Left 0.
+     Guard: only apply when Full Left is exactly 132 (state A: v2
+     already ran, Opening 320; state B: v2 not yet run, Loaded 501,
+     Start -188). Any other number = abort, nothing changes. */
+  if(fullLeftBefore!==132){
+    if(fullLeftBefore===0&&openingBefore===188){
+      S.settings.autoDeleteOldLoading20261219v2=S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
+      S.settings.autoFixStock132_20261219=new Date().toISOString();
+      try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+    }else if((S.purchases||[]).some(isRefillPurchase)){
+      oldLoadingAbortMsg='Stock was not changed: Full Left is '+fullLeftBefore+', not 132';
+    }
     return false;
   }
   oldLoadingAbortMsg='';
@@ -7659,35 +7673,26 @@ function applyOneTimeOldLoadingDelete(){
     return isRefillPurchase(p)&&keepIds.indexOf(p.id)<0; });
   var removedQty=sumBy(remove,function(p){return num(p.qty);});
   var removedBill=sumBy(remove,function(p){return num(p.total);});
-  /* Full Left preserve karo: delete se stock.full removedQty kam ho
-     jayega (132 -> -188). Opening Full Stock utna hi barha do, taaki
-     Full Left wapas 132 ho aur Start Stock minus na rahe:
-     Start 132 + Loaded 181 - Delivered 181 = 132 Full Left. */
-  var fullLeftBefore=num(S.stock&&S.stock.full);
-  var openingBefore=openingFullStock();
   remove.forEach(deletePurchaseEntryInternal);
-  var openingAdjust=0;
-  if(remove.length){
-    openingAdjust=Math.max(0,Math.round(fullLeftBefore-num(S.stock&&S.stock.full)));
-    if(openingAdjust) applyOpeningFullStock(openingBefore+openingAdjust);
-  }
-  S.settings.autoDeleteOldLoading20261219v2=new Date().toISOString();
-  if(remove.length){
-    try{ logAudit('Deleted','Old loading',
-      remove.length+' purani loading entries delete · '+removedQty+
-      ' bottles · Bill '+money(removedBill)+
-      ' · Sirf 17 Dec 2026 wali 179 + 2 loading rakhi'+
-      ' · Opening Full Stock '+openingBefore+' -> '+openingFullStock()+
-      ' (+'+openingAdjust+') · Full Left '+fullLeftBefore+' bottles barkarar'); }catch(e){}
-  }
+  /* Opening target makes Full Left exactly 0: state A 320 -> 188
+     (full 132 -> 0), state B 0 -> 188 (full -188 -> 0 after delete). */
+  var fullAfterDelete=num(S.stock&&S.stock.full);
+  var openingTarget=Math.max(0,Math.round(openingBefore-fullAfterDelete));
+  applyOpeningFullStock(openingTarget);
+  S.settings.autoDeleteOldLoading20261219v2=S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
+  S.settings.autoFixStock132_20261219=new Date().toISOString();
+  try{ logAudit('Deleted','Old loading + 132 stock',
+    remove.length+' old loading entries deleted · '+removedQty+
+    ' bottles · Bill '+money(removedBill)+
+    ' · Only the 17 Dec 2026 179 + 2 loading was kept'+
+    ' · Opening Full Stock '+openingBefore+' -> '+openingFullStock()+
+    ' · Full Left '+fullLeftBefore+' -> '+num(S.stock&&S.stock.full)+' bottles'); }catch(e){}
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
-  if(remove.length){
-    var m=syncMeta(); m.dirty=true;
-    if(m.baseVersion>0) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
-    m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
-    oldLoadingJustDeleted=true;
-  }
-  return remove.length>0;
+  var m=syncMeta(); m.dirty=true;
+  if(m.baseVersion>0) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
+  m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+  oldLoadingJustDeleted=true;
+  return true;
 }
 function hashPw(p){ var h=5381; for(var i=0;i<p.length;i++){ h=((h<<5)+h+p.charCodeAt(i))>>>0; } return 'h'+h.toString(36); }
 
@@ -7759,13 +7764,13 @@ function openingStockForm(){
   openSheet('<h2>Opening Full Stock</h2><div class="sub">Bottles you already had before the first entry in this app</div>' +
     '<form id="opening-stock-form">' +
     '<div class="card" style="padding:10px 12px;margin-bottom:10px"><div class="small muted">' +
-    'Agar report mein <b>Start Stock minus (negative)</b> aa raha hai, matlab shuru mein jo full bottles aap ke paas thay woh app mein likhe hi nahi gaye. ' +
-    'Woh tadaad yahan likh dein — Start Stock aur Full Left dono theek ho jayenge. ' +
-    'Example: Start Stock <b>-188</b> hai to Opening <b>188</b> likhne se Start Stock <b>0</b> ho jayega.' +
+    'If the report shows <b>Start Stock negative</b>, it means the full bottles you had at the start were never entered in the app. ' +
+    'Enter that number here — Start Stock and Full Left will both become correct. ' +
+    'Example: if Start Stock is <b>-188</b>, entering Opening <b>188</b> makes Start Stock <b>0</b>.' +
     '</div></div>' +
     field('Opening Full Bottles','<input name="openingFullStock" type="number" step="1" min="0" inputmode="numeric" value="'+cur+'" />') +
     '<div class="small muted" style="margin:2px 0 10px">Current Full stock now: <b>'+num(S.stock&&S.stock.full)+'</b> bottles. ' +
-    'Opening change karne se current Full stock bhi utna hi barh/ghat jayega.</div>' +
+    'Changing Opening will change current Full stock by the same amount.</div>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
     '<button class="btn magenta" type="submit">SAVE OPENING STOCK</button></div></form>');
   document.getElementById('opening-stock-form').addEventListener('submit',function(e){
@@ -9277,7 +9282,7 @@ function finishPinAuth(body, pin, toastMsg){
     pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinNeedConfirm=false; pinAttempts=0;
     S.loggedIn = true; suppressSync=true; save(); suppressSync=false; view='dashboard'; render();
     if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; oldLoadingJustDeleted=false; toastMsg='All data cleared — fresh start'; }
-    else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='Purani loading delete ho gayi, stock theek kar diya'; }
+    else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toastMsg='Old loading deleted, 132 stock removed — Full Left is now 0'; }
     else if(oldLoadingAbortMsg){ toastMsg=oldLoadingAbortMsg; oldLoadingAbortMsg=''; }
     else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toastMsg='Remaining balance is now AED 0'; }
     else if(cash225JustDeleted){ cash225JustDeleted=false; toastMsg='Cash December AED 225 deleted'; }
@@ -9290,7 +9295,7 @@ function unlockOffline(){
   pinUnlocked = true; pinBusy = false; pinEntry=''; pinMsg=''; pinAttempts=0;
   S.loggedIn = true; view='dashboard'; render(); setSyncState('offline');
   if(dataJustReset){ dataJustReset=false; cashJustReset=false; cash225JustDeleted=false; oldLoadingJustDeleted=false; toast('All data cleared — online data will clear when internet returns'); }
-  else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toast('Purani loading delete ho gayi, stock theek kar diya'); }
+  else if(oldLoadingJustDeleted){ oldLoadingJustDeleted=false; cashJustReset=false; cash225JustDeleted=false; toast('Old loading deleted, 132 stock removed — Full Left is now 0'); }
   else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
   else if(cashJustReset){ cashJustReset=false; cash225JustDeleted=false; toast('Remaining balance is now AED 0'); }
   else if(cash225JustDeleted){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); }
@@ -9660,13 +9665,13 @@ function showMenu(){
   }
   var items=[
     item('Daily work','cash','green','Daily Closing','Same as Cash Statement — Total Sale, Average Rate, Cash in Hand','showDailyClosing()'),
-    item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + every day line — PDF / WhatsApp 1 tap','showMonthlyAccount()'),
+    item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + one line for every day — PDF / WhatsApp in 1 tap','showMonthlyAccount()'),
     item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';custFilter.area='';go('customers')",S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length||''),
     item('Daily work','orders','teal','Customers List',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 phone, bottles, rate, credit, coupons, days',"go('customersList')"),
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
     item('Money','pin','teal','Area Sale Report',moneyShort(areaSaleStats().total)+' sale \u00b7 '+dateRange().short+' \u00b7 area-wise bills, bottles, share',"go('areaSale')"),
-    item('Money','tag','amber','Customer Rate Card',rateCardCustomers().length+' customers \u00b7 har customer ka bottle rate, area wise',"go('rateCard')"),
+    item('Money','tag','amber','Customer Rate Card',rateCardCustomers().length+' customers \u00b7 bottle rate for every customer, area wise',"go('rateCard')"),
     item('Money','credit','red','Credit List',money(totalCredit())+' to collect \u00b7 '+monthLabel(shiftMonth(todayStr().slice(0,7),-1))+' remaining '+money(creditMonthStats(shiftMonth(todayStr().slice(0,7),-1)).remaining),"go('credit')"),
     item('Money','receipt','magenta','Customer Monthly Bill',monthLabel(todayStr().slice(0,7))+' \u00b7 bottles, total bill, paid, remaining \u00b7 PDF / WhatsApp','showMonthlyBill()'),
     item('Money','collection','green','Advance List',money(totalAdvance())+' advance held \u00b7 '+advanceCustomers().length+' customers',"go('advance')"),
@@ -10956,9 +10961,9 @@ function ggSectionHtml(sec){
     function cell(n,l,gold){ return '<span class="cell"><span class="n'+(gold?' gold':'')+'">'+n+'</span><span class="l">'+l+'</span></span>'; }
     var stockNote=s.start<0
       ? '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#FDECEA;color:#8B1E14;font-size:12.5px;line-height:1.45">' +
-        '<b>Start Stock minus hai</b> — shuru ki full bottles app mein likhi nahi gayi, ya delivery loading se pehle likh di gayi. ' +
-        'Opening Full Stock set kar dein, hisaab theek ho jayega.</div>'
-      : (s.opening>0?'<div class="small muted" style="margin-top:6px">Opening Full Stock: <b>'+s.opening+'</b> bottles shamil hain.</div>':'');
+        '<b>Start Stock is negative</b> — the full bottles you had at the start were not entered, or delivery was entered before loading. ' +
+        'Set Opening Full Stock and the account will be correct.</div>'
+      : (s.opening>0?'<div class="small muted" style="margin-top:6px">Opening Full Stock: <b>'+s.opening+'</b> bottles included.</div>':'');
     return '<div class="gg-sec">'+ggSecHeadHtml(sec)+'<div class="gg-stock">'+
       cell(s.start,'Start Stock')+'<span class="op">+</span>'+
       cell(s.loaded,'Loaded')+'<span class="op">=</span>'+
@@ -11097,7 +11102,7 @@ function ggShowEntries(idx){
   var er=ggEntryStore[idx]; if(!er) return;
   ggWatchSheet();
   openSheet('<h2>'+esc(er.label)+'</h2>'+
-    '<div class="sub">Edit / Delete — entry chunein. Kaam ke baad Back to Report dabayein, totals khud fresh ho jayenge.</div>'+
+    '<div class="sub">Edit / Delete — choose an entry. After saving, tap Back to Report and totals will refresh.</div>'+
     er.entries.map(function(e){
       return '<div class="gg-entry"><span class="tx"><span class="t">'+esc(e.label)+'</span>'+
         '<span class="s">'+esc(e.sub||'')+'</span></span>'+
@@ -11280,10 +11285,10 @@ function ggBuildReportPdf(info,pages,logo){
       });
       var stockEndY=yy+52*Math.min(stretch,1.4);
       if(s.start<0){
-        text(x+2,stockEndY+11,'Start Stock minus hai — Opening Full Stock set karein (app: Suppliers / Settings).',8,true,'#B3261E','left');
+        text(x+2,stockEndY+11,'Start Stock is negative — set Opening Full Stock (app: Suppliers / Settings).',8,true,'#B3261E','left');
         stockEndY+=16;
       }else if(s.opening>0){
-        text(x+2,stockEndY+10,'Opening Full Stock: '+s.opening+' bottles shamil hain.',8,false,MUTED,'left');
+        text(x+2,stockEndY+10,'Opening Full Stock: '+s.opening+' bottles included.',8,false,MUTED,'left');
         stockEndY+=12;
       }
       return stockEndY+8;
@@ -11574,7 +11579,7 @@ function showDailyClosing(note){
   openSheet('<h2>Daily Closing Report</h2>'+
     '<div class="sub">'+esc(r.label)+(note?' · '+esc(note):'')+
       ' · '+st.bottlesDelivered+' bottles · '+st.bills+' bill'+(st.bills===1?'':'s')+
-      ' · Row par ✎ Edit = data edit / delete</div>'+
+      ' · Tap ✎ Edit on a row to edit / delete data</div>'+
     dateFilterBar('showDailyClosing()')+
     ggActionsHtml("dailyClosingPdf('download')",dailyClosingWhatsAppHref())+
     ggReportHtml(info,built.pages)+
@@ -11799,7 +11804,7 @@ function showMonthlyAccount(){
   }).join('');
   openSheet('<h2>Monthly Closing Report</h2>'+
     '<div class="sub">'+esc(m.label)+' · '+st.bottlesDelivered+' bottles · '+st.bills+' bill'+(st.bills===1?'':'s')+
-      ' · Row par ✎ Edit = data edit / delete</div>'+
+      ' · Tap ✎ Edit on a row to edit / delete data</div>'+
     '<div class="month-nav">'+
       '<button type="button" class="btn ghost" aria-label="Previous month" onclick="setMonthlyAccountMonth(\''+shiftMonth(m.key,-1)+'\')">‹ Prev</button>'+
       '<input type="month" aria-label="Select month" value="'+esc(m.key)+'" onchange="if(this.value)setMonthlyAccountMonth(this.value)" />'+
@@ -13394,7 +13399,7 @@ function customersListHtml(){
         '<option value="name"'+(custListFilter.sort==='name'?' selected':'')+'>Name A-Z</option>' +
         '<option value="credit"'+(custListFilter.sort==='credit'?' selected':'')+'>Credit High</option>' +
       '</select></label></div>' +
-    '<button type="button" class="cl2-rate-link" onclick="go(\'rateCard\')">'+icon('tag')+'Customer Rate Card \u2014 har customer ka rate \u203a</button>' +
+    '<button type="button" class="cl2-rate-link" onclick="go(\'rateCard\')">'+icon('tag')+'Customer Rate Card \u2014 rate for every customer \u203a</button>' +
     (rows.length? '<div class="cl2-list">'+rows.map(rowHtml).join('')+'</div>' :
       (base.length
         ? '<div class="empty"><div class="big">No old customer matches</div>' +
@@ -13590,15 +13595,15 @@ function quickCustomerForm(prefill){
       '<div class="nc-issue"><div class="nc-it">'+icon('bottlesOut')+'<span><b>Issue Bottles</b><span class="q">Quantity</span></span></div>' +
         '<input name="issueBottles" type="number" step="1" min="0" max="999" value="0" inputmode="numeric" aria-label="Issue bottles quantity" /></div>' +
     '</div>' +
-    '<div class="nc-note">Save par ye <b>Dispensers Out</b> aur <b>Bottles Out</b> mein auto add ho jayega. Bottle issue se full bottles kam nahi hoti — full sirf Sale par kam hoti hai.</div></div>' +
+    '<div class="nc-note">On Save, this is added automatically to <b>Dispensers Out</b> and <b>Bottles Out</b>. Bottle issue does not reduce full bottles — full bottles reduce only on Sale.</div></div>' +
     ncSection('cash','Opening Balance','0 = none',
       '<div class="nc-open">' +
         '<div class="nc-open-amt"><span class="cur">AED</span>' +
           '<input class="no-step" name="openingAmount" type="number" step="1" min="0" inputmode="decimal" value="" placeholder="0" aria-label="Opening balance amount" /></div>' +
-        '<button type="button" class="nc-open-btn credit active" data-target="quick-open-type" data-val="Credit" aria-pressed="true" onclick="ncPick(this)"><b>Credit</b><small>Due lena hai</small></button>' +
-        '<button type="button" class="nc-open-btn advance" data-target="quick-open-type" data-val="Advance" aria-pressed="false" onclick="ncPick(this)"><b>Advance</b><small>Pehle se diya</small></button>' +
+        '<button type="button" class="nc-open-btn credit active" data-target="quick-open-type" data-val="Credit" aria-pressed="true" onclick="ncPick(this)"><b>Credit</b><small>Amount to collect</small></button>' +
+        '<button type="button" class="nc-open-btn advance" data-target="quick-open-type" data-val="Advance" aria-pressed="false" onclick="ncPick(this)"><b>Advance</b><small>Paid in advance</small></button>' +
       '</div><input type="hidden" name="openingType" id="quick-open-type" value="Credit" />' +
-      '<div class="nc-note">Credit = <b>Credit List</b> mein, Advance = <b>Advance List</b> mein auto aa jayega.</div>') +
+      '<div class="nc-note">Credit goes automatically to the <b>Credit List</b>, Advance to the <b>Advance List</b>.</div>') +
     ncSection('calendar','Delivery Days','Select days',
       '<div class="nc-days" id="nc-days">' + dayOrder.map(function(d){
         var on=everyDay||sched.days.indexOf(d)>=0;
@@ -14062,12 +14067,12 @@ function remindAllSheet(){
   var target=todayStr(), stops=routeStopsFor(target);
   var pending=stops.filter(function(s){return s.status==='pending';});
   if(!pending.length){
-    openSheet('<h2>Remind All</h2><div class="sub">No pending delivery today \u2014 sab ho gaya \u2713</div>' +
+    openSheet('<h2>Remind All</h2><div class="sub">No pending delivery today \u2014 all done \u2713</div>' +
       '<button class="btn magenta block" onclick="closeSheet()">OK</button>');
     return;
   }
   openSheet('<h2>Remind All \u00b7 '+pending.length+' Pending</h2>' +
-    '<div class="sub">WhatsApp reminder ek ek customer ko jayega \u2014 naam par tap karo.</div>' +
+    '<div class="sub">WhatsApp reminder will be sent to each customer one by one \u2014 tap a name.</div>' +
     pending.map(function(stop){
       var c=stop.c, wa=custWhatsApp(c);
       return '<div class="drem-row" style="margin-bottom:8px"><div class="drem-row-top">' +
@@ -14639,7 +14644,7 @@ function editSaleForm(saleId){
   var vatRate=num(s.amount)>0?Math.round(num(s.vat)/num(s.amount)*10000)/100:num(S.settings.vatRate);
   openSheet('<h2>Edit Sale · Bill #'+s.no+'</h2>' +
     '<div class="sub">'+esc(c0?c0.name:'Customer')+' · '+fmtDate(s.date)+' · '+money(s.total)+
-    ' — change anything. Bottles, coupons, credit, advance and cash fix automatic.</div>' +
+    ' — change anything. Bottles, coupons, credit, advance and cash are fixed automatically.</div>' +
     '<form id="edit-sale-form">' +
     field('Customer','<select name="customerId" id="edit-sale-customer">'+customerOptions(s.customerId)+'</select>') +
     '<div class="field-row">' +
@@ -15040,8 +15045,8 @@ function showCustomerCouponEntries(customerId){
             icon('trash')+'Delete Entry</button></div></div>';
         }).join('')
       : '<div class="empty"><div class="big">No issued entry for this customer</div>'+
-        'Remaining coupons ('+(c.couponsRemaining||0)+') kisi issued entry se nahi aaye \u2014 '+
-        'customer edit se change honge.</div>') +
+        'Remaining coupons ('+(c.couponsRemaining||0)+') did not come from an issued entry \u2014 '+
+        'change them from Edit Customer.</div>') +
     '<div class="actions"><button class="btn issue" style="background:linear-gradient(150deg,#0E7A4B,#1F8F3E);color:#fff" onclick="couponForm(\''+c.id+'\')">Issue Coupons</button>' +
     '<button class="btn ghost" onclick="closeSheet()">Close</button></div>');
 }
@@ -15068,7 +15073,7 @@ function couponForm(customerId){
   if(!c){ customerPicker('coupon'); return; }
   var lastCoupon=S.couponSales.slice(-1)[0];
   var nextSerial=lastCoupon&&num(lastCoupon.serialTo)?num(lastCoupon.serialTo)+1:'';
-  openSheet('<h2>Issue Coupons</h2><div class="sub">Check the coupons, tap SAVE below. Amount is automatic.</div>' +
+  openSheet('<h2>Issue Coupons</h2><div class="sub">Check the coupons, tap SAVE below. Amount is calculated automatically.</div>' +
   '<form id="coupon-form">' +
     '<input type="hidden" name="customerId" id="cp-customer" value="'+c.id+'" />' +
     '<div class="cp-cust"><div style="min-width:0"><div class="nm">'+esc(c.name)+'</div>' +
@@ -15362,7 +15367,7 @@ function customerCreditEntries(c){
     .forEach(function(x){
       add(x.date,x.createdAt,c.name+' \u00b7 Credit \u00b7 Bill #'+x.no,
         fmtDate(x.date)+' \u00b7 '+x.qty+' bottle(s) \u00b7 Bill '+money(x.total)+' \u00b7 '+(x.payMode||'Credit')+
-        ' \u00b7 Delete = poora bill wapas',
+        ' \u00b7 Delete = full bill reversed',
         '+ '+money(x.balanceDue),'credit',"deleteRecord('sale','"+x.id+"')");
     });
   (S.couponSales||[]).filter(function(x){
@@ -15438,7 +15443,7 @@ function creditEntriesHtml(c,limit,compact){
       var t=e.title, pre=c.name+' \u00b7 ';
       if(t.indexOf(pre)===0) t=t.slice(pre.length);
       var sub=e.sub.replace(' bottle(s)',' bottles')
-        .replace(' \u00b7 Delete = poora bill wapas','')
+        .replace(' \u00b7 Delete = full bill reversed','')
         .replace(/ \u00b7 Bill AED [0-9,.]+/,'')
         .replace(/ \u00b7 Credit$/,'');
       return entryRowHtml({title:t,sub:sub,amount:e.amount.replace(/\.00$/,''),cls:e.cls,onclick:e.onclick},true);
@@ -15464,9 +15469,9 @@ function deleteOpeningBalance(customerId,amount){
   var c=custById(customerId); if(!c) return;
   amount=Math.round(num(amount)*100)/100;
   confirmAction('Delete Opening Balance?',
-    c.name+' \u00b7 Opening / old balance '+money(amount)+' delete ho jayega. ' +
-    'Balance '+esc(balanceText(c))+' se kam ho kar due '+money(Math.max(0,dueOf(c)-amount))+
-    ' reh jayega. Baaki entries aur cash nahi badlega. This cannot be undone.',
+    c.name+' \u00b7 Opening / old balance '+money(amount)+' will be deleted. ' +
+    'Balance will reduce from '+esc(balanceText(c))+' to due '+money(Math.max(0,dueOf(c)-amount))+
+    '. Other entries and cash will not change. This cannot be undone.',
     'Confirm Delete',function(){
       var cust=custById(customerId); if(!cust) return;
       cust.balance=(cust.balance||0)-amount; snapBalance(cust);
@@ -16222,7 +16227,7 @@ function smallBottlesHtml(){
 function smallProductForm(id){
   var p=id?smbProduct(id):null;
   openSheet('<h2>'+(p?'Edit Product':'Add Product')+'</h2>' +
-    '<div class="sub">Product name, purchase price, sale price — that is all. Rate comes automatic in Purchase / Sale.</div>' +
+    '<div class="sub">Product name, purchase price, sale price — that is all. Rate comes automatically in Purchase / Sale.</div>' +
     '<form id="smb-prod-form">' +
     field('Product Name *','<input name="name" id="smb-prod-name" required value="'+esc(p?p.name:'')+'" placeholder="e.g. 500ml Bottle Pack" />') +
     '<div class="field-row">' +
@@ -16334,7 +16339,7 @@ function smallBottleForm(kind,customerId){
       (price?' <small>'+money(price)+'</small>':'')+'</button>';
   }
   openSheet('<h2>'+(sel?esc(sel.name):'Small Bottle')+' '+(isPur?'Purchase':'Sale')+'</h2>' +
-    '<div class="sub">Stock now: <b id="smb-stock-now">'+stock+' bottles</b>. Total is automatic.</div>' +
+    '<div class="sub">Stock now: <b id="smb-stock-now">'+stock+' bottles</b>. Total is calculated automatically.</div>' +
     '<form id="smb-form">' +
     '<input type="hidden" name="productId" id="smb-product-id" value="'+esc(selId)+'" />' +
     '<input type="hidden" name="productName" id="smb-product-name" value="'+esc(sel?sel.name:'Small Bottle')+'" />' +
@@ -17197,7 +17202,7 @@ function stockHtml(){
         }).join('') : '') +
     '<div class="card" style="padding:10px 12px"><div class="row-between"><span class="bold">Opening Full Stock \u00b7 '+openingFullStock()+' bottles</span>' +
     '<button type="button" class="btn ghost small" onclick="openingStockForm()">Set</button></div>' +
-    '<div class="small muted" style="margin-top:3px">Full bottles you had before the first entry. Report Start Stock minus ho to ye set karein.</div></div>' +
+    '<div class="small muted" style="margin-top:3px">Full bottles you had before the first entry. Set this if report Start Stock is negative.</div></div>' +
     '<div class="card" style="padding:10px 12px"><div class="bold">Vehicle Load \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px"><b>'+bottleFlowStats().loaded+'</b> \u2212 <b>'+bottleFlowStats().sold+'</b> = ' +
     '<b style="color:'+(bottleFlowStats().remainingFull<0?'var(--red)':'var(--green)')+'">'+bottleFlowStats().remainingFull+' full</b>' +
@@ -18298,7 +18303,7 @@ function settingsHtml(){
     '</div>' +
     '<div class="field-row">' +
       field('Opening Cash (AED)','<input name="openingCash" type="number" step="0.01" value="'+(st.openingCash||0)+'" />') +
-      field('Opening Full Stock (bottles)','<input name="openingFullStock" type="number" step="1" min="0" inputmode="numeric" value="'+(st.openingFullStock||0)+'" />','Full bottles you had before first entry. Start Stock minus ho to ye set karein.') +
+      field('Opening Full Stock (bottles)','<input name="openingFullStock" type="number" step="1" min="0" inputmode="numeric" value="'+(st.openingFullStock||0)+'" />','Full bottles you had before the first entry. Set this if Start Stock is negative.') +
     '</div>' +
     field('Business Address','<input name="address" value="'+esc(st.address||'')+'" placeholder="Office / warehouse address" />') +
     '<div class="field-row">' +
@@ -18405,7 +18410,9 @@ function backupRestore(input){
           if(!S.settings.autoDeleteOldLoading20261219)
             S.settings.autoDeleteOldLoading20261219=new Date().toISOString();
           if(!S.settings.autoDeleteOldLoading20261219v2)
-            S.settings.autoDeleteOldLoading20261219v2=new Date().toISOString(); /* restored backup par old loading dobara delete nahi hogi */
+            S.settings.autoDeleteOldLoading20261219v2=new Date().toISOString();
+          if(!S.settings.autoFixStock132_20261219)
+            S.settings.autoFixStock132_20261219=new Date().toISOString(); /* restored backup par old loading dobara delete nahi hogi */
           logAudit('Restored','Full backup',data.customers.length+' customers, '+data.sales.length+' sales');
           save(); render(); toast('Backup restored — all data loaded');
         });
@@ -19827,11 +19834,11 @@ function applyRemote(remoteData,version){
   if(cash225Changed) m.pendingCash225DeleteId=CASH225_DELETE_ID;
   else if(S.cash225DeleteId===CASH225_DELETE_ID) m.pendingCash225DeleteId='';
   if(oldLoadingChanged) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
-  else if(S.settings&&S.settings.autoDeleteOldLoading20261219v2) m.pendingOldLoadingDeleteId='';
+  else if(S.settings&&S.settings.autoFixStock132_20261219) m.pendingOldLoadingDeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
   if(oldLoadingChanged){ oldLoadingJustDeleted=false; cash225JustDeleted=false;
-    toast('Purani loading delete ho gayi, stock theek kar diya'); scheduleSync(); }
+    toast('Old loading deleted, 132 stock removed — Full Left is now 0'); scheduleSync(); }
   else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
   else if(cash225Changed){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); scheduleSync(); }
 }
@@ -19908,9 +19915,9 @@ function syncNow(manual){
        the online data instead (applyRemote deletes the old loading
        from that newest data and uploads it), so no entry is lost. */
     var oldLoadingPending=(m.pendingOldLoadingDeleteId===OLD_LOADING_DELETE_ID&&
-      S.settings&&!!S.settings.autoDeleteOldLoading20261219v2);
+      S.settings&&!!S.settings.autoFixStock132_20261219);
     if(oldLoadingPending&&remote.data&&
-       ((remote.data.settings&&remote.data.settings.autoDeleteOldLoading20261219v2)||
+       ((remote.data.settings&&remote.data.settings.autoFixStock132_20261219)||
         remote.version!==m.baseVersion)){
       m.pendingOldLoadingDeleteId=''; setSyncMeta(m);
       applyRemote(remote.data,remote.version);
@@ -20285,7 +20292,7 @@ function deleteRecord(kind,id){
     if(rec){ title='Delete Bill #'+rec.no+'?';
       detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+rec.qty+' bottle(s) \u00b7 '+
         money(rec.total)+' \u00b7 '+rec.payMode+
-        '. Bottles, coupons, credit, advance and cash go back automatic.'; } }
+        '. Bottles, coupons, credit, advance and cash are reversed automatically.'; } }
   else if(kind==='collection'){ rec=findIn(S.collections); cust=rec?custById(rec.customerId):null;
     if(rec){ title='Delete Money Entry?';
       var after=cust?(cust.balance||0)+rec.amount:0;
@@ -20295,27 +20302,27 @@ function deleteRecord(kind,id){
         '. '+(cust?'Balance '+balanceText(cust)+' \u2192 '+
           (after>0.005?'Due '+money(after):after<-0.005?'Advance '+money(-after):'No balance')+'. ':'')+
         (rec.mode==='Cash'?'Cash '+money(rec.amount)+' will be removed from cash. ':'')+
-        'Credit List / Advance List khud theek ho jayegi.'; } }
+        'Credit List / Advance List will update automatically.'; } }
   else if(kind==='order'){ rec=findIn(S.orders); cust=rec?custById(rec.customerId):null;
     if(rec){ title='Delete Order DO #'+rec.no+'?';
       detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.deliveryDate)+' \u00b7 '+rec.qty+
         ' bottle(s) \u00b7 '+rec.status+'.'+
-        (rec.saleId?' Sale bill alag rahega, sirf order entry delete hogi.':''); } }
+        (rec.saleId?' The sale bill will stay; only the order entry will be deleted.':''); } }
   else if(kind==='expense'){ rec=findIn(S.expenses);
     if(rec){ title='Delete Expense Entry?';
       detail=rec.category+' \u00b7 '+fmtDate(rec.date)+' \u00b7 '+money(rec.amount)+
         ' \u00b7 '+(rec.method||'Cash')+(rec.paidTo?' \u00b7 '+rec.paidTo:'')+
-        '. Cash statement se bhi hat jayega.'; } }
+        '. It will also be removed from the Cash Statement.'; } }
   else if(kind==='purchase'){ rec=findIn(S.purchases);
     if(rec){ title='Delete Refill Bill?';
       detail=(rec.supplierName||'Company')+' · '+fmtDate(rec.date)+' · '+purchaseQtyText(rec)+
         ' · Bill '+money(rec.total)+' · Paid '+money(purchasePaid(rec))+
         ' \u00b7 Pending '+money(purchasePayable(rec))+
-        '. Full bottles, Company Payable aur payment cash sab wapas ho jayega.'; } }
+        '. Full bottles, Company Payable and payment cash will all be reversed.'; } }
   else if(kind==='invoice'){ rec=findIn(S.invoices); cust=rec?custById(rec.customerId):null;
     if(rec){ title='Delete Invoice '+rec.number+'?';
       detail=(cust?cust.name+' \u00b7 ':'')+money(rec.total)+' \u00b7 '+rec.status+'.'+
-        (rec.status==='paid'?' Paid entry (Money Taken) bhi delete hogi \u2014 balance aur cash wapas ho jayega.':''); } }
+        (rec.status==='paid'?' The paid entry (Money Taken) will also be deleted \u2014 balance and cash will be reversed.':''); } }
   else if(kind==='service'){ rec=findIn(S.serviceRequests); cust=rec&&rec.customerId?custById(rec.customerId):null;
     if(rec){ title='Delete Service Request?';
       detail=rec.title+(cust?' \u00b7 '+cust.name:'')+' \u00b7 '+rec.status+'.'; } }
@@ -20323,58 +20330,58 @@ function deleteRecord(kind,id){
     if(rec){ title='Delete Dispenser Service Entry?';
       detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.serviceDate)+' \u00b7 '+rec.serviceType+
         ' \u00b7 Charges '+money(rec.charges||0)+' \u00b7 Paid '+money(rec.paidAmount||0)+
-        '. Balance aur cash wapas ho jayega.'; } }
+        '. Balance and cash will be reversed.'; } }
   else if(kind==='stockLoad'){ rec=findIn(S.stockLoads);
     if(rec){ title='Delete Stock Document '+rec.docNo+'?';
       detail=rec.kind+' \u00b7 '+fmtDate(rec.date)+' \u00b7 Full '+rec.fullQty+' \u00b7 Empty '+
         rec.emptyQty+' \u00b7 Damaged '+rec.damagedQty+' \u00b7 '+rec.status+'.'+
-        (rec.status==='approved'?' Stock bhi wapas ho jayega.':''); } }
+        (rec.status==='approved'?' Stock will also be reversed.':''); } }
   else if(kind==='charge'){ rec=findIn(S.charges); cust=rec?custById(rec.customerId):null;
     if(rec){ title='Delete Charge Entry?';
       detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+(rec.kind||'Charge')+
-        ' \u00b7 '+money(rec.amount)+'. Customer balance se '+money(rec.amount)+' kam ho jayega.'; } }
+        ' \u00b7 '+money(rec.amount)+'. Customer balance will reduce by '+money(rec.amount)+'.'; } }
   else if(kind==='deposit'){ rec=findIn(S.deposits); cust=rec?custById(rec.customerId):null;
     if(rec){ title='Delete Deposit Entry?';
       detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+(rec.kind||'Deposit')+
         ' \u00b7 '+money(rec.amount)+' \u00b7 '+(rec.method||'Cash')+
-        '. Deposit held aur cash wapas ho jayega.'; } }
+        '. Deposit held and cash will be reversed.'; } }
   else if(kind==='bottleTx'){ rec=findIn(S.bottleTx); cust=rec?custById(rec.customerId):null;
     if(rec){ title='Delete Bottle '+(rec.type==='issue'?'Issue':'Return')+' Entry?';
       detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+rec.qty+' bottle(s)'+
         (rec.deposit?' \u00b7 Deposit '+money(rec.deposit):'')+
         (rec.charge?' \u00b7 Charge '+money(rec.charge):'')+
         (rec.refund?' \u00b7 Refund '+money(rec.refund):'')+
-        '. Bottles with customer, deposit, stock aur cash sab wapas ho jayega.'; } }
+        '. Bottles with customer, deposit, stock and cash will all be reversed.'; } }
   else if(kind==='dispenser'){ rec=findIn(S.dispensers); cust=rec?custById(rec.customerId):null;
     if(rec){ title='Delete Dispenser Entry?';
       detail=(cust?cust.name+' \u00b7 ':'')+rec.type+(rec.serial?' \u00b7 Serial '+rec.serial:'')+
         ' \u00b7 Issued '+fmtDate(rec.issueDate)+' \u00b7 Deposit '+money(rec.deposit||0)+
         (rec.status==='returned'?' \u00b7 Returned '+fmtDate(rec.returnDate)+
           ' \u00b7 Refund '+money(rec.refund||0):' \u00b7 With customer')+
-        '. Deposit cash'+(rec.status==='returned'?', refund aur balance charge':'')+' wapas ho jayega.'; } }
+        '. Deposit cash'+(rec.status==='returned'?', refund and balance charge':'')+' will be reversed.'; } }
   else if(kind==='dispenserReturn'){ rec=findIn(S.dispensers); cust=rec?custById(rec.customerId):null;
     if(rec){ title='Delete Dispenser Return?';
       detail=(cust?cust.name+' \u00b7 ':'')+rec.type+(rec.serial?' \u00b7 Serial '+rec.serial:'')+
         ' \u00b7 Returned '+fmtDate(rec.returnDate)+' \u00b7 Refund '+money(rec.refund||0)+
         ((rec.balanceAdded||0)>0?' \u00b7 Balance charge '+money(rec.balanceAdded):'')+
-        '. Dispenser phir customer ke paas (out) ho jayega, refund cash aur balance charge wapas ho jayega.'; } }
+        '. The dispenser will go back to the customer (out), and refund cash and balance charge will be reversed.'; } }
   else if(kind==='skip'){ rec=findIn(S.skips); cust=rec?custById(rec.customerId):null;
     if(rec){ title='Delete Skip Entry?';
       detail=(cust?cust.name+' \u00b7 ':'')+fmtDate(rec.date)+' \u00b7 '+(rec.reason||'')+
-        '. Customer phir pending me aa jayega.'; } }
+        '. The customer will become pending again.'; } }
   else if(kind==='reconciliation'){ rec=findIn(S.reconciliations);
     if(rec){ title='Delete Reconcile Entry?';
       detail=rec.driver+' \u00b7 '+fmtDate(rec.date)+' \u00b7 Handed over '+money(rec.actualCash||0)+
-        '. Driver cash hisaab se hat jayega.'; } }
+        '. It will be removed from the driver cash account.'; } }
   else if(kind==='product'||kind==='staff'||kind==='route'||kind==='vehicle'||kind==='supplier'){
     var map={product:S.products,staff:S.staff,route:S.routes,vehicle:S.vehicleRecords,supplier:S.suppliers};
     rec=findIn(map[kind]);
     if(rec){ title='Delete '+rec.name+'?';
       detail=kind==='supplier'
-        ? 'Supplier delete ho jayega. Purane refill bills aur Company Payable record me rahenge.'
+        ? 'The supplier will be deleted. Old refill bills and Company Payable will stay in the record.'
         : kind==='product'
-        ? 'Product delete ho jayega. Purani purchase/sale entries record me rahengi.'
-        : 'Ye entry delete ho jayegi. Purani entries me naam record me rahega.'; } }
+        ? 'The product will be deleted. Old purchase/sale entries will stay in the record.'
+        : 'This entry will be deleted. The name will stay in old entries.'; } }
   if(!rec){ toast('Entry not found'); return; }
   confirmAction(title||('Delete '+(labels[kind]||'this entry')+'?'),
     (detail||'Balances and stock will be adjusted back where needed.')+
@@ -20556,7 +20563,7 @@ function deleteRecord(kind,id){
       if(kind==='product'&&typeof smbFilter!=='undefined'&&smbFilter===id) smbFilter='all';
       logAudit('Deleted',kind,item.name);
     }
-    save(); render(); toast('Entry deleted \u2014 hisaab wapas \u2713');
+    save(); render(); toast('Entry deleted \u2014 account reversed \u2713');
   });
 }
 /* Cash Entries: manual Cash In / Opening entry yahin se delete.
@@ -20582,8 +20589,8 @@ function deleteCashEntry(id){
       var view=auto[i][1], what=auto[i][2];
       openSheet('<h2>Delete This Entry</h2><div class="sub">'+esc(cat)+' \u00b7 '+
         fmtDate(m.date)+' \u00b7 '+money(m.amount)+(m.notes?' \u00b7 '+esc(m.notes):'')+'</div>' +
-        '<p class="muted">Ye cash entry <b>'+esc(what)+'</b> se bani hai. Wahan ' +
-        '<b>Delete Entry</b> dabane se balance, cash aur advance sab ek saath wapas ho jayega.</p>' +
+        '<p class="muted">This cash entry was created from <b>'+esc(what)+'</b>. There, ' +
+        'tap <b>Delete Entry</b> and balance, cash and advance will all be reversed together.</p>' +
         '<div class="actions"><button class="btn magenta" onclick="closeSheet();go(\''+view+'\')">Open '+esc(what)+'</button>' +
         '<button class="btn ghost" onclick="closeSheet()">Close</button></div>');
       return;
@@ -20591,7 +20598,7 @@ function deleteCashEntry(id){
   }
   confirmAction('Delete Cash Entry?',
     cat+' \u00b7 '+fmtDate(m.date)+' \u00b7 '+(m.dir==='in'?'+ ':'\u2212 ')+money(m.amount)+
-    (m.notes?' \u00b7 '+m.notes:'')+'. Cash in Hand se hat jayega.',
+    (m.notes?' \u00b7 '+m.notes:'')+'. It will be removed from Cash in Hand.',
     'Confirm Delete',function(){
       S.cashMoves=S.cashMoves.filter(function(x){return x.id!==id;});
       logAudit('Deleted','Cash entry',cat+' \u00b7 '+money(m.amount));
@@ -20611,9 +20618,9 @@ function deleteStockMove(id){
     m.type+' \u00b7 '+fmtDate(m.date)+' \u00b7 Full '+m.full+' \u00b7 Empty '+m.empty+
     ' \u00b7 Damaged '+m.damaged+'. '+
     (m.type==='adjust'
-      ? (m.prevStock?'Stock pehle wali halat par wapas ho jayega.'
-        :'Purani stock halat saved nahi hai \u2014 sirf ye record delete hoga, stock nahi badlega.')
-      : 'Stock wapas ho jayega.'),
+      ? (m.prevStock?'Stock will return to its previous state.'
+        :'Previous stock state is not saved \u2014 only this record will be deleted, stock will not change.')
+      : 'Stock will be reversed.'),
     'Confirm Delete',function(){
       if(m.type==='load'){ S.stock.full-=m.full; S.stock.empty-=m.empty; S.stock.damaged-=m.damaged; }
       else if(m.type==='unload'){ S.stock.full+=m.full; S.stock.empty+=m.empty; S.stock.damaged+=m.damaged; }
@@ -21986,7 +21993,7 @@ function refillDayDetail(dateStr){
       '<button class="btn ghost" onclick="refillDayWhatsApp(\''+dateStr+'\')">WhatsApp</button>'+
     '</div>'+
     (entries?'<div class="rfd-sub">Entries \u00b7 '+d.bills.length+'</div>'+entries
-      :'<div class="empty"><div class="big">No refill this day</div>Loading nahi hui is date par.</div>')+
+      :'<div class="empty"><div class="big">No refill this day</div>No loading was done on this date.</div>')+
     (oldPays?'<div class="rfd-sub">Old bill payments this day</div>'+oldPays:'')+
     supHtml+
     '<button class="btn ghost block" style="margin-top:14px" onclick="closeSheet()">Close</button></div>');
@@ -22224,10 +22231,10 @@ function suppliersHtml(){
         (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>'
       : refillPendingOnly
       ? '<div class="empty"><div class="big">No pending bills</div>' +
-        'Is period me koi pending refill bill nahi hai \u2014 sab clear hai.</div>'
+        'There is no pending refill bill in this period \u2014 all clear.</div>'
       : sel.isAll
       ? '<div class="empty"><div class="big">No refill yet</div>' +
-        'Tap New Refill \u2014 loading, paid and pending will show here date wise.</div>'
+        'Tap New Refill \u2014 loading, paid and pending will show here date-wise.</div>'
       : showToday
       ? '<div class="rf-total">Total \u00b7 '+esc(sel.label)+' \u00b7 Loading <b>0 bottles</b> \u00b7 Bill <b>'+money(0)+'</b><br>' +
         'Paid <b>'+money(0)+'</b> \u00b7 Pending Remaining <b>'+
@@ -22301,7 +22308,7 @@ function suppliersHtml(){
       (c.payable>0.005?moneyShort(c.payable):'Clear \u2713')+'</span></button>';
   }).join('')
   : '<div class="sup2-empty" style="grid-column:1/-1">No company yet.<br>' +
-    'Tap New Refill \u2014 company yahin aa jayegi.</div>';
+    'Tap New Refill \u2014 the company will appear here.</div>';
   function chipBtn(v,label){
     var on=v==='full'
       ? (selDue>0.005&&supPayAmt>=selDue-0.005)
@@ -22420,7 +22427,7 @@ function purchaseForm(supplierId){
   var lastPur=S.purchases.slice(-1)[0]||{};
   var supOpts=S.suppliers.filter(function(s){return s.active!==false;});
   openSheet('<h2>New Refill</h2>' +
-    '<div class="sub">Enter paid bottles + rate. Free bottles mili hon to woh bhi likhein — bill sirf paid bottles ka bane ga, loading me free bhi count hogi. Credit = pay company later, no cash minus now.</div>' +
+    '<div class="sub">Enter paid bottles + rate. If you received free bottles, enter those too — the bill is only for paid bottles, free bottles count in loading. Credit = pay company later, no cash deducted now.</div>' +
     '<form id="purchase-form">' +
     '<input type="hidden" name="method" id="pur-method" value="Credit" />' +
     (supOpts.length
@@ -22712,7 +22719,7 @@ function supplierRecentDetail(){
   }).join('');
   openSheet('<div class="sup6"><h2>Recent Transactions · Full Detail</h2>' +
     '<div class="sub">'+(txns.length
-      ? shown.length+' entries · newest first · Edit ya Delete karein' +
+      ? shown.length+' entries · newest first · Edit or Delete' +
         (txns.length>shown.length?' · total '+txns.length+' entries, baqi See All me':'')
       : 'No transactions yet')+'</div>' +
     '<div class="srt-actions-top">' +
@@ -22760,7 +22767,7 @@ function purchaseEditForm(id,back){
     document.getElementById('pe-total').textContent=
       'Loading '+loading+' bottles'+(num(freeEl.value)>0?' ('+num(freeEl.value)+' free)':'')+
       ' · Bill '+money(total)+' · Paid '+money(paid)+
-      (total+0.005<paid?' · Paid se kam bill nahi ho sakta'
+      (total+0.005<paid?' · Bill cannot be less than the paid amount'
         :' · Pending '+money(Math.max(0,total-paid)));
   }
   [qtyEl,costEl,freeEl].forEach(function(el){ el.addEventListener('input',refresh); });
@@ -22772,7 +22779,7 @@ function purchaseEditForm(id,back){
     if(qty<=0&&freeQty<=0){ toast('Enter bottles'); return; }
     if(qty>0&&unitCost<=0){ toast('Enter rate'); return; }
     if(total+0.005<paid){
-      toast('Bill paid amount '+money(paid)+' se kam nahi ho sakta'); return; }
+      toast('Bill cannot be less than the paid amount '+money(paid)); return; }
     var oldQty=num(p.qty), oldDate=p.date, loadingQty=qty+freeQty;
     var legacyPaid=purchasePaymentRecords(p).length?0:purchaseInitialPaid(p);
     var sup=(S.suppliers||[]).find(function(s){return s.id===d.supplierId;});
@@ -22833,7 +22840,7 @@ function supplierPaymentEditForm(id,back){
     var amount=Math.round(num(d.amount)*100)/100;
     if(amount<=0){ toast('Enter amount'); return; }
     if(maxAmt!==null&&amount>maxAmt+0.005){
-      toast('Amount bill se zyada hai — zyada se zyada '+money(maxAmt)); return; }
+      toast('Amount is more than the bill — maximum '+money(maxAmt)); return; }
     pay.amount=amount;
     pay.date=d.date||pay.date;
     pay.method=d.method||'Cash';
@@ -23439,7 +23446,7 @@ function petrolForm(id){
     if(n&&stations.indexOf(n)<0) stations.push(n);
   });
   openSheet('<h2>'+(e?'Edit Petrol Entry':'Add Petrol Entry')+'</h2><div class="sub">'+
-    'Amount, litres, KM \u2014 mileage calculates automatic</div><form id="petrol-form">' +
+    'Amount, litres, KM \u2014 mileage is calculated automatically</div><form id="petrol-form">' +
     '<div class="field-row">' +
       field('Amount (AED) *','<input name="amount" id="pet-amount" type="number" step="0.01" min="0" inputmode="decimal" required value="'+(e?e.amount:'')+'" placeholder="e.g. 185" />') +
       field('Litres','<input name="litres" id="pet-litres" type="number" step="0.1" min="0" inputmode="decimal" value="'+(e&&num(e.litres)>0?e.litres:'')+'" placeholder="e.g. 45.2" />') +
@@ -23469,7 +23476,7 @@ function petrolForm(id){
     if(amt>0&&km>0) parts.push(money(amt/km)+' / km');
     document.getElementById('petrol-calc').textContent=parts.length
       ? parts.join('  \u00b7  ')
-      : 'Type litres and KM \u2014 mileage will calculate automatic.';
+      : 'Type litres and KM \u2014 mileage will be calculated automatically.';
   }
   ['pet-amount','pet-litres','pet-km'].forEach(function(cid){
     document.getElementById(cid).addEventListener('input',calc);
@@ -23827,7 +23834,7 @@ function rateCardHtml(){
   }
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Customer Rate Card</h1>' +
     '<button class="btn magenta" onclick="rateCardPdf(\'download\')">'+icon('pdf')+' PDF</button></div>' +
-    '<p class="muted small" style="margin:4px 2px 10px">Har customer ka bottle rate · '+
+    '<p class="muted small" style="margin:4px 2px 10px">Bottle rate for every customer · '+
       esc(rateCardFilterLabel())+'</p>' +
     '<div class="rcard-hero">' +
       '<div class="biz">'+icon('drop')+esc(S.settings.business)+'</div>' +
@@ -23926,7 +23933,7 @@ function rateCardHtml(){
         ? '<div class="empty"><div class="big">No customer matches</div>' +
             '<button class="btn ghost" style="margin-top:14px" onclick="rateCardFilter={q:\'\',area:\'\',rate:\'\'};render()">Show All Customers</button></div>'
         : '<div class="empty"><div class="big">No customers yet</div>' +
-            'Customer add karo, us ka rate yahan card par aayega.' +
+            'Add a customer and their rate will appear here on the card.' +
             '<br><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>')) +
     '<div class="actions pdf-bar">' +
       '<button type="button" class="btn magenta pdf" onclick="rateCardPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
@@ -23941,7 +23948,7 @@ function editCustomerRate(id){
     if(r>0&&rates.indexOf(r)<0) rates.push(r); });
   rates.sort(function(a,b){return a-b;});
   openSheet('<h2>Edit Rate — '+esc(c.name)+'</h2>' +
-    '<div class="sub">'+esc(c.area||'No area')+' · '+qcPayMode(c)+' · abhi rate '+money(c.rate)+' per bottle</div>' +
+    '<div class="sub">'+esc(c.area||'No area')+' · '+qcPayMode(c)+' · current rate '+money(c.rate)+' per bottle</div>' +
     field('New Rate for 1 Bottle / Coupon (AED)',
       '<input id="rcard-rate-input" type="number" step="0.25" min="0" inputmode="decimal" value="'+num(c.rate)+'" />') +
     (rates.length
@@ -23957,18 +23964,18 @@ function saveCustomerRate(id){
   var c=custById(id); if(!c) return;
   var el=document.getElementById('rcard-rate-input');
   var rate=num(el?el.value:0);
-  if(rate<=0){ toast('Enter rate — AED 0 se zyada'); return; }
+  if(rate<=0){ toast('Enter a rate — more than AED 0'); return; }
   var old=num(c.rate);
   c.rate=Math.round(rate*100)/100;
   logAudit('Edited','Customer rate',c.name+' · '+money(old)+' → '+money(c.rate));
   save(); closeSheet(); render();
-  toast(c.name+' rate '+money(c.rate)+' save ho gaya');
+  toast(c.name+' rate '+money(c.rate)+' saved');
 }
 function customerRateWhatsAppHref(c){
   var leaflets=num(S.settings.couponLeaflets);
   var lines=['*'+S.settings.business+' — Customer Rate Card*','',
-    'Assalam-o-Alaikum '+c.name+',',
-    'Aap ka bottle rate: *'+money(c.rate)+' per bottle*'];
+    'Hello '+c.name+',',
+    'Your bottle rate: *'+money(c.rate)+' per bottle*'];
   if(leaflets>0) lines.push('Coupon book ('+leaflets+' coupons): '+money(num(c.rate)*leaflets));
   lines.push('Bottle deposit: '+money(S.settings.bottleDeposit));
   if(S.settings.phone) lines.push('','Order: '+S.settings.phone);
