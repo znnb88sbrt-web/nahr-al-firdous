@@ -18271,14 +18271,25 @@ function reportData(type){
           var cat2=String(e.category||'Other').trim()||'Other';
           expCats2[cat2]=(expCats2[cat2]||0)+(e.amount||0);
         });
+        var couponSoldRows=(S.couponSales||[]).filter(function(x){
+          return inRange(x.date||'',r.from,r.to);});
+        var couponSoldCount=sumBy(couponSoldRows,function(x){return x.paidQty||0;});
+        var couponSoldTotal=sumBy(couponSoldRows,function(x){return x.total||0;});
+        var couponSoldCash=sumBy(couponSoldRows.filter(function(x){
+          return (x.payMode||'Cash')==='Cash';}),function(x){return x.total||0;});
+        var couponSoldCredit=sumBy(couponSoldRows.filter(function(x){
+          return x.payMode==='Credit';}),function(x){return x.total||0;});
         var totalSale=sumBy(rows,function(x){return x.total||0;});
-        return {rows:[['Total Sales',money(totalSale)],['Bottles Delivered',String(part.bottlesDelivered)],['Cash Sale',money(part.cashSaleValue)],['Used Coupons Value',part.couponUsedCount+' ('+money(part.couponUsedValue)+')'],['Credit Given (bottles)',money(part.creditBottle)],['Advance Used',money(part.advanceUsed)],['Average Rate',money(part.averageRate)],['Average Formula',averageFormulaText(part)],['Expenses',money(dc.expensesTotal)],['Supplier Bills',money(supplierBillTotal)+' \u00b7 Paid '+money(supplierPaidOnBills)+' \u00b7 Pending '+money(supplierPendingOnBills)],['Collected Amount (Old Credit)',money(collectedOldCredit)],['Cash Remaining',money(dc.cashRemaining)]],
+        return {rows:[['Total Sales',money(totalSale)],['Bottles Delivered',String(part.bottlesDelivered)],['Cash Sale',money(part.cashSaleValue)],['Used Coupons Value',part.couponUsedCount+' ('+money(part.couponUsedValue)+')'],['Credit Given (bottles)',money(part.creditBottle)],['Advance Used',money(part.advanceUsed)],['Average Rate',money(part.averageRate)],['Average Formula',averageFormulaText(part)],['Expenses',money(dc.expensesTotal)],['Supplier Bills',money(supplierBillTotal)+' \u00b7 Paid '+money(supplierPaidOnBills)+' \u00b7 Pending '+money(supplierPendingOnBills)],['Collected Amount (Old Credit)',money(collectedOldCredit)],['Coupons Sold',couponSoldCount+' ('+money(couponSoldTotal)+') \u00b7 Cash '+money(couponSoldCash)+' \u00b7 Credit '+money(couponSoldCredit)],['Cash Remaining',money(dc.cashRemaining)]],
           summary:{totalSale:totalSale,bottles:part.bottlesDelivered,average:part.averageRate,
             cash:part.cashSaleValue,couponCount:part.couponUsedCount,couponValue:part.couponUsedValue,
             credit:part.creditBottle,expenses:dc.expensesTotal,
             expenseHint:Object.keys(expCats2).sort(function(a,b){return expCats2[b]-expCats2[a];}).slice(0,2).join(' + ')||'No expenses',
             supplier:supplierBillTotal,supplierPaid:supplierPaidOnBills,supplierPending:supplierPendingOnBills,
-            collected:collectedOldCredit,advance:part.advanceUsed,cashRemaining:dc.cashRemaining}}; })(),
+            collected:collectedOldCredit,
+            couponsSoldCount:couponSoldCount,couponsSoldTotal:couponSoldTotal,
+            couponsSoldCash:couponSoldCash,couponsSoldCredit:couponSoldCredit,
+            advance:part.advanceUsed,cashRemaining:dc.cashRemaining}}; })(),
       totals:null,saleSummary:null,
       csv:rows.map(function(s){var c=custById(s.customerId);return [s.date,s.no,c?c.name:'',s.qty,s.emptyReturned,s.rate,s.amount,s.vat,s.total,s.payMode,s.paid,s.balanceDue];}),
       csvHead:['Date','Bill','Customer','Full','Empty','Rate','Amount','VAT','Total','Payment','Paid','Due']};
@@ -19017,6 +19028,9 @@ function saleReportSummaryHtml(data,r){
     row(' strong srep-sep','red','Expenses',m.expenseHint,money(m.expenses),'red') +
     row(' strong','gold','Supplier Amount','Paid '+money(m.supplierPaid).replace('AED ','')+' \u00b7 Pending '+money(m.supplierPending).replace('AED ',''),money(m.supplier),'gold') +
     row(' strong','green','Collected Amount','Old credit collected',money(m.collected),'green') +
+    row(' strong','gold','Coupons Sold',
+      'Cash '+money(m.couponsSoldCash).replace('AED ','')+' \u00b7 Credit '+money(m.couponsSoldCredit).replace('AED ',''),
+      fmtCount(m.couponsSoldCount)+' \u00b7 '+money(m.couponsSoldTotal),'green') +
     '<div class="srep-advance">Advance Used '+esc(money(m.advance))+'</div>' +
     '<div class="srep-band"><span class="nm">Cash Remaining</span>' +
       '<span class="amt">'+esc(money(m.cashRemaining))+'</span></div>';
