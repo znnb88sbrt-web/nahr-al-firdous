@@ -8111,6 +8111,34 @@ html[data-theme="dark"] .h3-row .amt b.gold{color:#E8C97A}
 .mdash .mdash-option .ic svg.d3svg{width:20px!important;height:20px!important}
 .mdash .db-tank-foot .ic svg.d3svg{width:40px!important;height:40px!important;flex:none;margin:-5.5px}
 @media(max-width:360px){.h3-hero .v{font-size:32px}.h3-act b{font-size:11.5px}.h3-kpi b{font-size:13.5px}}
+/* Dark mode: cream/white cards that kept a light background while their
+   text turned light (Rate Card customer list + Select Area, and the same
+   pattern on chart / report cream cards). Dark only; light untouched. */
+html[data-theme="dark"] .rcard-list,html[data-theme="dark"] .asale-select,
+html[data-theme="dark"] .vpet-chart,html[data-theme="dark"] .mrep-range,
+html[data-theme="dark"] .mrep-detail,html[data-theme="dark"] .mrep-all .report-card,
+html[data-theme="dark"] .mrep .report-row{
+  background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+html[data-theme="dark"] .asale-select-head .t,
+html[data-theme="dark"] .rcard-main .nm,html[data-theme="dark"] .rcard-prod .nm,
+html[data-theme="dark"] .rcard-rate .amt,html[data-theme="dark"] .rcard-prod .amt,
+html[data-theme="dark"] .asale-kpi .v{color:var(--ink)}
+html[data-theme="dark"] .asale-kpi.dark .v{color:#FFF8E7}
+html[data-theme="dark"] .rcard-main .sb,html[data-theme="dark"] .rcard-prod .sb,
+html[data-theme="dark"] .rcard-rate .per,html[data-theme="dark"] .asale-kpi .k,
+html[data-theme="dark"] .asale-kpi .s,html[data-theme="dark"] .mrep-range label span{
+  color:var(--muted)}
+html[data-theme="dark"] .asale-kpi.dark .k,html[data-theme="dark"] .asale-kpi.dark .s{
+  color:#CFE8D2}
+html[data-theme="dark"] .asale-select-head .now,
+html[data-theme="dark"] .rcard-rate .amt small,html[data-theme="dark"] .rcard-prod .amt small,
+html[data-theme="dark"] .rcard-rate .book,html[data-theme="dark"] .asale-kpi .v small{
+  color:var(--gold-light)}
+html[data-theme="dark"] .rcard-row+.rcard-row,
+html[data-theme="dark"] .rcard-prod+.rcard-prod{border-top-color:var(--line)}
+html[data-theme="dark"] .rcard-acts .btn{color:var(--ink)}
+html[data-theme="dark"] .rcard-acts .btn.wa{color:#3ED97A}
+html[data-theme="dark"] .rcard-acts .btn.ghost{color:#EBC48C}
 </style>
 </head>
 <body>
