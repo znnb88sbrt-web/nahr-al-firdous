@@ -7438,7 +7438,7 @@ function defaultState(){
     version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'', cash225DeleteId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
-      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'', autoFixStockV4_20261219:'', autoFixStockV5_20261219:'', autoFixStockV6_20261219:'', deletedLoadingIds:[],
+      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'', autoFixStockV4_20261219:'', autoFixStockV5_20261219:'', autoFixStockV6_20261219:'', autoFixStockV7_20261219:'', deletedLoadingIds:[], deletedStockMoveIds:[], deletedStockLoadIds:[],
       address:'', email:'', deliveryNote:'', paymentTerms:'', banks:'',
       lowStockThreshold:20, inactiveDays:14, chequeDueDays:7, pendingCollectionDays:7, serviceDueDays:7,
       lastBackupAt:'',
@@ -7609,7 +7609,7 @@ function applyOneTimeCash225Delete(){
      full stock, Company Payable, supplier payments aur unki cash
      entries sab wapas. Sales/customer/expense/dispenser data ko
      haath nahi lagta. Sirf audit log mein ek entry banti hai. */
-var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v6';
+var OLD_LOADING_DELETE_ID='old-loading-delete-2026-12-19-v7';
 var oldLoadingJustDeleted=false; /* toast after PIN login, not over the PIN screen */
 var oldLoadingAbortMsg=''; /* diagnostic toast if keep entry na mile */
 /* V6 permanent deletion tombstones (19 Dec 2026). Root cause of
@@ -7642,6 +7642,142 @@ function enforceDeletedLoadingTombstones(){
     return ids.indexOf(x.id)>=0; });
   restored.forEach(deletePurchaseEntryInternal);
   return restored.length;
+}
+/* V7 (19 Dec 2026): diagnostic said "no old loading left to delete"
+   yet Loaded was still 501 / Full Left 320 / Opening 188, Supplier
+   bill only AED 537. Exact Loaded source in ggReportData:
+     Loaded = bottleFlowStats().loaded + movesNet
+            = refill purchases qty in period
+              + sum(stockMoveFullDelta(stockMoves in period)).
+   Keep purchases are 179+2=181, so the extra +320 can only be
+   S.stockMoves (manual load/loading/receive/transfer/adjust
+   records; approved S.stockLoads documents create such moves and
+   do not count directly). V7 deletes those Dec 2026 stock-move
+   records (and their stockLoad documents) with tombstones, so
+   sync/restore can never resurrect them. */
+function deletedStockMoveIds(){
+  if(!S.settings) S.settings={};
+  if(!Array.isArray(S.settings.deletedStockMoveIds)) S.settings.deletedStockMoveIds=[];
+  return S.settings.deletedStockMoveIds;
+}
+function deletedStockLoadIds(){
+  if(!S.settings) S.settings={};
+  if(!Array.isArray(S.settings.deletedStockLoadIds)) S.settings.deletedStockLoadIds=[];
+  return S.settings.deletedStockLoadIds;
+}
+function addDeletedStockTombstones(moveIds,docIds){
+  var ml=deletedStockMoveIds(), dl=deletedStockLoadIds();
+  (moveIds||[]).forEach(function(id){ if(id&&ml.indexOf(id)<0) ml.push(id); });
+  (docIds||[]).forEach(function(id){ if(id&&dl.indexOf(id)<0) dl.push(id); });
+}
+function stockMoveDeltaParts(m){
+  if(!m) return {full:0,empty:0,damaged:0};
+  if(['load','loading','receive','transfer'].indexOf(m.type)>=0)
+    return {full:num(m.full),empty:num(m.empty),damaged:num(m.damaged)};
+  if(['unload','unloading'].indexOf(m.type)>=0)
+    return {full:-num(m.full),empty:-num(m.empty),damaged:-num(m.damaged)};
+  if(m.type==='adjust'){
+    var prev=m.prevStock||{};
+    return {full:num(m.full)-num(prev.full),
+      empty:num(m.empty)-num(prev.empty),
+      damaged:num(m.damaged)-num(prev.damaged)};
+  }
+  return {full:0,empty:0,damaged:0};
+}
+function matchingStockLoadDocForMove(m){
+  if(!m||['loading','unloading','receive','transfer'].indexOf(m.type)<0) return null;
+  return (S.stockLoads||[]).find(function(d){
+    return d.kind===m.type&&d.date===m.date&&
+      (m.notes||'').indexOf(d.docNo||'\u0000')===0; })||null;
+}
+function matchingStockMoveForDoc(d){
+  if(!d) return null;
+  return (S.stockMoves||[]).find(function(m){
+    return m.type===d.kind&&m.date===d.date&&
+      (m.notes||'').indexOf(d.docNo||'\u0000')===0; })||null;
+}
+function deleteStockMoveInternal(m){
+  if(!m) return;
+  addDeletedStockTombstones([m.id],[]);
+  var doc=matchingStockLoadDocForMove(m);
+  if(doc) addDeletedStockTombstones([],[doc.id]);
+  var d=stockMoveDeltaParts(m);
+  if(!S.stock) S.stock={full:0,empty:0,damaged:0};
+  S.stock.full=num(S.stock.full)-d.full;
+  S.stock.empty=num(S.stock.empty)-d.empty;
+  S.stock.damaged=num(S.stock.damaged)-d.damaged;
+  S.stockMoves=(S.stockMoves||[]).filter(function(x){return x.id!==m.id;});
+  if(doc) S.stockLoads=(S.stockLoads||[]).filter(function(x){return x.id!==doc.id;});
+}
+function deleteStockLoadDocInternal(doc){
+  if(!doc) return;
+  addDeletedStockTombstones([],[doc.id]);
+  var move=matchingStockMoveForDoc(doc);
+  if(move){ deleteStockMoveInternal(move); return; }
+  /* Approved document whose move is missing: approval had already
+     applied its quantities to S.stock, so reverse them here.
+     Pending documents never applied stock. */
+  if(doc.status==='approved'){
+    if(!S.stock) S.stock={full:0,empty:0,damaged:0};
+    var sign=(doc.kind==='unloading')?-1:1;
+    S.stock.full=num(S.stock.full)-sign*num(doc.fullQty);
+    S.stock.empty=num(S.stock.empty)-sign*num(doc.emptyQty);
+    S.stock.damaged=num(S.stock.damaged)-sign*num(doc.damagedQty);
+  }
+  S.stockLoads=(S.stockLoads||[]).filter(function(x){return x.id!==doc.id;});
+}
+function enforceDeletedStockTombstones(){
+  var moveIds=deletedStockMoveIds(), docIds=deletedStockLoadIds(), changed=0;
+  (S.stockMoves||[]).filter(function(m){return moveIds.indexOf(m.id)>=0;})
+    .forEach(function(m){ deleteStockMoveInternal(m); changed++; });
+  (S.stockLoads||[]).filter(function(d){return docIds.indexOf(d.id)>=0;})
+    .forEach(function(d){ deleteStockLoadDocInternal(d); changed++; });
+  return changed;
+}
+function loadedContributors(from,to){
+  var purchases=(S.purchases||[]).filter(function(x){
+    return isRefillPurchase(x)&&inRange(x.date||'',from,to); });
+  var moves=(S.stockMoves||[]).filter(function(m){
+    return inRange(m.date||'',from,to)&&stockMoveFullDelta(m)!==0; });
+  var docs=(S.stockLoads||[]).filter(function(d){
+    return inRange(d.date||'',from,to); });
+  return {purchases:purchases,moves:moves,docs:docs,
+    purchaseQty:sumBy(purchases,function(x){return num(x.qty);}),
+    movesNet:sumBy(moves,function(m){return stockMoveFullDelta(m);})};
+}
+function loadedContributorsSummary(from,to){
+  var c=loadedContributors(from,to), parts=[];
+  parts.push('purchases '+c.purchaseQty+' ('+(c.purchases.length
+    ? c.purchases.map(function(x){return num(x.qty)+' on '+(x.date||'no date')+
+        ' Bill '+money(x.total);}).join('; ')
+    : 'none')+')');
+  parts.push('stockMoves net '+(c.movesNet>0?'+':'')+c.movesNet+' ('+(c.moves.length
+    ? c.moves.map(function(m){return m.type+' '+
+        (stockMoveFullDelta(m)>0?'+':'')+stockMoveFullDelta(m)+
+        ' on '+(m.date||'no date')+(m.notes?' ['+m.notes+']':'');}).join('; ')
+    : 'none')+')');
+  parts.push('stockLoad docs '+(c.docs.length
+    ? c.docs.map(function(d){return (d.docNo||d.id)+' '+d.kind+' full '+num(d.fullQty)+
+        ' on '+(d.date||'no date')+' '+d.status;}).join('; ')
+    : 'none'));
+  return parts.join(' · ');
+}
+/* Remove every stock-move contributor in the period plus its
+   stockLoad document, and pending/approved loading documents in
+   the period that could re-add stock later. Returns counts. */
+function removeOldStockMoveContributors(from,to){
+  var c=loadedContributors(from,to);
+  var moveCount=c.moves.length, movesNet=c.movesNet;
+  c.moves.slice().forEach(deleteStockMoveInternal);
+  var extraDocs=(S.stockLoads||[]).filter(function(d){
+    return inRange(d.date||'',from,to)&&
+      (d.status==='pending'
+        ? ['loading','receive','transfer'].indexOf(d.kind)>=0
+        : num(d.fullQty)!==0);
+  });
+  var docCount=extraDocs.length;
+  extraDocs.slice().forEach(deleteStockLoadDocInternal);
+  return {moves:moveCount,movesNet:movesNet,docs:docCount};
 }
 function deletePurchaseEntryInternal(p){
   if(!p) return;
@@ -7718,7 +7854,7 @@ function loadingEntriesSummary(){
    Returns '' when there is nothing to report. */
 function autoStockFixStatusHtml(){
   if(!S||!S.settings) return '';
-  var done=!!S.settings.autoFixStockV6_20261219;
+  var done=!!S.settings.autoFixStockV7_20261219;
   var pv=null,cur=null;
   try{ pv=manualLoadingPreview(); cur=ggReportData(pv.from,pv.to); }catch(e){}
   if(done){
@@ -7729,19 +7865,27 @@ function autoStockFixStatusHtml(){
        to the diagnostic below instead of hiding the problem. */
   }
   var opening=openingFullStock();
+  var contrib=pv?loadedContributors(pv.from,pv.to):null;
   var guard=opening===-132||opening===188||
     (cur&&cur.stock.loaded===501&&cur.stock.delivered===181)||
-    (pv&&pv.keep&&pv.remove.length>0);
+    (pv&&pv.keep&&(pv.remove.length>0||(contrib&&contrib.movesNet!==0)));
   if(!guard) return '';
   var reason;
   if(!pv||!pv.keep)
     reason='keep entry (179 + 2) not found — '+loadingEntriesSummary();
+  else if(!pv.remove.length&&contrib&&contrib.movesNet!==0)
+    reason='old purchases already deleted, but Loaded still includes stockMoves — '+
+      loadedContributorsSummary(pv.from,pv.to)+', Loaded '+
+      (cur?cur.stock.loaded:'?')+', Full Left '+(cur?cur.stock.fullLeft:'?')+
+      ', Opening '+opening;
   else if(!pv.remove.length)
-    reason='no old loading left to delete, Opening is '+opening;
+    reason='no old loading left to delete, Opening is '+opening+
+      ' — '+loadedContributorsSummary(pv.from,pv.to);
   else
     reason='waiting to run — '+pv.remove.length+' old entries ('+
-      loadingEntriesSummary()+'), Loaded '+
-      (cur?cur.stock.loaded:'?')+', Full Left '+(cur?cur.stock.fullLeft:'?')+', Opening '+opening;
+      loadingEntriesSummary()+'), '+loadedContributorsSummary(pv.from,pv.to)+
+      ', Loaded '+(cur?cur.stock.loaded:'?')+', Full Left '+
+      (cur?cur.stock.fullLeft:'?')+', Opening '+opening;
   return '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#FFF4E5;color:#7A3E00;font-size:12.5px;line-height:1.45">'+
     '<b>Auto stock fix waiting:</b> '+esc(reason)+'.</div>';
 }
@@ -7768,7 +7912,7 @@ function applyOneTimeOldLoadingDelete(){
   if(!Array.isArray(S.purchases)) return false;
   /* Tombstones first, always: entries deleted before must never
      come back through sync, even if the v6 flag is already set. */
-  var tombstoned=enforceDeletedLoadingTombstones();
+  var tombstoned=enforceDeletedLoadingTombstones()+enforceDeletedStockTombstones();
   var keep=findKeepLoadingEntries();
   var pv=manualLoadingPreview();
   var cur=ggReportData(pv.from,pv.to);
@@ -7776,9 +7920,11 @@ function applyOneTimeOldLoadingDelete(){
   /* Already correct: nothing to delete, Start 0, Loaded 181. */
   if(keep&&!pv.remove.length&&cur.stock.start===0&&cur.stock.loaded===181&&
      cur.stock.fullLeft===0){
-    var wasDone=!!S.settings.autoFixStockV6_20261219;
+    var wasDone=!!S.settings.autoFixStockV7_20261219;
     S.settings.autoFixStockV6_20261219=
       S.settings.autoFixStockV6_20261219||new Date().toISOString();
+    S.settings.autoFixStockV7_20261219=
+      S.settings.autoFixStockV7_20261219||new Date().toISOString();
     S.settings.autoFixStockV5_20261219=
       S.settings.autoFixStockV5_20261219||new Date().toISOString();
     try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
@@ -7797,8 +7943,18 @@ function applyOneTimeOldLoadingDelete(){
   /* Once v6 has succeeded, never auto-delete again (new loading
      entered later is legit) — only tombstone enforcement above
      keeps deleted entries from returning via sync. */
-  if(S.settings.autoFixStockV6_20261219&&!tombstoned) return false;
-  var guard=openingBefore===-132||openingBefore===188||
+  /* V7 exact state (screenshot): purchases already only keep
+     179+2, yet Loaded 501 / Full Left 320 / Opening 188 because
+     Dec stockMoves add +320. Run even if v6/v7 flag is set (sync
+     may have restored records under the flag); tombstones above
+     handle same-ID restores, this handles the exact state. */
+  var contrib=loadedContributors(pv.from,pv.to);
+  var exactV7=!!keep&&!pv.remove.length&&openingBefore===188&&
+    cur.stock.loaded===501&&cur.stock.delivered===181&&
+    cur.stock.fullLeft===320&&contrib.purchaseQty===181&&
+    contrib.movesNet===320;
+  if(!exactV7&&S.settings.autoFixStockV7_20261219&&!tombstoned) return false;
+  var guard=exactV7||openingBefore===-132||openingBefore===188||
     (cur.stock.loaded===501&&cur.stock.delivered===181)||
     (keep&&pv.remove.length>0&&cur.stock.loaded>181);
   if(!guard) return false; /* not his stock case: stay silent, retry later */
@@ -7811,7 +7967,11 @@ function applyOneTimeOldLoadingDelete(){
   var fullLeftBefore=num(S.stock&&S.stock.full);
   var removedQty=pv.removedQty, removedBill=pv.removedBill;
   var removedCount=pv.remove.length;
+  var contribSummary=loadedContributorsSummary(pv.from,pv.to);
   pv.remove.forEach(deletePurchaseEntryInternal);
+  var stockRemoved={moves:0,movesNet:0,docs:0};
+  if(exactV7||ggReportData(pv.from,pv.to).stock.loaded>181)
+    stockRemoved=removeOldStockMoveContributors(pv.from,pv.to);
   /* Opening from reconstruction: Full Left target = Loaded -
      Delivered, which makes Start Stock exactly 0. Exact state:
      Opening -132 -> 188, Full Left stays 0. */
@@ -7828,9 +7988,13 @@ function applyOneTimeOldLoadingDelete(){
   S.settings.autoFixStockV5_20261219=
     S.settings.autoFixStockV5_20261219||new Date().toISOString();
   S.settings.autoFixStockV6_20261219=new Date().toISOString();
-  try{ logAudit('Deleted','Old loading (auto v6)',
+  S.settings.autoFixStockV7_20261219=new Date().toISOString();
+  try{ logAudit('Deleted','Old loading (auto v7)',
     removedCount+' old loading entries deleted · '+removedQty+
     ' bottles · Bill '+money(removedBill)+
+    ' · Stock moves deleted '+stockRemoved.moves+' (net '+stockRemoved.movesNet+
+    ') · Stock documents deleted '+stockRemoved.docs+
+    ' · Loaded contributors before: '+contribSummary+
     ' · Only the 179 + 2 loading was kept'+
     ' · Opening Full Stock '+openingBefore+' -> '+openingFullStock()+
     ' · Start Stock '+cur.stock.start+' -> 0'+
@@ -7879,10 +8043,11 @@ function manualLoadingPreview(){
   var removedInMonth=sumBy(remove.filter(function(p){
     return inRange(p.date||'',from,to); }),
     function(p){return num(p.qty);});
-  var loadedAfter=loadedNow-removedInMonth;
+  var contrib=loadedContributors(from,to);
+  var loadedAfter=loadedNow-removedInMonth-contrib.movesNet;
   var fullAfter=loadedAfter-delivered;
   var fullSim=ggFullLeftAt(to)-sumBy(remove.filter(function(p){
-    return p.addsStock; }),function(p){return num(p.qty);});
+    return p.addsStock; }),function(p){return num(p.qty);})-contrib.movesNet;
   var openingAfter=Math.max(0,Math.round(
     openingFullStock()+(fullAfter-fullSim)));
   return {keep:keep,keepIds:keepIds,remove:remove,monthKey:monthKey,
@@ -7890,7 +8055,9 @@ function manualLoadingPreview(){
     loadedAfter:loadedAfter,fullAfter:fullAfter,
     openingAfter:openingAfter,
     removedQty:sumBy(remove,function(p){return num(p.qty);}),
-    removedBill:sumBy(remove,function(p){return num(p.total);})};
+    removedBill:sumBy(remove,function(p){return num(p.total);}),
+    contrib:contrib,movesNet:contrib.movesNet,
+    stockMoveCount:contrib.moves.length,stockDocCount:contrib.docs.length};
 }
 function deleteOldLoadingSheet(){
   var pv=manualLoadingPreview();
@@ -7922,7 +8089,10 @@ function deleteOldLoadingSheet(){
       '<b>After delete: Start 0, Loaded '+pv.loadedAfter+', Full Left '+pv.fullAfter+'</b>' +
       ' (Delivered '+pv.delivered+', Opening Full Stock '+pv.openingAfter+').<br>' +
       pv.remove.length+' old entr'+(pv.remove.length===1?'y':'ies')+' · '+
-      pv.removedQty+' bottles · Bill '+money(pv.removedBill)+' will be deleted.</div>'
+      pv.removedQty+' bottles · Bill '+money(pv.removedBill)+' will be deleted.'+
+      (pv.movesNet?'<br>Stock moves net '+(pv.movesNet>0?'+':'')+pv.movesNet+
+        ' ('+pv.stockMoveCount+' records) will also be removed — '+
+        esc(loadedContributorsSummary(pv.from,pv.to))+'.':'')+'</div>'
     : '<div style="background:#FDECEA;color:#8B1E14;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.5">' +
       '<b>179 + 2 keep entry was not found</b> ('+esc(loadingEntriesSummary())+'), so the bulk delete button is off. ' +
       'You can still delete any entry below with its Delete button.</div>';
@@ -7973,7 +8143,9 @@ function confirmDeleteAllOldLoading(){
       if(!cur.keep){ toast('179 + 2 keep entry was not found'); return; }
       var openingBefore=openingFullStock();
       var fullBefore=num(S.stock&&S.stock.full);
+      var contribSummary=loadedContributorsSummary(cur.from,cur.to);
       cur.remove.forEach(deletePurchaseEntryInternal);
+      var stockRemoved=removeOldStockMoveContributors(cur.from,cur.to);
       /* Fix Opening Full Stock so Start Stock is 0 this month:
          Full Left target = Loaded - Delivered, report balances. */
       var d=ggReportData(cur.from,cur.to);
@@ -7987,10 +8159,14 @@ function confirmDeleteAllOldLoading(){
         S.settings.autoFixStockV4_20261219=new Date().toISOString();
         S.settings.autoFixStockV5_20261219=new Date().toISOString();
         S.settings.autoFixStockV6_20261219=new Date().toISOString();
+        S.settings.autoFixStockV7_20261219=new Date().toISOString();
       }
       logAudit('Deleted','Old loading (manual bulk)',
         cur.remove.length+' old loading entries deleted · '+cur.removedQty+
         ' bottles · Bill '+money(cur.removedBill)+
+        ' · Stock moves deleted '+stockRemoved.moves+' (net '+stockRemoved.movesNet+
+        ') · Stock documents deleted '+stockRemoved.docs+
+        ' · Loaded contributors before: '+contribSummary+
         ' · Only the 179 + 2 loading was kept'+
         ' · Opening Full Stock '+openingBefore+' -> '+openingFullStock()+
         ' · Full Left '+fullBefore+' -> '+num(S.stock&&S.stock.full)+' bottles');
@@ -18655,14 +18831,27 @@ function backupRestore(input){
           var keepAuth=S.auth, keepLogin=S.loggedIn;
           var keepTombstones=(S.settings&&Array.isArray(S.settings.deletedLoadingIds))
             ?S.settings.deletedLoadingIds.slice():[];
+          var keepMoveTombstones=(S.settings&&Array.isArray(S.settings.deletedStockMoveIds))
+            ?S.settings.deletedStockMoveIds.slice():[];
+          var keepDocTombstones=(S.settings&&Array.isArray(S.settings.deletedStockLoadIds))
+            ?S.settings.deletedStockLoadIds.slice():[];
           S=normalizeState(data); if(!S.auth) S.auth=keepAuth; S.loggedIn=keepLogin;
           if(!S.settings) S.settings={};
           var restoredTombstones=Array.isArray(S.settings.deletedLoadingIds)
             ?S.settings.deletedLoadingIds.slice():[];
+          var restoredMoveTombstones=Array.isArray(S.settings.deletedStockMoveIds)
+            ?S.settings.deletedStockMoveIds.slice():[];
+          var restoredDocTombstones=Array.isArray(S.settings.deletedStockLoadIds)
+            ?S.settings.deletedStockLoadIds.slice():[];
           S.settings.deletedLoadingIds=[];
+          S.settings.deletedStockMoveIds=[];
+          S.settings.deletedStockLoadIds=[];
           addDeletedLoadingTombstones(keepTombstones);
           addDeletedLoadingTombstones(restoredTombstones);
+          addDeletedStockTombstones(keepMoveTombstones,keepDocTombstones);
+          addDeletedStockTombstones(restoredMoveTombstones,restoredDocTombstones);
           enforceDeletedLoadingTombstones();
+          enforceDeletedStockTombstones();
           S.dataResetId=DATA_RESET_ID; /* a restored backup must not be wiped by the one-time reset */
           S.cashResetId=CASH_RESET_ID; /* nor its cash balance zeroed again */
           S.cash225DeleteId=CASH225_DELETE_ID; /* nor the AED 225 delete run again */
@@ -18677,6 +18866,11 @@ function backupRestore(input){
             S.settings.autoFixStockV4_20261219=new Date().toISOString();
           if(!S.settings.autoFixStockV5_20261219)
             S.settings.autoFixStockV5_20261219=new Date().toISOString(); /* restored backup: old loading delete dobara nahi chalega */
+          if(!S.settings.autoFixStockV6_20261219)
+            S.settings.autoFixStockV6_20261219=new Date().toISOString();
+          /* V7 flag deliberately not set here: exact Loaded 501 /
+             Full 320 / Opening 188 state in a restored backup must
+             still be fixed on next load; tombstones already applied. */
           logAudit('Restored','Full backup',data.customers.length+' customers, '+data.sales.length+' sales');
           save(); render(); toast('Backup restored — all data loaded');
         });
@@ -20090,13 +20284,27 @@ function applyRemote(remoteData,version){
   var remoteTombstones=(remoteData.settings&&
     Array.isArray(remoteData.settings.deletedLoadingIds))
     ?remoteData.settings.deletedLoadingIds.slice():[];
+  var localMoveTombstones=(S.settings&&Array.isArray(S.settings.deletedStockMoveIds))
+    ?S.settings.deletedStockMoveIds.slice():[];
+  var remoteMoveTombstones=(remoteData.settings&&
+    Array.isArray(remoteData.settings.deletedStockMoveIds))
+    ?remoteData.settings.deletedStockMoveIds.slice():[];
+  var localDocTombstones=(S.settings&&Array.isArray(S.settings.deletedStockLoadIds))
+    ?S.settings.deletedStockLoadIds.slice():[];
+  var remoteDocTombstones=(remoteData.settings&&
+    Array.isArray(remoteData.settings.deletedStockLoadIds))
+    ?remoteData.settings.deletedStockLoadIds.slice():[];
   for(var k in base){ if(remoteData[k]===undefined) remoteData[k]=base[k]; }
   suppressSync=true;
   S=normalizeState(remoteData); S.auth=keepAuth; S.loggedIn=keepLogin||!!sbSession();
   if(!S.settings) S.settings={};
   S.settings.deletedLoadingIds=[];
+  S.settings.deletedStockMoveIds=[];
+  S.settings.deletedStockLoadIds=[];
   addDeletedLoadingTombstones(localTombstones);
   addDeletedLoadingTombstones(remoteTombstones);
+  addDeletedStockTombstones(localMoveTombstones,localDocTombstones);
+  addDeletedStockTombstones(remoteMoveTombstones,remoteDocTombstones);
   /* Pulled online data may still hold the old AED 225 cash entry
      (fresh phone, or another phone added entries first): delete it
      from this newest data too, then upload the cleaned state. */
@@ -20110,7 +20318,7 @@ function applyRemote(remoteData,version){
   if(cash225Changed) m.pendingCash225DeleteId=CASH225_DELETE_ID;
   else if(S.cash225DeleteId===CASH225_DELETE_ID) m.pendingCash225DeleteId='';
   if(oldLoadingChanged) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
-  else if(S.settings&&S.settings.autoFixStockV6_20261219&&!oldLoadingChanged) m.pendingOldLoadingDeleteId='';
+  else if(S.settings&&S.settings.autoFixStockV7_20261219&&!oldLoadingChanged) m.pendingOldLoadingDeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); render();
   if(oldLoadingChanged){ oldLoadingJustDeleted=false; cash225JustDeleted=false;
@@ -20191,13 +20399,21 @@ function syncNow(manual){
        the online data instead (applyRemote deletes the old loading
        from that newest data and uploads it), so no entry is lost. */
     var oldLoadingPending=(m.pendingOldLoadingDeleteId===OLD_LOADING_DELETE_ID&&
-      S.settings&&(!!S.settings.autoFixStockV6_20261219||
+      S.settings&&(!!S.settings.autoFixStockV7_20261219||
         (Array.isArray(S.settings.deletedLoadingIds)&&
-         S.settings.deletedLoadingIds.length>0)));
+         S.settings.deletedLoadingIds.length>0)||
+        (Array.isArray(S.settings.deletedStockMoveIds)&&
+         S.settings.deletedStockMoveIds.length>0)||
+        (Array.isArray(S.settings.deletedStockLoadIds)&&
+         S.settings.deletedStockLoadIds.length>0)));
     if(oldLoadingPending&&remote.data&&
-       ((remote.data.settings&&remote.data.settings.autoFixStockV6_20261219&&
+       ((remote.data.settings&&remote.data.settings.autoFixStockV7_20261219&&
          !(remote.data.purchases||[]).some(function(x){
-           return (S.settings.deletedLoadingIds||[]).indexOf(x.id)>=0; }))||
+           return (S.settings.deletedLoadingIds||[]).indexOf(x.id)>=0; })&&
+         !(remote.data.stockMoves||[]).some(function(x){
+           return (S.settings.deletedStockMoveIds||[]).indexOf(x.id)>=0; })&&
+         !(remote.data.stockLoads||[]).some(function(x){
+           return (S.settings.deletedStockLoadIds||[]).indexOf(x.id)>=0; }))||
         remote.version!==m.baseVersion)){
       m.pendingOldLoadingDeleteId=''; setSyncMeta(m);
       applyRemote(remote.data,remote.version);
@@ -20741,10 +20957,16 @@ function deleteRecord(kind,id){
         }else{
           S.stock.full-=doc.fullQty; S.stock.empty-=doc.emptyQty; S.stock.damaged-=doc.damagedQty;
         }
+        (S.stockMoves||[]).filter(function(m){
+          return m.type===doc.kind&&m.date===doc.date&&
+            (m.notes||'').indexOf(doc.docNo)===0; })
+          .forEach(function(m){ addDeletedStockTombstones([m.id],[]); });
+        addDeletedStockTombstones([],[doc.id]);
         S.stockMoves=S.stockMoves.filter(function(m){
           return !(m.type===doc.kind&&m.date===doc.date&&
             (m.notes||'').indexOf(doc.docNo)===0); });
       }
+      addDeletedStockTombstones([],[doc.id]);
       S.stockLoads=S.stockLoads.filter(function(r){return r.id!==id;});
       logAudit('Deleted','Stock document',doc.docNo+' \u00b7 '+doc.kind);
     }else if(kind==='charge'){
@@ -20906,6 +21128,7 @@ function deleteStockMove(id){
       else if(m.type==='unload'){ S.stock.full+=m.full; S.stock.empty+=m.empty; S.stock.damaged+=m.damaged; }
       else if(m.type==='adjust'&&m.prevStock){
         S.stock={full:m.prevStock.full,empty:m.prevStock.empty,damaged:m.prevStock.damaged}; }
+      addDeletedStockTombstones([m.id],[]);
       S.stockMoves=S.stockMoves.filter(function(x){return x.id!==id;});
       logAudit('Deleted','Stock entry',m.type+' \u00b7 Full '+m.full);
       save(); render(); toast('Stock entry deleted \u2713');
