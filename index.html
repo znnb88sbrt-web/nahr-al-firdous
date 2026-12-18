@@ -4687,6 +4687,85 @@ html[data-theme="dark"] .mrep-mix3-box .s.red{color:#FFB3A7}
   .mrep-mix3-box .v{font-size:18px}
   .mrep-mix3-box .s{font-size:11px}
 }
+/* Sale Mix 8 small cards 4+4 (Jawad approved) */
+.mrep-mix8{background:#FFF9EA;border:1.5px solid #E7DCCF;border-radius:18px;
+  box-shadow:var(--shadow);padding:12px 12px 10px;margin-bottom:10px}
+.mrep-mix8 .mrep-mix3-head{margin:0 2px 8px}
+.mrep-mix8 .mrep-mix3-head .t{font-size:19px}
+.mrep-mix8 .mrep-mix3-head .per{display:block;font-size:12.5px;font-weight:600;color:#5F7064;margin-top:1px}
+.mrep-mix8 .mrep-mix3-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.mrep-mix8 .mrep-mix3-box{grid-column:auto;padding:6px 5px 7px;border-top-width:6px;border-radius:11px;background:#FFFDF6}
+.mrep-mix8 .mrep-mix3-box .k{font-size:9px;letter-spacing:.03em;white-space:normal;line-height:1.15;min-height:21px}
+.mrep-mix8 .mrep-mix3-box .v{font-size:13.5px;letter-spacing:-.02em}
+.mrep-mix8 .mrep-mix3-box .v small{font-size:8px;font-weight:700;color:#5F7064;letter-spacing:0}
+.mrep-mix8 .mrep-mix3-box .s{font-size:10.5px;white-space:normal;line-height:1.2}
+.mrep-mix8 .mrep-mix3-box.supplier{border-top-color:#C9A227}
+.mrep-mix8 .mrep-mix3-box.supplier .s{color:#A98200}
+.mrep-mix8 .mrep-mix3-box.collected,.mrep-mix8 .mrep-mix3-box.sold{border-top-color:#2FA36B}
+.mrep-mix8 .mrep-mix3-box.customers{border-top-color:#04382E}
+html[data-theme="dark"] .mrep-mix8{background:var(--card);border-color:var(--line)}
+html[data-theme="dark"] .mrep-mix8 .mrep-mix3-box{background:rgba(255,255,255,.03)}
+html[data-theme="dark"] .mrep-mix8 .mrep-mix3-head .per,
+html[data-theme="dark"] .mrep-mix8 .mrep-mix3-box .v small{color:var(--muted)}
+html[data-theme="dark"] .mrep-mix8 .mrep-mix3-box.supplier .s{color:#E3C565}
+@media(max-width:380px){
+  .mrep-mix8{padding:10px 9px 8px}
+  .mrep-mix8 .mrep-mix3-grid{gap:5px}
+  .mrep-mix8 .mrep-mix3-box{padding:5px 5px 6px}
+  .mrep-mix8 .mrep-mix3-box .v{font-size:12.5px}
+  .mrep-mix8 .mrep-mix3-box .s{font-size:9.5px}
+}
+/* Small Sale report summary (Jawad approved mockup) */
+.srep-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.srep-head .t{font-size:21px;font-weight:800;color:#04382E;line-height:1.15}
+.srep-head .meta{font-size:12.5px;font-weight:600;color:#5F7064;white-space:nowrap}
+.srep-dates{font-size:13px;color:#5F7064;margin-top:2px}
+.srep-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 2px}
+.srep-kpi{background:linear-gradient(160deg,#0A5C46,#04382E);border-radius:13px;
+  padding:6px 6px 7px;text-align:center;min-width:0}
+.srep-kpi .k{display:block;font-size:10px;font-weight:800;letter-spacing:.07em;
+  text-transform:uppercase;color:#CDE8D8;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srep-kpi .v{display:block;font-size:18px;font-weight:800;color:#fff;line-height:1.25;
+  margin-top:2px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.srep-kpi .v small{font-size:10.5px;font-weight:700;color:#CDE8D8}
+.srep-row{display:flex;align-items:flex-start;gap:8px;padding:5px 2px;border-bottom:1px solid #EFE6D2}
+.srep-row .dot{flex:none;width:9px;height:9px;border-radius:50%;background:#0A5C46;margin-top:5px}
+.srep-row .dot.red{background:#D63A2F}
+.srep-row .dot.gold{background:#C9A227}
+.srep-row .dot.green{background:#2FA36B}
+.srep-row .tx{flex:1;min-width:0}
+.srep-row .nm{display:block;font-size:14.5px;font-weight:600;color:#1E2B25;line-height:1.25}
+.srep-row.strong .nm{font-weight:800}
+.srep-row .sb{display:block;font-size:12px;color:#5F7064;line-height:1.3;margin-top:1px}
+.srep-row .amt{flex:none;font-size:15px;font-weight:800;color:#04382E;text-align:right;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.srep-row .amt.red{color:#D63A2F}
+.srep-row .amt.gold{color:#A98200}
+.srep-row .amt.green{color:#0E7A3E}
+.srep-sep{border-top:1.5px solid #E3C565}
+.srep-advance{font-size:12.5px;color:#5F7064;padding:5px 2px 0}
+.srep-band{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(160deg,#0A5C46,#04382E);border-radius:13px;
+  padding:9px 14px;margin-top:6px}
+.srep-band .nm{font-size:16px;font-weight:800;color:#fff}
+.srep-band .amt{font-size:19px;font-weight:800;color:#E3C565;font-variant-numeric:tabular-nums;white-space:nowrap}
+.srep-send{display:flex;gap:8px;margin-top:8px}
+.srep-send .btn{flex:1;min-height:36px;padding:8px 6px;font-size:13px}
+html[data-theme="dark"] .srep-head .t{color:var(--ink)}
+html[data-theme="dark"] .srep-head .meta,html[data-theme="dark"] .srep-dates,
+html[data-theme="dark"] .srep-row .sb,html[data-theme="dark"] .srep-advance{color:var(--muted)}
+html[data-theme="dark"] .srep-row{border-bottom-color:var(--line)}
+html[data-theme="dark"] .srep-row .nm{color:var(--ink)}
+html[data-theme="dark"] .srep-row .amt{color:#7BE495}
+html[data-theme="dark"] .srep-row .amt.red{color:#FFB3A7}
+html[data-theme="dark"] .srep-row .amt.gold{color:#E3C565}
+html[data-theme="dark"] .srep-row .amt.green{color:#7BE495}
+@media(max-width:380px){
+  .srep-kpis{gap:6px}
+  .srep-kpi .v{font-size:16px}
+  .srep-row .amt{font-size:14px}
+  .srep-band .amt{font-size:17px}
+}
 .mrep-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
   margin:16px 2px 9px}
 .mrep-sec-head .t{font-family:Georgia,'Times New Roman',serif;font-size:21px;
@@ -18113,10 +18192,10 @@ function reportData(type){
   var r=periodRange();
   if(type==='sales'){
     var rows=S.sales.filter(function(s){return inRange(s.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
-    return {title:'Sales Report',range:r,head:['Date','Bill','Customer','Full','Empty','Total','Due'],
+    var salesReport={title:'Sales Report',range:r,head:['Date','Bill','Customer','Full','Empty','Total','Due'],
       saleIds:rows.map(function(s){return s.id;}),
       rows:rows.map(function(s){var c=custById(s.customerId);return [fmtDate(s.date),'#'+s.no,c?c.name:'',s.qty,s.emptyReturned,money(s.total),money(s.balanceDue)];}),
-      totals:(function(){ var dc=dailyClosingStats();
+      saleTotals:(function(){ var dc=dailyClosingStats();
         var paidBill=function(x){return Math.min(Math.max(0,x.paid||0),Math.max(0,x.total||0));};
         var part={cashSaleValue:sumBy(rows.filter(function(x){return x.payMode==='Cash'||x.payMode==='Credit';}),paidBill),
           otherPaidValue:sumBy(rows.filter(function(x){return ['Cash','Coupon','Credit'].indexOf(x.payMode||'Cash')<0;}),paidBill),
@@ -18136,9 +18215,27 @@ function reportData(type){
           return inRange(x.date||'',r.from,r.to);}),function(x){
             return x.dueCleared!=null?num(x.dueCleared)
               :Math.max(0,num(x.amount)-num(x.advanceReceived)); });
-        return [['Total Sales',money(sumBy(rows,function(x){return x.total||0;}))],['Bottles Delivered',String(part.bottlesDelivered)],['Cash Sale',money(part.cashSaleValue)],['Used Coupons Value',part.couponUsedCount+' ('+money(part.couponUsedValue)+')'],['Credit Given (bottles)',money(part.creditBottle)],['Advance Used',money(part.advanceUsed)],['Average Rate',money(part.averageRate)],['Average Formula',averageFormulaText(part)],['Expenses',money(dc.expensesTotal)],['Supplier Bills',money(supplierBillTotal)+' \u00b7 Paid '+money(supplierPaidOnBills)+' \u00b7 Pending '+money(supplierPendingOnBills)],['Collected Amount (Old Credit)',money(collectedOldCredit)],['Cash Remaining',money(dc.cashRemaining)]]; })(),
+        var expCats2={};
+        (S.expenses||[]).forEach(function(e){
+          if(!inRange(e.date||'',r.from,r.to)) return;
+          var cat2=String(e.category||'Other').trim()||'Other';
+          expCats2[cat2]=(expCats2[cat2]||0)+(e.amount||0);
+        });
+        var totalSale=sumBy(rows,function(x){return x.total||0;});
+        return {rows:[['Total Sales',money(totalSale)],['Bottles Delivered',String(part.bottlesDelivered)],['Cash Sale',money(part.cashSaleValue)],['Used Coupons Value',part.couponUsedCount+' ('+money(part.couponUsedValue)+')'],['Credit Given (bottles)',money(part.creditBottle)],['Advance Used',money(part.advanceUsed)],['Average Rate',money(part.averageRate)],['Average Formula',averageFormulaText(part)],['Expenses',money(dc.expensesTotal)],['Supplier Bills',money(supplierBillTotal)+' \u00b7 Paid '+money(supplierPaidOnBills)+' \u00b7 Pending '+money(supplierPendingOnBills)],['Collected Amount (Old Credit)',money(collectedOldCredit)],['Cash Remaining',money(dc.cashRemaining)]],
+          summary:{totalSale:totalSale,bottles:part.bottlesDelivered,average:part.averageRate,
+            cash:part.cashSaleValue,couponCount:part.couponUsedCount,couponValue:part.couponUsedValue,
+            credit:part.creditBottle,expenses:dc.expensesTotal,
+            expenseHint:Object.keys(expCats2).sort(function(a,b){return expCats2[b]-expCats2[a];}).slice(0,2).join(' + ')||'No expenses',
+            supplier:supplierBillTotal,supplierPaid:supplierPaidOnBills,supplierPending:supplierPendingOnBills,
+            collected:collectedOldCredit,advance:part.advanceUsed,cashRemaining:dc.cashRemaining}}; })(),
+      totals:null,saleSummary:null,
       csv:rows.map(function(s){var c=custById(s.customerId);return [s.date,s.no,c?c.name:'',s.qty,s.emptyReturned,s.rate,s.amount,s.vat,s.total,s.payMode,s.paid,s.balanceDue];}),
       csvHead:['Date','Bill','Customer','Full','Empty','Rate','Amount','VAT','Total','Payment','Paid','Due']};
+    salesReport.totals=salesReport.saleTotals.rows;
+    salesReport.saleSummary=salesReport.saleTotals.summary;
+    delete salesReport.saleTotals;
+    return salesReport;
   }
   if(type==='collections'){
     var crows=S.collections.filter(function(x){return inRange(x.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
@@ -18845,6 +18942,35 @@ function reportRecentActivityHtml(r){
       '<span class="mrep-status '+e.cls+'">'+esc(e.status)+'</span></span></button>';
   }).join('')+'</div>';
 }
+/* Small Sale summary (Jawad approved): KPI strip + thin rows + band.
+   Numbers come from reportData('sales').saleSummary, same period. */
+function saleReportSummaryHtml(data,r){
+  var m=data.saleSummary||{};
+  var dates=r.from===r.to?fmtDate(r.to):fmtDate(r.from)+' to '+fmtDate(r.to);
+  var row=function(cls,dot,name,sub,amt,amtCls){
+    return '<div class="srep-row'+cls+'"><span class="dot '+dot+'" aria-hidden="true"></span>' +
+      '<span class="tx"><span class="nm">'+esc(name)+'</span>' +
+      (sub?'<span class="sb">'+esc(sub)+'</span>':'')+'</span>' +
+      '<span class="amt '+amtCls+'">'+esc(amt)+'</span></div>';
+  };
+  return '<div class="srep-head"><span class="t">Sale</span>' +
+      '<span class="meta">'+esc(r.short)+' \u00b7 '+data.rows.length+' record'+(data.rows.length===1?'':'s')+'</span></div>' +
+    '<div class="srep-dates">'+esc(dates)+'</div>' +
+    '<div class="srep-kpis">' +
+      '<div class="srep-kpi"><span class="k">Total Sale</span><span class="v"><small>AED</small> '+esc(money(m.totalSale).replace('AED ',''))+'</span></div>' +
+      '<div class="srep-kpi"><span class="k">Bottles</span><span class="v">'+esc(fmtCount(m.bottles))+'</span></div>' +
+      '<div class="srep-kpi"><span class="k">Average</span><span class="v"><small>AED</small> '+esc(money(m.average).replace('AED ',''))+'</span></div>' +
+    '</div>' +
+    row('','','Cash Sale','',money(m.cash),'') +
+    row('','','Used Coupons','',fmtCount(m.couponCount)+' \u00b7 '+money(m.couponValue),'') +
+    row('','red','Credit Given','',money(m.credit),'red') +
+    row(' strong srep-sep','red','Expenses',m.expenseHint,money(m.expenses),'red') +
+    row(' strong','gold','Supplier Amount','Paid '+money(m.supplierPaid).replace('AED ','')+' \u00b7 Pending '+money(m.supplierPending).replace('AED ',''),money(m.supplier),'gold') +
+    row(' strong','green','Collected Amount','Old credit collected',money(m.collected),'green') +
+    '<div class="srep-advance">Advance Used '+esc(money(m.advance))+'</div>' +
+    '<div class="srep-band"><span class="nm">Cash Remaining</span>' +
+      '<span class="amt">'+esc(money(m.cashRemaining))+'</span></div>';
+}
 function reportsHtml(){
   var cards=reportCards(), r=dateRange();
   var card=null;
@@ -18925,16 +19051,37 @@ function reportsHtml(){
     .slice(0,2).join(' + ')||'No expenses';
   var mixPct=function(v){ return mixTotal>0.005?Math.round(Math.max(0,v)/mixTotal*100):0; };
   var mixAmt=function(v){ return moneyShort(v).replace('AED ',''); };
+  /* Sale Mix 8 small cards: supplier / collected / coupons sold, same period */
+  var mixSupplierBills=(S.purchases||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  var mixSupplierTotal=sumBy(mixSupplierBills,function(x){return x.total||0;});
+  var mixSupplierPending=sumBy(mixSupplierBills,purchasePayable);
+  var mixCollected=sumBy((S.collections||[]).filter(function(x){
+    return inRange(x.date||'',r.from,r.to);}),function(x){
+      return x.dueCleared!=null?num(x.dueCleared)
+        :Math.max(0,num(x.amount)-num(x.advanceReceived)); });
+  var mixCouponSoldRows=(S.couponSales||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  var mixCouponSoldTotal=sumBy(mixCouponSoldRows,function(x){return x.total||0;});
+  var mixCouponSoldCount=sumBy(mixCouponSoldRows,function(x){return x.paidQty||0;});
+  var mixAmt2=function(v){ var n=num(v);
+    return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
   var mixBoxes=[
-    {cls:'cash',type:'collections',label:'Cash',value:mixAmt(st.saleCashPart),
-     sub:mixPct(st.saleCashPart)+'%',aria:'Cash '+money(st.saleCashPart)+', '+mixPct(st.saleCashPart)+'% of sale mix'},
-    {cls:'coupon',type:'couponsUsed',label:'Coupon',value:mixAmt(st.couponUsedValue),
-     sub:mixPct(st.couponUsedValue)+'%',aria:'Coupons used '+money(st.couponUsedValue)+', '+mixPct(st.couponUsedValue)+'% of sale mix'},
-    {cls:'credit',type:'credit',label:'Credit',value:mixAmt(st.creditBottle),
-     sub:mixPct(st.creditBottle)+'%',aria:'Credit '+money(st.creditBottle)+', '+mixPct(st.creditBottle)+'% of sale mix'},
-    {cls:'expenses wide',type:'expenses',label:'Expenses',value:mixAmt(st.expensesTotal),
+    {cls:'cash',type:'collections',label:'Cash',value:mixAmt2(st.saleCashPart),aed:1,
+     sub:mixPct(st.saleCashPart)+'% of sale',aria:'Cash '+money(st.saleCashPart)+', '+mixPct(st.saleCashPart)+'% of sale mix'},
+    {cls:'coupon',type:'couponsUsed',label:'Coupon Used',value:mixAmt2(st.couponUsedValue),aed:1,
+     sub:mixPct(st.couponUsedValue)+'% of sale',aria:'Coupons used '+money(st.couponUsedValue)+', '+mixPct(st.couponUsedValue)+'% of sale mix'},
+    {cls:'credit',type:'credit',label:'Credit',value:mixAmt2(st.creditBottle),aed:1,
+     sub:mixPct(st.creditBottle)+'% of sale',red:1,aria:'Credit '+money(st.creditBottle)+', '+mixPct(st.creditBottle)+'% of sale mix'},
+    {cls:'expenses',type:'expenses',label:'Expenses',value:mixAmt2(st.expensesTotal),aed:1,
      sub:expHint,red:1,aria:'Expenses '+money(st.expensesTotal)+', '+expHint},
-    {cls:'customers wide',type:'customers',label:'Customers',value:fmtCount(custs.length),
+    {cls:'supplier',type:'purchases',label:'Supplier',value:mixAmt2(mixSupplierTotal),aed:1,
+     sub:mixSupplierPending>0.005?'Pending':(mixSupplierTotal>0.005?'Paid':'No bills'),
+     aria:'Supplier amount '+money(mixSupplierTotal)+', pending '+money(mixSupplierPending)},
+    {cls:'collected',type:'collections',label:'Collected',value:mixAmt2(mixCollected),aed:1,
+     sub:'Old credit',aria:'Collected amount, old credit: '+money(mixCollected)},
+    {cls:'sold',type:'coupons',label:'Coupons Sold',value:mixAmt2(mixCouponSoldTotal),aed:1,
+     sub:fmtCount(mixCouponSoldCount)+' coupon'+(mixCouponSoldCount===1?'':'s'),
+     aria:'Coupons sold '+money(mixCouponSoldTotal)+', '+mixCouponSoldCount+' coupons'},
+    {cls:'customers',type:'customers',label:'Customers',value:fmtCount(custs.length),
      sub:fmtCount(mustPay)+' must pay',red:mustPay>0,
      aria:'Customers: '+custs.length+' total, '+newCusts+' new, '+activeCusts+' bought in '+r.label+', '+mustPay+' must pay'}
   ];
@@ -18988,14 +19135,14 @@ function reportsHtml(){
         '</button>';
     }).join('')+'</div>' +
     reportTrendCardHtml(trend) +
-    '<div class="mrep-mix3">' +
-      '<div class="mrep-mix3-head"><span class="t">Sale Mix \u00b7 '+esc(r.short)+'</span>' +
+    '<div class="mrep-mix3 mrep-mix8">' +
+      '<div class="mrep-mix3-head"><span class="t">Sale Mix<span class="per">'+esc(r.short)+'</span></span>' +
         '<span class="b">'+fmtCount(st.bottlesDelivered)+' Bottles</span></div>' +
       '<div class="mrep-mix3-grid">'+mixBoxes.map(function(b){
         return '<button type="button" class="mrep-mix3-box '+b.cls+'" ' +
           'aria-label="'+esc(b.aria)+'" onclick="selectReport(\''+b.type+'\')">' +
           '<span class="k">'+esc(b.label)+'</span>' +
-          '<span class="v">'+esc(b.value)+'</span>' +
+          '<span class="v">'+(b.aed?'<small>AED</small> ':'')+esc(b.value)+'</span>' +
           '<span class="s'+(b.red?' red':'')+'">'+esc(b.sub)+'</span></button>';
       }).join('')+'</div>' +
       '<div class="mrep-mix3-foot">Amounts in AED \u00b7 '+fmtCount(activeCusts)+' bought '+
@@ -19036,29 +19183,38 @@ function reportsHtml(){
       }).join('') + '</div></details>' +
     easySearchHtml('Search') +
     '<div class="card report-detail mrep-detail" id="report-detail">' +
-      '<div class="bold" style="font-size:17px">'+esc(reportPlainTitle(reportFilter.type,data))+'</div>' +
-      '<div class="muted small">'+esc(data.range.label||'')+' \u00b7 '+data.rows.length+
-        ' record'+(data.rows.length===1?'':'s')+'</div>' +
-      '<div class="small muted" style="font-weight:700;margin-top:10px">'+esc(headlineLabel)+'</div>' +
-      '<div class="report-headline'+(card&&card.bigCls==='red'?' red':'')+'">'+esc(headline)+'</div>' +
-      '<div class="report-send">' +
-        '<button type="button" class="btn magenta pdf" onclick="reportPdf(\''+reportFilter.type+'\',\'download\')">'+
-          icon('pdf')+'Download PDF</button>' +
-        '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(reportWhatsAppHref(reportFilter.type))+'">'+
-          icon('whatsapp')+'WhatsApp</a>' +
-      '</div>' +
-      '<details class="more-fields" style="margin-top:9px"><summary>Share / Excel</summary>' +
-        '<div class="report-send2">' +
-        '<button type="button" class="btn ghost small" onclick="reportPdf(\''+reportFilter.type+'\',\'share\')">Share PDF</button>' +
-        '<button type="button" class="btn ghost small" onclick="reportCsv(\''+reportFilter.type+'\')">Excel File</button>' +
-        '</div></details>' +
-      (data.totals.length
-        ? '<div class="summary-box" style="margin:12px 0 0">' +
-          data.totals.map(function(t,i){
-            return '<div class="row-between'+(i===data.totals.length-1?' grand':'')+'"><span>'+
-              esc(t[0])+'</span><span>'+esc(t[1])+'</span></div>';
-          }).join('') + '</div>'
-        : '') +
+      (reportFilter.type==='sales'&&data.saleSummary
+        ? saleReportSummaryHtml(data,r) +
+          '<div class="srep-send">' +
+            '<button type="button" class="btn magenta pdf" onclick="reportPdf(\'sales\',\'download\')">'+icon('pdf')+'PDF</button>' +
+            '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(reportWhatsAppHref('sales'))+'">'+icon('whatsapp')+'WhatsApp</a>' +
+            '<button type="button" class="btn ghost" onclick="reportCsv(\'sales\')">Excel</button>' +
+          '</div>'
+        : (
+        '<div class="bold" style="font-size:17px">'+esc(reportPlainTitle(reportFilter.type,data))+'</div>' +
+        '<div class="muted small">'+esc(data.range.label||'')+' \u00b7 '+data.rows.length+
+          ' record'+(data.rows.length===1?'':'s')+'</div>' +
+        '<div class="small muted" style="font-weight:700;margin-top:10px">'+esc(headlineLabel)+'</div>' +
+        '<div class="report-headline'+(card&&card.bigCls==='red'?' red':'')+'">'+esc(headline)+'</div>' +
+        '<div class="report-send">' +
+          '<button type="button" class="btn magenta pdf" onclick="reportPdf(\''+reportFilter.type+'\',\'download\')">'+
+            icon('pdf')+'Download PDF</button>' +
+          '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(reportWhatsAppHref(reportFilter.type))+'">'+
+            icon('whatsapp')+'WhatsApp</a>' +
+        '</div>' +
+        '<details class="more-fields" style="margin-top:9px"><summary>Share / Excel</summary>' +
+          '<div class="report-send2">' +
+          '<button type="button" class="btn ghost small" onclick="reportPdf(\''+reportFilter.type+'\',\'share\')">Share PDF</button>' +
+          '<button type="button" class="btn ghost small" onclick="reportCsv(\''+reportFilter.type+'\')">Excel File</button>' +
+          '</div></details>' +
+        (data.totals.length
+          ? '<div class="summary-box" style="margin:12px 0 0">' +
+            data.totals.map(function(t,i){
+              return '<div class="row-between'+(i===data.totals.length-1?' grand':'')+'"><span>'+
+                esc(t[0])+'</span><span>'+esc(t[1])+'</span></div>';
+            }).join('') + '</div>'
+          : '')
+        )) +
     '</div>' +
     '<div class="section-title">Details</div>' +
     (data.rows.length
