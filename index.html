@@ -4330,6 +4330,65 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
 .rcard-prod .amt{flex:none;font-size:18px;font-weight:800;color:#04382E;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .rcard-prod .amt small{font-size:11.5px;color:#9A7B1E}
+
+/* Area average rate — Design 2, compact */
+.rcard-area{margin-bottom:12px}
+.rcard-area-head{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(150deg,#0A5C46,#04382E);border:1.5px solid #C9A227;
+  border-radius:14px;padding:7px 11px;color:#FFF8E7;margin-bottom:8px}
+.rcard-area-head .t{font-size:14px;font-weight:800;letter-spacing:.01em}
+.rcard-area-head .t small{display:block;font-size:9.5px;font-weight:700;letter-spacing:.14em;
+  text-transform:uppercase;color:#E3C565}
+.rcard-area-head .tot{flex:none;background:linear-gradient(150deg,#E3C565,#C9A227);color:#04382E;
+  border-radius:99px;padding:3px 10px;font-size:11px;font-weight:800}
+.rcard-area-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rcard-area-grid.single{grid-template-columns:1fr}
+.rcard-area-card{display:block;width:100%;text-align:left;background:var(--card);color:var(--ink);
+  border:1.5px solid var(--line);border-radius:16px;overflow:hidden;padding:0;
+  box-shadow:var(--shadow);min-width:0}
+.rcard-area-card.active{border-color:#C9A227;outline:2px solid rgba(201,162,39,.45);outline-offset:-2px}
+.rcard-area-card .hd{display:block;background:linear-gradient(150deg,#0A6B4F,#04382E);color:#FFF8E7;
+  font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:6px 10px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcard-area-card.gold .hd{background:linear-gradient(150deg,#B98A1D,#8A6408)}
+.rcard-area-card .bd{display:block;padding:7px 10px 8px}
+.rcard-area-card .k{display:block;font-size:9px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:var(--muted)}
+.rcard-area-card .avg{display:block;font-size:25px;font-weight:800;line-height:1.12;color:var(--ink);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.rcard-area-card .avg small{font-size:11px;color:#9A7B1E;font-weight:800}
+.rcard-area-card .sub{display:block;font-size:11px;font-weight:600;color:var(--muted)}
+.rcard-area-gauge{position:relative;display:block;height:6px;border-radius:99px;
+  background:#DCE8DC;margin:7px 0 4px}
+.rcard-area-gauge .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;
+  background:linear-gradient(90deg,#E3C565,#C9A227)}
+.rcard-area-gauge .dot{position:absolute;top:50%;width:9px;height:13px;border-radius:50%;
+  background:#04382E;border:1.5px solid #E3C565;transform:translate(-50%,-50%)}
+.rcard-area-card .lh{display:flex;justify-content:space-between;gap:6px;font-size:10.5px;
+  font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.rcard-area-card .tap{display:block;margin-top:6px;border:1px solid var(--line);border-radius:9px;
+  padding:4px 7px;font-size:10.5px;font-weight:800;color:#0A5C46;text-align:center;white-space:nowrap}
+html[data-theme="dark"] .rcard-area-card .tap{color:#9FE8B4}
+html[data-theme="dark"] .rcard-area-gauge{background:#234038}
+.rcard-area-all{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;
+  text-align:left;background:#FFF8E7;color:#17352E;border:1.5px solid #C9A227;border-radius:14px;
+  padding:7px 11px;margin-top:8px;box-shadow:var(--shadow)}
+.rcard-area-all.active{outline:2px solid rgba(201,162,39,.45);outline-offset:-2px}
+.rcard-area-all .k{display:block;font-size:9px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:#5F7064}
+.rcard-area-all .v{display:block;font-size:20px;font-weight:800;line-height:1.15;color:#0A5C46;
+  font-variant-numeric:tabular-nums}
+.rcard-area-all .s{display:block;font-size:10.5px;font-weight:600;color:#5F7064}
+.rcard-area-all .n{flex:none;text-align:right;font-size:20px;font-weight:800;color:#17352E;line-height:1.15}
+.rcard-area-all .n small{display:block;font-size:10px;font-weight:600;color:#5F7064}
+html[data-theme="dark"] .rcard-area-all{background:#2A2413;color:#EFF7EE}
+html[data-theme="dark"] .rcard-area-all .v{color:#9FE8B4}
+html[data-theme="dark"] .rcard-area-all .n{color:#EFF7EE}
+html[data-theme="dark"] .rcard-area-all .k,html[data-theme="dark"] .rcard-area-all .s,
+html[data-theme="dark"] .rcard-area-all .n small{color:#AEC9B4}
+.rcard-area-note{background:linear-gradient(150deg,#0A5C46,#04382E);color:#FFF8E7;border-radius:12px;
+  padding:7px 11px;margin-top:8px;font-size:12px;font-weight:800;text-align:center}
+
 @media(max-width:460px){
   .rcard-hero h2{font-size:26px}
   .rcard-std .v{font-size:15px}
@@ -7763,6 +7822,22 @@ html[data-theme="dark"] .bill6-actions{background:#0E2A26}
 .cbook-band .st{flex:1;min-width:0;overflow-wrap:anywhere}
 .cbook-band-edit{flex:none;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.65);color:#fff;border-radius:99px;padding:4px 13px;font-size:12px;font-weight:800;min-height:30px;cursor:pointer}
 .cbook-band-edit:active{background:rgba(255,255,255,.38)}
+/* Coupon Book date option: chotay chips hero ke neeche */
+.cbook-date{background:#FDFBF4;border:1.5px solid #E7DCCF;border-radius:13px;padding:7px 8px;margin-bottom:6px}
+.cbook-date-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.cbook-date-top b{font-size:11.5px;color:#04382E;line-height:1.3;display:flex;align-items:center;gap:5px;min-width:0;flex:1}
+.cbook-date-top b svg{width:14px;height:14px;flex:none;color:#9A7B1E}
+.cbook-date-top span{font-size:10px;font-weight:700;color:#8A6A1E;text-align:right;line-height:1.25}
+.cbook-date-chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.cbook-date-chip{min-height:32px;padding:4px 1px;border:1px solid #E7DCCF;border-radius:99px;background:#F4EFE3;color:#43564D;font-size:10.5px;font-weight:800;white-space:nowrap;cursor:pointer}
+.cbook-date-chip.active{background:linear-gradient(150deg,#0E7A4B,#04382E);border-color:#C9A227;color:#FFF8E7}
+.cbook-date-range{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.cbook-date-range label{font-size:10px;font-weight:800;color:var(--muted)}
+.cbook-date-range input{width:100%;min-height:36px;margin-top:2px;border:1px solid var(--line);border-radius:9px;padding:5px 7px;background:var(--card);color:var(--ink);font:inherit;font-size:12px}
+html[data-theme="dark"] .cbook-date{background:#0E2A26;border-color:#24503F}
+html[data-theme="dark"] .cbook-date-top b{color:#EAF4EE}
+html[data-theme="dark"] .cbook-date-chip{background:#16382F;border-color:#24503F;color:#B9CFC8}
+html[data-theme="dark"] .cbook-date-chip.active{background:linear-gradient(150deg,#0E7A4B,#04382E);color:#FFF8E7}
 /* Profit Report compact: Sale/Refill chotay box, Expenses patli row,
    Net Profit band ke andar Profit Per Bottle bara gold number */
 .pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
@@ -16213,6 +16288,102 @@ function showInvoice(saleId){
    all time), kitne use hue, aur ab kitne baaki hain — plus
    customers ke paas total remaining coupons. Remaining wohi
    number hai jo sale par minus hota hai (couponsRemaining). */
+
+/* Coupon Book ka apna date option (Jawad 2026-12-19): default
+   All Time taake screen pehle jaisi khule. Issued/Used selected
+   period ke hain. Remaining: All Time par abhi ka, period par
+   period ke end ka (current + period ke baad used - period ke
+   baad issued), taake purani date ka hisaab bhi saaf rahe. */
+var couponBookFilter={preset:'all',from:'',to:''};
+function couponBookRange(){
+  var t=todayStr(), p=couponBookFilter.preset;
+  if(p==='today') return {from:t,to:t,label:'Today \u00b7 '+fmtDate(t),short:'Today'};
+  if(p==='week'){ var wf=addDays(t,-6);
+    return {from:wf,to:t,label:'Week \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),short:'Week'}; }
+  if(p==='month'){ var mf=t.slice(0,7)+'-01';
+    return {from:mf,to:t,label:monthLabel(t.slice(0,7))+' \u00b7 '+fmtDate(mf)+' to '+fmtDate(t),short:'Month'}; }
+  if(p==='year'){ var yf=t.slice(0,4)+'-01-01';
+    return {from:yf,to:t,label:t.slice(0,4)+' \u00b7 '+fmtDate(yf)+' to '+fmtDate(t),short:'Year'}; }
+  if(p==='range'){
+    var rf=couponBookFilter.from||'', rt=couponBookFilter.to||'';
+    if(rf&&rt&&rf>rt){ var tmp=rf; rf=rt; rt=tmp; }
+    return {from:rf,to:rt,label:(rf?fmtDate(rf):'Start')+' to '+(rt?fmtDate(rt):'Today'),short:'From \u2013 To'};
+  }
+  return {from:'',to:'',label:'All Time',short:'All Time'};
+}
+function setCouponBookPreset(p){
+  couponBookFilter.preset=(['today','week','month','year','range','all'].indexOf(p)>=0?p:'all');
+  if(couponBookFilter.preset==='range'){
+    if(!couponBookFilter.from) couponBookFilter.from=todayStr().slice(0,7)+'-01';
+    if(!couponBookFilter.to) couponBookFilter.to=todayStr();
+  }
+  render();
+}
+function couponBookDateBar(){
+  var r=couponBookRange();
+  var presets=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All Time']];
+  return '<div class="cbook-date" role="group" aria-label="Coupon Book date">' +
+    '<div class="cbook-date-top"><b>'+icon('calendar')+' '+esc(r.label)+'</b>' +
+    '<span>Issued &amp; Used in period<br>Remaining '+(couponBookFilter.preset==='all'?'now':'at period end')+'</span></div>' +
+    '<div class="cbook-date-chips">'+presets.map(function(x){
+      return '<button type="button" class="cbook-date-chip'+(couponBookFilter.preset===x[0]?' active':'')+
+        '" onclick="setCouponBookPreset(\''+x[0]+'\')">'+x[1]+'</button>';
+    }).join('')+'</div>' +
+    (couponBookFilter.preset==='range'
+      ? '<div class="cbook-date-range">' +
+        '<label>From date<input type="date" aria-label="Coupon From date" value="'+esc(couponBookFilter.from)+
+          '" onchange="couponBookFilter.from=this.value;render()" /></label>' +
+        '<label>To date<input type="date" aria-label="Coupon To date" value="'+esc(couponBookFilter.to)+
+          '" onchange="couponBookFilter.to=this.value;render()" /></label></div>'
+      : '') +
+    '</div>';
+}
+function couponBookPeriodStats(){
+  var r=couponBookRange(), isAll=couponBookFilter.preset==='all';
+  var issuedMap={}, usedMap={}, afterIssued={}, afterUsed={};
+  var list=(S.couponSales||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  list.forEach(function(x){
+    if(!issuedMap[x.customerId]) issuedMap[x.customerId]={paid:0,free:0};
+    issuedMap[x.customerId].paid+=num(x.paidQty);
+    issuedMap[x.customerId].free+=num(x.freeQty);
+  });
+  var usedList=visibleSales().filter(function(s){return num(s.couponUsed)>0&&inRange(s.date||'',r.from,r.to);})
+    .sort(function(a,b){return String(b.date||'')<String(a.date||'')?-1:1;});
+  usedList.forEach(function(s){ usedMap[s.customerId]=(usedMap[s.customerId]||0)+num(s.couponUsed); });
+  if(!isAll&&r.to){
+    (S.couponSales||[]).forEach(function(x){
+      if(String(x.date||'')>r.to) afterIssued[x.customerId]=(afterIssued[x.customerId]||0)+num(x.paidQty)+num(x.freeQty);
+    });
+    visibleSales().forEach(function(s){
+      if(num(s.couponUsed)>0&&String(s.date||'')>r.to)
+        afterUsed[s.customerId]=(afterUsed[s.customerId]||0)+num(s.couponUsed);
+    });
+  }
+  var allRows=(S.customers||[]).map(function(c){
+    var i=issuedMap[c.id]||{paid:0,free:0};
+    var remaining=num(c.couponsRemaining)+(afterUsed[c.id]||0)-(afterIssued[c.id]||0);
+    return {customer:c,paid:i.paid,free:i.free,issued:i.paid+i.free,
+      used:usedMap[c.id]||0,remaining:remaining,remainingNow:num(c.couponsRemaining),
+      opening:remaining+(usedMap[c.id]||0)-(i.paid+i.free)};
+  });
+  var rows=allRows.filter(function(x){
+      return isAll?(x.issued>0||x.remaining>0):(x.issued>0||x.used>0);
+    }).sort(function(a,b){
+      return b.remaining-a.remaining||b.used-a.used||b.issued-a.issued||
+        String(a.customer.name||'').localeCompare(String(b.customer.name||''));
+    });
+  var totalIssued=sumBy(list,function(x){return num(x.paidQty)+num(x.freeQty);});
+  var totalUsed=sumBy(usedList,function(s){return num(s.couponUsed);});
+  var totalRemaining=sumBy(allRows,function(x){return x.remaining;});
+  return {range:r,isAll:isAll,rows:rows,list:list,usedList:usedList,
+    totalPaid:sumBy(list,function(x){return num(x.paidQty);}),
+    totalFree:sumBy(list,function(x){return num(x.freeQty);}),
+    totalIssued:totalIssued,totalUsed:totalUsed,
+    usedValue:sumBy(usedList,couponUsedValue),
+    totalRemaining:totalRemaining,
+    opening:totalRemaining+totalUsed-totalIssued,
+    customersWith:allRows.filter(function(x){return x.remaining>0;}).length};
+}
 function couponCustomerStats(){
   var issued={}, usedBy={};
   (S.couponSales||[]).forEach(function(x){
@@ -16245,19 +16416,21 @@ function couponsHtml(){
      har recent entry par + customer ke Delete button se uski
      saari entries. History / date / PDF neeche More me. Saare
      number asli data se — koi % change invent nahi. */
-  var r=dateRange();
-  var list=dfFilter(S.couponSales).slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  var cpn=couponBookPeriodStats();
+  var r=cpn.range;
+  var list=cpn.list.slice().sort(function(a,b){return a.date<b.date?1:-1;});
   var used=couponUsedStats();
-  var cpn=couponCustomerStats();
-  var totalUsed=sumBy(cpn.rows,function(x){return x.used;});
-  var totalPaid=sumBy(S.couponSales,function(x){return num(x.paidQty);});
-  var totalFree=sumBy(S.couponSales,function(x){return num(x.freeQty);});
+  var totalUsed=cpn.totalUsed;
+  var totalPaid=cpn.totalPaid;
+  var totalFree=cpn.totalFree;
   var issued=cpn.totalIssued, remaining=cpn.totalRemaining;
-  var usedPct=issued?Math.round(totalUsed/issued*1000)/10:0;
-  var remPct=issued?Math.round(remaining/issued*1000)/10:0;
+  var available=Math.max(0,totalUsed+remaining);
+  var usedPct=available?Math.round(totalUsed/available*1000)/10:0;
+  var remPct=available?Math.round(Math.max(0,remaining)/available*1000)/10:0;
+  var issuedPct=available?Math.round(issued/available*1000)/10:0;
   var usedSeg=Math.min(100,usedPct);
   var remSeg=Math.min(100-usedSeg,remPct);
-  var recent=(S.couponSales||[]).slice().sort(function(a,b){
+  var recent=list.slice().sort(function(a,b){
     if(a.date!==b.date) return a.date<b.date?1:-1;
     return String(b.createdAt||'')<String(a.createdAt||'')?-1:1;
   }).slice(0,5);
@@ -16277,11 +16450,12 @@ function couponsHtml(){
     '<h1>Coupon Book <em>Report</em></h1>' +
     '<div class="sub">Issued, used &amp; remaining overview</div>' +
     '<div class="cbook-pills"><span class="cbook-pill"><span class="dot"></span>All Coupon Books</span>' +
-    '<span class="cbook-pill">'+icon('calendar')+'All Time \u00b7 '+fmtDate(todayStr())+'</span></div></div>' +
+    '<span class="cbook-pill">'+icon('calendar')+esc(r.label)+'</span></div></div>' +
+    couponBookDateBar() +
     '<div class="cbook-kpis">' +
-      kpi('','orders','Issued',issued,fmtCount(totalPaid)+' paid'+(totalFree?' + '+fmtCount(totalFree)+' free':'')+' \u00b7 total coupons') +
-      kpi('dark','check','Used',totalUsed,'Redeemed \u00b7 '+used.today.count+' today') +
-      kpi('gold','coupon','Remaining',remaining,'Still valid \u00b7 '+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')) +
+      kpi('','orders','Issued',issued,fmtCount(totalPaid)+' paid'+(totalFree?' + '+fmtCount(totalFree)+' free':'')+' \u00b7 '+esc(r.short)) +
+      kpi('dark','check','Used',totalUsed,'Redeemed \u00b7 '+money(cpn.usedValue)) +
+      kpi('gold','coupon','Remaining',remaining,(cpn.isAll?'Still valid now':'At period end')+' \u00b7 '+cpn.customersWith+' customer'+(cpn.customersWith===1?'':'s')) +
     '</div>' +
     '<div class="cbook-issue">' +
     '<button type="button" class="btn issue-btn" onclick="couponForm()" aria-label="Issue Coupons">' +
@@ -16296,15 +16470,17 @@ function couponsHtml(){
     '<div class="cbook-legend">' +
       leg('#0A7A4B','Used',totalUsed,usedPct+'%') +
       leg('#2FA36B','Remaining',remaining,remPct+'%') +
-      leg('#C9A227','Issued Total',issued,issued?'100%':'0%') +
+      leg('#C9A227','Issued \u00b7 '+esc(r.short),issued,issuedPct+'%') +
     '</div></div>' +
-    '<div class="cbook-asof">'+icon('clock')+'<span>As of '+fmtDate(todayStr())+' \u00b7 '+
-      cpn.customersWith+' customer'+(cpn.customersWith===1?' has':'s have')+' coupons left</span></div></div>' +
+    '<div class="cbook-asof">'+icon('clock')+'<span>'+(cpn.isAll
+      ? 'As of '+fmtDate(todayStr())+' \u00b7 '+cpn.customersWith+' customer'+(cpn.customersWith===1?' has':'s have')+' coupons left'
+      : 'Opening '+fmtCount(cpn.opening)+' + Issued '+fmtCount(issued)+' \u2212 Used '+fmtCount(totalUsed)+' = Remaining '+fmtCount(remaining)+' at period end')+
+      '</span></div></div>' +
     '<div class="cbook-head"><span class="t">Coupon Books</span>' +
-    '<span class="n">'+cpn.rows.length+' customer'+(cpn.rows.length===1?'':'s')+'</span></div>' +
+    '<span class="n">'+cpn.rows.length+' customer'+(cpn.rows.length===1?'':'s')+' \u00b7 '+esc(r.short)+'</span></div>' +
     (cpn.rows.length?cpn.rows.map(function(x){
       var c=x.customer;
-      var pct=x.issued?Math.min(100,Math.round(x.used/x.issued*100)):0;
+      var pct=(x.used+Math.max(0,x.remaining))?Math.min(100,Math.round(x.used/(x.used+Math.max(0,x.remaining))*100)):0;
       var status=x.remaining<=0?['finished','Finished']:(x.remaining<=5?['ending','Ending Soon']:['','Active']);
       return '<div class="cbook-book"><div class="cbook-book-top">' +
         '<div class="cbook-cover">'+icon('coupon')+'<small>Coupon<br>Book</small></div>' +
@@ -16313,6 +16489,7 @@ function couponsHtml(){
         '<span class="sb">Issued '+fmtCount(x.issued)+' \u00b7 Used '+fmtCount(x.used)+
         ' \u00b7 Remaining <b>'+fmtCount(x.remaining)+'</b>'+
         (x.free?' \u00b7 '+fmtCount(x.free)+' free':'')+
+        (!cpn.isAll&&x.remaining!==x.remainingNow?' \u00b7 Now '+fmtCount(x.remainingNow):'')+
         ' \u00b7 '+pct+'% used'+(c.area?' \u00b7 '+esc(c.area):'')+' \u00b7 Rate '+money(c.rate)+'</span>' +
         '<span class="cbook-bar"><i style="width:'+pct+'%"></i></span>' +
         '</div><div class="cbook-left'+(x.remaining<=0?' zero':x.remaining<=5?' low':'')+'"><b>'+fmtCount(x.remaining)+'</b><small>left</small></div></div>' +
@@ -16323,9 +16500,9 @@ function couponsHtml(){
         (x.remaining<=0?'\u2715 LEFT 0 \u00b7 Finished':x.remaining<=5?'\u26a0 LEFT '+fmtCount(x.remaining)+' \u00b7 Finishing Soon':'\u2713 LEFT '+fmtCount(x.remaining)+' \u00b7 OK') +
         '</span><button type="button" class="cbook-band-edit" onclick="showCustomerCouponEntries(\''+c.id+'\')" aria-label="Edit coupon entries for '+esc(c.name)+'">\u270e Edit</button></div></div>';
     }).join('')
-    :'<div class="empty"><div class="big">No coupons issued yet</div>Tap Issue Coupons \u2014 issued, used and remaining coupons per customer will show here.</div>') +
+    :'<div class="empty"><div class="big">No coupon activity in this period</div>'+esc(r.label)+' \u2014 choose another date or tap Issue Coupons.</div>') +
     '<div class="cbook-head"><span class="t">Recent Activity</span>' +
-    '<span class="n">Latest issued</span></div>' +
+    '<span class="n">Latest issued \u00b7 '+esc(r.short)+'</span></div>' +
     '<div class="cbook-card">' +
     (recent.length?recent.map(function(x){
       var c=custById(x.customerId);
@@ -16343,14 +16520,13 @@ function couponsHtml(){
         '</div></div>' +
         '<div class="qty">+'+fmtCount(qty)+'<small>'+money(x.total)+'</small></div></div>';
     }).join('')
-    :'<div class="empty" style="margin:0"><div class="big">No coupon activity yet</div>Issued coupons will show here \u2014 wrong entry can be deleted from here.</div>') +
+    :'<div class="empty" style="margin:0"><div class="big">No coupons issued in this period</div>'+esc(r.label)+'</div>') +
     '</div>' +
     '<div class="cbook-export">' +
     '<button type="button" class="btn exp" onclick="couponsListPdf(\'download\')">'+icon('backup')+'Export Report</button>' +
     '<button type="button" class="btn shr" onclick="couponsListPdf(\'share\')">'+icon('export')+'Share</button>' +
     '</div>' +
-    '<details class="sup-more cpn-history"><summary>More \u00b7 History, Date &amp; PDF</summary>' +
-    dateFilterBar() +
+    '<details class="sup-more cpn-history"><summary>More \u00b7 History &amp; PDF \u00b7 '+esc(r.short)+'</summary>' +
     couponsUsedTodayCard() +
     '<div class="grid2" style="margin-bottom:9px">' +
       statCard('Coupons Sold \u00b7 '+esc(r.short),String(sumBy(list,function(x){return x.paidQty;})),'magenta','coupons') +
@@ -16376,7 +16552,7 @@ function couponsHtml(){
         '</div></details></div>';
     }).join(''):'<div class="empty"><div class="big">No coupon sales in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="couponForm()">+ Issue Coupons</button></div>') +
     '<div class="section-title">Coupons Used \u00b7 '+esc(r.label)+'</div>' +
-    (used.periodList.length?used.periodList.map(function(x){
+    (cpn.usedList.length?cpn.usedList.map(function(x){
       var c=custById(x.customerId);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
         '<div class="meta">'+fmtDate(x.date)+' \u00b7 Bill #'+x.no+' \u00b7 '+x.qty+' bottle(s) \u00b7 Remaining: <b>'+(c?c.couponsRemaining||0:0)+'</b></div></div>' +
@@ -20823,27 +20999,29 @@ function pendingPdf(kind,mode){
     'NahrAlFirdous-'+title.replace(/\s+/g,'')+'-'+todayStr()+'.pdf',mode);
 }
 function couponsListPdf(mode){
-  var r=dateRange();
-  var list=dfFilter(S.couponSales).slice().sort(function(a,b){return a.date<b.date?-1:1;});
-  deliverPdf({title:'Coupons Issued / Sold',subtitle:r.label,
-    meta:[['Period',r.label],['Coupon Sales',String(list.length)],
-          ['Coupons Used in Period',String(couponUsedStats().period.count)+' ('+money(couponUsedStats().period.value)+')'],['Coupons Used Today',String(couponUsedStats().today.count)],
-          ['Paid Coupons',String(sumBy(list,function(x){return x.paidQty;}))],
-          ['Free Leaflets',String(sumBy(list,function(x){return x.freeQty||0;}))],
+  var st=couponBookPeriodStats(), r=st.range;
+  var list=st.list.slice().sort(function(a,b){return a.date<b.date?-1:1;});
+  var remLabel=st.isAll?'Coupons Remaining Now':'Coupons Remaining at Period End';
+  deliverPdf({title:'Coupon Book Report',subtitle:r.label,
+    meta:[['Period',r.label],['Issued in Period',fmtCount(st.totalIssued)+' coupons'],
+          ['Used in Period',fmtCount(st.totalUsed)+' ('+money(st.usedValue)+')'],
+          [remLabel,fmtCount(st.totalRemaining)+' coupons'],
+          ['Paid Coupons',String(st.totalPaid)],
+          ['Free Leaflets',String(st.totalFree)],
           ['Total Amount',money(sumBy(list,function(x){return x.total;}))],
-          ['Coupons With Customers Now',fmtCount(couponCustomerStats().totalRemaining)+' coupons']],
+          ['Customers in Period',String(st.rows.length)]],
     head:['Date','Customer','Paid','Free','Rate','Amount','Total','Serial'],
     widths:[1.1,2.2,0.7,0.7,0.9,1.1,1.1,1.2],
     align:['left','left','right','right','right','right','right','left'],
     rows:pdfRowsOrEmpty(list.map(function(x){var c=custById(x.customerId);
       return [fmtDate(x.date),c?c.name:'',x.paidQty,x.freeQty||0,money(x.rate),money(x.amount),money(x.total),
-              x.serialFrom?(x.serialFrom+'-'+x.serialTo):'-'];}),8,'No coupon sales in this period'),
-    totals:[['Paid Coupons ('+r.short+')',String(sumBy(list,function(x){return x.paidQty;}))],
-            ['Coupons Used ('+r.short+')',String(couponUsedStats().period.count)],
-            ['Total Coupon Sales ('+r.short+')',money(sumBy(list,function(x){return x.total;}))],
-            ['Issued Total (All Time)',fmtCount(couponCustomerStats().totalIssued)+' coupons'],
-            ['Coupons With Customers Now',fmtCount(couponCustomerStats().totalRemaining)+' coupons']],
-    note:'',},
+              x.serialFrom?(x.serialFrom+'-'+x.serialTo):'-'];}),8,'No coupons issued in this period'),
+    totals:[['Issued ('+r.short+')',fmtCount(st.totalIssued)+' coupons'],
+            ['Used ('+r.short+')',fmtCount(st.totalUsed)+' coupons'],
+            [remLabel,fmtCount(st.totalRemaining)+' coupons'],
+            ['Total Coupon Sales ('+r.short+')',money(sumBy(list,function(x){return x.total;}))]],
+    note:st.isAll?'Remaining is the current coupons left with customers.'
+      :'Opening '+fmtCount(st.opening)+' + Issued '+fmtCount(st.totalIssued)+' - Used '+fmtCount(st.totalUsed)+' = Remaining '+fmtCount(st.totalRemaining)+' at period end.'},
     'NahrAlFirdous-Coupons-'+todayStr()+'.pdf',mode);
 }
 function collectionsListPdf(mode){
@@ -23413,7 +23591,7 @@ function vehicleForm(id){
       field('Plate Number','<input name="plate" value="'+esc(v?v.plate:'')+'" placeholder="e.g. Dubai A 12345" />') +
       field('Type','<select name="type">'+['Pickup','Van','Truck','Car','Other'].map(function(t){return '<option'+(v&&v.type===t?' selected':'')+'>'+t+'</option>';}).join('')+'</select>') +
     '</div>' +
-    field('Notes','<input name="notes" value="'+esc(v?v.notes||'':'')+'" placeholder="e.g. Mulkiya renewal, service due…" />') +
+    field('Notes','<input name="notes" value="'+esc(v?v.notes||'':'')+'" placeholder="e.g. Vehicle registration renewal, service due…" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
     '<button class="btn magenta" type="submit">SAVE VEHICLE</button></div></form>');
   document.getElementById('vehicle-form').addEventListener('submit',function(e){
@@ -24486,7 +24664,7 @@ function supplierRecentDetail(){
   openSheet('<div class="sup6"><h2>Recent Transactions · Full Detail</h2>' +
     '<div class="sub">'+(txns.length
       ? shown.length+' entries · newest first · Edit or Delete' +
-        (txns.length>shown.length?' · total '+txns.length+' entries, baqi See All me':'')
+        (txns.length>shown.length?' · total '+txns.length+' entries, rest in See All':'')
       : 'No transactions yet')+'</div>' +
     '<div class="srt-actions-top">' +
       '<button type="button" class="btn collect" onclick="suppliersPdf(\'download\')">PDF</button>' +
@@ -25598,6 +25776,55 @@ function rateCardHtml(){
   function stdBox(k,v){
     return '<span class="box"><span class="k">'+k+'</span><span class="v">'+v+'</span></span>';
   }
+  var areaStats=areas.map(function(a){
+    var list=base.filter(function(c){return (c.area||'')===a;});
+    var ast=rateCardStats(list); ast.area=a; return ast;
+  });
+  var areaAvgHtml='';
+  if(areaStats.length){
+    var hiArea=areaStats[0], loArea=areaStats[0];
+    areaStats.forEach(function(x){
+      if(x.avg>hiArea.avg) hiArea=x;
+      if(x.avg<loArea.avg) loArea=x;
+    });
+    var diff=Math.round((hiArea.avg-loArea.avg)*100)/100;
+    areaAvgHtml='<div class="rcard-area">' +
+      '<div class="rcard-area-head"><span class="t"><small>Customer Rate Card</small>Area Average Rate</span>' +
+        '<span class="tot">'+st.count+' TOTAL</span></div>' +
+      '<div class="rcard-area-grid'+(areaStats.length===1?' single':'')+'">' +
+      areaStats.map(function(x,i){
+        var pct=x.high>x.low?Math.round((x.avg-x.low)/(x.high-x.low)*100):50;
+        pct=Math.max(4,Math.min(96,pct));
+        var active=rateCardFilter.area===x.area;
+        return '<button type="button" class="rcard-area-card'+(i%2?' gold':'')+(active?' active':'')+'" ' +
+          'aria-pressed="'+active+'" data-a="'+esc(x.area)+'" ' +
+          'aria-label="Show '+esc(x.area)+' customers, average rate '+money(x.avg)+'" ' +
+          'onclick="rateCardFilter.area=(rateCardFilter.area===this.dataset.a?\'\':this.dataset.a);render()">' +
+          '<span class="hd">'+esc(x.area)+'</span>' +
+          '<span class="bd"><span class="k">Average Rate</span>' +
+          '<span class="avg"><small>AED</small> '+money(x.avg).replace('AED ','')+'</span>' +
+          '<span class="sub">per bottle · '+x.count+' customer'+(x.count===1?'':'s')+'</span>' +
+          '<span class="rcard-area-gauge"><span class="fill" style="width:'+pct+'%"></span>' +
+            '<span class="dot" style="left:'+pct+'%"></span></span>' +
+          '<span class="lh"><span>Low '+money(x.low).replace('AED ','')+'</span>' +
+            '<span>High '+money(x.high).replace('AED ','')+'</span></span>' +
+          '<span class="tap">'+(active?'Showing · tap for all':'Tap to see customers')+' \u203a</span>' +
+          '</span></button>';
+      }).join('') + '</div>' +
+      '<button type="button" class="rcard-area-all'+(!rateCardFilter.area?' active':'')+'" ' +
+        'aria-pressed="'+(!rateCardFilter.area)+'" aria-label="Show all areas, average rate '+money(st.avg)+'" ' +
+        'onclick="rateCardFilter.area=\'\';render()">' +
+        '<span><span class="k">All Areas Average</span>' +
+        '<span class="v">'+money(st.avg)+'</span>' +
+        '<span class="s">Lowest '+money(st.low).replace('AED ','')+' · Highest '+money(st.high).replace('AED ','')+'</span></span>' +
+        '<span class="n">'+st.count+'<small>customers</small></span></button>' +
+      (areaStats.length>1
+        ? '<div class="rcard-area-note">'+(diff>0
+            ? esc(hiArea.area)+' average is '+money(diff)+' higher than '+esc(loArea.area)
+            : 'All areas have the same average rate')+'</div>'
+        : '') +
+      '</div>';
+  }
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Customer Rate Card</h1>' +
     '<button class="btn magenta" onclick="rateCardPdf(\'download\')">'+icon('pdf')+' PDF</button></div>' +
     '<p class="muted small" style="margin:4px 2px 10px">Bottle rate for every customer · '+
@@ -25615,6 +25842,7 @@ function rateCardHtml(){
         ? '<button type="button" class="edit-rates" onclick="go(\'settings\')">Edit Standard Rates</button>'
         : '') +
     '</div>' +
+    areaAvgHtml +
     '<div class="asale-kpis">' +
       '<div class="asale-kpi dark"><span class="k">Customers '+icon('customers')+'</span>' +
         '<span class="v">'+st.count+'</span>' +
