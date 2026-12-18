@@ -7906,9 +7906,9 @@ function isRefillPurchase(x){
    Setting it adjusts current Full stock by the same difference, so
    Start + Loaded - Delivered = Full Left stays true everywhere.
    Default 0 = old numbers bilkul waisay hi. */
-function openingFullStock(){ return Math.max(0,Math.round(num(S.settings&&S.settings.openingFullStock))); }
+function openingFullStock(){ return Math.max(-10000,Math.min(10000,Math.round(num(S.settings&&S.settings.openingFullStock)))); }
 function applyOpeningFullStock(v){
-  v=Math.max(0,Math.round(num(v)));
+  v=Math.max(-10000,Math.min(10000,Math.round(num(v))));
   var old=openingFullStock(), delta=v-old;
   if(delta){ if(!S.stock) S.stock={full:0,empty:0,damaged:0}; S.stock.full=num(S.stock.full)+delta; }
   S.settings.openingFullStock=v;
@@ -7922,22 +7922,37 @@ function stockMoveFullDelta(m){
   return 0;
 }
 function openingStockForm(){
-  var cur=openingFullStock();
-  openSheet('<h2>Opening Full Stock</h2><div class="sub">Bottles you already had before the first entry in this app</div>' +
+  var cur=openingFullStock(), fullNow=num(S.stock&&S.stock.full);
+  var zeroVal=cur-fullNow;
+  openSheet('<h2>Opening Full Stock</h2><div class="sub">Stock adjustment — minus also allowed</div>' +
     '<form id="opening-stock-form">' +
     '<div class="card" style="padding:10px 12px;margin-bottom:10px"><div class="small muted">' +
-    'If the report shows <b>Start Stock negative</b>, it means the full bottles you had at the start were never entered in the app. ' +
-    'Enter that number here — Start Stock and Full Left will both become correct. ' +
-    'Example: if Start Stock is <b>-188</b>, entering Opening <b>188</b> makes Start Stock <b>0</b>.' +
+    'Use <b>plus</b> if full bottles at the start were never entered. Use <b>minus</b> to reduce stock. ' +
+    'Example: Current Full stock is <b>'+fullNow+'</b>, entering Opening <b>'+zeroVal+'</b> makes Full stock <b>0</b>.' +
     '</div></div>' +
-    field('Opening Full Bottles','<input name="openingFullStock" type="number" step="1" min="0" inputmode="numeric" value="'+cur+'" />') +
-    '<div class="small muted" style="margin:2px 0 10px">Current Full stock now: <b>'+num(S.stock&&S.stock.full)+'</b> bottles. ' +
-    'Changing Opening will change current Full stock by the same amount.</div>' +
+    field('Opening Full Bottles','<input id="opening-stock-input" name="openingFullStock" type="number" step="1" min="-10000" max="10000" value="'+cur+'" />') +
+    (fullNow!==0?'<button type="button" id="opening-zero-chip" class="btn ghost" style="margin:0 0 10px">Set Full Stock to 0 ('+zeroVal+')</button>':'') +
+    '<div id="opening-stock-preview" class="small muted" style="margin:2px 0 10px"></div>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
     '<button class="btn magenta" type="submit">SAVE OPENING STOCK</button></div></form>');
+  var inp=document.getElementById('opening-stock-input');
+  var prev=document.getElementById('opening-stock-preview');
+  function preview(){
+    var v=Math.round(num(inp.value)), fullAfter=fullNow+(v-cur);
+    prev.innerHTML='Current Full stock now: <b>'+fullNow+'</b> bottles.<br>After save: Opening <b>'+v+'</b>, Current Full stock <b>'+fullAfter+'</b>'+(fullAfter<0?' <b style="color:#B3261E">— Full stock cannot go below 0</b>':'');
+    return {v:v,fullAfter:fullAfter};
+  }
+  inp.addEventListener('input',preview); preview();
+  var chip=document.getElementById('opening-zero-chip');
+  if(chip) chip.addEventListener('click',function(){ inp.value=String(zeroVal); inp.dispatchEvent(new Event('input',{bubbles:true})); });
   document.getElementById('opening-stock-form').addEventListener('submit',function(e){
-    e.preventDefault(); var d=formData(e.target);
-    var delta=applyOpeningFullStock(d.openingFullStock);
+    e.preventDefault();
+    var raw=String(inp.value).trim();
+    if(!/^-?\d+$/.test(raw)){ toast('Enter a whole number, minus allowed'); return; }
+    var p=preview();
+    if(p.v<-10000||p.v>10000){ toast('Opening must be between -10000 and 10000'); return; }
+    if(p.fullAfter<0){ toast('Full stock cannot go below 0'); return; }
+    var delta=applyOpeningFullStock(p.v);
     logAudit('Saved','Opening Full Stock',openingFullStock()+' bottles'+(delta?' · Full stock '+(delta>0?'+':'')+delta:''));
     save(); closeSheet(); render();
     toast('Opening Full Stock saved: '+openingFullStock()+' bottles');
@@ -11125,7 +11140,7 @@ function ggSectionHtml(sec){
       ? '<div style="margin-top:8px;padding:8px 10px;border-radius:10px;background:#FDECEA;color:#8B1E14;font-size:12.5px;line-height:1.45">' +
         '<b>Start Stock is negative</b> — the full bottles you had at the start were not entered, or delivery was entered before loading. ' +
         'Set Opening Full Stock and the account will be correct.</div>'
-      : (s.opening>0?'<div class="small muted" style="margin-top:6px">Opening Full Stock: <b>'+s.opening+'</b> bottles included.</div>':'');
+      : (s.opening!==0?'<div class="small muted" style="margin-top:6px">Opening Full Stock: <b>'+s.opening+'</b> bottles included.</div>':'');
     return '<div class="gg-sec">'+ggSecHeadHtml(sec)+'<div class="gg-stock">'+
       cell(s.start,'Start Stock')+'<span class="op">+</span>'+
       cell(s.loaded,'Loaded')+'<span class="op">=</span>'+
@@ -11133,7 +11148,7 @@ function ggSectionHtml(sec){
       cell(s.delivered,'Delivered')+'<span class="op">=</span>'+
       cell(s.fullLeft,s.fullLeft+' Full Left · '+s.emptyBack+' Empty Back',true)+
       '</div>'+stockNote+
-      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" onclick="openingStockForm()">Set Opening Stock'+(s.opening>0?' · '+s.opening:'')+'</button>' +
+      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" onclick="openingStockForm()">Set Opening Stock'+(s.opening!==0?' · '+s.opening:'')+'</button>' +
       '<button type="button" class="btn ghost small" style="border:2px solid #B3261E;color:#B3261E;font-weight:800" onclick="deleteOldLoadingSheet()">Delete Old Loading</button></div></div>';
   }
   if(sec.type==='cashblock'){
@@ -11420,7 +11435,7 @@ function ggBuildReportPdf(info,pages,logo){
     return Math.max(12.8,max*9.5+4)*stretch;
   }
   function secHeight(sec,w){
-    if(sec.type==='stock') return 27+52*Math.min(stretch,1.4)+8+(sec.stock.start<0?16:(sec.stock.opening>0?12:0));
+    if(sec.type==='stock') return 27+52*Math.min(stretch,1.4)+8+(sec.stock.start<0?16:(sec.stock.opening!==0?12:0));
     if(sec.type==='cashblock') return 66*Math.min(stretch,1.3)+8;
     if(sec.type==='check') return 27+30+8;
     var g=colGeom(sec,0,w),h=27+headH(sec,w);
@@ -11450,7 +11465,7 @@ function ggBuildReportPdf(info,pages,logo){
       if(s.start<0){
         text(x+2,stockEndY+11,'Start Stock is negative — set Opening Full Stock (app: Suppliers / Settings).',8,true,'#B3261E','left');
         stockEndY+=16;
-      }else if(s.opening>0){
+      }else if(s.opening!==0){
         text(x+2,stockEndY+10,'Opening Full Stock: '+s.opening+' bottles included.',8,false,MUTED,'left');
         stockEndY+=12;
       }
@@ -18466,7 +18481,7 @@ function settingsHtml(){
     '</div>' +
     '<div class="field-row">' +
       field('Opening Cash (AED)','<input name="openingCash" type="number" step="0.01" value="'+(st.openingCash||0)+'" />') +
-      field('Opening Full Stock (bottles)','<input name="openingFullStock" type="number" step="1" min="0" inputmode="numeric" value="'+(st.openingFullStock||0)+'" />','Full bottles you had before the first entry. Set this if Start Stock is negative.') +
+      field('Opening Full Stock (bottles)','<input name="openingFullStock" type="number" step="1" min="-10000" max="10000" value="'+openingFullStock()+'" />','Minus also allowed for stock adjustment. Full stock cannot go below 0.') +
     '</div>' +
     field('Business Address','<input name="address" value="'+esc(st.address||'')+'" placeholder="Office / warehouse address" />') +
     '<div class="field-row">' +
@@ -18515,7 +18530,11 @@ function bindSettings(){
   var form=document.getElementById('settings-form'); if(!form) return;
   function saveSettings(manual){
     var d=formData(form);
-    if(d.openingFullStock!==undefined) applyOpeningFullStock(d.openingFullStock);
+    if(d.openingFullStock!==undefined){
+      var ov=Math.round(num(d.openingFullStock));
+      if(num(S.stock&&S.stock.full)+(ov-openingFullStock())<0){ if(manual) toast('Full stock cannot go below 0'); }
+      else applyOpeningFullStock(ov);
+    }
     function lines(x){ return String(x||'').split('\n').map(function(s){return s.trim();}).filter(Boolean); }
     Object.assign(S.settings,{business:d.business.trim()||'Nahr Al Firdous',phone:d.phone.trim(),trn:d.trn.trim(),
       vatRate:num(d.vatRate),bottlePrice:num(d.bottlePrice),bottleDeposit:num(d.bottleDeposit),
