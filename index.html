@@ -3,8 +3,18 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-<meta name="color-scheme" content="light" />
+<meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#063B3B" />
+<script>
+/* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
+(function(){try{var t=localStorage.getItem('nahr_theme');
+if(t!=='dark'&&t!=='light'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}
+document.documentElement.setAttribute('data-theme',t);
+var m=document.querySelector('meta[name="theme-color"]');
+if(m)m.setAttribute('content',t==='dark'?'#0B1F1D':'#063B3B');
+var c=document.querySelector('meta[name="color-scheme"]');
+if(c)c.setAttribute('content',t);}catch(e){}})();
+</script>
 <meta name="description" content="Nahr Al Firdous Drinking Water — delivery, sales, coupons, bottles and collections management." />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -5415,6 +5425,264 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
 .closing-card.gg-card .closing-actions .btn.magenta{background:linear-gradient(150deg,#0A5C46,#063B2E);
   color:#fff;border-bottom:3px solid #C9A227}
 
+
+/* ================= Dark / Light mode ================= */
+.icon-btn.theme-toggle{color:var(--gold-light)}
+.theme-row{display:flex;align-items:center;gap:12px}
+.theme-ic{width:44px;height:44px;border-radius:13px;flex:none;display:flex;align-items:center;justify-content:center;background:#DDEEEC;color:#0A5C5C}
+.theme-ic svg{width:23px;height:23px}
+.theme-tx{flex:1;min-width:0}
+.theme-t{display:block;font-size:16px;font-weight:800;color:var(--navy)}
+.theme-s{display:block;font-size:12.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.theme-switch{position:relative;flex:none;width:56px;height:32px;display:inline-block}
+.theme-switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.theme-track{position:absolute;inset:0;border-radius:99px;background:#CBD8D2;transition:background .2s}
+.theme-track::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .2s}
+.theme-switch input:checked + .theme-track{background:#0A5C46}
+.theme-switch input:checked + .theme-track::after{transform:translateX(24px)}
+.theme-switch input:focus-visible + .theme-track{outline:3px solid var(--gold);outline-offset:2px}
+
+html[data-theme="dark"]{color-scheme:dark;
+  --bg:#0B1F1D; --card:#14312C; --ink:#EDF6F2; --muted:#AEC4BB; --line:#2B4B44;
+  --navy:#E6F2EC; --gold:#DFA050; --gold-light:#E8B48C; --green:#4CC46A; --red:#FF8577;
+  --amber:#F5B544; --blue-light:#5FC7B4; --shadow:0 2px 10px rgba(0,0,0,.35)}
+html[data-theme="dark"] body{background:var(--bg);color:var(--ink)}
+html[data-theme="dark"] a{color:#5FC7B4}
+html[data-theme="dark"] .muted,html[data-theme="dark"] .small.muted{color:var(--muted)}
+/* surfaces: cards, lists, sheets, tiles, rows */
+html[data-theme="dark"] .card,html[data-theme="dark"] .stat,html[data-theme="dark"] .tile,
+html[data-theme="dark"] .list-row,html[data-theme="dark"] .empty,html[data-theme="dark"] .table-wrap,
+html[data-theme="dark"] .sheet,html[data-theme="dark"] .menu-item,html[data-theme="dark"] .alert-row,
+html[data-theme="dark"] .step-row,html[data-theme="dark"] .qa-btn,html[data-theme="dark"] .more-btn,
+html[data-theme="dark"] .recent-btn,html[data-theme="dark"] .cust-pick,html[data-theme="dark"] .picker-btn,
+html[data-theme="dark"] .report-card,html[data-theme="dark"] .report-row,html[data-theme="dark"] .date-filter,
+html[data-theme="dark"] .note-box,html[data-theme="dark"] .calc-box,html[data-theme="dark"] .summary-box,
+html[data-theme="dark"] .auth-card .form,html[data-theme="dark"] .pin-key,html[data-theme="dark"] .month-day,
+html[data-theme="dark"] .dc-btile,html[data-theme="dark"] .dc-trip,html[data-theme="dark"] .bottle-card,
+html[data-theme="dark"] .coupon-today,html[data-theme="dark"] .credit-today,html[data-theme="dark"] details.more-fields,
+html[data-theme="dark"] .db-premium,html[data-theme="dark"] .smb-premium,html[data-theme="dark"] .db-status,
+html[data-theme="dark"] .db-tile,html[data-theme="dark"] .db-tank,html[data-theme="dark"] .db-month,
+html[data-theme="dark"] .db-target,html[data-theme="dark"] .db-work-row,html[data-theme="dark"] .db-cs-link,
+html[data-theme="dark"] .db-watch-card,html[data-theme="dark"] .db-cash,html[data-theme="dark"] .d-kpi,
+html[data-theme="dark"] .d-list,html[data-theme="dark"] .d-row,html[data-theme="dark"] .d-chart,
+html[data-theme="dark"] .d-sales,html[data-theme="dark"] .d-sale,html[data-theme="dark"] .d-alert,
+html[data-theme="dark"] .mdash-mini,html[data-theme="dark"] .mdash-option,html[data-theme="dark"] .mdash-next,
+html[data-theme="dark"] .mdash-continue,html[data-theme="dark"] .cl2-card,html[data-theme="dark"] .cl2-tile,
+html[data-theme="dark"] .cs-ledger,html[data-theme="dark"] .cs-entries,html[data-theme="dark"] .cs-driver,
+html[data-theme="dark"] .smb-chip,html[data-theme="dark"] .smb-entry,html[data-theme="dark"] .mbill,
+html[data-theme="dark"] .mbill-box,html[data-theme="dark"] .dexp-list,html[data-theme="dark"] .drem-row,
+html[data-theme="dark"] .drem-stat,html[data-theme="dark"] .vpet-fact,html[data-theme="dark"] .asale-card,
+html[data-theme="dark"] .asale-kpi,html[data-theme="dark"] .cbook-card,html[data-theme="dark"] .cbook-kpi,
+html[data-theme="dark"] .mrep-card,html[data-theme="dark"] .mrep-kpi,html[data-theme="dark"] .route-stat,
+html[data-theme="dark"] .route-stop,html[data-theme="dark"] .sup2-card,html[data-theme="dark"] .sup2-amtbox,
+html[data-theme="dark"] .sup2-wallet,html[data-theme="dark"] .cl-row,html[data-theme="dark"] .cl-total,
+html[data-theme="dark"] .entry-row,html[data-theme="dark"] .detail-row,html[data-theme="dark"] .cust-fact,
+html[data-theme="dark"] .qc-due,html[data-theme="dark"] .easy-nomatch,html[data-theme="dark"] .wiz-nav,
+html[data-theme="dark"] .gg-entry{
+  background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+html[data-theme="dark"] .sheet{background:#102824}
+html[data-theme="dark"] .overlay{background:rgba(0,0,0,.68)}
+html[data-theme="dark"] .sticky-save{background:#102824;box-shadow:0 -8px 18px rgba(0,0,0,.4)}
+html[data-theme="dark"] .toast{background:#1D4A42;color:#fff;border-color:var(--gold)}
+html[data-theme="dark"] .empty{border-color:var(--line);color:var(--muted)}
+/* inputs & forms */
+html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea,
+html[data-theme="dark"] .field input,html[data-theme="dark"] .field select,html[data-theme="dark"] .field textarea,
+html[data-theme="dark"] .searchbar input,html[data-theme="dark"] .select-search,
+html[data-theme="dark"] .month-nav input,html[data-theme="dark"] .mrep-range input,
+html[data-theme="dark"] .df-input input,html[data-theme="dark"] .cl2-search,html[data-theme="dark"] .nc-input{
+  background:#0E2723;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] input::placeholder,html[data-theme="dark"] textarea::placeholder{color:#7E968D}
+html[data-theme="dark"] .field label{color:var(--ink)}
+html[data-theme="dark"] .theme-switch input{background:transparent;border:none}
+/* chips, segmented, date filter */
+html[data-theme="dark"] .chip,html[data-theme="dark"] .seg button,html[data-theme="dark"] .df-chip,
+html[data-theme="dark"] .day-chip,html[data-theme="dark"] .easy-chips .chip,
+html[data-theme="dark"] .quick-amounts .chip,html[data-theme="dark"] .day-presets .chip,
+html[data-theme="dark"] .qc-modes button,html[data-theme="dark"] .qc-row button,
+html[data-theme="dark"] .qc-amt button,html[data-theme="dark"] .qc-qty-quick button,
+html[data-theme="dark"] .smb-qty-quick button,html[data-theme="dark"] .cp-pay button,
+html[data-theme="dark"] .pay-toggle button,html[data-theme="dark"] .cl2-chip,
+html[data-theme="dark"] .sup2-chip,html[data-theme="dark"] .smb-pick button,
+html[data-theme="dark"] .d-act,html[data-theme="dark"] .d-head .d-link{
+  background:#1B3D36;color:var(--ink);border-color:var(--line)}
+/* brand dark-green backgrounds stay dark green (white text on them) */
+html[data-theme="dark"] header.topbar,html[data-theme="dark"] .hero,
+html[data-theme="dark"] .closing-card:not(.gg-card),html[data-theme="dark"] .total-banner,
+html[data-theme="dark"] .trip-card,html[data-theme="dark"] .next-card,html[data-theme="dark"] .route-card,
+html[data-theme="dark"] .auth-wrap,html[data-theme="dark"] .btn.magenta,
+html[data-theme="dark"] .chip.active,html[data-theme="dark"] .seg button.active,
+html[data-theme="dark"] .df-chip.active,html[data-theme="dark"] .day-chip.active,
+html[data-theme="dark"] .easy-chips .chip.active,html[data-theme="dark"] .qc-modes button.active,
+html[data-theme="dark"] .cp-pay button.active,html[data-theme="dark"] .pay-toggle button.active,
+html[data-theme="dark"] .nc-area.active,html[data-theme="dark"] .nc-pay.active,
+html[data-theme="dark"] .nc-rate.active,html[data-theme="dark"] .qa-btn.primary,
+html[data-theme="dark"] .pin-key.ok,html[data-theme="dark"] .step-btn,
+html[data-theme="dark"] .qc-step button,html[data-theme="dark"] .cust-key .ck-rate,
+html[data-theme="dark"] .cs-hero,html[data-theme="dark"] .rf-total,html[data-theme="dark"] .qc-confirm.navy,
+html[data-theme="dark"] .bottle-card.delivered{
+  background:linear-gradient(150deg,#0C5A54,#063B3B);color:#fff;border-color:#0C5A54}
+html[data-theme="dark"] .bottle-head .ic,html[data-theme="dark"] .coupon-today .ic,
+html[data-theme="dark"] .d-strip .ic,html[data-theme="dark"] .df-ic,html[data-theme="dark"] .help-hint .hh-ic,
+html[data-theme="dark"] .ic.full,html[data-theme="dark"] .nc-ic,html[data-theme="dark"] .d-sale .ava,
+html[data-theme="dark"] .route-no,html[data-theme="dark"] .wiz-dot.active,
+html[data-theme="dark"] .nc-day.active .dl,html[data-theme="dark"] .cs-op.eq{
+  background:#0C5A54;color:var(--gold-light)}
+html[data-theme="dark"] .ic{background:#1E453C}
+html[data-theme="dark"] .theme-ic{background:#1E453C;color:var(--gold-light)}
+/* buttons */
+html[data-theme="dark"] .btn.ghost{background:#1B3D36;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .btn.danger{background:#4A2320;color:#FFB3A7}
+html[data-theme="dark"] .btn.blue,html[data-theme="dark"] .btn.collect{background:#0E5A5A;color:#fff}
+html[data-theme="dark"] .sync-pill{background:#1B3D36;color:#DFF0E9;border:1px solid var(--line)}
+/* bottom nav */
+html[data-theme="dark"] nav.bottom{background:linear-gradient(150deg,#0E3A35,#082622);border-top:2px solid var(--gold)}
+html[data-theme="dark"] nav.bottom button{color:#B9D2C9}
+html[data-theme="dark"] nav.bottom button.active{background:#F3D9B8;color:#063B2E}
+/* tables (outside the paper report) */
+html[data-theme="dark"] th{color:var(--gold-light);border-bottom-color:var(--line)}
+html[data-theme="dark"] td{color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .progress{background:#234038}
+html[data-theme="dark"] .pill,html[data-theme="dark"] .badge,html[data-theme="dark"] .status-badge,
+html[data-theme="dark"] .day-badge{background:#234038;color:#F3D9B8}
+html[data-theme="dark"] .pin-dot{border-color:var(--line);background:transparent}
+html[data-theme="dark"] .pin-dot.filled{background:var(--gold);border-color:var(--gold)}
+/* premium cash statement highlights */
+html[data-theme="dark"] .db-premium .cs-line:first-child{background:#1B4038;border-color:var(--line)}
+html[data-theme="dark"] .db-premium .cs-line:nth-child(2){background:#3A2E1B;border-color:#6B5322}
+html[data-theme="dark"] .db-premium .cs-line + .cs-line{border-top-color:var(--line)}
+html[data-theme="dark"] .smb-premium .cs-line + .cs-line{border-top-color:var(--line)}
+/* hard-coded dark text in light theme -> readable in dark */
+html[data-theme="dark"] .cl2-name,html[data-theme="dark"] .cl2-tile .v,
+html[data-theme="dark"] .smb-stock .v,html[data-theme="dark"] .asale-leg .nm,
+html[data-theme="dark"] .asale-main .nm,html[data-theme="dark"] .cbook-act .nm,
+html[data-theme="dark"] .cbook-book-main .nm,html[data-theme="dark"] .cbook-leg .nm,
+html[data-theme="dark"] .dexp-row .amt,html[data-theme="dark"] .dexp-row .nm,
+html[data-theme="dark"] .drem-name,html[data-theme="dark"] .mbill-item .amt,
+html[data-theme="dark"] .mbill-item .nm,html[data-theme="dark"] .mbill-line .v,
+html[data-theme="dark"] .mdash-greet h1,html[data-theme="dark"] .mdash-mini .v,
+html[data-theme="dark"] .mdash-next,html[data-theme="dark"] .mdash-option,
+html[data-theme="dark"] .mdash-sell-head .t,html[data-theme="dark"] .mdash-stepper .qv b,
+html[data-theme="dark"] .mrep-act .nm,html[data-theme="dark"] .mrep-card-head .t,
+html[data-theme="dark"] .mrep-empty b,html[data-theme="dark"] .rcard-main .nm,
+html[data-theme="dark"] .rcard-prod .nm,html[data-theme="dark"] .gg-entry .t,
+html[data-theme="dark"] .db-premium .cs-line:first-child .a{color:var(--ink)}
+html[data-theme="dark"] .asale-main .sb,html[data-theme="dark"] .cbook-act .sb,
+html[data-theme="dark"] .cbook-book-foot,html[data-theme="dark"] .cbook-book-main .sb,
+html[data-theme="dark"] .cbook-leg .sb,html[data-theme="dark"] .dexp-row .sb,
+html[data-theme="dark"] .mbill-fact .k,html[data-theme="dark"] .mbill-item .sb,
+html[data-theme="dark"] .mbill-line .k,html[data-theme="dark"] .mdash-greet .meta,
+html[data-theme="dark"] .mdash-mini .s,html[data-theme="dark"] .mdash-next .sb,
+html[data-theme="dark"] .mdash-option .sb,html[data-theme="dark"] .mdash-sec-head .s,
+html[data-theme="dark"] .mdash-sell-head .s,html[data-theme="dark"] .mdash-stepper .qv small,
+html[data-theme="dark"] .mdash-total .k,html[data-theme="dark"] .mrep-act .sb,
+html[data-theme="dark"] .mrep-card-head .t small,html[data-theme="dark"] .mrep-cust .s,
+html[data-theme="dark"] .mrep-empty,html[data-theme="dark"] .mrep-head .sub,
+html[data-theme="dark"] .mrep-kpi .s,html[data-theme="dark"] .mrep-sec-head .s,
+html[data-theme="dark"] .rcard-main .sb,html[data-theme="dark"] .rcard-prod .sb,
+html[data-theme="dark"] .gg-entry .s{color:var(--muted)}
+html[data-theme="dark"] .asale-kpi .v small,html[data-theme="dark"] .cbook-head .n,
+html[data-theme="dark"] .mdash-bottle small,html[data-theme="dark"] .mdash-next .k2,
+html[data-theme="dark"] .mrep-head .sub b,html[data-theme="dark"] .mrep-viewall,
+html[data-theme="dark"] .rcard-prod .amt small,html[data-theme="dark"] .vpet-fact .k{color:var(--gold-light)}
+/* emerald/magenta/blue text -> lighter teal on dark */
+html[data-theme="dark"] .cl-cell.bottles .k,html[data-theme="dark"] .cl-cell.last .k,
+html[data-theme="dark"] .cl2-clear,html[data-theme="dark"] .cl2-ledger-link,
+html[data-theme="dark"] .cl2-more>summary,html[data-theme="dark"] .cl2-rate-link,
+html[data-theme="dark"] .cust-key .ck-bottles .k,html[data-theme="dark"] .dash .d-head .d-link,
+html[data-theme="dark"] .db-tank-legend b,html[data-theme="dark"] .db-watch-row .vl,
+html[data-theme="dark"] .ic.profit,html[data-theme="dark"] .ic.truck,html[data-theme="dark"] .nc-more,
+html[data-theme="dark"] .nc-note b,html[data-theme="dark"] .nc-rate .k,
+html[data-theme="dark"] .route-fact.take .v,html[data-theme="dark"] .route-stat.bottles .v,
+html[data-theme="dark"] .sup2-change,html[data-theme="dark"] .cust-fact .v.magenta,
+html[data-theme="dark"] .ic.magenta,html[data-theme="dark"] .stat .value.magenta,
+html[data-theme="dark"] .step-num,html[data-theme="dark"] .cust-fact .v.blue,
+html[data-theme="dark"] .ic.blue,html[data-theme="dark"] .stat .value.blue,
+html[data-theme="dark"] .pin-link,html[data-theme="dark"] .cl2-btn.order,
+html[data-theme="dark"] .cl2-chip .n,html[data-theme="dark"] .ic.teal{color:#5FC7B4}
+/* Dashboard Daily/Monthly cards adapt to dark */
+html[data-theme="dark"] .closing-card.gg-card{background:#122E2A;border-color:var(--line);border-top:4px solid #C9A227;color:var(--ink)}
+html[data-theme="dark"] .closing-card.gg-card .closing-main{color:var(--ink)}
+html[data-theme="dark"] .closing-card.gg-card .closing-top .dc-title{color:#fff}
+html[data-theme="dark"] .closing-card.gg-card .closing-top .dc-date{color:var(--gold-light)}
+html[data-theme="dark"] .closing-card.gg-card .closing-cash-lbl{color:var(--muted)}
+html[data-theme="dark"] .closing-card.gg-card .closing-cash{background:#1B4038;border-color:var(--line);color:#fff}
+html[data-theme="dark"] .closing-card.gg-card .closing-grid .mini{background:#1B4038;border-color:var(--line)}
+html[data-theme="dark"] .closing-card.gg-card .closing-grid .mini .k{color:var(--gold-light)}
+html[data-theme="dark"] .closing-card.gg-card .closing-grid .mini .v{color:#fff}
+html[data-theme="dark"] .closing-card.gg-card .dc-remain-line{color:var(--muted);border-top-color:var(--line)}
+html[data-theme="dark"] .closing-card.gg-card .dc-remain-line b{color:#fff}
+html[data-theme="dark"] .closing-card.gg-card .dc-remain-line b.clear{color:var(--green)}
+/* Green+Gold report stays a light paper document in dark mode (same as PDF) */
+html[data-theme="dark"] .gg-report{background:#fff;color:#17352E;border-radius:14px}
+html[data-theme="dark"] .gg-report th{color:#9A7B1E}
+html[data-theme="dark"] .gg-report td{color:#17352E}
+html[data-theme="dark"] .gg-report tr.gg-total td{background:#063B2E;color:#fff}
+html[data-theme="dark"] .gg-report tr.gg-total td:last-child{color:#E8C766}
+
+
+/* header fits with the extra theme button (both modes) */
+@media(max-width:480px){
+  header.topbar{gap:5px;padding-left:8px;padding-right:8px}
+  header.topbar .logo{width:32px;height:32px}
+  header.topbar .brand .name{font-size:13.5px}
+  header.topbar .brand .sub{font-size:7.5px}
+  header.topbar .sync-pill{padding:4px 6px;font-size:9.5px}
+  header.topbar .icon-btn{width:34px;height:34px}
+}
+/* dashboard quick-sale card + date chips in dark */
+html[data-theme="dark"] .mdash-sell,html[data-theme="dark"] .mdash-bottle,
+html[data-theme="dark"] .mdash-stepper,html[data-theme="dark"] .mdash-add{
+  background:var(--card);color:var(--ink);border-color:var(--line);box-shadow:none}
+html[data-theme="dark"] .mdash-option.active{background:#1B4038;border-color:#2FA36B}
+html[data-theme="dark"] .mdash-option .pr,html[data-theme="dark"] .mdash-total .v,
+html[data-theme="dark"] .mdash-sec-head .t,html[data-theme="dark"] .mdash-bottle b{color:var(--ink)}
+html[data-theme="dark"] .mdash-greet .hello{color:var(--muted)}
+html[data-theme="dark"] .mdash-duty{background:#1E453C;color:#7BE495;border-color:var(--line)}
+html[data-theme="dark"] .mdash-mini .ic,html[data-theme="dark"] .mdash-mini.amber .ic,
+html[data-theme="dark"] .mdash-mini.green .ic,html[data-theme="dark"] .mdash-sell-head .ic{
+  background:#1E453C;color:var(--gold-light)}
+html[data-theme="dark"] .mdash-add b,html[data-theme="dark"] .mdash-option .ic{color:#5FC7B4}
+html[data-theme="dark"] .df-chips,html[data-theme="dark"] .dash .df-chips{background:#0E2723}
+html[data-theme="dark"] .mdash-stepper button{color:var(--muted)}
+html[data-theme="dark"] .mdash-stepper button.plus{background:#0A5C46;color:#FFF8E7}
+
+
+/* reports / activity dark-green text -> readable */
+html[data-theme="dark"] .asale-amt .amt,html[data-theme="dark"] .asale-card-head .t,
+html[data-theme="dark"] .asale-donut .hole b,html[data-theme="dark"] .asale-kpi .v,
+html[data-theme="dark"] .asale-leg .amt,html[data-theme="dark"] .asale-select-head .t,
+html[data-theme="dark"] .cbook-donut .hole b,html[data-theme="dark"] .cbook-head .t,
+html[data-theme="dark"] .cbook-kpi .v,html[data-theme="dark"] .cbook-leg .amt,
+html[data-theme="dark"] .drem-date,html[data-theme="dark"] .drem-head h1,
+html[data-theme="dark"] .drem-sec .t,html[data-theme="dark"] .drem-stat .v,
+html[data-theme="dark"] .mbill-box h3,html[data-theme="dark"] .mbill-fact .v,
+html[data-theme="dark"] .mrep-act .amt b,html[data-theme="dark"] .mrep-all .report-big,
+html[data-theme="dark"] .mrep-cust .v,html[data-theme="dark"] .mrep-date,
+html[data-theme="dark"] .mrep-detail .report-headline,html[data-theme="dark"] .mrep-donut .hole b,
+html[data-theme="dark"] .mrep-head h1,html[data-theme="dark"] .mrep-kpi .v,
+html[data-theme="dark"] .mrep-leg .amt,html[data-theme="dark"] .mrep-sec-head .t,
+html[data-theme="dark"] .rcard-prod .amt,html[data-theme="dark"] .rcard-rate .amt,
+html[data-theme="dark"] .vpet-chart-head .t,html[data-theme="dark"] .vpet-fact .v,
+html[data-theme="dark"] .report-big{color:var(--ink)}
+html[data-theme="dark"] .mrep-all .report-label,html[data-theme="dark"] .mrep-kpi .k,
+html[data-theme="dark"] .mrep-leg .nm,html[data-theme="dark"] .mrep-tab{color:var(--muted)}
+html[data-theme="dark"] .mrep-act .ic{background:#1E453C;color:#7BE495}
+html[data-theme="dark"] .mrep-act.coupon .ic{background:#3A2E1B;color:var(--gold-light)}
+html[data-theme="dark"] .mrep-act.credit .ic{background:#0C5A54;color:#E3C565}
+html[data-theme="dark"] .mrep-act+.mrep-act{border-top-color:var(--line)}
+html[data-theme="dark"] .report-actions .ra-pdf{background:#1B3D36;color:var(--ink)}
+html[data-theme="dark"] .report-actions .ra-wa{background:#173D2A;color:#7BE495;border-left-color:var(--line)}
+html[data-theme="dark"] .report-card.active{background:#1B4038;border-color:#2FA36B}
+html[data-theme="dark"] .cs-entry + .cs-entry{border-top-color:var(--line)}
+html[data-theme="dark"] .cs-entry .a.in{color:#7BE495}
+html[data-theme="dark"] .cs-entry .a.out{color:#FFB3A7}
+html[data-theme="dark"] .cs-entry .op.in{background:#1E453C;color:#7BE495}
+html[data-theme="dark"] .cs-entry .op.out{background:#4A2320;color:#FFB3A7}
+html[data-theme="dark"] .cs-pdf{background:#1B3D36;color:var(--ink);border-color:var(--line)}
+html[data-theme="dark"] .asale-donut .hole,html[data-theme="dark"] .cbook-donut .hole,
+html[data-theme="dark"] .mrep-donut .hole{background:var(--card)}
+
 </style>
 </head>
 <body>
@@ -5940,6 +6208,7 @@ var ICONS = {
   skip:'<path d="m5 5 7 7-7 7M13 5l7 7-7 7" stroke-linejoin="round"/>',
   clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/>',
   moon:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z" stroke-linejoin="round"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2 19 19M19 5l-1.8 1.8M6.8 17.2 5 19" stroke-linecap="round"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.4"/>',
   check:'<path d="m4 12.5 5 5L20 6.5" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -5954,6 +6223,31 @@ var ICONS = {
   tag:'<path d="M3 3h8l10 10-8 8L3 11z" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.8"/>'
 };
 function icon(name){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" aria-hidden="true">'+(ICONS[name]||'')+'</svg>'; }
+
+/* ================= Dark / Light mode (this phone only, not synced) ================= */
+var THEME_KEY='nahr_theme';
+function currentTheme(){ return document.documentElement.getAttribute('data-theme')==='dark'?'dark':'light'; }
+function applyTheme(t,saveChoice){
+  t=(t==='dark')?'dark':'light';
+  document.documentElement.setAttribute('data-theme',t);
+  if(saveChoice){ try{ localStorage.setItem(THEME_KEY,t); }catch(e){} }
+  var m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content',t==='dark'?'#0B1F1D':'#063B3B');
+  var c=document.querySelector('meta[name="color-scheme"]');
+  if(c) c.setAttribute('content',t);
+  var btns=document.querySelectorAll('[data-theme-toggle]');
+  for(var i=0;i<btns.length;i++){
+    btns[i].innerHTML=icon(t==='dark'?'sun':'moon');
+    btns[i].setAttribute('aria-label',t==='dark'?'Light Mode':'Dark Mode');
+    btns[i].setAttribute('title',t==='dark'?'Light Mode':'Dark Mode');
+  }
+  var sw=document.getElementById('dark-mode-switch');
+  if(sw) sw.checked=(t==='dark');
+  var lbl=document.getElementById('dark-mode-state');
+  if(lbl) lbl.textContent=(t==='dark'?'On':'Off');
+}
+function setTheme(t){ applyTheme(t,true); toast(t==='dark'?'Dark Mode on':'Light Mode on'); }
+function toggleTheme(){ setTheme(currentTheme()==='dark'?'light':'dark'); }
 
 /* ================= app shell ================= */
 var view = 'dashboard', viewParam = null;
@@ -6013,6 +6307,7 @@ function render(){
       '<div class="brand"><div class="name">'+esc(S.settings.business)+'</div>' +
       '<div class="sub">DRINKING WATER</div></div>' +
       '<button id="sync-pill" class="sync-pill" onclick="showSyncSheet()" aria-label="Sync status">'+syncPillHtml(true)+'</button>' +
+      '<button class="icon-btn theme-toggle" data-theme-toggle onclick="toggleTheme()" aria-label="'+(currentTheme()==='dark'?'Light Mode':'Dark Mode')+'" title="'+(currentTheme()==='dark'?'Light Mode':'Dark Mode')+'">'+icon(currentTheme()==='dark'?'sun':'moon')+'</button>' +
       '<button class="icon-btn" style="position:relative" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+(computeAlerts().length?'<span class="badge" style="position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 4px">'+computeAlerts().length+'</span>':'')+'</button>' +
       '<button class="icon-btn blue" onclick="showMenu()" aria-label="More - all features">'+icon('menu')+'</button>' +
     '</header>' +
@@ -15390,6 +15685,13 @@ function settingsHtml(){
   '<div class="top-save"><button class="btn magenta" id="settings-save-btn" type="submit" form="settings-form">SAVE SETTINGS</button>' +
   '<button class="btn blue" type="button" onclick="backupDownload()">Download Backup</button></div>' +
   pdfButtons("setupPdf(",'Settings / Setup Lists PDF') +
+  '<div class="card theme-card"><div class="theme-row">' +
+    '<span class="ic theme-ic">'+icon('moon')+'</span>' +
+    '<span class="theme-tx"><span class="theme-t">Dark Mode</span>' +
+    '<span class="theme-s">Dark theme for this phone only \u00b7 <b id="dark-mode-state">'+(currentTheme()==='dark'?'On':'Off')+'</b></span></span>' +
+    '<label class="theme-switch" aria-label="Dark Mode">' +
+    '<input type="checkbox" id="dark-mode-switch" '+(currentTheme()==='dark'?'checked ':'')+'onchange="setTheme(this.checked?\'dark\':\'light\')" />' +
+    '<span class="theme-track"></span></label></div></div>' +
   '<form id="settings-form"><div class="card"><div class="bold" style="margin-bottom:9px">Business</div>' +
     field('Business Name','<input name="business" value="'+esc(st.business)+'" />') +
     '<div class="field-row">' +
