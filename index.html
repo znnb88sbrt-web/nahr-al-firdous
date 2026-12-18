@@ -9592,8 +9592,7 @@ function enhanceEasyForms(root,inSheet){
     var isCustomer=(name==='customerId'||/customer/.test(sel.id||''))&&sel.id!=='sale-customer';
     if(isCustomer){
       if(!sel.value&&typeof recentCustomers==='function'){
-        var recent=recentCustomers(4);
-        if(recent.length){
+              if(recent.length){
           var wrap=document.createElement('div');
           wrap.innerHTML='<div class="easy-label">Recent - tap a name</div>';
           var row=document.createElement('div'); row.className='easy-chips';
@@ -13242,7 +13241,6 @@ function quickActionsHtml(){
       '<span class="qa-ic ic '+cls+'">'+icon(ic)+'</span>' +
       '<span style="min-width:0"><span class="qa-t">'+title+'</span><span class="qa-s">'+sub+'</span></span></button>';
   }
-  var recent=recentCustomers(4);
   return '<div class="quick-head"><span class="qt">What do you want to do?</span>' +
     '<span class="qs">Only daily work \u2014 tap one</span></div>' +
     '<div class="quick-grid">' +
@@ -13250,15 +13248,7 @@ function quickActionsHtml(){
     qa('plus','amber','+ New Customer','Add, then sell straight away','customerForm()') +
     qa('supplier','green','New Refill','Full bottles auto add to Dashboard','purchaseForm()') +
     qa('collection','green','Take Money','Tap a name \u2014 full due amount is ready','collectionForm()') +
-    '</div>' +
-    (recent.length&&S.sales.length
-      ? '<div class="quick-head"><span class="qt" style="font-size:17px">Sell again \u2014 tap a name</span>' +
-        '<span class="qs">Recent customers</span></div><div class="recent-row">' +
-        recent.map(function(c){
-          return '<button type="button" class="recent-btn" onclick="saleForm(\''+c.id+'\')">'+esc(c.name) +
-            '<small>Usual '+(c.usualQty||1)+' bottle(s)'+(c.area?' \u00b7 '+esc(c.area):'')+'</small></button>';
-        }).join('') + '</div>'
-      : '');
+    '</div>';
 }
 var homeSearchQuery='';
 function homeSearchHtml(){
