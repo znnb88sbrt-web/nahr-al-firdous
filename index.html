@@ -7591,6 +7591,52 @@ html[data-theme="dark"] .bill6-actions{background:#0E2A26}
 .cbook-band .st{flex:1;min-width:0;overflow-wrap:anywhere}
 .cbook-band-edit{flex:none;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.65);color:#fff;border-radius:99px;padding:4px 13px;font-size:12px;font-weight:800;min-height:30px;cursor:pointer}
 .cbook-band-edit:active{background:rgba(255,255,255,.38)}
+/* Profit Report compact: Sale/Refill chotay box, Expenses patli row,
+   Net Profit band ke andar Profit Per Bottle bara gold number */
+.pr-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.pr-box{border-radius:13px;padding:8px 10px;min-width:0}
+.pr-box.sale{background:#EAF4F1;border:1px solid #CBE0DA}
+.pr-box.refill{background:#FBF3E4;border:1px solid #EBD9B4}
+.pr-k{display:block;font-size:10px;font-weight:800;letter-spacing:.07em;
+  text-transform:uppercase;color:#9A7B1E}
+.pr-v{display:block;font-size:19px;font-weight:800;line-height:1.2;color:#043D2B;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-box.refill .pr-v{color:#8A4B1D}
+.pr-s{display:block;font-size:10.5px;font-weight:600;line-height:1.35;color:var(--muted)}
+.pr-exp{display:flex;align-items:center;justify-content:space-between;gap:10px;
+  padding:7px 2px 6px;border-bottom:1px solid var(--line)}
+.pr-exp .t{font-size:14px;font-weight:800;color:var(--navy)}
+.pr-exp .s{font-size:11px;font-weight:600;color:var(--muted)}
+.pr-exp .a{font-size:15px;font-weight:800;color:#B3261E;white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.pr-band{margin-top:8px;background:linear-gradient(150deg,#0E6B45,#043D2B 78%);
+  border-radius:15px;padding:10px 12px;color:#fff}
+.pr-band-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.pr-net-k{display:block;font-size:10.5px;font-weight:800;letter-spacing:.1em;
+  text-transform:uppercase;color:#CFE8D2}
+.pr-net-v{display:block;font-size:27px;font-weight:800;line-height:1.15;color:#E8C97A;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-net-v.neg{color:#FFB3A7}
+.pr-margin{flex:none;text-align:right;font-size:11px;font-weight:700;color:#CFE8D2}
+.pr-margin b{display:block;font-size:19px;font-weight:800;color:#fff;line-height:1.2}
+.pr-break{margin-top:6px;border-top:1px solid rgba(255,255,255,.18);padding-top:5px}
+.pr-break .row{display:flex;justify-content:space-between;gap:10px;
+  font-size:12px;font-weight:700;color:#CFE8D2;padding:1px 0}
+.pr-break .row b{color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-ppb{margin-top:8px;border:1.5px solid #C9A227;background:rgba(255,255,255,.08);
+  border-radius:12px;padding:7px 11px;display:flex;align-items:center;
+  justify-content:space-between;gap:10px}
+.pr-ppb-k{display:block;font-size:11px;font-weight:800;letter-spacing:.09em;color:#E8C97A}
+.pr-ppb-s{display:block;font-size:11px;font-weight:600;line-height:1.35;color:#CFE8D2}
+.pr-ppb-v{flex:none;font-size:34px;font-weight:800;line-height:1;color:#E8C97A;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.pr-ppb-v small{font-size:14px;font-weight:800}
+.pr-ppb-v.neg{color:#FFB3A7}
+html[data-theme="dark"] .pr-box.sale{background:#1B4038;border-color:var(--line)}
+html[data-theme="dark"] .pr-box.refill{background:#3A2E1B;border-color:#6B5322}
+html[data-theme="dark"] .pr-v{color:var(--ink)}
+html[data-theme="dark"] .pr-box.refill .pr-v{color:#E8C97A}
+html[data-theme="dark"] .pr-exp .a{color:#FF8577}
 </style>
 </head>
 <body>
@@ -12641,69 +12687,72 @@ function profitReportRows(p){
     rows.push(['+ Small Bottles Profit',money(p.smb.profit)]);
   if(p.charges>0.005) rows.push(['+ Charges & Service','+ '+money(p.charges)]);
   rows.push(['Net '+(p.netProfit<0?'Loss':'Profit'),money(p.netProfit)],
-    ['Profit Per Bottle',money(p.perBottle)],
+    ['★ Profit Per Bottle ('+money(p.bottleProfit)+' ÷ '+st.bottlesDelivered+' bottles)',
+      money(p.perBottle)],
     ['Average Rate',money(st.averageRate)]);
   return rows;
 }
 function showProfitReport(){
   var p=profitReportStats(), st=p.st, r=p.range;
-  function line(opCls,ic,title,sub,amount,amtCls,result){
-    return '<div class="cs-line'+(result?' result':'')+'">' +
-      '<span class="cs-op '+opCls+'" aria-hidden="true">'+icon(ic)+'</span>' +
-      '<span class="tx"><span class="t">'+esc(title)+'</span>' +
-      (sub?'<span class="s">'+esc(sub)+'</span>':'')+'</span>' +
-      '<span class="a '+amtCls+'">'+amount+'</span></div>';
+  var hasSmall=Math.abs(p.smb.profit)>0.005||p.smb.soldQty;
+  var hasCharges=p.charges>0.005;
+  /* Bottle Profit aur Net Profit same hon to ek hi band (duplicate
+     nahi); Small Bottles / Charges hon to band ke andar patli
+     breakdown rows, taake hisaab saaf rahe. */
+  var breakHtml='';
+  if(hasSmall||hasCharges){
+    breakHtml='<div class="pr-break">' +
+      '<div class="row"><span>Bottle '+(p.bottleProfit<0?'Loss':'Profit')+'</span><b>'+money(p.bottleProfit)+'</b></div>' +
+      (hasSmall?'<div class="row"><span>+ Small Bottles Profit ('+p.smb.soldQty+' sold)</span><b>'+
+        (p.smb.profit<0?'− '+money(-p.smb.profit):'+ '+money(p.smb.profit))+'</b></div>':'') +
+      (hasCharges?'<div class="row"><span>+ Charges &amp; Service</span><b>+ '+money(p.charges)+'</b></div>':'') +
+      '</div>';
   }
+  var perBottleNum=(p.perBottle<0?'− ':'')+
+    Math.abs(p.perBottle).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
   openSheet('<h2>Profit Report</h2>' +
     '<div class="sub">'+esc(r.label)+' · '+st.bottlesDelivered+' bottles · '+
       st.bills+' bill'+(st.bills===1?'':'s')+'</div>' +
     sheetTopPdfRow("profitReportPdf('download')",'Profit Report') +
     dateFilterBar('showProfitReport()') +
-    '<div class="db-premium dc-premium">' +
-    '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('profit')+'</span>' +
-      '<span class="p-tx"><span class="p-t">Net '+(p.netProfit<0?'Loss':'Profit')+'</span>' +
-      '<span class="p-s">'+esc(r.short)+' · Sale − Refill Bill − Expenses'+
-        (Math.abs(p.smb.profit)>0.005?' + Small Bottles':'')+
-        (p.charges>0.005?' + Charges':'')+'</span></span></div>' +
-    '<div class="cs-ledger" aria-label="Profit report: total sale minus refill bill minus expenses equals bottle profit, plus small bottles profit and charges, equals net profit">' +
-      line('in','cash','Total Sale',
-        st.bottlesDelivered+' bottles delivered · Average Rate '+money(st.averageRate),
-        money(st.totalSaleValue),'in') +
-      line('out','supplier','\u2212 Refill Bill',
-        st.purchaseQty+' bottles refill'+(st.supplierPayableNow>0.005
-          ? ' · Company Payable '+money(st.supplierPayableNow)+' remaining'
-          : ' · Company Payable Clear \u2713'),
-        '\u2212 '+money(st.purchaseCost),'out') +
-      line('out','expense','\u2212 Expenses',
-        st.expensesCount+(st.expensesCount===1?' expense':' expenses'),
-        '\u2212 '+money(st.expensesTotal),'out') +
-      line('eq','bottle','Bottle '+(p.bottleProfit<0?'Loss':'Profit'),
-        money(st.totalSaleValue)+' \u2212 '+money(st.purchaseCost)+' \u2212 '+money(st.expensesTotal)+
-          (p.margin!==null?' · margin '+p.margin+'%':''),
-        money(p.bottleProfit),p.bottleProfit<0?'neg':'',true) +
-      (Math.abs(p.smb.profit)>0.005||p.smb.soldQty
-        ? line('in','product','+ Small Bottles Profit',
-            p.smb.soldQty+' sold · '+money(p.smb.soldAmt)+' sale',
-            (p.smb.profit<0?'\u2212 '+money(-p.smb.profit):'+ '+money(p.smb.profit)),
-            p.smb.profit<0?'out':'in')
-        : '') +
-      (p.charges>0.005
-        ? line('in','service','+ Charges & Service','Dispenser charges and service',
-            '+ '+money(p.charges),'in')
-        : '') +
-      line('eq','profit','Net '+(p.netProfit<0?'Loss':'Profit'),
-        'Profit per bottle '+money(p.perBottle)+' · '+st.bottlesDelivered+' bottles',
-        money(p.netProfit),p.netProfit<0?'neg':'',true) +
-    '</div></div>' +
-    '<div class="report-send dc-send">' +
+    '<div class="pr-grid" aria-label="Profit report: total sale minus refill bill minus expenses equals profit">' +
+      '<div class="pr-box sale"><span class="pr-k">Total Sale</span>' +
+        '<span class="pr-v">'+money(st.totalSaleValue)+'</span>' +
+        '<span class="pr-s">'+st.bottlesDelivered+' bottles · Average Rate '+money(st.averageRate)+'</span></div>' +
+      '<div class="pr-box refill"><span class="pr-k">− Refill Bill</span>' +
+        '<span class="pr-v">− '+money(st.purchaseCost)+'</span>' +
+        '<span class="pr-s">'+st.purchaseQty+' bottles refill · '+
+          (st.supplierPayableNow>0.005
+            ? 'Payable '+money(st.supplierPayableNow)
+            : 'Payable Clear ✓')+'</span></div>' +
+    '</div>' +
+    '<div class="pr-exp"><span><span class="t">− Expenses</span> ' +
+      '<span class="s">'+st.expensesCount+(st.expensesCount===1?' expense':' expenses')+'</span></span>' +
+      '<span class="a">− '+money(st.expensesTotal)+'</span></div>' +
+    '<div class="pr-band">' +
+      '<div class="pr-band-top"><span><span class="pr-net-k">Net '+(p.netProfit<0?'Loss':'Profit')+'</span>' +
+        '<span class="pr-net-v'+(p.netProfit<0?' neg':'')+'">'+money(p.netProfit)+'</span></span>' +
+        (p.margin!==null?'<span class="pr-margin">Margin<b>'+p.margin+'%</b></span>':'') +
+      '</div>' +
+      breakHtml +
+      '<div class="pr-ppb"><span><span class="pr-ppb-k">★ PROFIT PER BOTTLE</span>' +
+        '<span class="pr-ppb-s">Profit on every bottle<br>'+
+          money(p.bottleProfit)+' ÷ '+st.bottlesDelivered+' bottles</span></span>' +
+        '<span class="pr-ppb-v'+(p.perBottle<0?' neg':'')+'"><small>AED</small> '+perBottleNum+'</span></div>' +
+    '</div>' +
+    '<div class="report-send dc-send" style="margin-top:8px">' +
       '<button type="button" class="btn magenta pdf" onclick="profitReportPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(profitReportWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
-    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
+    '<button type="button" class="btn ghost block" style="margin-top:8px;min-height:44px" onclick="closeSheet()">Close</button>');
 }
 function profitReportWhatsAppHref(){
   var p=profitReportStats();
   var lines=['*'+S.settings.business+' — Profit Report*',p.range.label,''];
-  profitReportRows(p).forEach(function(row){ lines.push(row[0]+': '+row[1]); });
+  profitReportRows(p).forEach(function(row){
+    var line=row[0]+': '+row[1];
+    if(row[0].indexOf('★')===0) line='*'+line+'*';
+    lines.push(line);
+  });
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 function profitReportPdf(mode){
@@ -12712,10 +12761,11 @@ function profitReportPdf(mode){
     meta:[['Period',p.range.label],
           ['Net '+(p.netProfit<0?'Loss':'Profit'),money(p.netProfit)],
           ['Bottles Delivered',String(st.bottlesDelivered)],
-          ['Profit Per Bottle',money(p.perBottle)]],
+          ['★ Profit Per Bottle',money(p.perBottle)]],
     head:['Item','Amount'],widths:[2.2,1],align:['left','right'],
     rows:profitReportRows(p),
-    totals:[['Net '+(p.netProfit<0?'Loss':'Profit'),money(p.netProfit)]]},
+    totals:[['Net '+(p.netProfit<0?'Loss':'Profit'),money(p.netProfit)],
+            ['★ Profit Per Bottle',money(p.perBottle)]]},
     'NahrAlFirdous-ProfitReport-'+todayStr()+'.pdf',mode);
 }
 
