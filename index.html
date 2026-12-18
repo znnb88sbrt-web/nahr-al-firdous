@@ -7213,6 +7213,32 @@ html[data-theme="dark"] .top-pdf-btn{background:#0B5C40;border-color:#C9A227;col
 .sup6 .oldest-pill{flex:none;background:#C0392B;color:#fff;font-size:9.5px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2.5px 7px;border-radius:999px;white-space:nowrap}
 .sup6 .sup-stmt-row{display:flex;gap:7px;margin-top:7px}
 .sup6 .sup-stmt-row .btn{flex:1;min-height:38px;font-size:13px}
+/* Recent Transactions: screen par sirf heading + Full Detail,
+   entries sheet ke andar Edit/Delete ke saath (Jawad design). */
+.sup6 .sup2-sec{align-items:center}
+.sup6 .sup-recent-lft{display:flex;align-items:center;gap:8px;min-width:0}
+.sup6 .sup-recent-rgt{display:flex;align-items:center;gap:12px;flex:none}
+.sup6 .sup-recent-lft .t{white-space:nowrap;font-size:15px}
+.sup6 .sup-recent-lft .rf-detail-btn{padding:5px 7px;font-size:11px}
+.srt-actions-top{display:flex;gap:8px;margin:10px 0 12px}
+.srt-actions-top .btn{flex:1;min-height:42px;font-weight:800}
+.srt-entry{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 12px;margin-bottom:9px}
+.srt-entry .top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.srt-entry .t{display:block;font-size:14.5px;font-weight:800;color:var(--navy);line-height:1.3;overflow-wrap:anywhere}
+.srt-entry .s{display:block;font-size:12px;font-weight:600;color:var(--muted);line-height:1.4;margin-top:2px;overflow-wrap:anywhere}
+.srt-entry .r{flex:none;text-align:right}
+.srt-entry .amt{display:block;font-size:15px;font-weight:800;color:var(--green);white-space:nowrap}
+.srt-entry .pill{display:inline-block;background:#FFF3E4;color:#B97A06;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:800}
+.srt-entry .pill.clear{background:#E2F4E7;color:var(--green)}
+.srt-entry .due{display:block;margin-top:3px;font-size:12px;font-weight:700;color:var(--muted);white-space:nowrap}
+.srt-btns{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.srt-btns .btn{min-height:36px;padding:6px 14px;border-radius:10px;font-size:13px;font-weight:800;white-space:nowrap}
+.srt-btns .btn.srt-edit{background:#FFF3D6;border:1.5px solid #E3C878;color:#8A5A00}
+.srt-btns .btn.danger{background:#FDECEA;color:#C0392B;border:1px solid #F3C6C0}
+html[data-theme="dark"] .srt-entry .pill{background:#2A2110;color:#E8C97A}
+html[data-theme="dark"] .srt-entry .pill.clear{background:#123B2A;color:#4CC46A}
+html[data-theme="dark"] .srt-btns .btn.srt-edit{background:#2A2110;border-color:#8A6A1F;color:#E8C97A}
+html[data-theme="dark"] .srt-btns .btn.danger{background:#3A1D1A;color:#FF9B8F;border-color:#6E3530}
 .rfd-suprow{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:6px 0;border-top:1px solid var(--line)}
 html[data-theme="dark"] .rfd-payhist{color:#A8C4BC}
 .sup6 .rf-open .rf-detail{display:block}
@@ -7546,6 +7572,20 @@ function purchasePaid(p){
     sumBy(purchasePaymentsAll(p),function(x){return x.amount||0;}));
 }
 function purchasePayable(p){ return Math.max(0,(p.total||0)-purchasePaid(p)); }
+/* Free refill bottles: p.qty = TOTAL loading (paid + free), taaki
+   stock/loading/Dashboard me free bottle bhi count ho. Bill sirf
+   paid bottles ka hai: total = (qty - freeQty) x rate. Purani
+   entries me freeQty nahi hai = 0 free, hisaab waisa hi. */
+function purchaseFreeQty(p){
+  return Math.min(Math.max(0,num(p&&p.qty)),Math.max(0,num(p&&p.freeQty)));
+}
+function purchasePaidQty(p){ return Math.max(0,num(p&&p.qty)-purchaseFreeQty(p)); }
+function purchaseQtyText(p){
+  var free=purchaseFreeQty(p);
+  return free>0
+    ? fmtCount(purchasePaidQty(p))+' + '+fmtCount(free)+' free = '+fmtCount(p.qty)+' loading'
+    : fmtCount(p.qty)+' bottles';
+}
 function companyPayableNow(supplierId){
   return sumBy(S.purchases.filter(function(p){return !supplierId||p.supplierId===supplierId;}),
     purchasePayable);
@@ -10390,7 +10430,7 @@ function ggDailyPages(d,word){
         var p=(S.purchases||[]).find(function(y){return y.id===id;});
         return p?{kind:'purchase',id:id,supplierId:p.supplierId||'',
           label:'Refill Bill · '+fmtDate(p.date),
-          sub:p.qty+' bottles · Bill '+money(p.total)+' · Paid '+money(purchasePaid(p))+
+          sub:purchaseQtyText(p)+' · Bill '+money(p.total)+' · Paid '+money(purchasePaid(p))+
             ' · Pending '+money(purchasePayable(p))}:null;
       }).filter(Boolean);
       a.payments.forEach(function(x){
@@ -10802,11 +10842,14 @@ function ggEntryButtons(e){
     btn('danger','Delete',"deleteRecord('collection','"+id+"')");
   if(e.kind==='smallSale') return btn('magenta','+ New Sale',"smallBottleForm('sale','"+cust+"')")+
     btn('danger','Delete',"deleteSmallBottle('sale','"+id+"')");
-  if(e.kind==='purchase') return btn('magenta','Pay Company',"payCompanyForm('"+id+"')")+
+  if(e.kind==='purchase') return btn('magenta','✎ Edit Bill',"purchaseEditForm('"+id+"','report')")+
+    btn('magenta','Pay Company',"payCompanyForm('"+id+"')")+
     btn('ghost','+ New Refill',"purchaseForm('"+sup+"')")+
     btn('danger','Delete Bill',"deleteRecord('purchase','"+id+"')");
-  if(e.kind==='supplierPayment') return btn('danger','Delete Payment',"deleteSupplierPayment('"+id+"')");
-  if(e.kind==='legacyPayment') return btn('danger','Delete Payment',"deleteLegacySupplierPayment('"+id+"')");
+  if(e.kind==='supplierPayment') return btn('magenta','✎ Edit Payment',"supplierPaymentEditForm('"+id+"','report')")+
+    btn('danger','Delete Payment',"deleteSupplierPayment('"+id+"')");
+  if(e.kind==='legacyPayment') return btn('magenta','✎ Edit Payment',"editLegacySupplierPayment('"+id+"','report')")+
+    btn('danger','Delete Payment',"deleteLegacySupplierPayment('"+id+"')");
   if(e.kind==='supplier') return btn('magenta','✎ Edit Supplier',"supplierForm('"+id+"')");
   if(e.kind==='customer') return btn('magenta','✎ Edit Customer',"customerForm('"+id+"')");
   return '';
@@ -16900,12 +16943,12 @@ function reportData(type){
   if(type==='purchases'){
     var prows=S.purchases.filter(function(x){return inRange(x.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
     return {title:'Company Payable Report',range:r,head:['Date','Supplier','Item','Qty','Bill','Paid','Remaining Payable'],
-      rows:prows.map(function(x){return [fmtDate(x.date),x.supplierName||'Company',x.itemName,x.qty,money(x.total),money(purchasePaid(x)),money(purchasePayable(x))];}),
+      rows:prows.map(function(x){return [fmtDate(x.date),x.supplierName||'Company',x.itemName,purchaseQtyText(x),money(x.total),money(purchasePaid(x)),money(purchasePayable(x))];}),
       totals:[['Refill Bills',money(sumBy(prows,function(x){return x.total||0;}))],
               ['Paid to Company ('+r.short+')',money(sumBy(supplierPaymentsIn(r.from,r.to,false),function(x){return x.pay.amount||0;}))],
               ['Company Payable (Remaining)',money(companyPayableNow())]],
-      csv:prows.map(function(x){return [x.date,x.supplierName||'',x.itemName,x.qty,x.unitCost,x.total,purchasePaid(x),purchasePayable(x)];}),
-      csvHead:['Date','Supplier','Item','Qty','Rate','Bill','Paid','Remaining Payable']};
+      csv:prows.map(function(x){return [x.date,x.supplierName||'',x.itemName,x.qty,x.unitCost,x.total,purchasePaid(x),purchasePayable(x),purchaseFreeQty(x)];}),
+      csvHead:['Date','Supplier','Item','Qty (Loading)','Rate','Bill','Paid','Remaining Payable','Free Bottles']};
   }
   if(type==='targets'){
     var t=todayStr(), month=t.slice(0,7);
@@ -19504,8 +19547,8 @@ function deleteRecord(kind,id){
         '. Cash statement se bhi hat jayega.'; } }
   else if(kind==='purchase'){ rec=findIn(S.purchases);
     if(rec){ title='Delete Refill Bill?';
-      detail=(rec.supplierName||'Company')+' \u00b7 '+fmtDate(rec.date)+' \u00b7 '+rec.qty+
-        ' bottles \u00b7 Bill '+money(rec.total)+' \u00b7 Paid '+money(purchasePaid(rec))+
+      detail=(rec.supplierName||'Company')+' · '+fmtDate(rec.date)+' · '+purchaseQtyText(rec)+
+        ' · Bill '+money(rec.total)+' · Paid '+money(purchasePaid(rec))+
         ' \u00b7 Pending '+money(purchasePayable(rec))+
         '. Full bottles, Company Payable aur payment cash sab wapas ho jayega.'; } }
   else if(kind==='invoice'){ rec=findIn(S.invoices); cust=rec?custById(rec.customerId):null;
@@ -21044,13 +21087,13 @@ function supplierStatementData(){
   });
   pays.sort(function(a,b){return a.pay.date<b.pay.date?1:a.pay.date>b.pay.date?-1:0;});
   return {payable:companyPayableNow(),paidThisMonth:Math.round(paidThisMonth*100)/100,
-    pendingBottles:sumBy(unpaid,function(p){return num(p.qty);}),
+    pendingBottles:sumBy(unpaid,function(p){return purchasePaidQty(p);}),
     unpaidCount:unpaid.length,recent:recent,recentPays:pays.slice(0,10)};
 }
 function supplierStatementPdf(){
   var d=supplierStatementData();
   var rows=d.recent.map(function(p){
-    return [fmtDate(p.date),p.supplierName||'Company',fmtCount(p.qty)+' bottles',
+    return [fmtDate(p.date),p.supplierName||'Company',purchaseQtyText(p),
       money(p.total),money(purchasePaid(p)),
       purchasePayable(p)>0.005?money(purchasePayable(p)):'Clear'];
   });
@@ -21081,7 +21124,7 @@ function supplierStatementWhatsApp(){
     lines.push('Recent bills:');
     d.recent.slice(0,8).forEach(function(p){
       lines.push('\u2022 '+fmtDate(p.date)+' \u00b7 '+(p.supplierName||'Company')+' \u00b7 '+
-        fmtCount(p.qty)+' bottles \u00b7 Bill '+money(p.total)+
+        purchaseQtyText(p)+' \u00b7 Bill '+money(p.total)+
         ' \u00b7 Pending '+(purchasePayable(p)>0.005?money(purchasePayable(p)):'Clear'));
     });
   }
@@ -21153,10 +21196,10 @@ function refillDayDetail(dateStr){
     if(p.note) meta.push(esc(p.note));
     if(p.time) meta.push(esc(p.time));
     return '<div class="rf-bill"><div class="bt"><span>'+esc(p.supplierName||'Company')+
-      ' \u00b7 '+fmtCount(p.qty)+' bottles</span>'+
+      ' · '+purchaseQtyText(p)+'</span>'+
       (oldestUnpaid&&p.id===oldestUnpaid.id?'<span class="oldest-pill">Oldest</span>':'')+
       (due>0.005?'<span class="due">Pending '+money(due)+'</span>':'<span class="ok">Clear \u2713</span>')+'</div>'+
-      '<div class="bm">'+fmtCount(p.qty)+' \u00d7 '+money(p.unitCost)+' = Bill <b>'+money(p.total)+
+      '<div class="bm">'+fmtCount(purchasePaidQty(p))+' × '+money(p.unitCost)+' = Bill <b>'+money(p.total)+
       '</b> \u00b7 Paid <b>'+money(paid)+'</b>'+(meta.length?' \u00b7 '+meta.join(' \u00b7 '):'')+'</div>'+
       (hist?'<div class="rfd-payhist">'+hist+'</div>':'')+
       '<div class="actions">'+
@@ -21198,7 +21241,7 @@ function refillDayDetail(dateStr){
 function refillDayPdf(dateStr){
   var d=refillDayData(dateStr);
   var rows=d.bills.map(function(p){
-    return [p.supplierName||'Company',fmtCount(p.qty)+' bottles',money(p.unitCost),
+    return [p.supplierName||'Company',purchaseQtyText(p),money(p.unitCost),
       money(p.total),money(purchasePaid(p)),
       purchasePayable(p)>0.005?money(purchasePayable(p)):'Clear'];
   });
@@ -21223,7 +21266,7 @@ function refillDayWhatsApp(dateStr){
     'Bill: '+money(d.bill)+' \u00b7 Paid This Day: '+money(d.paidThatDay),
     'Pending Remaining: '+(d.pendingAfter>0.005?money(d.pendingAfter):'Clear')];
   d.bills.forEach(function(p){
-    lines.push('\u2022 '+(p.supplierName||'Company')+' \u00b7 '+fmtCount(p.qty)+' \u00d7 '+
+    lines.push('• '+(p.supplierName||'Company')+' · '+purchaseQtyText(p)+' · '+fmtCount(purchasePaidQty(p))+' × '+
       money(p.unitCost)+' = '+money(p.total)+' \u00b7 Paid '+money(purchasePaid(p))+
       ' \u00b7 Pending '+(purchasePayable(p)>0.005?money(purchasePayable(p)):'Clear'));
   });
@@ -21301,9 +21344,9 @@ function suppliersHtml(){
     var item=(p.itemName&&String(p.itemName).toLowerCase()!=='water bottle refill')
       ? ' \u00b7 '+esc(p.itemName) : '';
     return '<div class="rf-bill">' +
-      '<div class="bt"><span>'+esc(p.supplierName||'Company')+' \u00b7 '+fmtCount(p.qty)+' bottles</span>' +
+      '<div class="bt"><span>'+esc(p.supplierName||'Company')+' · '+purchaseQtyText(p)+'</span>' +
       (due>0.005?'<span class="due">Pending '+money(due)+'</span>':'<span class="ok">Clear \u2713</span>')+'</div>' +
-      '<div class="bm">'+fmtCount(p.qty)+' \u00d7 '+money(p.unitCost)+
+      '<div class="bm">'+fmtCount(purchasePaidQty(p))+' × '+money(p.unitCost)+
       ' = Bill <b>'+money(p.total)+'</b> \u00b7 Paid <b>'+money(paid)+'</b>' +
       item+(p.note?' \u00b7 '+esc(p.note):'')+'</div>' +
       '<div class="actions">' +
@@ -21450,7 +21493,7 @@ function suppliersHtml(){
     });
   });
   paidThisMonth=Math.round(paidThisMonth*100)/100;
-  var pendingBottles=sumBy(unpaid,function(p){return num(p.qty);});
+  var pendingBottles=sumBy(unpaid,function(p){return purchasePaidQty(p);});
   var ageDays=unpaid.length
     ? Math.max(0,Math.round((new Date(today+'T00:00:00')-
         new Date(unpaid[0].date+'T00:00:00'))/86400000))
@@ -21513,44 +21556,7 @@ function suppliersHtml(){
     return '<button type="button" class="sup2-chip'+(on?' active':'')+'" data-v="'+v+'" ' +
       'onclick="supSetAmt('+(v==='full'?'\'full\'':v)+')">'+label+'</button>';
   }
-  var txns=[];
-  (S.purchases||[]).forEach(function(p){
-    purchasePaymentsAll(p).forEach(function(pay){
-      txns.push({date:pay.date||p.date,kind:'pay',seq:txns.length,
-        name:p.supplierName||'Company',amount:num(pay.amount),
-        method:pay.method||'Cash',payId:pay.id,purchaseId:p.id,legacy:!!pay.legacy});
-    });
-    txns.push({date:p.date,kind:'refill',seq:txns.length,purchaseId:p.id,
-      name:p.supplierName||'Company',qty:num(p.qty),due:purchasePayable(p)});
-  });
-  txns.sort(function(a,b){
-    return a.date<b.date?1:a.date>b.date?-1:b.seq-a.seq;
-  });
-  function txnDate(ds){
-    return ds===today?'Today':ds===yesterday?'Yesterday':fmtDate(ds);
-  }
-  var recentHtml=txns.length?txns.slice(0,5).map(function(x){
-    if(x.kind==='pay'){
-      return '<div class="sup2-txn"><span class="ic pay">'+icon('check')+'</span>' +
-        '<span class="tx"><span class="t">Payment to '+esc(x.name)+'</span>' +
-        '<span class="s">'+txnDate(x.date)+' \u00b7 '+esc(x.method)+'</span></span>' +
-        '<span class="r"><span class="amt">- '+moneyShort(x.amount)+'</span>' +
-        '<button type="button" class="btn danger hist-del" onclick="'+
-          (x.legacy?'deleteLegacySupplierPayment(\''+x.purchaseId+'\')'
-                   :'deleteSupplierPayment(\''+x.payId+'\')')+
-          '" aria-label="Delete company payment '+money(x.amount)+' to '+esc(x.name)+'">'+icon('trash')+'Delete</button></span></div>';
-    }
-    return '<div class="sup2-txn"><span class="ic refill">'+icon('drop')+'</span>' +
-      '<span class="tx"><span class="t">New Refill - '+fmtCount(x.qty)+' Bottles</span>' +
-      '<span class="s">'+txnDate(x.date)+' \u00b7 '+esc(x.name)+'</span></span>' +
-      '<span class="r">'+(x.due>0.005
-        ? '<span class="pill">Pending</span><span class="due">'+moneyShort(x.due)+' to pay</span>'
-        : '<span class="pill clear">Clear \u2713</span>')+
-        '<button type="button" class="btn danger hist-del" onclick="deleteRecord(\'purchase\',\''+x.purchaseId+'\')" ' +
-        'aria-label="Delete refill entry '+fmtCount(x.qty)+' bottles from '+esc(x.name)+'">'+icon('trash')+'Delete</button></span></div>';
-  }).join('')
-  : '<div class="sup2-empty">No transactions yet.<br>' +
-    'Tap New Refill to add your first refill.</div>';
+  var txns=supplierRecentTxns();
   var supTop=
     '<div class="sup2-hero">' +
       '<div class="sup2-hero-top">' +
@@ -21592,10 +21598,12 @@ function suppliersHtml(){
       '<button type="button" class="btn ghost" onclick="supplierStatementPdf()">Statement PDF</button>' +
       '<button type="button" class="btn ghost" onclick="supplierStatementWhatsApp()">Statement WhatsApp</button>' +
     '</div>' +
-    '<div class="sup2-sec"><span class="t">Recent Transactions</span>' +
+    '<div class="sup2-sec"><span class="sup-recent-lft"><span class="t">Recent Transactions</span>' +
+      '<button type="button" class="rf-detail-btn" onclick="supplierRecentDetail()" ' +
+        'aria-label="Recent Transactions Full Detail">Full Detail <span class="chev">\u203a</span></button></span>' +
+      '<span class="sup-recent-rgt">' +
       '<button type="button" class="link" onclick="suppliersPdf(\'download\')" aria-label="Suppliers Company Payable PDF">PDF</button>' +
-      '<button type="button" class="link" onclick="supScrollTo(\'sup-refill-data\')">See All</button></div>' +
-    '<div class="sup2-recent">'+recentHtml+'</div>';
+      '<button type="button" class="link" onclick="supScrollTo(\'sup-refill-data\')">See All</button></span></div>';
 
   return '<div class="sup6">' + supTop + '<div id="sup-refill-data">' + dateWise + '</div>' +
     '<details class="sup-more"><summary>More \u00b7 Suppliers</summary>' +
@@ -21655,7 +21663,7 @@ function purchaseForm(supplierId){
   var lastPur=S.purchases.slice(-1)[0]||{};
   var supOpts=S.suppliers.filter(function(s){return s.active!==false;});
   openSheet('<h2>New Refill</h2>' +
-    '<div class="sub">Enter bottles + rate. Bottles auto add to Dashboard Full Bottles. Credit = pay company later, no cash minus now.</div>' +
+    '<div class="sub">Enter paid bottles + rate. Free bottles mili hon to woh bhi likhein — bill sirf paid bottles ka bane ga, loading me free bhi count hogi. Credit = pay company later, no cash minus now.</div>' +
     '<form id="purchase-form">' +
     '<input type="hidden" name="method" id="pur-method" value="Credit" />' +
     (supOpts.length
@@ -21663,8 +21671,9 @@ function purchaseForm(supplierId){
         supOpts.map(function(s){
           return '<option value="'+s.id+'"'+(s.id===(supplierId||lastPur.supplierId)?' selected':'')+'>'+esc(s.name)+'</option>'; }).join('')+'</select>')
       : '<input type="hidden" name="supplierId" value="" />') +
-    '<div class="field-row big-input">' +
-      field('Bottles *','<input name="qty" id="pur-qty" class="no-step" type="number" step="1" min="0" inputmode="numeric" value="'+(lastPur.qty||'')+'" placeholder="164" required />') +
+    '<div class="field-row big-input" style="grid-template-columns:1fr 1fr 1.15fr">' +
+      field('Paid Bottles *','<input name="qty" id="pur-qty" class="no-step" type="number" step="1" min="0" inputmode="numeric" value="'+(lastPur.qty?purchasePaidQty(lastPur):'')+'" placeholder="164" required />') +
+      field('Free Bottles','<input name="freeQty" id="pur-free" class="no-step" type="number" step="1" min="0" inputmode="numeric" value="0" placeholder="0" />') +
       field('Rate (AED) *','<input name="unitCost" id="pur-cost" class="no-step" type="number" step="0.01" min="0" inputmode="decimal" value="'+(lastPur.unitCost||'')+'" placeholder="3" required />') +
     '</div>' +
     '<div class="pay-toggle" role="group" aria-label="Payment">' +
@@ -21685,30 +21694,36 @@ function purchaseForm(supplierId){
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
     '<button class="btn sale" id="pur-save" type="submit">SAVE REFILL</button></div></form>');
   var qtyEl=document.getElementById('pur-qty'), costEl=document.getElementById('pur-cost'),
+      freeEl=document.getElementById('pur-free'),
       paidEl=document.getElementById('pur-paid'), methodEl=document.getElementById('pur-method');
   function paidNow(total){
     if(methodEl.value==='Credit') return Math.min(total,Math.max(0,num(paidEl.value)));
     return paidEl.value===''?total:Math.min(total,Math.max(0,num(paidEl.value)));
   }
   purRefresh=function(){
-    var q=num(qtyEl.value), total=q*num(costEl.value), paid=paidNow(total);
+    var q=num(qtyEl.value), free=Math.max(0,num(freeEl.value)),
+        loading=q+free, total=q*num(costEl.value), paid=paidNow(total);
     document.getElementById('pur-total').textContent=
-      (q>0?'+'+q+' full bottles \u2192 Dashboard loading \u00b7 ':'')+
+      (loading>0?'+'+loading+' full bottles → Dashboard loading'+
+        (free>0?' ('+q+' paid + '+free+' free)':'')+' · ':'')+
       (total>0
         ? 'Bill '+money(total)+(total-paid>0.005
-            ? ' \u00b7 To pay company '+money(total-paid)
-            : ' \u00b7 Paid Clear \u2713')
-        : 'Bottles \u00d7 Rate = Bill');
+            ? ' · To pay company '+money(total-paid)
+            : ' · Paid Clear ✓')
+        : (free>0&&q<=0?'Free bottles · Bill AED 0 · Clear ✓'
+            :'Paid Bottles × Rate = Bill'));
     document.getElementById('pur-save').textContent= total>0
-      ? 'SAVE REFILL \u00b7 '+money(total) : 'SAVE REFILL';
+      ? 'SAVE REFILL · '+money(total) : 'SAVE REFILL';
   };
-  [qtyEl,costEl,paidEl].forEach(function(el){ el.addEventListener('input',purRefresh); });
+  [qtyEl,costEl,freeEl,paidEl].forEach(function(el){ el.addEventListener('input',purRefresh); });
   purRefresh();
   document.getElementById('purchase-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
-    var qty=num(d.qty), unitCost=num(d.unitCost), total=Math.round(qty*unitCost*100)/100;
-    if(qty<=0){ toast('Enter bottles'); return; }
-    if(unitCost<=0){ toast('Enter rate'); return; }
+    var qty=num(d.qty), freeQty=Math.max(0,num(d.freeQty)),
+        unitCost=num(d.unitCost), total=Math.round(qty*unitCost*100)/100,
+        loadingQty=qty+freeQty;
+    if(qty<=0&&freeQty<=0){ toast('Enter bottles'); return; }
+    if(qty>0&&unitCost<=0){ toast('Enter rate'); return; }
     var paid=d.method==='Credit'
       ? Math.min(total,Math.max(0,num(d.paidAmount)))
       : (d.paidAmount===''?total:Math.min(total,Math.max(0,num(d.paidAmount))));
@@ -21719,10 +21734,10 @@ function purchaseForm(supplierId){
       S.suppliers.push(sup);
     }
     var rec={id:uid(),supplierId:sup?sup.id:'',supplierName:sup?sup.name:'',itemName:(d.itemName||'Water Bottle Refill').trim(),
-      qty:qty,unitCost:unitCost,total:total,paidAmount:paid,date:d.date||todayStr(),method:d.method,
+      qty:loadingQty,freeQty:freeQty,unitCost:unitCost,total:total,paidAmount:paid,date:d.date||todayStr(),method:d.method,
       addsStock:true,note:d.note||''}; /* refill bottles hamesha Dashboard full loading me */
     S.purchases.push(rec);
-    S.stock.full+=qty;
+    S.stock.full+=loadingQty;
     if(paid>0.005){
       if(!Array.isArray(S.supplierPayments)) S.supplierPayments=[];
       var pay={id:uid(),purchaseId:rec.id,supplierId:rec.supplierId,
@@ -21732,24 +21747,27 @@ function purchaseForm(supplierId){
       if(pay.method==='Cash') addCash(rec.date,'out',paid,'Supplier Payment',
         (sup?sup.name:'Company')+' \u00b7 '+rec.itemName,pay.id);
     }
-    logAudit('Created','Purchase',rec.itemName+' \u00b7 '+qty+' \u00d7 '+money(unitCost)+' = '+money(total)+
-      ' \u00b7 Paid '+money(paid)+' \u00b7 Payable '+money(Math.max(0,total-paid)));
+    logAudit('Created','Purchase',rec.itemName+' · '+qty+' × '+money(unitCost)+' = '+money(total)+
+      (freeQty>0?' · '+freeQty+' free · Loading '+loadingQty:'')+
+      ' · Paid '+money(paid)+' · Payable '+money(Math.max(0,total-paid)));
     save(); render();
-    toast('Refill saved \u00b7 +'+qty+' full bottles on Dashboard'+
+    toast('Refill saved · +'+loadingQty+' full bottles on Dashboard'+
+      (freeQty>0?' ('+freeQty+' free)':'')+
       (Math.max(0,total-paid)>0.005
         ? ' \u00b7 To pay company '+money(total-paid)
         : ' \u00b7 Paid Clear \u2713'));
     receiptSheet('Refill Bill',rec.supplierName||rec.itemName,
-      [['Date',fmtDate(rec.date)],['Item',rec.itemName],['Quantity',String(qty)],
-       ['Full Bottles Added to Dashboard','+'+qty],
+      [['Date',fmtDate(rec.date)],['Item',rec.itemName],['Paid Bottles',String(qty)]].
+        concat(freeQty>0?[['Free Bottles',String(freeQty)]]:[]).
+        concat([['Full Bottles Added to Dashboard','+'+loadingQty],
        ['Full Remaining ('+fmtDate(rec.date)+')',String(bottleFlowStats(rec.date,rec.date).remainingFull)],
        ['Bill',money(total)],['Paid Now',money(paid)],
-       ['Company Payable (Remaining)',money(Math.max(0,total-paid))]],
+       ['Company Payable (Remaining)',money(Math.max(0,total-paid))]]),
       {title:'Refill Bill',subtitle:fmtDate(rec.date),
        meta:[['Supplier',rec.supplierName||'Company'],['Payment',rec.method]],
        head:['Item','Qty','Rate','Amount'],widths:[3,1,1.2,1.4],align:['left','right','right','right'],
-       rows:[[rec.itemName,qty,money(unitCost),money(total)]],
-       totals:[['Full Bottles Added','+'+qty],['Bill',money(total)],['Paid Now',money(paid)],
+       rows:[[rec.itemName,purchaseQtyText(rec),money(unitCost),money(total)]],
+       totals:[['Full Bottles Added','+'+loadingQty],['Bill',money(total)],['Paid Now',money(paid)],
                ['Company Payable (Remaining)',money(Math.max(0,total-paid))]]},
       'NahrAlFirdous-Refill-'+rec.date+'.pdf');
   });
@@ -21768,7 +21786,7 @@ function payCompanyForm(purchaseId,supplierId){
   var remaining=Math.round(sumBy(bills,purchasePayable)*100)/100;
   var supName=bills[0].supplierName||'Company';
   var billRows=bills.map(function(p){
-    return '<div class="row-between" style="padding:3px 0"><span>'+fmtDate(p.date)+' \u00b7 '+p.qty+' bottles'+
+    return '<div class="row-between" style="padding:3px 0"><span>'+fmtDate(p.date)+' · '+purchaseQtyText(p)+
       '<br><span class="small muted">Bill '+money(p.total)+
       (purchasePaid(p)>0.005?' \u00b7 Paid '+money(purchasePaid(p)):'')+'</span></span><b>'+money(purchasePayable(p))+'</b></div>';
   }).join('');
@@ -21876,10 +21894,226 @@ function deleteSupplierPayment(id){
     save(); render(); toast('Payment deleted · Payable '+money(companyPayableNow()));
   });
 }
+/* Recent Transactions — screen par sirf heading + Full Detail,
+   entries sheet me Edit/Delete ke saath (screen jagah bache). */
+function supplierRecentTxns(){
+  var txns=[];
+  (S.purchases||[]).forEach(function(p){
+    purchasePaymentsAll(p).forEach(function(pay){
+      txns.push({date:pay.date||p.date,kind:'pay',seq:txns.length,
+        name:p.supplierName||'Company',amount:num(pay.amount),
+        method:pay.method||'Cash',payId:pay.id,purchaseId:p.id,legacy:!!pay.legacy});
+    });
+    txns.push({date:p.date,kind:'refill',seq:txns.length,purchaseId:p.id,
+      name:p.supplierName||'Company',qty:num(p.qty),freeQty:purchaseFreeQty(p),due:purchasePayable(p)});
+  });
+  txns.sort(function(a,b){
+    return a.date<b.date?1:a.date>b.date?-1:b.seq-a.seq;
+  });
+  return txns;
+}
+function supplierRecentDetail(){
+  var today=todayStr();
+  var yDate=new Date(today+'T00:00:00'); yDate.setDate(yDate.getDate()-1);
+  var yesterday=todayStr(yDate);
+  function txnDate(ds){
+    return ds===today?'Today':ds===yesterday?'Yesterday':fmtDate(ds);
+  }
+  var txns=supplierRecentTxns();
+  var shown=txns.slice(0,20);
+  var entries=shown.map(function(x){
+    if(x.kind==='pay'){
+      return '<div class="srt-entry"><div class="top"><span class="tx">' +
+        '<span class="t">Payment to '+esc(x.name)+'</span>' +
+        '<span class="s">'+txnDate(x.date)+' · '+esc(x.method)+'</span></span>' +
+        '<span class="r"><span class="amt">- '+moneyShort(x.amount)+'</span></span></div>' +
+        '<div class="srt-btns">' +
+        '<button type="button" class="btn srt-edit" onclick="' +
+          (x.legacy?'editLegacySupplierPayment(\''+x.purchaseId+'\')'
+                   :'supplierPaymentEditForm(\''+x.payId+'\')') +
+          '" aria-label="Edit company payment '+money(x.amount)+' to '+esc(x.name)+'">✎ Edit</button>' +
+        '<button type="button" class="btn danger" onclick="' +
+          (x.legacy?'deleteLegacySupplierPayment(\''+x.purchaseId+'\')'
+                   :'deleteSupplierPayment(\''+x.payId+'\')') +
+          '" aria-label="Delete company payment '+money(x.amount)+' to '+esc(x.name)+'">'+icon('trash')+'Delete</button>' +
+        '</div></div>';
+    }
+    return '<div class="srt-entry"><div class="top"><span class="tx">' +
+      '<span class="t">New Refill - '+fmtCount(x.qty)+' Bottles'+
+        (x.freeQty>0?' ('+fmtCount(x.freeQty)+' free)':'')+'</span>' +
+      '<span class="s">'+txnDate(x.date)+' · '+esc(x.name)+
+        (x.freeQty>0?' · '+fmtCount(x.qty-x.freeQty)+' paid + '+fmtCount(x.freeQty)+' free':'')+'</span></span>' +
+      '<span class="r">'+(x.due>0.005
+        ? '<span class="pill">Pending</span><span class="due">'+moneyShort(x.due)+' to pay</span>'
+        : '<span class="pill clear">Clear ✓</span>')+'</span></div>' +
+      '<div class="srt-btns">' +
+      '<button type="button" class="btn srt-edit" onclick="purchaseEditForm(\''+x.purchaseId+'\')" ' +
+        'aria-label="Edit refill entry '+fmtCount(x.qty)+' bottles from '+esc(x.name)+'">✎ Edit</button>' +
+      '<button type="button" class="btn danger" onclick="deleteRecord(\'purchase\',\''+x.purchaseId+'\')" ' +
+        'aria-label="Delete refill entry '+fmtCount(x.qty)+' bottles from '+esc(x.name)+'">'+icon('trash')+'Delete</button>' +
+      '</div></div>';
+  }).join('');
+  openSheet('<div class="sup6"><h2>Recent Transactions · Full Detail</h2>' +
+    '<div class="sub">'+(txns.length
+      ? shown.length+' entries · newest first · Edit ya Delete karein' +
+        (txns.length>shown.length?' · total '+txns.length+' entries, baqi See All me':'')
+      : 'No transactions yet')+'</div>' +
+    '<div class="srt-actions-top">' +
+      '<button type="button" class="btn collect" onclick="suppliersPdf(\'download\')">PDF</button>' +
+      '<button type="button" class="btn ghost" onclick="closeSheet();supScrollTo(\'sup-refill-data\')">See All</button>' +
+    '</div>' +
+    (entries||'<div class="sup2-empty">No transactions yet.<br>Tap New Refill to add your first refill.</div>') +
+    '<button class="btn ghost block" style="margin-top:6px" onclick="closeSheet()">Close</button></div>');
+}
+/* Refill bill Edit — bottles/rate/date/company/note. Stock, bill,
+   Company Payable sab khud theek. Paid se kam bill nahi banega. */
+function purchaseEditForm(id,back){
+  var p=(S.purchases||[]).find(function(x){return x.id===id;});
+  if(!p){ toast('Entry not found'); return; }
+  var paid=purchasePaid(p);
+  var supOpts=(S.suppliers||[]).filter(function(s){
+    return s.active!==false||s.id===p.supplierId; });
+  openSheet('<h2>Edit Refill Bill</h2>' +
+    '<div class="sub">'+esc(p.supplierName||'Company')+' · Bill '+money(p.total)+
+    ' · Paid '+money(paid)+' · Pending '+money(purchasePayable(p))+'</div>' +
+    '<form id="purchase-edit-form">' +
+    (supOpts.length
+      ? field('Company','<select name="supplierId"><option value="">Company (optional)</option>'+
+        supOpts.map(function(s){
+          return '<option value="'+s.id+'"'+(s.id===p.supplierId?' selected':'')+'>'+esc(s.name)+'</option>'; }).join('')+'</select>')
+      : '<input type="hidden" name="supplierId" value="" />') +
+    '<div class="field-row big-input" style="grid-template-columns:1fr 1fr 1.15fr">' +
+      field('Paid Bottles *','<input name="qty" id="pe-qty" class="no-step" type="number" step="1" min="0" inputmode="numeric" value="'+purchasePaidQty(p)+'" required />') +
+      field('Free Bottles','<input name="freeQty" id="pe-free" class="no-step" type="number" step="1" min="0" inputmode="numeric" value="'+purchaseFreeQty(p)+'" placeholder="0" />') +
+      field('Rate (AED) *','<input name="unitCost" id="pe-cost" class="no-step" type="number" step="0.01" min="0" inputmode="decimal" value="'+num(p.unitCost)+'" required />') +
+    '</div>' +
+    '<div class="calc-box" id="pe-total"></div>' +
+    '<div class="field-row">' +
+      field('Date','<input name="date" type="date" value="'+esc(p.date||todayStr())+'" />') +
+      field('Item Name','<input name="itemName" value="'+esc(p.itemName||'Water Bottle Refill')+'" />') +
+    '</div>' +
+    field('Note','<input name="note" value="'+esc(p.note||'')+'" placeholder="Optional" />') +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="'+(back==='report'?'closeSheet()':'supplierRecentDetail()')+'">Cancel</button>' +
+    '<button class="btn sale" type="submit">SAVE CHANGES</button></div></form>');
+  var qtyEl=document.getElementById('pe-qty'), costEl=document.getElementById('pe-cost'),
+      freeEl=document.getElementById('pe-free');
+  function refresh(){
+    var total=Math.round(num(qtyEl.value)*num(costEl.value)*100)/100;
+    var loading=num(qtyEl.value)+Math.max(0,num(freeEl.value));
+    document.getElementById('pe-total').textContent=
+      'Loading '+loading+' bottles'+(num(freeEl.value)>0?' ('+num(freeEl.value)+' free)':'')+
+      ' · Bill '+money(total)+' · Paid '+money(paid)+
+      (total+0.005<paid?' · Paid se kam bill nahi ho sakta'
+        :' · Pending '+money(Math.max(0,total-paid)));
+  }
+  [qtyEl,costEl,freeEl].forEach(function(el){ el.addEventListener('input',refresh); });
+  refresh();
+  document.getElementById('purchase-edit-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    var qty=num(d.qty), freeQty=Math.max(0,num(d.freeQty)), unitCost=num(d.unitCost);
+    var total=Math.round(qty*unitCost*100)/100;
+    if(qty<=0&&freeQty<=0){ toast('Enter bottles'); return; }
+    if(qty>0&&unitCost<=0){ toast('Enter rate'); return; }
+    if(total+0.005<paid){
+      toast('Bill paid amount '+money(paid)+' se kam nahi ho sakta'); return; }
+    var oldQty=num(p.qty), oldDate=p.date, loadingQty=qty+freeQty;
+    var legacyPaid=purchasePaymentRecords(p).length?0:purchaseInitialPaid(p);
+    var sup=(S.suppliers||[]).find(function(s){return s.id===d.supplierId;});
+    if(p.addsStock) S.stock.full+=loadingQty-oldQty;
+    p.supplierId=sup?sup.id:'';
+    p.supplierName=sup?sup.name:(p.supplierId?'':(p.supplierName||''));
+    if(!sup&&d.supplierId!==p.supplierId) p.supplierName=p.supplierName||'';
+    p.qty=loadingQty; p.freeQty=freeQty; p.unitCost=unitCost; p.total=total;
+    p.date=d.date||p.date;
+    p.itemName=(d.itemName||'Water Bottle Refill').trim();
+    p.note=d.note||'';
+    p.paidAmount=paid;
+    /* Purani initial cash payment ka cash move bhi nayi date par */
+    if(legacyPaid>0.005&&p.method==='Cash'&&p.date!==oldDate){
+      var mv=S.cashMoves.find(function(m){
+        return m.category==='Supplier Payment'&&
+          Math.abs(m.amount-legacyPaid)<0.005&&m.date===oldDate; });
+      if(mv) mv.date=p.date;
+    }
+    (S.supplierPayments||[]).forEach(function(pay){
+      if(pay.purchaseId===p.id){
+        pay.supplierId=p.supplierId; pay.supplierName=p.supplierName; }
+    });
+    logAudit('Edited','Purchase',(p.supplierName||'Company')+' · '+qty+' × '+
+      money(unitCost)+' = '+money(total)+
+      (freeQty>0?' · '+freeQty+' free · Loading '+loadingQty:'')+
+      ' · Paid '+money(paid)+' · Pending '+money(Math.max(0,total-paid)));
+    save(); render();
+    if(back==='report') closeSheet(); else supplierRecentDetail();
+    toast('Refill bill updated · Pending '+money(purchasePayable(p)));
+  });
+}
+/* Company payment Edit — amount/date/method/note. Cash move bhi
+   nayi amount/date/method ke hisaab se khud theek ho jata hai. */
+function supplierPaymentEditForm(id,back){
+  var pay=(S.supplierPayments||[]).find(function(x){return x.id===id;});
+  if(!pay){ toast('Entry not found'); return; }
+  var p=(S.purchases||[]).find(function(x){return x.id===pay.purchaseId;});
+  var others=p?Math.max(0,purchasePaid(p)-num(pay.amount)):0;
+  var maxAmt=p?Math.round((num(p.total)-others)*100)/100:null;
+  var methods=['Cash','Bank Transfer','Cheque'];
+  openSheet('<h2>Edit Company Payment</h2>' +
+    '<div class="sub">'+esc(pay.supplierName||(p?p.supplierName:'')||'Company')+
+    (p?' · Bill '+money(p.total)+' · Pending '+money(purchasePayable(p)):'')+'</div>' +
+    '<form id="supplier-payment-edit-form">' +
+    '<div class="big-input">'+field('Amount (AED) *',
+      '<input name="amount" class="no-step" type="number" step="0.01" min="0" inputmode="decimal" value="'+num(pay.amount)+'" required />')+'</div>' +
+    '<div class="field-row">' +
+      field('Date','<input name="date" type="date" value="'+esc(pay.date||todayStr())+'" />') +
+      field('Method','<select name="method">'+methods.map(function(m){
+        return '<option'+(m===(pay.method||'Cash')?' selected':'')+'>'+m+'</option>'; }).join('')+'</select>') +
+    '</div>' +
+    field('Note','<input name="note" value="'+esc(pay.note||'')+'" placeholder="Optional" />') +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="'+(back==='report'?'closeSheet()':'supplierRecentDetail()')+'">Cancel</button>' +
+    '<button class="btn sale" type="submit">SAVE CHANGES</button></div></form>');
+  document.getElementById('supplier-payment-edit-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    var amount=Math.round(num(d.amount)*100)/100;
+    if(amount<=0){ toast('Enter amount'); return; }
+    if(maxAmt!==null&&amount>maxAmt+0.005){
+      toast('Amount bill se zyada hai — zyada se zyada '+money(maxAmt)); return; }
+    pay.amount=amount;
+    pay.date=d.date||pay.date;
+    pay.method=d.method||'Cash';
+    pay.note=d.note||'';
+    if(p){ pay.supplierId=p.supplierId||''; pay.supplierName=p.supplierName||''; }
+    S.cashMoves=S.cashMoves.filter(function(m){return m.ref!==pay.id;});
+    if(pay.method==='Cash') addCash(pay.date,'out',amount,'Supplier Payment',
+      (pay.supplierName||'Company')+' · '+(p?(p.itemName||'Refill'):'Refill'),pay.id);
+    if(p) p.paidAmount=purchasePaid(p);
+    logAudit('Edited','Company payment',(pay.supplierName||'Company')+' · '+money(amount)+
+      ' · '+pay.method+' · '+fmtDate(pay.date));
+    save(); render();
+    if(back==='report') closeSheet(); else supplierRecentDetail();
+    toast('Payment updated · Payable '+money(companyPayableNow()));
+  });
+}
+/* Purani initial payment edit: pehle usay asal payment record banao
+   (cash move link kar ke), phir wohi edit form kholo. */
+function editLegacySupplierPayment(purchaseId,back){
+  var p=(S.purchases||[]).find(function(x){return x.id===purchaseId;});
+  if(!p) return;
+  var paid=purchaseInitialPaid(p);
+  ensurePurchasePaymentHistory(p);
+  var rec=purchasePaymentRecords(p)[0];
+  if(rec&&paid>0.005&&p.method==='Cash'){
+    var mv=S.cashMoves.find(function(m){
+      return m.category==='Supplier Payment'&&!m.ref&&
+        Math.abs(m.amount-paid)<0.005&&m.date===p.date; });
+    if(mv) mv.ref=rec.id;
+  }
+  if(rec) supplierPaymentEditForm(rec.id,back);
+  else toast('Entry not found');
+}
 function purchasePdf(id,mode){
   var p=S.purchases.find(function(x){return x.id===id;}); if(!p) return;
-  genericPdf('Refill Bill',['Item','Qty','Rate','Amount'],[3,1,1.2,1.4],['left','right','right','right'],
-    [[p.itemName,p.qty,money(p.unitCost),money(p.total)]],
+  genericPdf('Refill Bill',['Item','Qty','Rate','Amount'],[3,1.4,1.2,1.4],['left','right','right','right'],
+    [[p.itemName,purchaseQtyText(p),money(p.unitCost),money(p.total)]],
     [['Bill',money(p.total)],['Paid',money(purchasePaid(p))],
      ['Company Payable (Remaining)',money(purchasePayable(p))]],
     'NahrAlFirdous-Refill-'+p.date+'.pdf',mode,
