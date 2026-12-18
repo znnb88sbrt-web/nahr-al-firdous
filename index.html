@@ -10779,7 +10779,7 @@ function ggDailyPages(d,word){
   var cpnBefore=0,cpnRemain=0,cpnRemainVal=0;
   var cpnRows=d.couponRows.map(function(a){
     var remain=ggCouponsAt(a.cust,d.to);
-    var before=Math.max(0,remain-a.couponUsed+
+    var before=Math.max(0,remain+a.couponUsed-
       sumBy((S.couponSales||[]).filter(function(x){return x.customerId===a.id&&inRange(x.date,d.from,d.to);}),
         function(x){return num(x.paidQty)+num(x.freeQty);}));
     var rate=a.couponUsed>0?a.couponVal/a.couponUsed:0;
@@ -10983,16 +10983,41 @@ function ggCloneSec(sec,no,title,sub){
 function ggMonthlyPages(d,m){
   var st=d.st;
   var daily=ggDailyPages(d,'Period');
-  var secStock=ggCloneSec(daily.pages[1].blocks[0].cols[0][0],'03');
-  var secExp=ggCloneSec(daily.pages[1].blocks[1].cols[0][0],'04','Expenses — Money Spent','Paid by cash in '+m.label);
-  var secOld=ggCloneSec(daily.pages[1].blocks[1].cols[0][1],'06','Old Credit Collected','Customer-wise · cash received in '+m.label);
-  var secSup=ggCloneSec(daily.pages[1].blocks[1].cols[1][0],'05');
-  var secCpnSold=ggCloneSec(daily.pages[1].blocks[1].cols[1][1],'07','Coupons Sold','Customer-wise · cash received in '+m.label);
-  var secTotal=ggCloneSec(daily.pages[2].blocks[0].cols[0][0],'09','Total Sales');
-  var secIn=ggCloneSec(daily.pages[2].blocks[0].cols[1][0],'11');
-  var secOut=ggCloneSec(daily.pages[2].blocks[0].cols[2][0],'12','Money Out — Cash Paid');
-  var cashBlock=ggCloneSec(daily.pages[2].blocks[1].cols[0][0],'14','Cash in Hand — Month End');
-  var secCheck=ggCloneSec(daily.pages[2].blocks[1].cols[1][0],'14');
+  var secStock=ggCloneSec(daily.pages[1].blocks[0].cols[0][0],'06');
+  var secExp=ggCloneSec(daily.pages[1].blocks[1].cols[0][0],'07','Expenses — Money Spent','Paid by cash in '+m.label);
+  var secOld=ggCloneSec(daily.pages[1].blocks[1].cols[0][1],'09','Old Credit Collected','Customer-wise · cash received in '+m.label);
+  var secSup=ggCloneSec(daily.pages[1].blocks[1].cols[1][0],'08');
+  var secCpnSold=ggCloneSec(daily.pages[1].blocks[1].cols[1][1],'10','Coupons Sold','Customer-wise · cash received in '+m.label);
+  var secTotal=ggCloneSec(daily.pages[2].blocks[0].cols[0][0],'12','Total Sales');
+  var secIn=ggCloneSec(daily.pages[2].blocks[0].cols[1][0],'14');
+  var secOut=ggCloneSec(daily.pages[2].blocks[0].cols[2][0],'15','Money Out — Cash Paid');
+  var cashBlock=ggCloneSec(daily.pages[2].blocks[1].cols[0][0],'17','Cash in Hand — Month End');
+  var secCheck=ggCloneSec(daily.pages[2].blocks[1].cols[1][0],'17');
+  /* Page 1 separate like Daily Closing: Cash / Coupon / Credit /
+     Small Bottles each customer-wise, nothing combined. Coupon and
+     Small sections reuse the Daily builders (same data/formulas);
+     Cash is rebuilt here to add the Area column. */
+  var secCoupon=ggCloneSec(daily.pages[0].blocks[0].cols[1][0],'02',
+    'Coupons Used — Full Details',
+    d.couponRows.length+' customer'+(d.couponRows.length===1?'':'s')+' · no cash · '+m.label);
+  secCoupon.head=secCoupon.head.slice(); secCoupon.head[5]='Used This Month';
+  var secSmall=ggCloneSec(daily.pages[0].blocks[0].cols[0][1],'04',
+    'Small Bottles Sold — Separate Account','250 ml only · not in Total / Cash · '+m.label);
+  var cashAmtM=sumBy(d.cashRows,function(a){return a.cashComp;});
+  var cashDelM=sumBy(d.cashRows,function(a){return a.delCash;});
+  var cashEmptyM=sumBy(d.cashRows,function(a){return a.emptyCash;});
+  var secCash=ggSec('01','Cash — Paid This Month',
+    d.cashRows.length+' customer'+(d.cashRows.length===1?'':'s')+' · money received · '+m.label,
+    ggM(cashAmtM),ggPct(cashAmtM,st.statementTotalSaleValue)+' of sales',
+    ['Customer','Area','Bottles','Empty','Rate','Total Cash'],[2,1.2,0.8,0.8,0.8,1.1],
+    ['left','left','right','right','right','right'],
+    d.cashRows.length?d.cashRows.map(function(a){
+      return [a.name,a.area||'—',ggQty(a.delCash),ggQty(a.emptyCash),
+        ggN(a.delCash>0?a.cashComp/a.delCash:0),ggN(a.cashComp)];
+    }):[ggEmptyRow(6,'No cash sales')],
+    ['Total Cash','',ggQty(cashDelM),ggQty(cashEmptyM),
+      ggN(cashDelM>0?cashAmtM/cashDelM:0),'AED '+ggN(cashAmtM)],
+    d.cashRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.cashIds)};}));
   /* --- customer-wise monthly account --- */
   var collBy={};
   (S.collections||[]).filter(function(x){return inRange(x.date||'',d.from,d.to);})
@@ -11021,7 +11046,7 @@ function ggMonthlyPages(d,m){
     return [a.name,a.area||'—',String(a.del),String(a.empty),ggN(a.cashComp),
       ggN(a.couponVal),ggN(a.credit),ggN(prev),ggN(coll),ggN(now)];
   });
-  var sec01=ggSec('01','Customer-Wise Monthly Account',
+  var sec01=ggSec('05','Customer-Wise Monthly Account — Summary',
     rowsAgg.length+' customers · '+m.label+' · Balance Now = Previous + Credit Taken - Collected',
     ggM(st.statementTotalSaleValue),st.bottlesDelivered+' bottles delivered',
     ['Customer','Area','Bottles Del.','Empty Ret.','Cash Paid','Coupons Used','Credit Taken','Prev. Balance','Collected','Balance Now'],
@@ -11067,7 +11092,7 @@ function ggMonthlyPages(d,m){
       ggN(a.rateQty>0?a.rateSum/a.rateQty:0),ggN(prev),ggN(a.credit),
       ggN(coll),ggN(now)];
   });
-  var secCredit=ggSec('02','Credit Customers — Pay Later — Full Details',
+  var secCredit=ggSec('03','Credit Customers — Pay Later — Full Details',
     creditAgg.length+' customer'+(creditAgg.length===1?'':'s')+
       ' · credit this month '+ggM(mcCredit)+' · collect later',
     ggM(mcNow),'total credit now',
@@ -11110,7 +11135,7 @@ function ggMonthlyPages(d,m){
   });
   var avgCpnRate=st.couponUsedCount>0?st.couponUsedValue/st.couponUsedCount:0;
   cpnRemainVal=cpnRemainQty*avgCpnRate;
-  var sec07=ggSec('08','Outstanding at Month End','Credit to collect and coupons with customers',
+  var sec07=ggSec('11','Outstanding at Month End','Credit to collect and coupons with customers',
     ggM(oldStill+st.creditBottle),'credit outstanding',
     ['Item','Qty','Amount'],[3,1.2,1.2],['left','right','right'],
     [['Old Credit Still Owed','—',ggN(oldStill)],
@@ -11127,7 +11152,7 @@ function ggMonthlyPages(d,m){
     var w=weeks[dn<=7?0:dn<=14?1:dn<=21?2:3];
     w.bottles+=day.bottlesDelivered; w.amount+=day.statementTotalSaleValue; w.days++;
   });
-  var sec09=ggSec('10','Week-Wise Sales',m.days.length+' days',ggM(st.statementTotalSaleValue),'',
+  var sec09=ggSec('13','Week-Wise Sales',m.days.length+' days',ggM(st.statementTotalSaleValue),'',
     ['Week','Bottles','Total'],[2.2,1,1.2],['left','right','right'],
     weeks.filter(function(w){return w.days>0;}).map(function(w){
       return [w.label+' ('+w.days+' days)',String(w.bottles),ggN(w.amount)];
@@ -11142,7 +11167,7 @@ function ggMonthlyPages(d,m){
     areaMap[area].amount+=a.cashComp+a.couponVal+a.credit;
   });
   areaOrder.sort(function(x,y){return y.amount-x.amount;});
-  var sec12=ggSec('13','Area-Wise Sales','Bottles and amount by area',
+  var sec12=ggSec('16','Area-Wise Sales','Bottles and amount by area',
     ggM(st.statementTotalSaleValue),'',
     ['Area','Bottles','Amount'],[2.4,1,1.2],['left','right','right'],
     areaOrder.length?areaOrder.map(function(a){
@@ -11151,13 +11176,13 @@ function ggMonthlyPages(d,m){
     ['Total',String(st.bottlesDelivered),'AED '+ggN(st.statementTotalSaleValue)],null);
   var emptyBack=st.flow.emptyReturnedTotal;
   return {pages:[
-    {label:'Page 1 — Customer-Wise Monthly Account',
+    {label:'Page 1 — Cash, Coupons & Credit Separate',
      kpis:[
        {k:'Total Sales — '+m.label,v:'<small>AED</small> '+ggN(st.statementTotalSaleValue),s:m.days.length+' days · 5-gallon only'},
        {k:'5-Gallon Delivered',v:st.bottlesDelivered+' <small>bottles</small>',s:emptyBack+' empty returned'},
        {k:'5-Gallon Average Rate',v:'<small>AED</small> '+ggN(st.averageRate),s:ggN(st.statementTotalSaleValue)+' / '+st.bottlesDelivered+' bottles'},
        {k:'Cash in Hand (Page 3)',v:'<small>AED</small> '+ggN(st.statementCashInHand),s:'Cash check: not counted'}],
-     blocks:[{widths:[1],cols:[[sec01]]},{widths:[1],cols:[[secCredit]]}],kpiRow2:kpiRow2},
+     blocks:[{cls:'gg-c2',widths:[0.38,0.62],cols:[[secCash,secSmall],[secCoupon,secCredit]]},{widths:[1],cols:[[sec01]]}]},
     {label:'Page 2 — Loading, Expenses & Supplier',
      kpis:[
        {k:'Full Bottles Left',v:d.stock.fullLeft+' <small>bottles</small>',s:'Month-end stock'},
@@ -11845,7 +11870,7 @@ function ggArmReturn(which){
     btn.addEventListener('click',function(){ ggReturn=which; });
   });
 }
-function ggWhatsAppLines(title,periodLabel,d,extraLines){
+function ggWhatsAppLines(title,periodLabel,d,extraLines,separateCustomers){
   var st=d.st;
   /* Credit customers by name, like the report section — previous
      credit + credit in period - collected = total now. */
@@ -11880,11 +11905,29 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines){
           ' = Now '+money(a.now);
       }))
     : ['Credit Customers: none'];
+  var waSeparateLines=[];
+  if(separateCustomers){
+    waSeparateLines.push(d.cashRows.length?'Cash Customers ('+d.cashRows.length+') — Paid:':'Cash Customers: none');
+    d.cashRows.forEach(function(a){
+      waSeparateLines.push('- '+a.name+(a.area?' ('+a.area+')':'')+': '+ggQty(a.delCash)+
+        ' bottles · Empty '+ggQty(a.emptyCash)+' · Cash '+money(a.cashComp));
+    });
+    waSeparateLines.push(d.couponRows.length?'Coupon Customers ('+d.couponRows.length+') — Coupons Used:':'Coupon Customers: none');
+    d.couponRows.forEach(function(a){
+      var remain=ggCouponsAt(a.cust,d.to);
+      var before=Math.max(0,remain+a.couponUsed-
+        sumBy((S.couponSales||[]).filter(function(x){return x.customerId===a.id&&inRange(x.date,d.from,d.to);}),
+          function(x){return num(x.paidQty)+num(x.freeQty);}));
+      waSeparateLines.push('- '+a.name+(a.area?' ('+a.area+')':'')+': Before '+before+
+        ' · Used '+a.couponUsed+' · Remaining '+remain+' · Value '+money(a.couponVal));
+    });
+  }
   var lines=['*'+(S.settings.business||'Nahr Al Firdous')+' — '+title+'*',periodLabel,'',
     'Total Sales: '+money(st.statementTotalSaleValue)+' · '+st.bottlesDelivered+' bottles · Avg '+money(st.averageRate),
     'Cash Sales: '+money(st.saleCashPart),
     'Coupons Used: '+st.couponUsedCount+' · '+money(st.couponUsedValue),
     'Credit Sales: '+money(st.creditBottle)]
+    .concat(waSeparateLines)
     .concat(waCreditLines)
     .concat([
     'Small Bottles (Separate): '+d.smallQty+' · '+money(d.smallAmount),
@@ -12115,7 +12158,7 @@ function monthlyAccountWhatsAppHref(){
   var extra=bt&&bt.target?['Bottle Target: '+fmtCount(bt.done)+' / '+fmtCount(bt.target)+' ('+bt.pct+'%) · '+
     (bt.left?fmtCount(bt.left)+' left · '+fmtCount(bt.perDay)+'/day needed':'Complete ✓')]:[];
   return 'https://wa.me/?text='+encodeURIComponent(
-    ggWhatsAppLines('Monthly Closing Report',m.label,d,extra).join('\n'));
+    ggWhatsAppLines('Monthly Closing Report',m.label,d,extra,true).join('\n'));
 }
 function monthlyAccountPdf(mode){
   var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7));
