@@ -7392,6 +7392,26 @@ html[data-theme="dark"] .dgrp-cond.ret{background:#16283F;color:#8FC1F5}
   .dgrp-detail-btn{font-size:11px;padding:5px 8px}
   .dgrp-ava{width:38px;height:38px}
 }
+/* Bill Design 6 · Bottom Band: Credit laal, Paid hara, Part narangi */
+.bill6{background:#FFFCF4;border:1px solid var(--line);border-radius:14px;box-shadow:0 4px 14px rgba(4,61,43,.07);margin-bottom:8px;overflow:hidden}
+.bill6-main{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 12px 9px}
+.bill6-main .t{font-weight:800;font-size:15px;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
+.bill6-main .m{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
+.bill6-amt{flex:none;text-align:right}
+.bill6-amt .k{font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
+.bill6-amt .v{font-size:16px;font-weight:800;color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums}
+.bill6-band{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 12px;color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.02em}
+.bill6-band.paid{background:linear-gradient(90deg,#1E9E4A,#157A38)}
+.bill6-band.credit{background:linear-gradient(90deg,#D63A2F,#B3261E)}
+.bill6-band.part{background:linear-gradient(90deg,#E8871E,#D96F06)}
+.bill6-band .st{flex:1;min-width:0;overflow-wrap:anywhere}
+.bill6-edit{flex:none;background:rgba(255,255,255,.22);border:1px solid rgba(255,255,255,.65);color:#fff;border-radius:99px;padding:4px 13px;font-size:12px;font-weight:800;min-height:30px;cursor:pointer}
+.bill6-edit:active{background:rgba(255,255,255,.38)}
+.bill6-actions{display:flex;gap:6px;padding:8px 10px;background:var(--card)}
+.bill6-actions .btn{flex:1;min-height:36px;font-size:12px;font-weight:800;padding:6px 4px;border-radius:10px;white-space:nowrap}
+html[data-theme="dark"] .bill6{background:#122B23;border-color:#24503F}
+html[data-theme="dark"] .bill6-main .t,html[data-theme="dark"] .bill6-amt .v{color:#EAF4EE}
+html[data-theme="dark"] .bill6-actions{background:#0E2A26}
 </style>
 </head>
 <body>
@@ -12913,19 +12933,43 @@ function targetRow(label,done,target,cls){
   var pct=target?Math.min(100,Math.round(done/target*100)):0;
   return '<div style="margin-bottom:9px"><div class="row-between"><span class="small bold">'+label+'</span><span class="small muted">'+moneyShort(done)+' / '+moneyShort(target)+' · '+pct+'%</span></div><div class="progress '+cls+'"><i style="width:'+pct+'%"></i></div></div>';
 }
+/* Bill Design 6 · Bottom Band: Credit laal, Paid hara, Part Paid narangi.
+   Status bill ke payment components se: cash/other paid + advance used
+   + coupon value = paid hissa, balanceDue = credit hissa. */
+function bill6Status(s){
+  var total=Math.max(0,num(s.total)), due=Math.max(0,num(s.balanceDue));
+  var coupon=num(s.couponUsed)*num(s.rate), advance=num(s.advanceUsed);
+  var paidCash=Math.min(Math.max(0,num(s.paid)),total);
+  var paidPart=Math.min(total,paidCash+advance+coupon);
+  if(due<=0.005){
+    var label='✓ PAID';
+    if(coupon>0.005&&paidCash<=0.005&&advance<=0.005) label='✓ PAID (COUPON)';
+    else if(coupon>0.005) label='✓ PAID · Coupon '+money(coupon);
+    else if(advance>0.005&&paidCash<=0.005) label='✓ PAID (ADVANCE)';
+    return {cls:'paid',label:label+' · Due '+money(0)};
+  }
+  if(paidPart>0.005) return {cls:'part',label:'◐ PART PAID · Due '+money(due)};
+  return {cls:'credit',label:'! CREDIT · Due '+money(due)};
+}
+function bill6Card(s,extraActions){
+  var c=custById(s.customerId), st=bill6Status(s);
+  return '<div class="bill6"><div class="bill6-main"><div style="min-width:0">' +
+    '<div class="t">'+esc(c?c.name:'Customer')+'</div>' +
+    '<div class="m">'+fmtDate(s.date)+' · Bill #'+s.no+' · Full '+s.qty+' · Empty '+s.emptyReturned+'</div></div>' +
+    '<div class="bill6-amt"><div class="k">TOTAL</div><div class="v">'+money(s.total)+'</div></div></div>' +
+    '<div class="bill6-band '+st.cls+'"><span class="st">'+esc(st.label)+'</span>' +
+    '<button type="button" class="bill6-edit" aria-label="Edit bill '+s.no+'" ' +
+    'onclick="event.stopPropagation();editSaleForm(\''+s.id+'\')">✎ Edit</button></div>' +
+    (extraActions||'') + '</div>';
+}
 function saleRow(s){
   var c=custById(s.customerId);
-  return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-    '<div class="meta">Bill #'+s.no+' · '+fmtDate(s.date)+' · '+s.qty+' full · '+s.emptyReturned+' empty returned · '+esc(s.payMode)+'</div></div>' +
-    '<div class="bal '+(s.balanceDue>0?'':'ok')+'">'+money(s.total)+(s.balanceDue>0?'<div class="small">Due '+money(s.balanceDue)+'</div>':'')+'</div></div>' +
-    '<div class="actions sale-row-actions"><button class="btn ghost" onclick="showInvoice(\''+s.id+'\')">Invoice</button>' +
-    '<button class="btn blue cp-del" onclick="editSaleForm(\''+s.id+'\')" aria-label="Edit sale bill '+s.no+'">'+icon('edit')+'Edit Sale</button>' +
-    '<button class="btn danger cp-del" onclick="deleteRecord(\'sale\',\''+s.id+'\')" aria-label="Delete sale bill '+s.no+'">'+icon('trash')+'Delete Sale</button>' +
+  var actions='<div class="bill6-actions">' +
+    '<button class="btn ghost" onclick="showInvoice(\''+s.id+'\')">Invoice</button>' +
+    '<button class="btn danger" onclick="deleteRecord(\'sale\',\''+s.id+'\')" aria-label="Delete sale bill '+s.no+'">'+icon('trash')+'Delete</button>' +
     (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,invoiceText(s))+'">WhatsApp</a>':'') +
-    '</div>' +
-    '<details class="more-fields" style="margin:8px 0 0"><summary>More</summary><div class="actions">' +
-    '<button class="btn magenta" onclick="invoicePdf(\''+s.id+'\',\'download\')">PDF</button>' +
-    '</div></details></div>';
+    '<button class="btn magenta" onclick="invoicePdf(\''+s.id+'\',\'download\')">PDF</button></div>';
+  return bill6Card(s,actions);
 }
 
 /* ================= home ================= */
@@ -17282,6 +17326,7 @@ function reportData(type){
   if(type==='sales'){
     var rows=S.sales.filter(function(s){return inRange(s.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
     return {title:'Sales Report',range:r,head:['Date','Bill','Customer','Full','Empty','Total','Due'],
+      saleIds:rows.map(function(s){return s.id;}),
       rows:rows.map(function(s){var c=custById(s.customerId);return [fmtDate(s.date),'#'+s.no,c?c.name:'',s.qty,s.emptyReturned,money(s.total),money(s.balanceDue)];}),
       totals:(function(){ var dc=dailyClosingStats();
         var paidBill=function(x){return Math.min(Math.max(0,x.paid||0),Math.max(0,x.total||0));};
@@ -18093,7 +18138,12 @@ function reportsHtml(){
     '</div>' +
     '<div class="section-title">Details</div>' +
     (data.rows.length
-      ? data.rows.map(function(row){ return reportRowHtml(data.head,row); }).join('')
+      ? (reportFilter.type==='sales'&&data.saleIds
+          ? data.saleIds.map(function(id){
+              var s=S.sales.find(function(x){return x.id===id;});
+              return s?bill6Card(s):'';
+            }).join('')
+          : data.rows.map(function(row){ return reportRowHtml(data.head,row); }).join(''))
       : '<div class="empty"><div class="big">Nothing here for this date</div>'+esc(data.range.label||'')+
         '<br><button type="button" class="btn magenta" onclick="setDatePreset(\'today\');render()">Show Today</button></div>') +
     '</div>';
