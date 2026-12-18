@@ -7694,6 +7694,168 @@ function applyOneTimeOldLoadingDelete(){
   oldLoadingJustDeleted=true;
   return true;
 }
+/* ================= MANUAL Delete Old Loading =================
+   Owner asked for a manual option (19 Dec 2026: "ap mujay delete
+   ka option dedo may purana load delete krdo") because the
+   one-time auto-delete did not run on his phone (cache/sync).
+   This sheet always works by hand: every refill/loading entry is
+   listed with its own Delete button, plus one bulk button that
+   deletes everything except the 17 Dec 2026 179 paid + 2 free
+   loading and then fixes Opening Full Stock so the month report
+   reads Start Stock 0 + Loaded - Delivered = Full Left.
+   Delete uses deletePurchaseEntryInternal, exactly like the
+   existing Delete Entry button: full stock, Company Payable,
+   supplier payments and their cash entries are all reversed. */
+function manualLoadingEntries(){
+  return (S.purchases||[]).filter(isRefillPurchase).slice()
+    .sort(function(a,b){
+      if(a.date!==b.date) return a.date<b.date?1:-1;
+      return num(b.qty)-num(a.qty);
+    });
+}
+function manualLoadingPreview(){
+  var keep=findKeepLoadingEntries();
+  var keepIds=keep?keep.map(function(p){return p.id;}):[];
+  var remove=keep?(S.purchases||[]).filter(function(p){
+    return isRefillPurchase(p)&&keepIds.indexOf(p.id)<0; }):[];
+  var monthKey=keep?String(keep[0].date||'').slice(0,7):todayStr().slice(0,7);
+  if(!/^\d{4}-\d{2}$/.test(monthKey)) monthKey=todayStr().slice(0,7);
+  var from=monthKey+'-01';
+  var last=new Date(parseInt(monthKey.slice(0,4),10),
+    parseInt(monthKey.slice(5,7),10),0).getDate();
+  var monthEnd=monthKey+'-'+String(last).padStart(2,'0');
+  var to=(monthKey===todayStr().slice(0,7))?todayStr():monthEnd;
+  var d=ggReportData(from,to);
+  var loadedNow=d.stock.loaded, delivered=d.stock.delivered;
+  var removedInMonth=sumBy(remove.filter(function(p){
+    return inRange(p.date||'',from,to); }),
+    function(p){return num(p.qty);});
+  var loadedAfter=loadedNow-removedInMonth;
+  var fullAfter=loadedAfter-delivered;
+  var fullSim=ggFullLeftAt(to)-sumBy(remove.filter(function(p){
+    return p.addsStock; }),function(p){return num(p.qty);});
+  var openingAfter=Math.max(0,Math.round(
+    openingFullStock()+(fullAfter-fullSim)));
+  return {keep:keep,keepIds:keepIds,remove:remove,monthKey:monthKey,
+    from:from,to:to,loadedNow:loadedNow,delivered:delivered,
+    loadedAfter:loadedAfter,fullAfter:fullAfter,
+    openingAfter:openingAfter,
+    removedQty:sumBy(remove,function(p){return num(p.qty);}),
+    removedBill:sumBy(remove,function(p){return num(p.total);})};
+}
+function deleteOldLoadingSheet(){
+  var pv=manualLoadingPreview();
+  var list=manualLoadingEntries();
+  var rows=list.length?list.map(function(p){
+    var isKeep=pv.keepIds.indexOf(p.id)>=0;
+    var paid=purchasePaid(p), due=purchasePayable(p);
+    return '<div style="border:1px solid '+(isKeep?'#1E7A46':'var(--line)')+
+      ';border-radius:12px;padding:10px 12px;margin-bottom:8px">' +
+      '<div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">' +
+      '<div style="min-width:0"><b>'+esc(p.supplierName||'Company')+'</b>' +
+      (isKeep?' <span style="background:#1E7A46;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700">KEEP</span>':'') +
+      '<div class="small muted">'+fmtDate(p.date)+' · '+purchaseQtyText(p)+
+      ' · Rate '+money(p.unitCost)+'</div>' +
+      '<div class="small">Bill <b>'+money(p.total)+'</b> · Paid <b>'+money(paid)+
+      '</b> · '+(due>0.005?'<span style="color:#B3261E;font-weight:700">Pending '+money(due)+'</span>'
+        :'<span style="color:#1E7A46;font-weight:700">Clear</span>')+'</div></div>' +
+      '<button type="button" class="btn danger small" style="flex:none" ' +
+      'onclick="deleteOneLoadingEntry(\''+p.id+'\')">Delete</button>' +
+      '</div></div>';
+  }).join('')
+  : '<div class="empty"><div class="big">No loading entries</div>'+
+    'There is no refill / loading entry in the app.</div>';
+  var bulk=pv.keep
+    ? '<button type="button" class="btn block" style="background:#B3261E;color:#fff;min-height:52px;font-weight:800" ' +
+      'onclick="confirmDeleteAllOldLoading()">Delete All Except 179 + 2 (17 Dec)</button>' +
+      '<div class="small" style="margin:8px 0 12px;line-height:1.5">' +
+      'Only 17 Dec 179 paid + 2 free will remain. Stock and supplier balance will change.<br>' +
+      '<b>After delete: Start 0, Loaded '+pv.loadedAfter+', Full Left '+pv.fullAfter+'</b>' +
+      ' (Delivered '+pv.delivered+', Opening Full Stock '+pv.openingAfter+').<br>' +
+      pv.remove.length+' old entr'+(pv.remove.length===1?'y':'ies')+' · '+
+      pv.removedQty+' bottles · Bill '+money(pv.removedBill)+' will be deleted.</div>'
+    : '<div style="background:#FDECEA;color:#8B1E14;border-radius:10px;padding:10px 12px;margin-bottom:12px;font-size:13px;line-height:1.5">' +
+      '<b>17 Dec 179 + 2 entry was not found</b>, so the bulk delete button is off. ' +
+      'You can still delete any entry below with its Delete button.</div>';
+  openSheet('<h2>Delete Old Loading</h2>' +
+    '<div class="sub">Delete old refill / loading entries yourself. '+
+    'This cannot be undone.</div>' + bulk + rows +
+    '<button type="button" class="btn ghost block" style="margin-top:6px;min-height:50px" '+
+    'onclick="closeSheet()">Close</button>');
+}
+function manualLoadingConfirm(title,msg,yesLabel,fn){
+  pendingConfirm=fn;
+  openSheet('<h2>'+esc(title)+'</h2><div class="sub">'+esc(msg)+'</div>' +
+    '<div class="actions">' +
+    '<button type="button" class="btn ghost" onclick="deleteOldLoadingSheet()">No, Keep</button>' +
+    '<button type="button" class="btn skip" style="background:#B3261E;color:#fff" '+
+    'onclick="doConfirmAction()">'+esc(yesLabel)+'</button></div>');
+}
+function deleteOneLoadingEntry(id){
+  var p=(S.purchases||[]).find(function(x){return x.id===id;});
+  if(!p){ toast('Entry not found'); return; }
+  manualLoadingConfirm('Delete this loading entry?',
+    (p.supplierName||'Company')+' · '+fmtDate(p.date)+' · '+
+    purchaseQtyText(p)+' · Bill '+money(p.total)+' · Paid '+
+    money(purchasePaid(p))+' · Pending '+money(purchasePayable(p))+
+    '. Full bottles, Company Payable and payment cash will all be reversed. This cannot be undone.',
+    'Yes, Delete',function(){
+      var rec=(S.purchases||[]).find(function(x){return x.id===id;});
+      if(!rec) return;
+      deletePurchaseEntryInternal(rec);
+      logAudit('Deleted','Old loading (manual)',
+        fmtDate(rec.date)+' · '+purchaseQtyText(rec)+' · Bill '+money(rec.total));
+      save(); render();
+      toast('Loading entry deleted');
+      deleteOldLoadingSheet();
+    });
+}
+function confirmDeleteAllOldLoading(){
+  var pv=manualLoadingPreview();
+  if(!pv.keep){ toast('17 Dec 179 + 2 entry was not found'); return; }
+  manualLoadingConfirm('Delete all old loading?',
+    'Only 17 Dec 179 paid + 2 free will remain. '+
+    pv.remove.length+' old entries, '+pv.removedQty+' bottles, Bill '+
+    money(pv.removedBill)+' will be deleted. Stock and supplier balance will change. '+
+    'After delete: Start 0, Loaded '+pv.loadedAfter+', Full Left '+pv.fullAfter+
+    '. This cannot be undone.',
+    'Yes, Delete All',function(){
+      var cur=manualLoadingPreview();
+      if(!cur.keep){ toast('17 Dec 179 + 2 entry was not found'); return; }
+      var openingBefore=openingFullStock();
+      var fullBefore=num(S.stock&&S.stock.full);
+      cur.remove.forEach(deletePurchaseEntryInternal);
+      /* Fix Opening Full Stock so Start Stock is 0 this month:
+         Full Left target = Loaded - Delivered, report balances. */
+      var d=ggReportData(cur.from,cur.to);
+      var target=d.stock.loaded-d.stock.delivered;
+      var delta=target-ggFullLeftAt(cur.to);
+      applyOpeningFullStock(openingFullStock()+delta);
+      if(S.settings){
+        S.settings.autoDeleteOldLoading20261219v2=
+          S.settings.autoDeleteOldLoading20261219v2||new Date().toISOString();
+        S.settings.autoFixStock132_20261219=new Date().toISOString();
+      }
+      logAudit('Deleted','Old loading (manual bulk)',
+        cur.remove.length+' old loading entries deleted · '+cur.removedQty+
+        ' bottles · Bill '+money(cur.removedBill)+
+        ' · Only the 17 Dec 2026 179 + 2 loading was kept'+
+        ' · Opening Full Stock '+openingBefore+' -> '+openingFullStock()+
+        ' · Full Left '+fullBefore+' -> '+num(S.stock&&S.stock.full)+' bottles');
+      save();
+      /* Force cleaned state online, never pull old loading back. */
+      try{
+        var m=syncMeta(); m.dirty=true;
+        if(m.baseVersion>0) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
+        m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+        if(typeof scheduleSync==='function') scheduleSync();
+      }catch(e){}
+      render();
+      toast('Old loading deleted — Loaded is now '+d.stock.loaded+
+        ', Full Left '+target);
+      deleteOldLoadingSheet();
+    });
+}
 function hashPw(p){ var h=5381; for(var i=0;i<p.length;i++){ h=((h<<5)+h+p.charCodeAt(i))>>>0; } return 'h'+h.toString(36); }
 
 /* ================= helpers ================= */
@@ -10971,7 +11133,8 @@ function ggSectionHtml(sec){
       cell(s.delivered,'Delivered')+'<span class="op">=</span>'+
       cell(s.fullLeft,s.fullLeft+' Full Left · '+s.emptyBack+' Empty Back',true)+
       '</div>'+stockNote+
-      '<div style="margin-top:8px"><button type="button" class="btn ghost small" onclick="openingStockForm()">Set Opening Stock'+(s.opening>0?' · '+s.opening:'')+'</button></div></div>';
+      '<div style="margin-top:8px;display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn ghost small" onclick="openingStockForm()">Set Opening Stock'+(s.opening>0?' · '+s.opening:'')+'</button>' +
+      '<button type="button" class="btn ghost small" style="border:2px solid #B3261E;color:#B3261E;font-weight:800" onclick="deleteOldLoadingSheet()">Delete Old Loading</button></div></div>';
   }
   if(sec.type==='cashblock'){
     return '<div class="gg-cashblock"><div class="k">'+esc(sec.no)+' · '+esc(sec.title)+'</div>'+
@@ -22219,7 +22382,8 @@ function suppliersHtml(){
           '" onchange="refillPeriod.to=this.value;refillPeriod.mode=\'range\';render()" /></label></div></div>'
       : '') +
     '';
-  var dateWise='<div class="sup6-refill-head"><span class="t">Refill Data</span>' +
+  var dateWise='<button type="button" class="btn ghost block" style="border:2px solid #B3261E;color:#B3261E;font-weight:800;min-height:50px;margin-bottom:10px" onclick="deleteOldLoadingSheet()">Delete Old Loading</button>' +
+    '<div class="sup6-refill-head"><span class="t">Refill Data</span>' +
     '<button type="button" class="sup6-refill-pdf" onclick="refillDateWisePdf(\'download\')" ' +
     'aria-label="Refill PDF, '+esc(sel.label)+'">Refill PDF</button></div>' +
     dateBar +
