@@ -8508,6 +8508,44 @@ html[data-theme="dark"] .mprof-x-bar{background:#24503F}
   .mprof-all-cell.gold .v{font-size:17px}
   .mprof-card .bd{padding:7px 7px 8px}
 }
+
+/* Both Areas shared-expense card: total shown BEFORE split in
+   Monthly Profit, Profit Details, Area Profit, Area Sale and
+   Expenses, with Sajja / Sharjah share below it. */
+.both-areas-card{display:block;width:100%;margin-top:9px;padding:10px 11px 11px;
+  background:#FFF9EA;border:1.5px solid #E3C565;border-radius:15px;
+  box-shadow:0 4px 14px rgba(4,61,43,.07);color:var(--ink);text-align:left;font:inherit}
+button.both-areas-card{cursor:pointer}
+button.both-areas-card.active{outline:3px solid var(--gold);outline-offset:1px}
+button.both-areas-card:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.both-areas-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.both-areas-head .t{display:block;font-size:13px;font-weight:900;letter-spacing:.06em;
+  text-transform:uppercase;color:#7A5A00;line-height:1.25}
+.both-areas-head .s{display:block;margin-top:2px;font-size:11px;font-weight:700;
+  color:var(--muted);line-height:1.3}
+.both-areas-total{flex:none;text-align:right}
+.both-areas-total small{display:block;font-size:8.5px;font-weight:900;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--muted)}
+.both-areas-total b{display:block;font-size:21px;font-weight:900;color:#C62828;
+  line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.both-areas-split{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:9px}
+.both-areas-share{background:#FDFBF4;border:1px solid var(--line);border-radius:11px;
+  padding:7px 8px;text-align:center;min-width:0}
+.both-areas-share .k{display:block;font-size:9px;font-weight:900;letter-spacing:.05em;
+  text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.both-areas-share .v{display:block;font-size:15.5px;font-weight:900;color:#C62828;
+  line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.both-areas-share .b{display:block;font-size:10px;font-weight:700;color:var(--muted);
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.both-areas-note{margin-top:7px;font-size:10.5px;font-weight:700;color:#8A6508;
+  line-height:1.35;text-align:center}
+.both-areas-tap{display:block;margin-top:6px;font-size:11px;font-weight:900;
+  color:#A67C00;text-align:center}
+html[data-theme="dark"] .both-areas-card{background:#2A2412;border-color:#6B5322}
+html[data-theme="dark"] .both-areas-share{background:var(--card)}
+html[data-theme="dark"] .both-areas-total b,html[data-theme="dark"] .both-areas-share .v{color:#FF9A8A}
+html[data-theme="dark"] .both-areas-head .t,html[data-theme="dark"] .both-areas-note{color:#E3C565}
+@media(max-width:380px){.both-areas-total b{font-size:18px}.both-areas-share .v{font-size:14px}}
 </style>
 </head>
 <body>
@@ -13601,6 +13639,12 @@ function profitReportRows(p){
   if(Math.abs(p.smb.profit)>0.005||p.smb.soldQty)
     rows.push(['+ Small Bottles Profit',money(p.smb.profit)]);
   if(p.charges>0.005) rows.push(['+ Charges & Service','+ '+money(p.charges)]);
+  var apRows=areaProfitStats();
+  rows.push(['Sajja Expenses',money(apRows.expenseStats.byArea.Sajja.amount)],
+    ['Sharjah Expenses',money(apRows.expenseStats.byArea.Sharjah.amount)],
+    ['Both Areas (Shared) Total Before Split',money(apRows.both.amount)],
+    ['Both Share - Sajja',money(bothAreasPick(apRows,'Sajja').bothShare)],
+    ['Both Share - Sharjah',money(bothAreasPick(apRows,'Sharjah').bothShare)]);
   rows.push(['Net '+(p.netProfit<0?'Loss':'Profit'),money(p.netProfit)],
     ['★ Profit Per Bottle ('+money(p.bottleProfit)+' ÷ '+st.bottlesDelivered+' bottles)',
       money(p.perBottle)],
@@ -13674,15 +13718,15 @@ function monthlyProfitHtml(){
         Math.max(0,Math.min(100,share)).toFixed(1)+'%"></i></div>' +
       '<div class="mprof-sale">Sale '+money(g.total)+'</div>' +
       '<div class="mprof-avg">Avg '+money(g.avgRate)+' / bottle</div>' +
-      '<div class="mprof-row"><span>Expenses</span><b>\u2212'+n2(g.expense)+'</b></div>' +
+      '<div class="mprof-row"><span>Direct Expenses</span><b>\u2212'+n2(g.directExpense||0)+'</b></div>' +
+      '<div class="mprof-row"><span>Both Share</span><b>\u2212'+n2(g.bothShare||0)+'</b></div>' +
+      '<div class="mprof-row"><span>Total Expenses</span><b>\u2212'+n2(g.expense)+'</b></div>' +
       '<div class="mprof-row"><span>Refill Share</span><b>\u2212'+n2(g.refillShare)+'</b></div>' +
       '<div class="mprof-net"><div class="k">NET '+(g.profit<0?'LOSS':'PROFIT')+'</div>' +
       '<div class="v'+(g.profit<0?' neg':'')+'">'+money(g.profit)+'</div></div>' +
       '<div class="mprof-ppb2">\u2605 Profit / Bottle '+money(g.perBottle)+'</div>' +
       '</div></div>';
   }
-  var bothShared=m.sajja.bothShare+m.sharjah.bothShare+
-    sumBy(m.others,function(g){return g.bothShare||0;});
   var allSub='Sajja '+n2(m.sajja.profit)+' + Sharjah '+n2(m.sharjah.profit)+
     m.others.map(function(g){return ' + '+g.name+' '+n2(g.profit);}).join('');
   return '<section class="mprof" aria-label="Monthly Profit, '+esc(m.label)+
@@ -13713,6 +13757,7 @@ function monthlyProfitHtml(){
     '<div class="mprof-sec"><span class="t">Area-wise Profit</span>' +
     '<span class="b">'+fmtCount(ap.bottles)+' bottles</span></div>' +
     '<div class="mprof-grid">'+card(m.sajja,false)+card(m.sharjah,true)+'</div>' +
+    bothAreasCardHtml(ap) +
     m.others.map(function(g){
       return '<div class="mprof-other"><span>'+esc(g.name)+' \u00b7 '+
         fmtCount(g.bottles)+' bottles \u00b7 Sale '+money(g.total)+'</span>' +
@@ -13733,11 +13778,6 @@ function monthlyProfitHtml(){
       money(ap.netProfit)+' \u00f7 '+fmtCount(ap.bottles)+' bottles</div>' +
     '</div>' +
     monthlyProfitExtrasHtml(m) +
-    (bothShared>0.005
-      ? '<p class="mprof-note">Both-area shared expenses ('+
-        money(ap.expenseStats.byArea.Both.amount)+
-        ') and refill are split by bottles and included above.</p>'
-      : '') +
     '<div class="mprof-send">' +
     '<button type="button" class="btn magenta pdf" ' +
       'onclick="monthlyProfitPdf(\'download\')">'+icon('pdf')+'Monthly PDF</button>' +
@@ -13898,7 +13938,9 @@ function monthlyProfitPdf(mode){
      ['Refill Cost','- '+money(ap.refillCost)],
      ['Sajja Expenses',money(ap.expenseStats.byArea.Sajja.amount)],
      ['Sharjah Expenses',money(ap.expenseStats.byArea.Sharjah.amount)],
-     ['Both Areas (Shared)',money(ap.expenseStats.byArea.Both.amount)],
+     ['Both Areas (Shared) Total Before Split',money(ap.both.amount)],
+     ['Both Share - Sajja',money(bothAreasPick(ap,'Sajja').bothShare)],
+     ['Both Share - Sharjah',money(bothAreasPick(ap,'Sharjah').bothShare)],
      ['Total Expenses','- '+money(ap.expensesTotal)],
      ['Total Net '+(ap.netProfit<0?'Loss':'Profit'),money(ap.netProfit)],
      ['Total Bottles',fmtCount(ap.bottles)],
@@ -13939,6 +13981,7 @@ function monthlyProfitWhatsAppHref(){
       ' \u00b7 Refill Share -'+money(g.refillShare)+
       ' \u00b7 *Profit '+money(g.profit)+'* \u00b7 '+money(g.perBottle)+' / bottle');
   });
+  lines.push('',bothAreasText(ap));
   lines.push('','All Areas: Total Net '+(ap.netProfit<0?'Loss':'Profit')+' '+
     money(ap.netProfit)+' \u00b7 Total Bottles '+fmtCount(ap.bottles)+
     ' \u00b7 \u2605 Combined Profit Per Bottle '+money(ap.perBottle));
@@ -13997,6 +14040,7 @@ function showProfitReport(){
             ? 'Payable '+money(st.supplierPayableNow)
             : 'Payable Clear ✓')+'</span></div>' +
     '</div>' +
+    bothAreasCardHtml(areaProfitStats()) +
     '<div class="pr-exp"><span><span class="t">− Expenses</span> ' +
       '<span class="s">'+st.expensesCount+(st.expensesCount===1?' expense':' expenses')+'</span></span>' +
       '<span class="a">− '+money(st.expensesTotal)+'</span></div>' +
@@ -20088,6 +20132,11 @@ function reportData(type){
       head:['Area','Bottles','Sales','Avg Rate','Refill Share','Expenses','Net Profit','Profit / Bottle'],
       rows:ap.rows.map(function(g){return [g.name,g.bottles,money(g.total),money(g.avgRate),'- '+money(g.refillShare),'- '+money(g.expense),money(g.profit),money(g.perBottle)];}),
       totals:[['Total Sales',money(ap.totalSale)],['Refill Bill','- '+money(ap.refillCost)],
+              ['Sajja Expenses',money(ap.expenseStats.byArea.Sajja.amount)],
+              ['Sharjah Expenses',money(ap.expenseStats.byArea.Sharjah.amount)],
+              ['Both Areas (Shared) Total Before Split',money(ap.both.amount)],
+              ['Both Share - Sajja',money(bothAreasPick(ap,'Sajja').bothShare)],
+              ['Both Share - Sharjah',money(bothAreasPick(ap,'Sharjah').bothShare)],
               ['Expenses','- '+money(ap.expensesTotal)],['Net Profit',money(ap.netProfit)],
               ['Profit Per Bottle',money(ap.perBottle)]],
       csv:ap.rows.map(function(g){return [g.name,g.bottles,g.total,Math.round(g.avgRate*100)/100,Math.round(g.refillShare*100)/100,Math.round(g.expense*100)/100,Math.round(g.profit*100)/100,Math.round(g.perBottle*100)/100];}),
@@ -20114,7 +20163,10 @@ function reportData(type){
     return {title:'Expenses Report',range:r,head:['Date','Area','Category','Paid To','Method','Amount'],
       rows:erows.map(function(e){return [fmtDate(e.date),expenseArea(e),e.category,e.paidTo||'-',e.method,money(e.amount)];}),
       totals:[['Sajja Expenses',money(eas.byArea.Sajja.amount)],['Sharjah Expenses',money(eas.byArea.Sharjah.amount)],
-              ['Both Areas (Shared)',money(eas.byArea.Both.amount)],['Total Expenses',money(eas.total)]],
+              ['Both Areas (Shared) Total Before Split',money(eas.byArea.Both.amount)],
+              ['Both Share - Sajja',money(bothAreasPick(areaProfitStats(),'Sajja').bothShare)],
+              ['Both Share - Sharjah',money(bothAreasPick(areaProfitStats(),'Sharjah').bothShare)],
+              ['Total Expenses',money(eas.total)]],
       csv:erows.map(function(e){return [e.date,expenseArea(e),e.category,e.paidTo||'',e.method,e.amount];}),
       csvHead:['Date','Area','Category','Paid To','Method','Amount']};
   }
@@ -25792,10 +25844,10 @@ function expenseAreaCardsHtml(list){
   }
   var both=st.byArea.Both;
   return '<div class="earea-grid">'+card('Sajja','')+card('Sharjah','gold')+'</div>'+
-    '<button type="button" class="earea-both'+(expenseAreaFilter==='Both'?' active':'')+
-    '" onclick="setExpenseAreaFilter(\'Both\')" aria-label="Both areas shared expense '+money(both.amount)+'. Tap to see entries">'+
-    '<span>BOTH AREAS · Shared expense'+(both.count?' · '+both.count+' entr'+(both.count===1?'y':'ies'):'')+'</span>'+
-    '<span class="amt">'+money(both.amount)+'</span></button>'+
+    bothAreasCardHtml(areaProfitStats(),{button:true,
+      active:expenseAreaFilter==='Both',
+      onclick:"setExpenseAreaFilter('Both')",
+      tap:expenseAreaFilter==='Both'?'Showing Both entries · tap for all':'Tap to see Both entries ›'})+
     '<div class="earea-total"><div><div class="k">TOTAL EXPENSE</div>'+
     '<div class="sub">Sajja '+moneyShort(st.byArea.Sajja.amount).replace('AED ','')+
     ' + Sharjah '+moneyShort(st.byArea.Sharjah.amount).replace('AED ','')+
@@ -25837,7 +25889,7 @@ function expensesWhatsAppHref(){
   var lines=['*'+S.settings.business+' — Daily Expenses*',r.label,'',
     'Sajja: '+money(st.byArea.Sajja.amount)+' ('+st.byArea.Sajja.count+' entries · Petrol '+money(st.byArea.Sajja.petrol)+' · Other '+money(st.byArea.Sajja.other)+')',
     'Sharjah: '+money(st.byArea.Sharjah.amount)+' ('+st.byArea.Sharjah.count+' entries · Petrol '+money(st.byArea.Sharjah.petrol)+' · Other '+money(st.byArea.Sharjah.other)+')',
-    'Both Areas (Shared): '+money(st.byArea.Both.amount)+' ('+st.byArea.Both.count+' entries)',
+    bothAreasText(areaProfitStats())+' ('+st.byArea.Both.count+' entries)',
     '*Total Expense: '+money(st.total)+'*'];
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
@@ -25880,13 +25932,77 @@ function areaProfitStats(from,to){
     var rank=function(n){return n==='Sajja'?0:n==='Sharjah'?1:2;};
     return rank(a.name)-rank(b.name)||b.total-a.total;
   });
+  /* Rounded shares must add back to the Both total shown before
+     split, even when one area has 0 bottles. */
+  var bothDiff=Math.round((bothExp-sumBy(rows,function(g){return g.bothShare;}))*100)/100;
+  if(rows.length&&Math.abs(bothDiff)>=0.005){
+    var adj=rows.slice().sort(function(a,b){return (b.bottles||0)-(a.bottles||0);})[0];
+    adj.bothShare=Math.round((adj.bothShare+bothDiff)*100)/100;
+    adj.expense=Math.round((adj.directExpense+adj.bothShare)*100)/100;
+    adj.profit=Math.round(((adj.total||0)-adj.refillShare-adj.expense)*100)/100;
+    adj.perBottle=adj.bottles?adj.profit/adj.bottles:0;
+  }
   var winner=null;
   rows.forEach(function(g){ if(!winner||g.profit>winner.profit) winner=g; });
   if(winner&&rows.filter(function(g){return Math.abs(g.profit-winner.profit)<0.005;}).length>1) winner=null;
   var net=Math.round((st.total-refillCost-eas.total)*100)/100;
   return {range:r,rows:rows,totalSale:st.total,bottles:st.bottles,
     refillCost:refillCost,expensesTotal:eas.total,expenseStats:eas,
+    both:{amount:eas.byArea.Both.amount,count:eas.byArea.Both.count,
+      petrol:eas.byArea.Both.petrol,other:eas.byArea.Both.other},
     netProfit:net,perBottle:st.bottles?net/st.bottles:0,winner:winner};
+}
+
+/* Both Areas card used across the whole Profit Report. The Both
+   total is always visible BEFORE it is split by bottles, then the
+   Sajja / Sharjah share is shown below it. This stays clear even
+   when one area has 0 bottles and receives a 0 share. */
+function bothAreasPick(ap,name){
+  return (ap.rows||[]).filter(function(g){return g.name===name;})[0]||
+    {name:name,bottles:0,directExpense:0,bothShare:0,expense:0};
+}
+function bothAreasCardHtml(ap,opts){
+  opts=opts||{};
+  var both=ap.both||ap.expenseStats.byArea.Both;
+  var sajja=bothAreasPick(ap,'Sajja'), sharjah=bothAreasPick(ap,'Sharjah');
+  var others=(ap.rows||[]).filter(function(g){
+    return g.name!=='Sajja'&&g.name!=='Sharjah'&&Math.abs(g.bothShare||0)>0.005;
+  });
+  function share(g){
+    return '<span class="both-areas-share"><span class="k">'+esc(g.name)+' Share</span>'+
+      '<span class="v">'+money(g.bothShare||0)+'</span>'+
+      '<span class="b">'+fmtCount(g.bottles||0)+' bottles</span></span>';
+  }
+  var inner='<span class="both-areas-head"><span><span class="t">Both Areas · Shared Expenses</span>'+
+    '<span class="s">'+both.count+' entr'+(both.count===1?'y':'ies')+
+    ' · Petrol '+money(both.petrol||0)+' · Other '+money(both.other||0)+'</span></span>'+
+    '<span class="both-areas-total"><small>Both Total · Before Split</small><b>'+
+    money(both.amount)+'</b></span></span>'+
+    '<span class="both-areas-split">'+share(sajja)+share(sharjah)+'</span>'+
+    others.map(function(g){
+      return '<span class="both-areas-note">'+esc(g.name)+' share '+money(g.bothShare)+
+        ' · '+fmtCount(g.bottles||0)+' bottles</span>';
+    }).join('')+
+    '<span class="both-areas-note">Both total is split by bottles. Sajja share '+
+    money(sajja.bothShare||0)+' + Sharjah share '+money(sharjah.bothShare||0)+
+    (others.length?' + other areas '+money(sumBy(others,function(g){return g.bothShare||0;})):'')+
+    ' = '+money(both.amount)+'. Already included in area Expenses.</span>'+
+    (opts.tap?'<span class="both-areas-tap">'+esc(opts.tap)+'</span>':'');
+  var label='Both Areas shared expenses total before split '+money(both.amount)+
+    ', Sajja share '+money(sajja.bothShare||0)+', Sharjah share '+
+    money(sharjah.bothShare||0);
+  if(opts.button){
+    return '<button type="button" class="both-areas-card'+(opts.active?' active':'')+
+      '" onclick="'+opts.onclick+'" aria-label="'+esc(label+'. Tap to see entries')+'">'+
+      inner+'</button>';
+  }
+  return '<section class="both-areas-card" aria-label="'+esc(label)+'">'+inner+'</section>';
+}
+function bothAreasText(ap){
+  var both=ap.both||ap.expenseStats.byArea.Both;
+  return 'Both Areas (Shared) Total Before Split: '+money(both.amount)+
+    ' · Sajja Share '+money(bothAreasPick(ap,'Sajja').bothShare||0)+
+    ' · Sharjah Share '+money(bothAreasPick(ap,'Sharjah').bothShare||0);
 }
 function areaProfitHtml(){
   var ap=areaProfitStats(), r=ap.range;
@@ -25899,8 +26015,9 @@ function areaProfitHtml(){
       '<div class="earea-body"><div class="aprof-bottles">'+fmtCount(g.bottles)+'<small>BOTTLES</small></div>'+
       '<div class="aprof-sale">Sale '+money(g.total)+' · Avg '+money(g.avgRate)+'</div>'+
       '<div class="aprof-row"><span>Refill share</span><b>- '+money(g.refillShare)+'</b></div>'+
-      '<div class="aprof-row"><span>Expenses</span><b>- '+money(g.expense)+'</b></div>'+
-      (g.bothShare>0.005?'<div class="aprof-row"><span>incl. Both shared</span><span>'+money(g.bothShare)+'</span></div>':'')+
+      '<div class="aprof-row"><span>Direct Expenses</span><b>- '+money(g.directExpense||0)+'</b></div>'+
+      '<div class="aprof-row"><span>Both Share</span><b>- '+money(g.bothShare||0)+'</b></div>'+
+      '<div class="aprof-row"><span>Total Expenses</span><b>- '+money(g.expense)+'</b></div>'+
       '<div class="aprof-net"><div class="k">NET '+(g.profit<0?'LOSS':'PROFIT')+'</div><div class="v">'+money(g.profit)+'</div></div>'+
       '<div class="aprof-ppb">★ Profit per bottle '+money(g.perBottle)+'</div>'+
       '</div></div>';
@@ -25913,7 +26030,7 @@ function areaProfitHtml(){
     '<div class="sub">Sale '+money(ap.totalSale)+' − Refill '+money(ap.refillCost)+
     ' − Expenses '+money(ap.expensesTotal)+' · '+fmtCount(ap.bottles)+' bottles · ★ '+
     money(ap.perBottle)+' / bottle</div></div>'+
-    '<div class="aprof-grid">'+cards+'</div>'+
+    '<div class="aprof-grid">'+cards+'</div>'+bothAreasCardHtml(ap)+
     '<p class="muted small" style="margin:9px 2px">Refill bill and Both-area (shared) expenses are split by bottles. '+
     'Sajja / Sharjah expenses count in their own area. Select the area when adding an expense.</p>'+
     '<div class="actions pdf-bar"><button type="button" class="btn magenta pdf" onclick="areaProfitPdf(\'download\')">'+icon('pdf')+'Download PDF</button>'+
@@ -25930,7 +26047,9 @@ function areaProfitPdf(mode){
     [['Total Sales',money(ap.totalSale)],['Refill Bill','- '+money(ap.refillCost)],
      ['Sajja Expenses',money(ap.expenseStats.byArea.Sajja.amount)],
      ['Sharjah Expenses',money(ap.expenseStats.byArea.Sharjah.amount)],
-     ['Both Areas (Shared)',money(ap.expenseStats.byArea.Both.amount)],
+     ['Both Areas (Shared) Total Before Split',money(ap.both.amount)],
+     ['Both Share - Sajja',money(bothAreasPick(ap,'Sajja').bothShare)],
+     ['Both Share - Sharjah',money(bothAreasPick(ap,'Sharjah').bothShare)],
      ['Total Expenses','- '+money(ap.expensesTotal)],
      ['Net Profit',money(ap.netProfit)],['Profit Per Bottle',money(ap.perBottle)]],
     'NahrAlFirdous-AreaProfit-'+todayStr()+'.pdf',mode,
@@ -25947,7 +26066,7 @@ function areaProfitWhatsAppHref(){
   });
   lines.push('','Sajja Expenses '+money(ap.expenseStats.byArea.Sajja.amount)+
     ' · Sharjah Expenses '+money(ap.expenseStats.byArea.Sharjah.amount)+
-    ' · Both '+money(ap.expenseStats.byArea.Both.amount)+' · Total '+money(ap.expensesTotal));
+    ' · Total '+money(ap.expensesTotal),bothAreasText(ap));
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 
@@ -26185,7 +26304,9 @@ function expensesPdf(mode){
     list.map(function(e){return [fmtDate(e.date),expenseArea(e),e.category,e.paidTo||'-',e.method,money(e.amount)];}),
     [['Sajja Expenses',money(eas.byArea.Sajja.amount)],
      ['Sharjah Expenses',money(eas.byArea.Sharjah.amount)],
-     ['Both Areas (Shared)',money(eas.byArea.Both.amount)],
+     ['Both Areas (Shared) Total Before Split',money(eas.byArea.Both.amount)],
+     ['Both Share - Sajja',money(bothAreasPick(areaProfitStats(),'Sajja').bothShare)],
+     ['Both Share - Sharjah',money(bothAreasPick(areaProfitStats(),'Sharjah').bothShare)],
      ['Total Expenses ('+r.short+')',money(eas.total)],
      ['Total Expenses (All Time)',money(sumBy(S.expenses,function(e){return e.amount;}))]],
     'NahrAlFirdous-Expenses-'+todayStr()+'.pdf',mode,
@@ -26687,7 +26808,7 @@ function areaSaleHtml(){
   var ap=areaProfitStats(), profitByArea={};
   ap.rows.forEach(function(g){ profitByArea[g.name]=g; });
   function profitFor(g){
-    return profitByArea[g.name]||{expense:0,refillShare:0,profit:g.total||0,
+    return profitByArea[g.name]||{directExpense:0,bothShare:0,expense:0,refillShare:0,profit:g.total||0,
       perBottle:g.bottles?(g.total||0)/g.bottles:0};
   }
   var dispExpense=Math.round(sumBy(st.rows,function(g){return profitFor(g).expense;})*100)/100;
@@ -26784,7 +26905,9 @@ function areaSaleHtml(){
                 '<span class="asale-area-avg">Avg '+money(g.avgRate)+' / bottle</span>' +
                 '<span class="asale-winner-slot">'+(isWinner?'<span class="asale-winner">\u2605 MORE PROFIT</span>':'')+'</span>' +
                 '<span class="asale-profit-box">' +
-                  '<span class="pr"><small>Expenses</small><b>- '+money(pg.expense)+'</b></span>' +
+                  '<span class="pr"><small>Direct Expenses</small><b>- '+money(pg.directExpense||0)+'</b></span>' +
+                  '<span class="pr"><small>Both Share</small><b>- '+money(pg.bothShare||0)+'</b></span>' +
+                  '<span class="pr"><small>Total Expenses</small><b>- '+money(pg.expense)+'</b></span>' +
                   '<span class="pr"><small>Refill Share</small><b>- '+money(pg.refillShare)+'</b></span>' +
                 '</span>' +
                 '<span class="asale-net-profit'+(pg.profit<0?' loss':'')+'"><small>Net '+(pg.profit<0?'Loss':'Profit')+'</small>' +
@@ -26807,6 +26930,7 @@ function areaSaleHtml(){
             '<span class="months"><span>Last Month <b>'+money(st.lastCreditTotal)+'</b></span>' +
             '<span>This Month <b>'+money(st.thisCreditTotal)+'</b></span></span></button>'
         : '<div class="empty" style="margin-top:9px"><div class="big">No sale'+(areaSaleArea?' in '+esc(areaSaleArea):'')+' in this period</div>'+esc(r.label)+'</div>') +
+      bothAreasCardHtml(ap) +
     '</div>' +
     '<div class="vpet-chart" role="img" aria-label="'+esc(trendTitle)+', total '+money(st.total)+'">' +
       '<div class="vpet-chart-head"><span class="t">'+esc(trendTitle)+' <b>'+money(st.total)+'</b></span>' +
@@ -26859,7 +26983,7 @@ function areaSaleHtml(){
 function areaSalePdf(mode){
   var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea), ap=areaProfitStats(), profitByArea={};
   ap.rows.forEach(function(g){ profitByArea[g.name]=g; });
-  function pgFor(g){ return profitByArea[g.name]||{expense:0,refillShare:0,profit:g.total||0,perBottle:g.bottles?(g.total||0)/g.bottles:0}; }
+  function pgFor(g){ return profitByArea[g.name]||{directExpense:0,bothShare:0,expense:0,refillShare:0,profit:g.total||0,perBottle:g.bottles?(g.total||0)/g.bottles:0}; }
   var dispExpense=Math.round(sumBy(st.rows,function(g){return pgFor(g).expense;})*100)/100;
   var dispRefill=Math.round(sumBy(st.rows,function(g){return pgFor(g).refillShare;})*100)/100;
   var dispProfit=Math.round(sumBy(st.rows,function(g){return pgFor(g).profit;})*100)/100;
@@ -26875,6 +26999,9 @@ function areaSalePdf(mode){
      ['Total Bottles',String(st.bottles)],
      ['Average Rate',money(st.avgRate)],
      ['Expenses','- '+money(dispExpense)],
+     ['Both Areas (Shared) Total Before Split',money(ap.both.amount)],
+     ['Both Share - Sajja',money(bothAreasPick(ap,'Sajja').bothShare)],
+     ['Both Share - Sharjah',money(bothAreasPick(ap,'Sharjah').bothShare)],
      ['Refill Share','- '+money(dispRefill)],
      ['Net Profit',money(dispProfit)],
      ['Profit Per Bottle',money(st.bottles?dispProfit/st.bottles:0)],
@@ -26890,7 +27017,7 @@ function areaSalePdf(mode){
 function areaSaleWhatsAppHref(){
   var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea), ap=areaProfitStats(), profitByArea={};
   ap.rows.forEach(function(g){ profitByArea[g.name]=g; });
-  function pgFor(g){ return profitByArea[g.name]||{expense:0,refillShare:0,profit:g.total||0,perBottle:g.bottles?(g.total||0)/g.bottles:0}; }
+  function pgFor(g){ return profitByArea[g.name]||{directExpense:0,bothShare:0,expense:0,refillShare:0,profit:g.total||0,perBottle:g.bottles?(g.total||0)/g.bottles:0}; }
   var dispExpense=Math.round(sumBy(st.rows,function(g){return pgFor(g).expense;})*100)/100;
   var dispProfit=Math.round(sumBy(st.rows,function(g){return pgFor(g).profit;})*100)/100;
   var lines=['*'+S.settings.business+' \u2014 Area Sale Report*',
@@ -26903,6 +27030,7 @@ function areaSaleWhatsAppHref(){
     lines.push((i+1)+'. '+(ap.winner&&ap.winner.name===g.name&&st.rows.length>1?'\u2605 ':'')+g.name+': '+money(g.total)+' \u00b7 '+g.bottles+' bottles \u00b7 Avg '+money(g.avgRate)+' \u00b7 Expenses '+money(pg.expense)+' \u00b7 Net Profit '+money(pg.profit)+' \u00b7 Profit / Bottle '+money(pg.perBottle)+' \u00b7 Last Month Credit '+money(g.lastCredit)+' \u00b7 This Month Credit '+money(g.thisCredit)+' \u00b7 Total To Collect '+money(g.toCollect)+' ('+g.share.toFixed(1)+'%, '+g.bills+' bills)');
   });
   if(!st.rows.length) lines.push('No sale in this period.');
+  lines.push('',bothAreasText(ap));
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 
