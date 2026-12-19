@@ -4265,6 +4265,22 @@ button.dexp-hero-stat:focus-visible{outline:3px solid #E3C565;outline-offset:2px
 .asale-amt .avgr{display:block;font-size:12px;font-weight:800;color:#9A7B1E;margin-top:1px;white-space:nowrap}
 .asale-amt .cred{display:block;font-size:12px;font-weight:800;color:var(--red);margin-top:1px;white-space:nowrap}
 .asale-leg .cred{display:block;font-size:11px;font-weight:800;color:var(--red)}
+.asale-bottles{display:block;font-size:16px;font-weight:900;color:#0A5C46;line-height:1.25;margin-top:2px}
+.asale-bottles small{font-size:12px;font-weight:800;color:#9A7B1E}
+.asale-main .sb .asale-bottles{display:inline;font-size:15px}
+.asale-leg{flex-wrap:wrap}.asale-row{flex-wrap:wrap}.asale-row .asale-credit-strip{flex:1 1 calc(100% - 42px);margin-left:42px}.asale-leg .asale-credit-strip{flex:1 1 100%}.asale-credit-strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:6px;width:100%;overflow-wrap:normal;word-break:normal}
+.asale-credit-strip>span{background:#FDF0EE;border:1px solid #F0C4BA;border-radius:9px;padding:5px 6px;min-width:0}
+.asale-credit-strip>span.tot{background:#B42318;border-color:#B42318}
+.asale-credit-strip small{display:block;font-size:9px;font-weight:800;letter-spacing:.02em;text-transform:uppercase;color:#B42318;line-height:1.15}
+.asale-credit-strip>span.tot small{color:#FFD9D2}
+.asale-credit-strip b{display:block;font-size:14px;font-weight:900;color:#8F1D12;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap;overflow-wrap:normal}
+.asale-credit-strip>span.tot b{color:#fff;font-size:14.5px}
+.asale-older{display:block;font-size:10.5px;font-weight:700;color:var(--muted);margin-top:3px}
+html[data-theme="dark"] .asale-bottles{color:#7ED3A7}
+html[data-theme="dark"] .asale-credit-strip>span{background:rgba(180,35,24,.18);border-color:rgba(255,150,135,.4)}
+html[data-theme="dark"] .asale-credit-strip small{color:#FFB3A7}
+html[data-theme="dark"] .asale-credit-strip b{color:#FFD9D2}
+html[data-theme="dark"] .asale-credit-strip>span.tot{background:#B42318}
 .asale-amt .asale-chg{margin-top:4px}
 @media(max-width:460px){
   .asale-kpi{padding:11px 12px}.asale-kpi .v{font-size:20px}
@@ -19283,16 +19299,19 @@ function reportData(type){
   if(type==='area'){
     var ast=areaSaleStats();
     return {title:'Area Sale Report',range:r,
-      head:['Area','Bills','Bottles','Avg Rate','Customers','Share','Sales'],
-      rows:ast.rows.map(function(g){return [g.name,g.bills,g.bottles,money(g.avgRate),g.customers,
+      head:['Area','Bills','Bottles','Avg Rate','Last Month Credit','This Month Credit','Total To Collect','Customers','Share','Sales'],
+      rows:ast.rows.map(function(g){return [g.name,g.bills,g.bottles,money(g.avgRate),money(g.lastCredit),money(g.thisCredit),money(g.toCollect),g.customers,
         g.share.toFixed(1)+'%',money(g.total)];}),
       totals:[['Total Sales',money(ast.total)],['Total Bills',String(ast.bills)],
               ['Total Bottles',String(ast.bottles)],
               ['Average Rate',money(ast.avgRate)],
+              ['Last Month Credit Remaining',money(ast.lastCreditTotal)],
+              ['This Month Credit',money(ast.thisCreditTotal)],
+              ['Total To Collect',money(ast.toCollectTotal)],
               ['Active Areas',String(ast.activeAreas)]],
-      csv:ast.rows.map(function(g){return [g.name,g.bills,g.bottles,Math.round(g.avgRate*100)/100,g.customers,
+      csv:ast.rows.map(function(g){return [g.name,g.bills,g.bottles,Math.round(g.avgRate*100)/100,g.lastCredit,g.thisCredit,g.toCollect,g.customers,
         g.share.toFixed(1),g.total];}),
-      csvHead:['Area','Bills','Bottles','Avg Rate','Customers','Share %','Sales']};
+      csvHead:['Area','Bills','Bottles','Avg Rate','Last Month Credit','This Month Credit','Total To Collect','Customers','Share %','Sales']};
   }
   if(type==='driver'){
     var groups={};
@@ -25592,6 +25611,18 @@ function areaSaleStats(from,to,area){
     if(sel&&name.toLowerCase()!==sel) return;
     grpFor(name).toCollect+=num(c.balance);
   });
+  /* Last Month remaining / This Month / Total, area-wise — same
+     FIFO split as Credit List (oldest credit paid first), so
+     Last Month is what is still baqi from last month. */
+  var sp=creditSplitStats();
+  sp.rows.forEach(function(x){
+    var name=String(x.c.area||'').trim()||'No area';
+    if(sel&&name.toLowerCase()!==sel) return;
+    var g=grpFor(name);
+    g.lastCredit=(g.lastCredit||0)+x.lastPending;
+    g.thisCredit=(g.thisCredit||0)+x.thisPending;
+    g.olderCredit=(g.olderCredit||0)+x.older;
+  });
   var rows=Object.keys(groups).map(function(k){
     var g=groups[k];
     g.total=Math.round(g.total*100)/100;
@@ -25600,6 +25631,9 @@ function areaSaleStats(from,to,area){
     g.avgRate=g.bottles?g.total/g.bottles:0;
     g.credit=Math.round((g.credit||0)*100)/100;
     g.toCollect=Math.round((g.toCollect||0)*100)/100;
+    g.lastCredit=Math.round((g.lastCredit||0)*100)/100;
+    g.thisCredit=Math.round((g.thisCredit||0)*100)/100;
+    g.olderCredit=Math.round((g.olderCredit||0)*100)/100;
     return g;
   }).sort(function(a,b){return b.total-a.total||b.bills-a.bills||a.name.localeCompare(b.name);});
   var custSet={};
@@ -25610,6 +25644,10 @@ function areaSaleStats(from,to,area){
     activeAreas:rows.filter(function(g){return g.bills>0;}).length,
     creditTotal:Math.round(sumBy(rows,function(g){return g.credit;})*100)/100,
     toCollectTotal:Math.round(sumBy(rows,function(g){return g.toCollect;})*100)/100,
+    lastCreditTotal:Math.round(sumBy(rows,function(g){return g.lastCredit;})*100)/100,
+    thisCreditTotal:Math.round(sumBy(rows,function(g){return g.thisCredit;})*100)/100,
+    olderCreditTotal:Math.round(sumBy(rows,function(g){return g.olderCredit;})*100)/100,
+    lastLabel:sp.lastLabel,thisLabel:sp.thisLabel,
     avgRate:sumBy(sales,function(x){return x.qty||0;})?total/sumBy(sales,function(x){return x.qty||0;}):0};
 }
 function areaSalePrevStats(r,area){
@@ -25664,6 +25702,15 @@ function areaSaleHtml(){
     buckets.length&&buckets[0].label.indexOf('W')===0?'Sales Trend \u00b7 Weekly':
     (r.from&&r.to&&daysBetween(r.from,r.to)<=6)?'Sales Trend \u00b7 Daily':'Sales Trend \u00b7 Monthly';
   var maxArea=st.rows.length?st.rows[0].total:0;
+  function creditStrip(g){
+    function amt(x){ return money(x).replace('AED ',''); }
+    return '<span class="asale-credit-strip" aria-label="'+esc(g.name)+' credit remaining: last month '+money(g.lastCredit)+
+      ', this month '+money(g.thisCredit)+', total to collect '+money(g.toCollect)+'">' +
+      '<span><small>Last Month Credit</small><b>'+amt(g.lastCredit)+'</b></span>' +
+      '<span><small>This Month Credit</small><b>'+amt(g.thisCredit)+'</b></span>' +
+      '<span class="tot"><small>Total To Collect</small><b>'+amt(g.toCollect)+'</b></span></span>' +
+      (g.olderCredit>0.005?'<span class="asale-older">Older / Opening '+money(g.olderCredit)+' included in Total</span>':'');
+  }
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Area Sale Report</h1>' +
     '<button class="btn magenta" onclick="areaSalePdf(\'download\')">'+icon('pdf')+' PDF</button></div>' +
     '<p class="muted small" style="margin:4px 2px 10px">Sales Performance by Area \u00b7 '+
@@ -25709,8 +25756,8 @@ function areaSaleHtml(){
               '</b><small>Total</small></span></div>' +
             '<div class="asale-legend">' + st.rows.map(function(g,i){
               return '<div class="asale-leg"><span class="dot" style="background:'+colors[Math.min(i,colors.length-1)]+'"></span>' +
-                '<span class="nm">'+esc(g.name)+'<small style="display:block;font-size:11px;font-weight:700;color:var(--muted)">'+g.bottles+' bottles \u00b7 Avg '+money(g.avgRate)+'</small><span class="cred">Credit '+money(g.credit)+' \u00b7 To Collect '+money(g.toCollect)+'</span></span>' +
-                '<span class="amt">'+money(g.total)+'<small>'+g.share.toFixed(1)+'%</small></span></div>';
+                '<span class="nm">'+esc(g.name)+'<span class="asale-bottles">'+g.bottles+' bottles <small>Avg '+money(g.avgRate)+'</small></span></span>' +
+                '<span class="amt">'+money(g.total)+'<small>'+g.share.toFixed(1)+'%</small></span>'+creditStrip(g)+'</div>';
             }).join('') + '</div></div>'
         : '<div class="empty" style="margin:0;border:none;box-shadow:none">' +
             '<div class="big">No sale'+(areaSaleArea?' in '+esc(areaSaleArea):'')+' in this period</div>'+esc(r.label)+'</div>') +
@@ -25739,17 +25786,17 @@ function areaSaleHtml(){
       return '<button type="button" class="asale-row" data-area="'+esc(g.name)+'" ' +
           'onclick="openAreaCustomers(this.dataset.area)" ' +
           'aria-label="'+esc(g.name)+' area, '+money(g.total)+', '+g.bills+' bills, '+
-            g.bottles+' bottles, average rate '+money(g.avgRate)+', credit this period '+money(g.credit)+', to collect '+money(g.toCollect)+', '+
+            g.bottles+' bottles, average rate '+money(g.avgRate)+', last month credit remaining '+money(g.lastCredit)+', this month credit '+money(g.thisCredit)+', total to collect '+money(g.toCollect)+', '+
             g.share.toFixed(1)+' percent share. Tap to see customers">' +
         '<span class="asale-rank'+(i===1?' gold':'')+'">'+(i+1)+'</span>' +
         '<span class="asale-main"><span class="nm">'+esc(g.name)+'</span>' +
-          '<span class="sb">'+g.bills+' bill'+(g.bills===1?'':'s')+' \u00b7 '+g.bottles+
-            ' bottles \u00b7 '+g.customers+' customer'+(g.customers===1?'':'s')+'</span>' +
-          '<span class="cred" style="display:block;font-size:12px;font-weight:800;color:var(--red);margin-top:1px">Credit '+money(g.credit)+' \u00b7 To Collect '+money(g.toCollect)+'</span>' +
+          '<span class="sb">'+g.bills+' bill'+(g.bills===1?'':'s')+' \u00b7 <span class="asale-bottles">'+g.bottles+
+            ' bottles</span> \u00b7 '+g.customers+' customer'+(g.customers===1?'':'s')+'</span>' +
           '<span class="asale-bar"><i style="width:'+barPct+'%"></i></span></span>' +
         '<span class="asale-amt"><span class="amt">'+money(g.total)+'</span>' +
           '<span class="avgr">Avg '+money(g.avgRate)+' / bottle</span>' +
-          '<span class="share">'+g.bottles+' bottles \u00b7 '+g.share.toFixed(1)+'% share</span>'+chg+'</span>' +
+          '<span class="share" style="font-size:13px;font-weight:900;color:#0A5C46">'+g.bottles+' bottles \u00b7 '+g.share.toFixed(1)+'%</span>'+chg+'</span>' +
+        creditStrip(g) +
       '</button>';
     }).join('')
     :'<div class="empty" style="margin:0;border:none;box-shadow:none">' +
@@ -25758,7 +25805,7 @@ function areaSaleHtml(){
         : 'Add a sale and the area account will show here.')+'</div>') +
     '</div>' +
     '<p class="muted small" style="margin:0 2px 10px">Tap an area to open its customers \u00b7 '+
-      'Total Sale '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles \u00b7 Average Rate '+money(st.avgRate)+' \u00b7 Credit '+money(st.creditTotal)+' \u00b7 To Collect '+money(st.toCollectTotal)+'</p>' +
+      'Total Sale '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles \u00b7 Average Rate '+money(st.avgRate)+' \u00b7 Last Month Credit '+money(st.lastCreditTotal)+' \u00b7 This Month Credit '+money(st.thisCreditTotal)+' \u00b7 Total To Collect '+money(st.toCollectTotal)+'</p>' +
     '<div class="actions pdf-bar">' +
       '<button type="button" class="btn magenta pdf" onclick="areaSalePdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(areaSaleWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>';
@@ -25766,16 +25813,18 @@ function areaSaleHtml(){
 function areaSalePdf(mode){
   var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea);
   genericPdf('Area Sale Report - '+(areaSaleArea||'All Areas')+' - '+r.label,
-    ['Area','Bills','Bottles','Avg Rate','Credit','To Collect','Share','Sales'],
-    [1.4,0.6,0.7,0.8,0.9,0.9,0.6,1.0],['left','right','right','right','right','right','right','right'],
-    st.rows.map(function(g){return [g.name,g.bills,g.bottles,money(g.avgRate),money(g.credit),money(g.toCollect),
+    ['Area','Bills','Bottles','Avg Rate','Last Month Credit','This Month Credit','Total To Collect','Share','Sales'],
+    [1.25,0.5,0.65,0.75,1.0,1.0,1.0,0.55,0.9],['left','right','right','right','right','right','right','right','right'],
+    st.rows.map(function(g){return [g.name,g.bills,g.bottles,money(g.avgRate),money(g.lastCredit),money(g.thisCredit),money(g.toCollect),
       g.share.toFixed(1)+'%',money(g.total)];}),
     [['Total Sales ('+r.short+')',money(st.total)],
      ['Total Bills',String(st.bills)],
      ['Total Bottles',String(st.bottles)],
      ['Average Rate',money(st.avgRate)],
      ['Credit This Period',money(st.creditTotal)],
-     ['To Collect (Balance Now)',money(st.toCollectTotal)],
+     ['Last Month Credit Remaining ('+st.lastLabel+')',money(st.lastCreditTotal)],
+     ['This Month Credit ('+st.thisLabel+')',money(st.thisCreditTotal)],
+     ['Total To Collect (Balance Now)',money(st.toCollectTotal)],
      ['Active Areas',String(st.activeAreas)]],
     'NahrAlFirdous-AreaSale-'+todayStr()+'.pdf',mode,
     [['Period',r.label],['Area',areaSaleArea||'All Areas ('+st.rows.length+')']]);
@@ -25785,9 +25834,9 @@ function areaSaleWhatsAppHref(){
   var lines=['*'+S.settings.business+' \u2014 Area Sale Report*',
     (areaSaleArea||'All Areas')+' \u00b7 '+r.label,'',
     'Total Sales: '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles \u00b7 Average Rate '+money(st.avgRate),
-    'Credit This Period: '+money(st.creditTotal)+' \u00b7 To Collect: '+money(st.toCollectTotal),''];
+    'Last Month Credit Remaining: '+money(st.lastCreditTotal)+' \u00b7 This Month Credit: '+money(st.thisCreditTotal)+' \u00b7 Total To Collect: '+money(st.toCollectTotal),''];
   st.rows.forEach(function(g,i){
-    lines.push((i+1)+'. '+g.name+': '+money(g.total)+' \u00b7 '+g.bottles+' bottles \u00b7 Avg '+money(g.avgRate)+' \u00b7 Credit '+money(g.credit)+' \u00b7 To Collect '+money(g.toCollect)+' ('+g.share.toFixed(1)+'%, '+g.bills+' bills)');
+    lines.push((i+1)+'. '+g.name+': '+money(g.total)+' \u00b7 '+g.bottles+' bottles \u00b7 Avg '+money(g.avgRate)+' \u00b7 Last Month Credit '+money(g.lastCredit)+' \u00b7 This Month Credit '+money(g.thisCredit)+' \u00b7 Total To Collect '+money(g.toCollect)+' ('+g.share.toFixed(1)+'%, '+g.bills+' bills)');
   });
   if(!st.rows.length) lines.push('No sale in this period.');
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
