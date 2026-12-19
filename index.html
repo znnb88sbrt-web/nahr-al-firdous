@@ -8773,27 +8773,31 @@ html[data-theme="dark"] .mend-row b.red,html[data-theme="dark"] .mend-mcell b.re
 }
 
 
-/* pin7-full-poster Design 7 */
+/* pin7-full-poster Design 7 pin7-fix-contain */
 .auth-wrap.pin7{align-items:flex-start;padding:0;background:#03291f}
 .auth-card.pin-card.pin7{max-width:430px;width:100%}
-.auth-card.pin-card.pin7 .logo{width:100%;height:min(44dvh,460px);min-height:300px;object-fit:cover;object-position:50% 40%;margin:0;border:none;border-radius:0;box-shadow:none;display:block}
+.auth-card.pin-card.pin7 .logo{width:100%;height:min(33dvh,320px);min-height:0;object-fit:contain;object-position:50% 50%;background:#03291f;margin:0 auto;border:none;border-radius:0;box-shadow:none;display:block}
 .auth-card.pin-card.pin7 h1,.auth-card.pin-card.pin7 .tag{display:none}
-.auth-card.pin-card.pin7 .form.pin-form{background:#fff;border:1.5px solid #d9a94f;border-radius:28px;margin:-16px 14px 16px;padding:18px 18px 12px;box-shadow:0 18px 42px rgba(0,0,0,.32);position:relative}
-.pin7 .pin-title{font-size:24px;color:#063f2e;margin:0}
+.auth-card.pin-card.pin7 .form.pin-form{background:#fff;border:1.5px solid #d9a94f;border-radius:28px;margin:6px 14px 12px;padding:14px 16px 8px;box-shadow:0 18px 42px rgba(0,0,0,.32);position:relative}
+.pin7 .pin-title{font-size:22px;color:#063f2e;margin:0}
 .pin7 .pin-sub{font-size:13px;color:#718078;margin-top:3px}
-.pin7 .pin-dots{gap:16px;margin:14px 0 2px}
+.pin7 .pin-dots{gap:16px;margin:10px 0 0}
 .pin7 .pin-dot{width:15px;height:15px;border:2px solid #7d9489;background:#fff}
 .pin7 .pin-dot.filled{background:#c9973f;border-color:#c9973f}
-.pin7 .pin-pad{gap:10px 18px;max-width:280px;margin:10px auto 4px;justify-items:center}
-.pin7 .pin-key{width:58px;height:58px;border-radius:50%;background:#eef6f1;border:1.5px solid #d9a94f;color:#063f2e;font-size:22px}
+.pin7 .pin-pad{gap:8px 16px;max-width:280px;margin:8px auto 2px;justify-items:center}
+.pin7 .pin-key{width:54px;height:54px;border-radius:50%;background:#eef6f1;border:1.5px solid #d9a94f;color:#063f2e;font-size:22px}
 .pin7 .pin-key:active{background:#d8ecdf}
 .pin7 .pin-key.back{font-size:13px;font-weight:800}
 .pin7 .pin-key.ok{background:#07543c;color:#fff;border-color:#d9a94f;font-size:14px}
 .pin7 .pin-key.ok:disabled{background:#eef1ee;color:#9aa39d;border-color:#d9a94f}
-.pin7 .pin-links{margin-top:6px;gap:0}
-.pin7 .pin-link{color:#07543c;padding:7px;min-height:38px}
+.pin7 .pin-links{margin-top:4px;gap:0}
+.pin7 .pin-msg{min-height:16px;margin:4px 0 0}
+.pin7 .faceid-btn{margin:8px auto 2px;padding:10px 16px;font-size:15px}
+.pin7 .faceid-btn svg{width:23px;height:23px}
+.pin7 .faceid-or{margin:6px 0 -2px}
+.pin7 .pin-link{color:#07543c;padding:5px;min-height:34px}
 .pin7 .pin-link.muted-link{color:#718078}
-@media (max-height:760px){.auth-card.pin-card.pin7 .logo{height:42dvh;min-height:300px}.pin7 .pin-key{width:54px;height:54px}.pin7 .pin-pad{gap:8px 16px}}
+@media (max-height:760px){.auth-card.pin-card.pin7 .logo{height:27dvh;min-height:0}.pin7 .pin-key{width:50px;height:50px}.pin7 .pin-pad{gap:7px 14px}}
 html[data-theme="dark"] .auth-card.pin-card.pin7 .form.pin-form{background:#fff}
 html[data-theme="dark"] .pin7 .pin-key{background:#eef6f1;color:#063f2e}
 html[data-theme="dark"] .pin7 .pin-key.ok{background:#07543c;color:#fff}
