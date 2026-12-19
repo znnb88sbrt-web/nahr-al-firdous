@@ -13507,7 +13507,7 @@ function quickActionsHtml(){
     qa('delivery','magenta','Sell Bottles','Tap a customer, then CONFIRM \u2014 all auto-filled','saleForm()',true) +
     qa('plus','amber','+ New Customer','Add, then sell straight away','customerForm()') +
     qa('supplier','green','New Refill','Full bottles auto add to Dashboard','purchaseForm()') +
-    qa('collection','green','Take Money','Tap a name \u2014 full due amount is ready','collectionForm()') +
+    qa('collection','green','Take Money','Credit customers \u2014 tap a name, full due is ready','takeMoneyCreditList()') +
     '</div>';
 }
 var homeSearchQuery='';
@@ -14000,6 +14000,12 @@ function undoSkip(){
   lastSkipId=null; save(); render(); toast('Skip removed \u2014 customer is back');
 }
 /* ---- Take Money: tap -> CONFIRM (full due, cash, pre-filled) ---- */
+function takeMoneyCreditList(){
+  /* Jawad: Take Money tap = automatically credit customers list.
+     All areas, all balance now; per-customer Take Money opens form. */
+  creditAreaFilter=''; creditPeriod.mode='all'; creditMonth='all';
+  closeSheet(); go('credit');
+}
 function collectionForm(customerId){
   var c=customerId?custById(customerId):null;
   if(c){ qcMoneyOpen(c.id); return; }
@@ -14354,7 +14360,7 @@ function dashboardHtml(){
       '<div class="db-work-stack">' +
         workRow('customers','cust','All Customers',"go('customersList')",visibleCustomers().filter(function(c){return !c.deleted;}).length||'') +
         workRow('supplier','truck','New Refill','purchaseForm()') +
-        workRow('collection','money','Take Money','collectionForm()') +
+        workRow('collection','money','Take Money','takeMoneyCreditList()') +
       '</div>' +
     '</div>' +
     dashboardWatchHtml() +
@@ -14544,7 +14550,7 @@ function homeHtml(){
       act('bottle','Sell Bottles','2-tap sale','saleForm()') +
       act('person','Customer','Add new','customerForm()') +
       act('jug','New Refill','Load bottles','purchaseForm()') +
-      act('cash','Take Money','Collect due','collectionForm()') +
+      act('cash','Take Money','Collect due','takeMoneyCreditList()') +
     '</div>' +
     homeSearchHtml() + dateFilterBar() +
     '<div class="h3-h">'+esc(r.short)+' Overview</div><div class="h3-kpis">' +
@@ -17182,7 +17188,7 @@ function collectionsHtml(){
     return ka<kb?1:ka>kb?-1:0;
   });
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Money Taken</h1>' +
-    '<button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>' +
+    '<button class="btn magenta" onclick="takeMoneyCreditList()">+ Collect Money</button></div>' +
     dateFilterBar() +
     '<div class="grid2" style="margin-bottom:9px">' +
       statCard('Collected \u00b7 '+esc(r.short),money(sumBy(list,function(c){return c.amount;})),'green','collections') +
@@ -17193,7 +17199,7 @@ function collectionsHtml(){
     '</div>' + pdfButtons("collectionsListPdf(",'Money Taken PDF \u00b7 '+esc(r.short)) +
     '<div class="section-title">Money Taken Entries \u00b7 '+esc(r.label)+'</div>' +
     (list.length?list.map(moneyTakenEntryHtml).join('')
-      :'<div class="empty"><div class="big">No money taken in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="collectionForm()">+ Collect Money</button></div>');
+      :'<div class="empty"><div class="big">No money taken in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="takeMoneyCreditList()">+ Collect Money</button></div>');
 }
 function collectionFormFull(customerId){
   if(!S.customers.length){
@@ -26488,7 +26494,7 @@ function accountsHtml(){
       statCard('Coupons Outstanding',String(sumBy(S.customers,function(c){return c.couponsRemaining||0;})),'blue','coupons') +
       statCard('Invoices Unpaid',String(S.invoices.filter(function(i){return i.status!=='paid';}).length),'red','accounts') +
     '</div>' +
-    '<div class="actions" style="margin-bottom:9px"><button class="btn collect" onclick="collectionForm()">Collect</button>' +
+    '<div class="actions" style="margin-bottom:9px"><button class="btn collect" onclick="takeMoneyCreditList()">Collect</button>' +
     '<button class="btn magenta" onclick="generateInvoiceForm()">Generate Invoice</button>' +
     '<button class="btn ghost" onclick="reconcileForm()">Reconcile Driver Cash</button></div>' +
     '<div class="card"><div class="bold" style="margin-bottom:8px">Driver-wise Collection \u00b7 '+esc(r.label)+'</div>' +
