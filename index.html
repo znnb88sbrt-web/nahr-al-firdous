@@ -8300,6 +8300,214 @@ html[data-theme="dark"] .earea-card,html[data-theme="dark"] .earea-add,html[data
 html[data-theme="dark"] .earea-body .amt,html[data-theme="dark"] .aprof-bottles{color:#7ED6A5}
 html[data-theme="dark"] .earea-mini .mv.red,html[data-theme="dark"] .aprof-row b{color:#FF9A8A}
 @media(max-width:360px){.earea-body .amt{font-size:19px}.earea-total .amt{font-size:20px}.aprof-bottles{font-size:25px}}
+
+/* Monthly Profit area-wise glance at top of Profit Report
+   (Jawad approved monthly-profit-area mockup): emerald hero,
+   gold profit-per-bottle, Sajja/Sharjah side-by-side cards. */
+.mprof{margin:2px 0 14px}
+.mprof-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 7px}
+.mprof-head .t{font-size:19px;font-weight:900;color:#04382E;line-height:1.15}
+.mprof-head .pdfbtn{flex:none;display:inline-flex;align-items:center;gap:5px;
+  background:linear-gradient(150deg,#0A5C46,#04382E);color:#FFF8E7;border:none;
+  border-radius:10px;padding:7px 13px;font-size:12.5px;font-weight:900;cursor:pointer}
+.mprof-head .pdfbtn svg{width:14px;height:14px}
+.mprof-nav{display:flex;align-items:center;gap:6px;background:#FDFBF4;
+  border:1.5px solid var(--line);border-radius:14px;padding:5px 6px;margin-bottom:8px}
+.mprof-nav button{flex:none;width:36px;height:38px;border:none;border-radius:10px;
+  background:transparent;color:#B8860B;font-size:22px;font-weight:900;cursor:pointer;line-height:1}
+.mprof-nav button:disabled{opacity:.28;cursor:default}
+.mprof-nav .mid{flex:1;min-width:0;text-align:center}
+.mprof-nav .mid .m{display:block;font-size:15.5px;font-weight:900;color:#04382E;line-height:1.2}
+.mprof-nav .mid .r{display:block;font-size:11px;font-weight:700;color:var(--muted);line-height:1.25}
+.mprof-hero{background:linear-gradient(150deg,#0E6B45,#04382E 78%);
+  border:1.5px solid #C9A227;border-radius:16px;padding:11px 14px 10px;
+  text-align:center;color:#fff}
+.mprof-hero .k{font-size:11px;font-weight:900;letter-spacing:.16em;color:#E3C565}
+.mprof-hero .amt{font-size:32px;font-weight:900;line-height:1.15;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.mprof-hero .amt.neg{color:#FFB3A7}
+.mprof-hero .f{font-size:11.5px;font-weight:700;color:#CFE8D2;
+  font-variant-numeric:tabular-nums}
+.mprof-ppb{margin-top:7px;background:linear-gradient(135deg,#E3C565,#C9A227);
+  border-radius:13px;padding:8px 12px;text-align:center;color:#04382E;
+  font-size:14px;font-weight:900;letter-spacing:.02em;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.mprof-ppb b{font-size:17px}
+.mprof-ppb.neg{color:#7A1408}
+.mprof-kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:7px}
+.mprof-kpi{background:#FDFBF4;border:1.5px solid var(--line);border-radius:13px;
+  padding:7px 6px 8px;text-align:center;min-width:0}
+.mprof-kpi .k{display:block;font-size:9.5px;font-weight:900;letter-spacing:.08em;
+  color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprof-kpi .v{display:block;font-size:14.5px;font-weight:900;color:#04382E;
+  line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.mprof-kpi .v.red{color:#D63A2F}
+.mprof-sec{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:11px 2px 7px}
+.mprof-sec .t{font-size:16.5px;font-weight:900;color:#04382E}
+.mprof-sec .b{flex:none;font-size:11.5px;font-weight:800;color:#A67C00;
+  font-variant-numeric:tabular-nums}
+.mprof-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mprof-card{background:#FDFBF4;border:1.5px solid var(--line);border-radius:16px;
+  overflow:hidden;color:var(--ink);min-width:0}
+.mprof-card .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;
+  padding:7px 10px;background:linear-gradient(135deg,#0A5C46,#04382E);
+  color:#fff;font-weight:900;letter-spacing:.04em;font-size:13.5px}
+.mprof-card.gold .hd{background:linear-gradient(135deg,#B8860B,#8A6508)}
+.mprof-card .hd .share{flex:none;background:rgba(255,255,255,.92);color:#043D2B;
+  border-radius:99px;padding:1px 8px;font-size:11px;font-variant-numeric:tabular-nums}
+.mprof-card.gold .hd .share{color:#8A6508}
+.mprof-card .bd{padding:7px 9px 9px}
+.mprof-win{min-height:21px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}
+.mprof-win span{background:#FFF3D6;border:1.5px solid #E3C565;color:#8A6508;
+  border-radius:99px;padding:1px 10px;font-size:10px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
+.mprof-bottles{font-size:29px;font-weight:900;color:#0A5C46;line-height:1;text-align:center;
+  font-variant-numeric:tabular-nums}
+.mprof-bottles small{display:block;font-size:9.5px;letter-spacing:.2em;color:var(--muted);margin-top:2px}
+.mprof-bar{height:6px;background:#DCE8DC;border-radius:99px;margin:7px 0 6px;overflow:hidden}
+.mprof-bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A227,#E3C565);border-radius:99px}
+.mprof-sale{text-align:center;font-weight:900;color:#04382E;font-size:13.5px;line-height:1.25;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprof-avg{text-align:center;font-weight:800;color:#A67C00;font-size:11.5px;line-height:1.3;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprof-row{display:flex;justify-content:space-between;gap:6px;font-size:12px;
+  font-weight:700;color:var(--muted);padding:5px 0 0;margin-top:5px;border-top:1px solid var(--line)}
+.mprof-row b{color:#D63A2F;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mprof-net{background:linear-gradient(150deg,#0A5C46,#04382E);color:#fff;
+  border-radius:11px;padding:7px 8px;text-align:center;margin-top:8px}
+.mprof-net .k{font-size:9.5px;font-weight:900;letter-spacing:.14em;color:#E3C565}
+.mprof-net .v{font-size:18.5px;font-weight:900;line-height:1.2;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.mprof-net .v.neg{color:#FFB3A7}
+.mprof-ppb2{text-align:center;font-weight:900;color:#8A6508;background:#FFF3D6;
+  border-radius:10px;padding:6px 2px;margin-top:6px;font-size:10.5px;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprof-other{display:flex;justify-content:space-between;gap:8px;font-size:12px;
+  font-weight:700;color:var(--muted);padding:6px 2px 0}
+.mprof-other b{color:#04382E;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mprof-all{background:#FFF9EA;border:1.5px solid #E3C565;border-radius:14px;
+  padding:9px 10px 10px;margin-top:8px}
+.mprof-all-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 7px}
+.mprof-all .t{flex:none;font-size:14px;font-weight:900;color:#04382E;line-height:1.25}
+.mprof-all .s{font-size:10.5px;font-weight:700;color:var(--muted);line-height:1.3;
+  text-align:right;font-variant-numeric:tabular-nums}
+.mprof-all-grid{display:grid;grid-template-columns:1.05fr .9fr 1.25fr;gap:6px}
+.mprof-all-cell{background:#FDFBF4;border:1.5px solid var(--line);border-radius:11px;
+  padding:7px 4px 8px;text-align:center;min-width:0}
+.mprof-all-cell .k{display:block;font-size:8.5px;font-weight:900;letter-spacing:.04em;
+  color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprof-all-cell .v{display:block;font-size:16px;font-weight:900;color:#04382E;
+  line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.mprof-all-cell .v.neg{color:#D63A2F}
+.mprof-all-cell.gold{background:linear-gradient(135deg,#E3C565,#C9A227);
+  border-color:#B8860B;color:#04382E}
+.mprof-all-cell.gold .k{color:#5C4300}
+.mprof-all-cell.gold .v{font-size:19px;color:#04382E}
+.mprof-all-cell.gold .v.neg{color:#7A1408}
+.mprof-all-formula{margin-top:7px;text-align:center;font-size:11px;font-weight:800;
+  color:#8A6508;font-variant-numeric:tabular-nums}
+.mprof-note{margin:7px 2px 0;font-size:11px;font-weight:600;color:var(--muted)}
+.mprof-send{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
+.mprof-send .btn{min-height:46px;font-size:14px}
+.mprof-details-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  margin:4px 2px 7px;padding-top:11px;border-top:1.5px dashed #E3C565}
+.mprof-details-head .t{font-size:16.5px;font-weight:900;color:#04382E}
+.mprof-details-head .s{font-size:11px;font-weight:700;color:var(--muted);text-align:right}
+html[data-theme="dark"] .mprof-head .t,html[data-theme="dark"] .mprof-sec .t,
+html[data-theme="dark"] .mprof-details-head .t,html[data-theme="dark"] .mprof-nav .mid .m,
+html[data-theme="dark"] .mprof-kpi .v,html[data-theme="dark"] .mprof-sale,
+html[data-theme="dark"] .mprof-all .t,html[data-theme="dark"] .mprof-all-cell .v,
+html[data-theme="dark"] .mprof-other b{color:var(--ink)}
+html[data-theme="dark"] .mprof-nav,html[data-theme="dark"] .mprof-kpi,
+html[data-theme="dark"] .mprof-card,html[data-theme="dark"] .mprof-all-cell{background:var(--card)}
+html[data-theme="dark"] .mprof-all{background:#2A2412}
+html[data-theme="dark"] .mprof-all-cell.gold{background:linear-gradient(135deg,#E3C565,#C9A227)}
+html[data-theme="dark"] .mprof-all-cell.gold .v{color:#04382E}
+html[data-theme="dark"] .mprof-all-cell .v.neg,html[data-theme="dark"] .mprof-kpi .v.red,
+html[data-theme="dark"] .mprof-row b{color:#FFB3A7}
+html[data-theme="dark"] .mprof-all-cell.gold .v.neg{color:#7A1408}
+html[data-theme="dark"] .mprof-all-formula{color:#E3C565}
+html[data-theme="dark"] .mprof-bottles{color:#7ED6A5}
+html[data-theme="dark"] .mprof-win span,html[data-theme="dark"] .mprof-ppb2{
+  background:#3A2E1B;border-color:#6B5322;color:#E3C565}
+html[data-theme="dark"] .mprof-bar{background:#24503F}
+
+/* Profit Extras below Monthly Profit (Jawad approved profit-extras
+   mockup): Last Month Compare, Daily Average, Top Customers —
+   overall + Sajja/Sharjah area-wise with bottles. */
+.mprof-x{margin-top:9px}
+.mprof-x-card{background:#FDFBF4;border:1.5px solid var(--line);border-radius:15px;
+  padding:9px 11px 10px;margin-top:8px;color:var(--ink)}
+.mprof-x-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px}
+.mprof-x-head .t{flex:none;white-space:nowrap;font-size:10.5px;font-weight:900;letter-spacing:.1em;color:#A67C00;text-transform:uppercase}
+.mprof-x-head .xpill{flex:none;border-radius:99px;padding:2px 10px;font-size:11.5px;
+  font-weight:900;font-variant-numeric:tabular-nums;background:#E4F0E4;color:#0A5C46}
+.mprof-x-head .xpill.down{background:#FDECEA;color:#C62828}
+.mprof-x-head .xpill.flat{background:#FFF3D6;color:#8A6508}
+.mprof-x-cmp{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+.mprof-x-cmp .lab{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+.mprof-x-cmp .amt{display:block;font-size:21px;font-weight:900;color:#0A5C46;line-height:1.2;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.mprof-x-cmp .amt.neg{color:#D63A2F}
+.mprof-x-cmp .r{text-align:right}
+.mprof-x-cmp .r .amt{font-size:17px;color:#04382E}
+.mprof-x-bar{height:8px;background:#E7EFE7;border-radius:99px;margin:7px 0 3px;overflow:hidden}
+.mprof-x-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0E7A4E,#0A5C46)}
+.mprof-x-bar.gold i{background:linear-gradient(90deg,#C9A227,#E3C565)}
+.mprof-x-barlab{display:flex;justify-content:space-between;gap:8px;font-size:11px;
+  font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.mprof-x-barlab .diff{font-weight:900;color:#0A5C46;text-align:right}
+.mprof-x-barlab .diff.down{color:#D63A2F}
+.mprof-x-area{margin-top:8px;border-top:1px dashed #E3C565;padding-top:7px}
+.mprof-x-arow{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:4px 0;font-size:12px;font-weight:700;color:var(--muted);font-variant-numeric:tabular-nums}
+.mprof-x-arow .nm{flex:none;font-weight:900;color:#04382E;min-width:58px}
+.mprof-x-arow .mid{flex:1;min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprof-x-arow .mid b{color:#0A5C46}
+.mprof-x-arow .mid b.neg{color:#D63A2F}
+.mprof-x-arow .df{flex:none;font-weight:900;color:#0A5C46;white-space:nowrap}
+.mprof-x-arow .df.down{color:#D63A2F}
+.mprof-x-daily{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:6px}
+.mprof-x-dcell{background:#FFF9EA;border:1.5px solid #E3C565;border-radius:11px;
+  padding:7px 4px 8px;text-align:center;min-width:0}
+.mprof-x-dcell .k{display:block;font-size:8.5px;font-weight:900;letter-spacing:.05em;
+  color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprof-x-dcell .v{display:block;font-size:16px;font-weight:900;color:#0A5C46;line-height:1.25;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprof-x-dcell .v.neg{color:#D63A2F}
+.mprof-x-dcell .s{display:block;font-size:10px;font-weight:700;color:var(--muted);
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprof-x-top{display:flex;align-items:center;gap:9px;padding:6px 0;border-top:1px solid var(--line)}
+.mprof-x-top:first-of-type{border-top:none;padding-top:1px}
+.mprof-x-rank{flex:none;width:27px;height:27px;border-radius:50%;background:#0A5C46;color:#fff;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.mprof-x-top.first .mprof-x-rank{background:linear-gradient(135deg,#E3C565,#B8860B);color:#04382E}
+.mprof-x-top .who{flex:1;min-width:0}
+.mprof-x-top .who .nm{display:block;font-size:13.5px;font-weight:900;color:#04382E;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.25}
+.mprof-x-top .who .sub{display:block;font-size:11px;font-weight:700;color:var(--muted);
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mprof-x-top .pr{flex:none;text-align:right;font-size:14.5px;font-weight:900;color:#0A5C46;
+  font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.25}
+.mprof-x-top .pr.neg{color:#D63A2F}
+.mprof-x-top .pr small{display:block;font-size:10px;font-weight:800;color:#A67C00}
+.mprof-x-empty{font-size:12px;font-weight:700;color:var(--muted);text-align:center;padding:4px 0}
+html[data-theme="dark"] .mprof-x-card{background:var(--card)}
+html[data-theme="dark"] .mprof-x-cmp .r .amt,html[data-theme="dark"] .mprof-x-arow .nm,
+html[data-theme="dark"] .mprof-x-top .who .nm{color:var(--ink)}
+html[data-theme="dark"] .mprof-x-dcell{background:#2A2412}
+html[data-theme="dark"] .mprof-x-bar{background:#24503F}
+@media(max-width:380px){.mprof-x-cmp .amt{font-size:19px}.mprof-x-dcell .v{font-size:14px}}
+@media(max-width:380px){
+  .mprof-hero .amt{font-size:29px}
+  .mprof-bottles{font-size:26px}
+  .mprof-kpi .v{font-size:13.5px}
+  .mprof-net .v{font-size:17px}
+  .mprof-all-cell .v{font-size:14.5px}
+  .mprof-all-cell.gold .v{font-size:17px}
+  .mprof-card .bd{padding:7px 7px 8px}
+}
 </style>
 </head>
 <body>
@@ -13399,6 +13607,359 @@ function profitReportRows(p){
     ['Average Rate',money(st.averageRate)]);
   return rows;
 }
+
+/* ================= MONTHLY PROFIT (area-wise, Profit Report top) ====
+   Jawad approved mockup: month selector, Net Profit hero
+   (Sale - Refill - Expenses), gold Profit Per Bottle, Sajja /
+   Sharjah side-by-side cards. Numbers areaProfitStats(from,to) se
+   — wahi hisaab jo Area Sale / Area Profit me hai: direct area
+   expense apne area me, Both/shared + refill bottles ke hisaab
+   se split. Current month = 1st se aaj tak (Month filter jaisa),
+   purana month = pura month. Apna month selector hai, neeche
+   wale period chips se alag. */
+var monthlyProfitMonth='';
+function monthlyProfitStats(key){
+  key=/^\d{4}-\d{2}$/.test(key||'')?key:todayStr().slice(0,7);
+  var from=key+'-01';
+  var last=new Date(parseInt(key.slice(0,4),10),parseInt(key.slice(5,7),10),0).getDate();
+  var fullTo=key+'-'+String(last).padStart(2,'0');
+  var isCurrent=key===todayStr().slice(0,7);
+  var to=isCurrent?todayStr():fullTo;
+  var ap=areaProfitStats(from,to);
+  function pick(name){
+    return ap.rows.filter(function(g){return g.name===name;})[0]||
+      {name:name,bills:0,bottles:0,total:0,avgRate:0,share:0,refillShare:0,
+       directExpense:0,bothShare:0,expense:0,profit:0,perBottle:0};
+  }
+  var sajja=pick('Sajja'), sharjah=pick('Sharjah');
+  var others=ap.rows.filter(function(g){
+    return g.name!=='Sajja'&&g.name!=='Sharjah'&&
+      (g.bottles||Math.abs(g.total)>0.005||Math.abs(g.profit)>0.005||
+       Math.abs(g.expense)>0.005);
+  });
+  var winner=null;
+  if(Math.abs(sajja.profit-sharjah.profit)>=0.005)
+    winner=sajja.profit>sharjah.profit?sajja:sharjah;
+  return {key:key,label:monthLabel(key),from:from,to:to,fullTo:fullTo,
+    isCurrent:isCurrent,ap:ap,sajja:sajja,sharjah:sharjah,others:others,
+    winner:winner};
+}
+function setMonthlyProfitMonth(key){
+  monthlyProfitMonth=key; showProfitReport();
+}
+function monthlyProfitRangeLabel(m){
+  function short(ds){
+    var p=ds.split('-');
+    return p[2].replace(/^0/,'')+' '+
+      ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(p[1],10)-1];
+  }
+  return short(m.from)+' \u2013 '+short(m.to)+(m.isCurrent?' \u00b7 This Month':'');
+}
+function monthlyProfitHtml(){
+  var m=monthlyProfitStats(monthlyProfitMonth||todayStr().slice(0,7)), ap=m.ap;
+  function n2(x){
+    return num(x).toLocaleString('en-US',
+      {minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function card(g,gold){
+    var share=ap.bottles>0?(g.bottles||0)/ap.bottles*100:0;
+    var win=m.winner&&m.winner.name===g.name;
+    return '<div class="mprof-card'+(gold?' gold':'')+'">' +
+      '<div class="hd"><span>'+esc(g.name.toUpperCase())+'</span>' +
+      '<span class="share">'+share.toFixed(1)+'%</span></div>' +
+      '<div class="bd">' +
+      '<div class="mprof-win">'+(win?'<span>\u2605 MORE PROFIT</span>':'')+'</div>' +
+      '<div class="mprof-bottles">'+fmtCount(g.bottles)+'<small>BOTTLES</small></div>' +
+      '<div class="mprof-bar" aria-hidden="true"><i style="width:'+
+        Math.max(0,Math.min(100,share)).toFixed(1)+'%"></i></div>' +
+      '<div class="mprof-sale">Sale '+money(g.total)+'</div>' +
+      '<div class="mprof-avg">Avg '+money(g.avgRate)+' / bottle</div>' +
+      '<div class="mprof-row"><span>Expenses</span><b>\u2212'+n2(g.expense)+'</b></div>' +
+      '<div class="mprof-row"><span>Refill Share</span><b>\u2212'+n2(g.refillShare)+'</b></div>' +
+      '<div class="mprof-net"><div class="k">NET '+(g.profit<0?'LOSS':'PROFIT')+'</div>' +
+      '<div class="v'+(g.profit<0?' neg':'')+'">'+money(g.profit)+'</div></div>' +
+      '<div class="mprof-ppb2">\u2605 Profit / Bottle '+money(g.perBottle)+'</div>' +
+      '</div></div>';
+  }
+  var bothShared=m.sajja.bothShare+m.sharjah.bothShare+
+    sumBy(m.others,function(g){return g.bothShare||0;});
+  var allSub='Sajja '+n2(m.sajja.profit)+' + Sharjah '+n2(m.sharjah.profit)+
+    m.others.map(function(g){return ' + '+g.name+' '+n2(g.profit);}).join('');
+  return '<section class="mprof" aria-label="Monthly Profit, '+esc(m.label)+
+      '. Net profit '+money(ap.netProfit)+', '+fmtCount(ap.bottles)+' bottles">' +
+    '<div class="mprof-head"><span class="t">Monthly Profit</span>' +
+    '<button type="button" class="pdfbtn" onclick="monthlyProfitPdf(\'download\')" ' +
+      'aria-label="Monthly Profit PDF, '+esc(m.label)+'">'+icon('pdf')+'PDF</button></div>' +
+    '<div class="mprof-nav">' +
+    '<button type="button" aria-label="Previous month" ' +
+      'onclick="setMonthlyProfitMonth(\''+shiftMonth(m.key,-1)+'\')">\u2039</button>' +
+    '<span class="mid"><span class="m">'+esc(m.label)+'</span>' +
+    '<span class="r">'+esc(monthlyProfitRangeLabel(m))+'</span></span>' +
+    '<button type="button" aria-label="Next month"'+(m.isCurrent?' disabled':'')+' ' +
+      'onclick="setMonthlyProfitMonth(\''+shiftMonth(m.key,1)+'\')">\u203a</button></div>' +
+    '<div class="mprof-hero"><div class="k">\u2605 NET '+(ap.netProfit<0?'LOSS':'PROFIT')+'</div>' +
+    '<div class="amt'+(ap.netProfit<0?' neg':'')+'">'+money(ap.netProfit)+'</div>' +
+    '<div class="f">Sale '+n2(ap.totalSale)+' \u2212 Refill '+n2(ap.refillCost)+
+    ' \u2212 Expenses '+n2(ap.expensesTotal)+'</div></div>' +
+    '<div class="mprof-ppb'+(ap.perBottle<0?' neg':'')+'">\u2605 PROFIT PER BOTTLE&nbsp; <b>'+
+      money(ap.perBottle)+'</b></div>' +
+    '<div class="mprof-kpis">' +
+    '<div class="mprof-kpi"><span class="k">Total Sale</span>' +
+      '<span class="v">'+money(ap.totalSale)+'</span></div>' +
+    '<div class="mprof-kpi"><span class="k">Refill Cost</span>' +
+      '<span class="v red">\u2212'+n2(ap.refillCost)+'</span></div>' +
+    '<div class="mprof-kpi"><span class="k">Expenses</span>' +
+      '<span class="v red">\u2212'+n2(ap.expensesTotal)+'</span></div></div>' +
+    '<div class="mprof-sec"><span class="t">Area-wise Profit</span>' +
+    '<span class="b">'+fmtCount(ap.bottles)+' bottles</span></div>' +
+    '<div class="mprof-grid">'+card(m.sajja,false)+card(m.sharjah,true)+'</div>' +
+    m.others.map(function(g){
+      return '<div class="mprof-other"><span>'+esc(g.name)+' \u00b7 '+
+        fmtCount(g.bottles)+' bottles \u00b7 Sale '+money(g.total)+'</span>' +
+        '<b>'+money(g.profit)+'</b></div>';
+    }).join('') +
+    '<div class="mprof-all">' +
+    '<div class="mprof-all-head"><span class="t">All Areas</span>' +
+    '<span class="s">'+esc(allSub)+'</span></div>' +
+    '<div class="mprof-all-grid">' +
+    '<div class="mprof-all-cell"><span class="k">Total Net '+(ap.netProfit<0?'Loss':'Profit')+'</span>' +
+      '<span class="v'+(ap.netProfit<0?' neg':'')+'">'+money(ap.netProfit)+'</span></div>' +
+    '<div class="mprof-all-cell"><span class="k">Total Bottles</span>' +
+      '<span class="v">'+fmtCount(ap.bottles)+'</span></div>' +
+    '<div class="mprof-all-cell gold"><span class="k">\u2605 Combined / Bottle</span>' +
+      '<span class="v'+(ap.perBottle<0?' neg':'')+'">'+money(ap.perBottle)+'</span></div>' +
+    '</div>' +
+    '<div class="mprof-all-formula">Combined Profit Per Bottle = '+
+      money(ap.netProfit)+' \u00f7 '+fmtCount(ap.bottles)+' bottles</div>' +
+    '</div>' +
+    monthlyProfitExtrasHtml(m) +
+    (bothShared>0.005
+      ? '<p class="mprof-note">Both-area shared expenses ('+
+        money(ap.expenseStats.byArea.Both.amount)+
+        ') and refill are split by bottles and included above.</p>'
+      : '') +
+    '<div class="mprof-send">' +
+    '<button type="button" class="btn magenta pdf" ' +
+      'onclick="monthlyProfitPdf(\'download\')">'+icon('pdf')+'Monthly PDF</button>' +
+    '<a class="btn wa" target="_blank" rel="noopener" href="'+
+      esc(monthlyProfitWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
+    '</section>';
+}
+
+/* Profit Extras: Last Month Compare (same days last month),
+   Daily Average Profit, Top Profit Customers — overall +
+   Sajja/Sharjah area-wise with bottles, month selector ke
+   hisaab se. Customer profit = sale - bottles x (area refill
+   share + area expenses) / area bottles, taake top customers
+   ka total area profit se mile. */
+function monthlyProfitExtrasStats(m){
+  var prevKey=shiftMonth(m.key,-1);
+  var prevLast=new Date(parseInt(prevKey.slice(0,4),10),
+    parseInt(prevKey.slice(5,7),10),0).getDate();
+  var prevDay=Math.min(parseInt(m.to.slice(8,10),10),prevLast);
+  var prevFrom=prevKey+'-01';
+  var prevTo=prevKey+'-'+String(prevDay).padStart(2,'0');
+  var prevAp=areaProfitStats(prevFrom,prevTo);
+  function pick(ap,name){
+    return ap.rows.filter(function(g){return g.name===name;})[0]||
+      {name:name,bottles:0,total:0,expense:0,refillShare:0,profit:0,perBottle:0};
+  }
+  var days=Math.max(1,daysBetween(m.from,m.to)+1);
+  var costByArea={};
+  m.ap.rows.forEach(function(g){
+    costByArea[g.name]=g.bottles>0?(g.refillShare+g.expense)/g.bottles:0;
+  });
+  var cust={};
+  visibleSales().forEach(function(x){
+    if(!inRange(x.date||'',m.from,m.to)) return;
+    var id=x.customerId||'';
+    var c=id?custById(id):null;
+    var name=(c&&c.name)?c.name:'Customer';
+    var area=saleAreaName(x);
+    var key=id||(name+'|'+area);
+    if(!cust[key]) cust[key]={name:name,area:area,bottles:0,sale:0,bills:0};
+    cust[key].bottles+=x.qty||0;
+    cust[key].sale+=x.total||0;
+    cust[key].bills++;
+  });
+  var top=Object.keys(cust).map(function(k){
+    var g=cust[k];
+    var cost=costByArea[g.area];
+    if(cost===undefined)
+      cost=m.ap.bottles>0?(m.ap.refillCost+m.ap.expensesTotal)/m.ap.bottles:0;
+    g.sale=Math.round(g.sale*100)/100;
+    g.profit=Math.round((g.sale-g.bottles*cost)*100)/100;
+    g.perBottle=g.bottles?g.profit/g.bottles:0;
+    return g;
+  }).sort(function(a,b){
+    return b.profit-a.profit||b.bottles-a.bottles||a.name.localeCompare(b.name);
+  }).slice(0,5);
+  return {prevKey:prevKey,prevLabel:monthLabel(prevKey),
+    prevFrom:prevFrom,prevTo:prevTo,prevAp:prevAp,
+    prevSajja:pick(prevAp,'Sajja'),prevSharjah:pick(prevAp,'Sharjah'),
+    days:days,top:top};
+}
+function monthlyProfitExtrasHtml(m){
+  var ap=m.ap, x=monthlyProfitExtrasStats(m);
+  function n2(v){
+    return num(v).toLocaleString('en-US',
+      {minimumFractionDigits:2,maximumFractionDigits:2});
+  }
+  function signed(v){ return (v<0?'\u2212':'+')+n2(Math.abs(v)); }
+  function pctPill(cur,prev){
+    if(Math.abs(prev)<0.005)
+      return '<span class="xpill flat">'+(Math.abs(cur)<0.005?'No profit yet':'New profit')+'</span>';
+    var pct=(cur-prev)/Math.abs(prev)*100;
+    var cls=pct>0.05?'':(pct<-0.05?' down':' flat');
+    var arrow=pct>0.05?'\u25b2 ':(pct<-0.05?'\u25bc ':'');
+    return '<span class="xpill'+cls+'">'+arrow+
+      (pct>0?'+':'')+pct.toFixed(1)+'%</span>';
+  }
+  function barW(v,max){
+    return max>0?Math.max(0,Math.min(100,Math.abs(v)/max*100)).toFixed(1):'0';
+  }
+  var maxCmp=Math.max(Math.abs(ap.netProfit),Math.abs(x.prevAp.netProfit));
+  var diff=Math.round((ap.netProfit-x.prevAp.netProfit)*100)/100;
+  function areaRow(cur,prev){
+    var d=Math.round((cur.profit-prev.profit)*100)/100;
+    return '<div class="mprof-x-arow"><span class="nm">'+esc(cur.name)+'</span>' +
+      '<span class="mid"><b class="'+(cur.profit<0?'neg':'')+'">'+n2(cur.profit)+'</b>' +
+      ' \u00b7 '+fmtCount(cur.bottles)+' bt vs '+n2(prev.profit)+
+      ' \u00b7 '+fmtCount(prev.bottles)+' bt</span>' +
+      '<span class="df'+(d<0?' down':'')+'">'+signed(d)+'</span></div>';
+  }
+  function dailyCell(label,profit,bottles){
+    var perDay=profit/x.days;
+    return '<div class="mprof-x-dcell"><span class="k">'+esc(label)+'</span>' +
+      '<span class="v'+(perDay<0?' neg':'')+'">'+money(perDay)+'</span>' +
+      '<span class="s">per day</span>' +
+      '<span class="s">'+fmtCount(bottles)+' bt \u00b7 '+(bottles/x.days).toFixed(1)+'/day</span></div>';
+  }
+  var topHtml=x.top.length?x.top.map(function(g,i){
+    return '<div class="mprof-x-top'+(i===0?' first':'')+'">' +
+      '<span class="mprof-x-rank">'+(i+1)+'</span>' +
+      '<span class="who"><span class="nm">'+esc(g.name)+'</span>' +
+      '<span class="sub">'+esc(g.area)+' \u00b7 '+fmtCount(g.bottles)+
+      ' bottles</span></span>' +
+      '<span class="pr'+(g.profit<0?' neg':'')+'">'+money(g.profit)+
+      '<small>'+money(g.perBottle)+' / bottle</small></span></div>';
+  }).join('')
+    : '<div class="mprof-x-empty">No sales in '+esc(m.label)+' yet</div>';
+  return '<div class="mprof-x" aria-label="Profit extras for '+esc(m.label)+'">' +
+    '<div class="mprof-x-card">' +
+    '<div class="mprof-x-head"><span class="t">\uD83D\uDCC8 Last Month Compare</span>' +
+    pctPill(ap.netProfit,x.prevAp.netProfit)+'</div>' +
+    '<div class="mprof-x-cmp"><span><span class="lab">This Month \u00b7 '+
+      fmtCount(ap.bottles)+' bottles</span>' +
+      '<span class="amt'+(ap.netProfit<0?' neg':'')+'">'+money(ap.netProfit)+'</span></span>' +
+      '<span class="r"><span class="lab">Last Month \u00b7 '+
+      fmtCount(x.prevAp.bottles)+' bottles</span>' +
+      '<span class="amt'+(x.prevAp.netProfit<0?' neg':'')+'">'+
+      money(x.prevAp.netProfit)+'</span></span></div>' +
+    '<div class="mprof-x-bar"><i style="width:'+barW(ap.netProfit,maxCmp)+'%"></i></div>' +
+    '<div class="mprof-x-barlab"><span>'+esc(m.label.split(' ')[0])+'</span></div>' +
+    '<div class="mprof-x-bar gold"><i style="width:'+barW(x.prevAp.netProfit,maxCmp)+'%"></i></div>' +
+    '<div class="mprof-x-barlab"><span>'+esc(x.prevLabel.split(' ')[0])+
+      ' (same '+x.days+' days)</span>' +
+      '<span class="diff'+(diff<0?' down':'')+'">'+signed(diff)+' '+
+      (diff<0?'less':'more')+' profit</span></div>' +
+    '<div class="mprof-x-area">'+areaRow(m.sajja,x.prevSajja)+
+    areaRow(m.sharjah,x.prevSharjah)+'</div></div>' +
+    '<div class="mprof-x-card">' +
+    '<div class="mprof-x-head"><span class="t">\u2600 Daily Average Profit</span>' +
+    '<span class="xpill flat">'+x.days+' days</span></div>' +
+    '<div class="mprof-x-daily">' +
+    dailyCell('All Areas',ap.netProfit,ap.bottles) +
+    dailyCell('Sajja',m.sajja.profit,m.sajja.bottles) +
+    dailyCell('Sharjah',m.sharjah.profit,m.sharjah.bottles) +
+    '</div></div>' +
+    '<div class="mprof-x-card">' +
+    '<div class="mprof-x-head"><span class="t">\uD83C\uDFC6 Top Profit Customers</span>' +
+    '<span class="xpill flat">Top 5</span></div>' + topHtml + '</div>' +
+    '</div>';
+}
+function monthlyProfitRows(m){
+  var ap=m.ap;
+  return [m.sajja,m.sharjah].concat(m.others).map(function(g){
+    return [g.name+(m.winner&&m.winner.name===g.name?' \u2605 MORE PROFIT':''),
+      fmtCount(g.bottles),money(g.total),money(g.avgRate),
+      '- '+money(g.expense),'- '+money(g.refillShare),
+      money(g.profit),money(g.perBottle)];
+  });
+}
+function monthlyProfitPdf(mode){
+  var m=monthlyProfitStats(monthlyProfitMonth||todayStr().slice(0,7)), ap=m.ap;
+  genericPdf('Monthly Profit - '+m.label,
+    ['Area','Bottles','Sale','Avg Rate','Expenses','Refill Share','Net Profit','Profit / Bottle'],
+    [1.25,0.65,0.9,0.75,0.85,0.95,0.95,0.95],
+    ['left','right','right','right','right','right','right','right'],
+    monthlyProfitRows(m),
+    [['Total Sale',money(ap.totalSale)],
+     ['Refill Cost','- '+money(ap.refillCost)],
+     ['Sajja Expenses',money(ap.expenseStats.byArea.Sajja.amount)],
+     ['Sharjah Expenses',money(ap.expenseStats.byArea.Sharjah.amount)],
+     ['Both Areas (Shared)',money(ap.expenseStats.byArea.Both.amount)],
+     ['Total Expenses','- '+money(ap.expensesTotal)],
+     ['Total Net '+(ap.netProfit<0?'Loss':'Profit'),money(ap.netProfit)],
+     ['Total Bottles',fmtCount(ap.bottles)],
+     ['Combined Profit Per Bottle',money(ap.perBottle)],
+     ['Last Month Profit ('+monthlyProfitExtrasStats(m).prevLabel+', same days)',
+       money(monthlyProfitExtrasStats(m).prevAp.netProfit)+' \u00b7 '+
+       fmtCount(monthlyProfitExtrasStats(m).prevAp.bottles)+' bottles'],
+     ['Sajja vs Last Month',money(m.sajja.profit)+' ('+fmtCount(m.sajja.bottles)+
+       ' bottles) vs '+money(monthlyProfitExtrasStats(m).prevSajja.profit)+
+       ' ('+fmtCount(monthlyProfitExtrasStats(m).prevSajja.bottles)+' bottles)'],
+     ['Sharjah vs Last Month',money(m.sharjah.profit)+' ('+fmtCount(m.sharjah.bottles)+
+       ' bottles) vs '+money(monthlyProfitExtrasStats(m).prevSharjah.profit)+
+       ' ('+fmtCount(monthlyProfitExtrasStats(m).prevSharjah.bottles)+' bottles)'],
+     ['Daily Average Profit ('+monthlyProfitExtrasStats(m).days+' days)',
+       money(ap.netProfit/monthlyProfitExtrasStats(m).days)+' / day \u00b7 Sajja '+
+       money(m.sajja.profit/monthlyProfitExtrasStats(m).days)+' \u00b7 Sharjah '+
+       money(m.sharjah.profit/monthlyProfitExtrasStats(m).days)],
+     ['Top Profit Customers',monthlyProfitExtrasStats(m).top.map(function(g,i){
+       return (i+1)+'. '+g.name+' ('+g.area+', '+fmtCount(g.bottles)+
+         ' bottles) '+money(g.profit);}).join(' \u00b7 ')||'No sales']],
+    'NahrAlFirdous-MonthlyProfit-'+m.key+'.pdf',mode,
+    [['Month',m.label],['Period',fmtDate(m.from)+' to '+fmtDate(m.to)],
+     ['Formula','Sale - Refill - Expenses'],
+     ['Note','Refill + Both expenses split by bottles']]);
+}
+function monthlyProfitWhatsAppHref(){
+  var m=monthlyProfitStats(monthlyProfitMonth||todayStr().slice(0,7)), ap=m.ap;
+  var lines=['*'+S.settings.business+' \u2014 Monthly Profit*',
+    m.label+' \u00b7 '+monthlyProfitRangeLabel(m),'',
+    'Net '+(ap.netProfit<0?'Loss':'Profit')+': '+money(ap.netProfit)+
+    ' \u00b7 '+fmtCount(ap.bottles)+' bottles \u00b7 \u2605 '+money(ap.perBottle)+' / bottle',
+    'Sale '+money(ap.totalSale)+' - Refill '+money(ap.refillCost)+
+    ' - Expenses '+money(ap.expensesTotal),''];
+  [m.sajja,m.sharjah].concat(m.others).forEach(function(g){
+    lines.push((m.winner&&m.winner.name===g.name?'\u2605 ':'')+g.name+': '+
+      fmtCount(g.bottles)+' bottles \u00b7 Sale '+money(g.total)+
+      ' \u00b7 Avg '+money(g.avgRate)+' \u00b7 Expenses -'+money(g.expense)+
+      ' \u00b7 Refill Share -'+money(g.refillShare)+
+      ' \u00b7 *Profit '+money(g.profit)+'* \u00b7 '+money(g.perBottle)+' / bottle');
+  });
+  lines.push('','All Areas: Total Net '+(ap.netProfit<0?'Loss':'Profit')+' '+
+    money(ap.netProfit)+' \u00b7 Total Bottles '+fmtCount(ap.bottles)+
+    ' \u00b7 \u2605 Combined Profit Per Bottle '+money(ap.perBottle));
+  var xx=monthlyProfitExtrasStats(m);
+  lines.push('','Last Month ('+xx.prevLabel+', same '+xx.days+' days): '+
+    money(xx.prevAp.netProfit)+' \u00b7 '+fmtCount(xx.prevAp.bottles)+' bottles',
+    'Sajja vs Last Month: '+money(m.sajja.profit)+' ('+fmtCount(m.sajja.bottles)+
+    ' bottles) vs '+money(xx.prevSajja.profit)+' ('+fmtCount(xx.prevSajja.bottles)+' bottles)',
+    'Sharjah vs Last Month: '+money(m.sharjah.profit)+' ('+fmtCount(m.sharjah.bottles)+
+    ' bottles) vs '+money(xx.prevSharjah.profit)+' ('+fmtCount(xx.prevSharjah.bottles)+' bottles)',
+    'Daily Average Profit: '+money(ap.netProfit/xx.days)+' / day \u00b7 Sajja '+
+    money(m.sajja.profit/xx.days)+' \u00b7 Sharjah '+money(m.sharjah.profit/xx.days));
+  if(xx.top.length){
+    lines.push('','Top Profit Customers:');
+    xx.top.forEach(function(g,i){
+      lines.push((i+1)+'. '+g.name+' \u00b7 '+g.area+' \u00b7 '+
+        fmtCount(g.bottles)+' bottles \u00b7 *'+money(g.profit)+'*');
+    });
+  }
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
 function showProfitReport(){
   var p=profitReportStats(), st=p.st, r=p.range;
   var hasSmall=Math.abs(p.smb.profit)>0.005||p.smb.soldQty;
@@ -13421,6 +13982,9 @@ function showProfitReport(){
     '<div class="sub">'+esc(r.label)+' · '+st.bottlesDelivered+' bottles · '+
       st.bills+' bill'+(st.bills===1?'':'s')+'</div>' +
     sheetTopPdfRow("profitReportPdf('download')",'Profit Report') +
+    monthlyProfitHtml() +
+    '<div class="mprof-details-head"><span class="t">Profit Details</span>' +
+    '<span class="s">Select period below</span></div>' +
     dateFilterBar('showProfitReport()') +
     '<div class="pr-grid" aria-label="Profit report: total sale minus refill bill minus expenses equals profit">' +
       '<div class="pr-box sale"><span class="pr-k">Total Sale</span>' +
@@ -25280,9 +25844,19 @@ function expensesWhatsAppHref(){
 /* Area Profit: sale/bottles per area, refill bill + Both-area
    expenses split by bottles, direct Sajja/Sharjah expenses in
    their own area. Total = Sale - Refill - Expenses. */
-function areaProfitStats(){
-  var r=dateRange(), st=areaSaleStats(), dc=dailyClosingStats();
-  var expList=dfFilter(S.expenses), eas=expenseAreaStats(expList);
+function areaProfitStats(from,to){
+  /* Optional from/to (Monthly Profit glance) — same hisaab, sirf
+     period alag; baghair args ke wahi global date filter. */
+  var r=(from!==undefined)
+    ? {from:from,to:to,label:fmtDate(from)+' to '+fmtDate(to),
+       short:fmtDate(from)+' \u2013 '+fmtDate(to)}
+    : dateRange();
+  var st=(from!==undefined)?areaSaleStats(from,to):areaSaleStats();
+  var dc=(from!==undefined)?dailyClosingStats(from,to):dailyClosingStats();
+  var expList=(from!==undefined)
+    ? (S.expenses||[]).filter(function(e){return inRange(e.date||'',from,to);})
+    : dfFilter(S.expenses);
+  var eas=expenseAreaStats(expList);
   var rows=st.rows.slice();
   ['Sajja','Sharjah'].forEach(function(n){
     if(!rows.some(function(g){return g.name===n;}))
