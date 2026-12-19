@@ -5497,7 +5497,7 @@ html[data-theme="dark"] .rd2-rep-actions .wa{color:#7BE495}
 
 /* ---------- CUSTOMER CARD: exactly like the photo Jawad sent ----------
    White card, dark-teal rounded-square initial, name + Cash pill,
-   area, phone + delivery days, then Bottles / Dispenser / Rate /
+   area, phone, then Bottles / Dispenser / Rate /
    Credit tiles and Coupons Left / Last Delivery tiles. */
 .cl2-sheet{padding:12px 8px 6px;margin:-18px -4px 0}
 .cl2-card{background:#fff;border:1px solid #E1EAE7;border-radius:26px;padding:16px;
@@ -5659,7 +5659,7 @@ html[data-theme="dark"] .rd2-rep-actions .wa{color:#7BE495}
 /* ---------- ADD NEW CUSTOMER: easy design (reference photo) ----------
    Name (only must) + Area Sajja/Sharjah chips + Rate 5 / 5.25 /
    Custom + Cash/Credit/Coupon + Issue Dispenser/Bottles qty +
-   Opening Balance Credit/Advance + Delivery Days + Save/Save&Sell.
+   Opening Balance Credit/Advance + Save/Save&Sell.
    Deep teal + copper, compact, sab kuch pura show hota hai. */
 .nc-head{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin:2px 0 13px}
 .nc-head h2{font-size:23px;color:var(--navy);margin:0;line-height:1.15}
@@ -9555,14 +9555,12 @@ function dateFilterBar(refresh){
     '</div>';
 }
 
-/* ================= DELIVERY DAYS — schedule-wise route =================
-   Customer delivery days are selected (Mon-Sun or Every Day).
-   Route / Delivery / Pending show ONLY that day's customers;
-   other days' customers do not appear there. All Customers shows everyone.
-   Older customers with no day set show every day
-   (label: "Every Day - no day set") so nobody disappears.
-   Storage is still the old string: "Mon, Wed, Fri" / "Every Day" / "" -
-   so sync, backup and old data keep working exactly as before. */
+/* ================= DELIVERY SCHEDULE — route =================
+   Delivery day is no longer shown or asked on the customer
+   (form, list, detail, PDF). Any value already stored on a
+   customer is kept untouched, so Route / Delivery / Pending
+   scheduling, sync, backup and old data keep working exactly
+   as before. Customers with no day set show every day. */
 function parseDeliveryDays(value){
   var raw=Array.isArray(value)?value.join(', '):String(value==null?'':value);
   var lower=raw.toLowerCase();
@@ -9588,12 +9586,6 @@ function customerSchedule(c){
   if(p.unset&&c&&String(c.frequency||'').toLowerCase()==='daily')
     return {every:true,unset:false,days:DELIVERY_DAYS.slice()};
   return p;
-}
-function deliveryDaysLabel(c){
-  var p=customerSchedule(c);
-  if(p.every) return 'Every Day';
-  if(p.unset) return 'Every Day (no day set)';
-  return p.days.join(', ');
 }
 function normalizeDeliveryDaysValue(raw){
   var p=parseDeliveryDays(raw);
@@ -9627,64 +9619,6 @@ function scheduledCustomersFor(dateStr){
     return c.active!==false&&!c.deleted&&customerDueOn(c,dateStr);
   }).sort(function(a,b){return a.name.localeCompare(b.name);});
 }
-function deliveryDayBadges(c,highlightDate){
-  var p=customerSchedule(c), today=weekdayCode(highlightDate||todayStr());
-  if(p.every) return '<div class="day-badges"><span class="day-badge every">Delivery: Every Day</span></div>';
-  if(p.unset) return '<div class="day-badges"><span class="day-badge unset">Delivery: Every Day</span></div>';
-  return '<div class="day-badges">'+p.days.map(function(d){
-    return '<span class="day-badge'+(d===today?' today':'')+'">'+d+'</span>';
-  }).join('')+'</div>';
-}
-function deliveryDaysSummary(value){
-  var p=parseDeliveryDays(value);
-  if(p.every||p.unset) return 'Every Day';
-  return p.days.join(', ');
-}
-function dayPickerHtml(c){
-  var p=c?customerSchedule(c):{every:true,unset:false,days:DELIVERY_DAYS.slice()};
-  var everyActive=p.every||p.unset;
-  var value=everyActive?'Every Day':p.days.join(', ');
-  function chip(day,label,active){
-    return '<button type="button" class="day-chip'+(active?' active':'')+'" data-day="'+day+
-      '" aria-pressed="'+(active?'true':'false')+'" onclick="toggleDeliveryDay(this)">'+label+'</button>';
-  }
-  return '<div class="field"><label>Delivery Days *</label>' +
-    '<div class="day-presets">' +
-    ['Every Day','Mon, Wed, Fri','Tue, Thu, Sat','Mon, Tue, Wed, Thu, Fri','Sat, Sun'].map(function(v){
-      return '<button type="button" class="chip" onclick="setDeliveryDaysPreset(\''+v+'\')">'+v+'</button>'; }).join('') +
-    '</div>' +
-    '<div class="day-picker" id="day-picker" role="group" aria-label="Select delivery days">' +
-    chip('Every','Every Day',everyActive) +
-    DELIVERY_DAYS.map(function(d){ return chip(d,d,!everyActive&&p.days.indexOf(d)>=0); }).join('') +
-    '</div>' +
-    '<input type="hidden" name="deliveryDays" id="cust-delivery-days" value="'+esc(value)+'" />' +
-    '<div class="day-summary" id="day-summary">'+esc(deliveryDaysSummary(value))+'</div>' +
-    '</div>';
-}
-function toggleDeliveryDay(btn){
-  var picker=document.getElementById('day-picker'); if(!picker) return;
-  var chips=Array.prototype.slice.call(picker.querySelectorAll('.day-chip'));
-  var everyChip=chips[0], dayChips=chips.slice(1);
-  function setActive(chip,on){ chip.classList.toggle('active',!!on); chip.setAttribute('aria-pressed',on?'true':'false'); }
-  if(btn.getAttribute('data-day')==='Every'){
-    setActive(everyChip,true);
-    dayChips.forEach(function(ch){ setActive(ch,false); });
-  }else{
-    setActive(everyChip,false);
-    setActive(btn,!btn.classList.contains('active'));
-    var active=dayChips.filter(function(ch){return ch.classList.contains('active');});
-    if(!active.length||active.length===7){
-      setActive(everyChip,true);
-      dayChips.forEach(function(ch){ setActive(ch,false); });
-    }
-  }
-  var value=everyChip.classList.contains('active')?'Every Day':
-    dayChips.filter(function(ch){return ch.classList.contains('active');})
-      .map(function(ch){return ch.getAttribute('data-day');}).join(', ');
-  document.getElementById('cust-delivery-days').value=value;
-  document.getElementById('day-summary').textContent=deliveryDaysSummary(value);
-}
-
 /* ================= icons ================= */
 var ICONS = {
   dashboard:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2" stroke-linecap="round"/>',
@@ -9998,7 +9932,7 @@ function recentCustomers(limit){
 }
 /* ---- EASY OLD CUSTOMER SEARCH: one matcher everywhere ----
    Name ke 2 words alag alag bhi chalenge ("ahmed deira"), phone
-   050... / +971 50... dono chalenge, area/code/day/pay bhi. */
+   050... / +971 50... dono chalenge, area/code/pay bhi. */
 function custDigits(x){ return String(x||'').replace(/\D/g,''); }
 function custPhoneKey(x){
   var d=custDigits(x);
@@ -10009,7 +9943,7 @@ function custPhoneKey(x){
 function custHaystack(c){
   return (c.name+' '+(c.code||'')+' '+(c.phone||'')+' '+(c.whatsapp||'')+' '+
     (c.area||'')+' '+(c.address||'')+' '+(c.salesman||'')+' '+(c.reference||'')+' '+
-    (c.payMode||'')+' '+deliveryDaysLabel(c)).toLowerCase();
+    (c.payMode||'')).toLowerCase();
 }
 function custMatches(c,q){
   q=String(q||'').trim().toLowerCase(); if(!q) return true;
@@ -10132,19 +10066,6 @@ function easyListFilter(q){
   });
   var note=document.getElementById('easy-nomatch');
   if(note) note.style.display=(q&&total&&!visible)?'block':'none';
-}
-function setDeliveryDaysPreset(value){
-  var picker=document.getElementById('day-picker'); if(!picker) return;
-  var chips=Array.prototype.slice.call(picker.querySelectorAll('.day-chip'));
-  var every=value==='Every Day';
-  var days=every?[]:value.split(',').map(function(x){return x.trim();});
-  chips.forEach(function(ch,i){
-    var on=i===0?every:days.indexOf(ch.getAttribute('data-day'))>=0;
-    ch.classList.toggle('active',on);
-    ch.setAttribute('aria-pressed',on?'true':'false');
-  });
-  document.getElementById('cust-delivery-days').value=value;
-  document.getElementById('day-summary').textContent=deliveryDaysSummary(value);
 }
 function enhanceEasyForms(root,inSheet){
   if(!root||!root.querySelectorAll) return;
@@ -10347,7 +10268,7 @@ function customerOptions(selectedId){
   if(selected&&!selected.deleted&&!list.some(function(c){return c.id===selected.id;})) list=list.concat([selected]);
   if(!list.length) return '<option value="">— No customers yet —</option>';
   return '<option value="">Select customer (recent first)</option>' + sortRecentCustomers(list).map(function(c){
-    return '<option value="'+c.id+'" data-rate="'+c.rate+'"'+(c.id===selectedId?' selected':'')+'>'+esc(c.name)+(c.area?' · '+esc(c.area):'')+' · '+esc(deliveryDaysLabel(c))+'</option>';
+    return '<option value="'+c.id+'" data-rate="'+c.rate+'"'+(c.id===selectedId?' selected':'')+'>'+esc(c.name)+(c.area?' · '+esc(c.area):'')+'</option>';
   }).join('');
 }
 function areaOptions(selected){
@@ -11299,7 +11220,7 @@ function showMenu(){
   var items=[
     item('Daily work','cash','green','Daily Closing','Same as Cash Statement — Total Sale, Average Rate, Cash in Hand','showDailyClosing()'),
     item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + one line for every day — PDF / WhatsApp in 1 tap','showMonthlyAccount()'),
-    item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 with delivery days',"custFilter.day='all';custFilter.area='';go('customers')",S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length||''),
+    item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers',"custFilter.day='all';custFilter.area='';go('customers')",S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length||''),
     item('Daily work','orders','teal','Customers List',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 phone, bottles, rate, credit, coupons, days',"go('customersList')"),
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
@@ -12837,7 +12758,7 @@ function ggBuildReportPdf(info,pages,logo){
   var GREEN=DAILY?'#043D2B':'#063B2E',GREEN2=DAILY?'#0A5C3F':'#0A5C46',
       GOLD=DAILY?'#C9A227':'#C9A227',GOLDL=DAILY?'#E8C97A':'#E8C766',
       GOLDD=DAILY?'#9A7B1E':'#9A7B1E',INK=DAILY?'#12312A':'#17352E',
-      MUTED='#5F7064',ALT=DAILY?'#EFF6EE':'#EDF5EE',KPIBG=DAILY?'#E2F0DF':'#E7F2E9',
+      MUTED='#5F7064',ALT='#EAF4E8',KPIBG='#E2F0DF',CREAM='#FFFBEB',RED='#C62828',GREENOK='#1B7A43',
       GRID=DAILY?'#D8C9B4':'#DCC691',WHITE='#FFFFFF',
       KPIBD=DAILY?'#C4DEC6':'#CFE3D4',ROWLN=DAILY?'#E7F2E4':'#E3EBE4',
       SECTX=DAILY?WHITE:GREEN,SECNO=DAILY?GOLDL:GREEN;
@@ -12894,8 +12815,17 @@ function ggBuildReportPdf(info,pages,logo){
     ops.push(rgb(color||GRID)+' RG '+(width||0.7)+' w '+x1.toFixed(1)+' '+Y(y1)+
       ' m '+x2.toFixed(1)+' '+Y(y2)+' l S');
   }
+  function rrect(x,yy,w,h,r,color,stroke){
+    var k=0.5523*r,x2=x+w,y2=yy+h;
+    ops.push(rgb(color)+(stroke?' RG ':' rg ')+(stroke?'1.1 w ':'')+
+      (x+r).toFixed(1)+' '+Y(yy)+' m '+(x2-r).toFixed(1)+' '+Y(yy)+' l '+
+      (x2-r+k).toFixed(1)+' '+Y(yy)+' '+x2.toFixed(1)+' '+Y(yy+r-k)+' '+x2.toFixed(1)+' '+Y(yy+r)+' c '+
+      x2.toFixed(1)+' '+Y(y2-r)+' l '+x2.toFixed(1)+' '+Y(y2-r+k)+' '+(x2-r+k).toFixed(1)+' '+Y(y2)+' '+(x2-r).toFixed(1)+' '+Y(y2)+' c '+
+      (x+r).toFixed(1)+' '+Y(y2)+' l '+(x+r-k).toFixed(1)+' '+Y(y2)+' '+x.toFixed(1)+' '+Y(y2-r+k)+' '+x.toFixed(1)+' '+Y(y2-r)+' c '+
+      x.toFixed(1)+' '+Y(yy+r)+' l '+x.toFixed(1)+' '+Y(yy+r-k)+' '+(x+r-k).toFixed(1)+' '+Y(yy)+' '+(x+r).toFixed(1)+' '+Y(yy)+' c '+(stroke?'S':'f'));
+  }
   function goldBar(x,yy,w,h){
-    var stops=DAILY?[[14,107,98],[10,92,92],[8,74,74],[6,59,59],[6,59,59]]
+    var stops=DAILY?[[4,61,43],[6,74,52],[8,92,63],[6,74,52],[4,61,43]]
       :[[184,134,11],[227,197,101],[246,226,122],[212,175,55],[232,199,102]];
     var seg=28,sw=w/seg;
     for(var i=0;i<seg;i++){
@@ -12905,39 +12835,53 @@ function ggBuildReportPdf(info,pages,logo){
         ' rg '+(x+i*sw).toFixed(1)+' '+Y(yy+h)+' '+(sw+0.6).toFixed(1)+' '+h.toFixed(1)+' re f');
     }
   }
-  function header(pageLabel){
-    rect(0,0,W,H,WHITE);
-    if(DAILY){ rect(0,0,W,78,GREEN); rect(0,78,W,3,GOLD); }
+  function header(pageLabel,page){
+    rect(0,0,W,H,CREAM);
+    rect(0,0,W,78,GREEN); rect(0,78,W,3.5,GOLD);
     if(logo){
-      ops.push('q 34 0 0 34 '+M+' '+Y(64)+' cm /Im1 Do Q');
-      ops.push(rgb(GOLD)+' RG 1.4 w '+M+' '+Y(64)+' 34 34 re S');
-    }else rect(M,30,34,34,GREEN);
-    var biz=info.business+' Drinking Water — '+info.title;
-    text(M+42,44,biz,fitSize(biz,470,14,true,9),true,DAILY?WHITE:GREEN);
-    text(M+42,58,pageLabel.toUpperCase(),8,true,DAILY?GOLDL:GOLDD,'left',1.4);
-    var meta=info.dateLabel+' '+info.dateValue+'  ·  Report No '+info.reportNo+'  ·  All amounts in AED';
-    text(W-M,52,meta,fitSize(meta,330,9,false,7),false,DAILY?'#CFE8D2':MUTED,'right');
-    if(!DAILY){ line(M,68,W-M,68,GREEN,2.2); line(M,71.5,W-M,71.5,GOLD,0.9); }
-    return 80;
+      ops.push('q 48 0 0 48 '+M+' '+Y(63)+' cm /Im1 Do Q');
+      ops.push(rgb(GOLD)+' RG 1.4 w '+M+' '+Y(63)+' 48 48 re S');
+    }else rect(M,15,48,48,GREEN2);
+    var hero=(page&&page.kpis&&page.kpis.length)?page.kpis[0]:null;
+    var heroW=hero?205:0;
+    var biz=info.business+' Drinking Water';
+    text(M+58,34,biz,fitSize(biz,CW-58-heroW-14,19,true,11),true,WHITE);
+    var sub=(info.title+'  -  '+pageLabel).toUpperCase();
+    text(M+58,52,sub,fitSize(sub,CW-58-heroW-14,9.5,true,6.5),true,GOLDL,'left',0.8);
+    var meta=info.dateLabel+' '+info.dateValue+'  -  Report No '+info.reportNo+'  -  All amounts in AED';
+    text(M+58,67,meta,fitSize(meta,CW-58-heroW-14,8.5,false,6.5),false,'#CFE8D2');
+    if(hero){
+      var hx=W-M-heroW;
+      rrect(hx,10,heroW,58,9,'#063B2E'); rrect(hx,10,heroW,58,9,GOLD,true);
+      var hl=String(hero.k||'').toUpperCase();
+      text(hx+heroW/2,28,hl,fitSize(hl,heroW-34,8.5,true,6),true,GOLDL,'center',0.4);
+      var hv=String(hero.v||'').replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
+      text(hx+heroW/2,56,hv,fitSize(hv,heroW-18,20,true,11),true,WHITE,'center');
+    }
+    return 88;
   }
   function kpiRow(kpis,y){
-    var gap=10,kw=(CW-gap*3)/4,ks=Math.min(stretch,1.35),kh=50*ks;
+    var gap=8,kw=(CW-gap*3)/4,ks=Math.min(stretch,1.25),kh=48*ks;
     kpis.forEach(function(x,i){
       var kx=M+i*(kw+gap);
-      rect(kx,y,kw,kh,KPIBG);
-      rect(kx,y,kw,3.5,GOLD);
-      ops.push(rgb(KPIBD)+' RG 0.7 w '+kx.toFixed(1)+' '+Y(y+kh)+' '+kw.toFixed(1)+' '+kh+' re S');
+      var dark=(i===kpis.length-1&&kpis.length===4);
+      rrect(kx,y,kw,kh,8,dark?GREEN:KPIBG);
+      if(!dark) rect(kx+8,y,kw-16,3.5,GOLD);
+      rrect(kx,y,kw,kh,8,dark?GOLD:KPIBD,true);
       var label=String(x.k).toUpperCase();
-      text(kx+10,y+16,label,fitSize(label,kw-18,8,true,6),true,GOLDD,'left',0.7);
+      var labLines=wrap(label,kw-18,7.5,true).slice(0,2);
+      labLines.forEach(function(ln,li){
+        text(kx+10,y+(labLines.length>1?12+li*8.5:16),ln,fitSize(ln,kw-18,7.5,true,6),true,dark?GOLDL:GOLDD);
+      });
       var val=String(x.v).replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim();
-      text(kx+10,y+35*ks,val,fitSize(val,kw-18,17,true,10),true,GREEN);
-      if(x.s) text(kx+10,y+46*ks,String(x.s),fitSize(x.s,kw-18,7.5,false,6),false,MUTED);
+      text(kx+10,y+35*ks,val,fitSize(val,kw-18,17,true,10),true,dark?WHITE:GREEN);
+      if(x.s) text(kx+10,y+45*ks,String(x.s),fitSize(x.s,kw-18,7.5,false,6),false,dark?'#CFE8D2':MUTED);
     });
     return y+kh+10;
   }
   function secHead(sec,x,y,w){
-    goldBar(x,y,w,27);
-    line(x,y+27,x+w,y+27,DAILY?GOLD:GREEN,2);
+    rrect(x,y,w,26,7,GREEN);
+    line(x+8,y+26,x+w-8,y+26,GOLD,2);
     text(x+9,y+18,sec.no,12,true,SECNO);
     var rightW=sec.right?textW(sec.right,11,true)+14:0;
     var title=String(sec.title).toUpperCase();
@@ -13054,8 +12998,11 @@ function ggBuildReportPdf(info,pages,logo){
         var size=sec.head.length>=9?7.5:8.5;
         lines[i].forEach(function(ln,li){
           var tx=align==='left'?g.cx[i]+5:align==='center'?g.cx[i]+g.cw[i]/2:g.cx[i]+g.cw[i]-5;
-          var bold=(i===0||i===row.length-1);
-          text(tx,ty+h/2+(li-(lines[i].length-1)/2)*10+3,ln,size,bold,bold?GREEN:INK,align);
+          var bold=(i===0||i===row.length-1||/\d/.test(ln));
+          var cellTx=String(cell);
+          var col=/^\s*-/.test(cellTx)||/due|credit/i.test(cellTx)&&/\d/.test(cellTx)?RED:
+                  /clear|paid|balanced/i.test(cellTx)?GREENOK:(bold?GREEN:INK);
+          text(tx,ty+h/2+(li-(lines[i].length-1)/2)*10+3,ln,size,bold,col,align);
         });
       });
       ty+=h;
@@ -13100,10 +13047,10 @@ function ggBuildReportPdf(info,pages,logo){
     var page=queue.shift();
     ops=[];
     var bottom=H-34;
-    var availH=bottom-80;
+    var availH=bottom-88;
     function estHeight(sv){
       stretch=sv;
-      var h=(page.kpis?50*Math.min(sv,1.35)+10:0)+(page.kpiRow2?50*Math.min(sv,1.35)+10:0);
+      var h=(page.kpis?48*Math.min(sv,1.25)+10:0)+(page.kpiRow2?48*Math.min(sv,1.25)+10:0);
       page.blocks.forEach(function(block){
         var gap0=14,totalW0=CW-gap0*(block.cols.length-1),colMax=0;
         block.cols.forEach(function(col,ci){
@@ -13123,7 +13070,7 @@ function ggBuildReportPdf(info,pages,logo){
       }
     }
     stretch=Math.round(chosen*100)/100;
-    var y=header(page.label);
+    var y=header(page.label,page);
     if(page.kpis) y=kpiRow(page.kpis,y);
     var overflowBlocks=[];
     page.blocks.forEach(function(block,bi){
@@ -13154,7 +13101,7 @@ function ggBuildReportPdf(info,pages,logo){
       }
     });
     if(page.kpiRow2&&!overflowBlocks.length){
-      if(y+50*Math.min(stretch,1.35)+10<=bottom) y=kpiRow(page.kpiRow2,y);
+      if(y+48*Math.min(stretch,1.25)+10<=bottom) y=kpiRow(page.kpiRow2,y);
       else overflowBlocks.push({kpiRow2:page.kpiRow2});
     }
     outPages.push(ops);
@@ -15362,8 +15309,7 @@ function customerDetailRows(c){
     ['Rate / Price', money(c.rate)+' per bottle / coupon'],
     ['Payment Mode', c.payMode||'-'],
     ['Usual Quantity', String(c.usualQty||1)+' bottles'],
-    ['Frequency', c.frequency||(customerSchedule(c).every?'Daily':customerSchedule(c).unset?'Every day (no day set)':'Scheduled days')],
-    ['Delivery Days', deliveryDaysLabel(c)],
+    ['Frequency', c.frequency||'-'],
     ['Credit Limit', (c.creditLimit||0)>0?money(c.creditLimit):'No limit set'],
     ['Outstanding Balance', money(dueOf(c))],
     ['Advance Balance', money(advanceOf(c))],
@@ -15412,9 +15358,8 @@ function custHeroHtml(activeCount,totalCount,creditTotal,dueCount,bottlesTotal,d
     '</div></div>';
 }
 /* Card head like the photo: initial avatar, name, Cash/Coupon/Credit
-   pill on the right, area below, then phone + delivery days on one
-   line. Phone number itself is the call link; WhatsApp stays as a
-   small round button at the end of that line. */
+   pill on the right, area below, then phone on its own line.
+   Phone number itself is the call link. */
 function custCardHeadHtml(c,pay){
   var phone=c.phone||c.whatsapp||'', wa=custWhatsApp(c);
   var initial=String(c.name||'?').trim().charAt(0).toUpperCase()||'?';
@@ -15424,10 +15369,8 @@ function custCardHeadHtml(c,pay){
       '<span class="cl2-name">'+esc(c.name)+'</span></button>' +
       '<span class="cl2-pay '+pay.toLowerCase()+'">'+pay+'</span></div>' +
     '<div class="cl2-sub">'+icon('pin')+'<span>'+esc(c.area||'No area')+'</span></div>' +
-    '<div class="cl2-sub cl2-sub2">' +
-      (phone?'<span class="cl2-meta">'+icon('phone')+'<a class="cl2-phone" href="tel:'+esc(String(phone).replace(/[^+0-9]/g,''))+'" aria-label="Call '+esc(c.name)+'">'+esc(phone)+'</a></span>':'') +
-      '<span class="cl2-meta">'+icon('calendar')+'<span>'+esc(deliveryDaysLabel(c))+'</span></span>' +
-    '</div></div></div>';
+    (phone?'<div class="cl2-sub cl2-sub2"><span class="cl2-meta">'+icon('phone')+'<a class="cl2-phone" href="tel:'+esc(String(phone).replace(/[^+0-9]/g,''))+'" aria-label="Call '+esc(c.name)+'">'+esc(phone)+'</a></span></div>':'') +
+    '</div></div>';
 }
 /* Tiles like the photo: Bottles | Dispenser | Rate AED | Credit AED,
    then Coupons Left | Last Delivery. Credit due turns red, advance
@@ -15454,30 +15397,16 @@ function customersHtml(){
     if(custFilter.archived) return c.active===false;
     return c.active!==false;
   }).filter(function(c){
-    var dayOk=!custFilter.day||custFilter.day==='all'||
-      (custFilter.day==='Every'?customerSchedule(c).every:
-       custFilter.day==='Unset'?customerSchedule(c).unset:
-       customerDueOnDay(c,custFilter.day));
-    return dayOk && custMatches(c,custFilter.q) &&
+    return custMatches(c,custFilter.q) &&
       (!custFilter.area || c.area===custFilter.area);
   });
   list=sortRecentCustomers(list);
-  var r=dateRange(), todayCode=weekdayCode(todayStr());
+  var r=dateRange();
   var dayBase=S.customers.filter(function(c){
     if(c.deleted) return false;
     if(isSalesman()){ var u=currentUser(); if(u.beat&&(c.area||'').toLowerCase()!==u.beat.toLowerCase()) return false; }
     return custFilter.archived?c.active===false:c.active!==false;
   });
-  function dayCount(day){
-    return dayBase.filter(function(c){
-      return day==='all'?true:day==='Every'?customerSchedule(c).every:
-        day==='Unset'?customerSchedule(c).unset:customerDueOnDay(c,day);
-    }).length;
-  }
-  function dayChip(day,label){
-    return '<button class="chip'+((custFilter.day||'all')===day?' active':'')+
-      '" onclick="custFilter.day=\''+day+'\';render()">'+label+' ('+dayCount(day)+')</button>';
-  }
   var heroBase=S.customers.filter(function(c){
     if(c.deleted||c.active===false) return false;
     if(isSalesman()){ var u=currentUser(); if(u.beat&&(c.area||'').toLowerCase()!==u.beat.toLowerCase()) return false; }
@@ -15501,10 +15430,6 @@ function customersHtml(){
     '</div></div>' +
     '<div class="chips"><button class="chip'+(!custFilter.archived?' active':'')+'" onclick="custFilter.archived=false;render()">Active</button>'+
     '<button class="chip'+(custFilter.archived?' active':'')+'" onclick="custFilter.archived=true;render()">Archived ('+S.customers.filter(function(c){return c.active===false&&!c.deleted;}).length+')</button></div>' +
-    '<div class="filter-label">Delivery Day Filter</div>' +
-    '<div class="chips">' + dayChip('all','All Customers') + dayChip(todayCode,'Today \u00b7 '+todayCode) +
-      DELIVERY_DAYS.map(function(d){ return dayChip(d,d); }).join('') +
-      dayChip('Every','Every Day') + dayChip('Unset','No Day Set') + '</div>' +
     pdfButtons("customersPdf(",'Customers PDF') +
     (S.settings.areas.length?'<div class="chips"><button class="chip'+(!custFilter.area?' active':'')+'" onclick="custFilter.area=\'\';render()">All Areas</button>'+
       S.settings.areas.map(function(a){return '<button class="chip'+(custFilter.area===a?' active':'')+'" onclick="custFilter.area=this.dataset.a;render()" data-a="'+esc(a)+'">'+esc(a)+'</button>';}).join('')+'</div>':'') +
@@ -15526,7 +15451,7 @@ function custKeyStats(c, st){
     '<div class="ck ck-disp"><div class="k">Dispenser</div><div class="v">'+st.dispensersOut.length+'</div><div class="s">with customer</div></div>' +
   '</div>';
 }
-/* Simple customer card: name, area, delivery days, big Rate/Bottles/
+/* Simple customer card: name, area, phone, big Rate/Bottles/
    Dispenser boxes, Sell/Skip/Take Money and Full Detail. Everything else
    (phone, balance, Call, WhatsApp, Edit, Archive, Delete...) lives in
    the Full Detail screen only. */
@@ -15544,7 +15469,7 @@ function customerRow(c){
     '</div></div>';
 }
 /* ================= customers list (separate option) =================
-   One compact list: every customer with Phone/WhatsApp, Delivery Days,
+   One compact list: every customer with Phone/WhatsApp,
    Bottles, Dispenser, Rate, Payment method, Area, Credit, Coupons Left
    and Last Delivery — nothing else to open. */
 function customersListBase(){
@@ -15682,29 +15607,37 @@ function customersListPdf(mode){
   var rows=customersListRows();
   var filterLabel=(custListFilter.area||'All Areas')+' - '+(custListFilter.pay||'All payment methods')+
     (custListFilter.due?' - Credit due only':'')+(custListFilter.advance?' - Advance only':'')+(custListFilter.bottles?' - Bottles out only':'')+(custListFilter.coupons?' - Coupons only':'')+(custListFilter.isNew?' - New customers':'')+(custListFilter.q?' - search: '+custListFilter.q:'');
-  deliverPdf({landscape:true,title:'Customers List',subtitle:filterLabel,
-    meta:[['Filter',filterLabel],['Customers Shown',String(rows.length)],
-          ['Total Bottles',String(sumBy(rows,function(r){return r.c.bottlesHeld||0;}))],
-          ['Total Dispensers',String(sumBy(rows,function(r){return r.disp;}))],
-          ['Total Credit',money(sumBy(rows,function(r){return Math.max(0,r.credit);}))],
+  var sajja=rows.filter(function(r){return (r.c.area||'')==='Sajja';}).map(function(r){return r.c;});
+  var sharjah=rows.filter(function(r){return (r.c.area||'')==='Sharjah';}).map(function(r){return r.c;});
+  var allCust=rows.map(function(r){return r.c;}), rateSt=rateCardStats(allCust);
+  deliverPdf({landscape:true,title:'Customer List',subtitle:filterLabel,
+    meta:[['Customers',String(rows.length),new Set(allCust.map(function(c){return c.area||'';}).filter(Boolean)).size+' areas'],
+          ['Sajja',String(sajja.length),'Avg '+money(rateCardStats(sajja).avg)],
+          ['Sharjah',String(sharjah.length),'Avg '+money(rateCardStats(sharjah).avg)],
+          ['Avg Rate',money(rateSt.avg),'Low '+money(rateSt.low).replace('AED ','')+' - High '+money(rateSt.high).replace('AED ','')],
+          ['Filter',filterLabel],
+          ['Credit Customers',String(rows.filter(function(r){return r.credit>0;}).length)],
+          ['Clear Customers',String(rows.filter(function(r){return r.credit<=0;}).length)],
+          ['Bottles Out',String(sumBy(rows,function(r){return r.c.bottlesHeld||0;}))],
+          ['Dispensers Out',String(sumBy(rows,function(r){return r.disp;}))],
           ['Total Advance',money(sumBy(rows,function(r){return Math.max(0,-r.credit);}))]],
-    head:['Customer','Area','Phone / WhatsApp','Delivery Days','Bottles','Dispenser','Rate','Payment','Coupons Left','Last Delivery','Credit / Advance'],
-    widths:[2.15,0.9,1.05,1.12,0.72,0.88,0.85,0.85,0.82,1,1.33],
-    align:['left','left','left','left','right','right','right','left','right','left','right'],
+    head:['Customer','Area','Phone / WhatsApp','Bottles','Dispenser','Rate','Payment','Coupons Left','Last Delivery','Credit / Advance'],
+    widths:[2.15,0.9,1.05,0.72,0.88,0.85,0.85,0.82,1,1.33],
+    align:['left','left','left','right','right','right','left','right','left','right'],
     rows:pdfRowsOrEmpty(rows.map(function(r){
       var phone=r.c.phone||'', wa=r.c.whatsapp||'';
       return [r.c.name,r.c.area||'-',
         (phone&&wa&&phone!==wa)?phone+' / WA '+wa:(phone||wa||'-'),
-        deliveryDaysLabel(r.c),r.c.bottlesHeld||0,r.disp,money(r.c.rate),r.pay,
+        r.c.bottlesHeld||0,r.disp,money(r.c.rate),r.pay,
         r.coupons,r.lastDelivery?fmtDate(r.lastDelivery):'No delivery yet',
         r.credit<0?'Advance '+money(-r.credit):money(r.credit)];
-    }),11,'No customers'),
+    }),10,'No customers'),
     note:'',
     totals:[['Total Customers',String(rows.length)],
             ['Total Bottles',String(sumBy(rows,function(r){return r.c.bottlesHeld||0;}))],
             ['Total Dispensers',String(sumBy(rows,function(r){return r.disp;}))],
-            ['Total Credit',money(sumBy(rows,function(r){return Math.max(0,r.credit);}))],
-            ['Total Advance',money(sumBy(rows,function(r){return Math.max(0,-r.credit);}))]]},
+            ['Total Advance',money(sumBy(rows,function(r){return Math.max(0,-r.credit);}))],
+            ['Total Credit To Collect',money(sumBy(rows,function(r){return Math.max(0,r.credit);}))]]},
     'NahrAlFirdous-CustomersList-'+todayStr()+'.pdf',mode);
 }
 /* ---- ADD NEW CUSTOMER: easy design (reference photo) ----
@@ -15712,7 +15645,7 @@ function customersListPdf(mode){
    5.25 / Custom (apni marzi ka), Cash/Credit/Coupon, Issue
    Dispenser + Issue Bottles qty (save par Dispensers Out /
    Bottles Out me auto; bottle issue se full kam nahi hoti),
-   Opening Balance Credit/Advance, Delivery Days circles.
+   Opening Balance Credit/Advance.
    Save / Save & Sell. Poora form "More Details" mein hai. */
 function customerForm(id){
   if(id) return customerFormFull(id);
@@ -15759,24 +15692,6 @@ function ncCustomRateFocus(){
     var box=document.getElementById('nc-custom-box');
     if(box) box.classList.add('on'); }
 }
-function ncToggleDay(btn){
-  btn.classList.toggle('active');
-  btn.setAttribute('aria-pressed',btn.classList.contains('active')?'true':'false');
-  var chips=Array.prototype.slice.call(document.querySelectorAll('#nc-days .nc-day'));
-  var active=chips.filter(function(ch){return ch.classList.contains('active');});
-  if(!active.length){
-    chips.forEach(function(ch){ ch.classList.add('active'); ch.setAttribute('aria-pressed','true'); });
-    active=chips;
-  }
-  var picked=DELIVERY_DAYS.filter(function(d){
-    return active.some(function(ch){return ch.dataset.day===d;});
-  });
-  var value=picked.length===7?'Every Day':picked.join(', ');
-  var hidden=document.getElementById('quick-days');
-  if(hidden) hidden.value=value;
-  var sum=document.getElementById('nc-day-summary');
-  if(sum) sum.innerHTML='Regular delivery: <b>'+esc(value)+'</b>';
-}
 function ncSection(iconName,title,hint,inner){
   return '<div class="nc-sec"><div class="nc-label"><span class="nc-ic">'+icon(iconName)+'</span><b>'+title+'</b>' +
     (hint?'<span class="nc-hint">'+hint+'</span>':'') + '</div>' + inner + '</div>';
@@ -15804,11 +15719,6 @@ function quickCustomerForm(prefill){
   var rateMode=lastRate===5.25?'5.25':(lastRate>0&&lastRate!==5?'custom':'5');
   var customRate=rateMode==='custom'?lastRate:'';
   var pay=(lastCust&&['Cash','Credit','Coupon'].indexOf(lastCust.payMode)>=0)?lastCust.payMode:'Cash';
-  /* Delivery days: last customer wale ready, circle tap karke badlo */
-  var sched=lastCust?customerSchedule(lastCust):{every:true,unset:false,days:DELIVERY_DAYS.slice()};
-  var everyDay=sched.every||sched.unset;
-  var daysValue=everyDay?'Every Day':sched.days.join(', ');
-  var dayOrder=['Sat','Sun','Mon','Tue','Wed','Thu','Fri'];
   function checkHtml(){ return '<span class="nc-check">'+icon('check')+'</span>'; }
   openSheet(
     '<div class="nc-head"><h2>Add New Customer</h2><div class="nc-sub">Create and start delivery</div></div>' +
@@ -15861,15 +15771,6 @@ function quickCustomerForm(prefill){
         '<button type="button" class="nc-open-btn advance" data-target="quick-open-type" data-val="Advance" aria-pressed="false" onclick="ncPick(this)"><b>Advance</b><small>Paid in advance</small></button>' +
       '</div><input type="hidden" name="openingType" id="quick-open-type" value="Credit" />' +
       '<div class="nc-note">Credit goes automatically to the <b>Credit List</b>, Advance to the <b>Advance List</b>.</div>') +
-    ncSection('calendar','Delivery Days','Select days',
-      '<div class="nc-days" id="nc-days">' + dayOrder.map(function(d){
-        var on=everyDay||sched.days.indexOf(d)>=0;
-        return '<button type="button" class="nc-day'+(on?' active':'')+'" data-day="'+d+
-          '" aria-pressed="'+on+'" onclick="ncToggleDay(this)"><span class="dn">'+d+'</span>' +
-          '<span class="dl">'+d.charAt(0)+'</span></button>';
-      }).join('') + '</div>' +
-      '<input type="hidden" name="deliveryDays" id="quick-days" value="'+esc(daysValue)+'" />' +
-      '<div class="nc-day-sum">'+icon('calendar')+'<span id="nc-day-summary">Regular delivery: <b>'+esc(daysValue)+'</b></span></div>') +
     '<button type="button" class="nc-more" onclick="quickCustomerFull()">More Details — Full Form &rsaquo;</button>' +
     '<div class="sticky-save nc-savebar">' +
       '<button type="button" class="nc-save" onclick="quickSaveCustomer(false)">'+icon('check')+'Save</button>' +
@@ -15897,7 +15798,7 @@ function quickDupCheck(){
       hits.map(function(c){
         return '<button type="button" class="picker-btn" onclick="sellNowToCustomer(\''+c.id+'\')">' +
           '<span style="min-width:0"><span class="pb-name" style="display:block">'+esc(c.name)+'</span>' +
-          '<span class="pb-sub">'+esc([c.area,c.phone||c.whatsapp,deliveryDaysLabel(c)].filter(Boolean).join(' \u00b7 '))+'</span></span>' +
+          '<span class="pb-sub">'+esc([c.area,c.phone||c.whatsapp].filter(Boolean).join(' \u00b7 '))+'</span></span>' +
           '<span class="pb-right">Sell \u203a</span></button>';
       }).join('')
     : '';
@@ -15911,7 +15812,7 @@ function quickCustomerFull(){
   var rate=quickRateValue(d);
   var openAmt=Math.abs(num(d.openingAmount));
   customerFormFull(null,{name:(d.name||'').trim(),phone:(d.phone||'').trim(),area:d.area||'',
-    rate:rate>0?rate:null,payMode:d.payMode||'',deliveryDays:d.deliveryDays||'',
+    rate:rate>0?rate:null,payMode:d.payMode||'',
     bottlesHeld:Math.max(0,Math.round(num(d.issueBottles))),
     balance:openAmt>0?(d.openingType==='Advance'?-openAmt:openAmt):0});
 }
@@ -15943,7 +15844,7 @@ function quickSaveCustomer(sell){
     balance:balance,bottlesHeld:issueBottles,couponsRemaining:0,bottleDepositHeld:0,notes:'',
     created:todayStr(),active:true,type:'home',
     usualQty:lastCust?lastCust.usualQty||1:1,
-    deliveryDays:normalizeDeliveryDaysValue(d.deliveryDays)||'Every Day',
+    deliveryDays:'',
     frequency:'',reference:'',salesman:'',trn:'',pausedUntil:'',locationUrl:'',
     lat:null,lng:null};
   S.customers.push(cust);
@@ -15964,7 +15865,6 @@ function quickSaveCustomer(sell){
   /* Opening Balance: Credit = balance +, Advance = balance -.
      Credit List / Advance List / ledger balance se auto bante hain. */
   logAudit('Created','Customer',name+(cust.area?' \u00b7 '+cust.area:'')+' \u00b7 Rate '+money(rate)+
-    ' \u00b7 Delivery: '+cust.deliveryDays+
     (balance?' \u00b7 Opening '+openType+' '+money(openAmt):''));
   save(); closeSheet(); render();
   if(sell) sellNowToCustomer(cust.id);
@@ -15989,7 +15889,6 @@ function customerFormFull(id,prefill){
       field('Price for 1 bottle / coupon (AED)','<input name="rate" type="number" step="0.25" min="0" value="'+(c?c.rate:(prefill.rate!=null?prefill.rate:(lastCust?lastCust.rate:S.settings.couponRate)))+'" />','Example: rate AED 5 × 20 coupons = AED 100') +
       field('How they pay','<select name="payMode">'+['Cash','Coupon','Credit'].map(function(m){return '<option'+(((c&&c.payMode===m)||(!c&&prefill.payMode===m)||(!c&&!prefill.payMode&&lastCust&&lastCust.payMode===m))?' selected':'')+'>'+m+'</option>';}).join('')+'</select>') +
     '</div>' +
-    dayPickerHtml(c||(prefill.deliveryDays?{deliveryDays:prefill.deliveryDays}:null)) +
     '<details class="more-fields"><summary>More details (optional)</summary>' +
     '<div class="field-row">' +
       field('Credit Limit (AED)','<input name="creditLimit" type="number" step="1" min="0" value="'+(c?c.creditLimit||0:0)+'" />') +
@@ -16020,7 +15919,7 @@ function customerFormFull(id,prefill){
     field('Location Link (Google Maps)','<input name="locationUrl" value="'+esc(c?c.locationUrl||'':'')+'" placeholder="Paste maps link" />') +
     '<div class="actions" style="margin-bottom:14px"><button type="button" class="btn ghost" id="cust-gps-btn">Capture GPS Location</button>' +
     '<span class="small muted" id="cust-gps-label">'+(c&&c.lat?'GPS: '+c.lat+', '+c.lng:'No GPS saved')+'</span></div>' +
-    field('Remarks / Notes','<textarea name="notes" rows="2" placeholder="Delivery day, timings...">'+esc(c?c.notes||'':'')+'</textarea>') +
+    field('Remarks / Notes','<textarea name="notes" rows="2" placeholder="Timings, notes...">'+esc(c?c.notes||'':'')+'</textarea>') +
     '</details>' +
     '<input type="hidden" name="lat" id="cust-lat" value="'+(c&&c.lat?c.lat:'')+'" />' +
     '<input type="hidden" name="lng" id="cust-lng" value="'+(c&&c.lng?c.lng:'')+'" />' +
@@ -16036,7 +15935,7 @@ function customerFormFull(id,prefill){
   document.getElementById('cust-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
     var extra={type:d.type,whatsapp:d.whatsapp.trim(),usualQty:num(d.usualQty)||1,
-      deliveryDays:normalizeDeliveryDaysValue(d.deliveryDays)||'Every Day',
+      deliveryDays:c?(c.deliveryDays||''):'',
       frequency:d.frequency||'',reference:(d.reference||'').trim(),salesman:d.salesman||'',
       bottleDepositHeld:num(d.bottleDepositHeld),
       trn:d.trn,pausedUntil:d.pausedUntil,locationUrl:d.locationUrl,
@@ -16044,18 +15943,18 @@ function customerFormFull(id,prefill){
     if(c){ Object.assign(c,{name:d.name.trim(),phone:d.phone.trim(),area:d.area,address:d.address,rate:num(d.rate),
       creditLimit:num(d.creditLimit),payMode:d.payMode,balance:num(d.balance),bottlesHeld:num(d.bottlesHeld),
       couponsRemaining:num(d.couponsRemaining),notes:d.notes},extra);
-      logAudit('Edited','Customer',c.name+' · Delivery: '+deliveryDaysLabel(c)); }
+      logAudit('Edited','Customer',c.name+(c.area?' · '+c.area:'')); }
     else{ S.counters.customer++;
       S.customers.push(Object.assign({id:uid(),code:'C'+String(S.counters.customer).padStart(3,'0'),name:d.name.trim(),phone:d.phone.trim(),
         area:d.area,address:d.address,rate:num(d.rate),creditLimit:num(d.creditLimit),payMode:d.payMode,
         balance:num(d.balance),bottlesHeld:num(d.bottlesHeld),couponsRemaining:num(d.couponsRemaining),
         notes:d.notes,created:todayStr(),active:true},extra));
-      logAudit('Created','Customer',d.name.trim()+(d.area?' · '+d.area:'')+' · Delivery: '+extra.deliveryDays); }
+      logAudit('Created','Customer',d.name.trim()+(d.area?' · '+d.area:'')); }
     var isNew=!c, newCust=isNew?S.customers[S.customers.length-1]:null;
     save(); closeSheet(); render();
     if(isNew&&newCust) toastActions('Customer saved \u00b7 '+newCust.name,
       [['Sell Now',"sellNowToCustomer('"+newCust.id+"')",true],['Add Another','customerForm()']]);
-    else toast('Customer saved \u00b7 Delivery: '+extra.deliveryDays);
+    else toast('Customer saved \u00b7 '+c.name);
   });
 }
 function customerDetail(id){
@@ -16091,9 +15990,6 @@ function customerDetail(id){
   openSheet('<h2>'+esc(c.name)+'</h2><div class="sub">'+esc(c.code||'')+' · '+esc(c.type==='office'?'Office':'Home')+
       ' · '+esc(custStatus(c))+(c.area?' · '+esc(c.area):'')+(phone?' · '+esc(phone):'')+'</div>' +
     sheetTopPdfRow("customerDetailPdf('"+c.id+"','download')",'Customer Detail') +
-    '<div class="schedule-note" style="margin-bottom:9px"><b>Delivery Days: '+esc(deliveryDaysLabel(c))+'</b>' +
-      deliveryDayBadges(c) +
-      '</div>' +
     ((c.creditLimit||0)>0&&(c.balance||0)>c.creditLimit
       ? '<div class="note-box"><b>Over limit:</b> '+money(c.balance)+' / '+money(c.creditLimit)+' limit.</div>':'') +
     custKeyStats(c, st) +
@@ -16124,7 +16020,7 @@ function customerDetail(id){
     '</details>' +
     detailSection('Contact &amp; Address',['Customer Code','Customer Name','Status','Customer Type','Area','Address','Phone','WhatsApp','Salesman','Reference','Customer TRN','Location / GPS','Customer Since']) +
     (mapsUrl?'<div class="actions" style="margin:-4px 0 12px"><a class="btn blue" target="_blank" rel="noopener" href="'+esc(mapsUrl)+'">Open Location in Google Maps</a></div>':'') +
-    detailSection('Account &amp; Rates',['Rate / Price','Payment Mode','Usual Quantity','Frequency','Delivery Days','Credit Limit','Outstanding Balance','Advance Balance','Credit Available']) +
+    detailSection('Account &amp; Rates',['Rate / Price','Payment Mode','Usual Quantity','Frequency','Credit Limit','Outstanding Balance','Advance Balance','Credit Available']) +
     detailSection('Bottles, Dispensers &amp; Coupons',['Bottles Held','Bottle Deposit Held','Dispensers Held','Dispenser Deposit Held','Dispenser Rent','Coupons Remaining']) +
     (st.dispensersOut.length?'<div class="detail-list">'+st.dispensersOut.map(function(d){
         return '<div class="detail-row"><span class="k">'+esc(d.type)+(d.brand?' · '+esc(d.brand):'')+(d.serial?' · '+esc(d.serial):'')+'</span>' +
@@ -16377,8 +16273,6 @@ function deliveryReminderHtml(){
       (stop.status==='done'?stop.saleQty:stop.qty)+' Bottles</span>';
     if(stop.order&&stop.order.slot)
       chips+='<span class="drem-chip">'+icon('clock')+esc(stop.order.slot)+'</span>';
-    else
-      chips+='<span class="drem-chip">'+icon('calendar')+esc(deliveryDaysLabel(c))+'</span>';
     if(dueOf(c)>0.005) chips+='<span class="drem-chip due">Due '+moneyShort(dueOf(c))+'</span>';
     else if(advanceOf(c)>0.005)
       chips+='<span class="drem-chip adv">Advance '+moneyShort(advanceOf(c))+'</span>';
@@ -16522,8 +16416,7 @@ function deliveryHtml(){
       ? '<div class="section-title">Skipped \u00b7 '+esc(r.short)+'</div>' +
         skipped.map(function(x){ var c=custById(x.customerId);
           return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-            '<div class="meta">'+esc(fmtDateDay(x.date))+' \u00b7 '+esc(x.reason||'')+(c?' \u00b7 Delivery: '+esc(deliveryDaysLabel(c)):'')+'</div>'+
-            (c?deliveryDayBadges(c,x.date):'')+'</div>' +
+            '<div class="meta">'+esc(fmtDateDay(x.date))+' \u00b7 '+esc(x.reason||'')+'</div></div>' +
             '<span class="status-badge st-skipped">Skipped</span></div>' +
             '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'skip\',\''+x.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>'; }).join('')
       : '');
@@ -20237,8 +20130,8 @@ function reportData(type){
               ['Total to Collect (Now)',money(sumBy(clist,function(c){return Math.max(0,c.balance||0);}))],
               ['Customers With Advance',String(clist.filter(function(c){return advanceOf(c)>0;}).length)],
               ['Total Advance Held (Now)',money(sumBy(clist,function(c){return advanceOf(c);}))]],
-      csv:clist.map(function(c){return [c.code,c.name,c.area,c.phone,deliveryDaysLabel(c),c.rate,c.bottlesHeld||0,c.couponsRemaining||0,c.balance||0];}),
-      csvHead:['Code','Customer','Area','Phone','Delivery Days','Rate','Bottles','Coupons','Balance']};
+      csv:clist.map(function(c){return [c.code,c.name,c.area,c.phone,c.rate,c.bottlesHeld||0,c.couponsRemaining||0,c.balance||0];}),
+      csvHead:['Code','Customer','Area','Phone','Rate','Bottles','Coupons','Balance']};
   }
   /* cash */
   var moves=S.cashMoves.filter(function(m){return inRange(m.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
@@ -21200,8 +21093,8 @@ function backupRestore(input){
   reader.readAsText(file);
 }
 function customersCsv(){
-  var rows=[['Code','Name','Phone','Area','Address','Delivery Days','Rate','Balance','Bottles Held','Coupons Remaining']].concat(
-    S.customers.map(function(c){return [c.code,c.name,c.phone,c.area,c.address,deliveryDaysLabel(c),c.rate,c.balance,c.bottlesHeld,c.couponsRemaining];}));
+  var rows=[['Code','Name','Phone','Area','Address','Rate','Balance','Bottles Held','Coupons Remaining']].concat(
+    S.customers.map(function(c){return [c.code,c.name,c.phone,c.area,c.address,c.rate,c.balance,c.bottlesHeld,c.couponsRemaining];}));
   downloadFile('NahrAlFirdous-Customers-'+todayStr()+'.csv','\ufeff'+rows.map(function(r){
     return r.map(function(cell){var s=String(cell==null?'':cell);return /[",\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;}).join(',');
   }).join('\n'),'text/csv;charset=utf-8');
@@ -21221,21 +21114,20 @@ function pdfText(s){
 function buildPdf(doc, logo){
   /* doc: {title, subtitle, meta:[[k,v]..], head:[], rows:[[]],
      widths:[fractions], align:[], totals:[[k,v]..], note, landscape}
-     UNIFIED DESIGN (Jawad 2026-12-18): har PDF Daily Closing PDF
-     jaisa — deep teal header band (logo + business + title), copper
-     accent line, light-teal KPI boxes (meta) copper top edge ke
-     saath, teal numbered section header, copper table head, patli
-     alternating rows, bold naam/aakhri column, dark-teal total bar
-     gold-light amount ke saath, neeche sirf chhota page number.
-     Content/columns/totals har document ke apne hi rehte hain —
-     sirf design ek hai. Wide table (>=7 column) khud landscape. */
+     APPROVED DESIGN (Jawad 2026-12-19, Customer List style):
+     poori app ke har PDF mein emerald header + logo + right total
+     box, 4 KPI cards (aakhri emerald), extra meta patli strip mein,
+     numbered emerald section, patli clear bold rows, emerald total
+     band gold amount ke saath, cream page.
+     Content/columns/totals har document ke apne hi rehte hain.
+     Wide table (>=7 column) khud landscape. */
   var head=doc.head&&doc.head.length?doc.head:(doc.rows&&doc.rows.length?['Details']:[]);
   var landscape=!!doc.landscape||head.length>=7;
   var W=landscape?842:595,H=landscape?595:842,M=36,CW=W-M*2;
   var TEAL='#043D2B',TEAL2='#0A5C3F',COPPER='#C9A227',COPPERL='#E8C97A',
-      COPPERD='#9A7B1E',INK='#12312A',MUTED='#5F7064',ALT='#EFF6EE',
-      KPIBG='#E2F0DF',KPIBD='#C4DEC6',GRID='#D8C9B4',ROWLN='#E7F2E4',
-      WHITE='#FFFFFF',SUBTX='#CFE8D2';
+      COPPERD='#9A7B1E',INK='#12312A',MUTED='#5F7064',ALT='#EAF4E8',
+      KPIBG='#E2F0DF',KPIBD='#C4DEC6',GRID='#D8C9B4',ROWLN='#DCE9D8',
+      WHITE='#FFFFFF',SUBTX='#CFE8D2',CREAM='#FFFBEB',RED='#C62828',GREENOK='#1B7A43';
   var pages=[], ops=[], y=0;
   var CHARW={
     F1:{a:.556,b:.556,c:.5,d:.556,e:.556,f:.278,g:.556,h:.556,i:.222,j:.222,k:.5,l:.222,m:.833,n:.556,o:.556,p:.556,q:.556,r:.333,s:.5,t:.278,u:.556,v:.5,w:.722,x:.5,y:.5,z:.5,
@@ -21316,8 +21208,26 @@ function buildPdf(doc, logo){
     ops.push(rgb(color||GRID)+' RG '+(width||0.7)+' w '+x1.toFixed(1)+' '+Y(y1)+
       ' m '+x2.toFixed(1)+' '+Y(y2)+' l S');
   }
+  function rrect(x,yy,w,h,r,color,stroke){
+    var k=0.5523*r,x2=x+w,y2=yy+h;
+    ops.push(rgb(color)+(stroke?' RG ':' rg ')+(stroke?'1.1 w ':'')+
+      (x+r).toFixed(1)+' '+Y(yy)+' m '+(x2-r).toFixed(1)+' '+Y(yy)+' l '+
+      (x2-r+k).toFixed(1)+' '+Y(yy)+' '+x2.toFixed(1)+' '+Y(yy+r-k)+' '+x2.toFixed(1)+' '+Y(yy+r)+' c '+
+      x2.toFixed(1)+' '+Y(y2-r)+' l '+x2.toFixed(1)+' '+Y(y2-r+k)+' '+(x2-r+k).toFixed(1)+' '+Y(y2)+' '+(x2-r).toFixed(1)+' '+Y(y2)+' c '+
+      (x+r).toFixed(1)+' '+Y(y2)+' l '+(x+r-k).toFixed(1)+' '+Y(y2)+' '+x.toFixed(1)+' '+Y(y2-r+k)+' '+x.toFixed(1)+' '+Y(y2-r)+' c '+
+      x.toFixed(1)+' '+Y(yy+r)+' l '+x.toFixed(1)+' '+Y(yy+r-k)+' '+(x+r-k).toFixed(1)+' '+Y(yy)+' '+(x+r).toFixed(1)+' '+Y(yy)+' c '+(stroke?'S':'f'));
+  }
+  function heroPair(){
+    var pool=(doc.totals||[]).concat(doc.meta||[]);
+    var prefs=[/total credit/i,/cash in hand/i,/net profit/i,/payable now|company payable/i,/total sale/i,/total amount|grand total/i,/balance/i,/total/i];
+    for(var pi=0;pi<prefs.length;pi++)
+      for(var i=0;i<pool.length;i++)
+        if(pool[i]&&prefs[pi].test(String(pool[i][0]))&&String(pool[i][1]==null?'':pool[i][1])!=='') return pool[i];
+    if(doc.totals&&doc.totals.length) return doc.totals[doc.totals.length-1];
+    return ['Records',String((doc.rows||[]).length)];
+  }
   function tealBar(x,yy,w,h){
-    var stops=[[14,107,98],[10,92,92],[8,74,74],[6,59,59],[6,59,59]];
+    var stops=[[4,61,43],[6,74,52],[8,92,63],[6,74,52],[4,61,43]];
     var seg=28,sw=w/seg;
     for(var i=0;i<seg;i++){
       var t=i/(seg-1)*4,lo=Math.min(3,Math.floor(t)),f=t-lo;
@@ -21326,50 +21236,98 @@ function buildPdf(doc, logo){
         ' rg '+(x+i*sw).toFixed(1)+' '+Y(yy+h)+' '+(sw+0.6).toFixed(1)+' '+h.toFixed(1)+' re f');
     }
   }
-  function header(){
-    rect(0,0,W,H,WHITE);
-    rect(0,0,W,78,TEAL); rect(0,78,W,3,COPPER);
+  function header(compact){
+    if(compact){
+      rect(0,0,W,H,CREAM); rect(0,0,W,54,TEAL); rect(0,54,W,3,COPPER);
+      if(logo){ ops.push('q 34 0 0 34 '+M+' '+Y(44)+' cm /Im1 Do Q'); ops.push(rgb(COPPER)+' RG 1.2 w '+M+' '+Y(44)+' 34 34 re S'); }
+      var bizC=String(S.settings.business||'Nahr Al Firdous').replace(/\s*Drinking Water\s*$/i,'')+' Drinking Water';
+      text(M+42,28,bizC,fitSize(bizC,CW-220,14,'F2',0,9),'F2',WHITE);
+      var subC=String((doc.title||'Report')+' - Continued').toUpperCase();
+      text(M+42,43,subC,fitSize(subC,CW-220,8.5,'F2',0.6,6.5),'F2',COPPERL,'left',0.6);
+      var heroC=heroPair();
+      text(W-M,32,String(heroC[0]).toUpperCase()+'  '+heroC[1],fitSize(String(heroC[0])+'  '+heroC[1],210,10,'F2',0,7),'F2',COPPERL,'right');
+      y=66; return;
+    }
+    rect(0,0,W,H,CREAM);
+    rect(0,0,W,78,TEAL); rect(0,78,W,3.5,COPPER);
     if(logo){
-      ops.push('q 34 0 0 34 '+M+' '+Y(64)+' cm /Im1 Do Q');
-      ops.push(rgb(COPPER)+' RG 1.4 w '+M+' '+Y(64)+' 34 34 re S');
-    }else rect(M,30,34,34,TEAL2);
+      ops.push('q 48 0 0 48 '+M+' '+Y(63)+' cm /Im1 Do Q');
+      ops.push(rgb(COPPER)+' RG 1.4 w '+M+' '+Y(63)+' 48 48 re S');
+    }else rect(M,15,48,48,TEAL2);
     var bizBase=String(S.settings.business||'Nahr Al Firdous').replace(/\s*Drinking Water\s*$/i,'');
-    var biz=bizBase+' Drinking Water — '+(doc.title||'Report');
-    var rightW=landscape?330:0;
-    text(M+42,landscape?44:40,biz,fitSize(biz,CW-42-rightW,14,'F2',0,9),'F2',WHITE);
-    var sub=String(doc.subtitle||fmtDate(todayStr())).toUpperCase();
-    text(M+42,landscape?58:54,sub,fitSize(sub,CW-42-rightW,8,'F2',1.4,6),'F2',COPPERL,'left',1.4);
-    var metaLine='Date '+fmtDate(todayStr())+'  ·  All amounts in AED';
-    if(S.settings.phone) metaLine+='  ·  '+S.settings.phone;
-    if(S.settings.trn) metaLine+='  ·  TRN '+S.settings.trn;
-    if(landscape) text(W-M,52,metaLine,fitSize(metaLine,rightW,9,'F1',0,6.5),'F1',SUBTX,'right');
-    else text(M+42,68,metaLine,fitSize(metaLine,CW-42,8,'F1',0,6.5),'F1',SUBTX);
+    var biz=bizBase+' Drinking Water';
+    var hero=heroPair(), heroW=landscape?205:168, hx=W-M-heroW;
+    var titleW=CW-58-heroW-14;
+    text(M+58,34,biz,fitSize(biz,titleW,landscape?19:16,'F2',0,10),'F2',WHITE);
+    var sub=String((doc.title||'Report')+(doc.subtitle?'  -  '+doc.subtitle:'')).toUpperCase();
+    text(M+58,52,sub,fitSize(sub,titleW,9.5,'F2',0.8,6.5),'F2',COPPERL,'left',0.8);
+    var metaLine='Date '+fmtDate(todayStr())+'  -  All amounts in AED';
+    if(S.settings.phone) metaLine+='  -  '+S.settings.phone;
+    if(S.settings.trn) metaLine+='  -  TRN '+S.settings.trn;
+    text(M+58,67,metaLine,fitSize(metaLine,titleW,8.5,'F1',0,6.5),'F1',SUBTX);
+    rrect(hx,10,heroW,58,9,'#063B2E'); rrect(hx,10,heroW,58,9,COPPER,true);
+    var hl=String(hero[0]||'').toUpperCase();
+    text(hx+heroW/2,28,hl,fitSize(hl,heroW-34,8.5,'F2',0.4,6),'F2',COPPERL,'center',0.4);
+    var hv=String(hero[1]==null?'':hero[1]);
+    text(hx+heroW/2,56,hv,fitSize(hv,heroW-18,19,'F2',0,10),'F2',WHITE,'center');
     y=92;
   }
   function kpiBoxes(){
-    var items=(doc.meta||[]).filter(function(p){return p&&String(p[1]==null?'':p[1])!=='';});
-    if(!items.length) return;
-    var cols=items.length<=4?items.length:(landscape?4:2);
-    var gap=8,kw=(CW-gap*(cols-1))/cols,kh=42;
-    for(var r0=0;r0<items.length;r0+=cols){
-      if(y+kh>H-40){ pages.push(ops); ops=[]; header(); }
-      items.slice(r0,r0+cols).forEach(function(pair,i){
-        var kx=M+i*(kw+gap);
-        rect(kx,y,kw,kh,KPIBG); rect(kx,y,kw,3.5,COPPER);
-        ops.push(rgb(KPIBD)+' RG 0.7 w '+kx.toFixed(1)+' '+Y(y+kh)+' '+kw.toFixed(1)+' '+kh+' re S');
-        var label=String(pair[0]).toUpperCase();
-        text(kx+9,y+15,label,fitSize(label,kw-16,7.5,'F2',0.6,5.5),'F2',COPPERD,'left',0.6);
-        var val=String(pair[1]==null?'':pair[1]);
-        var vsize=fitSize(val,kw-16,12.5,'F2',0,8);
-        if(textW(val,vsize,'F2')<=kw-16){
-          text(kx+9,y+33,val,vsize,'F2',TEAL);
-        }else{
-          wrapText(val,kw-16,9.5,'F2').slice(0,2).forEach(function(ln,li){
-            text(kx+9,y+27+li*11,ln,9.5,'F2',TEAL);
-          });
-        }
+    var items=(doc.meta||[]).filter(function(p){return p&&String(p[1]==null?'':p[1])!=='';}).slice();
+    /* Approved style: hamesha 4 KPI cards. Period/Filter jaisi lambi
+       meta strip mein, number wali meta KPI mein pehle. */
+    var strip=[];
+    items=items.filter(function(p){
+      if(/^(period|filter|history period)$/i.test(String(p[0]))){ strip.push(p); return false; }
+      return true;
+    });
+    var kpis=items.slice(0,4);
+    strip=strip.concat(items.slice(4));
+    (doc.totals||[]).forEach(function(t){
+      if(kpis.length<4&&t&&String(t[1]==null?'':t[1])!==''&&
+         !kpis.some(function(p){return String(p[0]).toLowerCase()===String(t[0]).toLowerCase();}))
+        kpis.push(t);
+    });
+    var pads=[['Records',String((doc.rows||[]).length)],['Date',fmtDate(todayStr())],
+              ['Currency','AED'],['Report',String(doc.title||'Report')]];
+    for(var pi=0;kpis.length<4&&pi<pads.length;pi++){
+      if(!kpis.some(function(p){return String(p[0]).toLowerCase()===pads[pi][0].toLowerCase();}))
+        kpis.push(pads[pi]);
+    }
+    var gap=8,kw=(CW-gap*3)/4,kh=48;
+    if(y+kh>H-40){ pages.push(ops); ops=[]; header(); }
+    kpis.forEach(function(pair,i){
+      var kx=M+i*(kw+gap), dark=(i===3);
+      rrect(kx,y,kw,kh,8,dark?TEAL:KPIBG);
+      if(!dark) rect(kx+8,y,kw-16,3.5,COPPER);
+      rrect(kx,y,kw,kh,8,dark?COPPER:KPIBD,true);
+      var label=String(pair[0]).toUpperCase();
+      var labLines=wrapText(label,kw-16,7.2,'F2').slice(0,2);
+      labLines.forEach(function(ln,li){
+        text(kx+9,y+(labLines.length>1?12+li*8.5:16),ln,fitSize(ln,kw-16,7.2,'F2',0,5.5),'F2',dark?COPPERL:COPPERD);
       });
-      y+=kh+8;
+      var val=String(pair[1]==null?'':pair[1]);
+      var vsize=fitSize(val,kw-16,15,'F2',0,8);
+      if(textW(val,vsize,'F2')<=kw-16){
+        text(kx+9,y+36,val,vsize,'F2',dark?WHITE:TEAL);
+      }else{
+        wrapText(val,kw-16,9.5,'F2').slice(0,2).forEach(function(ln,li){
+          text(kx+9,y+29+li*11,ln,9.5,'F2',dark?WHITE:TEAL);
+        });
+      }
+      if(pair[2]) text(kx+9,y+45,String(pair[2]),fitSize(pair[2],kw-16,7.5,'F1',0,6),'F1',dark?SUBTX:MUTED);
+    });
+    y+=kh+8;
+    if(strip.length){
+      var stripText=strip.map(function(p){return p[0]+'  '+p[1];}).join('     ');
+      var slines=wrapText(stripText,CW-24,8.5,'F2').slice(0,2);
+      var sh=slines.length*11+9;
+      if(y+sh>H-40){ pages.push(ops); ops=[]; header(); }
+      rrect(M,y,CW,sh,8,WHITE); rrect(M,y,CW,sh,8,KPIBD,true);
+      slines.forEach(function(ln,li){
+        text(M+12,y+15+li*11,ln,fitSize(ln,CW-24,8.5,'F2',0,6.5),'F2',INK);
+      });
+      y+=sh+8;
     }
     y+=2;
   }
@@ -21379,14 +21337,14 @@ function buildPdf(doc, logo){
     var sum=widths.reduce(function(a,b){return a+b;},0),x=M;
     widths.forEach(function(w,i){ colW[i]=CW*w/sum; colX[i]=x; x+=colW[i]; });
   }
-  var bodySize=head.length>=10?7.5:head.length>=8?8:8.5;
+  var bodySize=head.length>=10?7.5:head.length>=8?8.2:8.8;
   var headSize=head.length>=10?7:7.5;
   function cellX(i,align){
     return align==='left'?colX[i]+5:align==='center'?colX[i]+colW[i]/2:colX[i]+colW[i]-5;
   }
   function sectionBar(continued){
-    tealBar(M,y,CW,25);
-    line(M,y+25,M+CW,y+25,COPPER,2);
+    rrect(M,y,CW,25,7,TEAL);
+    line(M+8,y+25,M+CW-8,y+25,COPPER,2);
     text(M+9,y+17,'01',11.5,'F2',COPPERL);
     var title=String(doc.title||'Details').toUpperCase()+(continued?' (CONTINUED)':'');
     var right=(doc.rows?doc.rows.length:0)+' RECORD'+((doc.rows&&doc.rows.length===1)?'':'S');
@@ -21415,7 +21373,7 @@ function buildPdf(doc, logo){
     line(M,y,M+CW,y,GRID,0.8);
   }
   function newTablePage(){
-    pages.push(ops); ops=[]; header(); sectionBar(true); tableHead();
+    pages.push(ops); ops=[]; header(true); sectionBar(true); tableHead();
   }
   header(); kpiBoxes();
   if(head.length){ sectionBar(false); tableHead(); }
@@ -21432,16 +21390,19 @@ function buildPdf(doc, logo){
     });
     var maxLines=1;
     cells.forEach(function(c){ if(c) maxLines=Math.max(maxLines,c.lines.length); });
-    var rowH=Math.max(14.5,maxLines*10+4);
+    var rowH=Math.max(head.length>=10?11.9:13.8,maxLines*9+3);
     if(y+rowH>H-34) newTablePage();
     if(ri%2===0) rect(M,y,CW,rowH,ALT);
     cells.forEach(function(c,i){
       if(!c) return;
       var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
-      var bold=(i===0||i===row.length-1);
+      var cellTx=String(row[i]==null?'':row[i]);
       c.lines.forEach(function(ln,li){
+        var bold=(i===0||i===row.length-1||/\d/.test(ln));
+        var col=/^\s*-/.test(cellTx)||(/due|credit/i.test(cellTx)&&/\d/.test(cellTx))?RED:
+                /clear|paid|balanced/i.test(cellTx)?GREENOK:(bold?TEAL:INK);
         text(cellX(i,align),y+rowH/2+(li-(c.lines.length-1)/2)*10+3,ln,c.size,
-          bold?'F2':'F1',bold?TEAL:INK,align);
+          bold?'F2':'F1',col,align);
       });
     });
     y+=rowH;
@@ -21454,14 +21415,14 @@ function buildPdf(doc, logo){
       var label=String(t[0]),val=String(t[1]==null?'':t[1]);
       var valW=Math.min(CW*0.42,textW(val,last?12:9.5,'F2')+24);
       var labLines=wrapText(label,CW-valW-24,last?9.5:8.5,'F2');
-      var h=last?Math.max(22,labLines.length*11+9):Math.max(16,labLines.length*10+5);
-      if(y+h>H-34){ pages.push(ops); ops=[]; header(); }
+      var h=last?Math.max(26,labLines.length*11+11):Math.max(14,labLines.length*10+4);
+      if(y+h>H-34){ pages.push(ops); ops=[]; header(true); }
       if(last){
-        rect(M,y,CW,h,TEAL); line(M,y,M+CW,y,COPPER,1.6);
+        rrect(M,y,CW,h,8,TEAL); line(M+8,y,M+CW-8,y,COPPER,1.6);
         labLines.forEach(function(ln,li){
           text(M+10,y+h/2+(li-(labLines.length-1)/2)*11+3.5,ln,9.5,'F2',WHITE);
         });
-        text(M+CW-10,y+h/2+4.2,val,fitSize(val,valW,12,'F2',0,8),'F2',COPPERL,'right');
+        text(M+CW-10,y+h/2+4.6,val,fitSize(val,valW,13.5,'F2',0,8),'F2',COPPERL,'right');
       }else{
         if(i%2===0) rect(M,y,CW,h,ALT);
         labLines.forEach(function(ln,li){
@@ -21475,7 +21436,7 @@ function buildPdf(doc, logo){
   }
   if(doc.note){
     var noteLines=wrapText(doc.note,CW-20,8.5,'F1');
-    if(y+16+noteLines.length*11>H-34){ pages.push(ops); ops=[]; header(); }
+    if(y+16+noteLines.length*11>H-34){ pages.push(ops); ops=[]; header(true); }
     y+=16;
     noteLines.forEach(function(ln,li){ text(W/2,y+li*11,ln,8.5,'F1',MUTED,'center'); });
     y+=noteLines.length*11;
@@ -21745,47 +21706,42 @@ function homePdf(mode){
 }
 function filteredCustomers(){
   /* The PDF follows exactly the on-screen list: beat, archived,
-     delivery-day filter, area and search - all the same. */
+     area and search - all the same. */
   return S.customers.filter(function(c){
     if(c.deleted) return false;
     if(isSalesman()){ var u=currentUser(); if(u.beat&&(c.area||'').toLowerCase()!==u.beat.toLowerCase()) return false; }
     if(custFilter.archived) return c.active===false;
     return c.active!==false;
   }).filter(function(c){
-    var dayOk=!custFilter.day||custFilter.day==='all'||
-      (custFilter.day==='Every'?customerSchedule(c).every:
-       custFilter.day==='Unset'?customerSchedule(c).unset:
-       customerDueOnDay(c,custFilter.day));
-    return dayOk && custMatches(c,custFilter.q) &&
+    return custMatches(c,custFilter.q) &&
       (!custFilter.area || c.area===custFilter.area);
   }).sort(function(a,b){return a.name.localeCompare(b.name);});
 }
-function custDayFilterLabel(){
-  if(!custFilter.day||custFilter.day==='all') return 'All Customers (all delivery days)';
-  if(custFilter.day==='Every') return 'Delivery: Every Day';
-  if(custFilter.day==='Unset') return 'Delivery: No day set (shows every day)';
-  return 'Delivery day: '+DELIVERY_DAY_FULL[custFilter.day]+' ('+custFilter.day+' + Every Day)';
-}
 function customersPdf(mode){
   var r=dateRange(), list=filteredCustomers();
-  var filterLabel=custDayFilterLabel()+' - '+(custFilter.area?custFilter.area:'All Areas')+
+  var filterLabel='All Customers - '+(custFilter.area?custFilter.area:'All Areas')+
     (custFilter.archived?' - Archived':' - Active')+(custFilter.q?' - search: '+custFilter.q:'');
-  deliverPdf({title:'All Customers List',subtitle:filterLabel+' - '+r.label,
-    meta:[['Filter',filterLabel],['Period',r.label],['Customers Shown',String(list.length)],
-          ['Scheduled Today ('+weekdayFull(todayStr())+')',String(scheduledCustomersFor(todayStr()).length)],
+  var sajja2=list.filter(function(c){return (c.area||'')==='Sajja';});
+  var sharjah2=list.filter(function(c){return (c.area||'')==='Sharjah';});
+  var rateSt2=rateCardStats(list);
+  deliverPdf({title:'Customer List',subtitle:filterLabel+' - '+r.label,
+    meta:[['Customers',String(list.length),new Set(list.map(function(c){return c.area||'';}).filter(Boolean)).size+' areas'],
+          ['Sajja',String(sajja2.length),'Avg '+money(rateCardStats(sajja2).avg)],
+          ['Sharjah',String(sharjah2.length),'Avg '+money(rateCardStats(sharjah2).avg)],
+          ['Avg Rate',money(rateSt2.avg),'Low '+money(rateSt2.low).replace('AED ','')+' - High '+money(rateSt2.high).replace('AED ','')],
+          ['Filter',filterLabel],['Period',r.label],
           ['Sales in Period',money(sumBy(dfFilter(S.sales),function(x){return x.total;}))],
           ['Collections in Period',money(sumBy(dfFilter(S.collections),function(x){return x.amount;}))],
           ['Coupons Used in Period',String(couponUsedStats().period.count)],
-          ['Bottles Out',String(sumBy(list,function(c){return Math.max(0,c.bottlesHeld||0);}))],
-          ['Credit Shown',money(sumBy(list,function(c){return Math.max(0,c.balance||0);}))]],
-    head:['Code','Customer','Area','Delivery Days','Phone','Rate','Bottles','Coupons','Due / Advance'],
-    widths:[0.6,1.8,0.9,1.15,1.05,0.8,0.85,0.95,1.05],
-    align:['left','left','left','left','left','right','right','right','right'],
-    rows:pdfRowsOrEmpty(list.map(function(c){return [c.code,c.name,c.area||'-',deliveryDaysLabel(c),c.phone||'-',money(c.rate),c.bottlesHeld||0,c.couponsRemaining||0,balanceText(c)];}),9,'No customers'),
+          ['Bottles Out',String(sumBy(list,function(c){return Math.max(0,c.bottlesHeld||0);}))]],
+    head:['Code','Customer','Area','Phone','Rate','Bottles','Coupons','Due / Advance'],
+    widths:[0.6,1.8,0.9,1.05,0.8,0.85,0.95,1.05],
+    align:['left','left','left','left','right','right','right','right'],
+    rows:pdfRowsOrEmpty(list.map(function(c){return [c.code,c.name,c.area||'-',c.phone||'-',money(c.rate),c.bottlesHeld||0,c.couponsRemaining||0,balanceText(c)];}),8,'No customers'),
     note:'',
     totals:[['Total Customers',String(list.length)],
-            ['Total Credit Balance',money(sumBy(list,function(c){return Math.max(0,c.balance||0);} ))],
-            ['Total Advance Balance',money(sumBy(list,function(c){return advanceOf(c);} ))]]},
+            ['Total Advance Balance',money(sumBy(list,function(c){return advanceOf(c);} ))],
+            ['Total Credit To Collect',money(sumBy(list,function(c){return Math.max(0,c.balance||0);} ))]]},
     'NahrAlFirdous-Customers-'+todayStr()+'.pdf',mode);
 }
 function customerDetailPdf(customerId,mode){
@@ -21815,7 +21771,6 @@ function customerDetailPdf(customerId,mode){
   events.forEach(function(ev){ rows.push(ev); });
   deliverPdf({title:'Customer Detail',subtitle:(c.code||'')+' - '+r.label,
     meta:[['Customer',c.name],['Code',c.code||'-'],['Area',c.area||'-'],['Status',custStatus(c)],
-          ['Delivery Days',deliveryDaysLabel(c)],
           ['History Period',r.label],['Records in Period',String(events.length)]],
     head:['Detail','Value'],widths:[1.5,3.6],align:['left','left'],
     rows:rows,
@@ -21836,18 +21791,18 @@ function deliveryPdf(mode){
   var scheduled=scheduledCustomersFor(target);
   var pend=pendingCustomersFor(target);
   var rows=done.map(function(x){var c=custById(x.customerId);
-    return [fmtDate(x.date),'Delivered',c?c.name:'',c?c.area||'-':'-',c?deliveryDaysLabel(c):'-',x.qty,x.emptyReturned,money(x.total)];})
+    return [fmtDate(x.date),'Delivered',c?c.name:'',c?c.area||'-':'-',x.qty,x.emptyReturned,money(x.total)];})
     .concat(skipped.map(function(x){var c=custById(x.customerId);
-      return [fmtDate(x.date),'Skipped',c?c.name:'',c?c.area||'-':'-',c?deliveryDaysLabel(c):'-','','',x.reason||''];}))
-    .concat(pend.map(function(c){return [fmtDate(target),'Pending',c.name,c.area||'-',deliveryDaysLabel(c),'','',money(c.balance||0)];}));
+      return [fmtDate(x.date),'Skipped',c?c.name:'',c?c.area||'-':'-','','',x.reason||''];}))
+    .concat(pend.map(function(c){return [fmtDate(target),'Pending',c.name,c.area||'-','','',money(c.balance||0)];}));
   deliverPdf({title:'Delivery / Sale - '+weekdayFull(target),subtitle:fmtDateDay(target)+' - '+r.label,
     meta:[['Delivery Day',fmtDateDay(target)],['Period',r.label],
           ['Scheduled ('+weekdayCode(target)+')',String(scheduled.length)],
           ['Pending ('+weekdayCode(target)+')',String(pend.length)],
           ['Delivered',String(done.length)],['Skipped',String(skipped.length)]],
-    head:['Date','Status','Customer','Area','Delivery Days','Full','Empty','Amount / Note'],widths:[1,1,2,1.1,1.3,0.6,0.7,1.3],
-    align:['left','left','left','left','left','right','right','right'],
-    rows:pdfRowsOrEmpty(rows,8,'No deliveries in this period'),
+    head:['Date','Status','Customer','Area','Full','Empty','Amount / Note'],widths:[1,1,2,1.1,0.6,0.7,1.3],
+    align:['left','left','left','left','right','right','right'],
+    rows:pdfRowsOrEmpty(rows,7,'No deliveries in this period'),
     note:'',
     totals:[['Bottles Delivered',String(sumBy(done,function(x){return x.qty;}))],
             ['Empty Returned',String(sumBy(done,function(x){return x.emptyReturned;}))],
@@ -21874,9 +21829,9 @@ function pendingPdf(kind,mode){
     subtitle:(kind==='skipped'?r.label:fmtDateDay(target)+' - '+r.label),
     meta:[['Delivery Day',fmtDateDay(target)],['Period',r.label],['Customers',String(list.length)],
           ['Scheduled ('+weekdayCode(target)+')',String(scheduledCustomersFor(target).length)]],
-    head:['Customer','Area','Delivery Days','Phone','Balance','Bottles','Note'],widths:[2,1.1,1.3,1.2,1,0.7,1.9],
-    align:['left','left','left','left','right','right','left'],
-    rows:pdfRowsOrEmpty(list.map(function(x){return [x.c.name,x.c.area||'-',deliveryDaysLabel(x.c),x.c.phone||'-',money(x.c.balance||0),x.c.bottlesHeld||0,x.note||''];}),7,'Nothing here - all clear'),
+    head:['Customer','Area','Phone','Balance','Bottles','Note'],widths:[2,1.1,1.2,1,0.7,1.9],
+    align:['left','left','left','right','right','left'],
+    rows:pdfRowsOrEmpty(list.map(function(x){return [x.c.name,x.c.area||'-',x.c.phone||'-',money(x.c.balance||0),x.c.bottlesHeld||0,x.note||''];}),6,'Nothing here - all clear'),
     note:'',
     totals:[['Total Customers',String(list.length)],
             ['Total Balance',money(sumBy(list,function(x){return Math.max(0,x.c.balance||0);} ))]]},
@@ -24044,7 +23999,7 @@ function placeCustomerOrder(form){
 
 /* ---------- setup wizard + customer CSV import ---------- */
 var importPreview=null, importFileName='', importResultMsg='';
-var CUSTOMER_CSV_TEMPLATE='name,phone,whatsapp,area,address,type,price,payment_mode,credit_limit,bottles_held,opening_balance,code,delivery_days\r\nAhmed Khan,0501234567,0501234567,Al Barsha,Building 1 Flat 101,home,10,credit,500,2,120,C001,"Mon, Wed, Fri"\r\n';
+var CUSTOMER_CSV_TEMPLATE='name,phone,whatsapp,area,address,type,price,payment_mode,credit_limit,bottles_held,opening_balance,code\r\nAhmed Khan,0501234567,0501234567,Al Barsha,Building 1 Flat 101,home,10,credit,500,2,120,C001\r\n';
 function parseCsv(text){
   var rows=[],row=[],cell='',quoted=false,src=String(text||'').replace(/^\ufeff/,'');
   for(var i=0;i<src.length;i++){
@@ -24208,8 +24163,8 @@ function csvDownload(filename,rows){
 function exportCsv(kind){
   var t=todayStr();
   if(kind==='customers') csvDownload('customers-'+t+'.csv',
-    [['Code','Name','Phone','WhatsApp','Type','Area','Address','Delivery Days','Rate','Payment Mode','Credit Limit','Balance','Bottles Held','Dispensers Held','Coupons Remaining','Deposit Held','Active']]
-    .concat(S.customers.map(function(c){return [c.code,c.name,c.phone,c.whatsapp||'',c.type||'home',c.area,c.address,deliveryDaysLabel(c),c.rate,c.payMode,c.creditLimit,c.balance||0,c.bottlesHeld||0,
+    [['Code','Name','Phone','WhatsApp','Type','Area','Address','Rate','Payment Mode','Credit Limit','Balance','Bottles Held','Dispensers Held','Coupons Remaining','Deposit Held','Active']]
+    .concat(S.customers.map(function(c){return [c.code,c.name,c.phone,c.whatsapp||'',c.type||'home',c.area,c.address,c.rate,c.payMode,c.creditLimit,c.balance||0,c.bottlesHeld||0,
       S.dispensers.filter(function(d){return d.customerId===c.id&&d.status==='out';}).length,c.couponsRemaining||0,c.bottleDepositHeld||0,c.active===false?'No':'Yes'];})));
   else if(kind==='credit') csvDownload('credit-customers-'+t+'.csv',
     [['Code','Name','Phone','Area','Balance','Credit Limit','Over Limit']]
