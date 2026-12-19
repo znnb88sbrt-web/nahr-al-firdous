@@ -4311,6 +4311,20 @@ html[data-theme="dark"] .asale-credit-strip>span.tot{background:#B42318}
 .asale-area-sale small{font-size:10.5px;font-weight:900;letter-spacing:.08em;color:#9A7B1E}
 .asale-area-sale b{font-size:19px;font-weight:900;color:#04382E;font-variant-numeric:tabular-nums;white-space:nowrap}
 .asale-area-avg{display:block;margin-top:2px;font-size:12.5px;font-weight:900;color:#9A7B1E}
+.asale-winner-slot{display:flex;align-items:center;justify-content:center;height:23px;margin-top:7px}
+.asale-winner{display:inline-block;padding:3px 9px;border-radius:99px;background:linear-gradient(150deg,#E3C565,#C9A227);color:#04382E;font-size:10px;font-weight:900;letter-spacing:.05em;white-space:nowrap;box-shadow:0 2px 7px rgba(154,123,30,.28)}
+.asale-profit-box{display:block;margin-top:2px;padding:7px 6px;border:1px solid #E7DCCF;border-radius:11px;background:#FFF8E7}
+.asale-profit-box .pr{display:flex;align-items:baseline;justify-content:space-between;gap:4px}
+.asale-profit-box .pr+.pr{margin-top:4px}
+.asale-profit-box small{font-size:8px;white-space:nowrap;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);text-align:left}
+.asale-profit-box b{font-size:11.5px;font-weight:900;color:#C81E1E;font-variant-numeric:tabular-nums;white-space:nowrap}
+.asale-net-profit{display:block;margin-top:8px;padding:8px 5px 9px;border-radius:12px;background:linear-gradient(150deg,#0A5C46,#04382E);color:#fff;text-align:center}
+.asale-net-profit.loss{background:#B42318}
+.asale-net-profit small{display:block;font-size:9.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:#E3C565}
+.asale-net-profit.loss small{color:#FFE1DE}
+.asale-net-profit b{display:block;margin-top:1px;font-size:19px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.asale-net-profit .ppb{display:block;margin-top:2px;font-size:10.5px;letter-spacing:-.01em;font-weight:900;color:#F3D98B;white-space:nowrap}
+.asale-net-profit.loss .ppb{color:#FFE1DE}
 .asale-credit-box{display:block;margin-top:8px;padding:7px 9px;border:1px solid #F0C4BA;border-radius:11px;background:#FDF0EE;text-align:right}
 .asale-credit-box small{display:block;text-align:left;font-size:9.5px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;color:#B42318}
 .asale-credit-box b{display:block;font-size:16px;font-weight:900;color:#C81E1E;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -4339,6 +4353,8 @@ html[data-theme="dark"] .asale-sharebar{background:#264B3A}
 html[data-theme="dark"] .asale-credit-box{background:rgba(180,35,24,.18);border-color:rgba(255,150,135,.4)}
 html[data-theme="dark"] .asale-credit-box small{color:#FFB3A7}
 html[data-theme="dark"] .asale-credit-box b{color:#FFD9D2}
+html[data-theme="dark"] .asale-profit-box{background:#2A2412;border-color:#5A4A16}
+html[data-theme="dark"] .asale-profit-box b{color:#FFB3A7}
 html[data-theme="dark"] .asale-all-credit{background:#2A2412;border-color:#5A4A16}
 html[data-theme="dark"] .asale-all-credit .row1 b:first-child{color:var(--ink)}
 html[data-theme="dark"] .asale-all-credit .months span{background:var(--card);border-color:var(--line)}
@@ -4346,6 +4362,7 @@ html[data-theme="dark"] .asale-all-credit .months span{background:var(--card);bo
   .asale-best-head .ht b{font-size:20px}.asale-best-head .tot b{font-size:17px}
   .asale-area-bottles{font-size:42px}.asale-area-sale b{font-size:16px}
   .asale-total-collect b{font-size:16px}.asale-credit-box b{font-size:14px}
+  .asale-net-profit b{font-size:16px}.asale-profit-box b{font-size:12.5px}
 }
 @media(max-width:460px){
   .asale-kpi{padding:11px 12px}.asale-kpi .v{font-size:20px}
@@ -8223,6 +8240,66 @@ html[data-theme="dark"] .rcard-prod+.rcard-prod{border-top-color:var(--line)}
 html[data-theme="dark"] .rcard-acts .btn{color:var(--ink)}
 html[data-theme="dark"] .rcard-acts .btn.wa{color:#3ED97A}
 html[data-theme="dark"] .rcard-acts .btn.ghost{color:#EBC48C}
+
+/* Expenses area cards + Area Profit (Jawad selected design) */
+.earea-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:9px 0}
+.earea-card{background:#FDFBF4;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;padding:0;text-align:center;color:var(--ink);box-shadow:0 4px 14px rgba(4,61,43,.07);cursor:pointer}
+.earea-card.active{outline:3px solid var(--gold);outline-offset:1px}
+.earea-head{display:flex;align-items:center;justify-content:space-between;padding:8px 11px;background:linear-gradient(135deg,#0A5C46,#04382E);color:#fff;font-weight:900;letter-spacing:.04em;font-size:14px}
+.earea-card.gold .earea-head{background:linear-gradient(135deg,#B8860B,#8A6508)}
+.earea-head .share{background:#fff;color:#043D2B;border-radius:99px;padding:2px 9px;font-size:12px}
+.earea-card.gold .share{color:#8A6508}
+.earea-body{padding:9px 10px 10px}
+.earea-body .k{font-size:10px;font-weight:800;letter-spacing:.12em;color:var(--muted)}
+.earea-body .amt{font-size:23px;font-weight:900;color:#0A5C46;line-height:1.15;white-space:nowrap}
+.earea-body .ent{font-size:11.5px;color:var(--muted);font-weight:700}
+.earea-bar{height:6px;background:#DCE8DC;border-radius:99px;margin:7px 0;overflow:hidden}
+.earea-bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A227,#E3C565);border-radius:99px}
+.earea-mini{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.earea-mini div{background:var(--card);border:1px solid var(--line);border-radius:11px;padding:6px 4px}
+.earea-mini .mk{display:block;font-size:11px;font-weight:800;color:var(--muted)}
+.earea-mini .mv{display:block;font-size:14px;font-weight:900;color:var(--muted);white-space:nowrap}
+.earea-mini .mv.red{color:#C62828}
+.earea-tap{display:block;margin-top:7px;font-size:11.5px;font-weight:800;color:#A67C00}
+.earea-both{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;background:#FFF3D6;border:1.5px solid #E3C565;border-radius:14px;padding:10px 13px;color:#7A5A00;font-weight:900;font-size:13px;cursor:pointer}
+.earea-both.active{outline:3px solid var(--gold)}
+.earea-both .amt{font-size:17px;color:var(--muted);white-space:nowrap}
+.earea-total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#0A5C46,#04382E);border:1.5px solid #C9A227;border-radius:16px;padding:11px 14px;margin:9px 0;color:#fff}
+.earea-total .k{font-size:11px;font-weight:900;letter-spacing:.12em;color:#E3C565}
+.earea-total .sub{font-size:11.5px;color:#CFE8D2;font-weight:700;margin-top:2px}
+.earea-total .amt{font-size:25px;font-weight:900;color:#E8C97A;white-space:nowrap}
+.earea-add{background:#FDFBF4;border:1.5px solid var(--line);border-radius:16px;padding:11px 13px;margin:9px 0}
+.earea-add .t{font-weight:900;color:var(--navy);font-size:14px;margin-bottom:8px}
+.exp-area-chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.exp-area-chips label{position:relative}
+.exp-area-chips input{position:absolute;opacity:0;pointer-events:none}
+.exp-area-chips span{display:block;text-align:center;padding:10px 4px;border:1.5px solid var(--line);border-radius:99px;background:var(--card);color:var(--ink);font-weight:900;font-size:13.5px;cursor:pointer}
+.exp-area-chips input:checked+span{background:#043D2B;border-color:#043D2B;color:#fff}
+.exp-area-chips input:focus-visible+span{outline:3px solid var(--gold);outline-offset:2px}
+.exp-area-note{font-size:12px;font-weight:700;color:#8A6508;margin-top:7px}
+.exp-area-pill{display:inline-block;vertical-align:1px;margin-left:6px;padding:1px 8px;border-radius:99px;background:#E4F0E4;color:#0A5C46;font-size:10.5px;font-weight:900}
+.exp-area-pill.both{background:#FFF3D6;color:#8A6508}
+.aprof-hero{background:linear-gradient(150deg,#0A5C46,#04382E 65%);border:1.5px solid #C9A227;border-radius:16px;padding:12px 14px;color:#fff;margin-bottom:9px}
+.aprof-hero .k{font-size:11px;font-weight:900;letter-spacing:.14em;color:#E3C565}
+.aprof-hero .amt{font-size:30px;font-weight:900;line-height:1.15}
+.aprof-hero .sub{font-size:12px;color:#CFE8D2;font-weight:700}
+.aprof-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.aprof-card{background:#FDFBF4;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;color:var(--ink)}
+.aprof-card .earea-body{text-align:left}
+.aprof-bottles{font-size:30px;font-weight:900;color:#0A5C46;line-height:1;text-align:center}
+.aprof-bottles small{display:block;font-size:10px;letter-spacing:.18em;color:var(--muted);margin-top:2px}
+.aprof-sale{text-align:center;font-weight:900;color:#A67C00;font-size:13.5px;margin:7px 0}
+.aprof-row{display:flex;justify-content:space-between;gap:8px;font-size:12.5px;font-weight:700;color:var(--muted);padding:5px 0;border-top:1px solid var(--line)}
+.aprof-row b{color:#C62828;white-space:nowrap}
+.aprof-net{background:#0A5C46;color:#fff;border-radius:11px;padding:8px 10px;text-align:center;margin-top:8px}
+.aprof-net .k{font-size:10px;font-weight:900;letter-spacing:.12em;color:#E3C565}
+.aprof-net .v{font-size:20px;font-weight:900}
+.aprof-ppb{text-align:center;font-weight:900;color:#8A6508;background:#FFF3D6;border-radius:11px;padding:7px;margin-top:7px;font-size:13px}
+.aprof-win{background:#C9A227;color:#043D2B;border-radius:99px;padding:2px 8px;font-size:10.5px;font-weight:900}
+html[data-theme="dark"] .earea-card,html[data-theme="dark"] .earea-add,html[data-theme="dark"] .aprof-card{background:var(--card)}
+html[data-theme="dark"] .earea-body .amt,html[data-theme="dark"] .aprof-bottles{color:#7ED6A5}
+html[data-theme="dark"] .earea-mini .mv.red,html[data-theme="dark"] .aprof-row b{color:#FF9A8A}
+@media(max-width:360px){.earea-body .amt{font-size:19px}.earea-total .amt{font-size:20px}.aprof-bottles{font-size:25px}}
 </style>
 </head>
 <body>
@@ -9501,6 +9578,7 @@ function render(){
   else if(view==='expenses') body = expensesHtml();
   else if(view==='petrol') body = petrolHtml();
   else if(view==='areaSale') body = areaSaleHtml();
+  else if(view==='areaProfit') body = areaProfitHtml();
   else if(view==='rateCard') body = rateCardHtml();
   else if(view==='service') body = serviceHtml();
   else if(view==='products') body = productsHtml();
@@ -9586,6 +9664,7 @@ function topPdfForView(){
     expenses:["expensesPdf('download')",'Expenses PDF'],
     petrol:["petrolPdf('download')",'Petrol PDF'],
     areaSale:["areaSalePdf('download')",'Area Sale PDF'],
+    areaProfit:["areaProfitPdf('download')",'Area Profit PDF'],
     rateCard:["rateCardPdf('download')",'Rate Card PDF'],
     service:["servicePdf('download')",'Service PDF'],
     products:["productsPdf('download')",'Products PDF'],
@@ -10914,6 +10993,7 @@ function menuGlyph(label){
   'Customers List':'<rect x="12" y="6" width="24" height="36" rx="3.5" fill="#fff"/><rect x="12" y="6" width="24" height="8" rx="3.5" fill="#DCEEE6"/><path d="M17 21h14M17 27h14M17 33h9" stroke="#0A5C3F" stroke-width="2.8" stroke-linecap="round"/>',
   'Cash Statement':'<rect x="5" y="14" width="38" height="21" rx="3.5" fill="#2FA84F" stroke="#D9F2DF" stroke-width="1.6"/><rect x="9" y="18" width="30" height="13" rx="2" fill="none" stroke="#D9F2DF" stroke-width="1.6"/><circle cx="24" cy="24.5" r="5" fill="#F6D98B"/><text x="24" y="28.5" font-size="9" font-weight="800" text-anchor="middle" fill="#7A5A06">$</text>',
   'Profit Report':'<rect x="8" y="8" width="32" height="32" rx="4" fill="#fff"/><path d="M13 33 21 24l5 4 9-11" fill="none" stroke="#F08A24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 17h7v7" fill="none" stroke="#E5483F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
+  'Area Profit':'<rect x="8" y="8" width="32" height="32" rx="4" fill="#fff"/><path d="M13 33 21 24l5 4 9-11" fill="none" stroke="#0A5C46" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="14" r="5" fill="#C9A227"/>',
   'Area Sale Report':'<path d="M24 43S10 31 10 19a14 14 0 0 1 28 0c0 12-14 24-14 24z" fill="#E5483F"/><ellipse cx="18.5" cy="13" rx="4.5" ry="3" fill="#fff" opacity=".5"/><circle cx="24" cy="19" r="6" fill="#fff"/><circle cx="24" cy="19" r="3" fill="#0E7C86"/>',
   'Customer Rate Card':'<path d="M8 8h17l15 15-13 13L12 21z" fill="#F6D98B" stroke="#FFF3D6" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.4" fill="#fff"/><text x="27" y="31" font-size="13" font-weight="800" text-anchor="middle" fill="#8A6408">%</text>',
   'Credit List':'<path d="M14 5h24v38H14z" fill="#B02A22"/><path d="M14 5h6v38h-6z" fill="#7E1B14"/><rect x="23" y="12" width="11" height="3" rx="1.5" fill="#fff"/><rect x="23" y="19" width="11" height="3" rx="1.5" fill="#F2B8B2"/><rect x="23" y="26" width="8" height="3" rx="1.5" fill="#F2B8B2"/><circle cx="33" cy="36" r="5.5" fill="#F6D98B"/><text x="33" y="39.5" font-size="8.5" font-weight="800" text-anchor="middle" fill="#7A5A06">$</text>',
@@ -10948,7 +11028,7 @@ function menuGlyph(label){
 }
 var MENU3D_TILE={
   'Daily Closing':'g-emerald','Monthly Sale Account':'g-teal','All Customers':'g-gold','Customers List':'g-emerald',
-  'Cash Statement':'g-emerald','Profit Report':'g-teal','Area Sale Report':'g-blue','Customer Rate Card':'g-gold',
+  'Cash Statement':'g-emerald','Profit Report':'g-teal','Area Sale Report':'g-blue','Area Profit':'g-teal','Customer Rate Card':'g-gold',
   'Credit List':'g-red','Customer Monthly Bill':'g-emerald','Advance List':'g-teal','Money Taken & Cash':'g-gold',
   'Coupons':'g-gold','Daily Expenses':'g-red','Company Payable':'g-orange','Give Bottles':'g-blue',
   'Bottle Return':'g-teal','Bottles with Customers':'g-gold','Give Dispenser':'g-emerald','Dispenser Return':'g-blue',
@@ -10978,6 +11058,7 @@ function showMenu(){
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
     item('Money','pin','teal','Area Sale Report',moneyShort(areaSaleStats().total)+' sale \u00b7 '+dateRange().short+' \u00b7 area-wise bills, bottles, share',"go('areaSale')"),
+    item('Money','profit','green','Area Profit',moneyShort(areaProfitStats().netProfit)+' net profit \u00b7 '+dateRange().short+' \u00b7 Sajja vs Sharjah profit per bottle',"go('areaProfit')"),
     item('Money','tag','amber','Customer Rate Card',rateCardCustomers().length+' customers \u00b7 bottle rate for every customer, area wise',"go('rateCard')"),
     item('Money','credit','red','Credit List',money(totalCredit())+' to collect \u00b7 '+monthLabel(shiftMonth(todayStr().slice(0,7),-1))+' remaining '+money(creditMonthStats(shiftMonth(todayStr().slice(0,7),-1)).remaining),"go('credit')"),
     item('Money','receipt','magenta','Customer Monthly Bill',monthLabel(todayStr().slice(0,7))+' \u00b7 bottles, total bill, paid, remaining \u00b7 PDF / WhatsApp','showMonthlyBill()'),
@@ -19107,7 +19188,7 @@ function cashMoveForm(kind){
       field('Amount (AED) *','<input name="amount" type="number" step="0.01" min="0" required />') +
       field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
     '</div>' +
-    (kind==='expense'?field('Expense Category','<select name="category"><option>Petrol</option><option>Food</option><option>Salary</option><option>Vehicle Repair</option><option>Salik / Parking</option><option>Bottle Purchase</option><option>Office</option><option>Other</option></select>')
+    (kind==='expense'?expenseAreaFieldHtml('Both')+field('Expense Category','<select name="category"><option>Petrol</option><option>Food</option><option>Salary</option><option>Vehicle Repair</option><option>Salik / Parking</option><option>Bottle Purchase</option><option>Office</option><option>Other</option></select>')
       :field('Category','<input name="category" value="'+(kind==='opening'?'Opening Cash':'Cash In')+'" />')) +
     field('Notes','<input name="notes" placeholder="Optional" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
@@ -19116,7 +19197,7 @@ function cashMoveForm(kind){
     e.preventDefault(); var d=formData(e.target), amount=num(d.amount);
     if(amount<=0){ toast('Enter amount'); return; }
     addCash(d.date||todayStr(), kind==='expense'?'out':'in', amount, d.category, d.notes);
-    if(kind==='expense') S.expenses.push({id:uid(),category:d.category,amount:amount,date:d.date||todayStr(),method:'Cash',paidTo:'',vehicle:'',note:d.notes||''});
+    if(kind==='expense') S.expenses.push({id:uid(),category:d.category,amount:amount,date:d.date||todayStr(),method:'Cash',paidTo:'',vehicle:'',note:d.notes||'',area:expenseArea({area:d.area})});
     logAudit('Created','Cash',title+' · '+d.category+' · '+money(amount));
     save(); render(); toast(title+' saved');
     receiptSheet(title+' Receipt',d.category,[['Date',fmtDate(d.date||todayStr())],['Amount',money(amount)],['Cash in Hand',money(cashInHand())]],
@@ -19437,6 +19518,17 @@ function reportData(type){
         g.share.toFixed(1),g.total];}),
       csvHead:['Area','Bills','Bottles','Avg Rate','Last Month Credit','This Month Credit','Total To Collect','Customers','Share %','Sales']};
   }
+  if(type==='areaProfit'){
+    var ap=areaProfitStats();
+    return {title:'Area Profit',range:r,
+      head:['Area','Bottles','Sales','Avg Rate','Refill Share','Expenses','Net Profit','Profit / Bottle'],
+      rows:ap.rows.map(function(g){return [g.name,g.bottles,money(g.total),money(g.avgRate),'- '+money(g.refillShare),'- '+money(g.expense),money(g.profit),money(g.perBottle)];}),
+      totals:[['Total Sales',money(ap.totalSale)],['Refill Bill','- '+money(ap.refillCost)],
+              ['Expenses','- '+money(ap.expensesTotal)],['Net Profit',money(ap.netProfit)],
+              ['Profit Per Bottle',money(ap.perBottle)]],
+      csv:ap.rows.map(function(g){return [g.name,g.bottles,g.total,Math.round(g.avgRate*100)/100,Math.round(g.refillShare*100)/100,Math.round(g.expense*100)/100,Math.round(g.profit*100)/100,Math.round(g.perBottle*100)/100];}),
+      csvHead:['Area','Bottles','Sales','Avg Rate','Refill Share','Expenses','Net Profit','Profit Per Bottle']};
+  }
   if(type==='driver'){
     var groups={};
     S.sales.filter(function(x){return inRange(x.date,r.from,r.to);}).forEach(function(x){
@@ -19454,11 +19546,13 @@ function reportData(type){
   }
   if(type==='expenses'){
     var erows=S.expenses.filter(function(x){return inRange(x.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
-    return {title:'Expenses Report',range:r,head:['Date','Category','Paid To','Method','Amount'],
-      rows:erows.map(function(e){return [fmtDate(e.date),e.category,e.paidTo||'-',e.method,money(e.amount)];}),
-      totals:[['Total Expenses',money(sumBy(erows,function(e){return e.amount;}))]],
-      csv:erows.map(function(e){return [e.date,e.category,e.paidTo||'',e.method,e.amount];}),
-      csvHead:['Date','Category','Paid To','Method','Amount']};
+    var eas=expenseAreaStats(erows);
+    return {title:'Expenses Report',range:r,head:['Date','Area','Category','Paid To','Method','Amount'],
+      rows:erows.map(function(e){return [fmtDate(e.date),expenseArea(e),e.category,e.paidTo||'-',e.method,money(e.amount)];}),
+      totals:[['Sajja Expenses',money(eas.byArea.Sajja.amount)],['Sharjah Expenses',money(eas.byArea.Sharjah.amount)],
+              ['Both Areas (Shared)',money(eas.byArea.Both.amount)],['Total Expenses',money(eas.total)]],
+      csv:erows.map(function(e){return [e.date,expenseArea(e),e.category,e.paidTo||'',e.method,e.amount];}),
+      csvHead:['Date','Area','Category','Paid To','Method','Amount']};
   }
   if(type==='petrol'){
     var pst2=petrolStats(dfFilter(petrolEntries()));
@@ -19555,7 +19649,7 @@ function reportPlainTitle(type,data){
   var titles={sales:'Sale',collections:'Money Taken',credit:'Credit List',advance:'Advance List',
     couponsUsed:'Coupons Used',bottles:'Bottles With Customers',customers:'Customers',
     coupons:'Coupons Sold',do:'Orders',overview:'Profit Report',delivery:'Delivery',
-    area:'Area Sale Report',driver:'Sale by Driver',expenses:'Expenses',
+    area:'Area Sale Report',areaProfit:'Area Profit',driver:'Sale by Driver',expenses:'Expenses',
     purchases:'Purchases',targets:'Targets',dispensers:'Dispensers With Customers',
     stock:'Stock',cash:'Cash In / Out',petrol:'Vehicle Petrol'};
   return titles[type]||(data?data.title:'Report');
@@ -19962,7 +20056,7 @@ function reportsHtml(){
   var cards=reportCards(), r=dateRange();
   var card=null;
   cards.forEach(function(c){ if(c.type===reportFilter.type) card=c; });
-  var more=[['delivery','Delivery'],['area','Area Sale'],['driver','Sale by Driver'],
+  var more=[['delivery','Delivery'],['area','Area Sale'],['areaProfit','Area Profit'],['driver','Sale by Driver'],
             ['expenses','Expenses'],['purchases','Purchases'],['targets','Targets'],
             ['dispensers','Dispensers'],['cash','Cash In / Out']];
   var isMore=more.some(function(t){return t[0]===reportFilter.type;});
@@ -25083,12 +25177,213 @@ function expenseCatClass(cat){
   var g=expenseCatGroup(cat);
   return g==='Petrol'?'c0':g==='Food'?'c1':'c2';
 }
+
+var EXPENSE_AREAS=['Sajja','Sharjah','Both'];
+var expenseAreaFilter='';
+function expenseArea(e){
+  var a=String((e&&e.area)||'').trim().toLowerCase();
+  if(a==='sajja') return 'Sajja';
+  if(a==='sharjah') return 'Sharjah';
+  return 'Both'; /* old expenses (no area saved) = Both / shared */
+}
+function expenseAreaStats(list){
+  var byArea={};
+  EXPENSE_AREAS.forEach(function(a){ byArea[a]={name:a,amount:0,count:0,petrol:0,other:0}; });
+  (list||[]).forEach(function(e){
+    var g=byArea[expenseArea(e)], amt=num(e.amount);
+    g.amount+=amt; g.count++;
+    if(expenseCatGroup(e.category)==='Petrol') g.petrol+=amt; else g.other+=amt;
+  });
+  EXPENSE_AREAS.forEach(function(a){
+    var g=byArea[a];
+    g.amount=Math.round(g.amount*100)/100;
+    g.petrol=Math.round(g.petrol*100)/100;
+    g.other=Math.round(g.other*100)/100;
+  });
+  return {byArea:byArea,
+    total:Math.round(sumBy(list||[],function(e){return e.amount||0;})*100)/100,
+    count:(list||[]).length};
+}
+function setExpenseAreaFilter(a){
+  expenseAreaFilter=(expenseAreaFilter===a)?'':a;
+  render();
+}
+function expenseAreaCardsHtml(list){
+  var st=expenseAreaStats(list), total=st.total;
+  function card(name,cls){
+    var g=st.byArea[name];
+    var share=total>0?Math.round(g.amount/total*100):0;
+    return '<button type="button" class="earea-card'+(cls?' '+cls:'')+
+      (expenseAreaFilter===name?' active':'')+'" onclick="setExpenseAreaFilter(\''+name+'\')" '+
+      'aria-label="'+name+' expenses '+money(g.amount)+', '+g.count+' entries. Tap to see entries">'+
+      '<span class="earea-head"><span>'+name.toUpperCase()+'</span><span class="share">'+share+'%</span></span>'+
+      '<span class="earea-body" style="display:block"><span class="k">TOTAL EXPENSE</span>'+
+      '<span class="amt" style="display:block">'+money(g.amount)+'</span>'+
+      '<span class="ent">'+g.count+' entr'+(g.count===1?'y':'ies')+'</span>'+
+      '<span class="earea-bar" style="display:block"><i style="width:'+share+'%"></i></span>'+
+      '<span class="earea-mini"><div><span class="mk">Petrol</span><span class="mv'+(g.petrol>0?' red':'')+'">'+moneyShort(g.petrol)+'</span></div>'+
+      '<div><span class="mk">Other</span><span class="mv'+(g.other>0?' red':'')+'">'+moneyShort(g.other)+'</span></div></span>'+
+      '<span class="earea-tap">'+(expenseAreaFilter===name?'Showing entries · tap for all':'Tap to see entries ›')+'</span>'+
+      '</span></button>';
+  }
+  var both=st.byArea.Both;
+  return '<div class="earea-grid">'+card('Sajja','')+card('Sharjah','gold')+'</div>'+
+    '<button type="button" class="earea-both'+(expenseAreaFilter==='Both'?' active':'')+
+    '" onclick="setExpenseAreaFilter(\'Both\')" aria-label="Both areas shared expense '+money(both.amount)+'. Tap to see entries">'+
+    '<span>BOTH AREAS · Shared expense'+(both.count?' · '+both.count+' entr'+(both.count===1?'y':'ies'):'')+'</span>'+
+    '<span class="amt">'+money(both.amount)+'</span></button>'+
+    '<div class="earea-total"><div><div class="k">TOTAL EXPENSE</div>'+
+    '<div class="sub">Sajja '+moneyShort(st.byArea.Sajja.amount).replace('AED ','')+
+    ' + Sharjah '+moneyShort(st.byArea.Sharjah.amount).replace('AED ','')+
+    ' + Both '+moneyShort(both.amount).replace('AED ','')+'</div></div>'+
+    '<div class="amt">'+money(total)+'</div></div>'+
+    '<div class="earea-add"><div class="t">Add Expense · Select Area</div>'+
+    '<div class="exp-area-chips">'+EXPENSE_AREAS.map(function(a){
+      return '<button type="button" class="btn '+(a==='Sajja'?'magenta':'ghost')+
+        '" style="border-radius:99px" onclick="expenseForm(null,null,\''+a+'\')">'+
+        (a==='Sajja'?'✓ ':'')+a+'</button>';
+    }).join('')+'</div></div>';
+}
+function expenseAreaFieldHtml(selected){
+  selected=expenseArea({area:selected});
+  return field('Area *','<div class="exp-area-chips" role="radiogroup" aria-label="Expense area">'+
+    EXPENSE_AREAS.map(function(a){
+      return '<label><input type="radio" name="area" value="'+a+'" required'+
+        (selected===a?' checked':'')+' /><span>'+(selected===a?'✓ ':'')+a+'</span></label>';
+    }).join('')+'</div>'+
+    '<div class="exp-area-note" id="exp-area-note">This expense will count in '+
+    (selected==='Both'?'both areas (shared)':selected+' profit')+'</div>');
+}
+function bindExpenseAreaChips(){
+  var radios=document.querySelectorAll('#expense-form input[name="area"],#petrol-form input[name="area"],#cash-form input[name="area"]');
+  radios.forEach(function(r){
+    r.addEventListener('change',function(){
+      var note=document.getElementById('exp-area-note');
+      if(note) note.textContent='This expense will count in '+
+        (r.value==='Both'?'both areas (shared)':r.value+' profit');
+      radios.forEach(function(x){
+        var sp=x.parentNode.querySelector('span');
+        if(sp) sp.textContent=(x.checked?'✓ ':'')+x.value;
+      });
+    });
+  });
+}
+function expensesWhatsAppHref(){
+  var r=dateRange(), list=dfFilter(S.expenses), st=expenseAreaStats(list);
+  var lines=['*'+S.settings.business+' — Daily Expenses*',r.label,'',
+    'Sajja: '+money(st.byArea.Sajja.amount)+' ('+st.byArea.Sajja.count+' entries · Petrol '+money(st.byArea.Sajja.petrol)+' · Other '+money(st.byArea.Sajja.other)+')',
+    'Sharjah: '+money(st.byArea.Sharjah.amount)+' ('+st.byArea.Sharjah.count+' entries · Petrol '+money(st.byArea.Sharjah.petrol)+' · Other '+money(st.byArea.Sharjah.other)+')',
+    'Both Areas (Shared): '+money(st.byArea.Both.amount)+' ('+st.byArea.Both.count+' entries)',
+    '*Total Expense: '+money(st.total)+'*'];
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+/* Area Profit: sale/bottles per area, refill bill + Both-area
+   expenses split by bottles, direct Sajja/Sharjah expenses in
+   their own area. Total = Sale - Refill - Expenses. */
+function areaProfitStats(){
+  var r=dateRange(), st=areaSaleStats(), dc=dailyClosingStats();
+  var expList=dfFilter(S.expenses), eas=expenseAreaStats(expList);
+  var rows=st.rows.slice();
+  ['Sajja','Sharjah'].forEach(function(n){
+    if(!rows.some(function(g){return g.name===n;}))
+      rows.push({name:n,bills:0,bottles:0,total:0,avgRate:0,share:0});
+  });
+  var totalBottles=sumBy(rows,function(g){return g.bottles||0;});
+  var refillCost=Math.round(dc.purchaseCost*100)/100;
+  var bothExp=eas.byArea.Both.amount;
+  rows=rows.map(function(g){
+    var share=totalBottles>0?(g.bottles||0)/totalBottles:(rows.length?1/rows.length:0);
+    var direct=(g.name==='Sajja'||g.name==='Sharjah')?eas.byArea[g.name].amount:0;
+    var bothShare=Math.round(bothExp*share*100)/100;
+    var refillShare=Math.round(refillCost*share*100)/100;
+    var expense=Math.round((direct+bothShare)*100)/100;
+    var profit=Math.round(((g.total||0)-refillShare-expense)*100)/100;
+    return {name:g.name,bills:g.bills||0,bottles:g.bottles||0,total:g.total||0,
+      avgRate:g.avgRate||0,share:g.share||0,refillShare:refillShare,
+      directExpense:direct,bothShare:bothShare,expense:expense,
+      profit:profit,perBottle:g.bottles?profit/g.bottles:0};
+  }).sort(function(a,b){
+    var rank=function(n){return n==='Sajja'?0:n==='Sharjah'?1:2;};
+    return rank(a.name)-rank(b.name)||b.total-a.total;
+  });
+  var winner=null;
+  rows.forEach(function(g){ if(!winner||g.profit>winner.profit) winner=g; });
+  if(winner&&rows.filter(function(g){return Math.abs(g.profit-winner.profit)<0.005;}).length>1) winner=null;
+  var net=Math.round((st.total-refillCost-eas.total)*100)/100;
+  return {range:r,rows:rows,totalSale:st.total,bottles:st.bottles,
+    refillCost:refillCost,expensesTotal:eas.total,expenseStats:eas,
+    netProfit:net,perBottle:st.bottles?net/st.bottles:0,winner:winner};
+}
+function areaProfitHtml(){
+  var ap=areaProfitStats(), r=ap.range;
+  var cards=ap.rows.map(function(g,i){
+    var win=ap.winner&&ap.winner.name===g.name;
+    return '<div class="aprof-card"><div class="earea-head'+(i%2?'':'')+'" '+
+      (i%2?'style="background:linear-gradient(135deg,#B8860B,#8A6508)"':'')+'>'+
+      '<span>'+esc(g.name.toUpperCase())+'</span>'+
+      (win?'<span class="aprof-win">★ MORE PROFIT</span>':'<span class="share">'+g.share.toFixed(1)+'%</span>')+'</div>'+
+      '<div class="earea-body"><div class="aprof-bottles">'+fmtCount(g.bottles)+'<small>BOTTLES</small></div>'+
+      '<div class="aprof-sale">Sale '+money(g.total)+' · Avg '+money(g.avgRate)+'</div>'+
+      '<div class="aprof-row"><span>Refill share</span><b>- '+money(g.refillShare)+'</b></div>'+
+      '<div class="aprof-row"><span>Expenses</span><b>- '+money(g.expense)+'</b></div>'+
+      (g.bothShare>0.005?'<div class="aprof-row"><span>incl. Both shared</span><span>'+money(g.bothShare)+'</span></div>':'')+
+      '<div class="aprof-net"><div class="k">NET '+(g.profit<0?'LOSS':'PROFIT')+'</div><div class="v">'+money(g.profit)+'</div></div>'+
+      '<div class="aprof-ppb">★ Profit per bottle '+money(g.perBottle)+'</div>'+
+      '</div></div>';
+  }).join('');
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Area Profit</h1>'+
+    '<button class="btn magenta" onclick="go(\'expenses\')">Expenses</button></div>'+
+    dateFilterBar()+
+    '<div class="aprof-hero"><div class="k">NET PROFIT · '+esc(r.short.toUpperCase())+'</div>'+
+    '<div class="amt">'+money(ap.netProfit)+'</div>'+
+    '<div class="sub">Sale '+money(ap.totalSale)+' − Refill '+money(ap.refillCost)+
+    ' − Expenses '+money(ap.expensesTotal)+' · '+fmtCount(ap.bottles)+' bottles · ★ '+
+    money(ap.perBottle)+' / bottle</div></div>'+
+    '<div class="aprof-grid">'+cards+'</div>'+
+    '<p class="muted small" style="margin:9px 2px">Refill bill and Both-area (shared) expenses are split by bottles. '+
+    'Sajja / Sharjah expenses count in their own area. Select the area when adding an expense.</p>'+
+    '<div class="actions pdf-bar"><button type="button" class="btn magenta pdf" onclick="areaProfitPdf(\'download\')">'+icon('pdf')+'Download PDF</button>'+
+    '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(areaProfitWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>';
+}
+function areaProfitPdf(mode){
+  var ap=areaProfitStats();
+  genericPdf('Area Profit - '+ap.range.label,
+    ['Area','Bottles','Sales','Avg Rate','Refill Share','Expenses','Net Profit','Profit / Bottle'],
+    [1.15,0.65,0.9,0.75,0.95,0.85,0.95,0.95],
+    ['left','right','right','right','right','right','right','right'],
+    ap.rows.map(function(g){return [g.name+(ap.winner&&ap.winner.name===g.name?' ★':''),g.bottles,money(g.total),money(g.avgRate),
+      '- '+money(g.refillShare),'- '+money(g.expense),money(g.profit),money(g.perBottle)];}),
+    [['Total Sales',money(ap.totalSale)],['Refill Bill','- '+money(ap.refillCost)],
+     ['Sajja Expenses',money(ap.expenseStats.byArea.Sajja.amount)],
+     ['Sharjah Expenses',money(ap.expenseStats.byArea.Sharjah.amount)],
+     ['Both Areas (Shared)',money(ap.expenseStats.byArea.Both.amount)],
+     ['Total Expenses','- '+money(ap.expensesTotal)],
+     ['Net Profit',money(ap.netProfit)],['Profit Per Bottle',money(ap.perBottle)]],
+    'NahrAlFirdous-AreaProfit-'+todayStr()+'.pdf',mode,
+    [['Period',ap.range.label],['Note','Refill + Both expenses split by bottles']]);
+}
+function areaProfitWhatsAppHref(){
+  var ap=areaProfitStats();
+  var lines=['*'+S.settings.business+' — Area Profit*',ap.range.label,'',
+    'Net Profit: '+money(ap.netProfit)+' · '+fmtCount(ap.bottles)+' bottles · ★ '+money(ap.perBottle)+' / bottle',''];
+  ap.rows.forEach(function(g){
+    lines.push((ap.winner&&ap.winner.name===g.name?'★ ':'')+g.name+': '+fmtCount(g.bottles)+' bottles · Sale '+money(g.total)+
+      ' · Avg '+money(g.avgRate)+' · Refill -'+money(g.refillShare)+' · Expenses -'+money(g.expense)+
+      ' · *Profit '+money(g.profit)+'* · '+money(g.perBottle)+' / bottle');
+  });
+  lines.push('','Sajja Expenses '+money(ap.expenseStats.byArea.Sajja.amount)+
+    ' · Sharjah Expenses '+money(ap.expenseStats.byArea.Sharjah.amount)+
+    ' · Both '+money(ap.expenseStats.byArea.Both.amount)+' · Total '+money(ap.expensesTotal));
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+
 function expensesHtml(){
   var r=dateRange();
-  var list=dfFilter(S.expenses).map(function(e,i){return {e:e,i:i};})
+  var allList=dfFilter(S.expenses).map(function(e,i){return {e:e,i:i};})
     .sort(function(a,b){return a.e.date<b.e.date?1:a.e.date>b.e.date?-1:b.i-a.i;})
     .map(function(x){return x.e;});
-  var periodTotal=Math.round(sumBy(list,function(e){return e.amount||0;})*100)/100;
+  var list=expenseAreaFilter?allList.filter(function(e){return expenseArea(e)===expenseAreaFilter;}):allList;
+  var periodTotal=Math.round(sumBy(allList,function(e){return e.amount||0;})*100)/100;
   var byCat={};
   list.forEach(function(e){
     var g=expenseCatGroup(e.category);
@@ -25131,7 +25426,7 @@ function expensesHtml(){
   var heroLabel=dateFilter.preset==='today'?'Total Expense Today':
     dateFilter.preset==='month'?'Total Expense This Month':
     dateFilter.preset==='year'?'Total Expense This Year':'Total Expense';
-  var listTitle=dateFilter.preset==='today'?'Today\u2019s Expenses':'Expenses \u00b7 '+esc(r.short);
+  var listTitle=(dateFilter.preset==='today'?'Today\u2019s Expenses':'Expenses \u00b7 '+esc(r.short))+(expenseAreaFilter?' \u00b7 '+esc(expenseAreaFilter):'');
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Daily Expenses</h1>' +
     '<button class="btn magenta" onclick="expenseForm()">+ Add</button></div>' +
     dateFilterBar() +
@@ -25149,13 +25444,13 @@ function expensesHtml(){
         '<span class="mid">' + (budgetPeriod>0
           ? '<span class="pct">'+pct+'%</span><span class="of">of '+moneyShort(budgetPeriod)+
             (days===1?' daily budget':' budget')+'</span>'
-          : '<span class="pct">'+list.length+'</span><span class="of">'+
-            (list.length===1?'entry':'entries')+'<br/>tap Budget to set</span>') +
+          : '<span class="pct">'+allList.length+'</span><span class="of">'+
+            (allList.length===1?'entry':'entries')+'<br/>tap Budget to set</span>') +
         '</span></div>' +
     '</div>' +
     '<div class="dexp-hero-stats">' +
       '<span class="dexp-hero-stat"><span class="k">Transactions</span>' +
-        '<span class="v">'+list.length+'</span></span>' +
+        '<span class="v">'+allList.length+'</span></span>' +
       '<button type="button" class="dexp-hero-stat" onclick="setDailyExpenseBudget()" ' +
         'aria-label="Daily expense budget, '+(budgetDaily>0?money(budgetDaily)+' per day':'not set')+
         '. Tap to set">' +
@@ -25165,7 +25460,9 @@ function expensesHtml(){
         '<span class="v '+(budgetPeriod>0?(budgetLeft<0?'neg':'gold'):'')+'">'+
         (budgetPeriod>0?moneyShort(budgetLeft):'\u2014')+'</span></span>' +
     '</div></div>' +
-    '<div class="dexp-sec"><span class="t">Categories</span>' +
+    expenseAreaCardsHtml(allList) +
+    '<button type="button" class="btn ghost block" style="margin:2px 0 9px" onclick="go(\'areaProfit\')">Area Profit · Sajja vs Sharjah ›</button>' +
+    '<div class="dexp-sec"><span class="t">Categories'+(expenseAreaFilter?' · '+esc(expenseAreaFilter):'')+'</span>' +
       '<span class="small muted" style="font-weight:700">'+esc(r.label)+'</span></div>' +
     '<div class="dexp-cats">' + cats.map(function(cat){
       var catPct=periodTotal>0?Math.round(cat.amount/periodTotal*100):0;
@@ -25193,7 +25490,8 @@ function expensesHtml(){
         '<button type="button" class="main" onclick="expenseForm(\''+e.id+'\')" ' +
           'aria-label="Edit '+esc(expenseCatGroup(e.category))+' expense, '+money(e.amount)+
           (sub?', '+esc(sub):'')+'">' +
-          '<span class="nm">'+esc(expenseCatGroup(e.category))+'</span>' +
+          '<span class="nm">'+esc(expenseCatGroup(e.category))+
+          '<span class="exp-area-pill'+(expenseArea(e)==='Both'?' both':'')+'">'+expenseArea(e)+'</span></span>' +
           (sub?'<span class="sb">'+esc(sub)+'</span>':'') + '</button>' +
         '<span class="amt">- <small>AED</small> '+money(e.amount).replace('AED ','')+'</span>' +
         '<span class="acts">' +
@@ -25209,7 +25507,8 @@ function expensesHtml(){
     '<p class="muted small" style="margin:0 2px 10px">All time expenses: <b>'+
       money(sumBy(S.expenses,function(e){return e.amount||0;}))+'</b> \u00b7 '+
       S.expenses.length+' entries</p>' +
-    pdfButtons("expensesPdf(",'Expenses PDF \u00b7 '+esc(r.short)) +
+    '<div class="actions pdf-bar"><button type="button" class="btn magenta pdf" onclick="expensesPdf(\'download\')">'+icon('pdf')+'Expenses PDF \u00b7 '+esc(r.short)+'</button>'+
+    '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(expensesWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
     '<button type="button" class="dexp-add" onclick="expenseForm()">' +
       '<span class="plus">'+icon('plus')+'</span>' +
       '<span class="tx">Add New Expense</span><span class="chev">\u203a</span></button>';
@@ -25240,7 +25539,7 @@ function saveDailyExpenseBudget(value){
     ? 'Daily budget: '+money(S.settings.dailyExpenseBudget)+' \u2713'
     : 'Daily expense budget removed');
 }
-function expenseForm(id,presetCat){
+function expenseForm(id,presetCat,presetArea){
   var e=id?S.expenses.find(function(x){return x.id===id;}):null;
   var lastExp=e?null:S.expenses.slice(-1)[0];
   var def=presetCat
@@ -25251,7 +25550,8 @@ function expenseForm(id,presetCat){
   var paidToHint=presetCat==='Petrol'?'e.g. ADNOC, ENOC, Shell':
     presetCat==='Food'?'e.g. restaurant name':'e.g. ADNOC, landlord\u2026';
   openSheet('<h2>'+(e?'Edit Expense':'Add Expense')+'</h2><div class="sub">'+
-    (presetCat&&!e?esc(presetCat)+' \u00b7 type the amount, tap SAVE':'')+'</div><form id="expense-form">' +
+    (presetCat&&!e?esc(presetCat)+' \u00b7 type the amount, tap SAVE':'Select area, type the amount, tap SAVE')+'</div><form id="expense-form">' +
+    expenseAreaFieldHtml(e?expenseArea(e):(presetArea||'Both')) +
     '<div class="field-row">' +
       field('Category','<select name="category">'+cats.map(function(c){return '<option'+(((e&&e.category===c)||(!e&&def.category===c))?' selected':'')+'>'+c+'</option>';}).join('')+'</select>') +
       field('Amount (AED) *','<input name="amount" id="exp-amount" type="number" step="0.01" min="0" inputmode="decimal" required value="'+(e?e.amount:(def.amount||''))+'" placeholder="e.g. 120" />') +
@@ -25265,6 +25565,7 @@ function expenseForm(id,presetCat){
     field('Note','<input name="note" value="'+esc(e?e.note||'':'')+'" placeholder="Optional" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
     '<button class="btn magenta" type="submit">SAVE EXPENSE</button></div></form>');
+  bindExpenseAreaChips();
   if(presetCat&&!e){
     var amtEl=document.getElementById('exp-amount');
     if(amtEl) amtEl.focus();
@@ -25273,19 +25574,20 @@ function expenseForm(id,presetCat){
     ev.preventDefault(); var d=formData(ev.target), amount=num(d.amount);
     if(amount<=0){ toast('Enter amount'); return; }
     var date=d.date||todayStr();
+    var area=expenseArea({area:d.area});
     if(e){
       if(e.method==='Cash') removeCashMatch('Expense: '+e.category,e.amount,e.date,e.paidTo||'');
-      Object.assign(e,{category:d.category,amount:amount,date:date,method:d.method,paidTo:d.paidTo,vehicle:d.vehicle,note:d.note});
-      logAudit('Edited','Expense',e.category+' \u00b7 '+money(amount));
+      Object.assign(e,{category:d.category,amount:amount,date:date,method:d.method,paidTo:d.paidTo,vehicle:d.vehicle,note:d.note,area:area});
+      logAudit('Edited','Expense',e.category+' \u00b7 '+area+' \u00b7 '+money(amount));
     }else{
-      e={id:uid(),category:d.category,amount:amount,date:date,method:d.method,paidTo:d.paidTo,vehicle:d.vehicle,note:d.note};
+      e={id:uid(),category:d.category,amount:amount,date:date,method:d.method,paidTo:d.paidTo,vehicle:d.vehicle,note:d.note,area:area};
       S.expenses.push(e);
-      logAudit('Created','Expense',e.category+' \u00b7 '+money(amount));
+      logAudit('Created','Expense',e.category+' \u00b7 '+area+' \u00b7 '+money(amount));
     }
     if(d.method==='Cash') addCash(date,'out',amount,'Expense: '+d.category,d.paidTo||d.note||'');
     save(); render(); toast('Expense saved');
-    receiptSheet('Expense Receipt',e.category,[['Date',fmtDate(date)],['Amount',money(amount)],['Method',e.method],['Paid To',e.paidTo||'-']],
-      {title:'Expense Receipt',subtitle:fmtDate(date),meta:[['Category',e.category],['Method',e.method],['Paid To',e.paidTo||'-'],['Vehicle',e.vehicle||'-']],
+    receiptSheet('Expense Receipt',e.category,[['Date',fmtDate(date)],['Area',e.area],['Amount',money(amount)],['Method',e.method],['Paid To',e.paidTo||'-']],
+      {title:'Expense Receipt',subtitle:fmtDate(date),meta:[['Category',e.category],['Area',e.area],['Method',e.method],['Paid To',e.paidTo||'-'],['Vehicle',e.vehicle||'-']],
        head:['Detail','Amount'],widths:[3,1.4],align:['left','right'],
        rows:[[e.category+(e.note?' - '+e.note:''),money(amount)]],
        totals:[['Amount',money(amount)],['Cash in Hand',money(cashInHand())]]},
@@ -25298,15 +25600,19 @@ function expensePdf(id,mode){
     [[e.category+(e.note?' - '+e.note:''),money(e.amount)]],
     [['Amount',money(e.amount)]],
     'NahrAlFirdous-Expense-'+e.date+'.pdf',mode,
-    [['Category',e.category],['Date',fmtDate(e.date)],['Method',e.method],['Paid To',e.paidTo||'-']]);
+    [['Category',e.category],['Area',expenseArea(e)],['Date',fmtDate(e.date)],['Method',e.method],['Paid To',e.paidTo||'-']]);
 }
 function expensesPdf(mode){
   var r=dateRange();
   var list=dfFilter(S.expenses).slice().sort(function(a,b){return a.date<b.date?-1:1;});
-  genericPdf('Expenses - '+r.label,['Date','Category','Paid To','Method','Amount'],
-    [1.1,1.8,1.8,1.2,1.2],['left','left','left','left','right'],
-    list.map(function(e){return [fmtDate(e.date),e.category,e.paidTo||'-',e.method,money(e.amount)];}),
-    [['Total Expenses ('+r.short+')',money(sumBy(list,function(e){return e.amount;}))],
+  var eas=expenseAreaStats(list);
+  genericPdf('Expenses - '+r.label,['Date','Area','Category','Paid To','Method','Amount'],
+    [1.05,0.85,1.55,1.55,1.1,1.1],['left','left','left','left','left','right'],
+    list.map(function(e){return [fmtDate(e.date),expenseArea(e),e.category,e.paidTo||'-',e.method,money(e.amount)];}),
+    [['Sajja Expenses',money(eas.byArea.Sajja.amount)],
+     ['Sharjah Expenses',money(eas.byArea.Sharjah.amount)],
+     ['Both Areas (Shared)',money(eas.byArea.Both.amount)],
+     ['Total Expenses ('+r.short+')',money(eas.total)],
      ['Total Expenses (All Time)',money(sumBy(S.expenses,function(e){return e.amount;}))]],
     'NahrAlFirdous-Expenses-'+todayStr()+'.pdf',mode,
     [['Period',r.label],['Records',String(list.length)]]);
@@ -25565,6 +25871,7 @@ function petrolForm(id){
   });
   openSheet('<h2>'+(e?'Edit Petrol Entry':'Add Petrol Entry')+'</h2><div class="sub">'+
     'Amount, litres, KM \u2014 mileage is calculated automatically</div><form id="petrol-form">' +
+    expenseAreaFieldHtml(e?expenseArea(e):'Both') +
     '<div class="field-row">' +
       field('Amount (AED) *','<input name="amount" id="pet-amount" type="number" step="0.01" min="0" inputmode="decimal" required value="'+(e?e.amount:'')+'" placeholder="e.g. 185" />') +
       field('Litres','<input name="litres" id="pet-litres" type="number" step="0.1" min="0" inputmode="decimal" value="'+(e&&num(e.litres)>0?e.litres:'')+'" placeholder="e.g. 45.2" />') +
@@ -25599,7 +25906,7 @@ function petrolForm(id){
   ['pet-amount','pet-litres','pet-km'].forEach(function(cid){
     document.getElementById(cid).addEventListener('input',calc);
   });
-  calc();
+  calc(); bindExpenseAreaChips();
   if(!e){ var amtEl=document.getElementById('pet-amount'); if(amtEl) amtEl.focus(); }
   document.getElementById('petrol-form').addEventListener('submit',function(ev){
     ev.preventDefault(); var d=formData(ev.target), amount=num(d.amount);
@@ -25610,11 +25917,11 @@ function petrolForm(id){
     if(e){
       if(e.method==='Cash') removeCashMatch('Expense: '+e.category,e.amount,e.date,e.paidTo||'');
       Object.assign(e,{category:'Petrol',amount:amount,date:date,method:d.method,
-        paidTo:d.paidTo,vehicle:d.vehicle,note:d.note,litres:litres,km:km});
+        paidTo:d.paidTo,vehicle:d.vehicle,note:d.note,litres:litres,km:km,area:expenseArea({area:d.area})});
       logAudit('Edited','Petrol Entry',(e.paidTo||'Petrol')+' \u00b7 '+money(amount));
     }else{
       e={id:uid(),category:'Petrol',amount:amount,date:date,method:d.method,
-        paidTo:d.paidTo,vehicle:d.vehicle,note:d.note,litres:litres,km:km};
+        paidTo:d.paidTo,vehicle:d.vehicle,note:d.note,litres:litres,km:km,area:expenseArea({area:d.area})};
       S.expenses.push(e);
       logAudit('Created','Petrol Entry',(e.paidTo||'Petrol')+' \u00b7 '+money(amount));
     }
@@ -25801,6 +26108,18 @@ function areaSaleHtml(){
   if(areaSaleArea&&areaNames.indexOf(areaSaleArea)<0) areaSaleArea='';
   var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea),
       prev=areaSalePrevStats(r,areaSaleArea);
+  /* Area expense/profit (same hisaab as Area Profit screen):
+     direct area expenses + Both shared and refill split by bottles. */
+  var ap=areaProfitStats(), profitByArea={};
+  ap.rows.forEach(function(g){ profitByArea[g.name]=g; });
+  function profitFor(g){
+    return profitByArea[g.name]||{expense:0,refillShare:0,profit:g.total||0,
+      perBottle:g.bottles?(g.total||0)/g.bottles:0};
+  }
+  var dispExpense=Math.round(sumBy(st.rows,function(g){return profitFor(g).expense;})*100)/100;
+  var dispRefill=Math.round(sumBy(st.rows,function(g){return profitFor(g).refillShare;})*100)/100;
+  var dispProfit=Math.round(sumBy(st.rows,function(g){return profitFor(g).profit;})*100)/100;
+  var dispPerBottle=st.bottles?dispProfit/st.bottles:0;
   var prevByArea={};
   if(prev.stats) prev.stats.rows.forEach(function(g){ prevByArea[g.name]=g.total; });
   var colors=['#0A5C46','#2A8A6E','#C9A227','#E3C565','#93B8A6'];
@@ -25873,14 +26192,15 @@ function areaSaleHtml(){
     '<div class="asale-best">' +
       '<div class="asale-best-head"><span class="drop" aria-hidden="true">' +
         '<svg viewBox="0 0 24 30" fill="currentColor"><path d="M12 1C12 1 3 12.2 3 19a9 9 0 0 0 18 0C21 12.2 12 1 12 1z"/><ellipse cx="12" cy="20" rx="3.2" ry="4.4" fill="#FFF3C4"/></svg></span>' +
-        '<span class="ht"><b>Sales by Area</b><small>Bottles \u00b7 Avg Rate \u00b7 Credit</small></span>' +
+        '<span class="ht"><b>Sales by Area</b><small>Bottles \u00b7 Profit \u00b7 Credit</small></span>' +
         '<span class="tot"><b>'+money(st.total)+'</b><small>'+st.bottles+' bottles \u00b7 Avg '+st.avgRate.toFixed(2)+'</small></span></div>' +
       (st.rows.length
         ? '<div class="asale-best-grid'+(st.rows.length===1?' one':'')+'">' + st.rows.map(function(g,i){
+            var pg=profitFor(g), isWinner=!!(ap.winner&&ap.winner.name===g.name&&st.rows.length>1);
             return '<div class="asale-area-card'+(i%2?' gold':'')+'" role="button" tabindex="0" data-area="'+esc(g.name)+'" ' +
               'onclick="openAreaCustomers(this.dataset.area)" ' +
               'onkeydown="if(event.key===\'Enter\'||event.key===\' \'){event.preventDefault();openAreaCustomers(this.dataset.area)}" ' +
-              'aria-label="'+esc(g.name)+' area, '+g.bottles+' bottles, sale '+money(g.total)+', average rate '+money(g.avgRate)+', last month credit '+money(g.lastCredit)+', this month credit '+money(g.thisCredit)+', total to collect '+money(g.toCollect)+', '+g.share.toFixed(1)+' percent share. Tap card to see customers, tap Total To Collect to see credit customers">' +
+              'aria-label="'+esc(g.name)+' area, '+g.bottles+' bottles, sale '+money(g.total)+', average rate '+money(g.avgRate)+', expenses '+money(pg.expense)+', refill share '+money(pg.refillShare)+', net '+(pg.profit<0?'loss ':'profit ')+money(pg.profit)+', profit per bottle '+money(pg.perBottle)+(isWinner?', more profit winner':'')+', last month credit '+money(g.lastCredit)+', this month credit '+money(g.thisCredit)+', total to collect '+money(g.toCollect)+', '+g.share.toFixed(1)+' percent share. Tap card to see customers, tap Total To Collect to see credit customers">' +
               '<span class="asale-area-top"><b>'+esc(g.name)+'</b><span class="share">'+g.share.toFixed(1)+'%</span></span>' +
               '<span class="asale-area-body">' +
                 '<span class="asale-area-bottles">'+g.bottles+'</span>' +
@@ -25888,6 +26208,14 @@ function areaSaleHtml(){
                 '<span class="asale-sharebar"><i style="width:'+Math.max(0,Math.min(100,g.share)).toFixed(1)+'%"></i></span>' +
                 '<span class="asale-area-sale"><small>SALE</small><b>'+money(g.total)+'</b></span>' +
                 '<span class="asale-area-avg">Avg '+money(g.avgRate)+' / bottle</span>' +
+                '<span class="asale-winner-slot">'+(isWinner?'<span class="asale-winner">\u2605 MORE PROFIT</span>':'')+'</span>' +
+                '<span class="asale-profit-box">' +
+                  '<span class="pr"><small>Expenses</small><b>- '+money(pg.expense)+'</b></span>' +
+                  '<span class="pr"><small>Refill Share</small><b>- '+money(pg.refillShare)+'</b></span>' +
+                '</span>' +
+                '<span class="asale-net-profit'+(pg.profit<0?' loss':'')+'"><small>Net '+(pg.profit<0?'Loss':'Profit')+'</small>' +
+                  '<b>'+money(pg.profit)+'</b>' +
+                  '<span class="ppb">\u2605 Profit / Bottle '+money(pg.perBottle)+'</span></span>' +
                 '<span class="asale-credit-box"><small>Last Month Credit</small><b>'+money(g.lastCredit)+'</b></span>' +
                 '<span class="asale-credit-box"><small>This Month Credit</small><b>'+money(g.thisCredit)+'</b></span>' +
                 '<button type="button" class="asale-total-collect" data-area="'+esc(g.name)+'" ' +
@@ -25949,38 +26277,56 @@ function areaSaleHtml(){
         : 'Add a sale and the area account will show here.')+'</div>') +
     '</div>' +
     '<p class="muted small" style="margin:0 2px 10px">Tap an area to open its customers \u00b7 Tap Total To Collect to open credit customers \u00b7 '+
-      'Total Sale '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles \u00b7 Average Rate '+money(st.avgRate)+' \u00b7 Last Month Credit '+money(st.lastCreditTotal)+' \u00b7 This Month Credit '+money(st.thisCreditTotal)+' \u00b7 Total To Collect '+money(st.toCollectTotal)+'</p>' +
+      'Total Sale '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles \u00b7 Average Rate '+money(st.avgRate)+' \u00b7 Expenses '+money(dispExpense)+' \u00b7 Net Profit '+money(dispProfit)+' \u00b7 Profit / Bottle '+money(dispPerBottle)+' \u00b7 Last Month Credit '+money(st.lastCreditTotal)+' \u00b7 This Month Credit '+money(st.thisCreditTotal)+' \u00b7 Total To Collect '+money(st.toCollectTotal)+'</p>' +
     '<div class="actions pdf-bar">' +
       '<button type="button" class="btn magenta pdf" onclick="areaSalePdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(areaSaleWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>';
 }
 function areaSalePdf(mode){
-  var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea);
+  var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea), ap=areaProfitStats(), profitByArea={};
+  ap.rows.forEach(function(g){ profitByArea[g.name]=g; });
+  function pgFor(g){ return profitByArea[g.name]||{expense:0,refillShare:0,profit:g.total||0,perBottle:g.bottles?(g.total||0)/g.bottles:0}; }
+  var dispExpense=Math.round(sumBy(st.rows,function(g){return pgFor(g).expense;})*100)/100;
+  var dispRefill=Math.round(sumBy(st.rows,function(g){return pgFor(g).refillShare;})*100)/100;
+  var dispProfit=Math.round(sumBy(st.rows,function(g){return pgFor(g).profit;})*100)/100;
   genericPdf('Area Sale Report - '+(areaSaleArea||'All Areas')+' - '+r.label,
-    ['Area','Bills','Bottles','Avg Rate','Last Month Credit','This Month Credit','Total To Collect','Share','Sales'],
-    [1.25,0.5,0.65,0.75,1.0,1.0,1.0,0.55,0.9],['left','right','right','right','right','right','right','right','right'],
-    st.rows.map(function(g){return [g.name,g.bills,g.bottles,money(g.avgRate),money(g.lastCredit),money(g.thisCredit),money(g.toCollect),
-      g.share.toFixed(1)+'%',money(g.total)];}),
+    ['Area','Bottles','Avg Rate','Expenses','Refill Share','Net Profit','Profit / Bottle','Last Month Credit','This Month Credit','Total To Collect','Share','Sales'],
+    [1.05,0.55,0.7,0.8,0.85,0.85,0.85,0.95,0.95,0.95,0.5,0.85],['left','right','right','right','right','right','right','right','right','right','right','right'],
+    st.rows.map(function(g){ var pg=pgFor(g);
+      return [g.name+(ap.winner&&ap.winner.name===g.name&&st.rows.length>1?' \u2605':''),g.bottles,money(g.avgRate),
+        '- '+money(pg.expense),'- '+money(pg.refillShare),money(pg.profit),money(pg.perBottle),
+        money(g.lastCredit),money(g.thisCredit),money(g.toCollect),g.share.toFixed(1)+'%',money(g.total)];}),
     [['Total Sales ('+r.short+')',money(st.total)],
      ['Total Bills',String(st.bills)],
      ['Total Bottles',String(st.bottles)],
      ['Average Rate',money(st.avgRate)],
+     ['Expenses','- '+money(dispExpense)],
+     ['Refill Share','- '+money(dispRefill)],
+     ['Net Profit',money(dispProfit)],
+     ['Profit Per Bottle',money(st.bottles?dispProfit/st.bottles:0)],
      ['Credit This Period',money(st.creditTotal)],
      ['Last Month Credit Remaining ('+st.lastLabel+')',money(st.lastCreditTotal)],
      ['This Month Credit ('+st.thisLabel+')',money(st.thisCreditTotal)],
      ['Total To Collect (Balance Now)',money(st.toCollectTotal)],
      ['Active Areas',String(st.activeAreas)]],
     'NahrAlFirdous-AreaSale-'+todayStr()+'.pdf',mode,
-    [['Period',r.label],['Area',areaSaleArea||'All Areas ('+st.rows.length+')']]);
+    [['Period',r.label],['Area',areaSaleArea||'All Areas ('+st.rows.length+')']],
+    'Refill bill and Both-area (shared) expenses are split by bottles. Sajja / Sharjah expenses count in their own area.');
 }
 function areaSaleWhatsAppHref(){
-  var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea);
+  var r=dateRange(), st=areaSaleStats(undefined,undefined,areaSaleArea), ap=areaProfitStats(), profitByArea={};
+  ap.rows.forEach(function(g){ profitByArea[g.name]=g; });
+  function pgFor(g){ return profitByArea[g.name]||{expense:0,refillShare:0,profit:g.total||0,perBottle:g.bottles?(g.total||0)/g.bottles:0}; }
+  var dispExpense=Math.round(sumBy(st.rows,function(g){return pgFor(g).expense;})*100)/100;
+  var dispProfit=Math.round(sumBy(st.rows,function(g){return pgFor(g).profit;})*100)/100;
   var lines=['*'+S.settings.business+' \u2014 Area Sale Report*',
     (areaSaleArea||'All Areas')+' \u00b7 '+r.label,'',
     'Total Sales: '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles \u00b7 Average Rate '+money(st.avgRate),
+    'Expenses: '+money(dispExpense)+' \u00b7 Net Profit: '+money(dispProfit)+' \u00b7 Profit / Bottle: '+money(st.bottles?dispProfit/st.bottles:0),
     'Last Month Credit Remaining: '+money(st.lastCreditTotal)+' \u00b7 This Month Credit: '+money(st.thisCreditTotal)+' \u00b7 Total To Collect: '+money(st.toCollectTotal),''];
   st.rows.forEach(function(g,i){
-    lines.push((i+1)+'. '+g.name+': '+money(g.total)+' \u00b7 '+g.bottles+' bottles \u00b7 Avg '+money(g.avgRate)+' \u00b7 Last Month Credit '+money(g.lastCredit)+' \u00b7 This Month Credit '+money(g.thisCredit)+' \u00b7 Total To Collect '+money(g.toCollect)+' ('+g.share.toFixed(1)+'%, '+g.bills+' bills)');
+    var pg=pgFor(g);
+    lines.push((i+1)+'. '+(ap.winner&&ap.winner.name===g.name&&st.rows.length>1?'\u2605 ':'')+g.name+': '+money(g.total)+' \u00b7 '+g.bottles+' bottles \u00b7 Avg '+money(g.avgRate)+' \u00b7 Expenses '+money(pg.expense)+' \u00b7 Net Profit '+money(pg.profit)+' \u00b7 Profit / Bottle '+money(pg.perBottle)+' \u00b7 Last Month Credit '+money(g.lastCredit)+' \u00b7 This Month Credit '+money(g.thisCredit)+' \u00b7 Total To Collect '+money(g.toCollect)+' ('+g.share.toFixed(1)+'%, '+g.bills+' bills)');
   });
   if(!st.rows.length) lines.push('No sale in this period.');
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
