@@ -8634,6 +8634,143 @@ html[data-theme="dark"] .cpn2-act.del{background:#3D1F1A;color:#FFB3A7}
 html[data-theme="dark"] .cpn2-act-row{border-bottom-color:var(--line)}
 html[data-theme="dark"] .cpn2-bottom .exp,html[data-theme="dark"] .cpn2-bottom .shr{background:var(--card);border-color:var(--line);color:var(--ink)}
 @media(max-width:380px){.cpn2-card .v{font-size:18px}.cpn2-sold{font-size:10px}.cpn2-chip{font-size:9.5px}}
+
+/* ===== Month-End Auto Summary (Jawad approved design-40-better) =====
+   Auto card only: numbers Monthly Closing / Monthly Profit se,
+   koi duplicate report nahi. */
+.mend-card{display:block;width:100%;text-align:left;font:inherit;cursor:pointer;
+  background:linear-gradient(150deg,#0A5C46,#04382E 78%);border:1.5px solid #C9A227;
+  border-radius:16px;padding:11px 13px;color:#FFF8E7;margin:0 0 9px}
+.mend-card .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.mend-card .t{font-size:16px;font-weight:900;line-height:1.2}
+.mend-card .auto{flex:none;background:#E4F0E4;color:#0A5C46;border-radius:99px;
+  padding:2px 10px;font-size:11px;font-weight:900}
+.mend-card .sub{font-size:11.5px;font-weight:700;color:#CFE8D2;margin-top:2px}
+.mend-card .nums{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:9px}
+.mend-card .nums span{background:rgba(255,248,231,.09);border:1px solid rgba(227,197,101,.45);
+  border-radius:11px;padding:6px 7px;min-width:0;text-align:center}
+.mend-card .nums small{display:block;font-size:8.5px;font-weight:900;letter-spacing:.06em;
+  text-transform:uppercase;color:#E3C565;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mend-card .nums b{display:block;font-size:15px;font-weight:900;color:#FFF8E7;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mend{margin:2px 0 6px}
+.mend-head{display:flex;align-items:center;gap:10px;background:#FDFBF4;
+  border:1.5px solid var(--line);border-radius:16px;padding:10px 12px}
+.mend-head .tx{flex:1;min-width:0}
+.mend-head .t{display:block;font-size:20px;font-weight:900;color:#04382E;line-height:1.15}
+.mend-head .s{display:block;font-size:10.5px;font-weight:900;letter-spacing:.07em;color:#A67C00;
+  text-transform:uppercase;margin-top:2px}
+.mend-head .auto{flex:none;background:#E4F0E4;color:#0A5C46;border-radius:99px;
+  padding:6px 13px;font-size:12.5px;font-weight:900}
+.mend-steps{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
+.mend-step{display:flex;align-items:center;gap:7px;background:#FDFBF4;
+  border:1.5px solid var(--line);border-radius:13px;padding:7px 8px;min-width:0}
+.mend-step .n{flex:none;width:25px;height:25px;border-radius:50%;background:#0A5C46;
+  color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.mend-step b{display:block;font-size:11px;font-weight:900;color:#04382E;line-height:1.2}
+.mend-step small{display:block;font-size:9.5px;font-weight:700;color:var(--muted);line-height:1.25}
+.mend-hero{display:flex;align-items:center;gap:10px;background:linear-gradient(150deg,#0E6B45,#04382E 78%);
+  border:1.5px solid #C9A227;border-radius:16px;padding:12px 14px;color:#fff;margin-top:8px}
+.mend-hero .main{flex:1;min-width:0}
+.mend-hero .k{font-size:10.5px;font-weight:900;letter-spacing:.13em;color:#E3C565;text-transform:uppercase}
+.mend-hero .amt{font-size:34px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mend-hero .amt.neg{color:#FFB3A7}
+.mend-hero .f{font-size:11.5px;font-weight:700;color:#CFE8D2;font-variant-numeric:tabular-nums}
+.mend-hero .per{flex:none;width:104px;height:104px;border-radius:50%;
+  background:linear-gradient(150deg,#FFF3D6,#EFD88F);border:2px dashed #B98A1E;color:#04382E;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:6px}
+.mend-hero .per small{font-size:9px;font-weight:900;letter-spacing:.08em;color:#8A6508}
+.mend-hero .per b{font-size:19px;font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mend-hero .per span{font-size:10px;font-weight:800;color:#6B5510}
+.mend-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px}
+.mend-kpi{background:#FDFBF4;border:1.5px solid var(--line);border-radius:13px;
+  padding:7px 4px 8px;text-align:center;min-width:0}
+.mend-kpi.gold{background:#FFF3D6;border-color:#E3C565}
+.mend-kpi .k{display:block;font-size:8.5px;font-weight:900;letter-spacing:.05em;
+  color:var(--muted);text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mend-kpi.gold .k{color:#8A6508}
+.mend-kpi .v{display:block;font-size:19px;font-weight:900;color:#04382E;line-height:1.25;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;letter-spacing:-.02em}
+.mend-kpi .s{display:block;font-size:9.5px;font-weight:700;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mend-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:linear-gradient(135deg,#0A5C46,#04382E);color:#FFF8E7;border-radius:11px;
+  padding:7px 11px;margin-top:10px;font-size:12.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase}
+.mend-sec .r{flex:none;color:#E3C565;font-variant-numeric:tabular-nums;letter-spacing:0}
+.mend-bar{display:flex;height:14px;border-radius:3px;overflow:hidden;margin-top:9px;background:#EFE9DC}
+.mend-bar i{display:block;height:100%}
+.mend-row{display:flex;align-items:center;justify-content:space-between;gap:9px;
+  padding:7px 2px;border-bottom:1px solid var(--line);font-size:13.5px;font-weight:800;color:#17352E}
+.mend-row:last-child{border-bottom:none}
+.mend-row .dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px}
+.mend-row b{flex:none;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mend-row b.green{color:#0E7A3E}.mend-row b.gold{color:#A67C00}.mend-row b.red{color:#D63A2F}
+.mend-money{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.mend-mcell{background:#FDFBF4;border:1.5px solid var(--line);border-radius:13px;
+  padding:8px 10px;min-width:0;display:flex;align-items:center;justify-content:space-between;gap:7px}
+.mend-mcell .tx{min-width:0}
+.mend-mcell .t{display:block;font-size:12.5px;font-weight:900;color:#17352E;line-height:1.25}
+.mend-mcell .s{display:block;font-size:10px;font-weight:700;color:var(--muted);line-height:1.3;
+  font-variant-numeric:tabular-nums}
+.mend-mcell b{flex:none;font-size:14.5px;font-weight:900;color:#04382E;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.mend-mcell b.green{color:#0E7A3E}.mend-mcell b.red{color:#D63A2F}
+.mend-stock{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px}
+.mend-scell{background:#E4F0E4;border-radius:13px;padding:8px 3px;text-align:center;min-width:0}
+.mend-scell b{display:block;font-size:21px;font-weight:900;color:#04382E;line-height:1.15;
+  font-variant-numeric:tabular-nums}
+.mend-scell span{display:block;font-size:9.5px;font-weight:800;color:#43564D;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mend-areas{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.mend-area{background:#FDFBF4;border:1.5px solid var(--line);border-radius:15px;overflow:hidden;min-width:0}
+.mend-area .hd{background:linear-gradient(135deg,#0A5C46,#04382E);color:#fff;text-align:center;
+  padding:7px 6px;font-size:13px;font-weight:900;letter-spacing:.04em}
+.mend-area.gold{border-color:#C9A227}
+.mend-area.gold .hd{background:linear-gradient(135deg,#C9A227,#A67C00);color:#04382E}
+.mend-area .bd{padding:8px 9px 9px;text-align:center}
+.mend-area .bt{font-size:32px;font-weight:900;color:#04382E;line-height:1;font-variant-numeric:tabular-nums}
+.mend-area .sub{font-size:11px;font-weight:700;color:var(--muted);line-height:1.4;
+  font-variant-numeric:tabular-nums}
+.mend-area .band{margin-top:7px;background:linear-gradient(135deg,#0A5C46,#04382E);color:#FFF8E7;
+  border-radius:99px;padding:6px 2px;font-size:10.5px;font-weight:900;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mend-cmp{background:#FDFBF4;border:1.5px solid var(--line);border-radius:15px;
+  padding:8px 11px 9px;margin-top:8px}
+.mend-cmp table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.mend-cmp tr{background:transparent!important}
+.mend-cmp th,.mend-cmp td{background:transparent!important}
+.mend-cmp th{font-size:9.5px;font-weight:900;letter-spacing:.07em;color:var(--muted);
+  text-transform:uppercase;text-align:right;padding:2px 0 5px}
+.mend-cmp th:first-child{text-align:left}
+.mend-cmp td{font-size:13px;font-weight:800;color:#17352E;text-align:right;padding:5px 0;
+  border-top:1px solid var(--line);white-space:nowrap}
+.mend-cmp td:first-child{text-align:left}
+.mend-cmp td.last{color:var(--muted)}
+.mend-cmp .diff{display:inline-block;background:#E4F0E4;color:#0E7A3E;border-radius:99px;
+  padding:2px 7px;font-size:11px;font-weight:900}
+.mend-cmp .diff.down{background:#FDECEA;color:#C62828}
+.mend-cmp .diff.flat{background:#FFF3D6;color:#8A6508}
+.mend-note{margin-top:9px;text-align:center;font-size:11px;font-weight:700;color:var(--muted);line-height:1.45}
+.mend-send{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.mend-send .btn{min-height:50px;font-size:15px;font-weight:900}
+html[data-theme="dark"] .mend-head,html[data-theme="dark"] .mend-step,
+html[data-theme="dark"] .mend-kpi,html[data-theme="dark"] .mend-mcell,
+html[data-theme="dark"] .mend-area,html[data-theme="dark"] .mend-cmp{background:var(--card)}
+html[data-theme="dark"] .mend-head .t,html[data-theme="dark"] .mend-step b,
+html[data-theme="dark"] .mend-kpi .v,html[data-theme="dark"] .mend-row,
+html[data-theme="dark"] .mend-mcell .t,html[data-theme="dark"] .mend-mcell b,
+html[data-theme="dark"] .mend-area .bt,html[data-theme="dark"] .mend-cmp td{color:var(--ink)}
+html[data-theme="dark"] .mend-kpi.gold{background:#3A2E14}
+html[data-theme="dark"] .mend-scell{background:#173D2B}
+html[data-theme="dark"] .mend-scell b{color:#7BE495}
+html[data-theme="dark"] .mend-scell span{color:#B9CFC8}
+html[data-theme="dark"] .mend-row b.red,html[data-theme="dark"] .mend-mcell b.red{color:#FF9A8A}
+@media(max-width:380px){
+  .mend-hero .amt{font-size:29px}.mend-hero .per{width:92px;height:92px}
+  .mend-hero .per b{font-size:16.5px}.mend-kpi .v{font-size:16px}
+  .mend-head .t{font-size:18px}.mend-area .bt{font-size:27px}
+  .mend-mcell b{font-size:13px}.mend-step b{font-size:10.5px}
+}
 </style>
 </head>
 <body>
@@ -14038,6 +14175,284 @@ function monthlyProfitWhatsAppHref(){
   }
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
+
+/* ================= MONTH-END AUTO SUMMARY (design-40-better) =====
+   Jawad approved: mahina khatam hote hi summary auto ready, ek
+   tap WhatsApp / PDF. Ye naya duplicate report NAHI hai — saaray
+   numbers Monthly Closing (monthlyAccountStats) aur Monthly
+   Profit (monthlyProfitStats / areaProfitStats) walay hi hain,
+   sirf ek auto card me saath dikhte hain, typing kuch nahi.
+   Month ke pehle 7 din pichla (complete) month auto dikhta hai,
+   baqi din current month ka live summary; sheet me month badal
+   bhi sakte hain. */
+var monthEndMonth='';
+function monthEndDefaultKey(){
+  var t=todayStr(), day=parseInt(t.slice(8,10),10);
+  return day<=7?shiftMonth(t.slice(0,7),-1):t.slice(0,7);
+}
+function monthEndStats(key){
+  key=/^\d{4}-\d{2}$/.test(key||'')?key:monthEndDefaultKey();
+  var m=monthlyAccountStats(key), st=m.totals;
+  var mp=monthlyProfitStats(key), ap=mp.ap;
+  var prevKey=shiftMonth(key,-1);
+  var prev=monthlyAccountStats(prevKey), pst=prev.totals;
+  var prevMp=monthlyProfitStats(prevKey);
+  /* Collections = purana credit jo is month aaya (dueCleared),
+     advance wala hissa is me nahi — Sale Mix wala hi hisaab. */
+  var collected=sumBy((S.collections||[]).filter(function(x){
+    return inRange(x.date||'',m.from,st.range.to);}),function(x){
+      return x.dueCleared!=null?num(x.dueCleared)
+        :Math.max(0,num(x.amount)-num(x.advanceReceived)); });
+  /* Credit Last / This: selected month current ho to Credit List
+     wala FIFO split; purana month ho to us month aur us se pehle
+     month ka remaining (creditMonthStats), total = balance now. */
+  var creditLast=0, creditThis=0;
+  if(key===todayStr().slice(0,7)){
+    var sp=creditSplitStats();
+    creditLast=sp.lastTotal+sp.olderTotal; creditThis=sp.thisTotal;
+  }else{
+    creditThis=sumBy(creditMonthStats(key).rows,function(x){return x.remaining;});
+    creditLast=Math.max(0,Math.round((st.creditBalanceNow-creditThis)*100)/100);
+  }
+  var refillFree=sumBy(st.refillPurchases||[],function(x){return x.freeQty||0;});
+  var refillPaidQty=Math.max(0,st.purchaseQty-refillFree);
+  return {key:key,label:m.label,from:m.from,to:st.range.to,fullTo:m.to,
+    isCurrent:key===todayStr().slice(0,7),
+    st:st,mp:mp,ap:ap,prevLabel:prev.label,prevSt:pst,prevAp:prevMp.ap,
+    collected:Math.round(collected*100)/100,
+    creditLast:Math.round(creditLast*100)/100,
+    creditThis:Math.round(creditThis*100)/100,
+    refillFree:refillFree,refillPaidQty:refillPaidQty,
+    bottlesOut:st.bottlesOutNow,
+    dispensersOut:(S.dispensers||[]).filter(function(d){return d.status==='out';}).length,
+    fullLeft:ggFullLeftAt(st.range.to),
+    emptyBack:st.flow?st.flow.emptyInVehicle:st.emptyReturnedBills};
+}
+function monthEndCardHtml(){
+  var x=monthEndStats(monthEndMonth||monthEndDefaultKey()), st=x.st, ap=x.ap;
+  function n2(v){ return num(v).toLocaleString('en-US',
+    {minimumFractionDigits:2,maximumFractionDigits:2}); }
+  return '<button type="button" class="mend-card" onclick="showMonthEndSummary()" ' +
+    'aria-label="Month-End Auto Summary, '+esc(x.label)+'. Net profit '+
+    money(ap.netProfit)+', '+fmtCount(st.bottlesDelivered)+' bottles, average rate '+
+    money(st.averageRate)+'. Tap to open summary">' +
+    '<span class="top"><span class="t">Month-End Auto Summary</span>' +
+    '<span class="auto">AUTO ✓</span></span>' +
+    '<span class="sub">'+esc(x.label.toUpperCase())+' · '+
+    (x.isCurrent?'Auto ready at month end':'Summary ready')+
+    ' · One tap WhatsApp / PDF</span>' +
+    '<span class="nums">' +
+    '<span><small>Net Profit</small><b>'+n2(ap.netProfit)+'</b></span>' +
+    '<span><small>★ Avg Rate</small><b>'+n2(st.averageRate)+'</b></span>' +
+    '<span><small>Cash in Hand</small><b>'+n2(st.statementCashInHand)+'</b></span>' +
+    '</span></button>';
+}
+function setMonthEndMonth(key){ monthEndMonth=key; showMonthEndSummary(); }
+function showMonthEndSummary(){
+  var x=monthEndStats(monthEndMonth||monthEndDefaultKey());
+  var st=x.st, ap=x.ap, mp=x.mp;
+  function n2(v){ return num(v).toLocaleString('en-US',
+    {minimumFractionDigits:2,maximumFractionDigits:2}); }
+  var monthShort=x.label.split(' ')[0];
+  var prevShort=x.prevLabel.split(' ')[0];
+  var nextKey=shiftMonth(x.key,1);
+  var readyLabel=x.isCurrent
+    ? 'Auto ready on 1 '+['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][parseInt(nextKey.slice(5,7),10)-1]
+    : 'Summary ready ✓';
+  var saleTotal=st.statementTotalSaleValue;
+  function barW(v){ return saleTotal>0.005
+    ? Math.max(0,Math.min(100,Math.max(0,v)/saleTotal*100)).toFixed(2):'0'; }
+  var cashSale=st.saleCashPart-(st.advanceUsed||0);
+  function diffPill(cur,prev,moneyDiff){
+    var d=Math.round((cur-prev)*100)/100;
+    if(Math.abs(d)<0.005) return '<span class="diff flat">Same</span>';
+    var cls=d<0?' down':'', arrow=d<0?'▼':'▲';
+    if(moneyDiff&&Math.abs(prev)>0.005)
+      return '<span class="diff'+cls+'">'+arrow+' '+
+        Math.abs(d/Math.abs(prev)*100).toFixed(1)+'%</span>';
+    return '<span class="diff'+cls+'">'+arrow+' '+
+      (moneyDiff?n2(Math.abs(d)):fmtCount(Math.abs(d)))+'</span>';
+  }
+  function areaCard(g,gold){
+    var win=mp.winner&&mp.winner.name===g.name;
+    return '<div class="mend-area'+(gold?' gold':'')+'">' +
+      '<div class="hd">'+esc(g.name.toUpperCase())+(win?' ★ MORE PROFIT':'')+'</div>' +
+      '<div class="bd"><div class="bt">'+fmtCount(g.bottles)+'</div>' +
+      '<div class="sub">Bottles · Sale '+money(g.total)+'<br>Avg '+
+      money(g.avgRate)+' · Expenses '+money(g.expense)+'</div>' +
+      '<div class="band">Profit '+money(g.profit).slice(4)+' · ★ '+
+      money(g.perBottle).slice(4)+'/bottle</div></div></div>';
+  }
+  function mcell(t,s,v,cls){
+    return '<div class="mend-mcell"><span class="tx"><span class="t">'+t+'</span>' +
+      '<span class="s">'+s+'</span></span><b class="'+(cls||'')+'">'+v+'</b></div>';
+  }
+  openSheet('<h2>Month-End Auto Summary</h2>' +
+    '<div class="sub">'+esc(x.label)+' · Uses Monthly Closing numbers — no duplicate report, nothing to type</div>' +
+    sheetTopPdfRow("monthEndPdf('download')",'Month-End Summary') +
+    '<div class="mend">' +
+    '<div class="mend-head"><span class="tx"><span class="t">Month-End Auto Summary</span>' +
+    '<span class="s">'+esc(x.label)+' · '+esc(readyLabel)+'</span></span>' +
+    '<span class="auto">AUTO ✓</span></div>' +
+    '<div class="mprof-nav" style="margin-top:8px">' +
+    '<button type="button" aria-label="Previous month" ' +
+      'onclick="setMonthEndMonth(\''+shiftMonth(x.key,-1)+'\')">‹</button>' +
+    '<span class="mid"><span class="m">'+esc(x.label)+'</span>' +
+    '<span class="r">'+esc(monthlyProfitRangeLabel(mp))+'</span></span>' +
+    '<button type="button" aria-label="Next month"'+(x.isCurrent?' disabled':'')+' ' +
+      'onclick="setMonthEndMonth(\''+nextKey+'\')">›</button></div>' +
+    '<div class="mend-steps">' +
+    '<div class="mend-step"><span class="n">1</span><span><b>Month Ends</b><small>'+
+      esc(fmtDate(x.fullTo))+'</small></span></div>' +
+    '<div class="mend-step"><span class="n">2</span><span><b>Summary Ready</b><small>Auto</small></span></div>' +
+    '<div class="mend-step"><span class="n">3</span><span><b>One Tap Share</b><small>WhatsApp / PDF</small></span></div>' +
+    '</div>' +
+    '<div class="mend-hero"><div class="main">' +
+    '<div class="k">Net '+(ap.netProfit<0?'Loss':'Profit')+' · '+esc(monthShort)+'</div>' +
+    '<div class="amt'+(ap.netProfit<0?' neg':'')+'">'+money(ap.netProfit)+'</div>' +
+    '<div class="f">Sale '+n2(ap.totalSale)+' − Refill '+n2(ap.refillCost)+
+    ' − Expenses '+n2(ap.expensesTotal)+'</div></div>' +
+    '<div class="per"><small>★ PER BOTTLE</small><b>'+money(ap.perBottle)+'</b>' +
+    '<span>'+fmtCount(ap.bottles)+' bottles</span></div></div>' +
+    '<div class="mend-kpis">' +
+    '<div class="mend-kpi"><span class="k">Total Sale</span><span class="v">'+
+      n2(saleTotal)+'</span><span class="s">AED</span></div>' +
+    '<div class="mend-kpi"><span class="k">Bottles</span><span class="v">'+
+      fmtCount(st.bottlesDelivered)+'</span><span class="s">delivered</span></div>' +
+    '<div class="mend-kpi gold"><span class="k">★ Avg Rate</span><span class="v">'+
+      n2(st.averageRate)+'</span><span class="s">AED / bottle</span></div>' +
+    '<div class="mend-kpi"><span class="k">Cash in Hand</span><span class="v">'+
+      n2(st.statementCashInHand)+'</span><span class="s">AED</span></div>' +
+    '</div>' +
+    '<div class="mend-sec"><span>Sale Breakdown</span><span class="r">'+money(saleTotal)+'</span></div>' +
+    '<div class="mend-bar" aria-hidden="true">' +
+    '<i style="width:'+barW(cashSale+(st.advanceUsed||0))+'%;background:#1E9E5A"></i>' +
+    '<i style="width:'+barW(st.couponUsedValue)+'%;background:#C9A227"></i>' +
+    '<i style="width:'+barW(st.creditBottle)+'%;background:#D63A2F"></i></div>' +
+    '<div class="mend-row"><span><span class="dot" style="background:#1E9E5A"></span>Cash Sale'+
+      (st.advanceUsed>0.005?' · Advance used '+money(st.advanceUsed):'')+
+      '</span><b class="green">'+money(cashSale)+'</b></div>' +
+    '<div class="mend-row"><span><span class="dot" style="background:#C9A227"></span>Coupon Used · '+
+      fmtCount(st.couponUsedCount)+' coupons</span><b class="gold">'+money(st.couponUsedValue)+'</b></div>' +
+    '<div class="mend-row"><span><span class="dot" style="background:#D63A2F"></span>Credit Sale</span>' +
+      '<b class="red">'+money(st.creditBottle)+'</b></div>' +
+    '<div class="mend-row"><span>Coupons Sold · '+fmtCount(st.couponsSold)+
+      ' · Cash '+n2(st.couponCashSale)+' · Credit '+n2(st.couponCreditSale)+
+      '</span><b>'+money(st.couponSaleValue)+'</b></div>' +
+    '<div class="mend-sec"><span>Money</span><span class="r">Cash '+money(st.statementCashInHand)+'</span></div>' +
+    '<div class="mend-money">' +
+    mcell('Collections','Old Credit','+ '+money(x.collected),'green') +
+    mcell('Advance Held',st.advanceCustomersNow+' customer'+(st.advanceCustomersNow===1?'':'s'),
+      money(st.advanceBalanceNow),'') +
+    mcell('Credit To Collect','Last '+n2(x.creditLast)+' · This '+n2(x.creditThis),
+      money(st.creditBalanceNow),st.creditBalanceNow>0.005?'red':'green') +
+    mcell('Expenses','Both Areas '+money(ap.both.amount),'− '+money(st.expensesTotal),'red') +
+    mcell('Supplier To Pay','Refill '+fmtCount(x.refillPaidQty)+
+      (x.refillFree?' + '+fmtCount(x.refillFree)+' Free':''),
+      money(st.supplierPayableNow),st.supplierPayableNow>0.005?'red':'green') +
+    mcell('Cash in Hand',esc(x.label),money(st.statementCashInHand),'green') +
+    '</div>' +
+    '<div class="mend-sec"><span>Bottles &amp; Dispensers</span><span class="r">Stock</span></div>' +
+    '<div class="mend-stock">' +
+    '<div class="mend-scell"><b>'+fmtCount(x.bottlesOut)+'</b><span>Bottles Out</span></div>' +
+    '<div class="mend-scell"><b>'+fmtCount(x.dispensersOut)+'</b><span>Dispensers Out</span></div>' +
+    '<div class="mend-scell"><b>'+fmtCount(x.fullLeft)+'</b><span>Full Left</span></div>' +
+    '<div class="mend-scell"><b>'+fmtCount(x.emptyBack)+'</b><span>Empty Back</span></div>' +
+    '</div>' +
+    '<div class="mend-sec"><span>Area Wise Profit</span><span class="r">★ Per Bottle</span></div>' +
+    '<div class="mend-areas">'+areaCard(mp.sajja,false)+areaCard(mp.sharjah,true)+'</div>' +
+    mp.others.map(function(g){
+      return '<div class="mprof-other"><span>'+esc(g.name)+' · '+
+        fmtCount(g.bottles)+' bottles · Sale '+money(g.total)+'</span>' +
+        '<b>'+money(g.profit)+'</b></div>';
+    }).join('') +
+    '<div class="mend-sec"><span>Last Month Compare</span><span class="r">'+
+      esc(prevShort)+' → '+esc(monthShort)+'</span></div>' +
+    '<div class="mend-cmp"><table>' +
+    '<tr><th></th><th>Last</th><th>This</th><th>Diff</th></tr>' +
+    '<tr><td>Total Sale</td><td class="last">'+n2(x.prevSt.statementTotalSaleValue)+
+      '</td><td>'+n2(saleTotal)+'</td><td>'+diffPill(saleTotal,x.prevSt.statementTotalSaleValue,true)+'</td></tr>' +
+    '<tr><td>Net Profit</td><td class="last">'+n2(x.prevAp.netProfit)+
+      '</td><td>'+n2(ap.netProfit)+'</td><td>'+diffPill(ap.netProfit,x.prevAp.netProfit,true)+'</td></tr>' +
+    '<tr><td>Bottles</td><td class="last">'+fmtCount(x.prevSt.bottlesDelivered)+
+      '</td><td>'+fmtCount(st.bottlesDelivered)+'</td><td>'+
+      diffPill(st.bottlesDelivered,x.prevSt.bottlesDelivered,false)+'</td></tr>' +
+    '<tr><td>Avg Rate</td><td class="last">'+n2(x.prevSt.averageRate)+
+      '</td><td>'+n2(st.averageRate)+'</td><td>'+diffPill(st.averageRate,x.prevSt.averageRate,true)+'</td></tr>' +
+    '</table></div>' +
+    '<div class="mend-send">' +
+    '<a class="btn wa" target="_blank" rel="noopener" href="'+
+      esc(monthEndWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp Share</a>' +
+    '<button type="button" class="btn magenta pdf" ' +
+      'onclick="monthEndPdf(\'download\')">'+icon('pdf')+'Download PDF</button></div>' +
+    '<div class="mend-note">Uses Monthly Closing numbers — no duplicate report, nothing to type.</div>' +
+    '</div>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:44px" ' +
+      'onclick="closeSheet()">Close</button>');
+}
+function monthEndRows(x){
+  var st=x.st, ap=x.ap, mp=x.mp;
+  var rows=[
+    ['Net '+(ap.netProfit<0?'Loss':'Profit'),money(ap.netProfit)],
+    ['★ Profit Per Bottle ('+fmtCount(ap.bottles)+' bottles)',money(ap.perBottle)],
+    ['Total Sale',money(st.statementTotalSaleValue)],
+    ['Bottles Delivered',fmtCount(st.bottlesDelivered)],
+    ['★ Average Rate',money(st.averageRate)],
+    ['Cash in Hand',money(st.statementCashInHand)],
+    ['Cash Sale',money(st.saleCashPart-(st.advanceUsed||0))],
+    ['Coupon Used ('+fmtCount(st.couponUsedCount)+' coupons)',money(st.couponUsedValue)],
+    ['Credit Sale',money(st.creditBottle)],
+    ['Coupons Sold ('+fmtCount(st.couponsSold)+' · Cash '+
+      money(st.couponCashSale)+' · Credit '+money(st.couponCreditSale)+')',
+      money(st.couponSaleValue)],
+    ['Collections (Old Credit)','+ '+money(x.collected)],
+    ['Advance Held',money(st.advanceBalanceNow)],
+    ['Credit To Collect (Last '+money(x.creditLast)+' · This '+
+      money(x.creditThis)+')',money(st.creditBalanceNow)],
+    ['Expenses (Both Areas '+money(ap.both.amount)+')','- '+money(st.expensesTotal)],
+    ['Supplier To Pay (Refill '+fmtCount(x.refillPaidQty)+
+      (x.refillFree?' + '+fmtCount(x.refillFree)+' Free':'')+')',
+      money(st.supplierPayableNow)],
+    ['Bottles Out',fmtCount(x.bottlesOut)],
+    ['Dispensers Out',fmtCount(x.dispensersOut)],
+    ['Full Left',fmtCount(x.fullLeft)],
+    ['Empty Back',fmtCount(x.emptyBack)]];
+  [mp.sajja,mp.sharjah].concat(mp.others).forEach(function(g){
+    rows.push([g.name+(mp.winner&&mp.winner.name===g.name?' ★ MORE PROFIT':'')+
+      ' · '+fmtCount(g.bottles)+' bottles · Sale '+money(g.total)+
+      ' · Avg '+money(g.avgRate)+' · Expenses '+money(g.expense),
+      money(g.profit)+' · ★ '+money(g.perBottle)+' / bottle']);
+  });
+  rows.push(
+    ['Last Month Total Sale ('+x.prevLabel+')',money(x.prevSt.statementTotalSaleValue)],
+    ['Last Month Net Profit',money(x.prevAp.netProfit)],
+    ['Last Month Bottles',fmtCount(x.prevSt.bottlesDelivered)],
+    ['Last Month Avg Rate',money(x.prevSt.averageRate)]);
+  return rows;
+}
+function monthEndPdf(mode){
+  var x=monthEndStats(monthEndMonth||monthEndDefaultKey());
+  genericPdf('Month-End Auto Summary - '+x.label,
+    ['Item','Amount'],[2.4,1],['left','right'],
+    monthEndRows(x),
+    [['Net '+(x.ap.netProfit<0?'Loss':'Profit'),money(x.ap.netProfit)],
+     ['★ Average Rate',money(x.st.averageRate)],
+     ['Cash in Hand',money(x.st.statementCashInHand)]],
+    'NahrAlFirdous-MonthEndSummary-'+x.key+'.pdf',mode,
+    [['Month',x.label],['Period',fmtDate(x.from)+' to '+fmtDate(x.to)],
+     ['Net Profit',money(x.ap.netProfit)],
+     ['★ Avg Rate',money(x.st.averageRate)]],
+    'Uses Monthly Closing numbers - no duplicate report.');
+}
+function monthEndWhatsAppHref(){
+  var x=monthEndStats(monthEndMonth||monthEndDefaultKey());
+  var lines=['*'+S.settings.business+' — Month-End Auto Summary*',
+    x.label+' · '+monthlyProfitRangeLabel(x.mp),''];
+  monthEndRows(x).forEach(function(r){ lines.push(r[0]+': '+r[1]); });
+  lines.push('','Uses Monthly Closing numbers — no duplicate report.');
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+
 function showProfitReport(){
   var p=profitReportStats(), st=p.st, r=p.range;
   var hasSmall=Math.abs(p.smb.profit)>0.005||p.smb.soldQty;
@@ -15307,6 +15722,7 @@ function homeHtml(){
       row('cash','Company Payable','Supplier pending',
         moneyShort(st.supplierPayableNow),'','gold',"go('suppliers')") +
     '</div>' +
+    monthEndCardHtml() +
     '<div class="h3-send">' +
       '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'Daily PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a>' +
@@ -20874,6 +21290,7 @@ function reportsHtml(){
         'Monthly Sale Account, '+rd2Monthly.label+'. Cash in hand '+
           money(rd2Monthly.totals.statementCashInHand)+'. Tap for full monthly account') +
     '</div>' +
+    monthEndCardHtml() +
     '<div class="mrep-sec-head"><span class="t">All Reports</span>' +
       '<span class="s">Tap \u00b7 PDF \u00b7 WhatsApp</span></div>' +
     '<div class="rd2-all">' + cards.map(function(c){
