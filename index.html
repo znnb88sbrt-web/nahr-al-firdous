@@ -13533,6 +13533,7 @@ function homeSearchSubmit(e,form){
 var PICKER_TITLES={
   sell:['Sell Bottles',''],
   money:['Take Money',''],
+  advance:['Take Advance Money','Pick a customer \u2014 advance will be added to his account'],
   coupon:['Sell Coupons',''],
   'small-sale':['Small Bottle Sale','Pick a customer — entry goes on his account'],
   'bottle-issue':['Give Bottles',''],
@@ -13579,6 +13580,11 @@ function pickerAddNew(){
   else customerForm();
 }
 function customerPicker(mode,fromSellNow){
+  /* Jawad strict: Take Money never opens the all-customers picker.
+     Any old/cached handler calling picker('money') goes direct to
+     the Credit List (only customers with credit). Advance has its
+     own 'advance' picker below. */
+  if(mode==='money'){ takeMoneyCreditList(); return; }
   if(!fromSellNow) sellNowIntent=null;
   pickerMode=mode;
   var t=PICKER_TITLES[mode]||['Choose Customer',''];
@@ -13612,7 +13618,6 @@ function customerPicker(mode,fromSellNow){
     '<div class="actions">' +
     (sellMode?'':'<button type="button" class="btn ghost" onclick="customerForm()">+ New Customer</button>') +
     (mode==='sell'?'<button type="button" class="btn ghost" onclick="saleFormFull()">Full Sale Form</button>':'') +
-    (mode==='money'?'<button type="button" class="btn ghost" onclick="collectionFormFull()">Full Form</button>':'') +
     (mode==='small-sale'?'<button type="button" class="btn ghost" onclick="pickerPick(\'small-sale\',\'\')">No Customer (Cash only)</button>':'') +
     '</div>');
   pickerQuery='';
@@ -13637,7 +13642,7 @@ function pickerPick(mode,id){
     sellNowToCustomer(id); return;
   }
   if(mode==='sell') saleForm(id);
-  else if(mode==='money') collectionForm(id);
+  else if(mode==='money'||mode==='advance') collectionForm(id);
   else if(mode==='coupon') couponForm(id);
   else if(mode==='small-sale') smallBottleForm('sale',id);
   else if(mode==='bottle-issue') bottleTxForm('issue',id);
@@ -14009,11 +14014,16 @@ function takeMoneyCreditList(){
 function collectionForm(customerId){
   var c=customerId?custById(customerId):null;
   if(c){ qcMoneyOpen(c.id); return; }
-  if(!customerId){ customerPicker('money'); return; }
-  collectionFormFull(customerId);
+  /* No customer named = Take Money / Collect tap: direct Credit List,
+     never the all-customers search picker (Jawad screenshot fix). */
+  takeMoneyCreditList();
+}
+function advanceMoneyPicker(){
+  /* Only Advance List uses a customer picker, clearly titled. */
+  customerPicker('advance');
 }
 function qcMoneyOpen(id){
-  var c=custById(id); if(!c){ collectionFormFull(); return; }
+  var c=custById(id); if(!c){ takeMoneyCreditList(); return; }
   /* Due hai to full due ready rehta hai. Advance payment hai to box
      khali khulta hai - amount khud type karo (e.g. 50 ya 100).
      Plus/minus buttons nahi hain. */
@@ -17202,6 +17212,9 @@ function collectionsHtml(){
       :'<div class="empty"><div class="big">No money taken in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="takeMoneyCreditList()">+ Collect Money</button></div>');
 }
 function collectionFormFull(customerId){
+  /* Bare Full Form (no customer) = Collect tap: direct Credit List.
+     Per-customer Full Form below is unchanged. */
+  if(!customerId||!custById(customerId)){ takeMoneyCreditList(); return; }
   if(!S.customers.length){
     openSheet('<h2>Collect Payment</h2><div class="sub">Add a customer first.</div><button class="btn magenta block" onclick="customerForm()">+ Add Customer</button>');
     return;
@@ -17656,7 +17669,7 @@ function advanceHtml(){
     '<div class="small" style="opacity:.92">'+list.length+' customer'+(list.length===1?'':'s')+
     ' with advance \\u00b7 used automatically on the next sale</div></div>' +
     '<div class="actions" style="margin-bottom:9px">' +
-      '<button class="btn collect" onclick="collectionForm()">+ Take Advance Money</button>' +
+      '<button class="btn collect" onclick="advanceMoneyPicker()">+ Take Advance Money</button>' +
       '<button class="btn ghost" onclick="go(\'credit\')">Credit List</button></div>' +
     pdfButtons("advancePdf(",'Advance List PDF') +
     '<div class="section-title">Customers With Advance</div>' +
@@ -17676,7 +17689,7 @@ function advanceHtml(){
     }).join('')
     : '<div class="empty"><div class="big">No customer advance</div>' +
       'Extra money taken from a customer will show here as advance.<br>' +
-      '<button class="btn collect" style="margin-top:12px" onclick="collectionForm()">+ Take Advance Money</button></div>');
+      '<button class="btn collect" style="margin-top:12px" onclick="advanceMoneyPicker()">+ Take Advance Money</button></div>');
 }
 /* Delete a customer's whole advance (wrong entry): advance becomes
    AED 0. Only the advance part is removed, newest entry first, so
