@@ -8802,6 +8802,41 @@ html[data-theme="dark"] .auth-card.pin-card.pin7 .form.pin-form{background:#fff}
 html[data-theme="dark"] .pin7 .pin-key{background:#eef6f1;color:#063f2e}
 html[data-theme="dark"] .pin7 .pin-key.ok{background:#07543c;color:#fff}
 html[data-theme="dark"] .pin7 .pin-key.ok:disabled{background:#eef1ee;color:#9aa39d}
+
+/* Partner Profit 50/50 Design 1 Split Cards (Jawad + Junaid) */
+.pprof{margin:12px 0 4px}
+.pprof-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 2px 7px}
+.pprof-head .t{font-size:16.5px;font-weight:900;color:#04382E}
+.pprof-head .s{font-size:11px;font-weight:800;color:#A67C00}
+.pprof-names{flex:none;border:1.5px solid var(--line);background:#FDFBF4;color:#04382E;border-radius:99px;padding:5px 10px;font-size:11px;font-weight:900;cursor:pointer}
+.pprof-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pprof-card{background:#FDFBF4;border:1.5px solid var(--line);border-radius:16px;overflow:hidden;min-width:0;color:var(--ink)}
+.pprof-card .hd{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;background:linear-gradient(135deg,#0A5C46,#04382E);color:#fff;font-weight:900;font-size:13.5px}
+.pprof-card.gold .hd{background:linear-gradient(135deg,#B8860B,#8A6508)}
+.pprof-card .hd .share{flex:none;background:rgba(255,255,255,.92);color:#043D2B;border-radius:99px;padding:1px 8px;font-size:11px}
+.pprof-card .bd{padding:8px 10px 10px;text-align:center}
+.pprof-k{font-size:9.5px;font-weight:900;letter-spacing:.12em;color:var(--muted)}
+.pprof-share{font-size:21px;font-weight:900;color:#04382E;line-height:1.2;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pprof-row{display:flex;justify-content:space-between;gap:6px;font-size:12px;font-weight:800;color:var(--muted);padding:6px 0 0;margin-top:6px;border-top:1px solid var(--line)}
+.pprof-row b{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pprof-row b.taken{color:#D63A2F}.pprof-row b.rem{color:#0A7A44}
+.pprof-bar{height:6px;background:#DCE8DC;border-radius:99px;margin:8px 0 4px;overflow:hidden}
+.pprof-bar i{display:block;height:100%;background:linear-gradient(90deg,#D63A2F,#F08A24);border-radius:99px}
+.pprof-pct{font-size:10.5px;font-weight:800;color:var(--muted)}
+.pprof-total{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.pprof-total .cell{background:linear-gradient(150deg,#0A5C46,#04382E);color:#fff;border-radius:13px;padding:8px 10px;text-align:center}
+.pprof-total .cell.gold{background:linear-gradient(135deg,#E3C565,#C9A227);color:#04382E}
+.pprof-total .k{display:block;font-size:9.5px;font-weight:900;letter-spacing:.1em;opacity:.85}
+.pprof-total .v{display:block;font-size:16px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pprof-actions{display:flex;gap:7px;margin-top:8px;flex-wrap:wrap}
+.pprof-actions .btn{flex:1;min-width:105px}
+.pprof-hist-row{display:flex;align-items:center;gap:8px;padding:8px 2px;border-bottom:1px solid var(--line);font-size:12.5px}
+.pprof-hist-row .who{flex:1;min-width:0}.pprof-hist-row .nm{font-weight:900;color:#04382E}
+.pprof-hist-row .sub{font-size:11px;color:var(--muted);font-weight:700}
+.pprof-hist-row .amt{font-weight:900;color:#D63A2F;white-space:nowrap;font-variant-numeric:tabular-nums}
+.pprof-mini{flex:none;border:1.5px solid var(--line);background:#FDFBF4;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:900;cursor:pointer;color:#04382E}
+html[data-theme="dark"] .pprof-head .t,html[data-theme="dark"] .pprof-share,html[data-theme="dark"] .pprof-hist-row .nm{color:#EAF7EF}
+html[data-theme="dark"] .pprof-card,html[data-theme="dark"] .pprof-names,html[data-theme="dark"] .pprof-mini{background:#10251E;color:#EAF7EF}
 </style>
 </head>
 <body>
@@ -8823,13 +8858,13 @@ function defaultState(){
       targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'', autoFixStockV4_20261219:'', autoFixStockV5_20261219:'', autoFixStockV6_20261219:'', autoFixStockV7_20261219:'', deletedLoadingIds:[], deletedStockMoveIds:[], deletedStockLoadIds:[],
       address:'', email:'', deliveryNote:'', paymentTerms:'', banks:'',
       lowStockThreshold:20, inactiveDays:14, chequeDueDays:7, pendingCollectionDays:7, serviceDueDays:7,
-      lastBackupAt:'',
+      lastBackupAt:'', partner1Name:'Jawad', partner2Name:'Junaid',
       areas:[], vehicles:[], salesmen:[], salesmanUsers:[] },
     customers:[], sales:[], couponSales:[], collections:[], bottleTx:[], dispensers:[],
     stockMoves:[], stock:{full:0, empty:0, damaged:0}, cashMoves:[], trips:[], skips:[],
     orders:[], products:[], staff:[], routes:[], vehicleRecords:[], suppliers:[], purchases:[], supplierPayments:[],
     expenses:[], serviceRequests:[], dispenserServices:[], auditLog:[], reconciliations:[],
-    stockLoads:[], deposits:[], charges:[], invoices:[], smallPurchases:[], smallSales:[],
+    stockLoads:[], partnerTaken:[], deposits:[], charges:[], invoices:[], smallPurchases:[], smallSales:[],
     counters:{customer:0, invoice:0, order:0, doc:0}
   };
 }
@@ -11417,6 +11452,7 @@ function menuGlyph(label){
   'Cash Statement':'<rect x="5" y="14" width="38" height="21" rx="3.5" fill="#2FA84F" stroke="#D9F2DF" stroke-width="1.6"/><rect x="9" y="18" width="30" height="13" rx="2" fill="none" stroke="#D9F2DF" stroke-width="1.6"/><circle cx="24" cy="24.5" r="5" fill="#F6D98B"/><text x="24" y="28.5" font-size="9" font-weight="800" text-anchor="middle" fill="#7A5A06">$</text>',
   'Profit Report':'<rect x="8" y="8" width="32" height="32" rx="4" fill="#fff"/><path d="M13 33 21 24l5 4 9-11" fill="none" stroke="#F08A24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 17h7v7" fill="none" stroke="#E5483F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
   'Area Profit':'<rect x="8" y="8" width="32" height="32" rx="4" fill="#fff"/><path d="M13 33 21 24l5 4 9-11" fill="none" stroke="#0A5C46" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="34" cy="14" r="5" fill="#C9A227"/>',
+  'Partner Profit':mgPerson(17,27,1.0,'#0A5C46')+mgPerson(32,27,1.0,'#C9A227')+'<circle cx="24" cy="13" r="6" fill="#F6D98B"/><text x="24" y="17" font-size="9" font-weight="800" text-anchor="middle" fill="#7A5A06">%</text>',
   'Area Sale Report':'<path d="M24 43S10 31 10 19a14 14 0 0 1 28 0c0 12-14 24-14 24z" fill="#E5483F"/><ellipse cx="18.5" cy="13" rx="4.5" ry="3" fill="#fff" opacity=".5"/><circle cx="24" cy="19" r="6" fill="#fff"/><circle cx="24" cy="19" r="3" fill="#0E7C86"/>',
   'Customer Rate Card':'<path d="M8 8h17l15 15-13 13L12 21z" fill="#F6D98B" stroke="#FFF3D6" stroke-width="1.6" stroke-linejoin="round"/><circle cx="16" cy="16" r="3.4" fill="#fff"/><text x="27" y="31" font-size="13" font-weight="800" text-anchor="middle" fill="#8A6408">%</text>',
   'Credit List':'<path d="M14 5h24v38H14z" fill="#B02A22"/><path d="M14 5h6v38h-6z" fill="#7E1B14"/><rect x="23" y="12" width="11" height="3" rx="1.5" fill="#fff"/><rect x="23" y="19" width="11" height="3" rx="1.5" fill="#F2B8B2"/><rect x="23" y="26" width="8" height="3" rx="1.5" fill="#F2B8B2"/><circle cx="33" cy="36" r="5.5" fill="#F6D98B"/><text x="33" y="39.5" font-size="8.5" font-weight="800" text-anchor="middle" fill="#7A5A06">$</text>',
@@ -11451,7 +11487,7 @@ function menuGlyph(label){
 }
 var MENU3D_TILE={
   'Daily Closing':'g-emerald','Monthly Sale Account':'g-teal','All Customers':'g-gold','Customers List':'g-emerald',
-  'Cash Statement':'g-emerald','Profit Report':'g-teal','Area Sale Report':'g-blue','Area Profit':'g-teal','Customer Rate Card':'g-gold',
+  'Cash Statement':'g-emerald','Profit Report':'g-teal','Partner Profit':'g-gold','Area Sale Report':'g-blue','Area Profit':'g-teal','Customer Rate Card':'g-gold',
   'Credit List':'g-red','Customer Monthly Bill':'g-emerald','Advance List':'g-teal','Money Taken & Cash':'g-gold',
   'Coupons':'g-gold','Daily Expenses':'g-red','Company Payable':'g-orange','Give Bottles':'g-blue',
   'Bottle Return':'g-teal','Bottles with Customers':'g-gold','Give Dispenser':'g-emerald','Dispenser Return':'g-blue',
@@ -11480,6 +11516,7 @@ function showMenu(){
     item('Daily work','orders','teal','Customers List',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 phone, bottles, rate, credit, coupons, days',"go('customersList')"),
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
+    item('Money','profit','green','Partner Profit','Jawad / Junaid 50/50 \u00b7 taken and remaining','showPartnerProfit()','',true),
     item('Money','pin','teal','Area Sale Report',moneyShort(areaSaleStats().total)+' sale \u00b7 '+dateRange().short+' \u00b7 area-wise bills, bottles, share',"go('areaSale')"),
     item('Money','profit','green','Area Profit',moneyShort(areaProfitStats().netProfit)+' net profit \u00b7 '+dateRange().short+' \u00b7 Sajja vs Sharjah profit per bottle',"go('areaProfit')"),
     item('Money','tag','amber','Customer Rate Card',rateCardCustomers().length+' customers \u00b7 bottle rate for every customer, area wise',"go('rateCard')"),
@@ -13981,6 +14018,7 @@ function monthlyProfitHtml(){
       money(ap.netProfit)+' \u00f7 '+fmtCount(ap.bottles)+' bottles</div>' +
     '</div>' +
     monthlyProfitExtrasHtml(m) +
+    partnerProfitHtml(m) +
     '<div class="mprof-send">' +
     '<button type="button" class="btn magenta pdf" ' +
       'onclick="monthlyProfitPdf(\'download\')">'+icon('pdf')+'Monthly PDF</button>' +
@@ -14204,6 +14242,202 @@ function monthlyProfitWhatsAppHref(){
         fmtCount(g.bottles)+' bottles \u00b7 *'+money(g.profit)+'*');
     });
   }
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+
+
+/* ================= PARTNER PROFIT 50/50 (Design 1 Split Cards) ====
+   Jawad + Junaid, har month ke Net Profit (Monthly Profit wala
+   hisaab) ka 50/50 share. Taken entries usi profit month ke
+   against save hoti hain (S.partnerTaken, sync ke saath), taake
+   har partner ka kitna liya / kitna baqi saaf rahe. Naam edit
+   ho sakte hain (settings.partner1Name / partner2Name). */
+var partnerReturn='profit';
+function partnerNames(){
+  return [String((S.settings&&S.settings.partner1Name)||'Jawad').trim()||'Jawad',
+          String((S.settings&&S.settings.partner2Name)||'Junaid').trim()||'Junaid'];
+}
+function partnerStats(m){
+  m=m||monthlyProfitStats(monthlyProfitMonth||todayStr().slice(0,7));
+  var net=Math.round(m.ap.netProfit*100)/100;
+  var share1=Math.round(net/2*100)/100;
+  var shares=[share1,Math.round((net-share1)*100)/100];
+  var names=partnerNames();
+  var entries=(S.partnerTaken||[]).filter(function(x){return x.month===m.key;})
+    .slice().sort(function(a,b){
+      var ka=(a.date||'')+(a.createdAt||''), kb=(b.date||'')+(b.createdAt||'');
+      return ka<kb?1:ka>kb?-1:0;
+    });
+  var partners=names.map(function(name,i){
+    var taken=Math.round(sumBy(entries.filter(function(x){return num(x.partner)===i;}),
+      function(x){return x.amount||0;})*100)/100;
+    return {name:name,share:shares[i],taken:taken,
+      remaining:Math.round((shares[i]-taken)*100)/100,
+      pct:shares[i]>0.005?Math.max(0,Math.min(100,taken/shares[i]*100)):0};
+  });
+  return {m:m,net:net,partners:partners,entries:entries,
+    totalTaken:Math.round((partners[0].taken+partners[1].taken)*100)/100,
+    totalRemaining:Math.round((partners[0].remaining+partners[1].remaining)*100)/100};
+}
+function partnerProfitHtml(m){
+  var x=partnerStats(m);
+  function card(g,i){
+    return '<div class="pprof-card'+(i?' gold':'')+'">' +
+      '<div class="hd"><span>'+esc(g.name.toUpperCase())+'</span>' +
+      '<span class="share">50%</span></div><div class="bd">' +
+      '<div class="pprof-k">PROFIT SHARE</div>' +
+      '<div class="pprof-share">'+money(g.share)+'</div>' +
+      '<div class="pprof-row"><span>Taken</span><b class="taken">− '+money(g.taken).replace('AED ','')+'</b></div>' +
+      '<div class="pprof-row"><span>Remaining</span><b class="rem">'+money(g.remaining)+'</b></div>' +
+      '<div class="pprof-bar" aria-hidden="true"><i style="width:'+g.pct.toFixed(1)+'%"></i></div>' +
+      '<div class="pprof-pct">'+g.pct.toFixed(0)+'% taken</div>' +
+      '</div></div>';
+  }
+  return '<section class="pprof" aria-label="Partner Profit 50 50, '+esc(x.m.label)+'">' +
+    '<div class="pprof-head"><span><span class="t">Partner Profit · 50/50</span> ' +
+    '<span class="s">'+esc(x.m.label)+' · Net '+money(x.net)+'</span></span>' +
+    '<button type="button" class="pprof-names" onclick="partnerNamesForm()">✎ Names</button></div>' +
+    '<div class="pprof-grid">'+card(x.partners[0],0)+card(x.partners[1],1)+'</div>' +
+    '<div class="pprof-total">' +
+    '<div class="cell"><span class="k">TOTAL TAKEN</span><span class="v">'+money(x.totalTaken)+'</span></div>' +
+    '<div class="cell gold"><span class="k">TOTAL REMAINING</span><span class="v">'+money(x.totalRemaining)+'</span></div></div>' +
+    '<div class="pprof-actions">' +
+    '<button type="button" class="btn magenta" onclick="partnerTakenForm()">+ Add Taken</button>' +
+    '<button type="button" class="btn ghost" onclick="partnerHistory()">History</button>' +
+    '<button type="button" class="btn ghost" onclick="partnerProfitPdf(\'download\')">'+icon('pdf')+'PDF</button>' +
+    '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(partnerProfitWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a>' +
+    '</div></section>';
+}
+function showPartnerProfit(){
+  partnerReturn='partner';
+  var m=monthlyProfitStats(monthlyProfitMonth||todayStr().slice(0,7));
+  openSheet('<h2>Partner Profit · 50/50</h2>' +
+    '<div class="sub">'+esc(m.label)+' · Net Profit '+money(m.ap.netProfit)+' · '+
+    fmtCount(m.ap.bottles)+' bottles</div>' +
+    sheetTopPdfRow("partnerProfitPdf('download')",'Partner Profit') +
+    '<div class="mprof-nav">' +
+    '<button type="button" aria-label="Previous month" onclick="partnerSetMonth(\''+shiftMonth(m.key,-1)+'\')">‹</button>' +
+    '<span class="mid"><span class="m">'+esc(m.label)+'</span>' +
+    '<span class="r">'+esc(monthlyProfitRangeLabel(m))+'</span></span>' +
+    '<button type="button" aria-label="Next month"'+(m.isCurrent?' disabled':'')+
+    ' onclick="partnerSetMonth(\''+shiftMonth(m.key,1)+'\')">›</button></div>' +
+    partnerProfitHtml(m) +
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:44px" onclick="closeSheet()">Close</button>');
+}
+function partnerSetMonth(key){ monthlyProfitMonth=key; showPartnerProfit(); }
+function partnerBack(){
+  if(partnerReturn==='partner') showPartnerProfit(); else showProfitReport();
+}
+function partnerNamesForm(){
+  var n=partnerNames();
+  openSheet('<h2>Partner Names</h2><div class="sub">Profit 50/50 dono partners ke naam</div>' +
+    field('Partner 1','<input id="pp-name1" type="text" value="'+esc(n[0])+'" autocomplete="off">') +
+    field('Partner 2','<input id="pp-name2" type="text" value="'+esc(n[1])+'" autocomplete="off">') +
+    '<div class="actions"><button class="btn ghost" onclick="partnerBack()">Cancel</button>' +
+    '<button class="btn magenta" onclick="savePartnerNames()">Save Names</button></div>');
+}
+function savePartnerNames(){
+  var a=document.getElementById('pp-name1').value.trim();
+  var b=document.getElementById('pp-name2').value.trim();
+  if(!a||!b){ toast('Both partner names are required'); return; }
+  S.settings.partner1Name=a; S.settings.partner2Name=b;
+  logAudit('Edit','Partner Profit','Partner names: '+a+' / '+b);
+  save(); toast('Partner names saved'); partnerBack();
+}
+function partnerTakenForm(id){
+  var m=monthlyProfitStats(monthlyProfitMonth||todayStr().slice(0,7));
+  var e=id?(S.partnerTaken||[]).filter(function(x){return x.id===id;})[0]:null;
+  var names=partnerNames();
+  openSheet('<h2>'+(e?'Edit Taken':'Add Money Taken')+'</h2>' +
+    '<div class="sub">'+esc(m.label)+' profit · 50/50 share</div>' +
+    field('Partner','<select id="pp-partner">' +
+    names.map(function(n,i){return '<option value="'+i+'"'+(e&&num(e.partner)===i?' selected':'')+'>'+esc(n)+'</option>';}).join('') +
+    '</select>') +
+    field('Amount (AED)','<input id="pp-amount" type="number" inputmode="decimal" min="0" step="0.01" value="'+(e?esc(e.amount):'')+'" placeholder="0.00">') +
+    field('Date','<input id="pp-date" type="date" value="'+esc(e?e.date:todayStr())+'">') +
+    field('Note (optional)','<input id="pp-note" type="text" value="'+esc(e?(e.note||''):'')+'" placeholder="e.g. Cash taken" autocomplete="off">') +
+    '<div class="actions"><button class="btn ghost" onclick="partnerBack()">Cancel</button>' +
+    '<button class="btn magenta" onclick="savePartnerTaken(\''+(e?e.id:'')+'\')">'+(e?'Save':'Add Taken')+'</button></div>');
+}
+function savePartnerTaken(id){
+  var m=monthlyProfitStats(monthlyProfitMonth||todayStr().slice(0,7));
+  var partner=parseInt(document.getElementById('pp-partner').value,10)||0;
+  var amount=Math.round(num(document.getElementById('pp-amount').value)*100)/100;
+  var date=document.getElementById('pp-date').value||todayStr();
+  var note=document.getElementById('pp-note').value.trim();
+  if(!(amount>0)){ toast('Enter an amount above 0'); return; }
+  if(!Array.isArray(S.partnerTaken)) S.partnerTaken=[];
+  var names=partnerNames();
+  if(id){
+    var e=S.partnerTaken.filter(function(x){return x.id===id;})[0];
+    if(!e){ toast('Entry not found'); partnerBack(); return; }
+    e.partner=partner; e.amount=amount; e.date=date; e.note=note;
+    logAudit('Edit','Partner Profit',names[partner]+' taken '+money(amount)+' · '+m.label);
+  }else{
+    S.partnerTaken.push({id:uid(),month:m.key,partner:partner,amount:amount,
+      date:date,note:note,createdAt:new Date().toISOString()});
+    logAudit('Add','Partner Profit',names[partner]+' taken '+money(amount)+' · '+m.label);
+  }
+  save(); toast('Taken saved · '+names[partner]+' '+money(amount)); partnerBack();
+}
+function partnerHistory(){
+  var x=partnerStats(), names=partnerNames();
+  var rows=x.entries.length?x.entries.map(function(e){
+    return '<div class="pprof-hist-row"><span class="who"><span class="nm">'+
+      esc(names[num(e.partner)]||'Partner')+'</span><br><span class="sub">'+
+      esc(fmtDate(e.date))+(e.note?' · '+esc(e.note):'')+'</span></span>' +
+      '<span class="amt">− '+money(e.amount).replace('AED ','')+'</span>' +
+      '<button type="button" class="pprof-mini" onclick="partnerTakenForm(\''+e.id+'\')">✎ Edit</button>' +
+      '<button type="button" class="pprof-mini" onclick="deletePartnerTaken(\''+e.id+'\')">Delete</button></div>';
+  }).join(''):'<div class="sub">No taken entry in '+esc(x.m.label)+' yet</div>';
+  openSheet('<h2>Taken History</h2><div class="sub">'+esc(x.m.label)+
+    ' · Total Taken '+money(x.totalTaken)+' · Remaining '+money(x.totalRemaining)+'</div>' +
+    sheetTopPdfRow("partnerProfitPdf('download')",'Partner Profit') + rows +
+    '<div class="actions" style="margin-top:10px"><button class="btn ghost" onclick="partnerBack()">Back</button>' +
+    '<button class="btn magenta" onclick="partnerTakenForm()">+ Add Taken</button></div>');
+}
+function deletePartnerTaken(id){
+  var e=(S.partnerTaken||[]).filter(function(x){return x.id===id;})[0];
+  if(!e) return;
+  var names=partnerNames();
+  confirmAction('Delete Taken Entry?',
+    names[num(e.partner)]+' · '+money(e.amount)+' · '+fmtDate(e.date),
+    'Delete',function(){
+      S.partnerTaken=S.partnerTaken.filter(function(x){return x.id!==id;});
+      logAudit('Delete','Partner Profit',names[num(e.partner)]+' taken '+money(e.amount)+' deleted');
+      save(); toast('Taken entry deleted'); partnerHistory();
+    });
+}
+function partnerProfitPdf(mode){
+  var x=partnerStats(), names=partnerNames();
+  var rows=x.partners.map(function(g){
+    return [g.name,'50%',money(g.share),'- '+money(g.taken).replace('AED ',''),money(g.remaining)];
+  });
+  x.entries.forEach(function(e){
+    rows.push([fmtDate(e.date)+' · '+(names[num(e.partner)]||'Partner')+(e.note?' · '+e.note:''),
+      'Taken','-','- '+money(e.amount).replace('AED ',''),'-']);
+  });
+  genericPdf('Partner Profit 50/50 - '+x.m.label,
+    ['Partner / Entry','Share %','Profit Share','Taken','Remaining'],
+    [2.2,0.8,1.2,1.1,1.2],['left','right','right','right','right'],rows,
+    [['Net Profit',money(x.net)],['Total Taken',money(x.totalTaken)],
+     ['Total Remaining',money(x.totalRemaining)]],
+    'NahrAlFirdous-PartnerProfit-'+x.m.key+'.pdf',mode,
+    [['Month',x.m.label],['Net Profit',money(x.net)],
+     ['Partners',names[0]+' 50% / '+names[1]+' 50%'],
+     ['Total Remaining',money(x.totalRemaining)]]);
+}
+function partnerProfitWhatsAppHref(){
+  var x=partnerStats();
+  var lines=['*'+S.settings.business+' — Partner Profit 50/50*',x.m.label,'',
+    'Net Profit: '+money(x.net)];
+  x.partners.forEach(function(g){
+    lines.push('',g.name+' (50%): Share '+money(g.share),
+      'Taken: -'+money(g.taken).replace('AED ',''),
+      '*Remaining: '+money(g.remaining)+'*');
+  });
+  lines.push('','Total Taken: '+money(x.totalTaken),
+    '*Total Remaining: '+money(x.totalRemaining)+'*');
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 
@@ -23444,7 +23678,7 @@ function normalizeState(st){
   if(!st.stock) st.stock=base.stock;
   ['customers','sales','couponSales','collections','bottleTx','dispensers','stockMoves','cashMoves','trips','skips',
    'orders','products','staff','routes','vehicleRecords','suppliers','purchases','expenses','serviceRequests',
-   'dispenserServices','auditLog','reconciliations','stockLoads','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments'].forEach(function(a){
+   'dispenserServices','auditLog','reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments'].forEach(function(a){
     if(!Array.isArray(st[a])) st[a]=[];
   });
   /* Credit refill bill jiska paid blank chhoda gaya tha purane form me
