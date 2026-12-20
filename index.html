@@ -18390,7 +18390,7 @@ function deliveryHtml(){
           return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
             '<div class="meta">'+esc(fmtDateDay(x.date))+' \u00b7 '+esc(x.reason||'')+'</div></div>' +
             '<span class="status-badge st-skipped">Skipped</span></div>' +
-            '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'skip\',\''+x.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>'; }).join('')
+            '<div class="actions"><button class="btn ghost small" onclick="editSkip(\''+x.id+'\')">\u270e Edit</button></div></div>'; }).join('')
       : '');
 }
 function pendingHtml(kind){
@@ -18418,7 +18418,7 @@ function pendingHtml(kind){
     '<p class="muted small">'+list.length+' customers'+(note?' \u00b7 '+esc(note):' \u00b7 '+esc(r.label))+'</p>' +
     pdfButtons("pendingPdf('"+kind+"',",title+' PDF \u00b7 '+esc(r.short)) +
     (list.length?list.map(function(c){return (c._reason?'<div class="note-box" style="margin-bottom:6px">Skip reason: '+esc(c._reason)+
-        (c._skipId?' <button type="button" class="btn danger hist-del" style="margin-left:8px" onclick="deleteRecord(\'skip\',\''+c._skipId+'\')">'+icon('trash')+'Delete Entry</button>':'')+'</div>':'')+customerRow(c);}).join('')
+        (c._skipId?' <button type="button" class="coll-xs-edit" style="margin-left:8px" onclick="editSkip(\''+c._skipId+'\')">\u270e Edit</button>':'')+'</div>':'')+customerRow(c);}).join('')
        :'<div class="empty"><div class="big">Nothing here</div><button class="btn magenta" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>');
 }
 function skipFormFull(customerId){
@@ -20472,7 +20472,7 @@ function smallBottlesHtml(){
         (!isPur&&x.payMode?' · '+(x.payMode==='Credit'?'<b style="color:var(--red)">Credit</b>':'Cash'):'')+
         (x.note?' · '+esc(x.note):'')+'</span></span>' +
         '<span class="ea"><span class="a '+(isPur?'buy':'sell')+'">'+(isPur?'− ':'+ ')+money(x.total)+'</span>' +
-        '<button type="button" class="btn danger small del" onclick="deleteSmallBottle(\''+e.kind+'\',\''+x.id+'\')">'+icon('trash')+'Delete Entry</button></span></div>';
+        '<button type="button" class="coll-xs-edit" onclick="editSmallBottle(\''+e.kind+'\',\''+x.id+'\')" aria-label="Edit small bottle entry">\u270e Edit</button></span></div>';
     }).join('')
     : '<div class="smb-empty"><span class="ei" aria-hidden="true">'+icon('bottle')+'</span>' +
       '<div class="big">No entry yet'+(sel?' · '+esc(sel.name):'')+'</div>' +
@@ -21219,8 +21219,8 @@ function dispenserHistoryDetail(customerId,kind){
         '<span class="dgrp-cond">'+(kind==='issued'?'Issued':'Returned')+'</span></div>' +
         '<div class="dgrp-btns" style="grid-template-columns:1fr">' +
         (kind==='issued'
-          ? '<button class="btn danger" onclick="deleteRecord(\'dispenser\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button>'
-          : '<button class="btn danger" onclick="deleteRecord(\'dispenserReturn\',\''+d.id+'\')">'+icon('trash')+'Delete Return</button>') +
+          ? '<button class="btn ghost" onclick="dispenserEditForm(\''+d.id+'\')">\u270e Edit</button>'
+          : '<button class="btn ghost" onclick="editDispenserReturn(\''+d.id+'\')">\u270e Edit</button>') +
         '</div></div>';
     }).join(''):'<div class="empty"><div class="big">No entries in this period</div></div>') +
     '<button class="btn collect block" style="min-height:46px;margin-top:4px" onclick="closeSheet()">Close</button>');
@@ -21457,8 +21457,7 @@ function stockHtml(){
             (d.vehicle?' · '+esc(d.vehicle):'')+(d.salesman?' · '+esc(d.salesman):'')+'</div></div>'+
             '<span class="status-badge st-pending">Pending approval</span></div>'+
             '<div class="actions"><button class="btn sale" onclick="approveStockLoad(\''+d.id+'\')">APPROVE</button>'+
-            '<button class="btn ghost" onclick="stockLoadPdf(\''+d.id+'\',\'download\')">PDF</button>'+
-            '<button class="btn danger" onclick="deleteRecord(\'stockLoad\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
+            '<button class="btn ghost" onclick="editStockLoad(\''+d.id+'\')">\u270e Edit</button></div></div>';
         }).join('') : '') +
     '<div class="card" style="padding:10px 12px"><div class="row-between"><span class="bold">Opening Full Stock \u00b7 '+openingFullStock()+' bottles</span>' +
     '<button type="button" class="btn ghost small" onclick="openingStockForm()">Set</button></div>' +
@@ -21479,12 +21478,11 @@ function stockHtml(){
           '<div class="meta">'+fmtDate(d.date)+' · Full '+d.fullQty+' · Empty '+d.emptyQty+' · Damaged '+d.damagedQty+' · Other '+d.otherQty+
           (d.fromName?' · From '+esc(d.fromName):'')+(d.toName?' → '+esc(d.toName):'')+'</div></div>'+
           '<span class="status-badge '+(d.status==='approved'?'st-delivered':'st-pending')+'">'+esc(d.status)+'</span></div>'+
-          '<div class="actions"><button class="btn magenta small" onclick="stockLoadPdf(\''+d.id+'\',\'download\')">PDF</button>' +
-          '<button class="btn danger small" onclick="deleteRecord(\'stockLoad\',\''+d.id+'\')">Delete Entry</button></div></div>';
+          '<div class="actions"><button class="btn ghost small" onclick="editStockLoad(\''+d.id+'\')">\u270e Edit</button></div></div>';
       }).join(''):'<div class="empty"><div class="big">No loading/unloading in this period</div><button class="btn magenta" onclick="stockLoadForm(\'loading\')">Load Bottles</button><button class="btn ghost" onclick="stockLoadForm(\'unloading\')">Unload</button></div>') +
     '<div class="section-title">Stock Movements \u00b7 '+esc(r.label)+'</div>' +
     (moves.length?'<div class="table-wrap"><table><tr><th>Date</th><th>Type</th><th class="num">Full</th><th class="num">Empty</th><th class="num">Damaged</th><th></th></tr>'+
-      moves.map(function(m){return '<tr><td>'+fmtDate(m.date)+'</td><td style="text-transform:capitalize">'+esc(m.type)+(m.vehicle?' \u00b7 '+esc(m.vehicle):'')+'</td><td class="num">'+m.full+'</td><td class="num">'+m.empty+'</td><td class="num">'+m.damaged+'</td><td><button type="button" class="btn danger hist-del" onclick="deleteStockMove(\''+m.id+'\')" aria-label="Delete stock entry '+esc(m.type)+' '+fmtDate(m.date)+'">'+icon('trash')+'Delete</button></td></tr>';}).join('')+'</table></div>'
+      moves.map(function(m){return '<tr><td>'+fmtDate(m.date)+'</td><td style="text-transform:capitalize">'+esc(m.type)+(m.vehicle?' \u00b7 '+esc(m.vehicle):'')+'</td><td class="num">'+m.full+'</td><td class="num">'+m.empty+'</td><td class="num">'+m.damaged+'</td><td><button type="button" class="coll-xs-edit" onclick="editStockMove(\''+m.id+'\')" aria-label="Edit stock entry '+esc(m.type)+' '+fmtDate(m.date)+'">\u270e Edit</button></td></tr>';}).join('')+'</table></div>'
       :'<div class="empty"><div class="big">No stock movements in this period</div><button class="btn magenta" onclick="stockLoadForm(\'loading\')">Load Bottles</button></div>');
 }
 function stockMoveForm(type){
@@ -21621,8 +21619,8 @@ function cashHtml(){
       return '<div class="cs-notcash-title">Reconcile Entries \u00b7 '+esc(r.label)+'</div>' +
         recs.map(function(x){
           return '<div class="cs-driver"><div class="top"><span class="nm">'+esc(x.driver)+'</span>' +
-            '<button type="button" class="btn danger hist-del" onclick="deleteRecord(\'reconciliation\',\''+x.id+'\')" ' +
-            'aria-label="Delete reconcile entry of '+esc(x.driver)+'">'+icon('trash')+'Delete Entry</button></div>' +
+            '<button type="button" class="coll-xs-edit" onclick="editReconcile(\''+x.id+'\')" ' +
+            'aria-label="Edit reconcile entry of '+esc(x.driver)+'">\u270e Edit</button></div>' +
             '<span class="meta">'+fmtDate(x.date)+' \u00b7 Collected <b>'+money(x.expectedCash||0)+
             '</b> \u00b7 Handed Over <b>'+money(x.actualCash||0)+'</b> \u00b7 Difference '+money(x.difference||0)+'</span></div>';
         }).join('');
@@ -21636,8 +21634,8 @@ function cashHtml(){
             '<span class="s">'+fmtDate(m.date)+(m.notes?' \u00b7 '+esc(m.notes):'')+'</span></span>' +
             '<span class="am"><span class="a '+(isIn?'in':'out')+'">'+(isIn?'+':'\u2212')+' '+money(m.amount)+'</span>' +
             '<span class="bal">Balance '+money(e.bal)+'</span></span>' +
-            '<button type="button" class="btn danger del" onclick="deleteCashEntry(\''+m.id+'\')" ' +
-            'aria-label="Delete cash entry '+esc(m.category)+' '+money(m.amount)+'">'+icon('trash')+'Delete</button></div>';
+            '<button type="button" class="coll-xs-edit" onclick="editCashEntry(\''+m.id+'\')" ' +
+            'aria-label="Edit cash entry '+esc(m.category)+' '+money(m.amount)+'">\u270e Edit</button></div>';
         }).join('')+'</div>'
       : '<div class="empty"><div class="big">No cash entries in this period</div>'+esc(r.label)+
         '<br><button class="btn magenta" onclick="cashMoveForm(\'in\')">+ Cash In</button></div>') +
@@ -25013,6 +25011,531 @@ function removeCashMatch(category,amount,date,notesPart){
   var i=S.cashMoves.findIndex(function(m){ return m.category===category && Math.abs(m.amount-amount)<0.005 &&
     (!date||m.date===date) && (!notesPart||(m.notes||'').indexOf(notesPart)>=0); });
   if(i>=0) S.cashMoves.splice(i,1);
+}
+/* 21dec1-edit-everywhere: missing 10 entry types par Edit.
+   Row mein sirf Edit; PDF / WhatsApp / Delete Edit sheet ke
+   andar. Save par balance / stock / cash exact adjust hota hai,
+   entry khud kabhi change nahi hoti. Back = closeSheet(). */
+function eeActions(pdfCall,waHref,waText,delCall){
+  return '<div class="coll-edit-actions">' +
+    (pdfCall?'<button type="button" class="btn coll-edit-pdf" onclick="'+pdfCall+'">'+icon('pdf')+'Receipt PDF</button>':'') +
+    (waHref?'<a class="btn coll-edit-wa" target="_blank" rel="noopener" href="'+esc(waHref)+'">WhatsApp</a>'
+      :'<button type="button" class="btn coll-edit-wa" onclick="toast(\'No phone number saved for this customer\')">WhatsApp</button>') +
+    '</div>' +
+    (delCall?'<button type="button" class="btn coll-edit-delete" onclick="'+delCall+'">Delete Entry</button>':'') +
+    '<div class="muted" style="text-align:center;font-size:12.5px;margin-top:10px">Saving will adjust balance / stock / cash automatically.</div>';
+}
+function eeSaveCancel(){
+  return '<button class="btn sale block" type="submit" style="width:100%;min-height:52px">Save Changes</button>' +
+    '<button type="button" class="btn ghost block" style="width:100%;min-height:46px;margin-top:8px" onclick="closeSheet()">Cancel</button></form>';
+}
+function eeOpts(list,sel){
+  var opts=list.slice(); if(sel&&opts.indexOf(sel)<0) opts.push(sel);
+  return opts.map(function(o){return '<option'+(o===sel?' selected':'')+'>'+esc(o)+'</option>';}).join('');
+}
+function eePdf(title,rows,totalLabel,totalVal,filename,meta){
+  genericPdf(title,['Detail','Amount'],[3,1.4],['left','right'],rows,
+    [[totalLabel,totalVal]],filename,'download',meta||[['Date',fmtDate(todayStr())]]);
+}
+/* ---- 1/2 Small Bottle Sale / Purchase ---- */
+function editSmallBottle(kind,id){
+  var isPur=kind==='purchase';
+  var x=(isPur?(S.smallPurchases||[]):(S.smallSales||[])).find(function(r){return r.id===id;});
+  if(!x){ toast('Entry not found'); return; }
+  var c=x.customerId?custById(x.customerId):null;
+  openSheet('<h2>Edit Small Bottle '+(isPur?'Purchase':'Sale')+'</h2>' +
+    '<div class="sub">'+esc(x.productName||'Small Bottle')+' · '+fmtDate(x.date)+'</div>' +
+    '<form id="ee-smb-form">' +
+    (isPur?field('Supplier Name','<input name="name" value="'+esc(x.name||'')+'" placeholder="Optional" />')
+      :field('Customer','<select name="customerId"><option value="">No customer (cash sale)</option>'+customerOptions(x.customerId)+'</select>')) +
+    '<div class="field-row">' +
+    field('Quantity (bottles) *','<input name="qty" type="number" step="1" min="0" required value="'+(x.qty||0)+'" />') +
+    field('Rate (AED) *','<input name="rate" type="number" step="0.01" min="0" required value="'+(x.rate||0)+'" />') +
+    '</div><div class="field-row">' +
+    field('Date','<input name="date" type="date" value="'+esc(x.date||todayStr())+'" />') +
+    (isPur?'':field('Payment','<select name="payMode">'+eeOpts(['Cash','Credit'],x.payMode||'Cash')+'</select>')) +
+    '</div>' +
+    field('Note','<input name="note" value="'+esc(x.note||'')+'" placeholder="Optional" />') +
+    eeSaveCancel() +
+    eeActions("eeSmallPdf('"+kind+"','"+x.id+"')",
+      c&&c.phone?waLink(c.phone,S.settings.business+' — '+(x.productName||'Small Bottle')+'\n'+x.qty+' x '+money(x.rate)+' = '+money(x.total)+'\n'+fmtDate(x.date)):null,'',
+      "deleteSmallBottle('"+kind+"','"+x.id+"')"));
+  document.getElementById('ee-smb-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    var qty=num(d.qty), rate=num(d.rate);
+    if(qty<=0||rate<=0){ toast('Enter quantity and rate'); return; }
+    var total=Math.round(qty*rate*100)/100;
+    var oldCust=x.customerId?custById(x.customerId):null;
+    /* purana balance effect wapas */
+    if(!isPur&&oldCust){
+      if(x.payMode==='Credit') oldCust.balance=(oldCust.balance||0)-(x.total||0);
+      else if(x.advanceUsed) oldCust.balance=(oldCust.balance||0)-x.advanceUsed;
+      snapBalance(oldCust);
+    }
+    var newCust=!isPur&&d.customerId?custById(d.customerId):null;
+    var mode=isPur?'':(d.payMode==='Credit'?'Credit':'Cash');
+    if(mode==='Credit'&&!newCust){ toast('Pick a customer for Credit'); return; }
+    var advUsed=newCust?advanceUsedFor(newCust,total):0;
+    var part=Math.max(0,Math.round((total-advUsed)*100)/100);
+    x.qty=qty; x.rate=rate; x.total=total; x.date=d.date||x.date; x.note=d.note||'';
+    if(isPur){ x.name=(d.name||'').trim(); }
+    else{
+      x.customerId=newCust?newCust.id:''; x.name=newCust?newCust.name:(x.name||'');
+      x.payMode=mode; x.advanceUsed=advUsed; x.cashAdded=mode==='Cash'?part:0;
+      if(newCust){
+        if(mode==='Credit') newCust.balance=(newCust.balance||0)+total;
+        else applyAdvanceUsed(newCust,advUsed);
+        snapBalance(newCust);
+      }
+    }
+    logAudit('Edited','Small Bottle '+(isPur?'Purchase':'Sale'),
+      (x.productName||'Small Bottle')+' · '+qty+' × '+money(rate)+' = '+money(total)+(mode?' · '+mode:''));
+    save(); render(); closeSheet(); toast('Entry updated · Stock '+smallBottleStats(null,null,x.productId).stock+' bottles');
+  });
+}
+function eeSmallPdf(kind,id){
+  var x=(kind==='purchase'?(S.smallPurchases||[]):(S.smallSales||[])).find(function(r){return r.id===id;});
+  if(!x) return;
+  eePdf('Small Bottle '+(kind==='purchase'?'Purchase':'Sale')+' Receipt',
+    [[(x.productName||'Small Bottle')+' · '+x.qty+' x '+money(x.rate),money(x.total)]],
+    'Total',money(x.total),'NahrAlFirdous-SmallBottle-'+x.date+'.pdf',
+    [['Date',fmtDate(x.date)],['Name',x.name||'-'],['Payment',x.payMode||'-']]);
+}
+/* ---- 3 Deposit ---- */
+function editDeposit(id){
+  var x=(S.deposits||[]).find(function(r){return r.id===id;});
+  if(!x){ toast('Entry not found'); return; }
+  var c=custById(x.customerId);
+  openSheet('<h2>Edit Deposit</h2><div class="sub">'+esc(c?c.name:'')+'</div><form id="ee-dep-form">' +
+    field('Customer *','<select name="customerId" required>'+customerOptions(x.customerId)+'</select>') +
+    '<div class="field-row">' +
+    field('Deposit For','<select name="kind">'+eeOpts(['Bottle','Dispenser','Other'],x.kind)+'</select>') +
+    field('Amount (AED) *','<input name="amount" type="number" step="0.01" min="0" required value="'+(x.amount||0)+'" />') +
+    '</div><div class="field-row">' +
+    field('Date','<input name="date" type="date" value="'+esc(x.date||todayStr())+'" />') +
+    field('Method','<select name="method">'+eeOpts(['Cash','Bank Transfer','Card'],x.method||'Cash')+'</select>') +
+    '</div>' + field('Note','<input name="note" value="'+esc(x.note||'')+'" />') +
+    eeSaveCancel() +
+    eeActions("eeDepositPdf('"+x.id+"')",
+      c&&c.phone?waLink(c.phone,S.settings.business+' — Deposit Receipt\n'+c.name+'\n'+x.kind+' · '+money(x.amount)+'\n'+fmtDate(x.date)):null,'',
+      "deleteRecord('deposit','"+x.id+"')"));
+  document.getElementById('ee-dep-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target), nc=custById(d.customerId);
+    var amount=num(d.amount); if(!nc||amount<=0){ toast('Enter customer and amount'); return; }
+    var oc=custById(x.customerId);
+    if(oc&&x.kind==='Bottle') oc.bottleDepositHeld=Math.max(0,(oc.bottleDepositHeld||0)-(x.amount||0));
+    if(x.method==='Cash') removeCashMatch('Deposit',x.amount,x.date,oc?oc.name:'');
+    x.customerId=nc.id; x.kind=d.kind; x.amount=amount; x.method=d.method;
+    x.date=d.date||x.date; x.note=d.note||'';
+    if(x.kind==='Bottle') nc.bottleDepositHeld=(nc.bottleDepositHeld||0)+amount;
+    if(x.method==='Cash') addCash(x.date,'in',amount,'Deposit',nc.name+' · '+x.kind);
+    logAudit('Edited','Deposit',nc.name+' · '+x.kind+' · '+money(amount));
+    save(); render(); closeSheet(); toast('Deposit updated');
+  });
+}
+function eeDepositPdf(id){
+  var x=(S.deposits||[]).find(function(r){return r.id===id;}); if(!x) return;
+  var c=custById(x.customerId);
+  eePdf('Deposit Receipt',[['Deposit received - '+x.kind,money(x.amount)]],
+    'Deposit Received',money(x.amount),'NahrAlFirdous-Deposit-'+x.date+'.pdf',
+    [['Customer',c?c.name:''],['For',x.kind],['Method',x.method||'Cash'],['Date',fmtDate(x.date)]]);
+}
+/* ---- 4 Charge ---- */
+function editCharge(id){
+  var x=(S.charges||[]).find(function(r){return r.id===id;});
+  if(!x){ toast('Entry not found'); return; }
+  var c=custById(x.customerId);
+  openSheet('<h2>Edit Charge</h2><div class="sub">'+esc(c?c.name:'')+'</div><form id="ee-chg-form">' +
+    field('Customer *','<select name="customerId" required>'+customerOptions(x.customerId)+'</select>') +
+    '<div class="field-row">' +
+    field('Charge Type','<select name="kind">'+eeOpts(['Lost Bottle','Damaged Bottle','Dispenser Damage','Dispenser Lost','Other'],x.kind)+'</select>') +
+    field('Amount (AED) *','<input name="amount" type="number" step="0.01" min="0" required value="'+(x.amount||0)+'" />') +
+    '</div>' +
+    field('Date','<input name="date" type="date" value="'+esc(x.date||todayStr())+'" />') +
+    field('Note','<input name="note" value="'+esc(x.note||'')+'" />') +
+    eeSaveCancel() +
+    eeActions("eeChargePdf('"+x.id+"')",
+      c&&c.phone?waLink(c.phone,S.settings.business+' — Charge\n'+c.name+'\n'+x.kind+' · '+money(x.amount)+'\n'+fmtDate(x.date)):null,'',
+      "deleteRecord('charge','"+x.id+"')"));
+  document.getElementById('ee-chg-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target), nc=custById(d.customerId);
+    var amount=num(d.amount); if(!nc||amount<=0){ toast('Enter customer and amount'); return; }
+    var oc=custById(x.customerId);
+    if(oc){ oc.balance=(oc.balance||0)-(x.amount||0); snapBalance(oc); }
+    x.customerId=nc.id; x.kind=d.kind; x.amount=amount; x.date=d.date||x.date; x.note=d.note||'';
+    nc.balance=(nc.balance||0)+amount; snapBalance(nc);
+    logAudit('Edited','Charge',nc.name+' · '+x.kind+' · '+money(amount));
+    save(); render(); closeSheet(); toast('Charge updated · '+balanceText(nc));
+  });
+}
+function eeChargePdf(id){
+  var x=(S.charges||[]).find(function(r){return r.id===id;}); if(!x) return;
+  var c=custById(x.customerId);
+  eePdf('Charge Receipt',[[x.kind+(x.note?' - '+x.note:''),money(x.amount)]],
+    'Charge',money(x.amount),'NahrAlFirdous-Charge-'+x.date+'.pdf',
+    [['Customer',c?c.name:''],['Type',x.kind],['Date',fmtDate(x.date)]]);
+}
+/* ---- 5 Cash In / Opening Cash (manual cash entries) ---- */
+function eeCashAuto(cat){
+  return /^(Sale|Collection|Coupon Sale|Supplier Payment|Bottle Deposit|Bottle Charge|Deposit Refund|Dispenser Deposit|Dispenser Deposit Refund|Dispenser Service|Deposit)$/.test(String(cat||''))
+    || /^Expense:/.test(String(cat||''));
+}
+function editCashEntry(id){
+  var m=(S.cashMoves||[]).find(function(r){return r.id===id;});
+  if(!m){ toast('Entry not found'); return; }
+  if(eeCashAuto(m.category)){ deleteCashEntry(id); return; }
+  openSheet('<h2>Edit Cash Entry</h2><div class="sub">'+esc(m.category||'')+' · '+fmtDate(m.date)+'</div>' +
+    '<form id="ee-cash-form">' +
+    '<div class="field-row">' +
+    field('Amount (AED) *','<input name="amount" type="number" step="0.01" min="0" required value="'+(m.amount||0)+'" />') +
+    field('Date','<input name="date" type="date" value="'+esc(m.date||todayStr())+'" />') +
+    '</div><div class="field-row">' +
+    field('Type','<select name="dir"><option value="in"'+(m.dir==='in'?' selected':'')+'>Cash In</option>' +
+      '<option value="out"'+(m.dir==='out'?' selected':'')+'>Cash Out</option></select>') +
+    field('Category','<input name="category" value="'+esc(m.category||'')+'" />') +
+    '</div>' +
+    field('Notes','<input name="notes" value="'+esc(m.notes||'')+'" />') +
+    eeSaveCancel() +
+    eeActions("eeCashPdf('"+m.id+"')",null,'',"deleteCashEntry('"+m.id+"')"));
+  document.getElementById('ee-cash-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target), amount=num(d.amount);
+    if(amount<=0){ toast('Enter amount'); return; }
+    m.amount=Math.round(amount*100)/100; m.date=d.date||m.date;
+    m.dir=d.dir==='out'?'out':'in'; m.category=(d.category||'').trim()||m.category;
+    m.notes=d.notes||'';
+    logAudit('Edited','Cash entry',m.category+' · '+(m.dir==='in'?'+ ':'− ')+money(m.amount));
+    save(); render(); closeSheet(); toast('Cash entry updated · Cash in Hand '+money(cashInHand()));
+  });
+}
+function eeCashPdf(id){
+  var m=(S.cashMoves||[]).find(function(r){return r.id===id;}); if(!m) return;
+  eePdf('Cash Entry Receipt',[[m.category+(m.notes?' - '+m.notes:''),(m.dir==='in'?'+ ':'− ')+money(m.amount)]],
+    'Cash in Hand',money(cashInHand()),'NahrAlFirdous-Cash-'+m.date+'.pdf',
+    [['Category',m.category||''],['Date',fmtDate(m.date)]]);
+}
+/* ---- 6 Stock Load / Adjust (+ stock documents) ---- */
+function editStockMove(id){
+  var m=(S.stockMoves||[]).find(function(r){return r.id===id;});
+  if(!m){ toast('Entry not found'); return; }
+  if(['loading','unloading','receive','transfer'].indexOf(m.type)>=0){
+    var doc=(S.stockLoads||[]).find(function(d){
+      return d.kind===m.type&&d.date===m.date&&(m.notes||'').indexOf(d.docNo)===0; });
+    if(doc){ editStockLoad(doc.id); return; }
+  }
+  openSheet('<h2>Edit Stock Entry</h2><div class="sub">'+esc(m.type)+' · '+fmtDate(m.date)+'</div>' +
+    '<form id="ee-stock-form">' +
+    '<div class="field-row">' +
+    field('Full Bottles','<input name="full" type="number" step="1" value="'+(m.full||0)+'" />') +
+    field('Empty Bottles','<input name="empty" type="number" step="1" value="'+(m.empty||0)+'" />') +
+    '</div><div class="field-row">' +
+    field('Damaged Bottles','<input name="damaged" type="number" step="1" value="'+(m.damaged||0)+'" />') +
+    field('Date','<input name="date" type="date" value="'+esc(m.date||todayStr())+'" />') +
+    '</div>' +
+    field('Vehicle','<input name="vehicle" value="'+esc(m.vehicle||'')+'" />') +
+    field('Notes','<input name="notes" value="'+esc(m.notes||'')+'" />') +
+    eeSaveCancel() +
+    eeActions("eeStockPdf('"+m.id+"')",null,'',"deleteStockMove('"+m.id+"')"));
+  document.getElementById('ee-stock-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    var full=num(d.full), empty=num(d.empty), damaged=num(d.damaged);
+    /* delta sirf — baad wali entries ka stock kharab nahi hoga */
+    var sign=m.type==='unload'?-1:1;
+    if(m.type==='load'||m.type==='unload'||m.type==='adjust'){
+      S.stock.full+=sign*(full-(m.full||0));
+      S.stock.empty+=sign*(empty-(m.empty||0));
+      S.stock.damaged+=sign*(damaged-(m.damaged||0));
+    }
+    m.full=full; m.empty=empty; m.damaged=damaged; m.date=d.date||m.date;
+    m.vehicle=d.vehicle||''; m.notes=d.notes||'';
+    logAudit('Edited','Stock entry',m.type+' · Full '+full+' · Empty '+empty);
+    save(); render(); closeSheet();
+    toast('Stock entry updated · Full '+S.stock.full+' · Empty '+S.stock.empty);
+  });
+}
+function eeStockPdf(id){
+  var m=(S.stockMoves||[]).find(function(r){return r.id===id;}); if(!m) return;
+  genericPdf('Stock Entry Receipt',['Item','Quantity'],[3,1.2],['left','right'],
+    [['Full bottles',m.full||0],['Empty bottles',m.empty||0],['Damaged bottles',m.damaged||0],
+     ['Stock now - Full',S.stock.full],['Stock now - Empty',S.stock.empty]],
+    [['Full Stock Now',String(S.stock.full)]],'NahrAlFirdous-Stock-'+m.date+'.pdf','download',
+    [['Type',m.type],['Date',fmtDate(m.date)],['Vehicle',m.vehicle||'-']]);
+}
+function editStockLoad(id){
+  var doc=(S.stockLoads||[]).find(function(r){return r.id===id;});
+  if(!doc){ toast('Entry not found'); return; }
+  openSheet('<h2>Edit Stock Document</h2><div class="sub">'+esc(doc.docNo)+' · '+esc(doc.kind)+
+    ' · '+esc(doc.status)+'</div><form id="ee-load-form">' +
+    '<div class="field-row">' +
+    field('Full Bottles','<input name="fullQty" type="number" step="1" min="0" value="'+(doc.fullQty||0)+'" />') +
+    field('Empty Bottles','<input name="emptyQty" type="number" step="1" min="0" value="'+(doc.emptyQty||0)+'" />') +
+    '</div><div class="field-row">' +
+    field('Damaged','<input name="damagedQty" type="number" step="1" min="0" value="'+(doc.damagedQty||0)+'" />') +
+    field('Other Company','<input name="otherQty" type="number" step="1" min="0" value="'+(doc.otherQty||0)+'" />') +
+    '</div><div class="field-row">' +
+    field('Date','<input name="date" type="date" value="'+esc(doc.date||todayStr())+'" />') +
+    field('Vehicle','<select name="vehicle">'+nameOptions(vehicleNames(),doc.vehicle||'','Select vehicle')+'</select>') +
+    '</div><div class="field-row">' +
+    field('Salesman / Driver','<select name="salesman">'+nameOptions(staffNames(),doc.salesman||'','Select salesman')+'</select>') +
+    field('Area / Route','<select name="beat">'+nameOptions(beatNames(),doc.beat||'','Select area')+'</select>') +
+    '</div><div class="field-row">' +
+    field('From','<input name="fromName" value="'+esc(doc.fromName||'')+'" />') +
+    field('To','<input name="toName" value="'+esc(doc.toName||'')+'" />') +
+    '</div>' +
+    field('Notes','<input name="narration" value="'+esc(doc.narration||'')+'" />') +
+    eeSaveCancel() +
+    eeActions("stockLoadPdf('"+doc.id+"','download')",null,'',"deleteRecord('stockLoad','"+doc.id+"')"));
+  document.getElementById('ee-load-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    var old={fullQty:doc.fullQty||0,emptyQty:doc.emptyQty||0,damagedQty:doc.damagedQty||0,
+      date:doc.date,docNo:doc.docNo,kind:doc.kind};
+    doc.fullQty=num(d.fullQty); doc.emptyQty=num(d.emptyQty);
+    doc.damagedQty=num(d.damagedQty); doc.otherQty=num(d.otherQty);
+    doc.date=d.date||doc.date; doc.vehicle=d.vehicle||''; doc.salesman=d.salesman||'';
+    doc.beat=d.beat||''; doc.fromName=d.fromName||''; doc.toName=d.toName||'';
+    doc.narration=d.narration||'';
+    if(doc.status==='approved'){
+      var sign=doc.kind==='unloading'?-1:1;
+      S.stock.full+=sign*(doc.fullQty-old.fullQty);
+      S.stock.empty+=sign*(doc.emptyQty-old.emptyQty);
+      S.stock.damaged+=sign*(doc.damagedQty-old.damagedQty);
+      var mv=(S.stockMoves||[]).find(function(m){
+        return m.type===old.kind&&m.date===old.date&&(m.notes||'').indexOf(old.docNo)===0; });
+      if(mv){
+        mv.full=doc.fullQty; mv.empty=doc.emptyQty; mv.damaged=doc.damagedQty;
+        mv.date=doc.date; mv.vehicle=doc.vehicle;
+        mv.notes=doc.docNo+(doc.narration?' · '+doc.narration:'');
+      }
+    }
+    logAudit('Edited','Stock document',doc.docNo+' · '+doc.kind+' · Full '+doc.fullQty);
+    save(); render(); closeSheet();
+    toast('Stock document updated · Full '+S.stock.full+' · Empty '+S.stock.empty);
+  });
+}
+/* ---- 7 Driver Cash Reconcile ---- */
+function editReconcile(id){
+  var x=(S.reconciliations||[]).find(function(r){return r.id===id;});
+  if(!x){ toast('Entry not found'); return; }
+  openSheet('<h2>Edit Reconcile</h2><div class="sub">'+esc(x.driver)+' · '+fmtDate(x.date)+'</div>' +
+    '<form id="ee-rec-form">' +
+    field('Driver / Salesman','<select name="driver">'+nameOptions(staffNames(),x.driver,'Select driver')+'</select>') +
+    '<div class="field-row">' +
+    field('Date','<input name="date" type="date" value="'+esc(x.date||todayStr())+'" />') +
+    field('Cash Handed In (AED) *','<input name="actualCash" type="number" step="0.01" min="0" required value="'+(x.actualCash||0)+'" />') +
+    '</div>' +
+    field('Note','<input name="note" value="'+esc(x.note||'')+'" />') +
+    eeSaveCancel() +
+    eeActions("eeRecPdf('"+x.id+"')",null,'',"deleteRecord('reconciliation','"+x.id+"')"));
+  document.getElementById('ee-rec-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    if(!d.driver){ toast('Select a driver'); return; }
+    var actual=Math.round(num(d.actualCash)*100)/100;
+    var expected=driverCollected(d.date||x.date,d.driver);
+    x.driver=d.driver; x.date=d.date||x.date; x.actualCash=actual;
+    x.expectedCash=expected; x.difference=Math.round((actual-expected)*100)/100;
+    x.note=d.note||'';
+    logAudit('Edited','Driver cash',x.driver+' · collected '+money(expected)+
+      ' · handed '+money(actual)+' · diff '+money(x.difference));
+    save(); render(); closeSheet(); toast('Reconcile updated · Difference '+money(x.difference));
+  });
+}
+function eeRecPdf(id){
+  var x=(S.reconciliations||[]).find(function(r){return r.id===id;}); if(!x) return;
+  eePdf('Driver Cash Reconcile',
+    [['Cash collected',money(x.expectedCash||0)],['Cash handed over',money(x.actualCash||0)]],
+    'Difference',money(x.difference||0),'NahrAlFirdous-DriverCash-'+x.date+'.pdf',
+    [['Driver',x.driver],['Date',fmtDate(x.date)]]);
+}
+/* ---- 8 Dispenser Return / Service ---- */
+function editDispenserReturn(id){
+  var disp=(S.dispensers||[]).find(function(r){return r.id===id;});
+  if(!disp||disp.status!=='returned'){ toast('Return entry not found'); return; }
+  var c=custById(disp.customerId);
+  openSheet('<h2>Edit Dispenser Return</h2><div class="sub">'+esc(c?c.name:'')+' · '+esc(disp.type)+
+    (disp.serial?' · '+esc(disp.serial):'')+' · Deposit '+money(disp.deposit||0)+'</div>' +
+    '<form id="ee-dret-form">' +
+    '<div class="field-row">' +
+    field('Condition','<select name="condition">'+eeOpts(['Good','Damaged','Lost','Needs Service'],disp.returnCondition||'Good')+'</select>') +
+    field('Date','<input name="date" type="date" value="'+esc(disp.returnDate||todayStr())+'" />') +
+    '</div><div class="field-row">' +
+    field('Damage / Loss Charge (AED)','<input name="charge" type="number" step="0.01" min="0" value="'+(disp.charge||0)+'" />') +
+    field('Deposit Refund (AED)','<input name="refund" type="number" step="0.01" min="0" value="'+(disp.refund||0)+'" />') +
+    '</div>' +
+    eeSaveCancel() +
+    eeActions("eeDispRetPdf('"+disp.id+"')",
+      c&&c.phone?waLink(c.phone,S.settings.business+' — Dispenser Return\n'+c.name+'\n'+disp.type+' · Refund '+money(disp.refund||0)+'\n'+fmtDate(disp.returnDate)):null,'',
+      "deleteRecord('dispenserReturn','"+disp.id+"')"));
+  document.getElementById('ee-dret-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    var charge=num(d.charge), refund=num(d.refund), deposit=disp.deposit||0;
+    if(charge<0||refund<0){ toast('Invalid amount'); return; }
+    if(refund>deposit){ toast('Refund cannot be more than the deposit ('+money(deposit)+')'); return; }
+    /* purana return effect wapas */
+    if(c&&(disp.balanceAdded||0)>0){
+      c.balance=(c.balance||0)-disp.balanceAdded; snapBalance(c);
+      var ci=(S.charges||[]).findIndex(function(x){
+        return x.customerId===disp.customerId&&
+          Math.abs((x.amount||0)-disp.balanceAdded)<0.005&&
+          /^Dispenser (Lost|Damage)$/.test(x.kind||''); });
+      if(ci>=0) S.charges.splice(ci,1);
+    }
+    if(disp.refund) removeCashMatch('Dispenser Deposit Refund',disp.refund,disp.returnDate,c?c.name:'');
+    var date=d.date||disp.returnDate||todayStr();
+    var extra=Math.max(0,Math.round((charge-(deposit-refund))*100)/100);
+    disp.returnDate=date; disp.returnCondition=d.condition;
+    disp.charge=charge; disp.refund=refund; disp.balanceAdded=extra;
+    if(refund) addCash(date,'out',refund,'Dispenser Deposit Refund',c?c.name:'');
+    if(extra&&c){
+      c.balance=(c.balance||0)+extra; snapBalance(c);
+      S.charges.push({id:uid(),customerId:c.id,
+        kind:d.condition==='Lost'?'Dispenser Lost':'Dispenser Damage',
+        amount:extra,date:date,note:disp.type+(disp.serial?' '+disp.serial:'')});
+    }
+    logAudit('Edited','Dispenser return',(c?c.name:'')+' · '+disp.type+
+      ' · Charge '+money(charge)+' · Refund '+money(refund));
+    save(); render(); closeSheet(); toast('Dispenser return updated');
+  });
+}
+function eeDispRetPdf(id){
+  var disp=(S.dispensers||[]).find(function(r){return r.id===id;}); if(!disp) return;
+  var c=custById(disp.customerId);
+  eePdf('Dispenser Return Receipt',
+    [['Deposit held',money(disp.deposit||0)],['Damage / lost charge',money(disp.charge||0)],
+     ['Deposit refund',money(disp.refund||0)],['Added to balance',money(disp.balanceAdded||0)]],
+    'Refund Paid',money(disp.refund||0),'NahrAlFirdous-DispenserReturn-'+(disp.returnDate||todayStr())+'.pdf',
+    [['Customer',c?c.name:''],['Type',disp.type],['Serial',disp.serial||'-'],
+     ['Condition',disp.returnCondition||''],['Date',fmtDate(disp.returnDate)]]);
+}
+function editDispenserService(id){
+  var x=(S.dispenserServices||[]).find(function(r){return r.id===id;});
+  if(!x){ toast('Entry not found'); return; }
+  var c=custById(x.customerId);
+  openSheet('<h2>Edit Dispenser Service</h2><div class="sub">'+esc(c?c.name:'')+'</div>' +
+    '<form id="ee-dsvc-form">' +
+    field('Customer *','<select name="customerId" required>'+customerOptions(x.customerId)+'</select>') +
+    '<div class="field-row">' +
+    field('Service Type','<select name="serviceType">'+eeOpts(['Cleaning','Filter Change','Repair','Other'],x.serviceType)+'</select>') +
+    field('Serial Number','<input name="serial" value="'+esc(x.serial||'')+'" />') +
+    '</div><div class="field-row">' +
+    field('Service Date','<input name="serviceDate" type="date" value="'+esc(x.serviceDate||todayStr())+'" />') +
+    field('Next Service Due','<input name="nextServiceDate" type="date" value="'+esc(x.nextServiceDate||'')+'" />') +
+    '</div><div class="field-row">' +
+    field('Charges (AED)','<input name="charges" type="number" step="0.01" min="0" value="'+(x.charges||0)+'" />') +
+    field('Paid Now (AED)','<input name="paidAmount" type="number" step="0.01" min="0" value="'+(x.paidAmount||0)+'" />') +
+    '</div><div class="field-row">' +
+    field('Payment Method','<select name="method">'+eeOpts(['Cash','Bank Transfer','Card','Cheque'],x.method||'Cash')+'</select>') +
+    field('Technician / Salesman','<select name="staff">'+nameOptions(staffNames(),x.staff||'','Select staff')+'</select>') +
+    '</div>' +
+    field('Remarks','<input name="remarks" value="'+esc(x.remarks||'')+'" />') +
+    eeSaveCancel() +
+    eeActions("dispenserServicePdf('"+x.id+"','download')",
+      c&&c.phone?waLink(c.phone,S.settings.business+' — Dispenser Service\n'+c.name+'\n'+x.serviceType+' · Charges '+money(x.charges||0)+' · Paid '+money(x.paidAmount||0)):null,'',
+      "deleteRecord('dispenserService','"+x.id+"')"));
+  document.getElementById('ee-dsvc-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target), nc=custById(d.customerId);
+    if(!nc){ toast('Select a customer'); return; }
+    var oc=custById(x.customerId);
+    if(oc){ oc.balance=(oc.balance||0)-(x.charges||0)+(x.paidAmount||0); snapBalance(oc); }
+    if(x.method==='Cash'&&x.paidAmount>0)
+      removeCashMatch('Dispenser Service',x.paidAmount,x.serviceDate,oc?oc.name:'');
+    x.customerId=nc.id; x.serviceType=d.serviceType; x.serial=d.serial||'';
+    x.serviceDate=d.serviceDate||x.serviceDate; x.nextServiceDate=d.nextServiceDate||'';
+    x.charges=num(d.charges); x.paidAmount=num(d.paidAmount); x.method=d.method;
+    x.staff=d.staff||''; x.remarks=d.remarks||'';
+    nc.balance=(nc.balance||0)+x.charges-x.paidAmount; snapBalance(nc);
+    if(x.paidAmount>0&&x.method==='Cash')
+      addCash(x.serviceDate,'in',x.paidAmount,'Dispenser Service',nc.name+' · '+x.serviceType);
+    logAudit('Edited','Dispenser service',nc.name+' · '+x.serviceType+
+      ' · Charges '+money(x.charges)+' · Paid '+money(x.paidAmount));
+    save(); render(); closeSheet(); toast('Service updated · '+balanceText(nc));
+  });
+}
+/* ---- 9 Skip ---- */
+function editSkip(id){
+  var x=(S.skips||[]).find(function(r){return r.id===id;});
+  if(!x){ toast('Entry not found'); return; }
+  var c=custById(x.customerId);
+  openSheet('<h2>Edit Skip Entry</h2><div class="sub">'+esc(c?c.name:'')+'</div><form id="ee-skip-form">' +
+    field('Customer *','<select name="customerId" required>'+customerOptions(x.customerId)+'</select>') +
+    '<div class="field-row">' +
+    field('Date','<input name="date" type="date" value="'+esc(x.date||todayStr())+'" />') +
+    field('Reason','<select name="reason">'+eeOpts(['Customer not available','Shop / office closed','Has enough stock','Will order later','Other'],x.reason)+'</select>') +
+    '</div>' +
+    eeSaveCancel() +
+    eeActions("eeSkipPdf('"+x.id+"')",
+      c&&c.phone?waLink(c.phone,'Hello '+c.name+', this is '+S.settings.business+' Drinking Water. We missed your delivery on '+fmtDate(x.date)+'.'):null,'',
+      "deleteRecord('skip','"+x.id+"')"));
+  document.getElementById('ee-skip-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target), nc=custById(d.customerId);
+    if(!nc){ toast('Select a customer'); return; }
+    x.customerId=nc.id; x.date=d.date||x.date; x.reason=d.reason;
+    logAudit('Edited','Skip',nc.name+' · '+x.reason+' · '+fmtDate(x.date));
+    save(); render(); closeSheet(); toast('Skip entry updated');
+  });
+}
+function eeSkipPdf(id){
+  var x=(S.skips||[]).find(function(r){return r.id===id;}); if(!x) return;
+  var c=custById(x.customerId);
+  eePdf('Skip Entry',[[(c?c.name:'Customer')+' · '+(x.reason||''),fmtDate(x.date)]],
+    'Date',fmtDate(x.date),'NahrAlFirdous-Skip-'+x.date+'.pdf',
+    [['Customer',c?c.name:''],['Reason',x.reason||''],['Date',fmtDate(x.date)]]);
+}
+/* ---- 10 Invoice Record ---- */
+function editInvoice(id){
+  var inv=(S.invoices||[]).find(function(r){return r.id===id;});
+  if(!inv){ toast('Entry not found'); return; }
+  var c=custById(inv.customerId);
+  openSheet('<h2>Edit Invoice '+esc(inv.number)+'</h2><div class="sub">'+esc(c?c.name:'')+
+    ' · Total '+money(inv.total)+' · '+esc(inv.status)+'</div><form id="ee-inv-form">' +
+    field('Customer *','<select name="customerId" required>'+customerOptions(inv.customerId)+'</select>') +
+    '<div class="field-row">' +
+    field('Period From','<input name="periodStart" type="date" value="'+esc(inv.periodStart||todayStr())+'" />') +
+    field('Period To','<input name="periodEnd" type="date" value="'+esc(inv.periodEnd||todayStr())+'" />') +
+    '</div><div class="field-row">' +
+    field('VAT %','<input name="vatRate" type="number" step="0.5" min="0" value="'+(inv.vatRate||0)+'" />') +
+    field('Due Date','<input name="dueDate" type="date" value="'+esc(inv.dueDate||'')+'" />') +
+    '</div>' +
+    field('Status','<select name="status">'+eeOpts(['draft','sent','paid'],inv.status)+'</select>') +
+    field('Notes','<input name="notes" value="'+esc(inv.notes||'')+'" />') +
+    eeSaveCancel() +
+    eeActions("invoiceDocPdf('"+inv.id+"','download')",
+      c&&c.phone?waLink(c.phone,S.settings.business+' — Invoice '+inv.number+'\n'+c.name+'\nTotal: '+money(inv.total)):null,'',
+      "deleteRecord('invoice','"+inv.id+"')"));
+  document.getElementById('ee-inv-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target), nc=custById(d.customerId);
+    if(!nc){ toast('Select a customer'); return; }
+    var oc=custById(inv.customerId);
+    /* purani paid collection wapas, phir naya hisaab */
+    if(inv.status==='paid'){
+      var coll=(S.collections||[]).find(function(x){
+        return x.customerId===inv.customerId&&(x.notes||'')==='Invoice '+inv.number+' paid'; });
+      if(coll){
+        if(oc){ oc.balance=(oc.balance||0)+coll.amount; snapBalance(oc); }
+        if(coll.mode==='Cash') removeCashMatch('Collection',coll.amount,coll.date,oc?oc.name:'');
+        S.collections=S.collections.filter(function(x){return x.id!==coll.id;});
+      }
+    }
+    var sales=S.sales.filter(function(s){
+      return s.customerId===nc.id&&inRange(s.date,d.periodStart,d.periodEnd); });
+    var subtotal=Math.round(sumBy(sales,function(s){return s.amount;})*100)/100;
+    var vat=Math.round(subtotal*num(d.vatRate))/100;
+    inv.customerId=nc.id; inv.periodStart=d.periodStart; inv.periodEnd=d.periodEnd;
+    inv.subtotal=subtotal; inv.vatRate=num(d.vatRate); inv.vatAmount=vat;
+    inv.total=Math.round((subtotal+vat)*100)/100;
+    inv.dueDate=d.dueDate||''; inv.notes=d.notes||'';
+    inv.bills=sales.length; inv.bottles=sumBy(sales,function(s){return s.qty;});
+    inv.status=d.status||'draft';
+    if(inv.status==='paid'){
+      var advPart=collectionAdvancePart(nc,inv.total);
+      S.collections.push({id:uid(),date:todayStr(),customerId:nc.id,amount:inv.total,mode:'Cash',
+        chequeNo:'',chequeDate:'',bank:'',notes:'Invoice '+inv.number+' paid',
+        advanceReceived:advPart,dueCleared:Math.round((inv.total-advPart)*100)/100,
+        collectedBy:'',createdBy:currentUser().email});
+      nc.balance=(nc.balance||0)-inv.total; snapBalance(nc);
+      addCash(todayStr(),'in',inv.total,'Collection',nc.name+' · '+inv.number);
+    }
+    logAudit('Edited','Invoice',inv.number+' · '+nc.name+' · '+money(inv.total)+' · '+inv.status);
+    save(); render(); closeSheet(); toast('Invoice updated · '+money(inv.total));
+  });
 }
 function deleteRecord(kind,id){
   if(kind==='coupon'){ deleteCouponEntry(id); return; }
@@ -29290,9 +29813,7 @@ function serviceHtml(){
         '<div class="meta">Serviced '+fmtDate(x.serviceDate)+(x.serial?' · S/N '+esc(x.serial):'')+
         (x.nextServiceDate?' · Next due <b style="color:'+(overdue?'var(--red)':'var(--green)')+'">'+fmtDate(x.nextServiceDate)+(overdue?' (overdue)':'')+'</b>':'')+'</div>' +
         '<div class="meta">Charges '+money(x.charges||0)+' · Paid '+money(x.paidAmount||0)+' · '+esc(x.method||'Cash')+(x.remarks?' · '+esc(x.remarks):'')+'</div></div></div>' +
-        '<div class="actions"><button class="btn magenta small" onclick="dispenserServicePdf(\''+x.id+'\',\'download\')">PDF</button>' +
-        '<button class="btn blue small" onclick="dispenserServicePdf(\''+x.id+'\',\'share\')">Share PDF</button>' +
-        '<button class="btn danger small" onclick="deleteRecord(\'dispenserService\',\''+x.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
+        '<div class="actions"><button class="btn ghost small" onclick="editDispenserService(\''+x.id+'\')">\u270e Edit</button></div></div>';
     }).join(''):'<div class="empty"><div class="big">No dispenser service records yet</div><button class="btn magenta" onclick="dispenserServiceForm()">+ Dispenser Service</button></div>');
 }
 function setServiceStatus(id,status){
@@ -29521,12 +30042,10 @@ function accountsHtml(){
         '<div class="meta">'+fmtDate(inv.periodStart)+' to '+fmtDate(inv.periodEnd)+' · Subtotal '+money(inv.subtotal)+' · VAT '+money(inv.vatAmount)+
         (inv.dueDate?' · Due '+fmtDate(inv.dueDate):'')+'</div></div>' +
         '<div class="bal '+(inv.status==='paid'?'ok':'')+'">'+money(inv.total)+'<div class="small">'+esc(inv.status)+'</div></div></div>' +
-        '<div class="actions"><button class="btn magenta small" onclick="invoiceDocPdf(\''+inv.id+'\',\'download\')">PDF</button>' +
-        '<button class="btn blue small" onclick="invoiceDocPdf(\''+inv.id+'\',\'share\')">Share PDF</button>' +
-        (c&&c.phone?'<a class="btn wa small" target="_blank" rel="noopener" href="'+waLink(c.phone,S.settings.business+' — Invoice '+inv.number+'\n'+c.name+'\nPeriod: '+fmtDate(inv.periodStart)+' to '+fmtDate(inv.periodEnd)+'\nTotal: '+money(inv.total)+(inv.dueDate?'\nDue: '+fmtDate(inv.dueDate):'')+'\nThank you!')+'">WhatsApp</a>':'') +
+        '<div class="actions"><button class="btn ghost small" onclick="editInvoice(\''+inv.id+'\')">\u270e Edit</button>' +
         (inv.status==='draft'?'<button class="btn ghost small" onclick="setInvoiceStatus(\''+inv.id+'\',\'sent\')">Mark Sent</button>':'') +
         (inv.status!=='paid'?'<button class="btn sale small" style="flex:none" onclick="setInvoiceStatus(\''+inv.id+'\',\'paid\')">Mark Paid</button>':'') +
-        '<button class="btn danger small" onclick="deleteRecord(\'invoice\',\''+inv.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>';
+        ''+'</div></div>';
     }).join(''):'<div class="empty"><div class="big">No invoices in this period</div><button class="btn magenta" onclick="generateInvoiceForm()">Generate Invoice</button></div>') +
     '<div class="section-title">Deposits &amp; Charges \u00b7 '+esc(r.label)+'</div>' +
     '<div class="actions" style="margin-bottom:9px"><button class="btn ghost" onclick="depositForm()">Record Deposit</button>' +
@@ -29536,12 +30055,12 @@ function accountsHtml(){
           return '<div class="list-row"><div class="head"><div><div class="title">Deposit · '+esc(c?c.name:'')+'</div>' +
             '<div class="meta">'+fmtDate(d.date)+' · '+esc(d.kind)+' · '+esc(d.method)+(d.note?' · '+esc(d.note):'')+'</div></div>' +
             '<div class="bal ok">'+money(d.amount)+'</div></div>' +
-            '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'deposit\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>'; }).join('') +
+            '<div class="actions"><button class="btn ghost small" onclick="editDeposit(\''+d.id+'\')">\u270e Edit</button></div></div>'; }).join('') +
         chgList.slice().reverse().map(function(d){ var c=custById(d.customerId);
           return '<div class="list-row"><div class="head"><div><div class="title">Charge · '+esc(c?c.name:'')+'</div>' +
             '<div class="meta">'+fmtDate(d.date)+' · '+esc(d.kind)+(d.note?' · '+esc(d.note):'')+'</div></div>' +
             '<div class="bal">'+money(d.amount)+'</div></div>' +
-            '<div class="actions"><button class="btn danger cp-del" onclick="deleteRecord(\'charge\',\''+d.id+'\')">'+icon('trash')+'Delete Entry</button></div></div>'; }).join('')
+            '<div class="actions"><button class="btn ghost small" onclick="editCharge(\''+d.id+'\')">\u270e Edit</button></div></div>'; }).join('')
       :'<div class="empty"><div class="big">No deposits or charges in this period</div><button class="btn magenta" onclick="depositForm()">Record Deposit</button><button class="btn ghost" onclick="chargeForm()">Record Charge</button></div>');
 }
 function generateInvoiceForm(customerId){
