@@ -9306,6 +9306,11 @@ html[data-theme="dark"] .cl3-active{background:#1E453C;color:#7BE495}
 html[data-theme="dark"] .cl3-actrow{background:#10251E}
 html[data-theme="dark"] .cl3-item + .cl3-item{border-top-color:#1C3A30}
 html[data-theme="dark"] .cl3-act.skip{background:#2A2110;color:#F0D9A8;border-color:#8A6A3B}
+
+/* 21dec7-full-digit: amount kabhi dots mein na kate, pora digit dikhe */
+.srep-kpi .v{overflow:visible;text-overflow:clip;letter-spacing:-.03em}
+.srep-kpi .v small{font-size:9px}
+.fit-num{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
 </style>
 </head>
 <body>
@@ -31049,6 +31054,49 @@ handleAuthHash();
 fetchLogo(); /* Keep the logo ready for PDFs so taps never wait */
 render();
 maybeAutoFaceId(); /* Enrolled phones scan Face ID by themselves on open */
+</script>
+
+<script>
+/* 21dec7-full-digit: jahan amount/number dots se kat raha ho, font auto chota karke pora digit fit karo */
+(function(){
+  var busy=false,timer=null;
+  function isNum(t){return /[0-9]/.test(t)&&(/AED/.test(t)||/^[\s\-\+0-9.,%\/·:x×()]+$/.test(t)||/(bottles|dispensers|due|left|records|active|customers|coupons)/i.test(t));}
+  function fit(){
+    if(busy)return; busy=true;
+    try{
+      var els=document.querySelectorAll('body *');
+      for(var i=0;i<els.length;i++){
+        var el=els[i];
+        if(!el.children||el.children.length>2)continue;
+        var t=(el.textContent||'').trim();
+        if(!t||t.length>42||!isNum(t))continue;
+        if(el.clientWidth===0)continue;
+        var cs=getComputedStyle(el);
+        if(cs.display==='none'||cs.visibility==='hidden')continue;
+        var trunc=(cs.textOverflow==='ellipsis'&&cs.overflowX==='hidden')||el.scrollWidth>el.clientWidth+1;
+        if(!trunc)continue;
+        if(el.scrollWidth<=el.clientWidth+1)continue;
+        el.classList.add('fit-num');
+        var size=parseFloat(cs.fontSize)||14;
+        var orig=el.getAttribute('data-fit-orig');
+        if(!orig){el.setAttribute('data-fit-orig',size);orig=size;}
+        size=parseFloat(orig);
+        el.style.fontSize=size+'px';
+        var guard=0;
+        while(el.scrollWidth>el.clientWidth+1&&size>8.5&&guard<40){
+          size-=0.5;guard++;
+          el.style.fontSize=size+'px';
+        }
+      }
+    }catch(e){}
+    busy=false;
+  }
+  function schedule(){clearTimeout(timer);timer=setTimeout(fit,60);}
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule);else schedule();
+  try{new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true,characterData:true});}catch(e){}
+  window.addEventListener('resize',schedule);
+  window.__fitFullDigits=fit;
+})();
 </script>
 </body>
 </html>
