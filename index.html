@@ -5086,7 +5086,11 @@ html[data-theme="dark"] .rcard-area-all .n small{color:#AEC9B4}
 .mrep-trend-meta .tot{font-size:13px;font-weight:700;color:#5F7064}
 .mrep-trend-meta .tot b{font-size:19px;color:#04382E;font-variant-numeric:tabular-nums;white-space:nowrap}
 .mrep-trend-meta .peak{font-size:11.5px;white-space:nowrap;font-weight:800;color:#9A7B1E;text-align:right;font-variant-numeric:tabular-nums}
-.mrep-trend .grid{stroke:#E7DCCF;stroke-width:1}
+/* 21dec8-graph2 Clean Bars: patli bars, peak gold, zero stub */
+.mrep-trend .grid{stroke:#E7DCCF;stroke-width:.7}
+.mrep-trend .bar.zero{fill:#DAD3C2}
+.mrep-trend .bar-val{font-size:10px;font-weight:800;fill:#04382E}
+.mrep-trend .bar-val-aed{font-size:6.5px;font-weight:700;fill:#8A7A52}
 .mrep-trend .bar{fill:#0E7A5F}
 .mrep-trend .bar.peak{fill:#C9A227}
 .mrep-trend .line{fill:none;stroke:#04382E;stroke-width:2.4;stroke-linejoin:round;stroke-linecap:round}
@@ -5101,6 +5105,8 @@ html[data-theme="dark"] .mrep-trend-meta .peak{color:var(--gold-light)}
 html[data-theme="dark"] .mrep-trend .grid{stroke:var(--line)}
 html[data-theme="dark"] .mrep-trend .bar{fill:#2FA36B}
 html[data-theme="dark"] .mrep-trend .bar.peak{fill:#E3C565}
+html[data-theme="dark"] .mrep-trend .bar.zero{fill:#3A4A44}
+html[data-theme="dark"] .mrep-trend .bar-val{fill:var(--ink)}
 html[data-theme="dark"] .mrep-trend .line{stroke:#BDEBD2}
 html[data-theme="dark"] .mrep-trend .dot{fill:#14332D}
 html[data-theme="dark"] .mrep-trend .peak-val{fill:var(--ink)}
@@ -5323,7 +5329,7 @@ html[data-theme="dark"] .pdet-card.ppb .s{color:#CFE8D2}
 .rd2-combo-head .t small{display:block;font-size:10px;font-weight:600;color:#5F7064;margin-top:1px}
 .rd2-combo-head .peak{flex:none;font-size:11px;font-weight:800;color:#9A7B1E;
   text-align:right;font-variant-numeric:tabular-nums;padding-top:2px}
-.rd2 .mrep-trend{height:86px}
+.rd2 .mrep-trend{height:108px}
 .rd2 .mrep-trend-info{margin-top:4px;padding:4px 8px;font-size:11px}
 .rd2-mix{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;
   border-top:1.5px dashed #E3C565;margin-top:7px;padding-top:5px}
@@ -22924,10 +22930,10 @@ function reportTrendSvg(trend){
   var buckets=trend.buckets||[];
   var max=Math.max.apply(null,buckets.map(function(b){return b.total;}).concat([0]));
   var slot=buckets.length?300/buckets.length:300;
-  var barW=Math.max(3,Math.min(26,slot*0.62));
+  var barW=Math.max(3,Math.min(14,slot*0.55));
   var pts=buckets.map(function(b,i){
     return {x:10+slot*(i+0.5),
-      y:116-(max>0?(Math.max(0,b.total)/max)*98:0),bucket:b};
+      y:116-(max>0?(Math.max(0,b.total)/max)*86:0),bucket:b};
   });
   var line=pts.map(function(p,i){return (i?'L':'M')+p.x.toFixed(1)+' '+p.y.toFixed(1);}).join(' ');
   var area=pts.length?line+' L'+pts[pts.length-1].x.toFixed(1)+' 116 L'+
@@ -22947,21 +22953,22 @@ function reportTrendSvg(trend){
     '</linearGradient></defs>' +
     '<path class="grid" d="M10 18H310M10 51H310M10 83H310M10 116H310" fill="none"></path>' +
     pts.map(function(p,i){
-      var h=p.bucket.total>0?Math.max(3,116-p.y):0;
-      return h?'<rect class="bar'+(i===peakIdx?' peak':'')+'" x="'+(p.x-barW/2).toFixed(1)+
+      if(!(p.bucket.total>0))
+        return '<rect class="bar zero" x="'+(p.x-barW/2).toFixed(1)+
+          '" y="112.5" width="'+barW.toFixed(1)+'" height="3.5" rx="1.7"></rect>';
+      var h=Math.max(4,116-p.y);
+      return '<rect class="bar'+(i===peakIdx?' peak':'')+'" x="'+(p.x-barW/2).toFixed(1)+
         '" y="'+(116-h).toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+h.toFixed(1)+
-        '" rx="'+Math.min(4,barW/2).toFixed(1)+'"></rect>':'';
+        '" rx="'+Math.min(5,barW/2).toFixed(1)+'"></rect>';
     }).join('') +
-    (area?'<path d="'+area+'" fill="url(#mrepTrendFill)"></path>':'') +
-    (line?'<path class="line" d="'+line+'"></path>':'') +
     pts.map(function(p){
-      return '<circle class="dot" cx="'+p.x.toFixed(1)+'" cy="'+p.y.toFixed(1)+
-        '" r="'+(buckets.length>20?'1.8':'2.4')+'"></circle>';
+      if(!(max>0&&p.bucket.total>=max*0.4)) return '';
+      var lx=Math.min(300,Math.max(20,p.x));
+      return '<text class="bar-val" x="'+lx.toFixed(1)+'" y="'+Math.max(11,p.y-13).toFixed(1)+
+        '" text-anchor="middle">'+esc(Math.round(p.bucket.total).toLocaleString('en-US'))+'</text>'+
+        '<text class="bar-val-aed" x="'+lx.toFixed(1)+'" y="'+Math.max(19,p.y-5).toFixed(1)+
+        '" text-anchor="middle">AED</text>';
     }).join('') +
-    (peakPt
-      ? '<text class="peak-val" x="'+labelX.toFixed(1)+'" y="'+labelY.toFixed(1)+
-        '" text-anchor="middle">'+esc(moneyShort(peakPt.bucket.total))+'</text>'
-      : '') +
     pts.map(function(p,i){
       return '<rect class="tap" x="'+(10+slot*i).toFixed(1)+'" y="0" width="'+
         slot.toFixed(1)+'" height="132" data-label="'+esc(p.bucket.peakLabel)+
