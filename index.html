@@ -23027,7 +23027,7 @@ function saleReportSummaryHtml(data,r){
     row(' strong','gold','Coupons Sold',
       'Cash '+money(m.couponsSoldCash).replace('AED ','')+' \u00b7 Credit '+money(m.couponsSoldCredit).replace('AED ',''),
       fmtCount(m.couponsSoldCount)+' \u00b7 '+money(m.couponsSoldTotal),'green') +
-    '<div class="srep-advance">Advance Used '+esc(money(m.advance))+'</div>' +
+    row(' strong','green','Advance Used','Customer advance used on bills',money(m.advance),'green') + /* 21dec7-advance-row */
     '<div class="srep-band"><span class="nm">Cash Remaining</span>' +
       '<span class="amt">'+esc(money(m.cashRemaining))+'</span></div>';
 }
