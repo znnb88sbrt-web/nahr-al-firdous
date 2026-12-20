@@ -2968,6 +2968,17 @@ tr:nth-child(even) td{background:#F7FAF9}
 .db-delivered{width:100%;margin:2px 0 10px;border-radius:18px;box-shadow:0 8px 20px rgba(4,61,43,.10)}
 .db-delivered .qa-ic{width:48px;height:48px;border-radius:15px}
 .db-delivered .qa-ic svg{width:36px;height:36px}
+/* 20dec7-cash-card: Dashboard par chota Cash Statement card,
+   tap par full statement sheet. Delivered Orders is ke neeche. */
+.db-cashcard{width:100%;margin:2px 0 8px;border-radius:18px;box-shadow:0 8px 20px rgba(4,61,43,.10)}
+.db-cashcard .qa-ic{width:48px;height:48px;border-radius:15px;flex:none}
+.db-cashcard .qa-ic svg{width:36px;height:36px}
+.db-cashcard .cs-vals{flex:none;text-align:right}
+.db-cashcard .cs-vals .k{display:block;font-size:9.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);line-height:1.25}
+.db-cashcard .cs-vals .v{display:block;font-size:14px;font-weight:800;color:var(--navy);line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+.db-cashcard .cs-vals .v.cash{color:#0A5C3F}
+html[data-theme="dark"] .db-cashcard .cs-vals .v{color:var(--ink)}
+html[data-theme="dark"] .db-cashcard .cs-vals .v.cash{color:#4CC46A}
 .smb-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
 .smb-actions .btn{width:100%}
 
@@ -15927,18 +15938,30 @@ function dashboardHtml(){
       '<span class="num">'+icon(ic)+num+'</span><span class="lbl">'+lbl+'</span></button>';
   }
   return '<div class="dash mdash">' + dashboardPremiumHtml(r,st) +
-    '<div class="mdash-sec-head"><span class="t">Full Cash Statement</span>' +
-      '<span class="s">'+esc(r.short)+' \u00b7 same formula</span></div>' +
-    /* ---- hisaab: Cash Statement, pura same format ---- */
-    '<div class="db-cashstmt"><div class="db-premium">' +
-    '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+home3dIcon('wallet',24)+'</span>' +
-      '<span class="p-tx"><span class="p-t">Cash Statement</span>' +
-      '<span class="p-s">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles delivered</span></span>' +
-      '<span class="p-act">' +
-      '<button type="button" class="d-link" onclick="dailyClosingPdf(\'download\')" aria-label="Cash Statement PDF, '+esc(r.short)+'">'+icon('pdf')+'PDF</button>' +
-      '<a class="d-link wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'" aria-label="Cash Statement on WhatsApp">'+icon('whatsapp')+'WhatsApp</a>' +
-      '</span></div>' +
-    cashStatementLedgerHtml(st,true) + '</div>' +
+    /* 20dec7-cash-card: Full Cash Statement Dashboard par bohat
+       jagah leta tha — ab chota card, tap par full sheet. */
+    '<div class="db-cashstmt">' +
+    '<button type="button" class="db-cs-link wide db-cashcard" onclick="showCashStatementSheet()" ' +
+      'aria-label="Cash Statement, '+esc(r.short)+', Total Sale '+money(st.statementTotalSaleValue)+', Cash in Hand '+money(st.statementCashInHand)+'. Tap to see full cash statement">' +
+      '<span class="qa-ic ic amber">'+home3dIcon('wallet',36)+'</span>' +
+      '<span style="flex:1;min-width:0"><span class="mt">Cash Statement</span>' +
+      '<span class="ms">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles \u00b7 Tap for full \u203a</span></span>' +
+      '<span class="cs-vals"><span class="k">Total Sale</span>' +
+      '<span class="v">'+money(st.statementTotalSaleValue)+'</span>' +
+      '<span class="k">Cash in Hand</span>' +
+      '<span class="v cash">'+money(st.statementCashInHand)+'</span></span>' +
+      '<span class="chev">\u203a</span></button>' +
+    (function(){
+      var todayList=deliveredOrdersSales('today');
+      var tb=sumBy(todayList,function(x){return num(x.qty);});
+      var tt=sumBy(todayList,function(x){return num(x.total);});
+      return '<button type="button" class="db-cs-link wide db-delivered" onclick="showDeliveredOrders(\'today\',true)" ' +
+        'aria-label="Delivered Orders today, '+todayList.length+' bills, '+tb+' bottles, '+money(tt)+'. Tap to see and edit bills">' +
+        '<span class="qa-ic ic amber">'+home3dIcon('truck',36)+'</span>' +
+        '<span style="flex:1;min-width:0"><span class="mt">Delivered Orders</span>' +
+        '<span class="ms">Today '+todayList.length+' bill'+(todayList.length===1?'':'s')+' \u00b7 '+tb+' bottles \u00b7 '+money(tt)+' \u00b7 Tap to edit \u203a</span></span>' +
+        '<span class="chev">\u203a</span></button>';
+    })() +
     '<div class="db-cs-links">' +
       '<button type="button" class="db-cs-link" onclick="go(\'credit\')" aria-label="Credit List, '+money(totalCredit())+' to collect">' +
         '<span class="qa-ic ic red">'+home3dIcon('card',32)+'</span>' +
@@ -15960,17 +15983,6 @@ function dashboardHtml(){
           '<span class="chev">\u203a</span></button>'
         : '') +
     '</div></div>' +
-    (function(){
-      var todayList=deliveredOrdersSales('today');
-      var tb=sumBy(todayList,function(x){return num(x.qty);});
-      var tt=sumBy(todayList,function(x){return num(x.total);});
-      return '<button type="button" class="db-cs-link wide db-delivered" onclick="showDeliveredOrders(\'today\',true)" ' +
-        'aria-label="Delivered Orders today, '+todayList.length+' bills, '+tb+' bottles, '+money(tt)+'. Tap to see and edit bills">' +
-        '<span class="qa-ic ic amber">'+home3dIcon('truck',36)+'</span>' +
-        '<span style="flex:1;min-width:0"><span class="mt">Delivered Orders</span>' +
-        '<span class="ms">Today '+todayList.length+' bill'+(todayList.length===1?'':'s')+' · '+tb+' bottles · '+money(tt)+' · Tap to edit ›</span></span>' +
-        '<span class="chev">\u203a</span></button>';
-    })() +
     /* ---- daily work tiles (Sell Bottles card removed from Dashboard) ---- */
     '<div class="db-work">' +
       '<div class="db-work-stack">' +
@@ -16143,6 +16155,23 @@ function clearDeliveredSearch(){
   var inp=document.getElementById('delivered-search');
   if(inp){ inp.value=''; inp.focus(); }
   deliveredSearchLive('');
+}
+/* 20dec7-cash-card: full Cash Statement sheet — wahi exact
+   lines/formula jo pehle Dashboard par tha, PDF/WhatsApp ke saath. */
+function showCashStatementSheet(){
+  var r=dateRange(), st=dailyClosingStats(r.from,r.to);
+  openSheet('<h2>Cash Statement</h2>' +
+    '<div class="sub">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles delivered \u00b7 same formula</div>' +
+    '<div class="db-premium" style="margin:8px 0 10px">' +
+    '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+home3dIcon('wallet',24)+'</span>' +
+      '<span class="p-tx"><span class="p-t">Cash Statement</span>' +
+      '<span class="p-s">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles delivered</span></span>' +
+      '<span class="p-act">' +
+      '<button type="button" class="d-link" onclick="dailyClosingPdf(\'download\')" aria-label="Cash Statement PDF, '+esc(r.short)+'">'+icon('pdf')+'PDF</button>' +
+      '<a class="d-link wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'" aria-label="Cash Statement on WhatsApp">'+icon('whatsapp')+'WhatsApp</a>' +
+      '</span></div>' +
+    cashStatementLedgerHtml(st,true) + '</div>' +
+    '<button type="button" class="btn ghost block" style="min-height:50px" onclick="closeSheet()">Close</button>');
 }
 function showDeliveredOrders(period,resetSearch){
   if(period) deliveredPeriod=period;
