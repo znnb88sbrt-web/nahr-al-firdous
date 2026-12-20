@@ -9969,7 +9969,7 @@ function deleteOldLoadingSheet(){
       '<div style="min-width:0"><b>'+esc(p.supplierName||'Company')+'</b>' +
       (isKeep?' <span style="background:#1E7A46;color:#fff;border-radius:999px;padding:1px 8px;font-size:11px;font-weight:700">KEEP</span>':'') +
       '<div class="small muted">'+fmtDate(p.date)+' · '+purchaseQtyText(p)+
-      ' · Rate '+money(p.unitCost)+'</div>' +
+      ' · Rate '+rateMoney(p.unitCost)+'</div>' +
       '<div class="small">Bill <b>'+money(p.total)+'</b> · Paid <b>'+money(paid)+
       '</b> · '+(due>0.005?'<span style="color:#B3261E;font-weight:700">Pending '+money(due)+'</span>'
         :'<span style="color:#1E7A46;font-weight:700">Clear</span>')+'</div></div>' +
@@ -10089,6 +10089,11 @@ function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){retu
 function num(x){ var n = parseFloat(x); return isNaN(n)?0:n; }
 function money(x){ return 'AED ' + num(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function moneyShort(x){ return money(x); } /* 21dec9-exact-graph: amount exact, no round */
+/* 21dec10-exact-all: entered rate exact (4 decimal tak), qty exact,
+   percent 1 decimal — koi round/truncate/average entry par nahi */
+function rateMoney(x){ return 'AED ' + (Math.round(num(x)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}); }
+function exactQty(x){ return (Math.round(num(x)*10000)/10000).toLocaleString('en-US',{maximumFractionDigits:4}); }
+function exactPct(part,total){ return total>0.005?(part/total*100).toFixed(1)+'%':'0.0%'; }
 function custById(id){ return S.customers.find(function(c){return c.id===id;}); }
 function waNumber(phone){
   var d = String(phone||'').replace(/\D/g,'');
@@ -10848,7 +10853,7 @@ function customerCouponEntriesPdf(customerId,mode){
   var c=custById(customerId); if(!c) return;
   var rows=(S.couponSales||[]).filter(function(x){return x.customerId===customerId;})
     .sort(function(a,b){return a.date<b.date?1:-1;})
-    .map(function(x){return [fmtDate(x.date),fmtCount(num(x.paidQty)+num(x.freeQty)),x.paidQty+(x.freeQty?' + '+x.freeQty+' free':''),money(x.rate),esc(x.payMode||'Cash'),money(x.total)];});
+    .map(function(x){return [fmtDate(x.date),fmtCount(num(x.paidQty)+num(x.freeQty)),x.paidQty+(x.freeQty?' + '+x.freeQty+' free':''),rateMoney(x.rate),esc(x.payMode||'Cash'),money(x.total)];});
   genericPdf('Coupon Entries - '+c.name,['Date','Coupons','Paid + Free','Rate','Mode','Amount'],
     [1.2,1,1.4,1,1,1.2],['left','right','left','right','left','right'],rows,
     [['Coupons Remaining',String(c.couponsRemaining||0)]],
@@ -13138,8 +13143,8 @@ function profitBoxHtml(st,title){
 var ggReturn=null, ggEntryStore=[], ggWatching=false;
 function ggN(x){ return num(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
 function ggM(x){ return 'AED '+ggN(x); }
-function ggQty(x){ var n=Math.round(num(x)*10)/10; return (n%1===0)?String(n):n.toFixed(1); }
-function ggPct(part,total){ return total>0.005?Math.round(part/total*100)+'%':'0%'; }
+function ggQty(x){ return exactQty(x); } /* 21dec10-exact-all */
+function ggPct(part,total){ return exactPct(part,total); } /* 21dec10-exact-all */
 function ggSaleParts(s){
   var total=Math.max(0,num(s.total)), paid=Math.min(Math.max(0,num(s.paid)),total);
   var mode=s.payMode||'Cash';
@@ -13275,7 +13280,7 @@ function ggReportData(from,to){
       var s=(S.sales||[]).find(function(x){return x.id===id;});
       if(!s) return null;
       return {kind:'sale',id:id,label:'Bill #'+s.no+' · '+fmtDate(s.date),
-        sub:s.qty+' bottles @ '+money(s.rate)+' · Empty '+num(s.emptyReturned)+' · '+(s.payMode==='FOC'?'FREE · AED 0 · FOC':money(s.total)+' · '+(s.payMode||'Cash'))+
+        sub:s.qty+' bottles @ '+rateMoney(s.rate)+' · Empty '+num(s.emptyReturned)+' · '+(s.payMode==='FOC'?'FREE · AED 0 · FOC':money(s.total)+' · '+(s.payMode||'Cash'))+
           (num(s.couponUsed)>0?' · '+s.couponUsed+' coupons used':'')+
           (num(s.balanceDue)>0.005?' · Credit '+money(s.balanceDue):'')+
           (num(s.advanceUsed)>0.005?' · Advance used '+money(s.advanceUsed):'')};
@@ -13415,10 +13420,10 @@ function ggDailyPages(d,word){
     ['Customer','Del.','Empty','Rate','Amount'],[2.2,0.7,0.8,0.8,1.1],
     ['left','right','right','right','right'],
     d.cashRateRows.length?d.cashRateRows.map(function(a){
-      return [a.name,ggQty(a.del),ggQty(a.empty),ggN(a.rate),ggN(a.amount)];
+      return [a.name,ggQty(a.del),ggQty(a.empty),(Math.round(num(a.rate)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),ggN(a.amount)];
     }):[ggEmptyRow(5,'No cash sales')],
     ['Total Cash',ggQty(cashDel),ggQty(cashEmpty),'—','AED '+ggN(cashAmt)],
-    d.cashRateRows.map(function(a){return {label:a.name+' @ '+ggN(a.rate),entries:d.saleEntries(a.ids)};}));
+    d.cashRateRows.map(function(a){return {label:a.name+' @ '+(Math.round(num(a.rate)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),entries:d.saleEntries(a.ids)};}));
   var cpnDel=sumBy(d.couponRateRows,function(a){return a.del;});
   var cpnEmpty=sumBy(d.couponRateRows,function(a){return a.empty;});
   var cpnBefore=0,cpnRemain=0,cpnRemainVal=0,cpnRemainUnknown=false,cpnSeen={};
@@ -13437,7 +13442,7 @@ function ggDailyPages(d,word){
       if(multi&&remain>0) cpnRemainUnknown=true; else cpnRemainVal+=remain*a.rate; }
     return [a.name,a.area||'—',ggQty(a.del),ggQty(a.empty),
       first?String(before):'',String(a.couponUsed),first?String(remain):'',
-      ggN(a.rate),first?(multi&&remain>0?'—':ggN(remain*a.rate)):'',ggN(a.amount)];
+      (Math.round(num(a.rate)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),first?(multi&&remain>0?'—':ggN(remain*a.rate)):'',ggN(a.amount)];
   });
   var sec02=ggSec('02','Coupons Used '+T+' — Full Details',
     d.couponRows.length+' customer'+(d.couponRows.length===1?'':'s')+' · no cash',
@@ -13449,7 +13454,7 @@ function ggDailyPages(d,word){
     ['TOTAL — '+d.couponRows.length+' Customers','',ggQty(cpnDel),ggQty(cpnEmpty),
       String(cpnBefore),String(st.couponUsedCount),String(cpnRemain),'—',
       cpnRemainUnknown?'—':ggN(cpnRemainVal),'AED '+ggN(st.couponUsedValue)],
-    d.couponRateRows.map(function(a){return {label:a.name+' @ '+ggN(a.rate),entries:d.saleEntries(a.ids)};}));
+    d.couponRateRows.map(function(a){return {label:a.name+' @ '+(Math.round(num(a.rate)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),entries:d.saleEntries(a.ids)};}));
   var crDel=sumBy(d.creditRateRows,function(a){return a.del;});
   var crEmpty=sumBy(d.creditRateRows,function(a){return a.empty;});
   var crPrev=0,crNow=0,crSeen={};
@@ -13459,7 +13464,7 @@ function ggDailyPages(d,word){
     var now=Math.max(0,ggBalanceAt(a.cust,d.to));
     if(first){ crPrev+=prev; crNow+=now; }
     return [a.name,a.area||'—',ggQty(a.del),ggQty(a.empty),
-      ggN(a.rate),first?ggN(prev):'',ggN(a.amount),first?ggN(now):''];
+      (Math.round(num(a.rate)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),first?ggN(prev):'',ggN(a.amount),first?ggN(now):''];
   });
   var sec03=ggSec('03','Credit — Pay Later — Full Details',
     d.creditRows.length+' customer'+(d.creditRows.length===1?'':'s')+' · collect later',
@@ -13470,7 +13475,7 @@ function ggDailyPages(d,word){
     crRows.length?crRows:[ggEmptyRow(8,'No credit given')],
     ['TOTAL — '+d.creditRows.length+' Customers','',ggQty(crDel),ggQty(crEmpty),
       '—',ggN(crPrev),ggN(st.creditBottle),'AED '+ggN(crNow)],
-    d.creditRateRows.map(function(a){return {label:a.name+' @ '+ggN(a.rate),entries:d.saleEntries(a.ids)};}));
+    d.creditRateRows.map(function(a){return {label:a.name+' @ '+(Math.round(num(a.rate)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),entries:d.saleEntries(a.ids)};}));
   var focDel=sumBy(d.focRows,function(a){return a.focBottles;});
   var focEmpty=sumBy(d.focRows,function(a){return a.focEmpty;});
   var secFoc=ggSec('04','FOC Bottles — Free of Charge '+T,
@@ -13489,14 +13494,14 @@ function ggDailyPages(d,word){
     ['Size / Product','Qty Sold','Rate','Amount'],[2.2,1,0.9,1.1],
     ['left','right','right','right'],
     d.smallRows.length?d.smallRows.map(function(x){
-      return [x.name,String(x.qty),ggN(x.rate),ggN(x.amount)];
+      return [x.name,String(x.qty),(Math.round(num(x.rate)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),ggN(x.amount)];
     }):[ggEmptyRow(4,'No small bottles sold')],
     ['Total Sold',String(d.smallQty),'','AED '+ggN(d.smallAmount)],
     d.smallRows.map(function(x){return {label:x.name,entries:x.ids.map(function(id){
       var r=(S.smallSales||[]).find(function(y){return y.id===id;});
       return r?{kind:'smallSale',id:id,customerId:r.customerId||'',
         label:(r.productName||'Small Bottle')+' · '+fmtDate(r.date),
-        sub:r.qty+' × '+money(r.rate)+' = '+money(r.total)+' · '+(r.payMode||'Cash')+
+        sub:r.qty+' × '+rateMoney(r.rate)+' = '+money(r.total)+' · '+(r.payMode||'Cash')+
           (r.name?' · '+r.name:'')}:null;
     }).filter(Boolean)};}));
   var supplierBalance=sumBy(d.supplierRows,function(a){return a.before+a.newBill-a.paid;});
@@ -13578,14 +13583,14 @@ function ggDailyPages(d,word){
     ['left','right','right','right'],
     d.couponSoldRows.length?d.couponSoldRows.map(function(a){
       return [a.name,String(a.coupons)+(a.free?' +'+a.free+' free':''),
-        ggN(a.rate),'+'+ggN(a.received)];
+        (Math.round(num(a.rate)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),'+'+ggN(a.received)];
     }):[ggEmptyRow(4,'No coupons sold')],
     ['Total Sold',String(csCoupons),'','AED '+ggN(st.couponCashSale)],
     d.couponSoldRows.map(function(a){return {label:a.name,entries:a.ids.map(function(id){
       var r=(S.couponSales||[]).find(function(y){return y.id===id;});
       return r?{kind:'couponSale',id:id,customerId:r.customerId||'',
         label:'Coupon Book · '+fmtDate(r.date),
-        sub:r.paidQty+' paid'+(r.freeQty?' + '+r.freeQty+' free':'')+' @ '+money(r.rate)+
+        sub:r.paidQty+' paid'+(r.freeQty?' + '+r.freeQty+' free':'')+' @ '+rateMoney(r.rate)+
           ' · '+money(r.total)+' · '+(r.payMode||'Cash')}:null;
     }).filter(Boolean)};}));
   var sec10=ggSec('11','Total Sales '+T,
@@ -14382,7 +14387,7 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines,separateCustomers){
   var waCreditLines=waCredit.length
     ? ['Credit Customers ('+waCredit.length+'):'].concat(waCredit.map(function(a){
         var det=(d.creditRateRows||[]).filter(function(r){return r.id===a.id;})
-          .map(function(r){return ggQty(r.del)+' bottles @ '+money(r.rate)+' = '+money(r.amount);})
+          .map(function(r){return ggQty(r.del)+' bottles @ '+rateMoney(r.rate)+' = '+money(r.amount);})
           .join(' · ');
         return '- '+a.name+(a.area?' ('+a.area+')':'')+': Prev '+money(a.prev)+
           ' + Credit '+money(a.credit)+' - Collected '+money(a.coll)+
@@ -14404,12 +14409,12 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines,separateCustomers){
     waSeparateLines.push(d.cashRows.length?'Cash Customers ('+d.cashRows.length+') — Paid:':'Cash Customers: none');
     (d.cashRateRows||[]).forEach(function(a){
       waSeparateLines.push('- '+a.name+(a.area?' ('+a.area+')':'')+': '+ggQty(a.del)+
-        ' bottles @ '+money(a.rate)+' · Empty '+ggQty(a.empty)+' · Cash '+money(a.amount));
+        ' bottles @ '+rateMoney(a.rate)+' · Empty '+ggQty(a.empty)+' · Cash '+money(a.amount));
     });
     waSeparateLines.push(d.couponRows.length?'Coupon Customers ('+d.couponRows.length+') — Coupons Used:':'Coupon Customers: none');
     (d.couponRateRows||[]).forEach(function(a){
       waSeparateLines.push('- '+a.name+(a.area?' ('+a.area+')':'')+': Used '+a.couponUsed+
-        ' @ '+money(a.rate)+' · Value '+money(a.amount));
+        ' @ '+rateMoney(a.rate)+' · Value '+money(a.amount));
     });
   }
   var lines=['*'+(S.settings.business||'Nahr Al Firdous')+' — '+title+'*',periodLabel,'',
@@ -14525,7 +14530,7 @@ function monthlyAccountCard(){
    kitni bachi, roz kitni chahiye. Tap card = target set/change.
    Done = bottles delivered this month (same count as Monthly
    Sale Account). Days left includes today. */
-function fmtCount(x){ return num(x).toLocaleString('en-US',{maximumFractionDigits:0}); }
+function fmtCount(x){ return exactQty(x); } /* 21dec10-exact-all */
 function monthlyBottleTargetStats(){
   var now=new Date(), key=todayStr().slice(0,7);
   var done=sumBy(visibleSales().filter(function(x){return x.date&&x.date.indexOf(key)===0;}),
@@ -14677,7 +14682,7 @@ function profitReportStats(){
   return {range:r,st:st,smb:smb,charges:charges,
     bottleProfit:bottleProfit,netProfit:net,
     perBottle:st.bottlesDelivered>0?bottleProfit/st.bottlesDelivered:0,
-    margin:st.totalSaleValue>0?Math.round(bottleProfit/st.totalSaleValue*100):null};
+    margin:st.totalSaleValue>0?Math.round(bottleProfit/st.totalSaleValue*1000)/10:null};
 }
 function profitReportRows(p){
   var st=p.st;
@@ -15662,10 +15667,9 @@ function salesBuckets(){
 /* ================= SALE GRAPH — DAILY + MONTHLY, ONE PLACE =================
    Upar Daily: pichle 7 din (aaj copper). Neeche Monthly: pichle
    6 mahine (ye mahina copper). Bar tap = us din / mahine ka hisaab. */
-function graphVal(v){
-  v=Math.round(num(v));
-  if(!v) return '';
-  return v>=100000?Math.round(v/1000)+'k':fmtCount(v);
+function graphVal(v){ /* 21dec10-exact-all: pora exact amount, no round, no k */
+  if(!num(v)) return '';
+  return ggN(v);
 }
 function saleGraphCard(){
   var t=todayStr(), i, ds, list;
@@ -15780,11 +15784,11 @@ function pickerSub(c,mode){
   var bits=[];
   if(c.area) bits.push(c.area);
   if(c.phone||c.whatsapp) bits.push(c.phone||c.whatsapp);
-  if(mode==='sell') bits.push('Usual '+(c.usualQty||1)+' bottle(s) \u00b7 Rate '+money(c.rate));
+  if(mode==='sell') bits.push('Usual '+(c.usualQty||1)+' bottle(s) \u00b7 Rate '+rateMoney(c.rate));
   if(dueOf(c)>0) bits.push('Due '+money(dueOf(c)));
   if(advanceOf(c)>0) bits.push('Advance '+money(advanceOf(c)));
   if(mode==='bottle-return'||mode==='bottle-issue') bits.push((c.bottlesHeld||0)+' bottles with customer');
-  if(mode==='coupon') bits.push((c.couponsRemaining||0)+' coupons left \u00b7 Rate '+money(c.rate));
+  if(mode==='coupon') bits.push((c.couponsRemaining||0)+' coupons left \u00b7 Rate '+rateMoney(c.rate));
   return bits.join(' \u00b7 ');
 }
 /* Sell Now (dashboard Sell Bottles card): product + qty yaad rakho,
@@ -16022,7 +16026,7 @@ function qcSellHtml(){
   var amt=Math.round(st.qty*st.rate*100)/100;
   return '<div class="qce-kicker">Sell</div>' +
     '<div class="qce-name">'+esc(c.name)+'</div>' +
-    '<div class="qce-line">'+esc(c.area||'No area')+' \u00b7 Rate '+money(c.rate)+' \u00b7 Bottles with customer '+(c.bottlesHeld||0)+'</div>' +
+    '<div class="qce-line">'+esc(c.area||'No area')+' \u00b7 Rate '+rateMoney(c.rate)+' \u00b7 Bottles with customer '+(c.bottlesHeld||0)+'</div>' +
     '<div class="qce-pills">' +
       '<span class="qce-pill due">Balance '+money(dueAmt)+'</span>' +
       '<span class="qce-pill adv">Advance '+money(advAmt)+'</span>' +
@@ -16036,7 +16040,7 @@ function qcSellHtml(){
     '<div class="qce-custom"><div class="ct">\u270e Custom Entry \u2014 type your own</div>' +
       '<div class="grid">' +
       '<label>Bottles<input id="qc-custom-qty" data-easy-chips="1" class="no-step" type="number" inputmode="numeric" min="1" max="999" step="1" value="'+st.qty+'" onfocus="this.select()" oninput="qcCustom(\'qty\',this.value)" onchange="qcCustomDone()" /></label>' +
-      '<label>Rate AED<input id="qc-custom-rate" data-easy-chips="1" class="no-step" type="number" inputmode="decimal" min="0" step="0.01" value="'+st.rate.toFixed(2)+'" onfocus="this.select()" oninput="qcCustom(\'rate\',this.value)" onchange="qcCustomDone()" /></label>' +
+      '<label>Rate AED<input id="qc-custom-rate" data-easy-chips="1" class="no-step" type="number" inputmode="decimal" min="0" step="0.0001" value="'+(Math.round(st.rate*10000)/10000)+'" onfocus="this.select()" oninput="qcCustom(\'rate\',this.value)" onchange="qcCustomDone()" /></label>' +
       '<label>Empty Back<input id="qc-custom-empty" data-easy-chips="1" class="no-step" type="number" inputmode="numeric" min="0" max="999" step="1" value="'+st.empty+'" onfocus="this.select()" oninput="qcCustom(\'empty\',this.value)" onchange="qcCustomDone()" /></label>' +
       '<label>Amount AED<input id="qc-custom-amount" data-easy-chips="1" class="no-step amt" type="number" inputmode="decimal" min="0" step="0.01" value="'+amt.toFixed(2)+'" onfocus="this.select()" oninput="qcCustom(\'amount\',this.value)" onchange="qcCustomDone()" /></label>' +
       '</div></div>' +
@@ -16089,7 +16093,7 @@ function qcSyncCustomInputs(except){
   var st=qcSale;
   var set=function(id,v){ var el=document.getElementById(id); if(el&&except!==id) el.value=v; };
   set('qc-custom-qty',st.qty);
-  set('qc-custom-rate',st.rate.toFixed(2));
+  set('qc-custom-rate',Math.round(st.rate*10000)/10000);
   set('qc-custom-empty',st.empty);
   set('qc-custom-amount',(Math.round(st.qty*st.rate*100)/100).toFixed(2));
   document.querySelectorAll('[data-qc-chip]').forEach(function(b){
@@ -16498,7 +16502,7 @@ function dashboardPremiumHtml(r,st){
             return '<button type="button" class="mdash-option'+(active?' active':'')+'" ' +
               'data-kind="'+esc(o.kind)+'" data-product-id="'+esc(o.productId)+'" ' +
               'aria-pressed="'+(active?'true':'false')+'" onclick="dashSellPick(this)" ' +
-              'aria-label="'+esc(o.label)+', '+esc(o.sub)+', '+money(o.price)+'">' +
+              'aria-label="'+esc(o.label)+', '+esc(o.sub)+', '+rateMoney(o.price)+'">' +
               '<span class="ic">'+home3dIcon(o.icon==='coupon'?'coupon':(o.icon==='product'?'small':'jug'),20)+'</span>' +
               '<span class="nm">'+esc(o.label)+'</span>' +
               '<span class="sb">'+esc(o.sub)+'</span>' +
@@ -16741,7 +16745,7 @@ function bill6Card(s,extraActions){
   var c=custById(s.customerId), st=bill6Status(s);
   return '<div class="bill6"><div class="bill6-main"><div style="min-width:0">' +
     '<div class="t">'+esc(c?c.name:'Customer')+'</div>' +
-    '<div class="m">'+fmtDate(s.date)+' · Bill #'+s.no+(s.payMode==='FOC'?' · FOC FREE':' · @ '+money(s.rate))+'</div>' +
+    '<div class="m">'+fmtDate(s.date)+' · Bill #'+s.no+(s.payMode==='FOC'?' · FOC FREE':' · @ '+rateMoney(s.rate))+'</div>' +
     '<div class="bill6-fe"><span class="fe-full">Full <b>'+s.qty+'</b></span> &nbsp;·&nbsp; <span class="fe-empty">Empty <b>'+s.emptyReturned+'</b></span></div></div>' +
     '<div class="bill6-amt"><div class="k">TOTAL</div><div class="v">'+money(s.total)+'</div></div></div>' +
     '<div class="bill6-band '+st.cls+'"><span class="st">'+esc(st.label)+'</span>' +
@@ -17542,7 +17546,7 @@ function customerDetailRows(c){
     ['Salesman', st.salesman||'Not assigned'],
     ['Reference', c.reference||'-'],
     ['Customer TRN', c.trn||'-'],
-    ['Rate / Price', money(c.rate)+' per bottle / coupon'],
+    ['Rate / Price', rateMoney(c.rate)+' per bottle / coupon'],
     ['Payment Mode', c.payMode||'-'],
     ['Usual Quantity', String(c.usualQty||1)+' bottles'],
     ['Frequency', c.frequency||'-'],
@@ -17713,7 +17717,7 @@ function customersHtml(){
 function custKeyStats(c, st){
   st = st || customerStats(c);
   return '<div class="cust-key">' +
-    '<div class="ck ck-rate"><div class="k">Rate</div><div class="v">'+money(c.rate)+'</div><div class="s">per bottle</div></div>' +
+    '<div class="ck ck-rate"><div class="k">Rate</div><div class="v">'+rateMoney(c.rate)+'</div><div class="s">per bottle</div></div>' +
     '<div class="ck ck-bottles"><div class="k">Bottles</div><div class="v">'+(c.bottlesHeld||0)+'</div><div class="s">with customer</div></div>' +
     '<div class="ck ck-disp"><div class="k">Dispenser</div><div class="v">'+st.dispensersOut.length+'</div><div class="s">with customer</div></div>' +
   '</div>';
@@ -17934,7 +17938,7 @@ function customersListPdf(mode){
     meta:[['Customers',String(rows.length),new Set(allCust.map(function(c){return c.area||'';}).filter(Boolean)).size+' areas'],
           ['Sajja',String(sajja.length),'Avg '+money(rateCardStats(sajja).avg)],
           ['Sharjah',String(sharjah.length),'Avg '+money(rateCardStats(sharjah).avg)],
-          ['Avg Rate',money(rateSt.avg),'Low '+money(rateSt.low).replace('AED ','')+' - High '+money(rateSt.high).replace('AED ','')],
+          ['Avg Rate',money(rateSt.avg),'Low '+rateMoney(rateSt.low).replace('AED ','')+' - High '+rateMoney(rateSt.high).replace('AED ','')],
           ['Filter',filterLabel],
           ['Credit Customers',String(rows.filter(function(r){return r.credit>0;}).length)],
           ['Clear Customers',String(rows.filter(function(r){return r.credit<=0;}).length)],
@@ -17948,7 +17952,7 @@ function customersListPdf(mode){
       var phone=r.c.phone||'', wa=r.c.whatsapp||'';
       return [r.c.name,r.c.area||'-',
         (phone&&wa&&phone!==wa)?phone+' / WA '+wa:(phone||wa||'-'),
-        r.c.bottlesHeld||0,r.disp,money(r.c.rate),r.pay,
+        r.c.bottlesHeld||0,r.disp,rateMoney(r.c.rate),r.pay,
         r.coupons,r.lastDelivery?fmtDate(r.lastDelivery):'No delivery yet',
         r.credit<0?'Advance '+money(-r.credit):money(r.credit)];
     }),10,'No customers'),
@@ -18184,7 +18188,7 @@ function quickSaveCustomer(sell){
   if(issueDisp>0) logAudit('Issued','Dispenser',name+' \u00b7 '+issueDisp+' dispenser');
   /* Opening Balance: Credit = balance +, Advance = balance -.
      Credit List / Advance List / ledger balance se auto bante hain. */
-  logAudit('Created','Customer',name+(cust.area?' \u00b7 '+cust.area:'')+' \u00b7 Rate '+money(rate)+
+  logAudit('Created','Customer',name+(cust.area?' \u00b7 '+cust.area:'')+' \u00b7 Rate '+rateMoney(rate)+
     (balance?' \u00b7 Opening '+openType+' '+money(openAmt):''));
   save(); closeSheet(); render();
   if(sell) sellNowToCustomer(cust.id);
@@ -18283,8 +18287,8 @@ function customerDetail(id){
   var events=[];
   S.sales.filter(function(s){return s.customerId===id;}).forEach(function(s){events.push({date:s.date,saleId:s.id,del:"deleteRecord('sale','"+s.id+"')",text:'Sale Bill #'+s.no+' · '+s.qty+' full, '+s.emptyReturned+' empty · '+s.payMode+((s.advanceUsed||0)>0?' · Advance used '+money(s.advanceUsed):'')+((s.advanceReceived||0)>0?' · Advance received '+money(s.advanceReceived):''),amount:s.total,due:s.balanceDue});});
   S.collections.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteRecord('collection','"+x.id+"')",text:'Money Taken · '+x.mode+((x.advanceReceived||0)>0?' · Advance received '+money(x.advanceReceived):''),amount:-x.amount});});
-  S.couponSales.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteCouponEntry('"+x.id+"')",text:'Coupons sold · '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate)+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total});});
-  (S.smallSales||[]).filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteSmallBottle('sale','"+x.id+"')",text:(x.productName||'Small Bottle')+' sale · '+x.qty+' × '+money(x.rate)+' · '+(x.payMode||'Cash')+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total,due:x.payMode==='Credit'?Math.max(0,(x.total||0)-(x.advanceUsed||0)):0});});
+  S.couponSales.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteCouponEntry('"+x.id+"')",text:'Coupons sold · '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+rateMoney(x.rate)+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total});});
+  (S.smallSales||[]).filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteSmallBottle('sale','"+x.id+"')",text:(x.productName||'Small Bottle')+' sale · '+x.qty+' × '+rateMoney(x.rate)+' · '+(x.payMode||'Cash')+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total,due:x.payMode==='Credit'?Math.max(0,(x.total||0)-(x.advanceUsed||0)):0});});
   S.bottleTx.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteRecord('bottleTx','"+x.id+"')",text:'Bottle '+(x.type==='issue'?'issued':'returned')+' · '+x.qty,amount:0});});
   S.dispensers.filter(function(x){return x.customerId===id;}).forEach(function(x){
     events.push({date:x.issueDate,del:"deleteRecord('dispenser','"+x.id+"')",text:'Dispenser issued · '+x.type+(x.brand?' · '+x.brand:'')+(x.serial?' · '+x.serial:'')+' ('+x.status+')',amount:0});
@@ -18928,7 +18932,7 @@ function saleFormFull(customerId,orderId){
           : 'Advance: '+money(0)+' \u00b7 no advance for this customer')+'</span>';
     }
     document.getElementById('sale-summary').innerHTML =
-      '<div class="row-between"><span>Amount ('+t.qty+' × '+money(t.rate)+')</span><span>'+money(t.amount)+'</span></div>' +
+      '<div class="row-between"><span>Amount ('+t.qty+' × '+rateMoney(t.rate)+')</span><span>'+money(t.amount)+'</span></div>' +
       '<div class="row-between"><span>VAT</span><span>'+money(t.vat)+'</span></div>' +
       '<div class="row-between"><span>Round Off</span><span>'+money(num(document.getElementById('sale-round').value))+'</span></div>' +
       '<div class="row-between grand"><span>Total</span><span>'+money(t.total)+'</span></div>' +
@@ -19172,7 +19176,7 @@ function editSaleForm(saleId){
   function refresh(){
     var p=preview(), t=p.t;
     document.getElementById('edit-sale-summary').innerHTML =
-      '<div class="row-between"><span>Amount ('+t.qty+' × '+money(t.rate)+')</span><span>'+money(t.amount)+'</span></div>' +
+      '<div class="row-between"><span>Amount ('+t.qty+' × '+rateMoney(t.rate)+')</span><span>'+money(t.amount)+'</span></div>' +
       (t.vat?'<div class="row-between"><span>VAT</span><span>'+money(t.vat)+'</span></div>':'') +
       (num(s.smallAmount)?'<div class="row-between"><span>'+esc(s.smallProductName||'Small Bottle')+'</span><span>'+money(s.smallAmount)+'</span></div>':'') +
       '<div class="row-between grand"><span>Total</span><span>'+money(t.total)+'</span></div>' +
@@ -19267,8 +19271,8 @@ function editSaleForm(saleId){
 function invoiceText(s){
   var c=custById(s.customerId);
   return S.settings.business+' — Tax Invoice #'+s.no+'\nDate: '+fmtDate(s.date)+'\nCustomer: '+(c?c.name:'')+
-    '\nFull bottles: '+s.qty+' × '+money(s.rate)+' = '+money(s.amount)+
-    ((s.smallQty||0)>0?'\nSmall bottles: '+s.smallQty+' × '+money(s.smallRate)+' = '+money(s.smallAmount):'')+
+    '\nFull bottles: '+s.qty+' × '+rateMoney(s.rate)+' = '+money(s.amount)+
+    ((s.smallQty||0)>0?'\nSmall bottles: '+s.smallQty+' × '+rateMoney(s.smallRate)+' = '+money(s.smallAmount):'')+
     '\nEmpty returned: '+s.emptyReturned+'\nVAT: '+money(s.vat)+'\nTotal: '+money(s.total)+
     '\nPayment: '+s.payMode+(s.dueCollected?'\nOld due received: '+money(s.dueCollected):'')+
     ((s.advanceUsed||0)>0?'\nAdvance used: '+money(s.advanceUsed):'')+
@@ -19289,8 +19293,8 @@ function showInvoice(saleId){
     '<div class="small muted" style="margin:4px 0 10px">'+esc(c?c.name:'')+(c&&c.area?' · '+esc(c.area):'')+(c&&c.phone?' · '+esc(c.phone):'')+'</div>' +
     '<div class="table-wrap" style="box-shadow:none;border:1px solid var(--line)"><table>' +
     '<tr><th>Item</th><th class="num">Qty</th><th class="num">Rate</th><th class="num">Amount</th></tr>' +
-    '<tr><td>Drinking Water Bottle</td><td class="num">'+s.qty+'</td><td class="num">'+money(s.rate)+'</td><td class="num">'+money(s.amount)+'</td></tr>' +
-    ((s.smallQty||0)>0?'<tr><td>'+esc(s.smallProductName||'Small Bottle')+'</td><td class="num">'+s.smallQty+'</td><td class="num">'+money(s.smallRate)+'</td><td class="num">'+money(s.smallAmount)+'</td></tr>':'') +
+    '<tr><td>Drinking Water Bottle</td><td class="num">'+s.qty+'</td><td class="num">'+rateMoney(s.rate)+'</td><td class="num">'+money(s.amount)+'</td></tr>' +
+    ((s.smallQty||0)>0?'<tr><td>'+esc(s.smallProductName||'Small Bottle')+'</td><td class="num">'+s.smallQty+'</td><td class="num">'+rateMoney(s.smallRate)+'</td><td class="num">'+money(s.smallAmount)+'</td></tr>':'') +
     '</table></div>' +
     '<div class="summary-box">' +
     '<div class="row-between"><span>Full bottles delivered</span><b>'+s.qty+'</b></div>' +
@@ -19518,7 +19522,7 @@ function couponsHtml(){
         '<div class="cpn2-book-main">' +
         '<button type="button" class="cpn2-nm" onclick="customerDetail(\''+c.id+'\')" aria-label="Open customer '+esc(c.name)+'">'+esc(c.name)+'</button>' +
         '<span class="cpn2-sb">'+(c.area?esc(c.area)+' &middot; ':'')+'Issued '+fmtCount(x.issued)+
-        ' &middot; Used '+fmtCount(x.used)+' &middot; Rate '+money(c.rate)+
+        ' &middot; Used '+fmtCount(x.used)+' &middot; Rate '+rateMoney(c.rate)+
         (x.free?' &middot; '+fmtCount(x.free)+' free':'')+
         (!cpn.isAll&&x.remaining!==x.remainingNow?' &middot; Now '+fmtCount(x.remainingNow):'')+'</span>' +
         '</div><div class="cpn2-left '+cls+'"><b>'+fmtCount(x.remaining)+'</b><small>LEFT</small></div></div>' +
@@ -19558,9 +19562,9 @@ function couponsHtml(){
     (list.length?list.map(function(x){
       var c=custById(x.customerId);
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(c?c.name:'Customer')+'</div>' +
-        '<div class="meta">'+fmtDate(x.date)+' · '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate)+
+        '<div class="meta">'+fmtDate(x.date)+' · '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+rateMoney(x.rate)+
         (x.serialFrom?' · Serial '+esc(x.serialFrom)+'–'+esc(x.serialTo):'')+' · '+esc(x.payMode)+'</div>' +
-        '<div class="meta">'+money(x.rate)+' × '+x.paidQty+' coupons = '+money(x.amount)+(x.vat?' + VAT '+money(x.vat):'')+
+        '<div class="meta">'+rateMoney(x.rate)+' × '+x.paidQty+' coupons = '+money(x.amount)+(x.vat?' + VAT '+money(x.vat):'')+
         ' · Remaining: <b>'+(c?c.couponsRemaining||0:0)+'</b></div></div>' +
         '<div class="bal ok">'+money(x.total)+'</div></div>' +
         '<div class="actions"><button class="btn magenta" onclick="couponPdf(\''+x.id+'\',\'download\')">Receipt PDF</button>' +
@@ -19601,7 +19605,7 @@ function showCustomerCouponEntries(customerId){
           return '<div class="list-row"><div class="head"><div><div class="title">'+
             fmtCount(num(x.paidQty)+num(x.freeQty))+' coupons \u00b7 '+money(x.total)+'</div>' +
             '<div class="meta">'+fmtDate(x.date)+' \u00b7 '+x.paidQty+' paid'+
-            (x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate)+' \u00b7 '+esc(x.payMode||'Cash')+
+            (x.freeQty?' + '+x.freeQty+' free':'')+' @ '+rateMoney(x.rate)+' \u00b7 '+esc(x.payMode||'Cash')+
             (x.serialFrom?' \u00b7 Serial '+esc(x.serialFrom)+'\u2013'+esc(x.serialTo):'')+'</div></div></div>' +
             '<div class="actions"><button class="btn ghost" onclick="editCouponEntry(\''+x.id+'\')">✎ Edit</button>' +
             '<button class="btn danger cp-del" onclick="deleteCouponEntry(\''+x.id+'\')">'+
@@ -19640,7 +19644,7 @@ function couponForm(customerId){
   '<form id="coupon-form">' +
     '<input type="hidden" name="customerId" id="cp-customer" value="'+c.id+'" />' +
     '<div class="cp-cust"><div style="min-width:0"><div class="nm">'+esc(c.name)+'</div>' +
-    '<div class="sb">'+(c.area?esc(c.area)+' \u00b7 ':'')+(c.couponsRemaining||0)+' coupons left \u00b7 Rate '+money(c.rate)+'</div></div>' +
+    '<div class="sb">'+(c.area?esc(c.area)+' \u00b7 ':'')+(c.couponsRemaining||0)+' coupons left \u00b7 Rate '+rateMoney(c.rate)+'</div></div>' +
     '<button type="button" class="btn ghost chg" onclick="customerPicker(\'coupon\')">Change</button></div>' +
     field('Paid coupons *','<input name="paidQty" id="cp-qty" type="number" inputmode="numeric" step="1" min="0" value="'+S.settings.couponLeaflets+'" required />') +
     '<div class="cp-grid">' +
@@ -19682,7 +19686,7 @@ function couponForm(customerId){
         : '';
     }
     document.getElementById('cp-summary').innerHTML =
-      '<div class="row-between"><span>'+money(rate)+' \u00d7 '+qty+' coupons</span><span>'+money(amount)+'</span></div>' +
+      '<div class="row-between"><span>'+rateMoney(rate)+' \u00d7 '+qty+' coupons</span><span>'+money(amount)+'</span></div>' +
       (vat>0?'<div class="row-between"><span>VAT</span><span>'+money(vat)+'</span></div>':'') +
       '<div class="row-between grand"><span>Total</span><span>'+money(total)+'</span></div>' +
       (advUsed>0?'<div class="row-between"><span>Advance Used</span><span class="bold" style="color:var(--green)">\u2212 '+money(advUsed)+'</span></div>':'') +
@@ -19724,10 +19728,10 @@ function couponForm(customerId){
       if(cashPart>0) addCash(rec.date,'in',cashPart,'Coupon Sale',cust.name+' \u00b7 '+qty+' coupons',rec.id);
     }
     rec.remainingAfter=cust.couponsRemaining;
-    logAudit('Created','Coupon sale',cust.name+' \u00b7 '+money(rate)+' \u00d7 '+qty+' = '+money(amount));
+    logAudit('Created','Coupon sale',cust.name+' \u00b7 '+rateMoney(rate)+' \u00d7 '+qty+' = '+money(amount));
     save(); render();
     openSheet('<h2>\u2713 Coupons Issued</h2><div class="sub">'+esc(cust.name)+'</div>' +
-      '<div class="calc-box">'+money(rate)+' \u00d7 '+qty+' coupons = '+money(amount)+'</div>' +
+      '<div class="calc-box">'+rateMoney(rate)+' \u00d7 '+qty+' coupons = '+money(amount)+'</div>' +
       '<div class="summary-box"><div class="row-between"><span>Free leaflets</span><b>'+free+'</b></div>' +
       (vat>0?'<div class="row-between"><span>VAT</span><span>'+money(vat)+'</span></div>':'') +
       '<div class="row-between grand"><span>Total</span><span>'+money(total)+'</span></div>' +
@@ -19746,7 +19750,7 @@ function couponForm(customerId){
 }
 function couponText(x){
   var c=custById(x.customerId);
-  return S.settings.business+' — Coupon Receipt\n'+(c?c.name:'')+'\n'+x.paidQty+' coupons × '+money(x.rate)+' = '+money(x.amount)+
+  return S.settings.business+' — Coupon Receipt\n'+(c?c.name:'')+'\n'+x.paidQty+' coupons × '+rateMoney(x.rate)+' = '+money(x.amount)+
     (x.freeQty?'\nFree leaflets: '+x.freeQty:'')+(x.serialFrom?'\nSerial: '+x.serialFrom+'–'+x.serialTo:'')+
     '\nTotal: '+money(x.total)+
     ((x.advanceUsed||0)>0?'\nAdvance used: '+money(x.advanceUsed):'')+
@@ -19819,7 +19823,7 @@ function editCouponEntry(id){
       if(cashPart>0) addCash(rec.date,'in',cashPart,'Coupon Sale',cust.name+' \u00b7 '+qty+' coupons',rec.id);
     }
     rec.remainingAfter=cust.couponsRemaining;
-    logAudit('Edited','Coupon sale',cust.name+' \u00b7 '+money(rate)+' \u00d7 '+qty+' = '+money(amount));
+    logAudit('Edited','Coupon sale',cust.name+' \u00b7 '+rateMoney(rate)+' \u00d7 '+qty+' = '+money(amount));
     save(); render();
     toast('Coupon entry edited \u2713');
     if(!creditGivenReturn()) showCustomerCouponEntries(cust.id);
@@ -19834,7 +19838,7 @@ function deleteCouponEntry(id){
   var adv=k.advanceUsed||0;
   var cashAmt=k.cashAdded!=null?k.cashAdded:Math.max(0,(k.total||0)-adv);
   var rows=
-    '<div class="row-between"><span>Coupons</span><b>'+k.paidQty+' paid'+(k.freeQty?' + '+k.freeQty+' free':'')+' @ '+money(k.rate)+'</b></div>' +
+    '<div class="row-between"><span>Coupons</span><b>'+k.paidQty+' paid'+(k.freeQty?' + '+k.freeQty+' free':'')+' @ '+rateMoney(k.rate)+'</b></div>' +
     '<div class="row-between"><span>Total \u00b7 '+esc(k.payMode||'Cash')+'</span><b>'+money(k.total)+'</b></div>' +
     '<div class="row-between"><span>Coupons left</span><b>'+leftNow+' \u2192 '+leftAfter+'</b></div>' +
     (k.payMode==='Credit'
@@ -19949,7 +19953,7 @@ function customerCreditEntries(c){
       return x.customerId===c.id&&x.payMode==='Credit'&&((x.total||0)-(x.advanceUsed||0))>0.005; })
     .forEach(function(x){
       add(x.date,x.createdAt,c.name+' \u00b7 Credit \u00b7 '+(x.productName||'Small Bottle'),
-        fmtDate(x.date)+' \u00b7 '+x.qty+' \u00d7 '+money(x.rate)+' \u00b7 Bill '+money(x.total),
+        fmtDate(x.date)+' \u00b7 '+x.qty+' \u00d7 '+rateMoney(x.rate)+' \u00b7 Bill '+money(x.total),
         '+ '+money(Math.max(0,(x.total||0)-(x.advanceUsed||0))),'credit',
         "deleteSmallBottle('sale','"+x.id+"')",
         "editSmallBottle('sale','"+x.id+"')","customerCreditEntriesPdf('"+c.id+"','download')");
@@ -20122,7 +20126,7 @@ function customerAdvanceEntries(c){
       return x.customerId===c.id&&(x.advanceUsed||0)>0.005; })
     .forEach(function(x){
       add(x.date,x.createdAt,c.name+' \u00b7 Advance Used \u00b7 '+(x.productName||'Small Bottle'),
-        fmtDate(x.date)+' \u00b7 '+x.qty+' \u00d7 '+money(x.rate)+' \u00b7 Bill '+money(x.total),
+        fmtDate(x.date)+' \u00b7 '+x.qty+' \u00d7 '+rateMoney(x.rate)+' \u00b7 Bill '+money(x.total),
         -Math.round(num(x.advanceUsed)*100)/100,
         "deleteSmallBottle('sale','"+x.id+"')",
         "editSmallBottle('sale','"+x.id+"')","customerAdvanceEntriesPdf('"+c.id+"','download')");
@@ -20738,7 +20742,7 @@ function advanceHtml(){
       var wa=custWhatsApp(c);
       return '<div class="list-row"><div class="head"><div style="min-width:0"><span class="code">'+esc(c.code||'')+'</span>' +
         '<div class="title">'+esc(c.name)+'</div><div class="meta">'+esc(c.area||'No area')+
-        (c.phone?' \u00b7 '+esc(c.phone):'')+' \u00b7 Rate '+money(c.rate)+
+        (c.phone?' \u00b7 '+esc(c.phone):'')+' \u00b7 Rate '+rateMoney(c.rate)+
         ' \u00b7 Coupons left '+(c.couponsRemaining||0)+'</div></div>' +
         '<div class="bal ok">'+money(advanceOf(c))+'<div class="small">advance</div></div></div>' +
         '<div class="actions"><button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell Bottles</button>' +
@@ -20857,7 +20861,7 @@ function advancePdf(mode){
     widths:[2,1.1,1.2,0.9,1,1.1],
     align:['left','left','left','right','right','right'],
     rows:pdfRowsOrEmpty(list.map(function(c){
-      return [c.name,c.area||'-',c.phone||c.whatsapp||'-',money(c.rate),
+      return [c.name,c.area||'-',c.phone||c.whatsapp||'-',rateMoney(c.rate),
               c.couponsRemaining||0,money(advanceOf(c))];
     }),6,'No customer advance'),
     totals:[['Total Advance Held',money(totalAdvance())],
@@ -20926,7 +20930,7 @@ function smallBottlesHtml(){
     .concat(st.sales.map(function(x){return {kind:'sale',x:x};}))
     .sort(function(a,b){ return a.x.date<b.x.date?1:a.x.date>b.x.date?-1:0; });
   var soldPct=st.allPurQty>0?Math.min(100,Math.max(0,Math.round(st.allSoldQty/st.allPurQty*100))):0;
-  var margin=st.soldAmt>0?Math.round(st.profit/st.soldAmt*100):null;
+  var margin=st.soldAmt>0?Math.round(st.profit/st.soldAmt*1000)/10:null;
   var title=sel?sel.name:(smbFilter===''?'Small Bottle':'Small Bottle Account');
   var sub=r.short+(sel?' · Buy '+money(sel.costPrice||0)+' · Sell '+money(sel.price||0)
     :prods.length?' · '+prods.length+' own product'+(prods.length===1?'':'s'):'');
@@ -20998,7 +21002,7 @@ function smallBottlesHtml(){
         icon(isPur?'load':'cart')+'</span>' +
         '<span class="et"><span class="t">'+(isPur?'Purchase':'Sale')+' · '+x.qty+' bottles' +
         (prodName&&smbFilter==='all'?' · '+esc(prodName):'')+'</span>' +
-        '<span class="s">'+fmtDate(x.date)+' · '+x.qty+' × '+money(x.rate)+
+        '<span class="s">'+fmtDate(x.date)+' · '+x.qty+' × '+rateMoney(x.rate)+
         (x.name?' · '+esc(x.name):'')+
         (!isPur&&x.payMode?' · '+(x.payMode==='Credit'?'<b style="color:var(--red)">Credit</b>':'Cash'):'')+
         (x.note?' · '+esc(x.note):'')+'</span></span>' +
@@ -21033,7 +21037,7 @@ function smallProductForm(id){
   function refresh(){
     var buy=num(buyEl.value), sell=num(sellEl.value), diff=Math.round((sell-buy)*100)/100;
     document.getElementById('smb-prod-profit').textContent=
-      'Profit per bottle: '+money(diff)+(sell>0?' · margin '+Math.round(diff/sell*100)+'%':'');
+      'Profit per bottle: '+money(diff)+(sell>0?' · margin '+(diff/sell*100).toFixed(1)+'%':'');
   }
   buyEl.addEventListener('input',refresh); sellEl.addEventListener('input',refresh); refresh();
   document.getElementById('smb-prod-form').addEventListener('submit',function(e){
@@ -21226,7 +21230,7 @@ function smallBottleForm(kind,customerId){
       snapBalance(cust);
     }
     logAudit('Created','Small Bottle '+(isPur?'Purchase':'Sale'),
-      rec.productName+' · '+qty+' × '+money(rate)+' = '+money(rec.total)+
+      rec.productName+' · '+qty+' × '+rateMoney(rate)+' = '+money(rec.total)+
       (rec.name?' · '+rec.name:'')+(mode?' · '+mode:'')+
       (advUsed>0.005?' · Advance used '+money(advUsed):''));
     smbFilter=rec.productId||'all';
@@ -21245,7 +21249,7 @@ function deleteSmallBottle(kind,id){
   var detail='Stock and profit will adjust back.';
   if(rec&&kind==='sale'&&cust){
     var net=Math.max(0,Math.round(((rec.total||0)-(rec.advanceUsed||0))*100)/100);
-    detail=rec.qty+' × '+money(rec.rate)+' = '+money(rec.total)+' · '+cust.name+' · '+(rec.payMode||'Cash')+'. '+
+    detail=rec.qty+' × '+rateMoney(rec.rate)+' = '+money(rec.total)+' · '+cust.name+' · '+(rec.payMode||'Cash')+'. '+
       (rec.payMode==='Credit'
         ? money(net)+' due will be removed from '+cust.name+'.'
         : ((rec.advanceUsed||0)>0.005?'Advance '+money(rec.advanceUsed)+' will go back to '+cust.name+'.':''));
@@ -21265,7 +21269,7 @@ function deleteSmallBottle(kind,id){
     if(kind==='purchase') S.smallPurchases=(S.smallPurchases||[]).filter(function(x){return x.id!==id;});
     else S.smallSales=(S.smallSales||[]).filter(function(x){return x.id!==id;});
     logAudit('Deleted','Small Bottle '+(kind==='purchase'?'Purchase':'Sale'),
-      r?(r.productName||'Small Bottle')+' · '+r.qty+' × '+money(r.rate)+' = '+money(r.total)+
+      r?(r.productName||'Small Bottle')+' · '+r.qty+' × '+rateMoney(r.rate)+' = '+money(r.total)+
         (r.name?' · '+r.name:'')+(r.payMode?' · '+r.payMode:''):'Entry removed');
     save(); render(); toast('Entry deleted — stock is back');
     creditGivenReturn();
@@ -21295,7 +21299,7 @@ function smallBottlesPdf(mode){
   genericPdf((sel?sel.name:'Small Bottle Account')+' - '+r.label,['Date','Type','Name','Qty','Rate','Amount'],
     [1.1,1,1.8,0.7,0.9,1.1],['left','left','left','right','right','right'],
     entries.map(function(e){ var x=e.x;
-      return [fmtDate(x.date),e.kind,(x.productName?x.productName+(x.name?' · '+x.name:''):(x.name||'-'))+(e.kind==='Sale'&&x.payMode?' ('+x.payMode+')':''),x.qty,money(x.rate),money(x.total)]; }),
+      return [fmtDate(x.date),e.kind,(x.productName?x.productName+(x.name?' · '+x.name:''):(x.name||'-'))+(e.kind==='Sale'&&x.payMode?' ('+x.payMode+')':''),x.qty,rateMoney(x.rate),money(x.total)]; }),
     smallBottleRows(st),
     'NahrAlFirdous-SmallBottles-'+todayStr()+'.pdf',mode,
     [['Period',r.label],['Entries',String(entries.length)]]);
@@ -22275,7 +22279,7 @@ function reportData(type){
   if(type==='coupons'){
     var krows=S.couponSales.filter(function(x){return inRange(x.date,r.from,r.to);}).sort(function(a,b){return a.date<b.date?-1:1;});
     return {title:'Coupon Issue Report',range:r,head:['Date','Customer','Paid','Free','Rate','Amount','Total'],
-      rows:krows.map(function(x){var c=custById(x.customerId);return [fmtDate(x.date),c?c.name:'',x.paidQty,x.freeQty,money(x.rate),money(x.amount),money(x.total)];}),
+      rows:krows.map(function(x){var c=custById(x.customerId);return [fmtDate(x.date),c?c.name:'',x.paidQty,x.freeQty,rateMoney(x.rate),money(x.amount),money(x.total)];}),
       totals:[['Coupons Sold',String(sumBy(krows,function(x){return x.paidQty;}))],['Coupons Used (this period)',String(sumBy(couponRedemptions(r.from,r.to),function(s){return s.couponUsed||0;}))],['Total',money(sumBy(krows,function(x){return x.total;}))]],
       csv:krows.map(function(x){var c=custById(x.customerId);return [x.date,c?c.name:'',x.paidQty,x.freeQty,x.rate,x.amount,x.vat,x.total,x.serialFrom,x.serialTo,x.payMode];}),
       csvHead:['Date','Customer','Paid','Free','Rate','Amount','VAT','Total','Serial From','Serial To','Payment']};
@@ -22613,7 +22617,7 @@ function reportData(type){
       .sort(function(a,b){return a.name.localeCompare(b.name);});
     return {title:'Customers Report',range:{label:'All customers now \u00b7 Activity: '+r.label},
       head:['Customer','Area','Rate','Bottles','Due / Advance'],
-      rows:clist.map(function(c){return [c.name,c.area||'-',money(c.rate),c.bottlesHeld||0,balanceText(c)];}),
+      rows:clist.map(function(c){return [c.name,c.area||'-',rateMoney(c.rate),c.bottlesHeld||0,balanceText(c)];}),
       totals:[['Total Customers',String(clist.length)],
               ['Customers Who Must Pay',String(clist.filter(function(c){return (c.balance||0)>0;}).length)],
               ['Bottles With Customers',String(sumBy(clist,function(c){return Math.max(0,c.bottlesHeld||0);}))],
@@ -24207,8 +24211,8 @@ function invoicePdf(saleId,mode){
     title:'Tax Invoice #'+s.no, subtitle:fmtDate(s.date),
     meta:[['Customer',c?c.name:''],['Area',c?c.area||'-':'-'],['Phone',c?c.phone||'-':'-'],['Payment',s.payMode]],
     head:['Item','Qty','Rate','Amount'], widths:[3,1,1.2,1.4],
-    rows:[['Drinking Water Bottle',s.qty,money(s.rate),money(s.amount)]]
-          .concat((s.smallQty||0)>0?[[s.smallProductName||'Small Bottle',s.smallQty,money(s.smallRate),money(s.smallAmount)]]:[])
+    rows:[['Drinking Water Bottle',s.qty,rateMoney(s.rate),money(s.amount)]]
+          .concat((s.smallQty||0)>0?[[s.smallProductName||'Small Bottle',s.smallQty,rateMoney(s.smallRate),money(s.smallAmount)]]:[])
           .concat([['Full bottles delivered',s.qty,'',''],
           ['Empty bottles returned',s.emptyReturned,'',''],
           ['Bottles now with customer',c?c.bottlesHeld||0:(s.bottlesWithCustomer||0),'','']]),
@@ -24231,9 +24235,9 @@ function couponPdf(recId,mode){
     meta:[['Customer',c?c.name:''],['Area',c?c.area||'-':'-'],['Payment',x.payMode],
           ['Serial Range',x.serialFrom?(x.serialFrom+' - '+x.serialTo):'-']],
     head:['Item','Qty','Rate','Amount'], widths:[3,1,1.2,1.4],
-    rows:[['Paid coupons',x.paidQty,money(x.rate),money(x.amount)],
+    rows:[['Paid coupons',x.paidQty,rateMoney(x.rate),money(x.amount)],
           ['Free leaflets',x.freeQty,money(0),money(0)]],
-    totals:[['Amount ('+money(x.rate)+' x '+x.paidQty+')',money(x.amount)],['VAT',money(x.vat)],
+    totals:[['Amount ('+rateMoney(x.rate)+' x '+x.paidQty+')',money(x.amount)],['VAT',money(x.vat)],
             ['Total',money(x.total)]]
       .concat((x.advanceUsed||0)>0?[['Advance Used',money(x.advanceUsed)]]:[])
       .concat([['Coupons Remaining',String(c?c.couponsRemaining||0:(x.remainingAfter||0))]])
@@ -24369,7 +24373,7 @@ function customersPdf(mode){
     meta:[['Customers',String(list.length),new Set(list.map(function(c){return c.area||'';}).filter(Boolean)).size+' areas'],
           ['Sajja',String(sajja2.length),'Avg '+money(rateCardStats(sajja2).avg)],
           ['Sharjah',String(sharjah2.length),'Avg '+money(rateCardStats(sharjah2).avg)],
-          ['Avg Rate',money(rateSt2.avg),'Low '+money(rateSt2.low).replace('AED ','')+' - High '+money(rateSt2.high).replace('AED ','')],
+          ['Avg Rate',money(rateSt2.avg),'Low '+rateMoney(rateSt2.low).replace('AED ','')+' - High '+rateMoney(rateSt2.high).replace('AED ','')],
           ['Filter',filterLabel],['Period',r.label],
           ['Sales in Period',money(sumBy(dfFilter(S.sales),function(x){return x.total;}))],
           ['Collections in Period',money(sumBy(dfFilter(S.collections),function(x){return x.amount;}))],
@@ -24378,7 +24382,7 @@ function customersPdf(mode){
     head:['Code','Customer','Area','Phone','Rate','Bottles','Coupons','Due / Advance'],
     widths:[0.6,1.8,0.9,1.05,0.8,0.85,0.95,1.05],
     align:['left','left','left','left','right','right','right','right'],
-    rows:pdfRowsOrEmpty(list.map(function(c){return [c.code,c.name,c.area||'-',c.phone||'-',money(c.rate),c.bottlesHeld||0,c.couponsRemaining||0,balanceText(c)];}),8,'No customers'),
+    rows:pdfRowsOrEmpty(list.map(function(c){return [c.code,c.name,c.area||'-',c.phone||'-',rateMoney(c.rate),c.bottlesHeld||0,c.couponsRemaining||0,balanceText(c)];}),8,'No customers'),
     note:'',
     totals:[['Total Customers',String(list.length)],
             ['Total Advance Balance',money(sumBy(list,function(c){return advanceOf(c);} ))],
@@ -24396,7 +24400,7 @@ function customerDetailPdf(customerId,mode){
   var r=dateRange(), events=[];
   S.sales.filter(function(x){return x.customerId===customerId&&dfIn(x.date);}).forEach(function(x){events.push([fmtDate(x.date),'Sale Bill #'+x.no+' - '+x.qty+' full, '+x.emptyReturned+' empty ('+x.payMode+') - '+money(x.total)]);});
   S.collections.filter(function(x){return x.customerId===customerId&&dfIn(x.date);}).forEach(function(x){events.push([fmtDate(x.date),'Collection - '+x.mode+' - '+money(-x.amount)]);});
-  S.couponSales.filter(function(x){return x.customerId===customerId&&dfIn(x.date);}).forEach(function(x){events.push([fmtDate(x.date),'Coupons '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate)+' - '+money(x.total)]);});
+  S.couponSales.filter(function(x){return x.customerId===customerId&&dfIn(x.date);}).forEach(function(x){events.push([fmtDate(x.date),'Coupons '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+rateMoney(x.rate)+' - '+money(x.total)]);});
   S.bottleTx.filter(function(x){return x.customerId===customerId&&dfIn(x.date);}).forEach(function(x){events.push([fmtDate(x.date),'Bottle '+(x.type==='issue'?'issued':'returned')+' x '+x.qty]);});
   S.dispensers.filter(function(x){return x.customerId===customerId;}).forEach(function(x){
     if(dfIn(x.issueDate)) events.push([fmtDate(x.issueDate),'Dispenser issued - '+x.type+(x.brand?' '+x.brand:'')+(x.serial?' '+x.serial:'')+' ('+x.status+') - Deposit '+money(x.deposit||0)]);
@@ -24494,7 +24498,7 @@ function couponsListPdf(mode){
     widths:[1.1,2.2,0.7,0.7,0.9,1.1,1.1,1.2],
     align:['left','left','right','right','right','right','right','left'],
     rows:pdfRowsOrEmpty(list.map(function(x){var c=custById(x.customerId);
-      return [fmtDate(x.date),c?c.name:'',x.paidQty,x.freeQty||0,money(x.rate),money(x.amount),money(x.total),
+      return [fmtDate(x.date),c?c.name:'',x.paidQty,x.freeQty||0,rateMoney(x.rate),money(x.amount),money(x.total),
               x.serialFrom?(x.serialFrom+'-'+x.serialTo):'-'];}),8,'No coupons issued in this period'),
     totals:[['Issued ('+r.short+')',fmtCount(st.totalIssued)+' coupons'],
             ['Used ('+r.short+')',fmtCount(st.totalUsed)+' coupons'],
@@ -24592,8 +24596,8 @@ function customerDispenserPdf(customerId,mode){
 function setupPdf(mode){
   var st=S.settings, rows=[];
   rows.push(['Business',st.business]); rows.push(['Phone',st.phone||'-']); rows.push(['TRN',st.trn||'-']);
-  rows.push(['VAT %',String(st.vatRate)]); rows.push(['Bottle Price',money(st.bottlePrice)]);
-  rows.push(['Bottle Deposit',money(st.bottleDeposit)]); rows.push(['Default Coupon Rate',money(st.couponRate)]);
+  rows.push(['VAT %',String(st.vatRate)]); rows.push(['Bottle Price',rateMoney(st.bottlePrice)]);
+  rows.push(['Bottle Deposit',money(st.bottleDeposit)]); rows.push(['Default Coupon Rate',rateMoney(st.couponRate)]);
   rows.push(['Leaflets per Coupon Book',String(st.couponLeaflets)]);
   rows.push(['Daily Sales Target',money(st.targetSale)]); rows.push(['Daily Collection Target',money(st.targetCollection)]);
   rows.push(['Monthly Sales Target',money(st.monthlyTarget||0)]);
@@ -24648,7 +24652,7 @@ function statementPdf(c,from,to,label,mode){
     events.push({date:x.date,detail:'Collection - '+x.mode+(x.chequeNo?' '+x.chequeNo:'')+
       ((x.advanceReceived||0)>0?' - Advance received '+money(x.advanceReceived):''),debit:0,credit:x.amount}); });
   S.couponSales.filter(function(x){return x.customerId===c.id;}).forEach(function(x){
-    events.push({date:x.date,detail:'Coupons '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+money(x.rate)+
+    events.push({date:x.date,detail:'Coupons '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+rateMoney(x.rate)+
       ((x.advanceUsed||0)>0?' - Advance used '+money(x.advanceUsed):''),
       debit:x.total,credit:(x.advanceUsed||0)+(x.payMode==='Cash'?Math.max(0,x.total-(x.advanceUsed||0)):0)}); });
   S.bottleTx.filter(function(x){return x.customerId===c.id;}).forEach(function(x){
@@ -24667,7 +24671,7 @@ function statementPdf(c,from,to,label,mode){
   });
   deliverPdf({
     title:'Customer Statement',subtitle:label,
-    meta:[['Customer',c.name],['Area',c.area||'-'],['Phone',c.phone||'-'],['Rate',money(c.rate)]],
+    meta:[['Customer',c.name],['Area',c.area||'-'],['Phone',c.phone||'-'],['Rate',rateMoney(c.rate)]],
     head:['Date','Detail','Debit','Credit','Balance'],widths:[1.1,3.2,1.1,1.1,1.2],
     rows:rows.length?rows:[['-','No transactions in this period','','','']],
     totals:[['Opening Balance',opening<-0.005?'Advance '+money(-opening):money(opening)],
@@ -24820,7 +24824,7 @@ function monthlyBillStatusLabel(st){
 function monthlyBillItems(st){
   var items=[];
   if(st.bottleQty>0||st.waterAmount>0) items.push({
-    name:'Drinking Water Bottle',sub:'5 Gallon (19L) \u00b7 '+money(st.waterRate)+' each \u00b7 '+
+    name:'Drinking Water Bottle',sub:'5 Gallon (19L) \u00b7 '+rateMoney(st.waterRate)+' each \u00b7 '+
       st.bills+' bill'+(st.bills===1?'':'s'),
     qty:st.bottleQty,unit:st.waterRate,amount:st.waterAmount});
   st.smallItems.forEach(function(x){ items.push({
@@ -24828,7 +24832,7 @@ function monthlyBillItems(st){
     qty:x.qty,unit:x.qty>0?x.amount/x.qty:0,amount:x.amount}); });
   if(st.couponQty>0||st.couponAmount>0) items.push({
     name:'Coupon Book',sub:st.couponQty+' paid coupons'+
-      (st.couponFree?' + '+st.couponFree+' free':'')+' \u00b7 '+money(st.couponRate)+' each',
+      (st.couponFree?' + '+st.couponFree+' free':'')+' \u00b7 '+rateMoney(st.couponRate)+' each',
     qty:st.couponQty,unit:st.couponRate,amount:st.couponAmount});
   if(st.otherAmount>0) items.push({
     name:'Other Charges',sub:st.otherCount+' entr'+(st.otherCount===1?'y':'ies'),
@@ -25738,7 +25742,7 @@ function editSmallBottle(kind,id){
     field('Note','<input name="note" value="'+esc(x.note||'')+'" placeholder="Optional" />') +
     eeSaveCancel() +
     eeActions("eeSmallPdf('"+kind+"','"+x.id+"')",
-      c&&c.phone?waLink(c.phone,S.settings.business+' — '+(x.productName||'Small Bottle')+'\n'+x.qty+' x '+money(x.rate)+' = '+money(x.total)+'\n'+fmtDate(x.date)):null,'',
+      c&&c.phone?waLink(c.phone,S.settings.business+' — '+(x.productName||'Small Bottle')+'\n'+x.qty+' x '+rateMoney(x.rate)+' = '+money(x.total)+'\n'+fmtDate(x.date)):null,'',
       "deleteSmallBottle('"+kind+"','"+x.id+"')"));
   document.getElementById('ee-smb-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
@@ -25769,7 +25773,7 @@ function editSmallBottle(kind,id){
       }
     }
     logAudit('Edited','Small Bottle '+(isPur?'Purchase':'Sale'),
-      (x.productName||'Small Bottle')+' · '+qty+' × '+money(rate)+' = '+money(total)+(mode?' · '+mode:''));
+      (x.productName||'Small Bottle')+' · '+qty+' × '+rateMoney(rate)+' = '+money(total)+(mode?' · '+mode:''));
     save(); render(); closeSheet(); toast('Entry updated · Stock '+smallBottleStats(null,null,x.productId).stock+' bottles');
   });
 }
@@ -25777,7 +25781,7 @@ function eeSmallPdf(kind,id){
   var x=(kind==='purchase'?(S.smallPurchases||[]):(S.smallSales||[])).find(function(r){return r.id===id;});
   if(!x) return;
   eePdf('Small Bottle '+(kind==='purchase'?'Purchase':'Sale')+' Receipt',
-    [[(x.productName||'Small Bottle')+' · '+x.qty+' x '+money(x.rate),money(x.total)]],
+    [[(x.productName||'Small Bottle')+' · '+x.qty+' x '+rateMoney(x.rate),money(x.total)]],
     'Total',money(x.total),'NahrAlFirdous-SmallBottle-'+x.date+'.pdf',
     [['Date',fmtDate(x.date)],['Name',x.name||'-'],['Payment',x.payMode||'-']]);
 }
@@ -27070,7 +27074,7 @@ function orderPdf(id,mode){
   var c=custById(o.customerId);
   genericPdf('Delivery Order #'+o.no,['Detail','Value'],[2.4,3.4],['left','left'],
     [['Customer',c?c.name:''],['Area',c?c.area||'-':'-'],['Address',c?c.address||'-':'-'],['Phone',c?c.phone||'-':'-'],
-     ['Product',o.productName||'Water Bottle'],['Quantity',o.qty],['Rate',money(o.rate)],
+     ['Product',o.productName||'Water Bottle'],['Quantity',o.qty],['Rate',rateMoney(o.rate)],
      ['Delivery Date',fmtDate(o.deliveryDate)],['Time Slot',o.slot||'Any time'],['Area',o.beat||'-'],
      ['Salesman',o.salesman||'-'],['Status',o.status],['Notes',o.notes||'-']],
     [['Total',money(o.total)]],'NahrAlFirdous-DO-'+o.no+'.pdf',mode,
@@ -27111,7 +27115,7 @@ function customerOrderHtml(){
         '<button class="btn blue" onclick="orderPdf(\''+placed.id+'\',\'share\')">Share PDF</button></div>' +
         '<button class="btn ghost block" onclick="customerPlacedOrderId=\'\';render()">Place Another Order</button>'
       : '<h2>Fresh water, delivered to your door</h2>' +
-        '<p class="muted small">5 gallon drinking water bottle — '+money(S.settings.bottlePrice)+' per bottle.'+
+        '<p class="muted small">5 gallon drinking water bottle — '+rateMoney(S.settings.bottlePrice)+' per bottle.'+
         (S.settings.phone?' Call/WhatsApp: '+esc(S.settings.phone):'')+'</p>' +
         '<form id="cust-order-form">' +
         field('Your Name *','<input name="name" required placeholder="Full name" />') +
@@ -27199,10 +27203,10 @@ function setupSteps(){
      sub:st.business+(st.phone?' · '+st.phone:'')+(st.trn?' · TRN '+st.trn:'')+' · VAT '+st.vatRate+'%',
      label:'Open Settings',action:"go('settings')"},
     {title:'Products & prices',done:S.products.some(function(p){return p.price>0;})||st.bottlePrice>0,
-     sub:S.products.length?S.products.map(function(p){return p.name+' '+money(p.price);}).join(' · '):'Bottle price '+money(st.bottlePrice)+' · deposit '+money(st.bottleDeposit),
+     sub:S.products.length?S.products.map(function(p){return p.name+' '+rateMoney(p.price);}).join(' · '):'Bottle price '+rateMoney(st.bottlePrice)+' · deposit '+money(st.bottleDeposit),
      label:'Add Product',action:'productForm()'},
     {title:'Coupon book',done:st.couponLeaflets>0&&st.couponRate>0,
-     sub:money(st.couponRate)+' per coupon · '+st.couponLeaflets+' paid + '+(st.couponFreeLeaflets||0)+' free leaflets',
+     sub:rateMoney(st.couponRate)+' per coupon · '+st.couponLeaflets+' paid + '+(st.couponFreeLeaflets||0)+' free leaflets',
      label:'Sell Coupons',action:'couponForm()'},
     {title:'Areas',done:beatNames().length>0,
      sub:beatNames().length?beatNames().join(' · ') :'',
@@ -27255,7 +27259,7 @@ function bindSetup(){
     e.preventDefault(); var d=formData(e.target);
     S.settings.couponRate=num(d.couponRate); S.settings.couponBookPrice=num(d.couponBookPrice);
     S.settings.couponLeaflets=num(d.couponLeaflets); S.settings.couponFreeLeaflets=num(d.couponFreeLeaflets);
-    logAudit('Saved','Coupon setup',money(S.settings.couponRate)+' × '+S.settings.couponLeaflets+' paid + '+S.settings.couponFreeLeaflets+' free');
+    logAudit('Saved','Coupon setup',rateMoney(S.settings.couponRate)+' × '+S.settings.couponLeaflets+' paid + '+S.settings.couponFreeLeaflets+' free');
     save(); render(); toast('Coupon book setup saved');
   });
 }
@@ -27921,7 +27925,7 @@ function refillDayDetail(dateStr){
       ' · '+purchaseQtyText(p)+'</span>'+
       (oldestUnpaid&&p.id===oldestUnpaid.id?'<span class="oldest-pill">Oldest</span>':'')+
       (due>0.005?'<span class="due">Pending '+money(due)+'</span>':'<span class="ok">Clear \u2713</span>')+'</div>'+
-      '<div class="bm">'+fmtCount(purchasePaidQty(p))+' × '+money(p.unitCost)+' = Bill <b>'+money(p.total)+
+      '<div class="bm">'+fmtCount(purchasePaidQty(p))+' × '+rateMoney(p.unitCost)+' = Bill <b>'+money(p.total)+
       '</b> \u00b7 Paid <b>'+money(paid)+'</b>'+(meta.length?' \u00b7 '+meta.join(' \u00b7 '):'')+'</div>'+
       (hist?'<div class="rfd-payhist">'+hist+'</div>':'')+
       '<div class="actions">'+
@@ -27963,7 +27967,7 @@ function refillDayDetail(dateStr){
 function refillDayPdf(dateStr){
   var d=refillDayData(dateStr);
   var rows=d.bills.map(function(p){
-    return [p.supplierName||'Company',purchaseQtyText(p),money(p.unitCost),
+    return [p.supplierName||'Company',purchaseQtyText(p),rateMoney(p.unitCost),
       money(p.total),money(purchasePaid(p)),
       purchasePayable(p)>0.005?money(purchasePayable(p)):'Clear'];
   });
@@ -27989,7 +27993,7 @@ function refillDayWhatsApp(dateStr){
     'Pending Remaining: '+(d.pendingAfter>0.005?money(d.pendingAfter):'Clear')];
   d.bills.forEach(function(p){
     lines.push('• '+(p.supplierName||'Company')+' · '+purchaseQtyText(p)+' · '+fmtCount(purchasePaidQty(p))+' × '+
-      money(p.unitCost)+' = '+money(p.total)+' \u00b7 Paid '+money(purchasePaid(p))+
+      rateMoney(p.unitCost)+' = '+money(p.total)+' \u00b7 Paid '+money(purchasePaid(p))+
       ' \u00b7 Pending '+(purchasePayable(p)>0.005?money(purchasePayable(p)):'Clear'));
   });
   if(d.suppliers.length>1){
@@ -28071,7 +28075,7 @@ function suppliersHtml(){
     return '<div class="rf-bill">' +
       '<div class="bt"><span>'+esc(p.supplierName||'Company')+' · '+purchaseQtyText(p)+'</span>' +
       (due>0.005?'<span class="due">Pending '+money(due)+'</span>':'<span class="ok">Clear \u2713</span>')+'</div>' +
-      '<div class="bm">'+fmtCount(purchasePaidQty(p))+' × '+money(p.unitCost)+
+      '<div class="bm">'+fmtCount(purchasePaidQty(p))+' × '+rateMoney(p.unitCost)+
       ' = Bill <b>'+money(p.total)+'</b> \u00b7 Paid <b>'+money(paid)+'</b>' +
       item+(p.note?' \u00b7 '+esc(p.note):'')+'</div>' +
       '<div class="actions">' +
@@ -28489,7 +28493,7 @@ function purchaseForm(supplierId){
       if(pay.method==='Cash') addCash(rec.date,'out',paid,'Supplier Payment',
         (sup?sup.name:'Company')+' \u00b7 '+rec.itemName,pay.id);
     }
-    logAudit('Created','Purchase',rec.itemName+' · '+qty+' × '+money(unitCost)+' = '+money(total)+
+    logAudit('Created','Purchase',rec.itemName+' · '+qty+' × '+rateMoney(unitCost)+' = '+money(total)+
       (freeQty>0?' · '+freeQty+' free · Loading '+loadingQty:'')+
       ' · Paid '+money(paid)+' · Payable '+money(Math.max(0,total-paid)));
     save(); render();
@@ -28508,7 +28512,7 @@ function purchaseForm(supplierId){
       {title:'Refill Bill',subtitle:fmtDate(rec.date),
        meta:[['Supplier',rec.supplierName||'Company'],['Payment',rec.method]],
        head:['Item','Qty','Rate','Amount'],widths:[3,1,1.2,1.4],align:['left','right','right','right'],
-       rows:[[rec.itemName,purchaseQtyText(rec),money(unitCost),money(total)]],
+       rows:[[rec.itemName,purchaseQtyText(rec),rateMoney(unitCost),money(total)]],
        totals:[['Full Bottles Added','+'+loadingQty],['Bill',money(total)],['Paid Now',money(paid)],
                ['Company Payable (Remaining)',money(Math.max(0,total-paid))]]},
       'NahrAlFirdous-Refill-'+rec.date+'.pdf');
@@ -28782,7 +28786,7 @@ function purchaseEditForm(id,back){
         pay.supplierId=p.supplierId; pay.supplierName=p.supplierName; }
     });
     logAudit('Edited','Purchase',(p.supplierName||'Company')+' · '+qty+' × '+
-      money(unitCost)+' = '+money(total)+
+      rateMoney(unitCost)+' = '+money(total)+
       (freeQty>0?' · '+freeQty+' free · Loading '+loadingQty:'')+
       ' · Paid '+money(paid)+' · Pending '+money(Math.max(0,total-paid)));
     save(); render();
@@ -28855,7 +28859,7 @@ function editLegacySupplierPayment(purchaseId,back){
 function purchasePdf(id,mode){
   var p=S.purchases.find(function(x){return x.id===id;}); if(!p) return;
   genericPdf('Refill Bill',['Item','Qty','Rate','Amount'],[3,1.4,1.2,1.4],['left','right','right','right'],
-    [[p.itemName,purchaseQtyText(p),money(p.unitCost),money(p.total)]],
+    [[p.itemName,purchaseQtyText(p),rateMoney(p.unitCost),money(p.total)]],
     [['Bill',money(p.total)],['Paid',money(purchasePaid(p))],
      ['Company Payable (Remaining)',money(purchasePayable(p))]],
     'NahrAlFirdous-Refill-'+p.date+'.pdf',mode,
@@ -28978,7 +28982,7 @@ function expenseAreaCardsHtml(list){
   var st=expenseAreaStats(list), total=st.total;
   function card(name,cls){
     var g=st.byArea[name];
-    var share=total>0?Math.round(g.amount/total*100):0;
+    var share=total>0?(g.amount/total*100):0; /* 21dec10-exact-all */
     return '<button type="button" class="earea-card'+(cls?' '+cls:'')+
       (expenseAreaFilter===name?' active':'')+'" onclick="setExpenseAreaFilter(\''+name+'\')" '+
       'aria-label="'+name+' expenses '+money(g.amount)+', '+g.count+' entries. Tap to see entries">'+
@@ -29938,7 +29942,7 @@ function areaSalePrevStats(r,area){
 function areaChangeHtml(cur,prev,label){
   if(prev==null||prev<=0.005)
     return cur>0.005?'<span class="asale-chg flat">No sale '+esc(label)+'</span>':'';
-  var pct=Math.round(Math.abs(cur-prev)/prev*100);
+  var pct=(Math.abs(cur-prev)/prev*100).toFixed(1); /* 21dec10-exact-all */
   if(cur>prev+0.005) return '<span class="asale-chg up">\u25b2 '+pct+'% vs '+esc(label)+'</span>';
   if(cur<prev-0.005) return '<span class="asale-chg down">\u25bc '+pct+'% vs '+esc(label)+'</span>';
   return '<span class="asale-chg flat">Same as '+esc(label)+'</span>';
@@ -30213,7 +30217,7 @@ function rateCardStats(list){
 }
 function rateCardFilterLabel(){
   return (rateCardFilter.area||'All Areas')+
-    (rateCardFilter.rate!==''?' · Rate '+money(rateCardFilter.rate):'')+
+    (rateCardFilter.rate!==''?' · Rate '+rateMoney(rateCardFilter.rate):'')+
     (rateCardFilter.q?' · search: '+rateCardFilter.q:'');
 }
 function rateCardHtml(){
@@ -30261,8 +30265,8 @@ function rateCardHtml(){
           '<span class="sub">per bottle · '+x.count+' customer'+(x.count===1?'':'s')+'</span>' +
           '<span class="rcard-area-gauge"><span class="fill" style="width:'+pct+'%"></span>' +
             '<span class="dot" style="left:'+pct+'%"></span></span>' +
-          '<span class="lh"><span>Low '+money(x.low).replace('AED ','')+'</span>' +
-            '<span>High '+money(x.high).replace('AED ','')+'</span></span>' +
+          '<span class="lh"><span>Low '+rateMoney(x.low).replace('AED ','')+'</span>' +
+            '<span>High '+rateMoney(x.high).replace('AED ','')+'</span></span>' +
           '<span class="tap">'+(active?'Showing · tap for all':'Tap to see customers')+' \u203a</span>' +
           '</span></button>';
       }).join('') + '</div>' +
@@ -30271,7 +30275,7 @@ function rateCardHtml(){
         'onclick="rateCardFilter.area=\'\';render()">' +
         '<span><span class="k">All Areas Average</span>' +
         '<span class="v">'+money(st.avg)+'</span>' +
-        '<span class="s">Lowest '+money(st.low).replace('AED ','')+' · Highest '+money(st.high).replace('AED ','')+'</span></span>' +
+        '<span class="s">Lowest '+rateMoney(st.low).replace('AED ','')+' · Highest '+rateMoney(st.high).replace('AED ','')+'</span></span>' +
         '<span class="n">'+st.count+'<small>customers</small></span></button>' +
       (areaStats.length>1
         ? '<div class="rcard-area-note">'+(diff>0
@@ -30289,8 +30293,8 @@ function rateCardHtml(){
       '<h2>Customer Rate Card</h2>' +
       '<div class="sub">Bottle Rate List</div>' +
       '<div class="rcard-std">' +
-        stdBox('5 Gallon Bottle',money(S.settings.bottlePrice)) +
-        stdBox('Coupon Rate',money(S.settings.couponRate)) +
+        stdBox('5 Gallon Bottle',rateMoney(S.settings.bottlePrice)) +
+        stdBox('Coupon Rate',rateMoney(S.settings.couponRate)) +
         stdBox('Bottle Deposit',money(S.settings.bottleDeposit)) +
       '</div>' +
       (!isSalesman()
@@ -30306,10 +30310,10 @@ function rateCardHtml(){
         '<span class="v"><small>AED</small> '+money(st.avg).replace('AED ','')+'</span>' +
         '<span class="s">per bottle</span></div>' +
       '<div class="asale-kpi"><span class="k">Lowest Rate '+icon('bottle')+'</span>' +
-        '<span class="v"><small>AED</small> '+money(st.low).replace('AED ','')+'</span>' +
+        '<span class="v"><small>AED</small> '+rateMoney(st.low).replace('AED ','')+'</span>' +
         '<span class="s">per bottle</span></div>' +
       '<div class="asale-kpi"><span class="k">Highest Rate '+icon('profit')+'</span>' +
-        '<span class="v"><small>AED</small> '+money(st.high).replace('AED ','')+'</span>' +
+        '<span class="v"><small>AED</small> '+rateMoney(st.high).replace('AED ','')+'</span>' +
         '<span class="s">per bottle</span></div>' +
     '</div>' +
     (products.length
@@ -30319,7 +30323,7 @@ function rateCardHtml(){
           return '<div class="rcard-prod"><span class="ic" aria-hidden="true">'+icon('bottle')+'</span>' +
             '<span class="main"><span class="nm">'+esc(p.name)+'</span>' +
             (p.sizeLabel?'<span class="sb">'+esc(p.sizeLabel)+'</span>':'')+'</span>' +
-            '<span class="amt"><small>AED</small> '+money(p.price).replace('AED ','')+'</span></div>';
+            '<span class="amt"><small>AED</small> '+rateMoney(p.price).replace('AED ','')+'</span></div>';
         }).join('') + '</div>'
       : (!isSalesman()
         ? '<button type="button" class="btn ghost block" style="margin-bottom:12px" onclick="go(\'products\')">'+
@@ -30363,13 +30367,13 @@ function rateCardHtml(){
               '<span class="sb">'+esc(c.area||'No area')+' · '+qcPayMode(c)+
               (phone?' · '+esc(phone):'')+'</span></span>' +
             '<span class="rcard-rate"><span class="amt"><small>AED</small> '+
-              money(c.rate).replace('AED ','')+'</span>' +
+              rateMoney(c.rate).replace('AED ','')+'</span>' +
               '<span class="per">per bottle / coupon</span>' +
               (book>0?'<span class="book">Coupon book ('+leaflets+') '+money(book)+'</span>':'') +
             '</span></div>' +
             '<div class="rcard-acts">' +
               '<button type="button" class="btn ghost small" onclick="editCustomerRate(\''+c.id+'\')" ' +
-                'aria-label="Edit rate for '+esc(c.name)+', now '+money(c.rate)+'">'+icon('edit')+' Edit Rate</button>' +
+                'aria-label="Edit rate for '+esc(c.name)+', now '+rateMoney(c.rate)+'">'+icon('edit')+' Edit Rate</button>' +
               (phone
                 ? '<a class="btn wa small" target="_blank" rel="noopener" href="'+esc(customerRateWhatsAppHref(c))+'" ' +
                     'aria-label="Send rate card to '+esc(c.name)+' on WhatsApp">'+icon('whatsapp')+' WhatsApp</a>'
@@ -30397,7 +30401,7 @@ function editCustomerRate(id){
     if(r>0&&rates.indexOf(r)<0) rates.push(r); });
   rates.sort(function(a,b){return a-b;});
   openSheet('<h2>Edit Rate — '+esc(c.name)+'</h2>' +
-    '<div class="sub">'+esc(c.area||'No area')+' · '+qcPayMode(c)+' · current rate '+money(c.rate)+' per bottle</div>' +
+    '<div class="sub">'+esc(c.area||'No area')+' · '+qcPayMode(c)+' · current rate '+rateMoney(c.rate)+' per bottle</div>' +
     field('New Rate for 1 Bottle / Coupon (AED)',
       '<input id="rcard-rate-input" type="number" step="0.25" min="0" inputmode="decimal" value="'+num(c.rate)+'" />') +
     (rates.length
@@ -30415,16 +30419,16 @@ function saveCustomerRate(id){
   var rate=num(el?el.value:0);
   if(rate<=0){ toast('Enter a rate — more than AED 0'); return; }
   var old=num(c.rate);
-  c.rate=Math.round(rate*100)/100;
-  logAudit('Edited','Customer rate',c.name+' · '+money(old)+' → '+money(c.rate));
+  c.rate=Math.round(rate*10000)/10000; /* 21dec10-exact-all */
+  logAudit('Edited','Customer rate',c.name+' · '+money(old)+' → '+rateMoney(c.rate));
   save(); closeSheet(); render();
-  toast(c.name+' rate '+money(c.rate)+' saved');
+  toast(c.name+' rate '+rateMoney(c.rate)+' saved');
 }
 function customerRateWhatsAppHref(c){
   var leaflets=num(S.settings.couponLeaflets);
   var lines=['*'+S.settings.business+' — Customer Rate Card*','',
     'Hello '+c.name+',',
-    'Your bottle rate: *'+money(c.rate)+' per bottle*'];
+    'Your bottle rate: *'+rateMoney(c.rate)+' per bottle*'];
   if(leaflets>0) lines.push('Coupon book ('+leaflets+' coupons): '+money(num(c.rate)*leaflets));
   lines.push('Bottle deposit: '+money(S.settings.bottleDeposit));
   if(S.settings.phone) lines.push('','Order: '+S.settings.phone);
@@ -30438,12 +30442,12 @@ function rateCardPdf(mode){
     [0.4,2,1,1.2,0.9,1.1,1.1],
     ['right','left','left','left','left','right','right'],
     rows.map(function(c,i){ return [i+1,c.name,c.area||'-',c.phone||c.whatsapp||'-',
-      qcPayMode(c),money(c.rate),leaflets>0?money(num(c.rate)*leaflets):'-']; }),
+      qcPayMode(c),rateMoney(c.rate),leaflets>0?money(num(c.rate)*leaflets):'-']; }),
     [['Customers',String(st.count)],
      ['Average Rate',money(st.avg)],
-     ['Lowest Rate',money(st.low)],
-     ['Highest Rate',money(st.high)],
-     ['Standard Bottle Price',money(S.settings.bottlePrice)]],
+     ['Lowest Rate',rateMoney(st.low)],
+     ['Highest Rate',rateMoney(st.high)],
+     ['Standard Bottle Price',rateMoney(S.settings.bottlePrice)]],
     'NahrAlFirdous-CustomerRateCard-'+todayStr()+'.pdf',mode,
     [['Date',fmtDate(todayStr())],['Filter',rateCardFilterLabel()]]);
 }
@@ -30451,12 +30455,12 @@ function rateCardWhatsAppHref(){
   var rows=rateCardRows(), st=rateCardStats(rateCardCustomers());
   var lines=['*'+S.settings.business+' — Customer Rate Card*',
     rateCardFilterLabel()+' · '+fmtDate(todayStr()),'',
-    'Standard: 5 Gallon '+money(S.settings.bottlePrice)+
-      ' · Coupon '+money(S.settings.couponRate)+
+    'Standard: 5 Gallon '+rateMoney(S.settings.bottlePrice)+
+      ' · Coupon '+rateMoney(S.settings.couponRate)+
       ' · Deposit '+money(S.settings.bottleDeposit),
     'Customers: '+st.count+' · Average rate: '+money(st.avg),''];
   rows.forEach(function(c,i){
-    lines.push((i+1)+'. '+c.name+(c.area?' ('+c.area+')':'')+': '+money(c.rate));
+    lines.push((i+1)+'. '+c.name+(c.area?' ('+c.area+')':'')+': '+rateMoney(c.rate));
   });
   if(!rows.length) lines.push('No customer in this filter.');
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
@@ -30623,11 +30627,11 @@ function servicePdf(mode){
 function productsHtml(){
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Products &amp; Prices</h1>' +
     '<button class="btn magenta" onclick="productForm()">+ Add Product</button></div>' +
-    '<p class="muted small">Bottle price '+money(S.settings.bottlePrice)+' · Deposit '+money(S.settings.bottleDeposit)+' · Coupon rate '+money(S.settings.couponRate)+'</p>' +
+    '<p class="muted small">Bottle price '+rateMoney(S.settings.bottlePrice)+' · Deposit '+money(S.settings.bottleDeposit)+' · Coupon rate '+rateMoney(S.settings.couponRate)+'</p>' +
     pdfButtons("productsPdf(",'Products PDF') +
     (S.products.length?S.products.map(function(p){
       return '<div class="list-row"><div class="head"><div><div class="title">'+esc(p.name)+(p.sizeLabel?' <span class="small muted">'+esc(p.sizeLabel)+'</span>':'')+(p.active===false?' <span class="status-badge st-cancelled">Archived</span>':'')+'</div>' +
-        '<div class="meta">'+esc(p.category||'bottle')+' · Price <b>'+money(p.price)+'</b>'+(p.deposit?' · Deposit '+money(p.deposit):'')+(p.costPrice?' · Cost '+money(p.costPrice):'')+'</div>' +
+        '<div class="meta">'+esc(p.category||'bottle')+' · Price <b>'+rateMoney(p.price)+'</b>'+(p.deposit?' · Deposit '+money(p.deposit):'')+(p.costPrice?' · Cost '+money(p.costPrice):'')+'</div>' +
         '<div class="meta">Stock — Full: <b>'+(p.stockFull||0)+'</b> · Empty: '+(p.stockEmpty||0)+' · Damaged: '+(p.stockDamaged||0)+(p.lowStockAlert?' · Low alert at '+p.lowStockAlert:'')+'</div></div></div>' +
         '<div class="actions"><button class="btn ghost small" onclick="productForm(\''+p.id+'\')">Edit</button>' +
         '<button class="btn ghost small" onclick="archiveRecord(\'product\',\''+p.id+'\')">'+(p.active===false?'Restore':'Archive')+'</button>' +
@@ -30659,16 +30663,16 @@ function productForm(id){
     var rec={name:d.name.trim(),sizeLabel:d.sizeLabel,category:d.category,price:num(d.price),
       costPrice:num(d.costPrice),deposit:num(d.deposit),lowStockAlert:num(d.lowStockAlert),
       stockFull:num(d.stockFull),stockEmpty:num(d.stockEmpty),stockDamaged:num(d.stockDamaged)};
-    if(p){ Object.assign(p,rec); logAudit('Edited','Product',p.name+' · '+money(p.price)); }
-    else{ rec.id=uid(); rec.active=true; S.products.push(rec); logAudit('Created','Product',rec.name+' · '+money(rec.price)); }
+    if(p){ Object.assign(p,rec); logAudit('Edited','Product',p.name+' · '+rateMoney(p.price)); }
+    else{ rec.id=uid(); rec.active=true; S.products.push(rec); logAudit('Created','Product',rec.name+' · '+rateMoney(rec.price)); }
     save(); closeSheet(); render(); toast('Product saved');
   });
 }
 function productsPdf(mode){
   genericPdf('Products & Prices',['Product','Size','Category','Price','Deposit','Full','Empty','Damaged'],
     [2.2,1,1.1,1,1,0.8,0.8,0.9],['left','left','left','right','right','right','right','right'],
-    S.products.map(function(p){return [p.name,p.sizeLabel||'-',p.category,money(p.price),money(p.deposit||0),p.stockFull||0,p.stockEmpty||0,p.stockDamaged||0];}),
-    [['Products',String(S.products.length)],['Bottle Price',money(S.settings.bottlePrice)]],
+    S.products.map(function(p){return [p.name,p.sizeLabel||'-',p.category,rateMoney(p.price),money(p.deposit||0),p.stockFull||0,p.stockEmpty||0,p.stockDamaged||0];}),
+    [['Products',String(S.products.length)],['Bottle Price',rateMoney(S.settings.bottlePrice)]],
     'NahrAlFirdous-Products-'+todayStr()+'.pdf',mode);
 }
 /* ---------- accounts: invoices, deposits, charges, driver collection ---------- */
