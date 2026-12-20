@@ -8698,6 +8698,13 @@ html[data-theme="dark"] .earea-mini .mv.red,html[data-theme="dark"] .aprof-row b
 .mprof-note{margin:7px 2px 0;font-size:11px;font-weight:600;color:var(--muted)}
 .mprof-send{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:9px}
 .mprof-send .btn{min-height:46px;font-size:14px}
+/* 20dec14-profit-period: Profit Period chips top par, Monthly/Partner month selector alag */
+.pr-period-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:2px 2px 6px}
+.pr-period-head .t{font-size:16.5px;font-weight:900;color:#04382E}
+.pr-period-head .s{font-size:11px;font-weight:700;color:var(--muted);text-align:right}
+.pr-period-note{margin:-3px 2px 8px;font-size:11px;font-weight:700;color:var(--muted)}
+.pr-monthly-note{margin:2px 2px 8px;font-size:11px;font-weight:700;color:var(--muted)}
+html[data-theme="dark"] .pr-period-head .t{color:var(--ink)}
 .mprof-details-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
   margin:4px 2px 7px;padding-top:11px;border-top:1.5px dashed #E3C565}
 .mprof-details-head .t{font-size:16.5px;font-weight:900;color:#04382E}
@@ -14583,6 +14590,7 @@ function monthlyProfitHtml(){
   return '<section class="mprof" aria-label="Monthly Profit, '+esc(m.label)+
       '. Net profit '+money(ap.netProfit)+', '+fmtCount(ap.bottles)+' bottles">' +
     '<div class="mprof-head"><span class="t">Monthly Profit</span>' +
+    '<span class="pr-monthly-note" style="margin:0;flex:none">Month selector</span>' +
     '<button type="button" class="pdfbtn" onclick="monthlyProfitPdf(\'download\')" ' +
       'aria-label="Monthly Profit PDF, '+esc(m.label)+'">'+icon('pdf')+'PDF</button></div>' +
     '<div class="mprof-nav">' +
@@ -15347,14 +15355,21 @@ function showProfitReport(){
   }
   var perBottleNum=(p.perBottle<0?'− ':'')+
     Math.abs(p.perBottle).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  /* 20dec14-profit-period: period chips sab se upar — Profit
+     Details ka hisaab selected period (Today/Week/Month/Year/
+     From-To) se; Monthly Profit + Partner Profit neeche apne
+     month selector se, dono alag saaf label ke saath. */
   openSheet('<h2>Profit Report</h2>' +
     '<div class="sub">'+esc(r.label)+' · '+st.bottlesDelivered+' bottles · '+
       st.bills+' bill'+(st.bills===1?'':'s')+'</div>' +
     sheetTopPdfRow("profitReportPdf('download')",'Profit Report') +
-    monthlyProfitHtml() +
-    '<div class="mprof-details-head"><span class="t">Profit Details</span>' +
-    '<span class="s">Select period below</span></div>' +
+    '<div class="pr-period-head"><span class="t">Profit Period</span>' +
+    '<span class="s">'+esc(r.short)+'</span></div>' +
     dateFilterBar('showProfitReport()') +
+    '<div class="pr-period-note">Profit Details below follow this period. ' +
+    'Monthly Profit and Partner Profit use their own month selector further down.</div>' +
+    '<div class="mprof-details-head" style="border-top:none;padding-top:0"><span class="t">Profit Details</span>' +
+    '<span class="s">'+esc(r.label)+'</span></div>' +
     '<div class="pr-grid" aria-label="Profit report: total sale minus refill bill minus expenses equals profit">' +
       '<div class="pr-box sale"><span class="pr-k">Total Sale</span>' +
         '<span class="pr-v">'+money(st.totalSaleValue)+'</span>' +
@@ -15384,11 +15399,14 @@ function showProfitReport(){
     '<div class="report-send dc-send" style="margin-top:8px">' +
       '<button type="button" class="btn magenta pdf" onclick="profitReportPdf(\'download\')">'+icon('pdf')+'Download PDF</button>' +
       '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(profitReportWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
+    '<div class="mprof-details-head"><span class="t">Monthly &amp; Partner</span>' +
+    '<span class="s">Own month selector</span></div>' +
+    monthlyProfitHtml() +
     '<button type="button" class="btn ghost block" style="margin-top:8px;min-height:44px" onclick="closeSheet()">Close</button>');
 }
 function profitReportWhatsAppHref(){
   var p=profitReportStats();
-  var lines=['*'+S.settings.business+' — Profit Report*',p.range.label,''];
+  var lines=['*'+S.settings.business+' — Profit Report*','Period: '+p.range.label,''];
   profitReportRows(p).forEach(function(row){
     var line=row[0]+': '+row[1];
     if(row[0].indexOf('★')===0) line='*'+line+'*';
@@ -15407,7 +15425,7 @@ function profitReportPdf(mode){
     rows:profitReportRows(p),
     totals:[['Net '+(p.netProfit<0?'Loss':'Profit'),money(p.netProfit)],
             ['★ Profit Per Bottle',money(p.perBottle)]]},
-    'NahrAlFirdous-ProfitReport-'+todayStr()+'.pdf',mode);
+    'NahrAlFirdous-ProfitReport-'+(p.range.from||todayStr())+'-to-'+(p.range.to||todayStr())+'.pdf',mode);
 }
 
 /* Chart buckets follow the selected date/range */
