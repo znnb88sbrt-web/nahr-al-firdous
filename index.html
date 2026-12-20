@@ -23276,6 +23276,7 @@ function settingsHtml(){
     '<div class="actions"><button class="btn magenta" onclick="backupDownload()">Download Backup</button>' +
     '<button class="btn blue" onclick="document.getElementById(\'restore-file\').click()">Restore Backup</button></div>' +
     '<input type="file" id="restore-file" accept=".json,application/json" class="hidden" onchange="backupRestore(this)" />' +
+    yearlyBackupHtml() +
     '<div class="actions"><button class="btn ghost" onclick="customersCsv()">Customers Excel File</button>' +
     '<button class="btn ghost" onclick="showInstall()">Install App</button></div></div>' +
   '<div class="card"><div class="bold" style="margin-bottom:6px">Add to Home Screen</div>' +
@@ -23319,6 +23320,153 @@ function bindSettings(){
     clearTimeout(autoTimer); autoTimer=setTimeout(function(){ saveSettings(false); },300);
   });
   bindSupabaseSettings();
+}
+/* ---------- Yearly Backup (21dec4-yearly-backup) ----------
+   One full year in one safe file. Download never deletes data.
+   Restore merges that year's entries back: missing entries are added,
+   same entries are updated, nothing is deleted. */
+var YEARLY_MASTER_KEYS=['customers','products','staff','routes','vehicleRecords','suppliers','dispensers'];
+var YEARLY_ENTRY_KEYS=['sales','couponSales','collections','bottleTx','stockMoves','cashMoves','trips','skips',
+  'orders','purchases','supplierPayments','expenses','serviceRequests','dispenserServices','auditLog',
+  'reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales'];
+var yearlyBackupYear=null;
+function yearlyRecordYear(rec){
+  if(!rec||typeof rec!=='object') return null;
+  var fields=['date','createdAt','issuedAt','month','period','dueDate','startDate','serviceDate','returnDate','takenAt','paidAt','deliveryDate','orderDate'];
+  var i,v,m;
+  for(i=0;i<fields.length;i++){ v=rec[fields[i]];
+    if(typeof v==='string'){ m=v.match(/^(20\d\d)-\d\d/); if(m) return +m[1]; } }
+  for(var k in rec){ v=rec[k];
+    if(typeof v==='string'){ m=v.match(/^(20\d\d)-\d\d-\d\d/); if(m) return +m[1]; } }
+  return null;
+}
+function yearlyYears(){
+  var seen={}, years=[], cur=new Date().getFullYear();
+  seen[cur]=1; years.push(cur);
+  YEARLY_ENTRY_KEYS.concat(YEARLY_MASTER_KEYS).forEach(function(key){
+    (S[key]||[]).forEach(function(rec){ var y=yearlyRecordYear(rec);
+      if(y&&y>2000&&!seen[y]){ seen[y]=1; years.push(y); } });
+  });
+  years.sort(function(a,b){return b-a;});
+  return years;
+}
+function yearlySelectedYear(){
+  var years=yearlyYears();
+  if(!yearlyBackupYear||years.indexOf(yearlyBackupYear)<0) yearlyBackupYear=years[0];
+  return yearlyBackupYear;
+}
+function yearlyRows(key,year){
+  return (S[key]||[]).filter(function(rec){
+    var y=yearlyRecordYear(rec);
+    return y===null||y===year;
+  });
+}
+function yearlySummary(year){
+  return {
+    sales:yearlyRows('sales',year).length,
+    collections:yearlyRows('collections',year).length,
+    expenses:yearlyRows('expenses',year).length,
+    coupons:yearlyRows('couponSales',year).length,
+    customers:(S.customers||[]).length
+  };
+}
+function yearlySummaryHtml(year){
+  var sm=yearlySummary(year);
+  function row(label,val){
+    return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line,#e7ddc4)">' +
+      '<span>'+label+'</span><b>'+val+'</b></div>';
+  }
+  return row('Sales / Bills',sm.sales)+row('Collections',sm.collections)+
+    row('Expenses',sm.expenses)+row('Coupons',sm.coupons)+row('Customers',sm.customers);
+}
+function yearlyBackupHtml(){
+  var year=yearlySelectedYear(), years=yearlyYears();
+  return '<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line,#e7ddc4)">' +
+    '<div class="bold">Yearly Backup</div>' +
+    '<p class="muted small" style="margin:3px 0 8px">One full year in one safe file.</p>' +
+    '<label class="muted small" for="yearly-backup-year">Select Year</label>' +
+    '<select id="yearly-backup-year" onchange="yearlyBackupYearChange(this.value)" ' +
+      'style="width:100%;padding:10px;margin:4px 0 8px;border-radius:12px;font-size:20px;font-weight:800;' +
+      'background:var(--card,#fbf6e9);color:var(--ink,#123);border:1.5px solid var(--gold,#c9a227)">' +
+    years.map(function(y){ return '<option value="'+y+'"'+(y===year?' selected':'')+'>'+y+'</option>'; }).join('') +
+    '</select>' +
+    '<div id="yearly-backup-summary">'+yearlySummaryHtml(year)+'</div>' +
+    '<button class="btn magenta block" id="yearly-backup-download" style="margin-top:10px" onclick="yearlyBackupDownload()">&#8595; Download '+year+' Backup</button>' +
+    '<button class="btn ghost block" style="margin-top:8px" onclick="document.getElementById(\'yearly-restore-file\').click()">Restore Yearly Backup</button>' +
+    '<input type="file" id="yearly-restore-file" accept=".json,application/json" class="hidden" onchange="yearlyBackupRestore(this)" />' +
+    '<p class="muted small" style="margin-top:8px"><b>Your data will not be deleted.</b> ' +
+    'Only the backup file downloads. Restoring brings that year\'s entries back. ' +
+    'File: NahrAlFirdous-Yearly-'+year+'.json</p></div>';
+}
+function yearlyBackupYearChange(v){
+  yearlyBackupYear=+v;
+  var sum=document.getElementById('yearly-backup-summary');
+  if(sum) sum.innerHTML=yearlySummaryHtml(yearlyBackupYear);
+  var btn=document.getElementById('yearly-backup-download');
+  if(btn) btn.innerHTML='&#8595; Download '+yearlyBackupYear+' Backup';
+}
+function yearlyBackupData(year){
+  var data={};
+  YEARLY_MASTER_KEYS.forEach(function(key){ data[key]=JSON.parse(JSON.stringify(S[key]||[])); });
+  YEARLY_ENTRY_KEYS.forEach(function(key){ data[key]=JSON.parse(JSON.stringify(yearlyRows(key,year))); });
+  return {
+    type:'nahr-yearly-backup', version:1, year:year,
+    exportedAt:new Date().toISOString(),
+    business:(S.settings&&S.settings.business)||'Nahr Al Firdous',
+    summary:yearlySummary(year), data:data
+  };
+}
+function yearlyBackupDownload(){
+  var year=yearlySelectedYear();
+  var payload=yearlyBackupData(year);
+  downloadFile('NahrAlFirdous-Yearly-'+year+'.json',JSON.stringify(payload,null,2),'application/json');
+  S.settings.lastBackupAt=new Date().toISOString();
+  logAudit('Downloaded','Yearly backup '+year,payload.summary.sales+' sales, '+payload.summary.collections+' collections');
+  save();
+  toast(year+' backup downloaded \u2014 keep this file safe');
+}
+function yearlyBackupRestore(input){
+  var file=input.files&&input.files[0]; if(!file) return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var payload=JSON.parse(reader.result);
+      if(!payload||payload.type!=='nahr-yearly-backup'||!payload.data) throw new Error('bad');
+      var year=payload.year||'';
+      var salesCount=Array.isArray(payload.data.sales)?payload.data.sales.length:0;
+      confirmAction('Restore '+year+' yearly backup?',
+        'That year\'s entries ('+salesCount+' sales) will be added back. Entries already here will be updated from the file. Nothing will be deleted, and other years stay as they are.',
+        'Restore Yearly Backup',function(){
+          var added=0, updated=0;
+          YEARLY_MASTER_KEYS.forEach(function(key){
+            if(!Array.isArray(payload.data[key])) return;
+            if(!Array.isArray(S[key])) S[key]=[];
+            var ids={}; S[key].forEach(function(r){ if(r&&r.id) ids[r.id]=1; });
+            payload.data[key].forEach(function(rec){
+              if(rec&&rec.id&&!ids[rec.id]){ S[key].push(rec); ids[rec.id]=1; added++; }
+            });
+          });
+          YEARLY_ENTRY_KEYS.forEach(function(key){
+            if(!Array.isArray(payload.data[key])) return;
+            if(!Array.isArray(S[key])) S[key]=[];
+            var index={}; S[key].forEach(function(r,i){ if(r&&r.id) index[r.id]=i; });
+            payload.data[key].forEach(function(rec){
+              if(!rec||!rec.id) return;
+              if(index[rec.id]!==undefined){ S[key][index[rec.id]]=rec; updated++; }
+              else{ index[rec.id]=S[key].length; S[key].push(rec); added++; }
+            });
+          });
+          S=normalizeState(S);
+          if(typeof enforceDeletedLoadingTombstones==='function') enforceDeletedLoadingTombstones();
+          if(typeof enforceDeletedStockTombstones==='function') enforceDeletedStockTombstones();
+          logAudit('Restored','Yearly backup '+year,added+' added, '+updated+' updated, nothing deleted');
+          save(); render();
+          toast(year+' backup restored \u2014 '+added+' added, '+updated+' updated');
+        });
+    }catch(err){ toast('This file is not a yearly backup'); }
+    input.value='';
+  };
+  reader.readAsText(file);
 }
 function backupDownload(){
   S.settings.lastBackupAt=new Date().toISOString();
