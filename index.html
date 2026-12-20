@@ -8050,10 +8050,11 @@ html[data-theme="dark"] .csx-payable b{color:var(--gold-light)}
 .qce-empty .stepper button{width:32px;height:32px;border-radius:9px;background:#fff;border:1.5px solid var(--emerald);color:var(--navy);font-size:19px;font-weight:800;line-height:1}
 .qce-empty .stepper input{width:38px;border:none;background:transparent;outline:none;text-align:center;font:inherit;font-size:17px;font-weight:800;color:var(--navy);padding:0}
 .qce-empty .stepper input::-webkit-outer-spin-button,.qce-empty .stepper input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
-.qce-modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.qce-modes{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
 .qce-modes button{background:#fff;border:1.5px solid #CBD8D4;color:var(--navy);border-radius:14px;min-height:62px;font-size:17px;font-weight:800;padding:7px 2px;line-height:1.2}
 .qce-modes button small{display:block;font-size:13px;font-weight:800;color:var(--navy);margin-top:3px;white-space:nowrap}
 .qce-modes button.credit{color:#C62828}.qce-modes button.credit small{color:#C62828}
+.qce-modes button.foc{color:#B96F14}.qce-modes button.foc small{color:#B96F14;font-size:11.5px}
 .qce-modes button.active{background:#043D2B;border-color:#043D2B;color:#fff}
 .qce-modes button.active small{color:var(--gold-light)}
 .qce-warn{background:#FDECEC;color:#A51212;border:1.5px solid #E88;border-radius:11px;font-size:13px;font-weight:800;line-height:1.3;padding:7px 10px;margin-top:9px;text-align:center}
@@ -8073,6 +8074,7 @@ html[data-theme="dark"] .qce-step .qty{background:#1B4038;border-color:var(--lin
 html[data-theme="dark"] .qce-chips button,html[data-theme="dark"] .qce-modes button,html[data-theme="dark"] .qce-empty .stepper button{background:#16332C;border-color:var(--line);color:var(--ink)}
 html[data-theme="dark"] .qce-modes button small{color:var(--ink)}
 html[data-theme="dark"] .qce-modes button.credit,html[data-theme="dark"] .qce-modes button.credit small{color:#FF8577}
+html[data-theme="dark"] .qce-modes button.foc,html[data-theme="dark"] .qce-modes button.foc small{color:#F6C453}
 html[data-theme="dark"] .qce-modes button.active,html[data-theme="dark"] .qce-chips button.active{background:#0B5C40;border-color:#0B5C40;color:#fff}
 html[data-theme="dark"] .qce-modes button.active small{color:var(--gold-light)}
 html[data-theme="dark"] .qce-pill{background:#3A2E1B;border-color:#6B5322;color:#E8C97A}
@@ -8094,13 +8096,16 @@ html[data-theme="dark"] .qce-due{background:#3A2E1B;border-color:#6B5322;color:v
 .qce-custom input.amt{background:#043D2B;border-color:#043D2B;color:var(--gold-light)}
 .qce-custom input::-webkit-outer-spin-button,.qce-custom input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .qce-auto{font-size:12px;font-weight:600;color:var(--muted);text-align:center;margin-top:8px}
-.qce-modes{grid-template-columns:repeat(3,minmax(0,1fr))}
+.qce-modes{grid-template-columns:repeat(4,minmax(0,1fr))}
 .qce-modes button{border:none;color:#fff;min-height:66px;font-size:17px;border-radius:14px;min-width:0}
 .qce-modes button small{font-size:12px;white-space:normal;line-height:1.15;overflow-wrap:anywhere}
 .qce-modes button small{color:#fff;opacity:.95}
 .qce-modes button.cash{background:#1E9E4A}
 .qce-modes button.coupon{background:#043D2B}
 .qce-modes button.credit{background:#C62828;color:#fff}
+.qce-modes button.foc{background:#B96F14;color:#fff}
+.qce-modes button.foc small{color:#fff}
+.qce-modes button.foc.active{background:#B96F14}
 .qce-modes button.credit small{color:#fff}
 .qce-modes button.active{box-shadow:inset 0 0 0 2.5px var(--gold)}
 .qce-modes button.cash.active{background:#1E9E4A}
@@ -8116,6 +8121,7 @@ html[data-theme="dark"] .qce-custom input.amt{background:#0B5C40;border-color:#0
 html[data-theme="dark"] .qce-modes button.cash{background:#177A39}
 html[data-theme="dark"] .qce-modes button.coupon{background:#0B5C40}
 html[data-theme="dark"] .qce-modes button.credit{background:#A51F1F;color:#fff}
+html[data-theme="dark"] .qce-modes button.foc{background:#8A5A10;color:#fff}
 html[data-theme="dark"] .qce-modes button small,html[data-theme="dark"] .qce-modes button.credit small{color:#fff}
 /* Dashboard Sell Bottles: same design, ~40% smaller */
 .mdash-sell{padding:9px 10px;margin-bottom:8px;border-radius:15px}
@@ -9643,7 +9649,7 @@ function inRange(date, from, to){ return (!from || date>=from) && (!to || date<=
    taaki purane bill ki payment usi din ke hisaab me minus ho jis
    din di gayi — bill wale din nahi. */
 function isRefillPurchase(x){
-  return x.addsStock===true||/refill|bottle|water/i.test(x.itemName||'');
+  return x.openingBalance===true||x.addsStock===true||/refill|bottle|water/i.test(x.itemName||'');
 }
 /* Opening Full Stock: bottles Jawad already had BEFORE the first
    entry in the app. Without it, deliveries recorded before/without
@@ -9701,6 +9707,82 @@ function openingStockForm(){
     logAudit('Saved','Opening Full Stock',openingFullStock()+' bottles'+(delta?' · Full stock '+(delta>0?'+':'')+delta:''));
     save(); closeSheet(); render();
     toast('Opening Full Stock saved: '+openingFullStock()+' bottles');
+  });
+}
+/* Opening Balance (20dec2-opening-foc): company ka pehle se baqi
+   amount, Opening Full Stock ki tarah. Ek hi record purchases me
+   openingBalance:true, date 2000-01-01 (sab periods se pehle),
+   qty 0, addsStock false — is liye Pending = Opening + Bills -
+   Payments har jagah khud sahi, Pay Company isi par payment karega,
+   Daily/Monthly Section 07 me Before me aayega. Design same. */
+function supplierOpeningPurchase(){
+  return (S.purchases||[]).find(function(x){return x.openingBalance===true;})||null;
+}
+function supplierOpeningBalance(){
+  var p=supplierOpeningPurchase(); return p?Math.round(num(p.total)*100)/100:0;
+}
+function supplierOpeningPending(){
+  var p=supplierOpeningPurchase(); return p?purchasePayable(p):0;
+}
+function openingBalanceForm(){
+  var p=supplierOpeningPurchase();
+  var cur=p?num(p.total):0, paid=p?purchasePaid(p):0;
+  var sups=(S.suppliers||[]).filter(function(x){return x.active!==false;});
+  var selId=p?p.supplierId:(sups[0]?sups[0].id:'');
+  var companyField=sups.length
+    ? field('Company','<select name="supplierId">'+sups.map(function(x){
+        return '<option value="'+x.id+'"'+(x.id===selId?' selected':'')+'>'+esc(x.name)+'</option>';
+      }).join('')+'</select>')
+    : field('Company Name','<input name="supplierName" value="'+esc(p?p.supplierName:'')+'" placeholder="Company name" />');
+  openSheet('<h2>Opening Balance</h2><div class="sub">Company amount already pending before the first entry</div>' +
+    '<form id="opening-balance-form">' +
+    '<div class="card" style="padding:10px 12px;margin-bottom:10px"><div class="small muted">' +
+    'Pending = <b>Opening Balance + New Bills - Paid</b>. ' +
+    'Pay it any time with <b>Pay Company</b>.' +
+    (paid>0.005?'<br>Already paid on this opening: <b>'+money(paid)+'</b> — amount cannot go below this.':'') +
+    '</div></div>' + companyField +
+    field('Opening Amount (AED)','<input id="opening-balance-input" name="amount" type="number" step="0.01" min="0" inputmode="decimal" value="'+cur+'" />') +
+    field('Note','<input name="note" value="'+esc(p?p.note||'':'')+'" placeholder="Optional" />') +
+    '<div id="opening-balance-preview" class="small muted" style="margin:2px 0 10px"></div>' +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
+    '<button class="btn magenta" type="submit">SAVE OPENING BALANCE</button></div></form>');
+  var inp=document.getElementById('opening-balance-input');
+  var prev=document.getElementById('opening-balance-preview');
+  function preview(){
+    var v=Math.round(num(inp.value)*100)/100;
+    var otherPending=companyPayableNow()-(p?purchasePayable(p):0);
+    prev.innerHTML='After save: Opening <b>'+money(v)+'</b> · Total Pending <b>'+
+      money(Math.max(0,v-paid)+otherPending)+'</b>'+
+      (v<paid-0.005?' <b style="color:#B3261E">— cannot go below paid '+money(paid)+'</b>':'');
+    return v;
+  }
+  inp.addEventListener('input',preview); preview();
+  document.getElementById('opening-balance-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    var v=Math.round(num(d.amount)*100)/100;
+    if(v<0){ toast('Enter amount 0 or more'); return; }
+    if(v<paid-0.005){ toast('Opening cannot go below paid '+money(paid)); return; }
+    var sup=d.supplierId?(S.suppliers||[]).find(function(x){return x.id===d.supplierId;}):null;
+    var supName=sup?sup.name:String(d.supplierName||(p?p.supplierName:'')||'Company').trim()||'Company';
+    if(v<=0.005&&paid<=0.005){
+      if(p) S.purchases=S.purchases.filter(function(x){return x.id!==p.id;});
+    }else if(p){
+      p.supplierId=sup?sup.id:''; p.supplierName=supName; p.total=v;
+      p.paidAmount=paid; p.note=d.note||''; p.date='2000-01-01';
+      p.itemName='Opening Balance'; p.qty=0; p.freeQty=0; p.unitCost=0;
+      p.method='Credit'; p.addsStock=false; p.openingBalance=true;
+      (S.supplierPayments||[]).forEach(function(pay){
+        if(pay.purchaseId===p.id){ pay.supplierId=p.supplierId; pay.supplierName=supName; }
+      });
+    }else{
+      S.purchases.push({id:uid(),supplierId:sup?sup.id:'',supplierName:supName,
+        itemName:'Opening Balance',qty:0,freeQty:0,unitCost:0,total:v,
+        paidAmount:0,date:'2000-01-01',method:'Credit',addsStock:false,
+        openingBalance:true,note:d.note||''});
+    }
+    logAudit('Saved','Opening Balance',supName+' · '+money(v)+' · Pending '+money(companyPayableNow()));
+    save(); closeSheet(); render();
+    toast('Opening Balance saved: '+money(v)+' · Pending '+money(companyPayableNow()));
   });
 }
 function purchasePaymentRecords(p){
@@ -12156,6 +12238,7 @@ function dailyClosingStats(from,to){
   var sales=inP(visibleSales());
   var credit=creditGivenStats(r.from,r.to);
   var bottlesDelivered=sumBy(sales,function(x){return x.qty||0;});
+  var focQty=sumBy(sales.filter(function(x){return x.payMode==='FOC';}),function(x){return x.qty||0;});
   function paidOnBill(x){ return Math.min(Math.max(0,x.paid||0),Math.max(0,x.total||0)); }
   var cashSaleValue=sumBy(sales.filter(function(x){return x.payMode==='Cash'||x.payMode==='Credit';}),paidOnBill);
   var otherPaidValue=sumBy(sales.filter(function(x){
@@ -12217,7 +12300,7 @@ function dailyClosingStats(from,to){
   var flow=bottleFlowStats(r.from,r.to);
   return {range:r,sales:sales,bills:sales.length,
     totalSaleValue:totalSaleValue,
-    bottlesDelivered:bottlesDelivered,
+    bottlesDelivered:bottlesDelivered,focQty:focQty,
     emptyReturnedBills:sumBy(sales,function(x){return x.emptyReturned||0;}),
     cashSaleValue:cashSaleValue,otherPaidValue:otherPaidValue,
     couponUsedCount:couponUsedCount,couponUsedValue:couponUsedVal,
@@ -12536,11 +12619,12 @@ function ggReportData(from,to){
   function getSup(p){
     var key=p.supplierId||('name:'+(p.supplierName||'Company'));
     if(!supMap[key]){ supMap[key]={id:p.supplierId||'',name:p.supplierName||'Company',
-      before:0,newBill:0,paid:0,purchaseIds:[],payments:[]}; supOrder.push(supMap[key]); }
+      before:0,newBill:0,paid:0,opening:0,purchaseIds:[],payments:[]}; supOrder.push(supMap[key]); }
     return supMap[key];
   }
   (S.purchases||[]).forEach(function(p){
     var a=getSup(p);
+    if(p.openingBalance===true) a.opening+=num(p.total);
     if(p.date<from) a.before+=num(p.total);
     else if(p.date<=to){ a.newBill+=num(p.total); a.purchaseIds.push(p.id); }
     purchasePaymentsAll(p).forEach(function(pay){
@@ -12726,7 +12810,7 @@ function ggDailyPages(d,word){
     ['Supplier','Before','New Bill','Paid','Balance'],[2.2,1,1,1,1.1],
     ['left','right','right','right','right'],
     d.supplierRows.length?d.supplierRows.map(function(a){
-      return [a.name,ggN(a.before),'+'+ggN(a.newBill),'-'+ggN(a.paid),
+      return [a.name+(a.opening>0.005?' · incl. Opening Balance '+ggN(a.opening):''),ggN(a.before),'+'+ggN(a.newBill),'-'+ggN(a.paid),
         ggN(a.before+a.newBill-a.paid)];
     }):[ggEmptyRow(5,'No supplier balance')],
     ['Total Still Owed',ggN(supBefore),'+'+ggN(supNew),'-'+ggN(supPaid),'AED '+ggN(supplierBalance)],
@@ -12797,7 +12881,8 @@ function ggDailyPages(d,word){
     ['Sales Type','Bottles','Amount'],[2.4,1,1.2],['left','right','right'],
     [['Cash Sales — Money received · '+ggPct(cashAmt,st.statementTotalSaleValue),ggQty(cashDel),ggN(cashAmt)],
      ['Coupons Used — No cash · '+ggPct(st.couponUsedValue,st.statementTotalSaleValue),ggQty(cpnDel),ggN(st.couponUsedValue)],
-     ['Credit Sales — Pay later · '+ggPct(st.creditBottle,st.statementTotalSaleValue),ggQty(crDel),ggN(st.creditBottle)]],
+     ['Credit Sales — Pay later · '+ggPct(st.creditBottle,st.statementTotalSaleValue),ggQty(crDel),ggN(st.creditBottle)]]
+      .concat(st.focQty>0?[['FOC — Free of Charge · no cash',String(st.focQty),'0.00']]:[]),
     ['Total Sales',String(st.bottlesDelivered),'AED '+ggN(st.statementTotalSaleValue)],null);
   var sec11=ggSec('11','Money In — Cash Received','Cash in hand calculation, part 1',
     ggM(d.moneyInTotal),'',['Received From','Amount'],[3,1.2],['left','right'],
@@ -13610,12 +13695,14 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines,separateCustomers){
     'Cash Sales: '+money(st.saleCashPart),
     'Coupons Used: '+st.couponUsedCount+' · '+money(st.couponUsedValue),
     'Credit Sales: '+money(st.creditBottle)]
+    .concat(st.focQty>0?['FOC Bottles (Free): '+st.focQty+' · '+money(0)]:[])
     .concat(waSeparateLines)
     .concat(waCreditLines)
     .concat([
     'Small Bottles (Separate): '+d.smallQty+' · '+money(d.smallAmount),
     'Expenses: '+money(st.expensesTotal),
-    'Supplier Balance Owed: '+money(d.supplierRows.reduce(function(a,x){return a+x.before+x.newBill-x.paid;},0)),
+    'Supplier Balance Owed: '+money(d.supplierRows.reduce(function(a,x){return a+x.before+x.newBill-x.paid;},0))+
+      (supplierOpeningBalance()>0.005?' (incl. Opening Balance '+money(supplierOpeningBalance())+')':''),
     'Coupons Sold (Cash): '+money(st.couponCashSale),
     'Collections (Cash): '+money(st.cashCollections),
     'Money In: '+money(d.moneyInTotal)+' · Money Out: '+money(d.moneyOutTotal),
@@ -15238,7 +15325,7 @@ function qcSellRestHtml(){
   var cashDue=takeDueCash?dueAmt:0;
   var modeSub={Cash:money(Math.max(0,billTotal-advUsed)+cashDue),
     Coupon:st.qty+' coupon'+(st.qty===1?'':'s')+(cashDue>0?' + '+money(cashDue)+' cash':''),
-    Credit:money(Math.max(0,billTotal-advUsed))};
+    Credit:money(Math.max(0,billTotal-advUsed)),FOC:'FREE · AED 0'};
   var warn=[];
   if(couponShort) warn.push('Coupons left '+(c.couponsRemaining||0)+' \u00b7 Need '+st.qty);
   if(over) warn.push('Full stock '+vf.remainingFull+' \u00b7 Sale '+st.qty);
@@ -15249,13 +15336,13 @@ function qcSellRestHtml(){
   if(t.vat>0) note+=(note?' \u00b7 ':'')+'Total incl. VAT '+money(billTotal);
   return '<div class="qce-label">Step 2 \u00b7 Payment tap = sale done</div>' +
     '<div class="qce-modes">' +
-      ['Cash','Coupon','Credit'].map(function(m){
+      ['Cash','Coupon','Credit','FOC'].map(function(m){
         var isWarned=warned&&st.warnedMode===m;
         return '<button type="button" class="'+m.toLowerCase()+(st.mode===m?' active':'')+(isWarned?' warned':'')+'" aria-label="Confirm sale, pay by '+m+'" onclick="qcSellMode(\''+m+'\')">'+
           (isWarned?'Tap again ':'')+m+'<small>'+(isWarned?'Confirm anyway \u00b7 ':'')+modeSub[m]+'</small></button>';
       }).join('') + '</div>' +
     (warn.length?'<div class="qce-warn">'+warn.join(' \u00b7 ')+'</div>':'') +
-    (dueAmt>0
+    (dueAmt>0&&st.mode!=='FOC'
       ? '<button type="button" class="qce-due'+(takeDueCash?' on':'')+'" aria-pressed="'+(takeDueCash?'true':'false')+'" onclick="qcSellDue()">' +
         '<span class="tick">\u2713</span><span>Also take old due '+money(dueAmt)+' with Cash/Coupon</span></button>'
       : '') +
@@ -15341,7 +15428,7 @@ function qcSellMode(m){
      the warning, tapping the same payment again confirms anyway. */
   if(qcSale.mode!==m){ qcSale.couponWarned=false; qcSale.warnedMode=''; }
   qcSale.mode=m;
-  if(!qcSale.dueTouched) qcSale.collectDue=m!=='Credit';
+  if(!qcSale.dueTouched) qcSale.collectDue=(m!=='Credit'&&m!=='FOC');
   qcConfirmSale();
 }
 function qcSellDue(){
@@ -15364,16 +15451,18 @@ function qcConfirmSale(){
     toast('Warning: only '+(cust.couponsRemaining||0)+' coupon(s) left, this sale needs '+qty+' \u2014 choose Cash/Credit or tap Coupon again to confirm anyway');
     return;
   }
-  var advUsed=st.mode!=='Coupon'?advanceUsedFor(cust,billTotal):0;
+  var isFoc=st.mode==='FOC';
+  if(isFoc) billTotal=0;
+  var advUsed=(!isFoc&&st.mode!=='Coupon')?advanceUsedFor(cust,billTotal):0;
   var paid=st.mode==='Cash'?Math.max(0,billTotal-advUsed):0,
     couponUsed=st.mode==='Coupon'?qty:0;
   var due=st.mode==='Credit'?Math.max(0,billTotal-advUsed):0;
-  var oldDue=(st.mode!=='Credit'&&(!st.dueTouched||st.collectDue))?dueOf(cust):0;
+  var oldDue=(!isFoc&&st.mode!=='Credit'&&(!st.dueTouched||st.collectDue))?dueOf(cust):0;
   S.counters.invoice++;
   var sale={id:uid(),no:S.counters.invoice,date:date,customerId:cust.id,qty:qty,emptyReturned:empty,
-    rate:t.rate,amount:t.amount,vat:t.vat,roundOff:0,total:billTotal,payMode:st.mode,
+    rate:t.rate,amount:isFoc?0:t.amount,vat:isFoc?0:t.vat,roundOff:0,total:billTotal,payMode:st.mode,
     paid:paid,couponUsed:couponUsed,balanceDue:due,advanceUsed:advUsed,cashAdded:paid,
-    notes:'',createdBy:currentUser().email,
+    notes:isFoc?'FOC · Free of Charge':'',createdBy:currentUser().email,
     salesman:'',productName:'Water Bottle',orderId:'',createdAt:new Date().toISOString(),gps:null};
   S.sales.push(sale);
   cust.bottlesHeld=(cust.bottlesHeld||0)+qty-empty;
@@ -15385,7 +15474,7 @@ function qcConfirmSale(){
   var dueTaken=oldDue>0?applyDueCollection(sale,cust,oldDue,date):0;
   sale.bottlesWithCustomer=cust.bottlesHeld; sale.customerBalance=cust.balance||0;
   logAudit('Created','Sale','Bill #'+sale.no+' \u00b7 '+cust.name+' \u00b7 '+qty+' bottles'+
-    ' \u00b7 '+money(billTotal));
+    ' \u00b7 '+(isFoc?'FOC · FREE':money(billTotal)));
   save(); closeSheet(); render();
   getGps(function(gps){ if(gps){ sale.gps=gps; save(); } });
   doneToast('Bill #'+sale.no+' saved \u00b7 '+cust.name+
@@ -15846,6 +15935,7 @@ function targetRow(label,done,target,cls){
    Status bill ke payment components se: cash/other paid + advance used
    + coupon value = paid hissa, balanceDue = credit hissa. */
 function bill6Status(s){
+  if(s.payMode==='FOC') return {cls:'paid',label:'★ FOC · FREE · Due '+money(0)};
   var total=Math.max(0,num(s.total)), due=Math.max(0,num(s.balanceDue));
   var coupon=num(s.couponUsed)*num(s.rate), advance=num(s.advanceUsed);
   var paidCash=Math.min(Math.max(0,num(s.paid)),total);
@@ -17293,7 +17383,7 @@ function saleFormFull(customerId,orderId){
       field('Date','<input name="date" id="sale-date" type="date" value="'+todayStr()+'" />','Today is ready') +
     '</div></details>' +
     field('Payment','<div class="seg pay-seg" id="sale-payseg">' +
-      [['Cash','Money now'],['Coupon','Use coupons'],['Credit','Pay later']].map(function(m){
+      [['Cash','Money now'],['Coupon','Use coupons'],['Credit','Pay later'],['FOC','Free']].map(function(m){
         return '<button type="button" data-mode="'+m[0]+'" class="'+(startMode===m[0]?'active':'')+'">'+m[0]+'<small>'+m[1]+'</small></button>';
       }).join('') + '</div>') +
     '<input type="hidden" name="payMode" id="sale-paymode" value="'+startMode+'" />' +
@@ -17329,6 +17419,7 @@ function saleFormFull(customerId,orderId){
     var qty=num(qtyEl.value), rate=num(rateEl.value), amount=qty*rate;
     var vat=amount*num(document.getElementById('sale-vat').value)/100;
     var total=Math.round((amount+vat+num(document.getElementById('sale-round').value))*100)/100;
+    if(modeEl&&modeEl.value==='FOC'){ amount=0; vat=0; total=0; }
     return {qty:qty,rate:rate,amount:amount,vat:vat,total:total};
   }
   function refresh(autoPaid){
@@ -17496,8 +17587,8 @@ function saleFormFull(customerId,orderId){
         toast('Warning: only '+vf.remainingFull+' full bottles remain in the vehicle (refill '+vf.loaded+' \u2212 sold '+vf.sold+'), but this sale is for '+qty+' \u2014 add New Refill first, or tap SAVE again to confirm');
         refresh(false); return; }
     }
-    var paid=num(d.paid), couponUsed=num(d.couponUsed);
-    var advUsed=d.payMode!=='Coupon'?advanceUsedFor(cust,t.total):0;
+    var paid=d.payMode==='FOC'?0:num(d.paid), couponUsed=d.payMode==='FOC'?0:num(d.couponUsed);
+    var advUsed=(d.payMode!=='Coupon'&&d.payMode!=='FOC')?advanceUsedFor(cust,t.total):0;
     var due = d.payMode==='Coupon' ? 0 : Math.max(0, t.total-paid-advUsed);
     /* Paid more than this bill? Extra clears old due first,
        then the rest becomes customer advance. */
@@ -17509,7 +17600,7 @@ function saleFormFull(customerId,orderId){
       rate:t.rate,amount:t.amount,vat:t.vat,roundOff:num(d.roundOff),total:t.total,payMode:d.payMode,
       paid:paid,couponUsed:couponUsed,balanceDue:due,advanceUsed:advUsed,
       cashAdded:Math.max(0,paid-dueTakenAmt-advNewAmt),
-      notes:d.notes||'',createdBy:currentUser().email,
+      notes:d.payMode==='FOC'?'FOC · Free of Charge':(d.notes||''),createdBy:currentUser().email,
       salesman:d.salesman||'',productName:d.productName||'Water Bottle',orderId:linkedOrder?linkedOrder.id:'',createdAt:new Date().toISOString(),gps:null};
     S.sales.push(sale);
     cust.bottlesHeld=(cust.bottlesHeld||0)+qty-empty;
@@ -17558,8 +17649,8 @@ function saleBalanceBefore(s,c){
 function editSaleForm(saleId){
   var s=S.sales.find(function(x){return x.id===saleId;}); if(!s) return;
   var c0=custById(s.customerId);
-  var modes=[['Cash','Money now'],['Coupon','Use coupons'],['Credit','Pay later']];
-  if(['Cash','Coupon','Credit'].indexOf(s.payMode)<0) modes.push([s.payMode,'Same as before']);
+  var modes=[['Cash','Money now'],['Coupon','Use coupons'],['Credit','Pay later'],['FOC','Free']];
+  if(['Cash','Coupon','Credit','FOC'].indexOf(s.payMode)<0) modes.push([s.payMode,'Same as before']);
   var vatRate=num(s.amount)>0?Math.round(num(s.vat)/num(s.amount)*10000)/100:num(S.settings.vatRate);
   openSheet('<h2>Edit Sale · Bill #'+s.no+'</h2>' +
     '<div class="sub">'+esc(c0?c0.name:'Customer')+' · '+fmtDate(s.date)+' · '+money(s.total)+
@@ -17598,6 +17689,7 @@ function editSaleForm(saleId){
     var qty=num(qtyEl.value), rate=num(rateEl.value), amount=Math.round(qty*rate*100)/100;
     var vat=Math.round(amount*vatRate)/100;
     var total=Math.round((amount+vat+num(s.roundOff)+num(s.smallAmount))*100)/100;
+    if(modeEl&&modeEl.value==='FOC'){ amount=0; vat=0; total=0; }
     return {qty:qty,rate:rate,amount:amount,vat:vat,total:total};
   }
   /* Preview: balance/advance/coupons jaisay purani sale wapas honay
@@ -17656,7 +17748,7 @@ function editSaleForm(saleId){
       var t=totals(), p=preview();
       if(modeEl.value==='Cash'){ paidEl.value=Math.max(0,t.total-p.advUsed).toFixed(2); coupEl.value=0; }
       else if(modeEl.value==='Coupon'){ coupEl.value=t.qty; paidEl.value=0; }
-      else if(modeEl.value==='Credit'){ paidEl.value=0; coupEl.value=0; }
+      else if(modeEl.value==='Credit'||modeEl.value==='FOC'){ paidEl.value=0; coupEl.value=0; }
       couponWarned=''; refresh();
     });
   });
@@ -17666,7 +17758,7 @@ function editSaleForm(saleId){
     var cust=custById(custEl.value);
     if(!cust){ toast('Select a customer first'); return; }
     var t=totals(), qty=t.qty, empty=num(emptyEl.value), mode=modeEl.value,
-        paid=num(paidEl.value), couponUsed=num(coupEl.value),
+        paid=mode==='FOC'?0:num(paidEl.value), couponUsed=mode==='FOC'?0:num(coupEl.value),
         date=document.getElementById('edit-sale-date').value||s.date||todayStr();
     if(qty<=0){ toast('How many full bottles? Type the quantity'); qtyEl.focus(); return; }
     var p=preview();
@@ -17679,8 +17771,8 @@ function editSaleForm(saleId){
     var cashLike=['Cheque','Bank Transfer','Card'].indexOf(mode)<0;
     /* 1) Purani sale pura wapas, 2) nayi values lagao */
     reverseSaleEffects(s);
-    var advUsed=mode!=='Coupon'?advanceUsedFor(cust,t.total):0;
-    var due=mode==='Coupon'?0:Math.max(0,Math.round((t.total-paid-advUsed)*100)/100);
+    var advUsed=(mode!=='Coupon'&&mode!=='FOC')?advanceUsedFor(cust,t.total):0;
+    var due=(mode==='Coupon'||mode==='FOC')?0:Math.max(0,Math.round((t.total-paid-advUsed)*100)/100);
     var excess=cashLike?Math.max(0,Math.round((paid-(mode==='Coupon'?0:Math.max(0,t.total-advUsed)))*100)/100):0;
     var dueTakenAmt=Math.min(excess,dueOf(cust));
     var advNewAmt=Math.max(0,Math.round((excess-dueTakenAmt)*100)/100);
@@ -23793,6 +23885,7 @@ function suppliersPdf(mode){
   deliverPdf({title:'Suppliers — Company Payable',subtitle:fmtDate(todayStr()),
     meta:[['Suppliers',String(list.length)],['Refill Bills',String(S.purchases.length)],
           ['Total Bills',money(sumBy(S.purchases,function(x){return x.total||0;}))],
+          ['Opening Balance',money(supplierOpeningBalance())],
           ['Payable Now',money(companyPayableNow())]],
     head:['Supplier','Area','Phone','Bills','Total Bills','Paid','Payable Now'],
     widths:[2,1.1,1.2,0.7,1.2,1.2,1.2],
@@ -25377,7 +25470,8 @@ function supplierStatementData(){
     });
   });
   var unpaid=unpaidPurchases();
-  var recent=(S.purchases||[]).slice().sort(function(a,b){
+  var recent=(S.purchases||[]).filter(function(p){return p.openingBalance!==true;})
+    .slice().sort(function(a,b){
     return a.date<b.date?1:a.date>b.date?-1:0;}).slice(0,15);
   var pays=[];
   (S.purchases||[]).forEach(function(p){
@@ -25399,6 +25493,7 @@ function supplierStatementPdf(){
   });
   deliverPdf({title:'Supplier Statement',subtitle:fmtDate(todayStr()),
     meta:[['Total Payable',money(d.payable)],
+          ['Opening Balance',money(supplierOpeningBalance())],
           ['Paid This Month',money(d.paidThisMonth)],
           ['Pending Bottles',fmtCount(d.pendingBottles)+' bottles'],
           ['Pending Bills',String(d.unpaidCount)]],
@@ -25418,6 +25513,7 @@ function supplierStatementWhatsApp(){
   var d=supplierStatementData();
   var lines=['*Supplier Statement \u00b7 '+fmtDate(todayStr())+'*',
     'Total Payable: '+money(d.payable),
+    'Opening Balance: '+money(supplierOpeningBalance()),
     'Paid This Month: '+money(d.paidThisMonth),
     'Pending Bottles: '+fmtCount(d.pendingBottles)+' \u00b7 Pending Bills: '+d.unpaidCount];
   if(d.recent.length){
@@ -25589,6 +25685,7 @@ function suppliersHtml(){
      Sirf Suppliers More me band hain. */
   var payable=companyPayableNow();
   var unpaid=unpaidPurchases();
+  var unpaidReal=unpaid.filter(function(p){return p.openingBalance!==true;});
   var today=todayStr();
   var yDate=new Date(today+'T00:00:00'); yDate.setDate(yDate.getDate()-1);
   var yesterday=todayStr(yDate);
@@ -25605,9 +25702,11 @@ function suppliersHtml(){
     return byDate[ds];
   }
   (S.purchases||[]).forEach(function(p){
-    var d=day(p.date);
-    d.bills.push(p); d.qty+=num(p.qty); d.bill+=num(p.total);
-    d.pendingOnBills+=purchasePayable(p);
+    if(p.openingBalance!==true){
+      var d=day(p.date);
+      d.bills.push(p); d.qty+=num(p.qty); d.bill+=num(p.total);
+      d.pendingOnBills+=purchasePayable(p);
+    }
     purchasePaymentsAll(p).forEach(function(pay){
       var pd=day(pay.date||p.date);
       pd.paidThatDay+=num(pay.amount);
@@ -25615,7 +25714,7 @@ function suppliersHtml(){
     });
   });
   var days=Object.keys(byDate).sort().map(function(ds){return byDate[ds];});
-  var running=0, totQty=0, totBill=0, totPaid=0;
+  var running=supplierOpeningBalance(), totQty=0, totBill=0, totPaid=0;
   days.forEach(function(d){
     running+=d.bill-d.paidThatDay;
     d.runningPending=Math.max(0,running);
@@ -25672,7 +25771,7 @@ function suppliersHtml(){
   }
   function dateCard(d){
     var isY=d.date===yesterday;
-    var hasOldest=unpaid.length&&d.bills.some(function(p){return p.id===unpaid[0].id;});
+    var hasOldest=unpaidReal.length&&d.bills.some(function(p){return p.id===unpaidReal[0].id;});
     return '<div class="rf-date">' +
       '<div class="rf-date-head"><span class="d">'+(isY?'Yesterday':weekdayFull(d.date))+'</span>' +
       (hasOldest?'<span class="oldest-pill">Oldest</span>':'') +
@@ -25687,7 +25786,7 @@ function suppliersHtml(){
     ' bottles, bill '+money(td.bill)+', paid today '+money(td.paidThatDay)+
     ', pending remaining '+money(payable)+'">' +
     '<div class="rf-today-head"><div class="t">Today Refill</div>' +
-    ((unpaid.length&&td.bills.some(function(p){return p.id===unpaid[0].id;}))
+    ((unpaidReal.length&&td.bills.some(function(p){return p.id===unpaidReal[0].id;}))
       ?'<span class="oldest-pill">Oldest</span>':'') +
     detailBtn(today) +
     '<div class="s">'+fmtDate(today).toUpperCase()+' \u00b7 TODAY</div></div>' +
@@ -25794,13 +25893,13 @@ function suppliersHtml(){
   });
   paidThisMonth=Math.round(paidThisMonth*100)/100;
   var pendingBottles=sumBy(unpaid,function(p){return purchasePaidQty(p);});
-  var ageDays=unpaid.length
+  var ageDays=unpaidReal.length
     ? Math.max(0,Math.round((new Date(today+'T00:00:00')-
-        new Date(unpaid[0].date+'T00:00:00'))/86400000))
+        new Date(unpaidReal[0].date+'T00:00:00'))/86400000))
     : 0;
   var duePill=payable>0.005
-    ? (ageDays<=0?'Bill today':ageDays===1?'Oldest bill \u00b7 Yesterday'
-       :'Oldest bill \u00b7 '+ageDays+' days old')
+    ? (unpaidReal.length?(ageDays<=0?'Bill today':ageDays===1?'Oldest bill \u00b7 Yesterday'
+       :'Oldest bill \u00b7 '+ageDays+' days old'):'Opening Balance')
     : 'Clear \u2713';
   var coMap={}, coList=[];
   function coFor(key,id,name){
@@ -25902,6 +26001,10 @@ function suppliersHtml(){
       '<span class="tx"><b>Opening Full Stock</b> \u00b7 '+openingFullStock()+' bottles</span>' +
       '<button type="button" class="sup2-change" onclick="openingStockForm()" ' +
         'aria-label="Set opening full stock">Set \u203a</button></div>' +
+    '<div class="sup2-wallet"><span class="ic">'+icon('wallet')+'</span>' +
+      '<span class="tx"><b>Opening Balance</b> \u00b7 '+money(supplierOpeningBalance())+'</span>' +
+      '<button type="button" class="sup2-change" onclick="openingBalanceForm()" ' +
+        'aria-label="Set opening balance">Set \u203a</button></div>' +
     '<div class="sup2-sec"><span class="sup-recent-lft"><span class="t">Recent Transactions</span>' +
       '<button type="button" class="rf-detail-btn" onclick="supplierRecentDetail()" ' +
         'aria-label="Recent Transactions Full Detail">Full Detail <span class="chev">\u203a</span></button></span>' +
@@ -26090,7 +26193,7 @@ function payCompanyForm(purchaseId,supplierId){
   var remaining=Math.round(sumBy(bills,purchasePayable)*100)/100;
   var supName=bills[0].supplierName||'Company';
   var billRows=bills.map(function(p){
-    return '<div class="row-between" style="padding:3px 0"><span>'+fmtDate(p.date)+' · '+purchaseQtyText(p)+
+    return '<div class="row-between" style="padding:3px 0"><span>'+(p.openingBalance===true?'Opening Balance':fmtDate(p.date)+' · '+purchaseQtyText(p))+
       '<br><span class="small muted">Bill '+money(p.total)+
       (purchasePaid(p)>0.005?' \u00b7 Paid '+money(purchasePaid(p)):'')+'</span></span><b>'+money(purchasePayable(p))+'</b></div>';
   }).join('');
@@ -26208,7 +26311,7 @@ function supplierRecentTxns(){
         name:p.supplierName||'Company',amount:num(pay.amount),
         method:pay.method||'Cash',payId:pay.id,purchaseId:p.id,legacy:!!pay.legacy});
     });
-    txns.push({date:p.date,kind:'refill',seq:txns.length,purchaseId:p.id,
+    if(p.openingBalance!==true) txns.push({date:p.date,kind:'refill',seq:txns.length,purchaseId:p.id,
       name:p.supplierName||'Company',qty:num(p.qty),freeQty:purchaseFreeQty(p),due:purchasePayable(p)});
   });
   txns.sort(function(a,b){
