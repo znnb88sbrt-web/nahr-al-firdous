@@ -2979,6 +2979,24 @@ tr:nth-child(even) td{background:#F7FAF9}
 .db-cashcard .cs-vals .v.cash{color:#0A5C3F}
 html[data-theme="dark"] .db-cashcard .cs-vals .v{color:var(--ink)}
 html[data-theme="dark"] .db-cashcard .cs-vals .v.cash{color:#4CC46A}
+/* 20dec9-back-vehicle: har sheet top par Back + Close; Vehicle
+   Bottles Company Payable ke neeche; Collections card; Delivered
+   top summary boxes. */
+.sheet-top{justify-content:space-between!important;align-items:center}
+.sheet-top .btn{min-height:40px;padding:7px 14px;font-weight:800}
+.db-cashstmt .db-tank{margin-top:10px}
+.db-lower.db-lower-solo{grid-template-columns:1fr!important}
+.top-pdf-row .btn.ghost{min-height:38px;padding:6px 12px;font-weight:800}
+.db-delivered-sum{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:2px 0 10px}
+.db-delivered-sum .c{border-radius:13px;padding:8px 11px;background:var(--mint,#E7F3EA);border:1px solid var(--line)}
+.db-delivered-sum .c.gold{background:#FFF3D6}
+.db-delivered-sum .k{display:block;font-size:10px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.db-delivered-sum .v{display:block;font-size:20px;font-weight:900;line-height:1.15;color:var(--navy)}
+.db-delivered-sum .s{display:block;font-size:11px;font-weight:700;color:var(--muted)}
+#collections-list .mt-name{color:#fff}
+html[data-theme="dark"] .db-delivered-sum .c{background:#10251E}
+html[data-theme="dark"] .db-delivered-sum .c.gold{background:#2A2110}
+html[data-theme="dark"] .db-delivered-sum .v{color:#EAF7EF}
 /* 20dec8-more-reports: Dashboard More Reports / History card +
    andar period chips, search aur 3D icon tiles grid. */
 .db-morereports{width:100%;margin:2px 0 10px;border-radius:18px;
@@ -10218,22 +10236,148 @@ function navBtn(v,label,ic){
   var active = (view===v) || (v==='home' && ['customers','customersList','delivery','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','rateCard','service','products','accounts'].indexOf(view)>=0);
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
+/* 20dec9-back-vehicle: proper Back har screen/sheet par.
+   navStack = pichli screen (view ya sheet snapshot), sheetStack =
+   sheet ke neeche wali sheets. Back = ek step peeche, Close =
+   saari sheets band. Jawad ko bar bar sab close karke dobara
+   nahi jana padega. */
 var navStack=[];
+var sheetStack=[];
+var sheetCurTitle='';
+var navRestoring=false;
+var navHistDepth=0;
+var navSuppressPop=false;
+function navPushHistory(){
+  try{ navHistDepth++; history.pushState({nahrNav:navHistDepth},'',location.href); }catch(e){}
+}
+function sheetTitleOf(html){
+  var m=String(html||'').match(/<h2[^>]*>([\s\S]*?)<\/h2>/i);
+  if(!m) m=String(html||'').match(/class="qce-name"[^>]*>([\s\S]*?)<\//i);
+  if(!m) return '';
+  var t=document.createElement('div'); t.innerHTML=m[1];
+  return String(t.textContent||'').replace(/\s+/g,' ').trim();
+}
+function sheetSnapshot(){
+  var root=document.getElementById('sheet-root');
+  var sheet=root?root.querySelector('.sheet'):null;
+  if(!sheet) return null;
+  var clone=sheet.cloneNode(true);
+  var top=clone.querySelector('.sheet-top'); if(top) top.remove();
+  var grab=clone.querySelector('.grab'); if(grab) grab.remove();
+  var fields=[];
+  Array.prototype.forEach.call(sheet.querySelectorAll('input,select,textarea'),function(el,i){
+    fields.push({i:i,value:el.value,checked:!!el.checked});
+  });
+  return {title:sheetCurTitle,html:clone.innerHTML,fields:fields,scroll:sheet.scrollTop||0};
+}
+function sheetRender(html,title){
+  syncVisualViewport();
+  document.getElementById('sheet-root').innerHTML =
+    '<div class="overlay" onclick="if(event.target===this)closeAllSheets()"><div class="sheet"><div class="grab"></div>' +
+    '<div class="sheet-top">' +
+    '<button type="button" class="btn ghost sheet-back-btn" onclick="sheetBack()" aria-label="Back to previous screen">\u2190 Back</button>' +
+    '<button type="button" class="btn ghost" onclick="closeAllSheets()" aria-label="Close">\u2715 Close</button></div>'+html+'</div></div>';
+  sheetCurTitle=title||sheetTitleOf(html);
+  enhanceNumberInputs(document.getElementById('sheet-root'));
+  enhanceEasyForms(document.getElementById('sheet-root'),true);
+}
+function sheetRefreshFn(entry){
+  var t=entry.title||'';
+  if(t==='More Reports / History') return function(){ showMoreReports(); };
+  if(t==='Delivered Orders') return function(){ showDeliveredOrders(); };
+  if(t==='Collections') return function(){ showCollectionsSheet(); };
+  if(t==='Cash Statement') return function(){ showCashStatementSheet(); };
+  if(t==='Profit Report') return function(){ showProfitReport(); };
+  if(t.indexOf('Partner Profit')===0) return function(){ showPartnerProfit(); };
+  if(t==='Taken History') return function(){ partnerHistory(); };
+  if(t==='Daily Closing Report') return function(){ showDailyClosing(); };
+  if(t==='Monthly Closing Report') return function(){ showMonthlyAccount(); };
+  if(t==='Coupons Used') return function(){ showCouponsUsedToday(); };
+  if(t==='Credit Given') return function(){ showCreditGiven(); };
+  if(t.indexOf('FOC Bottles')===0) return function(){ showFocHistory(); };
+  var m=String(entry.html||'').match(/customerDetailPdf\('([^']+)'/);
+  if(m) return function(){ customerDetail(m[1]); };
+  return null;
+}
+function sheetRestore(entry){
+  if(!entry) return;
+  navRestoring=true;
+  try{
+    var refresh=sheetRefreshFn(entry);
+    if(refresh){ refresh(); }
+    else{
+      sheetRender(entry.html,entry.title);
+      var sheet=document.querySelector('#sheet-root .sheet');
+      if(sheet){
+        var els=sheet.querySelectorAll('input,select,textarea');
+        (entry.fields||[]).forEach(function(f){
+          var el=els[f.i]; if(!el) return;
+          try{ el.value=f.value; el.checked=f.checked; }catch(e){}
+        });
+        sheet.scrollTop=entry.scroll||0;
+      }
+    }
+  }finally{ navRestoring=false; }
+}
+function sheetBack(){ navBackButton(); }
+function closeAllSheets(){
+  sheetStack=[]; sheetCurTitle='';
+  if(typeof ggReturn!=='undefined') ggReturn=null;
+  document.getElementById('sheet-root').innerHTML='';
+}
+function navBackInternal(){
+  var root=document.getElementById('sheet-root');
+  if(root&&root.querySelector('.sheet')){ closeSheet(); return; }
+  var last=navStack.pop();
+  if(last&&last.type==='sheet'&&last.snap){
+    view=last.view||'dashboard'; viewParam=last.param||null; render();
+    sheetStack=last.stack||[];
+    sheetRestore(last.snap);
+    return;
+  }
+  if(last&&(last.view||last.type==='view')&&last.view!==view){
+    view=last.view; viewParam=last.param||null; render(); return;
+  }
+  if(last){ navBackInternal(); return; }
+  goHome();
+}
+function navBackButton(){
+  if(navHistDepth>0){
+    navHistDepth--; navSuppressPop=true;
+    try{ history.back(); }catch(e){ navSuppressPop=false; }
+  }
+  navBackInternal();
+}
+window.addEventListener('popstate',function(){
+  if(navSuppressPop){ navSuppressPop=false; return; }
+  if(navHistDepth>0){ navHistDepth--; navBackInternal(); }
+});
 function go(v,param){
   if(v==='route') v='dashboard'; /* Delivery Route List removed */
-  if(v!==view){ navStack.push({view:view,param:viewParam}); if(navStack.length>30) navStack.shift(); }
+  var root=document.getElementById('sheet-root');
+  if(root&&root.querySelector('.sheet')){
+    /* Sheet se screen par gaye (masalan More Reports tile):
+       sheet yaad rakho, Back par wahi sheet wapas khulegi. */
+    var snap=sheetSnapshot();
+    if(snap) navStack.push({type:'sheet',snap:snap,stack:sheetStack.slice(),view:view,param:viewParam});
+    sheetStack=[]; sheetCurTitle=''; root.innerHTML='';
+  }else if(v!==view){
+    navStack.push({type:'view',view:view,param:viewParam});
+  }
+  if(navStack.length>30) navStack.shift();
   /* Credit List hamesha All Credit se khule: pehli screen par har
      customer ka naam + kitna credit baaki. Month/date check usi
      screen par chips se ho jata hai. */
   if(v==='credit'&&typeof creditPeriod!=='undefined'&&creditPeriod) creditPeriod.mode='all';
+  var changed=(v!==view);
   view=v; viewParam=param||null; render();
+  if(changed) navPushHistory();
 }
-function goBack(){
-  var last=navStack.pop();
-  if(last&&last.view!==view){ view=last.view; viewParam=last.param||null; render(); }
-  else goHome();
+function goBack(){ navBackButton(); }
+function goHome(){
+  navStack=[]; sheetStack=[]; view='home'; viewParam=null;
+  closeAllSheets(); render();
 }
-function goHome(){ navStack=[]; view='home'; viewParam=null; closeSheet(); render(); }
 var VIEW_HINTS={};
 function helpHint(){ return ''; }
 
@@ -10284,7 +10428,11 @@ function topPdfForView(){
 function topPdfRowHtml(){
   var t=topPdfForView(); if(!t) return '';
   var names={dashboard:'Dashboard',home:'Home',reports:'Reports'};
-  return '<div class="top-pdf-row"><span class="top-pdf-label">'+esc(names[view]||'')+'</span>'+topPdfBtnHtml(t[0],t[1])+'</div>';
+  /* Dashboard/Home root par Back nahi; Reports par tab Back jab
+     kahin se aaye hon (masalan More Reports tile se). */
+  var back=(view==='reports'&&navStack.length)
+    ? '<button type="button" class="btn ghost" onclick="goBack()" aria-label="Back to previous screen">\u2190 Back</button>' : '';
+  return '<div class="top-pdf-row">'+back+'<span class="top-pdf-label">'+esc(names[view]||'')+'</span>'+topPdfBtnHtml(t[0],t[1])+'</div>';
 }
 function sheetTopPdfRow(call,label){
   return '<div class="top-pdf-row"><span class="top-pdf-label">'+esc(label||'')+'</span>'+topPdfBtnHtml(call,(label||'')+' PDF')+'</div>';
@@ -10679,14 +10827,38 @@ document.addEventListener('focusin',function(e){
   setTimeout(function(){ try{ el.scrollIntoView({block:'center'}); }catch(err){} },320);
 });
 function openSheet(html){
-  syncVisualViewport();
-  document.getElementById('sheet-root').innerHTML =
-    '<div class="overlay" onclick="if(event.target===this)closeSheet()"><div class="sheet"><div class="grab"></div>' +
-    '<div class="sheet-top"><button type="button" class="btn ghost" onclick="closeSheet()">\u2715 Close</button></div>'+html+'</div></div>';
-  enhanceNumberInputs(document.getElementById('sheet-root'));
-  enhanceEasyForms(document.getElementById('sheet-root'),true);
+  var title=sheetTitleOf(html);
+  var root=document.getElementById('sheet-root');
+  var hasSheet=!!(root&&root.querySelector('.sheet'));
+  var isNew=true;
+  if(hasSheet&&!navRestoring){
+    if(title&&title===sheetCurTitle){
+      isNew=false; /* wahi sheet refresh (chips/period) — stack nahi */
+    }else if(sheetStack.length&&title&&title===sheetStack[sheetStack.length-1].title){
+      sheetStack.pop(); isNew=false; /* parent par wapas, fresh */
+    }else if(title.indexOf('Invoice')===0&&sheetCurTitle.indexOf('Edit Sale')===0){
+      isNew=false; /* Edit save ke baad Invoice: Back seedha list par */
+    }else{
+      var snap=sheetSnapshot();
+      if(snap){ sheetStack.push(snap); if(sheetStack.length>30) sheetStack.shift(); }
+    }
+  }
+  sheetRender(html,title);
+  if(isNew&&!navRestoring) navPushHistory();
 }
-function closeSheet(){ document.getElementById('sheet-root').innerHTML=''; }
+function closeSheet(){
+  /* Ek step peeche: neeche wali sheet hai to wahi fresh khulegi,
+     warna sheet band aur pichli screen samne. Cancel/Close ke
+     purane button bhi ab Back jaisa kaam karte hain; upar wala
+     \u2715 Close saari sheets band karta hai (closeAllSheets). */
+  if(sheetStack.length){
+    var entry=sheetStack.pop();
+    sheetRestore(entry);
+    return;
+  }
+  sheetCurTitle='';
+  document.getElementById('sheet-root').innerHTML='';
+}
 function field(label, inner, hint){
   return '<div class="field"><label>'+label+'</label>'+inner+'</div>';
 }
@@ -15967,6 +16139,29 @@ function dashboardHtml(){
     return '<button type="button" class="db-status-btn '+cls+'" onclick="'+action+'">' +
       '<span class="num">'+icon(ic)+num+'</span><span class="lbl">'+lbl+'</span></button>';
   }
+  var vehicleHtml =
+    '<div class="db-tank">' +
+      '<div class="db-tank-head"><span class="ic">'+home3dIcon('truck',31)+'</span>' +
+      '<span class="t">Vehicle Bottles<span class="s">Refill Loaded '+f.loaded+' · Sold '+f.sold+'</span></span></div>' +
+      '<div class="db-tank-bar" aria-hidden="true"><i style="width:'+tankPct+'%"></i></div>' +
+      '<div class="db-tank-legend"><span><b>●</b> Full '+Math.max(0,f.remainingFull)+'</span>' +
+      '<span class="e">Empty '+Math.max(0,f.emptyInVehicle)+' <b>●</b></span></div>' +
+      '<div class="db-tank-grid">' +
+        '<button type="button" class="db-tank-btn full" onclick="'+(isSalesman()?'purchaseForm()':"go('suppliers')")+'" aria-label="Full Remaining '+f.remainingFull+', refill loaded '+f.loaded+'">' +
+        '<span class="k">'+icon('bottleFull')+'Full Remaining</span>' +
+        '<span class="db-tank-num">'+f.remainingFull+' <small>full</small></span>' +
+        '<span class="s">Refill '+f.loaded+' − Sold '+f.sold+'</span></button>' +
+        '<button type="button" class="db-tank-btn empty" onclick="go(\'bottlesOut\')" aria-label="Empty in Vehicle '+f.emptyInVehicle+'">' +
+        '<span class="k">'+icon('bottleEmpty')+'Empty in Vehicle</span>' +
+        '<span class="db-tank-num">'+f.emptyInVehicle+' <small>empty</small></span>' +
+        '<span class="s">Returned '+f.emptyReturnedTotal+' − Unloaded '+f.unloaded+'</span></button>' +
+      '</div>' +
+      '<button type="button" class="db-tank-foot" onclick="go(\'dispensersOut\')">' +
+        '<span class="ic disp2">'+home3dIcon('dispenser',29)+'</span>' +
+        '<span class="body"><span class="k">Dispensers Out</span>' +
+        '<span class="s">Bottles out '+bottlesOutTotal()+' · Company Payable '+moneyShort(st.supplierPayableNow)+'</span></span>' +
+        '<span class="v db-num">'+dispensersOutList().length+'</span><span class="chev">›</span></button>' +
+    '</div>';
   return '<div class="dash mdash">' + dashboardPremiumHtml(r,st) +
     /* 20dec7-cash-card: Full Cash Statement Dashboard par bohat
        jagah leta tha — ab chota card, tap par full sheet. */
@@ -15990,6 +16185,20 @@ function dashboardHtml(){
         '<span class="qa-ic ic amber">'+home3dIcon('truck',36)+'</span>' +
         '<span style="flex:1;min-width:0"><span class="mt">Delivered Orders</span>' +
         '<span class="ms">Today '+todayList.length+' bill'+(todayList.length===1?'':'s')+' \u00b7 '+tb+' bottles \u00b7 '+money(tt)+' \u00b7 Tap to edit \u203a</span></span>' +
+        '<span class="chev">\u203a</span></button>';
+    })() +
+    /* 20dec9-collections-card: Delivered Orders ke neeche
+       Collections card — Today / Month / Total, tap par list. */
+    (function(){
+      var t=todayStr();
+      var cToday=sumBy(S.collections.filter(function(x){return x.date===t;}),function(x){return num(x.amount);});
+      var cMonth=sumBy(S.collections.filter(function(x){return String(x.date||'').slice(0,7)===t.slice(0,7);}),function(x){return num(x.amount);});
+      var cTotal=sumBy(S.collections,function(x){return num(x.amount);});
+      return '<button type="button" class="db-cs-link wide db-collections" onclick="showCollectionsSheet(\'today\',true)" ' +
+        'aria-label="Collections. Today '+money(cToday)+', this month '+money(cMonth)+', total '+money(cTotal)+'. Tap to see collection history">' +
+        '<span class="qa-ic ic green">'+home3dIcon('cash',36)+'</span>' +
+        '<span style="flex:1;min-width:0"><span class="mt">Collections</span>' +
+        '<span class="ms">Today <b>'+money(cToday)+'</b> \u00b7 Month '+money(cMonth)+' \u00b7 Total '+money(cTotal)+' \u00b7 Tap to see \u203a</span></span>' +
         '<span class="chev">\u203a</span></button>';
     })() +
     /* 20dec8-more-reports: Delivered Orders ke neeche More
@@ -16020,7 +16229,7 @@ function dashboardHtml(){
             : 'Clear \u2713 \u00b7 refill bills')+'</span></span>' +
           '<span class="chev">\u203a</span></button>'
         : '') +
-    '</div></div>' +
+    '</div>' + vehicleHtml + '</div>' +
     /* ---- daily work tiles (Sell Bottles card removed from Dashboard) ---- */
     '<div class="db-work">' +
       '<div class="db-work-stack">' +
@@ -16033,29 +16242,7 @@ function dashboardHtml(){
     (!isSalesman()&&(S.customers.length===0||S.products.length===0||beatNames().length===0||S.staff.length===0)
       ? '<button type="button" class="btn magenta block" style="margin-bottom:8px" onclick="go(\'setup\')">First Setup</button>' : '') +
     /* ---- vehicle bottle tank + monthly ---- */
-    '<div class="db-lower">' +
-    '<div class="db-tank">' +
-      '<div class="db-tank-head"><span class="ic">'+home3dIcon('truck',31)+'</span>' +
-      '<span class="t">Vehicle Bottles<span class="s">Refill Loaded '+f.loaded+' · Sold '+f.sold+'</span></span></div>' +
-      '<div class="db-tank-bar" aria-hidden="true"><i style="width:'+tankPct+'%"></i></div>' +
-      '<div class="db-tank-legend"><span><b>●</b> Full '+Math.max(0,f.remainingFull)+'</span>' +
-      '<span class="e">Empty '+Math.max(0,f.emptyInVehicle)+' <b>●</b></span></div>' +
-      '<div class="db-tank-grid">' +
-        '<button type="button" class="db-tank-btn full" onclick="'+(isSalesman()?'purchaseForm()':"go('suppliers')")+'" aria-label="Full Remaining '+f.remainingFull+', refill loaded '+f.loaded+'">' +
-        '<span class="k">'+icon('bottleFull')+'Full Remaining</span>' +
-        '<span class="db-tank-num">'+f.remainingFull+' <small>full</small></span>' +
-        '<span class="s">Refill '+f.loaded+' − Sold '+f.sold+'</span></button>' +
-        '<button type="button" class="db-tank-btn empty" onclick="go(\'bottlesOut\')" aria-label="Empty in Vehicle '+f.emptyInVehicle+'">' +
-        '<span class="k">'+icon('bottleEmpty')+'Empty in Vehicle</span>' +
-        '<span class="db-tank-num">'+f.emptyInVehicle+' <small>empty</small></span>' +
-        '<span class="s">Returned '+f.emptyReturnedTotal+' − Unloaded '+f.unloaded+'</span></button>' +
-      '</div>' +
-      '<button type="button" class="db-tank-foot" onclick="go(\'dispensersOut\')">' +
-        '<span class="ic disp2">'+home3dIcon('dispenser',29)+'</span>' +
-        '<span class="body"><span class="k">Dispensers Out</span>' +
-        '<span class="s">Bottles out '+bottlesOutTotal()+' · Company Payable '+moneyShort(st.supplierPayableNow)+'</span></span>' +
-        '<span class="v db-num">'+dispensersOutList().length+'</span><span class="chev">›</span></button>' +
-    '</div>' +
+    '<div class="db-lower db-lower-solo">' +
     '<button type="button" class="db-month" onclick="showMonthlyAccount()" aria-label="Monthly Sale Account '+esc(mon.label)+'">' +
       '<span class="db-month-head"><span class="ic">'+home3dIcon('calendar',29)+'</span>' +
       '<span class="t">Monthly · '+esc(mon.label)+'</span><span class="chev">›</span></span>' +
@@ -16172,9 +16359,25 @@ function deliveredFiltered(list){
 }
 function deliveredSummaryText(list){
   var bottles=sumBy(list,function(x){return num(x.qty);});
+  var empty=sumBy(list,function(x){return num(x.emptyReturned);});
   var total=sumBy(list,function(x){return num(x.total);});
   return list.length+' bill'+(list.length===1?'':'s')+' · '+bottles+
-    ' bottles · '+money(total)+' · Tap ✎ Edit on a bill to change it';
+    ' bottles delivered · '+empty+' empty back · '+money(total)+
+    ' · Tap ✎ Edit on a bill to change it';
+}
+function deliveredPeriodLabel(period){
+  return period==='week'?'This Week':period==='month'?'This Month':
+    period==='all'?'All Time':'Today';
+}
+function deliveredSummaryHtml(list){
+  var bottles=sumBy(list,function(x){return num(x.qty);});
+  var empty=sumBy(list,function(x){return num(x.emptyReturned);});
+  var total=sumBy(list,function(x){return num(x.total);});
+  var lbl=deliveredPeriodLabel(deliveredPeriod);
+  return '<div class="c"><span class="k">'+lbl+' · Bottles Delivered</span>' +
+      '<span class="v">'+bottles+'</span><span class="s">'+list.length+' bill'+(list.length===1?'':'s')+' · '+money(total)+'</span></div>' +
+    '<div class="c gold"><span class="k">'+lbl+' · Empty Back</span>' +
+      '<span class="v">'+empty+'</span><span class="s">empty bottles returned</span></div>';
 }
 function deliveredListHtml(list){
   if(list.length) return list.map(function(s){return bill6Card(s);}).join('');
@@ -16189,6 +16392,8 @@ function deliveredSearchLive(v){
   var box=document.getElementById('delivered-list');
   var clr=document.getElementById('delivered-clear');
   if(sum) sum.textContent=deliveredSummaryText(list);
+  var sumBox=document.getElementById('delivered-summary-box');
+  if(sumBox) sumBox.innerHTML=deliveredSummaryHtml(list);
   if(box) box.innerHTML=deliveredListHtml(list);
   if(clr) clr.style.display=String(v||'').trim()?'':'none';
 }
@@ -16196,6 +16401,92 @@ function clearDeliveredSearch(){
   var inp=document.getElementById('delivered-search');
   if(inp){ inp.value=''; inp.focus(); }
   deliveredSearchLive('');
+}
+/* 20dec9-collections-card: Collections history sheet — Delivered
+   Orders jaisi: period chips + customer search, exact entries
+   (wahi moneyTakenEntryHtml: Receipt PDF / WhatsApp / Delete).
+   Collection ka Edit app me pehle se nahi hai, is liye naya
+   hisaab nahi banaya — Delete Entry wahi purana reversal hai. */
+var collectionsPeriod='today';
+var collectionsSearch='';
+function collectionsList(period){
+  var t=todayStr(), from=t, to=t;
+  if(period==='week') from=addDays(t,-6);
+  else if(period==='month') from=t.slice(0,7)+'-01';
+  else if(period==='all'){ from=''; to='9999-12-31'; }
+  return (S.collections||[]).filter(function(x){return inRange(x.date||'',from,to);})
+    .slice().sort(function(a,b){
+      var ka=(a.date||'')+String(a.createdAt||''), kb=(b.date||'')+String(b.createdAt||'');
+      return ka<kb?1:ka>kb?-1:0;
+    });
+}
+function collectionsFiltered(list){
+  function squash(x){ return String(x||'').toLowerCase().replace(/(.)\1+/g,'$1'); }
+  var q=squash(String(collectionsSearch||'').trim());
+  if(!q) return list;
+  var tokens=q.split(/\s+/);
+  return list.filter(function(x){
+    var c=custById(x.customerId)||{};
+    var hay=squash([c.name||'',c.area||'',c.phone||'',x.mode||'',x.notes||'',
+      x.date||'',fmtDate(x.date)].join(' '));
+    var digits=hay.replace(/[^0-9]/g,'');
+    return tokens.every(function(tok){
+      if(hay.indexOf(tok)>-1) return true;
+      var d=tok.replace(/[^0-9]/g,'');
+      return d.length>=3 && digits.indexOf(d)>-1;
+    });
+  });
+}
+function collectionsSummaryHtml(list){
+  var t=todayStr();
+  var todayTotal=sumBy((S.collections||[]).filter(function(x){return x.date===t;}),
+    function(x){return num(x.amount);});
+  var periodTotal=sumBy(list,function(x){return num(x.amount);});
+  var lbl=deliveredPeriodLabel(collectionsPeriod);
+  return '<div class="c"><span class="k">Today Collection</span>' +
+      '<span class="v">'+money(todayTotal)+'</span><span class="s">'+fmtDate(t)+'</span></div>' +
+    '<div class="c gold"><span class="k">'+lbl+' Collection</span>' +
+      '<span class="v">'+money(periodTotal)+'</span><span class="s">'+list.length+' entr'+(list.length===1?'y':'ies')+'</span></div>';
+}
+function collectionsListHtml(list){
+  if(list.length) return list.map(moneyTakenEntryHtml).join('');
+  if(String(collectionsSearch||'').trim())
+    return '<div class="empty"><div class="big">No match found</div>Try another customer name, area or phone.</div>';
+  return '<div class="empty"><div class="big">No collections</div>No money taken in this period.</div>';
+}
+function showCollectionsSheet(period,resetSearch){
+  if(period) collectionsPeriod=period;
+  if(resetSearch) collectionsSearch='';
+  var list=collectionsFiltered(collectionsList(collectionsPeriod));
+  var chips=[['today','Today'],['week','Week'],['month','Month'],['all','All Time']].map(function(c){
+    return '<button type="button" class="chip'+(collectionsPeriod===c[0]?' active':'')+
+      '" onclick="showCollectionsSheet(\''+c[0]+'\')">'+c[1]+'</button>';
+  }).join('');
+  openSheet('<h2>Collections</h2>' +
+    '<div class="db-delivered-sum" id="collections-summary-box">'+collectionsSummaryHtml(list)+'</div>' +
+    '<div class="searchbar delivered-search"><input id="collections-search" type="search" ' +
+      'aria-label="Search collections" placeholder="Search customer, area, phone" ' +
+      'autocomplete="off" value="'+esc(collectionsSearch)+'" oninput="collectionsSearchLive(this.value)" />' +
+      '<button type="button" id="collections-clear" class="delivered-clear" aria-label="Clear search" ' +
+      'style="display:'+(String(collectionsSearch||'').trim()?'':'none')+'" onclick="clearCollectionsSearch()">✕</button></div>' +
+    '<div class="chips" style="margin:4px 0 10px">'+chips+'</div>' +
+    '<div id="collections-list">'+collectionsListHtml(list)+'</div>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
+}
+function collectionsSearchLive(v){
+  collectionsSearch=v;
+  var list=collectionsFiltered(collectionsList(collectionsPeriod));
+  var box=document.getElementById('collections-list');
+  var sumBox=document.getElementById('collections-summary-box');
+  var clr=document.getElementById('collections-clear');
+  if(sumBox) sumBox.innerHTML=collectionsSummaryHtml(list);
+  if(box) box.innerHTML=collectionsListHtml(list);
+  if(clr) clr.style.display=String(v||'').trim()?'':'none';
+}
+function clearCollectionsSearch(){
+  var inp=document.getElementById('collections-search');
+  if(inp){ inp.value=''; inp.focus(); }
+  collectionsSearchLive('');
 }
 /* 20dec7-cash-card: full Cash Statement sheet — wahi exact
    lines/formula jo pehle Dashboard par tha, PDF/WhatsApp ke saath. */
@@ -16390,7 +16681,7 @@ function openMoreReport(id){
   moreReportsApplyPeriod();
   if(id==='monthlyClosing') monthlyAccountMonth=todayStr().slice(0,7);
   if(id==='partnerProfit') monthlyProfitMonth=todayStr().slice(0,7);
-  closeSheet();
+  /* closeSheet nahi: Back par More Reports wapas aana chahiye. */
   if(id==='sale'){ reportFilter.type='sales'; go('reports'); }
   else if(id==='profit') showProfitReport();
   else if(id==='delivered') openMoreDelivered();
@@ -16436,6 +16727,7 @@ function showDeliveredOrders(period,resetSearch){
       '" onclick="showDeliveredOrders(\''+c[0]+'\')">'+c[1]+'</button>';
   }).join('');
   openSheet('<h2>Delivered Orders</h2>' +
+    '<div class="db-delivered-sum" id="delivered-summary-box">'+deliveredSummaryHtml(list)+'</div>' +
     '<div class="sub" id="delivered-summary">'+esc(deliveredSummaryText(list))+'</div>' +
     '<div class="searchbar delivered-search"><input id="delivered-search" type="search" ' +
       'aria-label="Search delivered orders" placeholder="Search name, bill #, area, phone" ' +
