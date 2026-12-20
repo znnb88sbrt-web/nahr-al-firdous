@@ -3005,6 +3005,38 @@ html[data-theme="dark"] .db-delivered-sum .v{color:#EAF7EF}
 .coll-actions{padding:6px 8px!important;gap:5px}
 .coll-actions .btn{min-height:32px!important;font-size:11.5px!important;padding:4px 3px!important}
 .bill6-band.advance{background:linear-gradient(90deg,#C9931B,#9A6B0F)}
+/* 20dec11-collections-xs-edit: extra-small one-line rows, sirf
+   Edit; Receipt PDF / WhatsApp / Delete Edit sheet ke andar. */
+.coll-xs-row{display:flex;align-items:center;gap:8px;background:var(--card);
+  border:1px solid var(--line);border-radius:13px;padding:8px 9px;margin-bottom:7px;
+  box-shadow:var(--shadow);min-height:52px}
+.coll-xs-dot{width:9px;height:9px;border-radius:50%;flex:none;background:#2FA36B}
+.coll-xs-dot.adv{background:var(--gold)}
+.coll-xs-main{flex:1;min-width:0}
+.coll-xs-name{display:block;font-size:14.5px;font-weight:800;color:var(--navy);
+  line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.coll-xs-sub{display:block;font-size:11.5px;font-weight:600;color:var(--muted);
+  line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.coll-xs-amt{flex:none;font-size:14px;font-weight:900;color:#8A6408;
+  font-variant-numeric:tabular-nums;white-space:nowrap}
+.coll-xs-edit{flex:none;min-height:36px;padding:6px 11px;border-radius:9px;cursor:pointer;
+  background:#FFF6DE;border:1px solid var(--gold);color:#8A6408;
+  font:inherit;font-size:13px;font-weight:800}
+.coll-xs-edit:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+html[data-theme="dark"] .coll-xs-row{background:#10251E;border-color:#23483A}
+html[data-theme="dark"] .coll-xs-name{color:#EAF7EF}
+html[data-theme="dark"] .coll-xs-sub{color:#9DB8AA}
+html[data-theme="dark"] .coll-xs-amt{color:var(--gold-light)}
+html[data-theme="dark"] .coll-xs-edit{background:#2A2110;color:var(--gold-light)}
+.coll-edit-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:14px}
+.coll-edit-actions .btn{width:100%;min-height:48px}
+.coll-edit-pdf{background:transparent;border:1.5px solid #C2185B;color:#C2185B}
+.coll-edit-wa{background:transparent;border:1.5px solid #1F8F3E;color:#1F8F3E}
+.coll-edit-delete{width:100%;min-height:48px;margin-top:9px;background:#FDE7E7;
+  border:1.5px solid #E5A3A3;color:var(--red)}
+html[data-theme="dark"] .coll-edit-pdf{border-color:#E85D9E;color:#F48FB1;background:transparent}
+html[data-theme="dark"] .coll-edit-wa{border-color:#4CC46A;color:#4CC46A;background:transparent}
+html[data-theme="dark"] .coll-edit-delete{background:#2A1214;border-color:#7A2E35;color:#FF8A80}
 /* 20dec8-more-reports: Dashboard More Reports / History card +
    andar period chips, search aur 3D icon tiles grid. */
 .db-morereports{width:100%;margin:2px 0 10px;border-radius:18px;
@@ -16410,11 +16442,9 @@ function clearDeliveredSearch(){
   if(inp){ inp.value=''; inp.focus(); }
   deliveredSearchLive('');
 }
-/* 20dec10-collections-like-delivered: Collections history sheet — Delivered
-   Orders jaisi: period chips + customer search, exact entries
-   (wahi moneyTakenEntryHtml: Receipt PDF / WhatsApp / Delete).
-   Collection ka Edit app me pehle se nahi hai, is liye naya
-   hisaab nahi banaya — Delete Entry wahi purana reversal hai. */
+/* Collections history sheet — period chips + customer search,
+   exact entries. 20dec11: XS one-line rows, sirf Edit; PDF /
+   WhatsApp / Delete Edit sheet ke andar. */
 var collectionsPeriod='today';
 var collectionsSearch='';
 function collectionsList(period){
@@ -16454,41 +16484,111 @@ function collectionsSummaryHtml(list){
       '<span class="s">'+sub+'</span></span>' +
       '<span class="v">'+money(periodTotal)+'</span></div>';
 }
-/* 20dec10-collections-like-delivered: Delivered Orders bill-card
-   style chota card, bottom status band, actions ek choti line
-   mein (Receipt / Share / WhatsApp / Delete wahi purane),
-   bare More box nahi. Exact entry, koi hisaab change nahi.
-   Collection Edit app me pehle se nahi hai. */
+/* 20dec11-collections-xs-edit: approved mockup — extra-small
+   one-line row, har row mein sirf Edit. Receipt PDF / WhatsApp /
+   Delete Edit sheet ke andar hain. Row expand nahi hoti. */
 function collectionCardHtml(x){
   var c=custById(x.customerId);
   var name=c?c.name:'Customer';
-  var meta=[c&&c.area?c.area:'',c&&c.phone?c.phone:''].filter(function(v){return v;}).join(' \u00b7 ');
-  var duePart=Math.max(0,Math.round(((x.amount||0)-(x.advanceReceived||0))*100)/100);
   var adv=(x.advanceReceived||0)>0.005;
-  var bandCls=adv?'advance':'paid';
-  var band=adv
-    ? (duePart>0.005?'\u25d0 COLLECTED + ADVANCE \u00b7 Advance now '+money(c?advanceOf(c):x.advanceReceived)
-                     :'\u2605 ADVANCE RECEIVED \u00b7 Advance now '+money(c?advanceOf(c):x.advanceReceived))
-    : '\u2713 COLLECTED'+(c?' \u00b7 '+balanceText(c):'');
-  var detail='Money Taken \u00b7 '+fmtDate(x.date)+' \u00b7 '+esc(x.mode||'Cash')+
-    (x.chequeNo?' \u00b7 Cheque '+esc(x.chequeNo):'')+(x.chequeDate?' \u00b7 '+fmtDate(x.chequeDate):'')+
-    (x.bank?' \u00b7 '+esc(x.bank):'')+(x.notes?' \u00b7 '+esc(x.notes):'');
-  var split=adv?('<div class="bill6-fe">'+(duePart>0.005
-      ?'<span class="fe-full">Due cleared <b>'+money(duePart)+'</b></span> &nbsp;\u00b7&nbsp; ':'')+
-      '<span class="fe-empty">Advance <b>'+money(x.advanceReceived)+'</b></span></div>'):'';
-  return '<div class="bill6"><div class="bill6-main"><div style="min-width:0">' +
-    '<div class="t">'+esc(name)+'</div>' +
-    (meta?'<div class="m">'+esc(meta)+'</div>':'') +
-    '<div class="m">'+detail+'</div>'+split+'</div>' +
-    '<div class="bill6-amt"><div class="k">RECEIVED</div><div class="v">'+money(x.amount)+'</div></div></div>' +
-    '<div class="bill6-band '+bandCls+'"><span class="st">'+esc(band)+'</span></div>' +
-    '<div class="bill6-actions coll-actions">' +
-    '<button class="btn magenta pdf" onclick="collectionPdf(\''+x.id+'\',\'download\')">'+icon('pdf')+'Receipt</button>' +
-    '<button class="btn blue pdf" onclick="collectionPdf(\''+x.id+'\',\'share\')">'+icon('pdf')+'Share PDF</button>' +
-    (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,collectionText(x))+'">WhatsApp</a>':'') +
-    '<button class="btn danger cp-del" onclick="deleteRecord(\'collection\',\''+x.id+'\')" ' +
-    'aria-label="Delete money entry of '+esc(name)+', '+money(x.amount)+'">'+icon('trash')+'Delete</button>' +
-    '</div></div>';
+  var sub=(c?balanceText(c):'No balance')+' \u00b7 '+esc(x.mode||'Cash')+
+    (x.date&&x.date!==todayStr()?' \u00b7 '+fmtDate(x.date):'');
+  return '<div class="coll-xs-row">' +
+    '<span class="coll-xs-dot'+(adv?' adv':'')+'" aria-hidden="true"></span>' +
+    '<span class="coll-xs-main"><span class="coll-xs-name">'+esc(name)+'</span>' +
+    '<span class="coll-xs-sub">'+sub+'</span></span>' +
+    '<span class="coll-xs-amt">'+money(x.amount)+'</span>' +
+    '<button type="button" class="coll-xs-edit" onclick="collectionEditForm(\''+x.id+'\')" ' +
+    'aria-label="Edit collection of '+esc(name)+', '+money(x.amount)+'">\u270e Edit</button></div>';
+}
+var collectionEditMode='Cash';
+function setCollectionEditMode(mode){
+  collectionEditMode=mode;
+  var inp=document.getElementById('coll-edit-mode');
+  if(inp) inp.value=mode;
+  Array.prototype.forEach.call(document.querySelectorAll('.coll-edit-mode-chip'),function(b){
+    b.classList.toggle('active',b.getAttribute('data-mode')===mode);
+  });
+  var ch=document.getElementById('coll-edit-cheque');
+  if(ch) ch.classList.toggle('hidden',mode!=='Cheque');
+}
+function collectionEditForm(id){
+  var x=(S.collections||[]).find(function(r){return r.id===id;});
+  if(!x){ toast('Entry not found'); return; }
+  var c=custById(x.customerId);
+  var name=c?c.name:'Customer';
+  collectionEditMode=x.mode||'Cash';
+  var modes=[['Cash','Cash'],['Bank Transfer','Bank'],['Cheque','Cheque']];
+  if(collectionEditMode==='Card') modes.push(['Card','Card']);
+  var chips=modes.map(function(m){
+    return '<button type="button" class="chip coll-edit-mode-chip'+
+      (collectionEditMode===m[0]?' active':'')+'" data-mode="'+m[0]+'" '+
+      'onclick="setCollectionEditMode(\''+m[0]+'\')">'+m[1]+'</button>';
+  }).join('');
+  openSheet('<h2>Edit Collection</h2>' +
+    '<div class="sub">'+esc(name)+(c&&c.area?' \u00b7 '+esc(c.area):'')+'</div>' +
+    '<form id="coll-edit-form" onsubmit="return saveCollectionEdit(event,\''+x.id+'\')">' +
+    field('Amount (AED)','<input name="amount" class="no-step" data-easy-chips="1" type="number" inputmode="decimal" step="0.01" min="0" required value="'+num(x.amount).toFixed(2)+'" />') +
+    field('Date','<input name="date" type="date" required value="'+esc(x.date||todayStr())+'" />') +
+    '<div class="field"><label>Method</label><div class="chips" style="margin:0">'+chips+'</div>' +
+    '<input type="hidden" name="mode" id="coll-edit-mode" value="'+esc(collectionEditMode)+'" /></div>' +
+    '<div id="coll-edit-cheque" class="'+(collectionEditMode==='Cheque'?'':'hidden')+'">' +
+    '<div class="field-row">' +
+    field('Cheque No','<input name="chequeNo" value="'+esc(x.chequeNo||'')+'" />') +
+    field('Cheque Date','<input name="chequeDate" type="date" value="'+esc(x.chequeDate||'')+'" />') +
+    '</div>' + field('Bank','<input name="bank" placeholder="Bank name" value="'+esc(x.bank||'')+'" />') + '</div>' +
+    field('Note','<input name="notes" placeholder="Optional" value="'+esc(x.notes||'')+'" />') +
+    '<button class="btn sale block" type="submit" style="width:100%;min-height:52px">Save Changes</button>' +
+    '<button type="button" class="btn ghost block" style="width:100%;min-height:46px;margin-top:8px" onclick="closeSheet()">Cancel</button>' +
+    '</form>' +
+    '<div class="coll-edit-actions">' +
+    '<button type="button" class="btn coll-edit-pdf" onclick="collectionPdf(\''+x.id+'\',\'download\')">'+icon('pdf')+'Receipt PDF</button>' +
+    (c&&c.phone
+      ? '<a class="btn coll-edit-wa" target="_blank" rel="noopener" href="'+waLink(c.phone,collectionText(x))+'">WhatsApp</a>'
+      : '<button type="button" class="btn coll-edit-wa" onclick="toast(\'No phone number saved for this customer\')">WhatsApp</button>') +
+    '</div>' +
+    '<button type="button" class="btn coll-edit-delete" onclick="deleteRecord(\'collection\',\''+x.id+'\')" ' +
+    'aria-label="Delete money entry of '+esc(name)+', '+money(x.amount)+'">Delete Entry</button>' +
+    '<div class="muted" style="text-align:center;font-size:12.5px;margin-top:10px">Saving will adjust balance / advance automatically.</div>');
+}
+function saveCollectionEdit(e,id){
+  e.preventDefault();
+  var x=(S.collections||[]).find(function(r){return r.id===id;});
+  if(!x){ toast('Entry not found'); return false; }
+  var c=custById(x.customerId);
+  var d=formData(e.target);
+  var amount=Math.round(num(d.amount)*100)/100;
+  var date=d.date||x.date||todayStr();
+  var mode=d.mode||collectionEditMode||'Cash';
+  if(!(amount>0)){ toast('Enter amount'); return false; }
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(date)){ toast('Select date'); return false; }
+  var old={amount:num(x.amount),date:x.date,mode:x.mode||'Cash'};
+  /* Balance before this collection: current balance + old amount.
+     Advance part dobara usi hisaab se — extra money advance. */
+  var beforeBal=c?Math.round(((c.balance||0)+old.amount)*100)/100:0;
+  var advPart=Math.round(Math.max(0,amount-Math.max(0,beforeBal))*100)/100;
+  var dueCleared=Math.round((amount-advPart)*100)/100;
+  x.amount=amount; x.date=date; x.mode=mode;
+  x.notes=String(d.notes||'').trim();
+  x.advanceReceived=advPart; x.dueCleared=dueCleared;
+  if(mode==='Cheque'){
+    x.chequeNo=String(d.chequeNo||'').trim();
+    x.chequeDate=d.chequeDate||'';
+    x.bank=String(d.bank||'').trim();
+  }else{ x.chequeNo=''; x.chequeDate=''; x.bank=''; }
+  if(c){ c.balance=Math.round((beforeBal-amount)*100)/100; snapBalance(c); }
+  if(old.mode==='Cash') removeCashMatch('Collection',old.amount,old.date,c?c.name:'');
+  if(mode==='Cash') addCash(date,'in',amount,'Collection',c?c.name:'');
+  (S.sales||[]).forEach(function(s){
+    if(s.collectionId===id) s.dueCollected=dueCleared;
+    if(s.advanceCollectionId===id) s.advanceReceived=advPart;
+  });
+  logAudit('Edited',advPart>0.005?'Advance':'Collection',
+    (c?c.name:'')+' \u00b7 '+money(old.amount)+' \u2192 '+money(amount)+' \u00b7 '+mode+' \u00b7 '+fmtDate(date));
+  save(); render();
+  showCollectionsSheet();
+  toast('Collection updated'+(c?' \u00b7 '+balanceText(c):''));
+  return false;
 }
 function collectionsListHtml(list){
   if(list.length) return list.map(collectionCardHtml).join('');
@@ -25007,6 +25107,11 @@ function deleteRecord(kind,id){
     save(); render(); toast('Entry deleted \u2014 account reversed \u2713');
     if(kind==='sale'&&couponUsedReturnCustomerId){ var _cuDel=couponUsedReturnCustomerId; couponUsedReturnCustomerId=''; couponUsedCustomerDetail(_cuDel); }
     else if(kind==='sale'&&creditGivenReturnCustomerId){ creditGivenReturn(); }
+    /* 20dec11-collections-xs-edit: Edit sheet se Delete ke baad
+       Collections list fresh — deleted row wapas na dikhe. */
+    else if(kind==='collection'&&(sheetCurTitle==='Collections'||sheetCurTitle==='Edit Collection')){
+      showCollectionsSheet();
+    }
   });
 }
 /* Cash Entries: manual Cash In / Opening entry yahin se delete.
