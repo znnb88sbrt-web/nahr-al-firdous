@@ -16761,6 +16761,44 @@ function bill6Status(s){
   if(paidPart>0.005) return {cls:'part',label:'◐ PART PAID · Due '+money(due)};
   return {cls:'credit',label:'! CREDIT · Due '+money(due)};
 }
+/* 21dec13-status1: Delivered PDF/WhatsApp status Design 1
+   (Status Box Right) — short status, lamba text nahi:
+   COUPON/No due, PAID/Cash, CREDIT Today+Total credit,
+   PART PAID Due+Total. Today = customer ka aaj ka credit
+   (aaj ki bills ka balanceDue), Total = customer ka kul
+   credit abhi (dueOf). Exact amount, koi round/average nahi. */
+function deliveredStatusInfo(s){
+  var c=custById(s.customerId);
+  var totalCredit=c?dueOf(c):0;
+  var todayCredit=sumBy(visibleSales().filter(function(x){
+    return x.customerId===s.customerId&&x.date===todayStr();
+  }),function(x){return Math.max(0,num(x.balanceDue));});
+  function plain(v){ return money(v).replace(/^AED /,''); }
+  if(s.payMode==='FOC') return {label:'FOC',sub:'FREE',bg:'#FBF0D3',fg:'#9A7B1E',line:'#C9A227'};
+  var total=Math.max(0,num(s.total)), due=Math.max(0,num(s.balanceDue));
+  var coupon=num(s.couponUsed)*num(s.rate), advance=num(s.advanceUsed);
+  var paidCash=Math.min(Math.max(0,num(s.paid)),total);
+  var paidPart=Math.min(total,paidCash+advance+coupon);
+  if(due<=0.005){
+    if(coupon>0.005&&paidCash<=0.005&&advance<=0.005)
+      return {label:'COUPON',sub:'No due',bg:'#D9EEF2',fg:'#0E7C86',line:'#0E7C86'};
+    if(advance>0.005&&paidCash<=0.005&&coupon<=0.005)
+      return {label:'ADVANCE',sub:'No due',bg:'#E8E4F8',fg:'#5B4CAD',line:'#5B4CAD'};
+    var how=paidCash>0.005?'Cash':(coupon>0.005?'Coupon':'Advance');
+    if(paidCash>0.005&&coupon>0.005) how='Cash + Coupon';
+    else if(paidCash>0.005&&advance>0.005) how='Cash + Advance';
+    return {label:'PAID',sub:how,bg:'#DFF2E3',fg:'#128A43',line:'#128A43'};
+  }
+  if(paidPart>0.005)
+    return {label:'PART PAID',sub:'Due '+plain(due)+'  |  Total '+plain(totalCredit),
+      bg:'#FDEBD2',fg:'#D97706',line:'#D97706'};
+  return {label:'CREDIT',sub:'Today '+plain(todayCredit)+'  |  Total '+plain(totalCredit),
+    bg:'#FBE3E0',fg:'#C62828',line:'#C62828'};
+}
+function deliveredStatusText(s){
+  var st=deliveredStatusInfo(s);
+  return st.label+' · '+st.sub;
+}
 function bill6Card(s,extraActions){
   var c=custById(s.customerId), st=bill6Status(s);
   return '<div class="bill6"><div class="bill6-main"><div style="min-width:0">' +
@@ -16887,13 +16925,14 @@ function deliveredOrdersPdf(mode){
           ['Bills',String(list.length)],['Bottles Delivered',exactQty(bottles)],
           ['Empty Back',exactQty(empty)],['Total Amount',money(total)]]),
     head:['Date','Bill','Customer','Area','Full','Empty','Rate','Total','Status'],
-    widths:[1.05,0.65,2,1,0.65,0.7,0.95,1.05,1.55],
-    align:['left','right','left','left','right','right','right','right','left'],
+    widths:[0.95,0.55,1.85,0.9,0.6,0.65,0.85,1,2.05],
+    align:['left','right','left','left','right','right','right','right','center'],
+    statusCol:8,rowStatus:list.map(function(x){return deliveredStatusInfo(x);}),
     rows:pdfRowsOrEmpty(list.map(function(x){ var c=custById(x.customerId);
       return [fmtDate(x.date),'#'+x.no,c?c.name:'Customer',c&&c.area?c.area:'-',
         exactQty(x.qty),exactQty(x.emptyReturned),
         x.payMode==='FOC'?'FOC':rateMoney(x.rate),money(x.total),
-        bill6Status(x).label.replace(/^[★✓◐!]\s*/,'')]; }),9,'No delivered orders in this period'),
+        deliveredStatusInfo(x).label]; }),9,'No delivered orders in this period'),
     totals:[['Bills',String(list.length)],['Bottles Delivered',exactQty(bottles)],
             ['Empty Back',exactQty(empty)],['Total Amount',money(total)],
             ['Balance Due on These Bills',money(due)]]},
@@ -16914,7 +16953,7 @@ function deliveredOrdersWhatsAppHref(){
       lines.push(fmtDate(x.date)+' · Bill #'+x.no+' · '+(c?c.name:'Customer')+
         ' · Full '+exactQty(x.qty)+' · Empty '+exactQty(x.emptyReturned)+
         ' · '+(x.payMode==='FOC'?'FOC FREE':rateMoney(x.rate))+' · '+money(x.total)+
-        ' · '+bill6Status(x).label.replace(/^[★✓◐!]\s*/,''));
+        ' · '+deliveredStatusText(x));
     });
     if(list.length>30) lines.push('… and '+(list.length-30)+' more. Full list is in the PDF.');
   }else lines.push('','No delivered orders in this period.');
@@ -24156,8 +24195,11 @@ function buildPdf(doc, logo){
   header(); kpiBoxes();
   if(head.length){ sectionBar(false); tableHead(); }
   (doc.rows||[]).forEach(function(row,ri){
+    var rowSt=(doc.statusCol!=null&&doc.rowStatus)?doc.rowStatus[ri]:null;
     var cells=row.map(function(cell,i){
       if(colX[i]==null) return null;
+      /* 21dec13-status1: status cell box mein alag draw hota hai */
+      if(rowSt&&i===doc.statusCol) return {lines:[rowSt.label],size:bodySize,status:true};
       var s=String(cell==null?'':cell),avail=colW[i]-10,size=bodySize,lines=null;
       if(textW(s,bodySize,'F1')>avail&&s.length<=22){
         var shrunk=fitSize(s,avail,bodySize,'F1',0,6.5);
@@ -24168,11 +24210,22 @@ function buildPdf(doc, logo){
     });
     var maxLines=1;
     cells.forEach(function(c){ if(c) maxLines=Math.max(maxLines,c.lines.length); });
-    var rowH=Math.max(head.length>=10?11.9:13.8,maxLines*9+3);
+    var rowH=Math.max(head.length>=10?11.9:13.8,maxLines*9+3,rowSt?27:0);
     if(y+rowH>H-34) newTablePage();
     if(ri%2===0) rect(M,y,CW,rowH,ALT);
+    if(rowSt){
+      /* Design 1: left colour line + right halka status box */
+      rect(M,y,4,rowH,rowSt.line);
+      rrect(colX[doc.statusCol]+3,y+2.5,colW[doc.statusCol]-6,rowH-5,6,rowSt.bg);
+    }
     cells.forEach(function(c,i){
       if(!c) return;
+      if(c.status&&rowSt){
+        var scx=colX[i]+colW[i]/2, scw=colW[i]-14;
+        text(scx,y+rowH/2-0.5,rowSt.label,fitSize(rowSt.label,scw,9,'F2',0,7),'F2',rowSt.fg,'center');
+        text(scx,y+rowH/2+10,rowSt.sub,fitSize(rowSt.sub,scw,8,'F2',0,6),'F2',rowSt.fg,'center');
+        return;
+      }
       var align=(doc.align&&doc.align[i])||(i===0?'left':'right');
       var cellTx=String(row[i]==null?'':row[i]);
       c.lines.forEach(function(ln,li){
