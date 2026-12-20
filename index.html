@@ -9273,6 +9273,20 @@ html[data-theme="dark"] .cl3-sortchip{background:#2A2110;color:#F0D9A8;border-co
 html[data-theme="dark"] .cl3-sortchip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);color:#fff}
 @media(max-width:360px){.cl3-top h1{font-size:17px}.cl3-sum{font-size:10.5px}
   .cl3-name{font-size:12.5px}.cl3-amt b{font-size:12.5px}}
+/* 21dec6-customers-top3: Our Customers top Design 3 White + 3 Mini Tiles.
+   Sirf top card; neeche Area Groups waisa hi. */
+.cl3-active{background:#E7F0EB;border-radius:99px;padding:2px 8px;color:#0A5C3F}
+.cl3-add{color:#043D2B;background:linear-gradient(150deg,#E8C97A,#D9AE5F)}
+.cl3-tiles{display:grid;grid-template-columns:1fr 1.25fr 1.1fr;gap:6px;margin-top:8px}
+.cl3-tile{border-radius:12px;padding:7px 9px;color:#fff;min-width:0}
+.cl3-tile small{display:block;font-size:8.5px;font-weight:900;letter-spacing:.07em;opacity:.85;white-space:nowrap;overflow:hidden}
+.cl3-tile b{display:block;font-size:16px;font-weight:900;line-height:1.15;white-space:nowrap}
+.cl3-tile span{display:block;font-size:10px;font-weight:700;opacity:.9;white-space:nowrap}
+.cl3-tile.t-total{background:linear-gradient(150deg,#0B5C40,#043D2B)}
+.cl3-tile.t-out{background:linear-gradient(150deg,#9A6206,#7A4D04)}
+.cl3-tile.t-bottles{background:linear-gradient(150deg,#12708C,#0B556E)}
+html[data-theme="dark"] .cl3-active{background:#1E453C;color:#7BE495}
+@media(max-width:360px){.cl3-tile b{font-size:14px}.cl3-tile{padding:6px 7px}}
 </style>
 </head>
 <body>
@@ -17793,9 +17807,12 @@ function customersListHtml(){
   return '<div class="cl3">' +
     '<div class="cl3-top"><h1>Our Customers</h1>' +
       '<span class="cl3-active">'+activeCount+' active</span>' +
-      '<button type="button" class="cl3-add" onclick="customerForm()">+ Add</button></div>' +
-    '<div class="cl3-sum"><b>'+base.length+'</b> Total \u00b7 <b>'+money(totCredit)+'</b> Outstanding ('+
-      dueCount+' due) \u00b7 <b>'+totBottles+'</b> Bottles Out \u00b7 '+totDisp+' disp.</div>' +
+      '<button type="button" class="cl3-add" onclick="customerForm()">+ Add Customer</button></div>' +
+    '<div class="cl3-tiles">' +
+      '<div class="cl3-tile t-total"><small>TOTAL</small><b>'+base.length+'</b><span>customers</span></div>' +
+      '<div class="cl3-tile t-out"><small>OUTSTANDING</small><b>'+money(totCredit)+'</b><span>'+dueCount+' due</span></div>' +
+      '<div class="cl3-tile t-bottles"><small>BOTTLES OUT</small><b>'+totBottles+'</b><span>'+totDisp+' dispensers</span></div>' +
+    '</div>' +
     '<div class="cl2-search">'+icon('search')+
       '<input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, area or mobile..." value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
       (custListFilter.q?'<button type="button" class="cl2-clear" onclick="custListFilter.q=\'\';render()">Clear</button>':'') +
