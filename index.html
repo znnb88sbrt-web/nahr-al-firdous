@@ -3193,6 +3193,25 @@ html[data-theme="dark"] .db8-vehicle5{background:#FFF6DE;border-color:var(--gold
 html[data-theme="dark"] .db8-vehicle5 .db8-title{color:#043D2B}
 html[data-theme="dark"] .db8-vehicle5 .db8-sub{color:#5A6B60}
 @media(max-width:360px){.db8-ring{width:82px;height:82px;border-width:8px}.db8-ring .n{font-size:26px}}
+/* 21dec11-vehicle-thin: Vehicle Bottles Cash Statement jesa patla
+   full-width card, Cash Statement ke neeche. Full/Empty rings
+   choti patli line mein, digit bara. Handler/numbers wahi. */
+.qa-btn.db-vehicle-thin{gap:7px;padding:8px 10px;min-height:72px;margin-top:9px;
+  background:#FFF6DE;border-color:var(--gold-light)}
+.qa-btn.db-vehicle-thin .qa-ic{width:42px;height:42px;flex:none}
+.qa-btn.db-vehicle-thin .cs-body{flex:1;min-width:0;text-align:left}
+.qa-btn.db-vehicle-thin .qa-t{font-size:15px;color:#043D2B}
+.qa-btn.db-vehicle-thin .qa-s{font-size:10.5px;color:#5A6B60;white-space:nowrap;
+  overflow:hidden;text-overflow:ellipsis}
+.qa-btn.db-vehicle-thin .db8-rings{margin-top:0;gap:8px;justify-content:flex-end;flex:none}
+.qa-btn.db-vehicle-thin .db8-ring{width:56px;height:56px;border-width:5px}
+.qa-btn.db-vehicle-thin .db8-ring .n{font-size:21px}
+.qa-btn.db-vehicle-thin .db8-ring .k{font-size:8px}
+.qa-btn.db-vehicle-thin .chev{color:#B97A06;font-size:20px;font-weight:800;line-height:1;flex:none}
+html[data-theme="dark"] .qa-btn.db-vehicle-thin{background:#FFF6DE;border-color:var(--gold)}
+@media(max-width:360px){.qa-btn.db-vehicle-thin .db8-ring{width:50px;height:50px;border-width:5px}
+  .qa-btn.db-vehicle-thin .db8-ring .n{font-size:19px}}
+
 /* 21dec2-credit-history: Credit entries bahir nahi, History andar. */
 .credit-row.d3 .actions.d3-actions .btn.hist{background:#C9931B;color:#fff;font-weight:900;flex:1.05 1 0}
 .btn.hist{background:#C9931B;color:#fff;font-weight:900}
@@ -16602,6 +16621,16 @@ function dashboardHtml(){
       '<span class="k">Cash in Hand</span>' +
       '<span class="v cash">'+money(st.statementCashInHand)+'</span></span>' +
       '<span class="chev">\u203a</span></button>' +
+    /* 21dec11-vehicle-thin: Cash Statement ke neeche patla full-width */
+    '<button type="button" class="qa-btn db-vehicle-thin" onclick="'+(isSalesman()?'purchaseForm()':"go('suppliers')")+'" ' +
+      'aria-label="Vehicle Bottles. Refill Loaded '+f.loaded+', Sold '+f.sold+', Full Remaining '+f.remainingFull+', Empty in Vehicle '+f.emptyInVehicle+'">' +
+      '<span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',36)+'</span>' +
+      '<span class="cs-body"><span class="qa-t">Vehicle Bottles</span>' +
+      '<span class="qa-s">Loaded '+f.loaded+' \u00b7 Sold '+f.sold+'</span></span>' +
+      '<span class="db8-rings">' +
+      '<span class="db8-ring ring-full"><span class="n">'+Math.max(0,f.remainingFull)+'</span><span class="k">FULL</span></span>' +
+      '<span class="db8-ring ring-empty"><span class="n">'+Math.max(0,f.emptyInVehicle)+'</span><span class="k">EMPTY</span></span>' +
+      '</span><span class="chev">\u203a</span></button>' +
     '<div class="db8-grid">' +
     (function(){
       var todayList=deliveredOrdersSales('today');
@@ -16655,15 +16684,6 @@ function dashboardHtml(){
         '<span class="db8-amt">'+money(st.supplierPayableNow)+'</span>' +
         '<span class="db8-note">remaining</span></button>'
       : '') +
-    '<button type="button" class="db8-tile db8-vehicle db8-vehicle-wide db8-vehicle5" onclick="'+(isSalesman()?'purchaseForm()':"go('suppliers')")+'" ' +
-      'aria-label="Vehicle Bottles. Refill Loaded '+f.loaded+', Sold '+f.sold+', Full Remaining '+f.remainingFull+', Empty in Vehicle '+f.emptyInVehicle+'">' +
-      '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('jug',30)+'</span>' +
-      '<span class="db8-title">Vehicle Bottles</span><span class="chev">\u203a</span></span>' +
-      '<span class="db8-sub">Loaded '+f.loaded+' \u00b7 Sold '+f.sold+'</span>' +
-      '<span class="db8-rings">' +
-      '<span class="db8-ring ring-full"><span class="n">'+Math.max(0,f.remainingFull)+'</span><span class="k">FULL</span></span>' +
-      '<span class="db8-ring ring-empty"><span class="n">'+Math.max(0,f.emptyInVehicle)+'</span><span class="k">EMPTY</span></span>' +
-      '</span></button>' +
     '</div>' +
     '<button type="button" class="db8-dispenser" onclick="go(\'dispensersOut\')">' +
       '<span class="ic" aria-hidden="true">'+home3dIcon('dispenser',29)+'</span>' +
