@@ -17151,7 +17151,10 @@ function showCollectionsSheet(period,resetSearch){
         '<label class="df-input"><span>To date</span><input type="date" aria-label="Collections to date" value="'+esc(collectionsRange.to)+
         '" onchange="collectionsRange.to=this.value;showCollectionsSheet(\'range\')" /></label></div></div>'
       : '');
+  /* 21dec12-collections-take: Collections ke andar Take Money —
+     tap seedha Credit List (balance wale customers), picker nahi. */
   openSheet('<h2>Collections</h2>' +
+    '<button type="button" class="btn collect block" style="width:100%;min-height:48px;margin:6px 0 0;font-weight:800" onclick="takeMoneyCreditList()">'+icon('collection')+'Take Money</button>' +
     topPdfWaHtml("collectionsSheetPdf('download')",collectionsWhatsAppHref(),'collections-wa','Collections') +
     '<div class="db-delivered-sum one" id="collections-summary-box">'+collectionsSummaryHtml(list)+'</div>' +
     '<div class="searchbar delivered-search"><input id="collections-search" type="search" ' +
