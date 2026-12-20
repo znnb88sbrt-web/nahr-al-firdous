@@ -2964,6 +2964,10 @@ tr:nth-child(even) td{background:#F7FAF9}
 .db-cs-link:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .qc-due.auto{cursor:default}
 .db-cs-link.wide{grid-column:1/-1}
+.mdash>.db-delivered{order:8}
+.db-delivered{width:100%;margin:2px 0 10px;border-radius:18px;box-shadow:0 8px 20px rgba(4,61,43,.10)}
+.db-delivered .qa-ic{width:48px;height:48px;border-radius:15px}
+.db-delivered .qa-ic svg{width:36px;height:36px}
 .smb-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
 .smb-actions .btn{width:100%}
 
@@ -15946,6 +15950,17 @@ function dashboardHtml(){
           '<span class="chev">\u203a</span></button>'
         : '') +
     '</div></div>' +
+    (function(){
+      var todayList=deliveredOrdersSales('today');
+      var tb=sumBy(todayList,function(x){return num(x.qty);});
+      var tt=sumBy(todayList,function(x){return num(x.total);});
+      return '<button type="button" class="db-cs-link wide db-delivered" onclick="showDeliveredOrders(\'today\')" ' +
+        'aria-label="Delivered Orders today, '+todayList.length+' bills, '+tb+' bottles, '+money(tt)+'. Tap to see and edit bills">' +
+        '<span class="qa-ic ic amber">'+home3dIcon('truck',36)+'</span>' +
+        '<span style="flex:1;min-width:0"><span class="mt">Delivered Orders</span>' +
+        '<span class="ms">Today '+todayList.length+' bill'+(todayList.length===1?'':'s')+' · '+tb+' bottles · '+money(tt)+' · Tap to edit ›</span></span>' +
+        '<span class="chev">\u203a</span></button>';
+    })() +
     /* ---- daily work tiles (Sell Bottles card removed from Dashboard) ---- */
     '<div class="db-work">' +
       '<div class="db-work-stack">' +
@@ -16042,7 +16057,7 @@ function bill6Card(s,extraActions){
   var c=custById(s.customerId), st=bill6Status(s);
   return '<div class="bill6"><div class="bill6-main"><div style="min-width:0">' +
     '<div class="t">'+esc(c?c.name:'Customer')+'</div>' +
-    '<div class="m">'+fmtDate(s.date)+' · Bill #'+s.no+' · Full '+s.qty+' · Empty '+s.emptyReturned+'</div></div>' +
+    '<div class="m">'+fmtDate(s.date)+' · Bill #'+s.no+' · Full '+s.qty+(s.payMode==='FOC'?' · FOC FREE':' @ '+money(s.rate))+' · Empty '+s.emptyReturned+'</div></div>' +
     '<div class="bill6-amt"><div class="k">TOTAL</div><div class="v">'+money(s.total)+'</div></div></div>' +
     '<div class="bill6-band '+st.cls+'"><span class="st">'+esc(st.label)+'</span>' +
     '<button type="button" class="bill6-edit" aria-label="Edit bill '+s.no+'" ' +
@@ -16057,6 +16072,37 @@ function saleRow(s){
     (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,invoiceText(s))+'">WhatsApp</a>':'') +
     '<button class="btn magenta" onclick="invoicePdf(\''+s.id+'\',\'download\')">PDF</button></div>';
   return bill6Card(s,actions);
+}
+
+/* 20dec4-delivered-orders: Reports Details (bill cards) hata kar
+   Dashboard Cash Statement ke neeche Delivered Orders card —
+   tap par wahi exact bill entries, wahi Design 6 card/status
+   band/Edit. Period chips se purani entries bhi milti hain. */
+var deliveredPeriod='today';
+function deliveredOrdersSales(period){
+  var t=todayStr(), from=t, to=t;
+  if(period==='week') from=addDays(t,-6);
+  else if(period==='month') from=t.slice(0,7)+'-01';
+  else if(period==='all'){ from=''; to='9999-12-31'; }
+  return visibleSales().filter(function(x){return inRange(x.date||'',from,to);})
+    .sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.no||0)-(a.no||0); });
+}
+function showDeliveredOrders(period){
+  if(period) deliveredPeriod=period;
+  var list=deliveredOrdersSales(deliveredPeriod);
+  var bottles=sumBy(list,function(x){return num(x.qty);});
+  var total=sumBy(list,function(x){return num(x.total);});
+  var chips=[['today','Today'],['week','Week'],['month','Month'],['all','All Time']].map(function(c){
+    return '<button type="button" class="chip'+(deliveredPeriod===c[0]?' active':'')+
+      '" onclick="showDeliveredOrders(\''+c[0]+'\')">'+c[1]+'</button>';
+  }).join('');
+  openSheet('<h2>Delivered Orders</h2>' +
+    '<div class="sub">'+list.length+' bill'+(list.length===1?'':'s')+' · '+bottles+
+      ' bottles · '+money(total)+' · Tap ✎ Edit on a bill to change it</div>' +
+    '<div class="chips" style="margin:4px 0 10px">'+chips+'</div>' +
+    (list.length?list.map(function(s){return bill6Card(s);}).join('')
+      :'<div class="empty"><div class="big">No delivered orders</div>No bills in this period.</div>') +
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
 }
 
 /* ================= home ================= */
@@ -21798,6 +21844,7 @@ function reportsHtml(){
           : '')
         )) +
     '</div>' +
+    (reportFilter.type==='sales' ? '' :
     '<div class="section-title">'+
       ((reportFilter.type==='profit'||reportFilter.type==='overview')&&data.profitCards
         ? 'Profit Details \u00b7 '+esc(r.short) : 'Details')+'</div>' +
@@ -21811,7 +21858,7 @@ function reportsHtml(){
             }).join('')
           : data.rows.map(function(row){ return reportRowHtml(data.head,row); }).join(''))
       : '<div class="empty"><div class="big">Nothing here for this date</div>'+esc(data.range.label||'')+
-        '<br><button type="button" class="btn magenta" onclick="setDatePreset(\'today\');render()">Show Today</button></div>')) +
+        '<br><button type="button" class="btn magenta" onclick="setDatePreset(\'today\');render()">Show Today</button></div>'))) +
     '</div>';
 }
 function downloadFile(name, content, type){
