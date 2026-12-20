@@ -2979,6 +2979,36 @@ tr:nth-child(even) td{background:#F7FAF9}
 .db-cashcard .cs-vals .v.cash{color:#0A5C3F}
 html[data-theme="dark"] .db-cashcard .cs-vals .v{color:var(--ink)}
 html[data-theme="dark"] .db-cashcard .cs-vals .v.cash{color:#4CC46A}
+/* 20dec8-more-reports: Dashboard More Reports / History card +
+   andar period chips, search aur 3D icon tiles grid. */
+.db-morereports{width:100%;margin:2px 0 10px;border-radius:18px;
+  background:linear-gradient(150deg,#0E6B45,#043D2B 78%);border:1px solid var(--gold);
+  box-shadow:0 10px 24px rgba(4,61,43,.22)}
+.db-morereports .qa-ic{width:48px;height:48px;border-radius:15px;flex:none;
+  background:linear-gradient(150deg,#2FA36B,#0A5C3F);display:flex;align-items:center;justify-content:center}
+.db-morereports .qa-ic svg{width:36px;height:36px}
+.db-morereports .mt{color:#fff;font-size:16px}
+.db-morereports .ms{color:#DCEEE6}
+.db-morereports .ms b{color:var(--gold-light);font-weight:800}
+.db-morereports .chev{color:var(--gold-light)}
+.mr-search{margin-bottom:8px}
+.mr-search .mr-clear{flex:none;width:48px;min-height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:18px;font-weight:800;cursor:pointer}
+.mr-chips{margin:2px 0 10px}
+.mr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mr-tile{display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;min-width:0;
+  background:var(--card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:9px;min-height:88px;cursor:pointer;font:inherit}
+.mr-tile:active{transform:scale(.97)}
+.mr-tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mr-tile .menu3d-tile{width:40px;height:40px;border-radius:13px}
+.mr-tile .menu3d-tile svg{width:34px;height:34px}
+.mr-tile .tx{flex:1;min-width:0}
+.mr-tile .t{display:block;font-size:13.5px;font-weight:800;color:var(--navy);line-height:1.15;overflow-wrap:anywhere}
+.mr-tile .v{display:block;font-size:11.5px;font-weight:700;color:#8A6408;margin-top:2px;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .mr-tile .t{color:var(--ink)}
+html[data-theme="dark"] .mr-tile .v{color:#E8C97A}
+.mr-empty{grid-column:1/-1}
+@media(max-width:360px){.mr-grid{grid-template-columns:repeat(2,1fr)}}
 .smb-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
 .smb-actions .btn{width:100%}
 
@@ -15962,6 +15992,14 @@ function dashboardHtml(){
         '<span class="ms">Today '+todayList.length+' bill'+(todayList.length===1?'':'s')+' \u00b7 '+tb+' bottles \u00b7 '+money(tt)+' \u00b7 Tap to edit \u203a</span></span>' +
         '<span class="chev">\u203a</span></button>';
     })() +
+    /* 20dec8-more-reports: Delivered Orders ke neeche More
+       Reports / History card — tap par saari history andar. */
+    '<button type="button" class="db-cs-link wide db-morereports" onclick="showMoreReports()" ' +
+      'aria-label="More Reports and History. Sale, Profit, Bottles, Credit and everything. Tap to see history">' +
+      '<span class="qa-ic" aria-hidden="true"><span class="menu3d-tile g-emerald">' + menuGlyph('Reports') + '</span></span>' +
+      '<span style="flex:1;min-width:0"><span class="mt">More Reports / History</span>' +
+      '<span class="ms">Sale \u00b7 Profit \u00b7 Bottles \u00b7 Credit \u00b7 everything<br><b>Today, yesterday, month or year \u2014 see history</b></span></span>' +
+      '<span class="chev">\u203a</span></button>' +
     '<div class="db-cs-links">' +
       '<button type="button" class="db-cs-link" onclick="go(\'credit\')" aria-label="Credit List, '+money(totalCredit())+' to collect">' +
         '<span class="qa-ic ic red">'+home3dIcon('card',32)+'</span>' +
@@ -16114,13 +16152,16 @@ function deliveredOrdersSales(period){
 /* 20dec5-delivered-search: sirf filter hai — exact entries,
    rate, bottles, totals kuch change nahi hota. */
 function deliveredFiltered(list){
-  var q=String(deliveredSearch||'').trim().toLowerCase();
+  /* 20dec8: double-letter naam bhi mile (cornish = Corrnish) —
+     sirf search matching hai, exact entry change nahi hoti. */
+  function squash(x){ return String(x||'').toLowerCase().replace(/(.)\1+/g,'$1'); }
+  var q=squash(String(deliveredSearch||'').trim());
   if(!q) return list;
   var tokens=q.split(/\s+/);
   return list.filter(function(x){
     var c=custById(x.customerId)||{};
-    var hay=[c.name||'',c.area||'',c.phone||'',String(x.no||''),
-      '#'+(x.no||''),'bill '+(x.no||''),x.date||'',fmtDate(x.date)].join(' ').toLowerCase();
+    var hay=squash([c.name||'',c.area||'',c.phone||'',String(x.no||''),
+      '#'+(x.no||''),'bill '+(x.no||''),x.date||'',fmtDate(x.date)].join(' '));
     var digits=hay.replace(/[^0-9]/g,'');
     return tokens.every(function(tok){
       if(hay.indexOf(tok)>-1) return true;
@@ -16173,6 +16214,219 @@ function showCashStatementSheet(){
     cashStatementLedgerHtml(st,true) + '</div>' +
     '<button type="button" class="btn ghost block" style="min-height:50px" onclick="closeSheet()">Close</button>');
 }
+
+/* 20dec8-more-reports: More Reports / History — Dashboard card se
+   khulta hai. Har tile wahi purani screen/report kholta hai (koi
+   duplicate feature nahi), period pehle set ho jata hai jahan woh
+   screen date filter use karti hai. Numbers asli data se, exact. */
+var moreReportsPeriod='today';
+var moreReportsSearch='';
+function moreReportsRange(period){
+  var t=todayStr();
+  if(period==='week') return {from:addDays(t,-6),to:t,short:'Week'};
+  if(period==='month') return {from:t.slice(0,7)+'-01',to:t,short:monthLabel(t.slice(0,7))};
+  if(period==='year') return {from:t.slice(0,4)+'-01-01',to:t,short:t.slice(0,4)};
+  if(period==='all') return {from:'',to:'9999-12-31',short:'All Time'};
+  return {from:t,to:t,short:'Today'};
+}
+function moreReportsApplyPeriod(){
+  /* Tile kholne se pehle global date filter selected period par,
+     taake purani screen wahi history dikhaye. */
+  if(moreReportsPeriod==='all'){
+    dateFilter={preset:'range',from:'2000-01-01',to:todayStr()};
+  }else{
+    dateFilter={preset:moreReportsPeriod,from:'',to:''};
+  }
+  couponBookFilter.preset=(moreReportsPeriod==='all'?'all':moreReportsPeriod);
+}
+function moreReportsTiles(){
+  var r=moreReportsRange(moreReportsPeriod);
+  var sales=visibleSales().filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  var st=dailyClosingStats(r.from,r.to);
+  var coll=(S.collections||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  var credit=creditGivenStats(r.from,r.to);
+  var coupUsed=couponRedemptions(r.from,r.to);
+  var coupSold=(S.couponSales||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  var exp=(S.expenses||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  var foc=sales.filter(function(x){return x.payMode==='FOC';});
+  var custs=visibleCustomers().filter(function(c){return !c.deleted;});
+  var partner=monthlyProfitStats(todayStr().slice(0,7));
+  var deliveredList=deliveredOrdersSales(
+    moreReportsPeriod==='year'?'all':moreReportsPeriod);
+  if(moreReportsPeriod==='year')
+    deliveredList=deliveredList.filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  var q=String(moreReportsSearch||'').trim();
+  var deliveredSub=deliveredList.length+' bill'+(deliveredList.length===1?'':'s');
+  if(q){
+    var keepSearch=deliveredSearch; deliveredSearch=q;
+    var match=deliveredFiltered(deliveredList).length;
+    deliveredSearch=keepSearch;
+    deliveredSub=match+' match'+(match===1?'':'es');
+  }
+  function money0(x){ return moneyShort(x); }
+  return [
+    {id:'sale',label:'Sale',glyph:'Reports',tile:'g-emerald',sub:money0(sumBy(sales,function(x){return x.total||0;})),
+     kw:'sales bills revenue',act:"reportFilter.type='sales';go('reports')"},
+    {id:'profit',label:'Profit',glyph:'Profit Report',tile:'g-gold',sub:money0(st.netProfit),
+     kw:'net profit per bottle',act:"showProfitReport()"},
+    {id:'delivered',label:'Delivered',glyph:'Bottle Return',tile:'g-blue',sub:deliveredSub,
+     kw:'delivered orders bills customer bill area phone edit',act:"openMoreDelivered()"},
+    {id:'bottles',label:'Bottles',glyph:'Bottles with Customers',tile:'g-blue',
+     sub:sumBy(sales,function(x){return x.qty||0;})+' delivered · '+bottlesOutTotal()+' out',
+     kw:'bottles out empty full',act:"go('bottlesOut')"},
+    {id:'dispensers',label:'Dispensers',glyph:'Dispensers with Customers',tile:'g-orange',
+     sub:dispensersOutList().length+' out',kw:'dispenser out service',act:"go('dispensersOut')"},
+    {id:'collections',label:'Collections',glyph:'Money Taken & Cash',tile:'g-emerald',
+     sub:money0(sumBy(coll,function(x){return x.amount||0;})),
+     kw:'money taken collected cash',act:"go('collections')"},
+    {id:'credit',label:'Credit',glyph:'Credit List',tile:'g-red',
+     sub:money0(credit.total)+' given · '+money0(totalCredit())+' to collect',
+     kw:'credit given due collect',act:"showCreditGiven()"},
+    {id:'couponsUsed',label:'Coupons Used',glyph:'Coupons',tile:'g-orange',
+     sub:sumBy(coupUsed,function(x){return x.couponUsed||0;})+' used',
+     kw:'coupon used redeemed',act:"showCouponsUsedToday()"},
+    {id:'couponsSold',label:'Coupons Sold',glyph:'Coupons',tile:'g-gold',
+     sub:sumBy(coupSold,function(x){return x.paidQty||0;})+' · '+money0(sumBy(coupSold,function(x){return x.total||0;})),
+     kw:'coupon sold book issued',act:"go('coupons')"},
+    {id:'expenses',label:'Expenses',glyph:'Daily Expenses',tile:'g-red',
+     sub:money0(sumBy(exp,function(x){return x.amount||0;})),
+     kw:'expense petrol fuel',act:"go('expenses')"},
+    {id:'suppliers',label:'Suppliers',glyph:'Suppliers & Refill Bills',tile:'g-orange',
+     sub:money0(companyPayableNow())+' payable',
+     kw:'supplier company payable refill opening balance',act:"go('suppliers')"},
+    {id:'areaSale',label:'Area Sale',glyph:'Area Sale Report',tile:'g-teal',sub:'Sajja / Sharjah',
+     kw:'area sale sajja sharjah',act:"go('areaSale')"},
+    {id:'areaProfit',label:'Area Profit',glyph:'Area Profit',tile:'g-teal',sub:'Per area',
+     kw:'area profit sajja sharjah',act:"go('areaProfit')"},
+    {id:'delivery',label:'Delivery',glyph:'Bottle Return',tile:'g-blue',sub:'Route',
+     kw:'delivery route pending',act:"go('delivery')"},
+    {id:'customers',label:'Customers',glyph:'All Customers',tile:'g-gold',sub:custs.length+' customers',
+     kw:'customer list phone area',act:"go('customersList')"},
+    {id:'dailyClosing',label:'Daily Closing',glyph:'Daily Closing',tile:'g-emerald',
+     sub:money0(st.statementCashInHand)+' cash',
+     kw:'daily closing report cash in hand',act:"showDailyClosing()"},
+    {id:'monthlyClosing',label:'Monthly Closing',glyph:'Monthly Sale Account',tile:'g-teal',
+     sub:monthLabel(todayStr().slice(0,7)),
+     kw:'monthly closing sale account',act:"showMonthlyAccount()"},
+    {id:'advance',label:'Advance',glyph:'Advance List',tile:'g-teal',
+     sub:money0(totalAdvance())+' held',
+     kw:'advance held customers',act:"go('advance')"},
+    {id:'partnerProfit',label:'Partner Profit',glyph:'Partner Profit',tile:'g-gold',
+     sub:'50/50 · '+money0(partner.ap.netProfit),
+     kw:'partner profit jawad junaid taken remaining',act:"showPartnerProfit()"},
+    {id:'foc',label:'FOC',glyph:'Give Bottles',tile:'g-emerald',
+     sub:sumBy(foc,function(x){return x.qty||0;})+' free bottles',
+     kw:'foc free of charge free bottles',act:"showFocHistory()"}
+  ];
+}
+function moreReportsGridHtml(){
+  var q=String(moreReportsSearch||'').trim().toLowerCase();
+  var tiles=moreReportsTiles().filter(function(t){
+    if(!q) return true;
+    if((t.label+' '+t.kw).toLowerCase().indexOf(q)>-1) return true;
+    /* Customer / bill # / area search par Delivered tile hamesha
+       rahe, taake ek tap par wahi bills khul jayen. */
+    return t.id==='delivered';
+  });
+  if(!tiles.length)
+    return '<div class="empty mr-empty"><div class="big">No match found</div>Try another name.</div>';
+  return tiles.map(function(t){
+    return '<button type="button" class="mr-tile" onclick="openMoreReport(\''+t.id+'\')" ' +
+      'aria-label="'+esc(t.label)+', '+esc(t.sub)+'">' +
+      '<span class="menu3d-tile '+t.tile+'" aria-hidden="true">'+menuGlyph(t.glyph)+'</span>' +
+      '<span class="tx"><span class="t">'+esc(t.label)+'</span>' +
+      '<span class="v">'+esc(t.sub)+'</span></span></button>';
+  }).join('');
+}
+function showMoreReports(period){
+  if(period) moreReportsPeriod=period;
+  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['all','All']]
+    .map(function(c){
+      return '<button type="button" class="chip'+(moreReportsPeriod===c[0]?' active':'')+
+        '" onclick="showMoreReports(\''+c[0]+'\')">'+c[1]+'</button>';
+    }).join('');
+  openSheet('<h2>More Reports / History</h2>' +
+    '<div class="sub">Sale · Profit · Bottles · Credit · everything — ' +
+      esc(moreReportsRange(moreReportsPeriod).short)+'</div>' +
+    '<div class="chips mr-chips">'+chips+'</div>' +
+    '<div class="searchbar mr-search"><input id="mr-search" type="search" ' +
+      'aria-label="Search reports, customer, bill number, area" ' +
+      'placeholder="Search customer, bill #, area..." autocomplete="off" ' +
+      'value="'+esc(moreReportsSearch)+'" oninput="moreReportsSearchLive(this.value)" />' +
+      '<button type="button" id="mr-clear" class="mr-clear" aria-label="Clear search" ' +
+      'style="display:'+(String(moreReportsSearch||'').trim()?'':'none')+'" ' +
+      'onclick="clearMoreReportsSearch()">✕</button></div>' +
+    '<div class="mr-grid" id="mr-grid">'+moreReportsGridHtml()+'</div>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
+}
+function moreReportsSearchLive(v){
+  moreReportsSearch=v;
+  var grid=document.getElementById('mr-grid');
+  if(grid) grid.innerHTML=moreReportsGridHtml();
+  var clr=document.getElementById('mr-clear');
+  if(clr) clr.style.display=String(v||'').trim()?'':'none';
+}
+function clearMoreReportsSearch(){
+  moreReportsSearch='';
+  var inp=document.getElementById('mr-search');
+  if(inp){ inp.value=''; inp.focus(); }
+  moreReportsSearchLive('');
+}
+function openMoreDelivered(){
+  deliveredSearch=String(moreReportsSearch||'').trim();
+  var period=(moreReportsPeriod==='year')?'all':moreReportsPeriod;
+  if(moreReportsPeriod==='year'){
+    /* Delivered sheet me Year chip nahi — All Time khol kar search
+       rehta hai, saal ke bills upar aate hain. */
+    showDeliveredOrders('all');
+  }else{
+    showDeliveredOrders(period);
+  }
+}
+function openMoreReport(id){
+  var tile=null;
+  moreReportsTiles().forEach(function(t){ if(t.id===id) tile=t; });
+  if(!tile) return;
+  moreReportsApplyPeriod();
+  if(id==='monthlyClosing') monthlyAccountMonth=todayStr().slice(0,7);
+  if(id==='partnerProfit') monthlyProfitMonth=todayStr().slice(0,7);
+  closeSheet();
+  if(id==='sale'){ reportFilter.type='sales'; go('reports'); }
+  else if(id==='profit') showProfitReport();
+  else if(id==='delivered') openMoreDelivered();
+  else if(id==='bottles') go('bottlesOut');
+  else if(id==='dispensers') go('dispensersOut');
+  else if(id==='collections') go('collections');
+  else if(id==='credit') showCreditGiven();
+  else if(id==='couponsUsed') showCouponsUsedToday();
+  else if(id==='couponsSold') go('coupons');
+  else if(id==='expenses') go('expenses');
+  else if(id==='suppliers') go('suppliers');
+  else if(id==='areaSale') go('areaSale');
+  else if(id==='areaProfit') go('areaProfit');
+  else if(id==='delivery') go('delivery');
+  else if(id==='customers') go('customersList');
+  else if(id==='dailyClosing') showDailyClosing();
+  else if(id==='monthlyClosing') showMonthlyAccount();
+  else if(id==='advance') go('advance');
+  else if(id==='partnerProfit') showPartnerProfit();
+  else if(id==='foc') showFocHistory();
+}
+function showFocHistory(){
+  var r=moreReportsRange(moreReportsPeriod);
+  var list=visibleSales().filter(function(x){
+    return x.payMode==='FOC'&&inRange(x.date||'',r.from,r.to);
+  }).sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.no||0)-(a.no||0); });
+  var bottles=sumBy(list,function(x){return num(x.qty);});
+  openSheet('<h2>FOC Bottles — Free of Charge</h2>' +
+    '<div class="sub">'+esc(r.short)+' · '+list.length+' bill'+(list.length===1?'':'s')+
+      ' · '+bottles+' free bottles · AED 0.00</div>' +
+    (list.length?list.map(function(s){return bill6Card(s);}).join('')
+      :'<div class="empty"><div class="big">No FOC bottles</div>No free bottles in this period.</div>') +
+    '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="showMoreReports()">Back to More Reports</button>' +
+    '<button type="button" class="btn ghost block" style="margin-top:8px;min-height:50px" onclick="closeSheet()">Close</button>');
+}
+
 function showDeliveredOrders(period,resetSearch){
   if(period) deliveredPeriod=period;
   if(resetSearch) deliveredSearch='';
