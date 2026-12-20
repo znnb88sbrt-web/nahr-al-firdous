@@ -3037,6 +3037,68 @@ html[data-theme="dark"] .coll-xs-edit{background:#2A2110;color:var(--gold-light)
 html[data-theme="dark"] .coll-edit-pdf{border-color:#E85D9E;color:#F48FB1;background:transparent}
 html[data-theme="dark"] .coll-edit-wa{border-color:#4CC46A;color:#4CC46A;background:transparent}
 html[data-theme="dark"] .coll-edit-delete{background:#2A1214;border-color:#7A2E35;color:#FF8A80}
+
+/* 20dec12-dashboard-design2: circled 8 cards, 2-column small
+   premium tiles (Jawad Design 2 better). Handlers/data wahi. */
+.db8-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:2px 0 10px}
+.db8-tile{position:relative;overflow:hidden;text-align:left;width:100%;min-width:0;
+  background:#fff;border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 8px 20px rgba(4,61,43,.10);padding:11px 12px 10px;min-height:118px;
+  font:inherit;cursor:pointer}
+.db8-tile:before{content:"";position:absolute;top:0;left:14px;right:14px;height:3px;
+  border-radius:0 0 4px 4px;background:var(--db8,#0A5C3F)}
+.db8-tile:active{transform:scale(.98)}
+.db8-tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.db8-head{display:flex;align-items:center;gap:8px;min-width:0}
+.db8-ic{width:38px;height:38px;border-radius:12px;flex:none;display:flex;
+  align-items:center;justify-content:center;
+  background:linear-gradient(150deg,var(--db8a,#2FA36B),var(--db8b,#0A5C3F));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 5px 12px rgba(4,61,43,.18)}
+.db8-ic svg{width:30px;height:30px}
+.db8-title{flex:1;min-width:0;font-size:13.5px;font-weight:800;color:var(--navy);line-height:1.15}
+.db8-tile .chev{color:var(--gold);font-size:18px;font-weight:800;line-height:1;flex:none}
+.db8-sub{display:block;font-size:11px;font-weight:600;color:var(--muted);line-height:1.3;
+  margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db8-amt{display:block;font-size:19px;font-weight:900;color:var(--navy);line-height:1.2;
+  margin-top:1px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.db8-note{display:block;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db8-cash{--db8:#E8A00C;--db8a:#F6B73C;--db8b:#D98A12}
+.db8-delivered{--db8:#0E7C86;--db8a:#2AA5A0;--db8b:#0A6B74}
+.db8-collections{--db8:#2FA36B;--db8a:#3DBE7A;--db8b:#177245}
+.db8-credit{--db8:#E5483F;--db8a:#F26A5E;--db8b:#B02A22}
+.db8-advance{--db8:#2FA36B;--db8a:#3DBE7A;--db8b:#177245}
+.db8-company{--db8:#F08A24;--db8a:#F6A73C;--db8b:#D96F12}
+.db8-vehicle{--db8:#1E88D6;--db8a:#3FA9E0;--db8b:#0B6FA8}
+.db8-more{--db8:#E8C97A;--db8a:#2FA36B;--db8b:#0A5C3F;
+  background:linear-gradient(150deg,#0E6B45,#043D2B 78%);border-color:var(--gold);
+  box-shadow:0 10px 24px rgba(4,61,43,.22)}
+.db8-more .db8-title{color:#fff}
+.db8-more .db8-sub{color:#DCEEE6}
+.db8-more .db8-amt{color:var(--gold-light)}
+.db8-more .db8-note{color:#DCEEE6}
+.db8-more .chev{color:var(--gold-light)}
+.db8-dispenser{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);
+  padding:9px 12px;margin:0 0 10px;min-height:54px;font:inherit;cursor:pointer}
+.db8-dispenser .ic{width:34px;height:34px;border-radius:10px;flex:none;display:flex;
+  align-items:center;justify-content:center;background:#EAF4F1}
+.db8-dispenser .body{flex:1;min-width:0}
+.db8-dispenser .k{display:block;font-size:13.5px;font-weight:700;color:var(--navy);line-height:1.25}
+.db8-dispenser .s{display:block;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.35}
+.db8-dispenser .v{font-size:19px;font-weight:700;color:var(--navy)}
+.db8-dispenser .chev{color:var(--gold);font-size:18px;font-weight:800;line-height:1}
+html[data-theme="dark"] .db8-tile{background:#10251E;border-color:#23483A}
+html[data-theme="dark"] .db8-title,html[data-theme="dark"] .db8-amt{color:#EAF7EF}
+html[data-theme="dark"] .db8-sub,html[data-theme="dark"] .db8-note{color:#9DB8AA}
+html[data-theme="dark"] .db8-more{background:linear-gradient(150deg,#0E6B45,#043D2B 78%);border-color:var(--gold)}
+html[data-theme="dark"] .db8-more .db8-amt{color:var(--gold-light)}
+html[data-theme="dark"] .db8-dispenser{background:#10251E;border-color:#23483A}
+html[data-theme="dark"] .db8-dispenser .k,html[data-theme="dark"] .db8-dispenser .v{color:#EAF7EF}
+html[data-theme="dark"] .db8-dispenser .s{color:#9DB8AA}
+html[data-theme="dark"] .db8-dispenser .ic{background:#17352A}
+@media(max-width:360px){.db8-tile{padding:10px;min-height:112px}
+  .db8-title{font-size:12.5px}.db8-amt{font-size:17px}.db8-ic{width:34px;height:34px}}
 /* 20dec8-more-reports: Dashboard More Reports / History card +
    andar period chips, search aur 3D icon tiles grid. */
 .db-morereports{width:100%;margin:2px 0 10px;border-radius:18px;
@@ -16202,74 +16264,85 @@ function dashboardHtml(){
         '<span class="s">Bottles out '+bottlesOutTotal()+' · Company Payable '+moneyShort(st.supplierPayableNow)+'</span></span>' +
         '<span class="v db-num">'+dispensersOutList().length+'</span><span class="chev">›</span></button>' +
     '</div>';
+  /* 20dec12-dashboard-design2: circled 8 cards 2-column small
+     premium tiles — order Cash|Delivered, Collections|More,
+     Credit|Advance, Company|Vehicle (Vehicle Company ke neeche).
+     Handlers aur numbers bilkul wahi, baqi Dashboard unchanged. */
   return '<div class="dash mdash">' + dashboardPremiumHtml(r,st) +
-    /* 20dec7-cash-card: Full Cash Statement Dashboard par bohat
-       jagah leta tha — ab chota card, tap par full sheet. */
-    '<div class="db-cashstmt">' +
-    '<button type="button" class="db-cs-link wide db-cashcard" onclick="showCashStatementSheet()" ' +
+    '<div class="db-cashstmt"><div class="db8-grid">' +
+    '<button type="button" class="db8-tile db8-cash" onclick="showCashStatementSheet()" ' +
       'aria-label="Cash Statement, '+esc(r.short)+', Total Sale '+money(st.statementTotalSaleValue)+', Cash in Hand '+money(st.statementCashInHand)+'. Tap to see full cash statement">' +
-      '<span class="qa-ic ic amber">'+home3dIcon('wallet',36)+'</span>' +
-      '<span style="flex:1;min-width:0"><span class="mt">Cash Statement</span>' +
-      '<span class="ms">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles \u00b7 Tap for full \u203a</span></span>' +
-      '<span class="cs-vals"><span class="k">Total Sale</span>' +
-      '<span class="v">'+money(st.statementTotalSaleValue)+'</span>' +
-      '<span class="k">Cash in Hand</span>' +
-      '<span class="v cash">'+money(st.statementCashInHand)+'</span></span>' +
-      '<span class="chev">\u203a</span></button>' +
+      '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('wallet',30)+'</span>' +
+      '<span class="db8-title">Cash Statement</span><span class="chev">\u203a</span></span>' +
+      '<span class="db8-sub">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles</span>' +
+      '<span class="db8-amt">'+money(st.statementTotalSaleValue)+'</span>' +
+      '<span class="db8-note">Cash in Hand '+money(st.statementCashInHand)+'</span></button>' +
     (function(){
       var todayList=deliveredOrdersSales('today');
       var tb=sumBy(todayList,function(x){return num(x.qty);});
       var tt=sumBy(todayList,function(x){return num(x.total);});
-      return '<button type="button" class="db-cs-link wide db-delivered" onclick="showDeliveredOrders(\'today\',true)" ' +
+      return '<button type="button" class="db8-tile db8-delivered" onclick="showDeliveredOrders(\'today\',true)" ' +
         'aria-label="Delivered Orders today, '+todayList.length+' bills, '+tb+' bottles, '+money(tt)+'. Tap to see and edit bills">' +
-        '<span class="qa-ic ic amber">'+home3dIcon('truck',36)+'</span>' +
-        '<span style="flex:1;min-width:0"><span class="mt">Delivered Orders</span>' +
-        '<span class="ms">Today '+todayList.length+' bill'+(todayList.length===1?'':'s')+' \u00b7 '+tb+' bottles \u00b7 '+money(tt)+' \u00b7 Tap to edit \u203a</span></span>' +
-        '<span class="chev">\u203a</span></button>';
+        '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('truck',30)+'</span>' +
+        '<span class="db8-title">Delivered Orders</span><span class="chev">\u203a</span></span>' +
+        '<span class="db8-sub">'+todayList.length+' bill'+(todayList.length===1?'':'s')+' \u00b7 '+tb+' bottles</span>' +
+        '<span class="db8-amt">'+money(tt)+'</span>' +
+        '<span class="db8-note">Today delivered</span></button>';
     })() +
-    /* 20dec9-collections-card: Delivered Orders ke neeche
-       Collections card — Today / Month / Total, tap par list. */
     (function(){
       var t=todayStr();
       var cToday=sumBy(S.collections.filter(function(x){return x.date===t;}),function(x){return num(x.amount);});
       var cMonth=sumBy(S.collections.filter(function(x){return String(x.date||'').slice(0,7)===t.slice(0,7);}),function(x){return num(x.amount);});
       var cTotal=sumBy(S.collections,function(x){return num(x.amount);});
-      return '<button type="button" class="db-cs-link wide db-collections" onclick="showCollectionsSheet(\'today\',true)" ' +
+      return '<button type="button" class="db8-tile db8-collections" onclick="showCollectionsSheet(\'today\',true)" ' +
         'aria-label="Collections. Today '+money(cToday)+', this month '+money(cMonth)+', total '+money(cTotal)+'. Tap to see collection history">' +
-        '<span class="qa-ic ic green">'+home3dIcon('cash',36)+'</span>' +
-        '<span style="flex:1;min-width:0"><span class="mt">Collections</span>' +
-        '<span class="ms">Today <b>'+money(cToday)+'</b> \u00b7 Month '+money(cMonth)+' \u00b7 Total '+money(cTotal)+' \u00b7 Tap to see \u203a</span></span>' +
-        '<span class="chev">\u203a</span></button>';
+        '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('cash',30)+'</span>' +
+        '<span class="db8-title">Collections</span><span class="chev">\u203a</span></span>' +
+        '<span class="db8-sub">Today collection</span>' +
+        '<span class="db8-amt">'+money(cToday)+'</span>' +
+        '<span class="db8-note">Month '+moneyShort(cMonth).replace('AED ','')+' \u00b7 Total '+moneyShort(cTotal).replace('AED ','')+'</span></button>';
     })() +
-    /* 20dec8-more-reports: Delivered Orders ke neeche More
-       Reports / History card — tap par saari history andar. */
-    '<button type="button" class="db-cs-link wide db-morereports" onclick="showMoreReports()" ' +
+    '<button type="button" class="db8-tile db8-more" onclick="showMoreReports()" ' +
       'aria-label="More Reports and History. Sale, Profit, Bottles, Credit and everything. Tap to see history">' +
-      '<span class="qa-ic" aria-hidden="true"><span class="menu3d-tile g-emerald">' + menuGlyph('Reports') + '</span></span>' +
-      '<span style="flex:1;min-width:0"><span class="mt">More Reports / History</span>' +
-      '<span class="ms">Sale \u00b7 Profit \u00b7 Bottles \u00b7 Credit \u00b7 everything<br><b>Today, yesterday, month or year \u2014 see history</b></span></span>' +
-      '<span class="chev">\u203a</span></button>' +
-    '<div class="db-cs-links">' +
-      '<button type="button" class="db-cs-link" onclick="go(\'credit\')" aria-label="Credit List, '+money(totalCredit())+' to collect">' +
-        '<span class="qa-ic ic red">'+home3dIcon('card',32)+'</span>' +
-        '<span style="flex:1;min-width:0"><span class="mt">Credit List</span>' +
-        '<span class="ms">'+S.customers.filter(function(c){return !c.deleted&&(c.balance||0)>0;}).length+' customers \u00b7 '+money(totalCredit())+' to collect</span></span>' +
-        '<span class="chev">\u203a</span></button>' +
-      '<button type="button" class="db-cs-link" onclick="go(\'advance\')" aria-label="Advance List, '+money(totalAdvance())+' advance held">' +
-        '<span class="qa-ic ic green">'+home3dIcon('cash',32)+'</span>' +
-        '<span style="flex:1;min-width:0"><span class="mt">Advance List</span>' +
-        '<span class="ms">'+advanceCustomers().length+' customers \u00b7 '+money(totalAdvance())+' held \u00b7 auto-used on next sale</span></span>' +
-        '<span class="chev">\u203a</span></button>' +
-      (!isSalesman()
-        ? '<button type="button" class="db-cs-link wide" onclick="'+(st.supplierPayableNow>0.005?'payCompanyForm()':'go(\'suppliers\')')+'" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
-          '<span class="qa-ic ic amber">'+home3dIcon('building',32)+'</span>' +
-          '<span style="flex:1;min-width:0"><span class="mt">Company Payable</span>' +
-          '<span class="ms">'+(st.supplierPayableNow>0.005
-            ? money(st.supplierPayableNow)+' remaining \u00b7 Pay Company \u203a'
-            : 'Clear \u2713 \u00b7 refill bills')+'</span></span>' +
-          '<span class="chev">\u203a</span></button>'
-        : '') +
-    '</div>' + vehicleHtml + '</div>' +
+      '<span class="db8-head"><span class="db8-ic" aria-hidden="true"><span class="menu3d-tile g-emerald">' + menuGlyph('Reports') + '</span></span>' +
+      '<span class="db8-title">More Reports / History</span><span class="chev">\u203a</span></span>' +
+      '<span class="db8-sub">Sale \u00b7 Profit \u00b7 Credit</span>' +
+      '<span class="db8-amt">History \u203a</span>' +
+      '<span class="db8-note">Today \u00b7 Month \u00b7 Year</span></button>' +
+    '<button type="button" class="db8-tile db8-credit" onclick="go(\'credit\')" aria-label="Credit List, '+money(totalCredit())+' to collect">' +
+      '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('card',30)+'</span>' +
+      '<span class="db8-title">Credit List</span><span class="chev">\u203a</span></span>' +
+      '<span class="db8-sub">'+S.customers.filter(function(c){return !c.deleted&&(c.balance||0)>0;}).length+' customers</span>' +
+      '<span class="db8-amt">'+money(totalCredit())+'</span>' +
+      '<span class="db8-note">to collect</span></button>' +
+    '<button type="button" class="db8-tile db8-advance" onclick="go(\'advance\')" aria-label="Advance List, '+money(totalAdvance())+' advance held">' +
+      '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('cash',30)+'</span>' +
+      '<span class="db8-title">Advance List</span><span class="chev">\u203a</span></span>' +
+      '<span class="db8-sub">'+advanceCustomers().length+' customer'+(advanceCustomers().length===1?'':'s')+' \u00b7 held</span>' +
+      '<span class="db8-amt">'+money(totalAdvance())+'</span>' +
+      '<span class="db8-note">auto-used next sale</span></button>' +
+    (!isSalesman()
+      ? '<button type="button" class="db8-tile db8-company" onclick="'+(st.supplierPayableNow>0.005?'payCompanyForm()':'go(\'suppliers\')')+'" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
+        '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('building',30)+'</span>' +
+        '<span class="db8-title">Company Payable</span><span class="chev">\u203a</span></span>' +
+        '<span class="db8-sub">'+(st.supplierPayableNow>0.005?'Pay Company \u203a':'Clear \u2713 \u00b7 refill bills')+'</span>' +
+        '<span class="db8-amt">'+money(st.supplierPayableNow)+'</span>' +
+        '<span class="db8-note">remaining</span></button>'
+      : '') +
+    '<button type="button" class="db8-tile db8-vehicle" onclick="'+(isSalesman()?'purchaseForm()':"go('suppliers')")+'" ' +
+      'aria-label="Vehicle Bottles. Refill Loaded '+f.loaded+', Sold '+f.sold+', Full Remaining '+f.remainingFull+', Empty in Vehicle '+f.emptyInVehicle+'">' +
+      '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('jug',30)+'</span>' +
+      '<span class="db8-title">Vehicle Bottles</span><span class="chev">\u203a</span></span>' +
+      '<span class="db8-sub">Loaded '+f.loaded+' \u00b7 Sold '+f.sold+'</span>' +
+      '<span class="db8-amt">Full '+Math.max(0,f.remainingFull)+'</span>' +
+      '<span class="db8-note">Empty '+Math.max(0,f.emptyInVehicle)+'</span></button>' +
+    '</div>' +
+    '<button type="button" class="db8-dispenser" onclick="go(\'dispensersOut\')">' +
+      '<span class="ic" aria-hidden="true">'+home3dIcon('dispenser',29)+'</span>' +
+      '<span class="body"><span class="k">Dispensers Out</span>' +
+      '<span class="s">Bottles out '+bottlesOutTotal()+' \u00b7 Company Payable '+moneyShort(st.supplierPayableNow)+'</span></span>' +
+      '<span class="v db-num">'+dispensersOutList().length+'</span><span class="chev">\u203a</span></button>' +
+    '</div>' +
     /* ---- daily work tiles (Sell Bottles card removed from Dashboard) ---- */
     '<div class="db-work">' +
       '<div class="db-work-stack">' +
