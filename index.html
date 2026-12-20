@@ -3195,6 +3195,7 @@ html[data-theme="dark"] .db8-vehicle5 .db8-sub{color:#5A6B60}
 @media(max-width:360px){.db8-ring{width:82px;height:82px;border-width:8px}.db8-ring .n{font-size:26px}}
 /* 21dec2-credit-history: Credit entries bahir nahi, History andar. */
 .credit-row.d3 .actions.d3-actions .btn.hist{background:#C9931B;color:#fff;font-weight:900;flex:1.05 1 0}
+.btn.hist{background:#C9931B;color:#fff;font-weight:900}
 html[data-theme="dark"] .credit-row.d3 .actions.d3-actions .btn.hist{background:#C9931B;color:#fff}
 .cred-hist-head{background:linear-gradient(150deg,#0E6B45,#043D2B 78%);border-radius:16px;
   padding:11px 13px;color:#fff;margin-bottom:9px}
@@ -9184,6 +9185,12 @@ html[data-theme="dark"] .pin7 .pin-key.ok:disabled{background:#eef1ee;color:#9aa
 .pprof-mini{flex:none;border:1.5px solid var(--line);background:#FDFBF4;border-radius:99px;padding:4px 9px;font-size:11px;font-weight:900;cursor:pointer;color:#04382E}
 html[data-theme="dark"] .pprof-head .t,html[data-theme="dark"] .pprof-share,html[data-theme="dark"] .pprof-hist-row .nm{color:#EAF7EF}
 html[data-theme="dark"] .pprof-card,html[data-theme="dark"] .pprof-names,html[data-theme="dark"] .pprof-mini{background:#10251E;color:#EAF7EF}
+
+/* 21dec3: 6 date chips ek line me fit (390px) */
+.date-filter .df-row,.cl2-sheet .date-filter .df-row{display:flex;flex-direction:column;align-items:stretch}
+.date-filter .df-chips,.dash .date-filter .df-chips{display:flex;width:100%;max-width:100%;flex-wrap:nowrap;overflow:visible;gap:4px}
+.date-filter .df-row .df-chips .df-chip{flex:1 1 0;min-width:0;padding:7px 0;font-size:11.5px;letter-spacing:-.2px;white-space:nowrap}
+.mrep-tabs{grid-template-columns:repeat(4,minmax(0,1fr));border-radius:20px}
 </style>
 </head>
 <body>
@@ -10211,6 +10218,10 @@ function ensurePurchasePaymentHistory(p){
 var dateFilter = {preset:'today', from:'', to:''};
 function dateRange(){
   var t=todayStr();
+  /* 21dec3-advance-date: All preset — pora app date option.
+     from '' = sab purani entries, to aaj tak. */
+  if(dateFilter.preset==='all')
+    return {from:'',to:t,label:'All Time',short:'All Time'};
   if(dateFilter.preset==='range'){
     var rf=dateFilter.from||'', rt=dateFilter.to||'';
     if(rf&&rt&&rf>rt){ var tmp=rf; rf=rt; rt=tmp; }
@@ -10243,7 +10254,7 @@ function dfFilter(list,field){
   return (list||[]).filter(function(x){ return dfIn(field?x[field]:x.date); });
 }
 function setDatePreset(p){
-  dateFilter.preset=(['range','week','month','year'].indexOf(p)>=0?p:'today');
+  dateFilter.preset=(['range','week','month','year','all'].indexOf(p)>=0?p:'today');
   if(dateFilter.preset==='range'){
     if(!dateFilter.from) dateFilter.from=todayStr().slice(0,7)+'-01';
     if(!dateFilter.to) dateFilter.to=todayStr();
@@ -10252,7 +10263,7 @@ function setDatePreset(p){
 function dateFilterBar(refresh){
   refresh=refresh||'render()';
   var r=dateRange();
-  var presets=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From \u2013 To']];
+  var presets=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']];
   return '<div class="date-filter" role="group" aria-label="Select date">' +
     '<div class="df-row"><div class="df-showing"><b>'+esc(r.label)+'</b></div>' +
     '<div class="df-chips">'+presets.map(function(p){
@@ -10729,13 +10740,15 @@ function customerCreditEntriesPdf(customerId,mode){
 }
 function customerAdvanceEntriesPdf(customerId,mode){
   var c=custById(customerId); if(!c) return;
-  var entries=customerAdvanceEntries(c);
+  var r=ownPeriodRange(advancePeriod);
+  var entries=customerAdvanceEntries(c).filter(function(e){
+    return inRange(e.date||'',r.from,r.to); });
   var rows=entries.map(function(e){return [e.title||'Entry',e.sub||'',String(e.amount||'')];});
   genericPdf('Advance Entries - '+c.name,['Entry','Detail','Amount'],
     [2.2,2.4,1.2],['left','left','right'],rows,
     [['Advance Balance',money(advanceOf(c))]],
     'NahrAlFirdous-AdvanceEntries-'+todayStr()+'.pdf',mode,
-    [['Customer',c.name],['Advance',money(advanceOf(c))],['Records',String(rows.length)]]);
+    [['Customer',c.name],['Period',r.label],['Advance',money(advanceOf(c))],['Records',String(rows.length)]]);
 }
 function flowBarHtml(){
   /* Back + search in ONE row, no hint block: content starts right away,
@@ -16624,11 +16637,15 @@ function saleRow(s){
    tap par wahi exact bill entries, wahi Design 6 card/status
    band/Edit. Period chips se purani entries bhi milti hain. */
 var deliveredPeriod='today';
+var deliveredRange={from:'',to:''}; /* 21dec3 */
 var deliveredSearch='';
 function deliveredOrdersSales(period){
   var t=todayStr(), from=t, to=t;
   if(period==='week') from=addDays(t,-6);
   else if(period==='month') from=t.slice(0,7)+'-01';
+  else if(period==='year') from=t.slice(0,4)+'-01-01';
+  else if(period==='range'){ from=deliveredRange.from||t; to=deliveredRange.to||t;
+    if(from>to){ var tmpD=from; from=to; to=tmpD; } }
   else if(period==='all'){ from=''; to='9999-12-31'; }
   return visibleSales().filter(function(x){return inRange(x.date||'',from,to);})
     .sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.no||0)-(a.no||0); });
@@ -16664,6 +16681,7 @@ function deliveredSummaryText(list){
 }
 function deliveredPeriodLabel(period){
   return period==='week'?'This Week':period==='month'?'This Month':
+    period==='year'?'This Year':period==='range'?'From \u2013 To':
     period==='all'?'All Time':'Today';
 }
 function deliveredSummaryHtml(list){
@@ -16703,11 +16721,15 @@ function clearDeliveredSearch(){
    exact entries. 20dec11: XS one-line rows, sirf Edit; PDF /
    WhatsApp / Delete Edit sheet ke andar. */
 var collectionsPeriod='today';
+var collectionsRange={from:'',to:''}; /* 21dec3 */
 var collectionsSearch='';
 function collectionsList(period){
   var t=todayStr(), from=t, to=t;
   if(period==='week') from=addDays(t,-6);
   else if(period==='month') from=t.slice(0,7)+'-01';
+  else if(period==='year') from=t.slice(0,4)+'-01-01';
+  else if(period==='range'){ from=collectionsRange.from||t; to=collectionsRange.to||t;
+    if(from>to){ var tmpC=from; from=to; to=tmpC; } }
   else if(period==='all'){ from=''; to='9999-12-31'; }
   return (S.collections||[]).filter(function(x){return inRange(x.date||'',from,to);})
     .slice().sort(function(a,b){
@@ -16857,10 +16879,21 @@ function showCollectionsSheet(period,resetSearch){
   if(period) collectionsPeriod=period;
   if(resetSearch) collectionsSearch='';
   var list=collectionsFiltered(collectionsList(collectionsPeriod));
-  var chips=[['today','Today'],['week','Week'],['month','Month'],['all','All Time']].map(function(c){
+  if(collectionsPeriod==='range'){
+    if(!collectionsRange.from) collectionsRange.from=todayStr().slice(0,7)+'-01';
+    if(!collectionsRange.to) collectionsRange.to=todayStr();
+  }
+  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']].map(function(c){
     return '<button type="button" class="chip'+(collectionsPeriod===c[0]?' active':'')+
       '" onclick="showCollectionsSheet(\''+c[0]+'\')">'+c[1]+'</button>';
-  }).join('');
+  }).join('') +
+    (collectionsPeriod==='range'
+      ? '<div class="date-filter" style="margin-top:8px"><div class="df-range">' +
+        '<label class="df-input"><span>From date</span><input type="date" aria-label="Collections from date" value="'+esc(collectionsRange.from)+
+        '" onchange="collectionsRange.from=this.value;showCollectionsSheet(\'range\')" /></label>' +
+        '<label class="df-input"><span>To date</span><input type="date" aria-label="Collections to date" value="'+esc(collectionsRange.to)+
+        '" onchange="collectionsRange.to=this.value;showCollectionsSheet(\'range\')" /></label></div></div>'
+      : '');
   openSheet('<h2>Collections</h2>' +
     '<div class="db-delivered-sum one" id="collections-summary-box">'+collectionsSummaryHtml(list)+'</div>' +
     '<div class="searchbar delivered-search"><input id="collections-search" type="search" ' +
@@ -16910,24 +16943,60 @@ function showCashStatementSheet(){
    duplicate feature nahi), period pehle set ho jata hai jahan woh
    screen date filter use karti hai. Numbers asli data se, exact. */
 var moreReportsPeriod='today';
+var moreReportsRangeDates={from:'',to:''}; /* 21dec3 */
 var moreReportsSearch='';
 function moreReportsRange(period){
   var t=todayStr();
   if(period==='week') return {from:addDays(t,-6),to:t,short:'Week'};
   if(period==='month') return {from:t.slice(0,7)+'-01',to:t,short:monthLabel(t.slice(0,7))};
   if(period==='year') return {from:t.slice(0,4)+'-01-01',to:t,short:t.slice(0,4)};
+  if(period==='range'){ var rf3=moreReportsRangeDates.from||t.slice(0,7)+'-01',
+      rt3=moreReportsRangeDates.to||t;
+    if(rf3>rt3){ var tmp3=rf3; rf3=rt3; rt3=tmp3; }
+    return {from:rf3,to:rt3,short:fmtDate(rf3)+' to '+fmtDate(rt3)}; }
   if(period==='all') return {from:'',to:'9999-12-31',short:'All Time'};
   return {from:t,to:t,short:'Today'};
 }
 function moreReportsApplyPeriod(){
   /* Tile kholne se pehle global date filter selected period par,
      taake purani screen wahi history dikhaye. */
-  if(moreReportsPeriod==='all'){
-    dateFilter={preset:'range',from:'2000-01-01',to:todayStr()};
+  if(moreReportsPeriod==='range'){
+    dateFilter={preset:'range',from:moreReportsRangeDates.from||todayStr().slice(0,7)+'-01',
+      to:moreReportsRangeDates.to||todayStr()};
   }else{
     dateFilter={preset:moreReportsPeriod,from:'',to:''};
   }
-  couponBookFilter.preset=(moreReportsPeriod==='all'?'all':moreReportsPeriod);
+  couponBookFilter.preset=moreReportsPeriod;
+  if(moreReportsPeriod==='range'){
+    couponBookFilter.from=dateFilter.from; couponBookFilter.to=dateFilter.to;
+  }
+  /* 21dec3: apne period wali screens ko bhi wahi date */
+  deliveredPeriod=moreReportsPeriod;
+  collectionsPeriod=moreReportsPeriod;
+  if(moreReportsPeriod==='range'){
+    deliveredRange={from:dateFilter.from,to:dateFilter.to};
+    collectionsRange={from:dateFilter.from,to:dateFilter.to};
+  }
+  if(typeof advancePeriod!=='undefined'){
+    advancePeriod.preset=moreReportsPeriod;
+    if(moreReportsPeriod==='range'){
+      advancePeriod.from=dateFilter.from; advancePeriod.to=dateFilter.to;
+    }
+  }
+  if(typeof custListFilter!=='undefined'&&custListFilter){
+    custListFilter.preset=moreReportsPeriod;
+    if(moreReportsPeriod==='range'){
+      custListFilter.from=dateFilter.from; custListFilter.to=dateFilter.to;
+    }
+  }
+  creditPeriod.mode=(moreReportsPeriod==='all'?'all':moreReportsPeriod);
+  if(moreReportsPeriod==='range'){
+    creditPeriod.from=dateFilter.from; creditPeriod.to=dateFilter.to;
+  }
+  refillPeriod.mode=moreReportsPeriod;
+  if(moreReportsPeriod==='range'){
+    refillPeriod.from=dateFilter.from; refillPeriod.to=dateFilter.to;
+  }
 }
 function moreReportsTiles(){
   var r=moreReportsRange(moreReportsPeriod);
@@ -16941,10 +17010,7 @@ function moreReportsTiles(){
   var foc=sales.filter(function(x){return x.payMode==='FOC';});
   var custs=visibleCustomers().filter(function(c){return !c.deleted;});
   var partner=monthlyProfitStats(todayStr().slice(0,7));
-  var deliveredList=deliveredOrdersSales(
-    moreReportsPeriod==='year'?'all':moreReportsPeriod);
-  if(moreReportsPeriod==='year')
-    deliveredList=deliveredList.filter(function(x){return inRange(x.date||'',r.from,r.to);});
+  var deliveredList=deliveredOrdersSales(moreReportsPeriod);
   var q=String(moreReportsSearch||'').trim();
   var deliveredSub=deliveredList.length+' bill'+(deliveredList.length===1?'':'s');
   if(q){
@@ -17030,11 +17096,22 @@ function moreReportsGridHtml(){
 }
 function showMoreReports(period){
   if(period) moreReportsPeriod=period;
-  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['all','All']]
+  if(moreReportsPeriod==='range'){
+    if(!moreReportsRangeDates.from) moreReportsRangeDates.from=todayStr().slice(0,7)+'-01';
+    if(!moreReportsRangeDates.to) moreReportsRangeDates.to=todayStr();
+  }
+  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']]
     .map(function(c){
       return '<button type="button" class="chip'+(moreReportsPeriod===c[0]?' active':'')+
         '" onclick="showMoreReports(\''+c[0]+'\')">'+c[1]+'</button>';
-    }).join('');
+    }).join('') +
+    (moreReportsPeriod==='range'
+      ? '<div class="date-filter" style="margin-top:8px"><div class="df-range">' +
+        '<label class="df-input"><span>From date</span><input type="date" aria-label="More reports from date" value="'+esc(moreReportsRangeDates.from)+
+        '" onchange="moreReportsRangeDates.from=this.value;showMoreReports(\'range\')" /></label>' +
+        '<label class="df-input"><span>To date</span><input type="date" aria-label="More reports to date" value="'+esc(moreReportsRangeDates.to)+
+        '" onchange="moreReportsRangeDates.to=this.value;showMoreReports(\'range\')" /></label></div></div>'
+      : '');
   openSheet('<h2>More Reports / History</h2>' +
     '<div class="sub">Sale · Profit · Bottles · Credit · everything — ' +
       esc(moreReportsRange(moreReportsPeriod).short)+'</div>' +
@@ -17064,14 +17141,9 @@ function clearMoreReportsSearch(){
 }
 function openMoreDelivered(){
   deliveredSearch=String(moreReportsSearch||'').trim();
-  var period=(moreReportsPeriod==='year')?'all':moreReportsPeriod;
-  if(moreReportsPeriod==='year'){
-    /* Delivered sheet me Year chip nahi — All Time khol kar search
-       rehta hai, saal ke bills upar aate hain. */
-    showDeliveredOrders('all');
-  }else{
-    showDeliveredOrders(period);
-  }
+  if(moreReportsPeriod==='range')
+    deliveredRange={from:moreReportsRangeDates.from,to:moreReportsRangeDates.to};
+  showDeliveredOrders(moreReportsPeriod);
 }
 function openMoreReport(id){
   var tile=null;
@@ -17121,10 +17193,21 @@ function showDeliveredOrders(period,resetSearch){
   if(period) deliveredPeriod=period;
   if(resetSearch) deliveredSearch='';
   var list=deliveredFiltered(deliveredOrdersSales(deliveredPeriod));
-  var chips=[['today','Today'],['week','Week'],['month','Month'],['all','All Time']].map(function(c){
+  if(deliveredPeriod==='range'){
+    if(!deliveredRange.from) deliveredRange.from=todayStr().slice(0,7)+'-01';
+    if(!deliveredRange.to) deliveredRange.to=todayStr();
+  }
+  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']].map(function(c){
     return '<button type="button" class="chip'+(deliveredPeriod===c[0]?' active':'')+
       '" onclick="showDeliveredOrders(\''+c[0]+'\')">'+c[1]+'</button>';
-  }).join('');
+  }).join('') +
+    (deliveredPeriod==='range'
+      ? '<div class="date-filter" style="margin-top:8px"><div class="df-range">' +
+        '<label class="df-input"><span>From date</span><input type="date" aria-label="Delivered from date" value="'+esc(deliveredRange.from)+
+        '" onchange="deliveredRange.from=this.value;showDeliveredOrders(\'range\')" /></label>' +
+        '<label class="df-input"><span>To date</span><input type="date" aria-label="Delivered to date" value="'+esc(deliveredRange.to)+
+        '" onchange="deliveredRange.to=this.value;showDeliveredOrders(\'range\')" /></label></div></div>'
+      : '');
   openSheet('<h2>Delivered Orders</h2>' +
     '<div class="db-delivered-sum" id="delivered-summary-box">'+deliveredSummaryHtml(list)+'</div>' +
     '<div class="sub" id="delivered-summary">'+esc(deliveredSummaryText(list))+'</div>' +
@@ -17274,7 +17357,7 @@ function tileAction(a){
 }
 /* ================= customers ================= */
 var custFilter = {q:'', area:'', archived:false, day:''};
-var custListFilter = {q:'', pay:'', area:'', due:false, advance:false, bottles:false, coupons:false, isNew:false, sort:'area'};
+var custListFilter = {q:'', pay:'', area:'', due:false, advance:false, bottles:false, coupons:false, isNew:false, sort:'area', preset:'all', from:'', to:''}; /* 21dec3 date */
 function custWhatsApp(c){ return c.whatsapp||c.phone||''; }
 function custStatus(c){
   if(c.deleted) return 'Deleted';
@@ -17519,9 +17602,22 @@ function customersListBase(){
 }
 function customersListRows(){
   var q=custListFilter.q.trim().toLowerCase();
+  var pr=ownPeriodRange(custListFilter);
+  var activeIds=null;
+  if(!pr.isAll){
+    activeIds={};
+    function mark(list){ (list||[]).forEach(function(x){
+      if(x.customerId&&inRange(x.date||'',pr.from,pr.to)) activeIds[x.customerId]=1; }); }
+    mark(S.sales); mark(S.collections); mark(S.couponSales); mark(S.smallSales);
+    (S.customers||[]).forEach(function(c){
+      var cd=String(c.created||c.createdAt||'').slice(0,10);
+      if(cd&&inRange(cd,pr.from,pr.to)) activeIds[c.id]=1;
+    });
+  }
   var rows=customersListBase().filter(function(r){
     var c=r.c;
-    return (!custListFilter.pay || r.pay===custListFilter.pay) &&
+    return (!activeIds || activeIds[c.id]) &&
+      (!custListFilter.pay || r.pay===custListFilter.pay) &&
       (!custListFilter.area || (c.area||'')===custListFilter.area) &&
       (!custListFilter.due || r.credit>0) &&
       (!custListFilter.advance || r.credit<0) &&
@@ -17599,6 +17695,7 @@ function customersListHtml(){
       '<input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, area or mobile..." value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
       (custListFilter.q?'<button type="button" class="cl2-clear" onclick="custListFilter.q=\'\';render()">Clear</button>':'') +
     '</div>' +
+    ownPeriodBar(custListFilter,'setCustListPeriod','Customers date') +
     '<div class="cl2-chips">' + filterChips + '</div>' +
     '<div class="cl2-sortrow"><span class="cl2-showing">Showing '+rows.length+' of '+base.length+' customers</span>' +
       '<label class="cl2-sort">Sort: <select aria-label="Sort customers" onchange="custListFilter.sort=this.value;render()">' +
@@ -17612,10 +17709,10 @@ function customersListHtml(){
       (base.length
         ? '<div class="empty"><div class="big">No old customer matches</div>' +
           (custListFilter.q?'<button class="btn magenta" style="margin-top:14px" onclick="quickCustomerFromQuery(custListFilter.q)">+ Add \u201c'+esc(custListFilter.q)+'\u201d as New Customer</button>':'') +
-          '<button class="btn ghost" style="margin-top:14px" onclick="custListFilter={q:\'\',pay:\'\',area:\'\',due:false,advance:false,bottles:false,coupons:false,isNew:false,sort:\'area\'};render()">Show All Customers</button></div>'
+          '<button class="btn ghost" style="margin-top:14px" onclick="custListFilter={q:\'\',pay:\'\',area:\'\',due:false,advance:false,bottles:false,coupons:false,isNew:false,sort:\'area\',preset:\'all\',from:\'\',to:\'\'};render()">Show All Customers</button></div>'
         : '<div class="empty"><div class="big">No customers yet</div>' +
           '<button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>')) +
-    (rows.length?pdfButtons("customersListPdf(",'Customers List PDF'):'') +
+    (rows.length?pdfButtons("customersListPdf(",'Customers List PDF \u00b7 '+esc(ownPeriodRange(custListFilter).short)):'') +
     '</div>';
 }
 /* Ek chip tap: Cash/Credit/Coupon ya area (Sajja/Sharjah) filter.
@@ -17631,7 +17728,8 @@ function custListSimpleFilter(kind,val){
 }
 function customersListPdf(mode){
   var rows=customersListRows();
-  var filterLabel=(custListFilter.area||'All Areas')+' - '+(custListFilter.pay||'All payment methods')+
+  var pr=ownPeriodRange(custListFilter);
+  var filterLabel=pr.label+' - '+(custListFilter.area||'All Areas')+' - '+(custListFilter.pay||'All payment methods')+
     (custListFilter.due?' - Credit due only':'')+(custListFilter.advance?' - Advance only':'')+(custListFilter.bottles?' - Bottles out only':'')+(custListFilter.coupons?' - Coupons only':'')+(custListFilter.isNew?' - New customers':'')+(custListFilter.q?' - search: '+custListFilter.q:'');
   var sajja=rows.filter(function(r){return (r.c.area||'')==='Sajja';}).map(function(r){return r.c;});
   var sharjah=rows.filter(function(r){return (r.c.area||'')==='Sharjah';}).map(function(r){return r.c;});
@@ -19789,18 +19887,52 @@ function deleteOpeningBalance(customerId,amount){
    entry naam ke saath + Delete Entry (poora advance ek saath
    Delete Advance se bhi ja sakta hai). */
 function customerAdvanceEntries(c){
-  return (S.collections||[]).filter(function(x){
+  var entries=[];
+  function add(date,createdAt,title,sub,amt,onclick,edit,pdf){
+    entries.push({date:date||'',sort:(date||'')+'T'+String(createdAt||'').slice(11,19),
+      title:title,sub:sub,amt:amt,
+      amount:(amt>=0?'+ ':'\u2212 ')+money(Math.abs(amt)),
+      cls:amt>=0?'paid':'credit',onclick:onclick,edit:edit||'',pdf:pdf||''});
+  }
+  (S.collections||[]).filter(function(x){
       return x.customerId===c.id&&(x.advanceReceived||0)>0.005; })
-    .slice().sort(function(a,b){
-      var ka=(a.date||'')+String(a.createdAt||''), kb=(b.date||'')+String(b.createdAt||'');
-      return ka<kb?1:ka>kb?-1:0;
-    }).map(function(x){
-      return {title:c.name+' \u00b7 Advance \u00b7 Money Taken',
-        sub:fmtDate(x.date)+' \u00b7 '+(x.mode||'Cash')+' \u00b7 Total taken '+money(x.amount)+
+    .forEach(function(x){
+      add(x.date,x.createdAt,c.name+' \u00b7 Advance \u00b7 Money Taken',
+        fmtDate(x.date)+' \u00b7 '+(x.mode||'Cash')+' \u00b7 Total taken '+money(x.amount)+
           (x.notes?' \u00b7 '+x.notes:''),
-        amount:'+ '+money(x.advanceReceived),cls:'paid',
-        onclick:"deleteRecord('collection','"+x.id+"')"};
+        Math.round(num(x.advanceReceived)*100)/100,
+        "deleteRecord('collection','"+x.id+"')",
+        "collectionEditForm('"+x.id+"')","collectionPdf('"+x.id+"','download')");
     });
+  (S.sales||[]).filter(function(x){
+      return x.customerId===c.id&&(x.advanceUsed||0)>0.005; })
+    .forEach(function(x){
+      add(x.date,x.createdAt,c.name+' \u00b7 Advance Used \u00b7 Bill #'+x.no,
+        fmtDate(x.date)+' \u00b7 '+x.qty+' bottles \u00b7 Bill '+money(x.total),
+        -Math.round(num(x.advanceUsed)*100)/100,
+        "deleteRecord('sale','"+x.id+"')",
+        "editSaleForm('"+x.id+"')","invoicePdf('"+x.id+"','download')");
+    });
+  (S.couponSales||[]).filter(function(x){
+      return x.customerId===c.id&&(x.advanceUsed||0)>0.005; })
+    .forEach(function(x){
+      add(x.date,x.createdAt,c.name+' \u00b7 Advance Used \u00b7 Coupon Book',
+        fmtDate(x.date)+' \u00b7 '+x.paidQty+' paid coupons \u00b7 Bill '+money(x.total),
+        -Math.round(num(x.advanceUsed)*100)/100,
+        "deleteCouponEntry('"+x.id+"')",
+        "editCouponEntry('"+x.id+"')","couponPdf('"+x.id+"','download')");
+    });
+  (S.smallSales||[]).filter(function(x){
+      return x.customerId===c.id&&(x.advanceUsed||0)>0.005; })
+    .forEach(function(x){
+      add(x.date,x.createdAt,c.name+' \u00b7 Advance Used \u00b7 '+(x.productName||'Small Bottle'),
+        fmtDate(x.date)+' \u00b7 '+x.qty+' \u00d7 '+money(x.rate)+' \u00b7 Bill '+money(x.total),
+        -Math.round(num(x.advanceUsed)*100)/100,
+        "deleteSmallBottle('sale','"+x.id+"')",
+        "editSmallBottle('sale','"+x.id+"')","customerAdvanceEntriesPdf('"+c.id+"','download')");
+    });
+  entries.sort(function(a,b){ return a.sort<b.sort?1:a.sort>b.sort?-1:0; });
+  return entries;
 }
 function advanceEntriesHtml(c,limit){
   var entries=customerAdvanceEntries(c);
@@ -19814,13 +19946,45 @@ function advanceEntriesHtml(c,limit){
     '</div>';
 }
 function showCustomerAdvanceEntries(customerId){
+  /* 21dec3-advance-date: History andar pori details — entry bahir
+     Advance List par nahi. Taken + Used, Edit/PDF/Delete andar. */
   var c=custById(customerId); if(!c) return;
-  var entries=customerAdvanceEntries(c);
-  openSheet('<h2>Advance Entries</h2><div class="sub">'+esc(c.name)+' \u00b7 Advance '+money(advanceOf(c))+'</div>' +
-    sheetTopPdfRow("customerAdvanceEntriesPdf('"+c.id+"','download')",'Advance Entries') +
-    (entries.length?entries.map(entryRowHtml).join('')
-      : '<div class="empty"><div class="big">No advance entry</div>'+esc(c.name)+'</div>') +
-    '<div class="actions"><button class="btn ghost" onclick="closeSheet()">Close</button></div>');
+  var r=ownPeriodRange(advancePeriod);
+  var entries=customerAdvanceEntries(c).filter(function(e){
+    return inRange(e.date||'',r.from,r.to); });
+  var taken=0, used=0;
+  entries.forEach(function(e){ if(e.amt>0) taken+=e.amt; else used+=-e.amt; });
+  var meta=[c.code||'',c.area||'','Advance History'].filter(function(v){return v;}).join(' \u00b7 ');
+  function entryHtml(e){
+    var t=e.title, pre=c.name+' \u00b7 ';
+    if(t.indexOf(pre)===0) t=t.slice(pre.length);
+    return '<div class="cred-hist-entry"><div class="top">' +
+      '<span class="t">'+esc(t)+'</span>' +
+      '<span class="a '+(e.cls||'')+'">'+esc(e.amount)+'</span></div>' +
+      '<div class="s">'+esc(e.sub)+'</div>' +
+      '<div class="btns">' +
+      (e.edit?'<button type="button" class="btn collect" onclick="'+e.edit+'">\u270e Edit</button>':'') +
+      (e.pdf?'<button type="button" class="btn ghost" onclick="'+e.pdf+'">Receipt PDF</button>':'') +
+      '<button type="button" class="btn danger" onclick="'+e.onclick+'">'+icon('trash')+'Delete Entry</button>' +
+      '</div></div>';
+  }
+  openSheet('<div class="cred-hist-head">' +
+    '<div class="row"><span class="nm">'+esc(c.name)+
+    '<span class="meta" style="display:block">'+esc(meta)+'</span></span>' +
+    '<span class="due" style="background:#0A5C3F;color:#D9F2DF">Advance '+money(advanceOf(c)).replace('AED ','')+'</span></div></div>' +
+    sheetTopPdfRow("customerAdvanceEntriesPdf('"+c.id+"','download')",'Advance History') +
+    '<div class="cred-hist-split">' +
+    '<div class="cell"><span class="k">ADVANCE NOW</span><span class="v">'+money(advanceOf(c))+'</span></div>' +
+    '<div class="cell"><span class="k">TAKEN \u00b7 '+esc(r.short.toUpperCase())+'</span><span class="v">'+money(Math.round(taken*100)/100)+'</span></div>' +
+    '<div class="cell total"><span class="k">USED \u00b7 '+esc(r.short.toUpperCase())+'</span><span class="v">'+money(Math.round(used*100)/100)+'</span></div></div>' +
+    '<div class="section-title" style="margin-top:2px">All Entries ('+entries.length+') \u00b7 '+esc(r.label)+'</div>' +
+    (entries.length
+      ? entries.map(entryHtml).join('')
+      : '<div class="empty"><div class="big">No advance entry in '+esc(r.short)+'</div>'+esc(c.name)+'</div>') +
+    '<div class="actions">' +
+    '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Add Advance</button>' +
+    (c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,statementText(c))+'">WhatsApp</a>':'') +
+    '<button class="btn ghost" onclick="closeSheet()">Close</button></div>');
 }
 
 /* ================= collections & credit ================= */
@@ -19956,6 +20120,10 @@ function creditSelection(){
   if(creditPeriod.mode==='all') return {mode:'all',isAll:true,label:'All Balance Now',short:'All Balance Now'};
   if(creditPeriod.mode==='today')
     return {mode:'today',isAll:false,from:t,to:t,label:'Today \u00b7 '+fmtDate(t),short:'Today'};
+  if(creditPeriod.mode==='week'){ var wf=addDays(t,-6);
+    return {mode:'week',isAll:false,from:wf,to:t,label:'Week \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),short:'Week'}; }
+  if(creditPeriod.mode==='year'){ var yf=t.slice(0,4)+'-01-01';
+    return {mode:'year',isAll:false,from:yf,to:t,label:t.slice(0,4)+' \u00b7 '+fmtDate(yf)+' to '+fmtDate(t),short:t.slice(0,4)}; }
   if(creditPeriod.mode==='range'){
     var rf=creditPeriod.from||t, rt=creditPeriod.to||t;
     if(rf>rt){ var tmp=rf; rf=rt; rt=tmp; }
@@ -20245,10 +20413,12 @@ function creditHtml(){
         '<button type="button" class="btn ghost" onclick="clearCreditAreaFilter()">All Areas</button></div>'
       : '') +
     '<div class="chips credit-chips">' +
-      periodChip('all','All Credit') +
       periodChip('today','Today') +
+      periodChip('week','Week') +
       periodChip('month','Month') +
-      periodChip('range','From \u2013 To') +
+      periodChip('year','Year') +
+      periodChip('range','From\u2013To') +
+      periodChip('all','All') +
     '</div>' +
     (sel.mode==='month'
       ? '<div class="chips">' +
@@ -20295,33 +20465,94 @@ function creditHtml(){
    Advance = customer money held by us (extra money taken, or money
    paid before delivery). It is used automatically on the next
    sale; the customer only pays the remaining amount. */
+
+/* 21dec3-advance-date: apna period (default All) — Advance aur
+   Customers List jaisi screens ke liye, global date se alag. */
+var advancePeriod={preset:'all',from:'',to:''};
+function ownPeriodRange(p){
+  var t=todayStr();
+  if(!p||p.preset==='all') return {from:'',to:'9999-12-31',label:'All Time',short:'All Time',isAll:true};
+  if(p.preset==='week'){ var wf=addDays(t,-6);
+    return {from:wf,to:t,label:'Week \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),short:'Week'}; }
+  if(p.preset==='month'){ var mf=t.slice(0,7)+'-01';
+    return {from:mf,to:t,label:monthLabel(t.slice(0,7))+' \u00b7 '+fmtDate(mf)+' to '+fmtDate(t),short:monthLabel(t.slice(0,7))}; }
+  if(p.preset==='year'){ var yf=t.slice(0,4)+'-01-01';
+    return {from:yf,to:t,label:t.slice(0,4)+' \u00b7 '+fmtDate(yf)+' to '+fmtDate(t),short:t.slice(0,4)}; }
+  if(p.preset==='range'){ var rf=p.from||t, rt=p.to||t;
+    if(rf>rt){ var tmp=rf; rf=rt; rt=tmp; }
+    return {from:rf,to:rt,label:fmtDate(rf)+' to '+fmtDate(rt),short:'From \u2013 To'}; }
+  return {from:t,to:t,label:'Today \u00b7 '+fmtDate(t),short:'Today'};
+}
+function ownPeriodBar(p,setter,label){
+  if(p.preset==='range'){
+    if(!p.from) p.from=todayStr().slice(0,7)+'-01';
+    if(!p.to) p.to=todayStr();
+  }
+  var r=ownPeriodRange(p);
+  var presets=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']];
+  return '<div class="date-filter" role="group" aria-label="'+esc(label||'Select date')+'">' +
+    '<div class="df-row"><div class="df-showing"><b>'+esc(r.label)+'</b></div>' +
+    '<div class="df-chips">'+presets.map(function(x){
+      return '<button type="button" class="df-chip'+(p.preset===x[0]?' active':'')+
+        '" onclick="'+setter+'(\''+x[0]+'\')">'+x[1]+'</button>';
+    }).join('')+'</div></div>' +
+    (p.preset==='range'
+      ? '<div class="df-range">' +
+        '<label class="df-input"><span>From date</span><input type="date" aria-label="From date" value="'+esc(p.from)+
+        '" onchange="'+setter+'Range(\'from\',this.value)" /></label>' +
+        '<label class="df-input"><span>To date</span><input type="date" aria-label="To date" value="'+esc(p.to)+
+        '" onchange="'+setter+'Range(\'to\',this.value)" /></label></div>'
+      : '') +
+    '</div>';
+}
+function setAdvancePeriod(p){ advancePeriod.preset=p; render(); }
+function setAdvancePeriodRange(k,v){ advancePeriod[k]=v; advancePeriod.preset='range'; render(); }
+function setCustListPeriod(p){ custListFilter.preset=p; render(); }
+function setCustListPeriodRange(k,v){ custListFilter[k]=v; custListFilter.preset='range'; render(); }
+
 function advanceHtml(){
-  var list=advanceCustomers(), total=totalAdvance();
+  var r=ownPeriodRange(advancePeriod);
+  var allList=advanceCustomers(), total=totalAdvance();
+  var list=r.isAll?allList:allList.filter(function(c){
+    return customerAdvanceEntries(c).some(function(e){
+      return inRange(e.date||'',r.from,r.to); });
+  });
+  var taken=0, used=0;
+  allList.forEach(function(c){
+    customerAdvanceEntries(c).forEach(function(e){
+      if(!inRange(e.date||'',r.from,r.to)) return;
+      if(e.amt>0) taken+=e.amt; else used+=-e.amt;
+    });
+  });
+  taken=Math.round(taken*100)/100; used=Math.round(used*100)/100;
   return '<h1 class="view-title">Advance List</h1>' +
+    ownPeriodBar(advancePeriod,'setAdvancePeriod','Advance date') +
     '<div class="total-banner"><div class="label">TOTAL ADVANCE HELD (NOW)</div><div class="amount">'+money(total)+'</div>' +
-    '<div class="small" style="opacity:.92">'+list.length+' customer'+(list.length===1?'':'s')+
-    ' with advance \\u00b7 used automatically on the next sale</div></div>' +
+    '<div class="small" style="opacity:.92">'+allList.length+' customer'+(allList.length===1?'':'s')+
+    ' with advance \u00b7 used automatically on the next sale'+
+    (r.isAll?'':'<br>'+esc(r.short)+' \u00b7 Taken '+money(taken)+' \u00b7 Used '+money(used)+
+      ' \u00b7 '+list.length+' customer'+(list.length===1?'':'s')+' in period')+
+    '</div></div>' +
     '<div class="actions" style="margin-bottom:9px">' +
       '<button class="btn collect" onclick="advanceMoneyPicker()">+ Take Advance Money</button>' +
       '<button class="btn ghost" onclick="go(\'credit\')">Credit List</button></div>' +
-    pdfButtons("advancePdf(",'Advance List PDF') +
+    pdfButtons("advancePdf(",'Advance List PDF \u00b7 '+esc(r.short)) +
     '<div class="section-title">Customers With Advance</div>' +
     (list.length?list.map(function(c){
       var wa=custWhatsApp(c);
       return '<div class="list-row"><div class="head"><div style="min-width:0"><span class="code">'+esc(c.code||'')+'</span>' +
         '<div class="title">'+esc(c.name)+'</div><div class="meta">'+esc(c.area||'No area')+
-        (c.phone?' \\u00b7 '+esc(c.phone):'')+' \\u00b7 Rate '+money(c.rate)+
-        ' \\u00b7 Coupons left '+(c.couponsRemaining||0)+'</div></div>' +
+        (c.phone?' \u00b7 '+esc(c.phone):'')+' \u00b7 Rate '+money(c.rate)+
+        ' \u00b7 Coupons left '+(c.couponsRemaining||0)+'</div></div>' +
         '<div class="bal ok">'+money(advanceOf(c))+'<div class="small">advance</div></div></div>' +
         '<div class="actions"><button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell Bottles</button>' +
         '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">Add Advance</button>' +
         '<button class="btn danger cp-del" onclick="deleteAdvance(\''+c.id+'\')" aria-label="Delete advance of '+esc(c.name)+'">'+icon('trash')+'Delete Advance</button>' +
-        '<button class="btn ghost" onclick="customerDetail(\''+c.id+'\')">Detail</button>' +
-        (wa?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,statementText(c))+'">WhatsApp</a>':'') +
-        '</div>' + advanceEntriesHtml(c,5) + '</div>';
+        '<button class="btn hist" onclick="showCustomerAdvanceEntries(\''+c.id+'\')">History \u203a</button>' +
+        '</div></div>';
     }).join('')
-    : '<div class="empty"><div class="big">No customer advance</div>' +
-      'Extra money taken from a customer will show here as advance.<br>' +
+    : '<div class="empty"><div class="big">'+(r.isAll||!allList.length?'No customer advance':'No advance activity in '+esc(r.short))+'</div>' +
+      (r.isAll||!allList.length?'Extra money taken from a customer will show here as advance.':'Select another date above \u2014 advance held now is '+money(total)+'.')+'<br>' +
       '<button class="btn collect" style="margin-top:12px" onclick="advanceMoneyPicker()">+ Take Advance Money</button></div>');
 }
 /* Delete a customer's whole advance (wrong entry): advance becomes
@@ -20409,9 +20640,23 @@ function deleteAdvance(id){
     icon('trash')+'Yes, Delete Advance</button></div>');
 }
 function advancePdf(mode){
-  var list=advanceCustomers();
-  deliverPdf({title:'Advance List',subtitle:'Customer advance held now',
-    meta:[['Customers',String(list.length)],['Total Advance Held',money(totalAdvance())]],
+  var r=ownPeriodRange(advancePeriod);
+  var allList=advanceCustomers();
+  var list=r.isAll?allList:allList.filter(function(c){
+    return customerAdvanceEntries(c).some(function(e){
+      return inRange(e.date||'',r.from,r.to); });
+  });
+  var taken=0, used=0;
+  allList.forEach(function(c){
+    customerAdvanceEntries(c).forEach(function(e){
+      if(!inRange(e.date||'',r.from,r.to)) return;
+      if(e.amt>0) taken+=e.amt; else used+=-e.amt;
+    });
+  });
+  deliverPdf({title:'Advance List',subtitle:'Customer advance \u00b7 '+r.label,
+    meta:[['Period',r.label],['Customers',String(list.length)],['Total Advance Held',money(totalAdvance())],
+      ['Taken ('+r.short+')',money(Math.round(taken*100)/100)],
+      ['Used ('+r.short+')',money(Math.round(used*100)/100)]],
     head:['Customer','Area','Phone','Rate','Coupons Left','Advance'],
     widths:[2,1.1,1.2,0.9,1,1.1],
     align:['left','left','left','right','right','right'],
@@ -22438,7 +22683,7 @@ function reportTrendData(){
     return finish(yr+' \u00b7 Jan to Dec');
   }
   var days=(r.from&&r.to)
-    ? Math.round((new Date(r.to+'T00:00:00')-new Date(r.from+'T00:00:00'))/864e5)+1 : 1;
+    ? Math.round((new Date(r.to+'T00:00:00')-new Date(r.from+'T00:00:00'))/864e5)+1 : 9999;
   if(days<=31){
     for(var dd=0;dd<days;dd++){
       var dday=addDays(r.from,dd);
@@ -22450,7 +22695,7 @@ function reportTrendData(){
         return out.length<=7||idx===0||idx===out.length-1||idx%5===4;
       }));
   }
-  var mkey=r.from.slice(0,7), lastKey=r.to.slice(0,7), guard=0;
+  var mkey=r.from?r.from.slice(0,7):(sales.length?sales.map(function(x){return String(x.date||'').slice(0,7);}).filter(Boolean).sort()[0]||t.slice(0,7):t.slice(0,7)), lastKey=r.to.slice(0,7), guard=0;
   while(mkey<=lastKey&&guard<36){
     var yy=parseInt(mkey.slice(0,4),10), mn=parseInt(mkey.slice(5,7),10);
     var monthFrom=mkey+'-01';
@@ -22634,9 +22879,9 @@ function reportsHtml(){
   var trend=reportTrendData();
   var heroMoney=money(st.totalSaleValue).split('.');
   var heroAmount=esc(heroMoney[0])+(heroMoney[1]?'<small>.'+esc(heroMoney[1])+'</small>':'');
-  var compareLabel=dateFilter.preset==='today'?'vs Yesterday':'vs previous period';
-  var datePill=dateFilter.preset==='range'?r.label:r.short+' \u00b7 '+fmtDate(r.to);
-  var tabs=[['today','Today'],['week','Week'],['month','Month'],['year','Year']];
+  var compareLabel=dateFilter.preset==='today'?'vs Yesterday':dateFilter.preset==='all'?'All Time':'vs previous period';
+  var datePill=(dateFilter.preset==='range'||dateFilter.preset==='all')?r.label:r.short+' \u00b7 '+fmtDate(r.to);
+  var tabs=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']];
   var kpis=[
     {type:'collections',cls:'',icon:'collection',label:'Money Received',
      value:moneyShort(st.collectionsTotal),
@@ -27060,6 +27305,10 @@ function refillSelection(){
   var t=todayStr();
   if(refillPeriod.mode==='today')
     return {mode:'today',isAll:false,from:t,to:t,label:'Today \u00b7 '+fmtDate(t)};
+  if(refillPeriod.mode==='week'){ var wf2=addDays(t,-6);
+    return {mode:'week',isAll:false,from:wf2,to:t,label:'Week \u00b7 '+fmtDate(wf2)+' to '+fmtDate(t)}; }
+  if(refillPeriod.mode==='year'){ var yf2=t.slice(0,4)+'-01-01';
+    return {mode:'year',isAll:false,from:yf2,to:t,label:t.slice(0,4)+' \u00b7 '+fmtDate(yf2)+' to '+fmtDate(t)}; }
   if(refillPeriod.mode==='range'){
     var rf=refillPeriod.from||t, rt=refillPeriod.to||t;
     if(rf>rt){ var tmp=rf; rf=rt; rt=tmp; }
@@ -27566,8 +27815,10 @@ function suppliersHtml(){
   }
   var dateBar='<div class="chips" role="group" aria-label="Select refill date">' +
       rfChip('today','Today') +
+      rfChip('week','Week') +
       rfChip('month','Month') +
-      rfChip('range','From \u2013 To') +
+      rfChip('year','Year') +
+      rfChip('range','From\u2013To') +
       rfChip('all','All') +
       '<button type="button" class="chip'+(refillPendingOnly?' active':'')+'" aria-pressed="'+
         (refillPendingOnly?'true':'false')+
