@@ -7904,6 +7904,13 @@ html[data-theme="dark"] .dgrp-cond.ret{background:#16283F;color:#8FC1F5}
 .bill6-main{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:10px 12px 9px}
 .bill6-main .t{font-weight:800;font-size:15px;color:var(--navy);line-height:1.25;overflow-wrap:anywhere}
 .bill6-main .m{font-size:12px;color:var(--muted);font-weight:600;margin-top:2px;line-height:1.45;overflow-wrap:anywhere}
+/* 20dec6-full-empty-thoda: Option 1 — Full/Empty usi card mein thoda bara bold, baqi design waisa hi */
+.bill6-fe{font-size:14px;font-weight:800;margin-top:3px;line-height:1.35;color:var(--muted)}
+.bill6-fe .fe-full{color:#157A38}.bill6-fe .fe-empty{color:#9A6B0F}
+.bill6-fe b{color:var(--navy);font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .bill6-fe .fe-full{color:#8FE3B0}
+html[data-theme="dark"] .bill6-fe .fe-empty{color:#F2D492}
+html[data-theme="dark"] .bill6-fe b{color:#fff}
 .bill6-amt{flex:none;text-align:right}
 .bill6-amt .k{font-size:9.5px;font-weight:800;letter-spacing:.08em;color:var(--muted)}
 .bill6-amt .v{font-size:16px;font-weight:800;color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -16060,7 +16067,8 @@ function bill6Card(s,extraActions){
   var c=custById(s.customerId), st=bill6Status(s);
   return '<div class="bill6"><div class="bill6-main"><div style="min-width:0">' +
     '<div class="t">'+esc(c?c.name:'Customer')+'</div>' +
-    '<div class="m">'+fmtDate(s.date)+' · Bill #'+s.no+' · Full '+s.qty+(s.payMode==='FOC'?' · FOC FREE':' @ '+money(s.rate))+' · Empty '+s.emptyReturned+'</div></div>' +
+    '<div class="m">'+fmtDate(s.date)+' · Bill #'+s.no+(s.payMode==='FOC'?' · FOC FREE':' · @ '+money(s.rate))+'</div>' +
+    '<div class="bill6-fe"><span class="fe-full">Full <b>'+s.qty+'</b></span> &nbsp;·&nbsp; <span class="fe-empty">Empty <b>'+s.emptyReturned+'</b></span></div></div>' +
     '<div class="bill6-amt"><div class="k">TOTAL</div><div class="v">'+money(s.total)+'</div></div></div>' +
     '<div class="bill6-band '+st.cls+'"><span class="st">'+esc(st.label)+'</span>' +
     '<button type="button" class="bill6-edit" aria-label="Edit bill '+s.no+'" ' +
