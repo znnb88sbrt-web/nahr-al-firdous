@@ -12568,27 +12568,79 @@ function ggReportData(from,to){
     }
     return agg[key];
   }
+  /* 20dec4-rate-exact: Jawad ki entry ka rate aur bottle count
+     EXACT dikhega — customer ki alag-alag rate wali entries
+     (masalan Cornish Camp 5.00 aur 5.50) kabhi average nahi
+     hongi, har rate ki alag row hogi. Mixed bill ke bottles
+     hisso me poore (integer) bant-te hain, largest-remainder
+     se, taaki har bill ke bottles ka total entry jaisa hi
+     rahe — decimal rounding se 12 kabhi 13 nahi bane ga. */
+  function ggAlloc(total,shares){
+    var sum=shares[0]+shares[1]+shares[2];
+    if(!(total>0)||!(sum>0.005)) return [0,0,0];
+    if(Math.abs(total-Math.round(total))>0.001)
+      return shares.map(function(x){return total*x/sum;});
+    var raw=shares.map(function(x){return total*x/sum;});
+    var out=raw.map(function(x){return Math.floor(x+1e-9);});
+    var left=Math.round(total)-out[0]-out[1]-out[2];
+    var idx=[0,1,2].sort(function(i,j){
+      return (raw[j]-out[j])-(raw[i]-out[i])||i-j;});
+    for(var k=0;k<idx.length&&left>0;k++){ if(shares[idx[k]]>0.005){ out[idx[k]]++; left--; } }
+    return out;
+  }
+  var cashRateMap={},cashRateOrder=[],couponRateMap={},couponRateOrder=[],
+      creditRateMap={},creditRateOrder=[],focBillRows=[];
+  function getRateRow(map,ord,a,rate){
+    var key=(a.id||'__none__')+'|'+rate;
+    if(!map[key]){ map[key]={id:a.id,cust:a.cust,name:a.name,area:a.area,rate:rate,
+      del:0,empty:0,amount:0,couponUsed:0,ids:[]}; ord.push(map[key]); }
+    return map[key];
+  }
   sales.forEach(function(s){
     var a=getAgg(s.customerId), p=ggSaleParts(s), qty=num(s.qty), empty=num(s.emptyReturned);
-    var denom=p.compTotal>0.005?p.compTotal:(num(s.total)>0?num(s.total):1);
+    var rate=num(s.rate);
     a.del+=qty; a.empty+=empty;
     a.cashComp+=p.cashComp; a.cashPaid+=p.cashPaid; a.otherPaid+=p.otherPaid; a.advance+=p.advance;
     a.couponVal+=p.coupon; a.couponUsed+=num(s.couponUsed); a.credit+=p.credit;
-    a.delCash+=qty*p.cashComp/denom; a.delCoupon+=qty*p.coupon/denom; a.delCredit+=qty*p.credit/denom;
-    a.emptyCash+=empty*p.cashComp/denom; a.emptyCoupon+=empty*p.coupon/denom; a.emptyCredit+=empty*p.credit/denom;
-    a.rateQty+=qty; a.rateSum+=num(s.rate)*qty;
+    var delAlloc=ggAlloc(qty,[p.cashComp,p.coupon,p.credit]);
+    var empAlloc=ggAlloc(empty,[p.cashComp,p.coupon,p.credit]);
+    a.delCash+=delAlloc[0]; a.delCoupon+=delAlloc[1]; a.delCredit+=delAlloc[2];
+    a.emptyCash+=empAlloc[0]; a.emptyCoupon+=empAlloc[1]; a.emptyCredit+=empAlloc[2];
+    a.rateQty+=qty; a.rateSum+=rate*qty;
     a.saleIds.push(s.id);
-    if(s.payMode==='FOC'){ a.focBottles+=qty; a.focEmpty+=empty; a.focIds.push(s.id); }
-    if(p.cashComp>0.005) a.cashIds.push(s.id);
-    if(num(s.couponUsed)>0) a.couponIds.push(s.id);
-    if(p.credit>0.005) a.creditIds.push(s.id);
+    if(s.payMode==='FOC'){ a.focBottles+=qty; a.focEmpty+=empty; a.focIds.push(s.id);
+      focBillRows.push({id:a.id,cust:a.cust,name:a.name,area:a.area,date:s.date,no:s.no,
+        bottles:qty,empty:empty,ids:[s.id]}); }
+    if(p.cashComp>0.005){ a.cashIds.push(s.id);
+      var cr=getRateRow(cashRateMap,cashRateOrder,a,rate);
+      cr.del+=delAlloc[0]; cr.empty+=empAlloc[0]; cr.amount+=p.cashComp; cr.ids.push(s.id); }
+    if(num(s.couponUsed)>0){ a.couponIds.push(s.id);
+      var pr=getRateRow(couponRateMap,couponRateOrder,a,rate);
+      pr.del+=delAlloc[1]; pr.empty+=empAlloc[1]; pr.amount+=p.coupon;
+      pr.couponUsed+=num(s.couponUsed); pr.ids.push(s.id); }
+    if(p.credit>0.005){ a.creditIds.push(s.id);
+      var dr=getRateRow(creditRateMap,creditRateOrder,a,rate);
+      dr.del+=delAlloc[2]; dr.empty+=empAlloc[2]; dr.amount+=p.credit; dr.ids.push(s.id); }
   });
+  function sortRateRows(rows,custTotal){
+    return rows.sort(function(x,y){
+      var d=custTotal(y)-custTotal(x); if(Math.abs(d)>0.005) return d;
+      if(x.name!==y.name) return x.name<y.name?-1:1;
+      return y.rate-x.rate; });
+  }
+  var cashRateRows=sortRateRows(cashRateOrder,function(r){
+    return agg[r.id||'__none__']?agg[r.id||'__none__'].cashComp:0;});
+  var couponRateRows=sortRateRows(couponRateOrder,function(r){
+    return agg[r.id||'__none__']?agg[r.id||'__none__'].couponVal:0;});
+  var creditRateRows=sortRateRows(creditRateOrder,function(r){
+    return agg[r.id||'__none__']?agg[r.id||'__none__'].credit:0;});
+  focBillRows.sort(function(x,y){ return y.bottles-x.bottles; });
   function saleEntries(ids){
     return ids.map(function(id){
       var s=(S.sales||[]).find(function(x){return x.id===id;});
       if(!s) return null;
       return {kind:'sale',id:id,label:'Bill #'+s.no+' · '+fmtDate(s.date),
-        sub:s.qty+' bottles · Empty '+num(s.emptyReturned)+' · '+(s.payMode==='FOC'?'FREE · AED 0 · FOC':money(s.total)+' · '+(s.payMode||'Cash'))+
+        sub:s.qty+' bottles @ '+money(s.rate)+' · Empty '+num(s.emptyReturned)+' · '+(s.payMode==='FOC'?'FREE · AED 0 · FOC':money(s.total)+' · '+(s.payMode||'Cash'))+
           (num(s.couponUsed)>0?' · '+s.couponUsed+' coupons used':'')+
           (num(s.balanceDue)>0.005?' · Credit '+money(s.balanceDue):'')+
           (num(s.advanceUsed)>0.005?' · Advance used '+money(s.advanceUsed):'')};
@@ -12608,8 +12660,9 @@ function ggReportData(from,to){
   var smallMap={}, smallOrder=[];
   inP(S.smallSales).forEach(function(x){
     var name=x.productName||'Small Bottle';
-    if(!smallMap[name]){ smallMap[name]={name:name,qty:0,amount:0,ids:[]}; smallOrder.push(smallMap[name]); }
-    smallMap[name].qty+=num(x.qty); smallMap[name].amount+=num(x.total); smallMap[name].ids.push(x.id);
+    var skey=name+'|'+num(x.rate);
+    if(!smallMap[skey]){ smallMap[skey]={name:name,rate:num(x.rate),qty:0,amount:0,ids:[]}; smallOrder.push(smallMap[skey]); }
+    smallMap[skey].qty+=num(x.qty); smallMap[skey].amount+=num(x.total); smallMap[skey].ids.push(x.id);
   });
   /* --- expenses --- */
   var expMap={}, expOrder=[];
@@ -12660,10 +12713,10 @@ function ggReportData(from,to){
   /* --- coupons sold --- */
   var csMap={}, csOrder=[];
   inP(S.couponSales).forEach(function(x){
-    var key=x.customerId||'__none__';
+    var key=(x.customerId||'__none__')+'|'+num(x.rate);
     if(!csMap[key]){
       var c=x.customerId?custById(x.customerId):null;
-      csMap[key]={id:x.customerId||'',cust:c,name:c?c.name:'Customer',
+      csMap[key]={id:x.customerId||'',cust:c,name:c?c.name:'Customer',rate:num(x.rate),
         coupons:0,free:0,received:0,rateSum:0,ids:[]};
       csOrder.push(csMap[key]);
     }
@@ -12696,7 +12749,9 @@ function ggReportData(from,to){
   var moneyInTotal=sumBy(moneyIn,function(x){return x.amount;});
   var moneyOutTotal=sumBy(moneyOut,function(x){return x.amount;});
   return {st:st,from:from,to:to,agg:order,cashRows:cashRows,couponRows:couponRows,
-    creditRows:creditRows,focRows:focRows,smallRows:smallOrder,expenseRows:expOrder,
+    creditRows:creditRows,focRows:focRows,cashRateRows:cashRateRows,
+    couponRateRows:couponRateRows,creditRateRows:creditRateRows,focBillRows:focBillRows,
+    smallRows:smallOrder,expenseRows:expOrder,
     supplierRows:supplierRows,oldCreditRows:oldCreditRows,couponSoldRows:csOrder,
     saleEntries:saleEntries,
     stock:{start:startStock,loaded:loaded,available:startStock+loaded,
@@ -12717,53 +12772,59 @@ function ggDailyPages(d,word){
   var st=d.st, T=word; /* 'Today' (Daily) ya 'This Month' (Monthly) ya 'Period' */
   var lower=(T==='Today'?'today':(T==='This Month'?'this month':'in period'));
   var cashAmt=sumBy(d.cashRows,function(a){return a.cashComp;});
-  var cashDel=sumBy(d.cashRows,function(a){return a.delCash;});
-  var cashEmpty=sumBy(d.cashRows,function(a){return a.emptyCash;});
+  var cashDel=sumBy(d.cashRateRows,function(a){return a.del;});
+  var cashEmpty=sumBy(d.cashRateRows,function(a){return a.empty;});
   var sec01=ggSec('01','Cash — Paid '+T,
     d.cashRows.length+' customer'+(d.cashRows.length===1?'':'s')+' · money received',
     ggM(cashAmt),ggPct(cashAmt,st.statementTotalSaleValue)+' of sales',
     ['Customer','Del.','Empty','Rate','Amount'],[2.2,0.7,0.8,0.8,1.1],
     ['left','right','right','right','right'],
-    d.cashRows.length?d.cashRows.map(function(a){
-      return [a.name,ggQty(a.delCash),ggQty(a.emptyCash),
-        ggN(a.delCash>0?a.cashComp/a.delCash:0),ggN(a.cashComp)];
+    d.cashRateRows.length?d.cashRateRows.map(function(a){
+      return [a.name,ggQty(a.del),ggQty(a.empty),ggN(a.rate),ggN(a.amount)];
     }):[ggEmptyRow(5,'No cash sales')],
-    ['Total Cash',ggQty(cashDel),ggQty(cashEmpty),
-      ggN(cashDel>0?cashAmt/cashDel:0),'AED '+ggN(cashAmt)],
-    d.cashRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.cashIds)};}));
-  var cpnDel=sumBy(d.couponRows,function(a){return a.delCoupon;});
-  var cpnEmpty=sumBy(d.couponRows,function(a){return a.emptyCoupon;});
-  var cpnBefore=0,cpnRemain=0,cpnRemainVal=0;
-  var cpnRows=d.couponRows.map(function(a){
+    ['Total Cash',ggQty(cashDel),ggQty(cashEmpty),'—','AED '+ggN(cashAmt)],
+    d.cashRateRows.map(function(a){return {label:a.name+' @ '+ggN(a.rate),entries:d.saleEntries(a.ids)};}));
+  var cpnDel=sumBy(d.couponRateRows,function(a){return a.del;});
+  var cpnEmpty=sumBy(d.couponRateRows,function(a){return a.empty;});
+  var cpnBefore=0,cpnRemain=0,cpnRemainVal=0,cpnRemainUnknown=false,cpnSeen={};
+  var cpnRateCount={};
+  d.couponRateRows.forEach(function(a){ cpnRateCount[a.id]=(cpnRateCount[a.id]||0)+1; });
+  var cpnRows=d.couponRateRows.map(function(a){
+    var first=!cpnSeen[a.id]; cpnSeen[a.id]=1;
+    var custAgg=null;
+    d.couponRows.forEach(function(x){ if(x.id===a.id) custAgg=x; });
     var remain=ggCouponsAt(a.cust,d.to);
-    var before=Math.max(0,remain+a.couponUsed-
+    var before=Math.max(0,remain+(custAgg?custAgg.couponUsed:0)-
       sumBy((S.couponSales||[]).filter(function(x){return x.customerId===a.id&&inRange(x.date,d.from,d.to);}),
         function(x){return num(x.paidQty)+num(x.freeQty);}));
-    var rate=a.couponUsed>0?a.couponVal/a.couponUsed:0;
-    cpnBefore+=before; cpnRemain+=remain; cpnRemainVal+=remain*rate;
-    return [a.name,a.area||'—',ggQty(a.delCoupon),ggQty(a.emptyCoupon),
-      String(before),String(a.couponUsed),String(remain),ggN(remain*rate),ggN(a.couponVal)];
+    var multi=cpnRateCount[a.id]>1;
+    if(first){ cpnBefore+=before; cpnRemain+=remain;
+      if(multi&&remain>0) cpnRemainUnknown=true; else cpnRemainVal+=remain*a.rate; }
+    return [a.name,a.area||'—',ggQty(a.del),ggQty(a.empty),
+      first?String(before):'',String(a.couponUsed),first?String(remain):'',
+      ggN(a.rate),first?(multi&&remain>0?'—':ggN(remain*a.rate)):'',ggN(a.amount)];
   });
   var sec02=ggSec('02','Coupons Used '+T+' — Full Details',
     d.couponRows.length+' customer'+(d.couponRows.length===1?'':'s')+' · no cash',
     ggM(st.couponUsedValue),'coupon value used',
-    ['Customer Name','Area','Del.','Empty Ret.','Before','Used '+T,'Remain.','Remain. Value','Value Used'],
-    [1.9,1.2,0.9,0.9,0.9,0.8,0.95,0.95,1],
-    ['left','left','right','right','right','right','right','right','right'],
-    cpnRows.length?cpnRows:[ggEmptyRow(9,'No coupons used')],
+    ['Customer Name','Area','Del.','Empty Ret.','Before','Used '+T,'Remain.','Rate','Remain. Value','Value Used'],
+    [1.8,1.05,0.8,0.85,0.8,0.75,0.85,0.75,0.95,0.95],
+    ['left','left','right','right','right','right','right','right','right','right'],
+    cpnRows.length?cpnRows:[ggEmptyRow(10,'No coupons used')],
     ['TOTAL — '+d.couponRows.length+' Customers','',ggQty(cpnDel),ggQty(cpnEmpty),
-      String(cpnBefore),String(st.couponUsedCount),String(cpnRemain),ggN(cpnRemainVal),
-      'AED '+ggN(st.couponUsedValue)],
-    d.couponRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.couponIds)};}));
-  var crDel=sumBy(d.creditRows,function(a){return a.delCredit;});
-  var crEmpty=sumBy(d.creditRows,function(a){return a.emptyCredit;});
-  var crPrev=0,crNow=0;
-  var crRows=d.creditRows.map(function(a){
+      String(cpnBefore),String(st.couponUsedCount),String(cpnRemain),'—',
+      cpnRemainUnknown?'—':ggN(cpnRemainVal),'AED '+ggN(st.couponUsedValue)],
+    d.couponRateRows.map(function(a){return {label:a.name+' @ '+ggN(a.rate),entries:d.saleEntries(a.ids)};}));
+  var crDel=sumBy(d.creditRateRows,function(a){return a.del;});
+  var crEmpty=sumBy(d.creditRateRows,function(a){return a.empty;});
+  var crPrev=0,crNow=0,crSeen={};
+  var crRows=d.creditRateRows.map(function(a){
+    var first=!crSeen[a.id]; crSeen[a.id]=1;
     var prev=Math.max(0,ggBalanceBefore(a.cust,d.from));
     var now=Math.max(0,ggBalanceAt(a.cust,d.to));
-    crPrev+=prev; crNow+=now;
-    return [a.name,a.area||'—',ggQty(a.delCredit),ggQty(a.emptyCredit),
-      ggN(a.rateQty>0?a.rateSum/a.rateQty:0),ggN(prev),ggN(a.credit),ggN(now)];
+    if(first){ crPrev+=prev; crNow+=now; }
+    return [a.name,a.area||'—',ggQty(a.del),ggQty(a.empty),
+      ggN(a.rate),first?ggN(prev):'',ggN(a.amount),first?ggN(now):''];
   });
   var sec03=ggSec('03','Credit — Pay Later — Full Details',
     d.creditRows.length+' customer'+(d.creditRows.length===1?'':'s')+' · collect later',
@@ -12773,8 +12834,8 @@ function ggDailyPages(d,word){
     ['left','left','right','right','right','right','right','right'],
     crRows.length?crRows:[ggEmptyRow(8,'No credit given')],
     ['TOTAL — '+d.creditRows.length+' Customers','',ggQty(crDel),ggQty(crEmpty),
-      ggN(crDel>0?st.creditBottle/crDel:0),ggN(crPrev),ggN(st.creditBottle),'AED '+ggN(crNow)],
-    d.creditRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.creditIds)};}));
+      '—',ggN(crPrev),ggN(st.creditBottle),'AED '+ggN(crNow)],
+    d.creditRateRows.map(function(a){return {label:a.name+' @ '+ggN(a.rate),entries:d.saleEntries(a.ids)};}));
   var focDel=sumBy(d.focRows,function(a){return a.focBottles;});
   var focEmpty=sumBy(d.focRows,function(a){return a.focEmpty;});
   var secFoc=ggSec('04','FOC Bottles — Free of Charge '+T,
@@ -12783,21 +12844,17 @@ function ggDailyPages(d,word){
     ['Customer Name','Area','Date / Bill','Bottles','Empty Ret.','Amount'],
     [1.9,1.1,1.5,0.85,0.95,0.95],
     ['left','left','left','right','right','right'],
-    d.focRows.length?d.focRows.map(function(a){
-      var bills=a.focIds.map(function(id){
-        var r=(S.sales||[]).find(function(y){return y.id===id;});
-        return r?fmtDate(r.date)+' #'+r.no:'';
-      }).filter(Boolean).join(', ');
-      return [a.name,a.area||'—',bills,ggQty(a.focBottles),ggQty(a.focEmpty),'FREE · 0.00'];
+    d.focBillRows.length?d.focBillRows.map(function(a){
+      return [a.name,a.area||'—',fmtDate(a.date)+' #'+a.no,ggQty(a.bottles),ggQty(a.empty),'FREE · 0.00'];
     }):[ggEmptyRow(6,'No FOC bottles')],
     ['TOTAL FOC — '+d.focRows.length+' Customers','','',ggQty(focDel),ggQty(focEmpty),'AED 0.00'],
-    d.focRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.focIds)};}));
+    d.focBillRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.ids)};}));
   var sec04=ggSec('05','Small Bottles Sold','Separate Account — Not in Total / Cash',
     ggM(d.smallAmount),'',
     ['Size / Product','Qty Sold','Rate','Amount'],[2.2,1,0.9,1.1],
     ['left','right','right','right'],
     d.smallRows.length?d.smallRows.map(function(x){
-      return [x.name,String(x.qty),ggN(x.qty>0?x.amount/x.qty:0),ggN(x.amount)];
+      return [x.name,String(x.qty),ggN(x.rate),ggN(x.amount)];
     }):[ggEmptyRow(4,'No small bottles sold')],
     ['Total Sold',String(d.smallQty),'','AED '+ggN(d.smallAmount)],
     d.smallRows.map(function(x){return {label:x.name,entries:x.ids.map(function(id){
@@ -12886,8 +12943,7 @@ function ggDailyPages(d,word){
     ['left','right','right','right'],
     d.couponSoldRows.length?d.couponSoldRows.map(function(a){
       return [a.name,String(a.coupons)+(a.free?' +'+a.free+' free':''),
-        ggN(a.received>0&&a.coupons>0?a.received/a.coupons:(a.coupons>0?a.rateSum/a.coupons:0)),
-        '+'+ggN(a.received)];
+        ggN(a.rate),'+'+ggN(a.received)];
     }):[ggEmptyRow(4,'No coupons sold')],
     ['Total Sold',String(csCoupons),'','AED '+ggN(st.couponCashSale)],
     d.couponSoldRows.map(function(a){return {label:a.name,entries:a.ids.map(function(id){
@@ -13676,7 +13732,7 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines,separateCustomers){
     var prev=a.cust?Math.max(0,ggBalanceBefore(a.cust,d.from)):0;
     var now=a.cust?Math.max(0,ggBalanceAt(a.cust,d.to)):0;
     if(prev>0.005||a.credit>0.005||now>0.005)
-      waCredit.push({name:a.name,area:a.area,prev:prev,credit:a.credit,
+      waCredit.push({id:a.id,name:a.name,area:a.area,prev:prev,credit:a.credit,
         coll:waColl[a.id]||0,now:now});
   });
   (S.customers||[]).forEach(function(c){
@@ -13684,15 +13740,18 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines,separateCustomers){
     var prev=Math.max(0,ggBalanceBefore(c,d.from));
     var now=Math.max(0,ggBalanceAt(c,d.to));
     if(prev>0.005||now>0.005||(waColl[c.id]||0)>0.005)
-      waCredit.push({name:c.name,area:c.area||'',prev:prev,credit:0,
+      waCredit.push({id:c.id,name:c.name,area:c.area||'',prev:prev,credit:0,
         coll:waColl[c.id]||0,now:now});
   });
   waCredit.sort(function(x,y){return y.now-x.now;});
   var waCreditLines=waCredit.length
     ? ['Credit Customers ('+waCredit.length+'):'].concat(waCredit.map(function(a){
+        var det=(d.creditRateRows||[]).filter(function(r){return r.id===a.id;})
+          .map(function(r){return ggQty(r.del)+' bottles @ '+money(r.rate)+' = '+money(r.amount);})
+          .join(' · ');
         return '- '+a.name+(a.area?' ('+a.area+')':'')+': Prev '+money(a.prev)+
           ' + Credit '+money(a.credit)+' - Collected '+money(a.coll)+
-          ' = Now '+money(a.now);
+          ' = Now '+money(a.now)+(det?' ['+det+']':'');
       }))
     : ['Credit Customers: none'];
   var waFocLines=(d.focRows&&d.focRows.length)
@@ -13708,18 +13767,14 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines,separateCustomers){
   var waSeparateLines=[];
   if(separateCustomers){
     waSeparateLines.push(d.cashRows.length?'Cash Customers ('+d.cashRows.length+') — Paid:':'Cash Customers: none');
-    d.cashRows.forEach(function(a){
-      waSeparateLines.push('- '+a.name+(a.area?' ('+a.area+')':'')+': '+ggQty(a.delCash)+
-        ' bottles · Empty '+ggQty(a.emptyCash)+' · Cash '+money(a.cashComp));
+    (d.cashRateRows||[]).forEach(function(a){
+      waSeparateLines.push('- '+a.name+(a.area?' ('+a.area+')':'')+': '+ggQty(a.del)+
+        ' bottles @ '+money(a.rate)+' · Empty '+ggQty(a.empty)+' · Cash '+money(a.amount));
     });
     waSeparateLines.push(d.couponRows.length?'Coupon Customers ('+d.couponRows.length+') — Coupons Used:':'Coupon Customers: none');
-    d.couponRows.forEach(function(a){
-      var remain=ggCouponsAt(a.cust,d.to);
-      var before=Math.max(0,remain+a.couponUsed-
-        sumBy((S.couponSales||[]).filter(function(x){return x.customerId===a.id&&inRange(x.date,d.from,d.to);}),
-          function(x){return num(x.paidQty)+num(x.freeQty);}));
-      waSeparateLines.push('- '+a.name+(a.area?' ('+a.area+')':'')+': Before '+before+
-        ' · Used '+a.couponUsed+' · Remaining '+remain+' · Value '+money(a.couponVal));
+    (d.couponRateRows||[]).forEach(function(a){
+      waSeparateLines.push('- '+a.name+(a.area?' ('+a.area+')':'')+': Used '+a.couponUsed+
+        ' @ '+money(a.rate)+' · Value '+money(a.amount));
     });
   }
   var lines=['*'+(S.settings.business||'Nahr Al Firdous')+' — '+title+'*',periodLabel,'',
