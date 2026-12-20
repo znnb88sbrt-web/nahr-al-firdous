@@ -3160,6 +3160,52 @@ html[data-theme="dark"] .sup8-act{background:#2A2110;color:#EAF7EF}
 html[data-theme="dark"] .sup8-act.dark{background:linear-gradient(150deg,#0E6B45,#043D2B 78%);color:#fff}
 @media(max-width:360px){.sup8-hero .amt{font-size:20px}.sup8-title{font-size:12.5px}
   .sup8-tile{padding:9px 10px}.sup8-act .t{font-size:14.5px}}
+/* 20dec13-old-cash-suppliers1: Cash Statement porana full-width
+   card; Suppliers Option 1 Compact Rows, loading cards wahi. */
+.db-cashcard{gap:7px;padding:11px 10px;min-height:72px}
+.db-cashcard .cs-body{flex:1;min-width:0;text-align:left}
+.db-cashcard .qa-ic{width:42px;height:42px}
+.db-cashcard .qa-t{font-size:15px}
+.db-cashcard .qa-s{font-size:10.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.db-cashcard .cs-vals .v{font-size:12.5px}
+.db-cashcard .cs-vals .k{font-size:8.5px}
+.db-cashcard .cs-vals{margin-left:2px}
+.db-cashcard .chev{color:var(--gold);font-size:20px;font-weight:800;line-height:1;flex:none}
+.db8-vehicle-wide{grid-column:1/-1;min-height:92px}
+.sup9-actions{display:grid;grid-template-columns:1fr 1.15fr 1.15fr;gap:7px;margin-bottom:7px}
+.sup9-act{border-radius:13px;padding:9px 6px;min-height:44px;text-align:center;cursor:pointer;
+  font:inherit;font-size:13.5px;font-weight:900;border:1px solid var(--line);
+  background:#fff;color:var(--navy);box-shadow:0 4px 12px rgba(4,61,43,.07);white-space:nowrap}
+.sup9-act.dark{background:linear-gradient(150deg,#0E6B45,#043D2B 78%);border-color:#043D2B;color:#fff}
+.sup9-act.gold{background:#FFF3D6;border-color:var(--gold-light);color:#043D2B}
+.sup9-act:focus-visible,.sup9-rowbtn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sup9-rows{display:flex;flex-direction:column;gap:6px;margin-bottom:8px}
+.sup9-row{display:flex;align-items:center;gap:9px;background:#fff;border:1px solid var(--line);
+  border-radius:13px;box-shadow:0 4px 12px rgba(4,61,43,.06);padding:7px 11px;min-height:48px}
+.sup9-ic{width:30px;height:30px;border-radius:50%;flex:none;display:flex;align-items:center;
+  justify-content:center;background:linear-gradient(150deg,#F6B73C,#D98A12);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55),0 4px 10px rgba(4,61,43,.14)}
+.sup9-ic.em{background:linear-gradient(150deg,#2FA36B,#0A5C3F)}
+.sup9-ic svg{width:23px;height:23px}
+.sup9-body{flex:1;min-width:0}
+.sup9-t{display:block;font-size:13.5px;font-weight:800;color:var(--navy);line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup9-s{display:block;font-size:11px;font-weight:600;color:var(--muted);line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sup9-btns{display:flex;gap:2px;flex:none;align-items:center}
+.sup9-rowbtn{background:none;border:0;cursor:pointer;font:inherit;font-size:12px;white-space:nowrap;
+  font-weight:900;color:#B97A06;padding:6px 3px;min-height:34px}
+.sup9-refillhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:2px 0 6px}
+.sup9-refillhead .t{font-size:16px;font-weight:900;color:var(--navy)}
+html[data-theme="dark"] .sup9-act,html[data-theme="dark"] .sup9-row{background:#10251E;border-color:#23483A;color:#EAF7EF}
+html[data-theme="dark"] .sup9-act.dark{background:linear-gradient(150deg,#0E6B45,#043D2B 78%);color:#fff}
+html[data-theme="dark"] .sup9-act.gold{background:#2A2110;color:#EAF7EF}
+html[data-theme="dark"] .sup9-t,html[data-theme="dark"] .sup9-refillhead .t{color:#EAF7EF}
+html[data-theme="dark"] .sup9-s{color:#9DB8AA}
+#sup-refill-data .chips{flex-wrap:nowrap;gap:5px;margin-bottom:8px}
+#sup-refill-data .chip{flex:none;padding:6px 9px;font-size:12px;min-height:36px}
+@media(max-width:360px){.sup9-act{font-size:12px;padding:8px 3px}.sup9-t{font-size:12.5px}
+  .sup9-row{padding:6px 9px;gap:7px}}
 /* 20dec8-more-reports: Dashboard More Reports / History card +
    andar period chips, search aur 3D icon tiles grid. */
 .db-morereports{width:100%;margin:2px 0 10px;border-radius:18px;
@@ -16330,14 +16376,19 @@ function dashboardHtml(){
      Credit|Advance, Company|Vehicle (Vehicle Company ke neeche).
      Handlers aur numbers bilkul wahi, baqi Dashboard unchanged. */
   return '<div class="dash mdash">' + dashboardPremiumHtml(r,st) +
-    '<div class="db-cashstmt"><div class="db8-grid">' +
-    '<button type="button" class="db8-tile db8-cash" onclick="showCashStatementSheet()" ' +
+    '<div class="db-cashstmt">' +
+    /* 20dec13: Cash Statement porana design full-width card */
+    '<button type="button" class="qa-btn db-cashcard" onclick="showCashStatementSheet()" ' +
       'aria-label="Cash Statement, '+esc(r.short)+', Total Sale '+money(st.statementTotalSaleValue)+', Cash in Hand '+money(st.statementCashInHand)+'. Tap to see full cash statement">' +
-      '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('wallet',30)+'</span>' +
-      '<span class="db8-title">Cash Statement</span><span class="chev">\u203a</span></span>' +
-      '<span class="db8-sub">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles</span>' +
-      '<span class="db8-amt">'+money(st.statementTotalSaleValue)+'</span>' +
-      '<span class="db8-note">Cash in Hand '+money(st.statementCashInHand)+'</span></button>' +
+      '<span class="qa-ic" aria-hidden="true">'+home3dIcon('wallet',36)+'</span>' +
+      '<span class="cs-body"><span class="qa-t">Cash Statement</span>' +
+      '<span class="qa-s">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles \u00b7 Tap for full \u203a</span></span>' +
+      '<span class="cs-vals"><span class="k">Total Sale</span>' +
+      '<span class="v">'+money(st.statementTotalSaleValue)+'</span>' +
+      '<span class="k">Cash in Hand</span>' +
+      '<span class="v cash">'+money(st.statementCashInHand)+'</span></span>' +
+      '<span class="chev">\u203a</span></button>' +
+    '<div class="db8-grid">' +
     (function(){
       var todayList=deliveredOrdersSales('today');
       var tb=sumBy(todayList,function(x){return num(x.qty);});
@@ -16390,7 +16441,7 @@ function dashboardHtml(){
         '<span class="db8-amt">'+money(st.supplierPayableNow)+'</span>' +
         '<span class="db8-note">remaining</span></button>'
       : '') +
-    '<button type="button" class="db8-tile db8-vehicle" onclick="'+(isSalesman()?'purchaseForm()':"go('suppliers')")+'" ' +
+    '<button type="button" class="db8-tile db8-vehicle'+(isSalesman()?'':' db8-vehicle-wide')+'" onclick="'+(isSalesman()?'purchaseForm()':"go('suppliers')")+'" ' +
       'aria-label="Vehicle Bottles. Refill Loaded '+f.loaded+', Sold '+f.sold+', Full Remaining '+f.remainingFull+', Empty in Vehicle '+f.emptyInVehicle+'">' +
       '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('jug',30)+'</span>' +
       '<span class="db8-title">Vehicle Bottles</span><span class="chev">\u203a</span></span>' +
@@ -27007,80 +27058,67 @@ function suppliersHtml(){
      + 2-column tiles Wallet|Statement, Opening Stock|Opening
      Balance, Recent|Refill Data. Supplier Wallet rakha hai,
      handlers aur numbers bilkul wahi. */
+  /* 20dec13-suppliers1: Option 1 Compact Rows — buttons adjust,
+     empty space kam. Loading/refill day cards porana design
+     (dateWise) bilkul unchanged, handlers/numbers wahi. */
   var supTop=
     '<div class="sup8-hero">' +
       '<span class="k">SUPPLIERS</span>' +
       '<div class="sup8-hero-row">' +
         '<span class="amt"><small>Pending</small> '+money(payable)+'</span>' +
-        '<button type="button" class="sup8-paynow" '+(payable>0.005?'':'disabled ')+
+        '<button type="button" class="sup8-paynow" '+(payable>0.005?'':'disabled ') +
           'onclick="payCompanyForm()" ' +
           'aria-label="Pay Now, '+money(payable)+' to pay">Pay Now \u2192</button>' +
       '</div>' +
-      '<span class="sub">'+fmtCount(pendingBottles)+' Bottles \u00b7 Paid this month '+
+      '<span class="sub">'+fmtCount(pendingBottles)+' Bottles \u00b7 Paid this month ' +
         moneyShort(paidThisMonth)+' \u00b7 '+esc(duePill)+'</span>' +
     '</div>' +
-    '<div class="sup8-actions">' +
-      '<button type="button" class="sup8-act dark" onclick="payCompanyForm()" ' +
-        'aria-label="Pay Company, '+money(payable)+' pending">' +
-        '<span class="t">Pay Company</span>' +
-        '<span class="s">'+moneyShort(payable)+' pending</span></button>' +
-      '<button type="button" class="sup8-act" onclick="purchaseForm()" ' +
-        'aria-label="New Refill">' +
-        '<span class="t">+ New Refill</span>' +
-        '<span class="s">'+fmtCount(td.qty)+' bottles today</span></button>' +
+    '<div class="sup9-actions">' +
+      '<button type="button" class="sup9-act" onclick="payCompanyForm()" ' +
+        'aria-label="To Pay Amount '+money(payable)+'">To Pay</button>' +
+      '<button type="button" class="sup9-act dark" onclick="payCompanyForm()" ' +
+        'aria-label="Pay Company, '+money(payable)+' pending">Pay Company</button>' +
+      '<button type="button" class="sup9-act gold" onclick="purchaseForm()" ' +
+        'aria-label="New Refill">+ New Refill</button>' +
     '</div>' +
-    '<button type="button" class="sup8-strip" onclick="payCompanyForm()" ' +
-      'aria-label="To Pay Amount '+money(payable)+'">' +
-      '<span class="t">To Pay Amount</span><span class="v">'+money(payable)+'</span></button>' +
-    '<div class="sup8-grid">' +
-      '<div class="sup8-tile"><div class="sup8-head">' +
-        '<span class="sup8-ic" aria-hidden="true">'+home3dIcon('wallet',26)+'</span>' +
-        '<span class="sup8-title">Supplier Wallet</span></div>' +
-        '<span class="sup8-sub">Paid '+moneyShort(paidThisMonth)+' \u00b7 ' +
-          '<span id="sup-method-txt">'+esc(supPayMethod)+'</span></span>' +
-        '<div class="sup8-btns"><button type="button" class="sup8-btn" ' +
-          'onclick="supCycleMethod()" aria-label="Change payment method">Change \u203a</button></div></div>' +
-      '<div class="sup8-tile em"><div class="sup8-head">' +
-        '<span class="sup8-ic" aria-hidden="true">'+home3dIcon('list',26)+'</span>' +
-        '<span class="sup8-title">Statement</span></div>' +
-        '<span class="sup8-sub">PDF \u00b7 WhatsApp</span>' +
-        '<div class="sup8-btns">' +
-          '<button type="button" class="sup8-btn" onclick="supplierStatementPdf()">PDF \u203a</button>' +
-          '<button type="button" class="sup8-btn" onclick="supplierStatementWhatsApp()">WhatsApp \u203a</button>' +
-        '</div></div>' +
-      '<div class="sup8-tile"><div class="sup8-head">' +
-        '<span class="sup8-ic" aria-hidden="true">'+home3dIcon('jugGreen',26)+'</span>' +
-        '<span class="sup8-title">Opening Stock</span></div>' +
-        '<span class="sup8-sub">'+openingFullStock()+' bottles</span>' +
-        '<div class="sup8-btns"><button type="button" class="sup8-btn" ' +
-          'onclick="openingStockForm()" aria-label="Set opening full stock">Set \u203a</button></div></div>' +
-      '<div class="sup8-tile"><div class="sup8-head">' +
-        '<span class="sup8-ic" aria-hidden="true">'+home3dIcon('wallet',26)+'</span>' +
-        '<span class="sup8-title">Opening Balance</span></div>' +
-        '<span class="sup8-sub">'+money(supplierOpeningBalance())+'</span>' +
-        '<div class="sup8-btns"><button type="button" class="sup8-btn" ' +
-          'onclick="openingBalanceForm()" aria-label="Set opening balance">Set \u203a</button></div></div>' +
-      '<div class="sup8-tile em"><div class="sup8-head">' +
-        '<span class="sup8-ic" aria-hidden="true">'+home3dIcon('list',26)+'</span>' +
-        '<span class="sup8-title">Recent Transactions</span></div>' +
-        '<span class="sup8-sub">Full Detail \u00b7 PDF</span>' +
-        '<div class="sup8-btns">' +
-          '<button type="button" class="sup8-btn" onclick="supplierRecentDetail()" ' +
+    '<div class="sup9-rows">' +
+      '<div class="sup9-row"><span class="sup9-ic" aria-hidden="true">'+home3dIcon('wallet',23)+'</span>' +
+        '<span class="sup9-body"><span class="sup9-t">Supplier Wallet</span>' +
+        '<span class="sup9-s">Paid '+moneyShort(paidThisMonth)+' \u00b7 ' +
+          '<span id="sup-method-txt">'+esc(supPayMethod)+'</span></span></span>' +
+        '<span class="sup9-btns"><button type="button" class="sup9-rowbtn" ' +
+          'onclick="supCycleMethod()" aria-label="Change payment method">Change \u203a</button></span></div>' +
+      '<div class="sup9-row"><span class="sup9-ic em" aria-hidden="true">'+home3dIcon('list',23)+'</span>' +
+        '<span class="sup9-body"><span class="sup9-t">Statement</span>' +
+        '<span class="sup9-s">PDF \u00b7 WhatsApp</span></span>' +
+        '<span class="sup9-btns">' +
+          '<button type="button" class="sup9-rowbtn" onclick="supplierStatementPdf()">PDF \u203a</button>' +
+          '<button type="button" class="sup9-rowbtn" onclick="supplierStatementWhatsApp()">WhatsApp \u203a</button>' +
+        '</span></div>' +
+      '<div class="sup9-row"><span class="sup9-ic em" aria-hidden="true">'+home3dIcon('jugGreen',23)+'</span>' +
+        '<span class="sup9-body"><span class="sup9-t">Opening Full Stock</span>' +
+        '<span class="sup9-s">'+openingFullStock()+' bottles</span></span>' +
+        '<span class="sup9-btns"><button type="button" class="sup9-rowbtn" ' +
+          'onclick="openingStockForm()" aria-label="Set opening full stock">Set \u203a</button></span></div>' +
+      '<div class="sup9-row"><span class="sup9-ic" aria-hidden="true">'+home3dIcon('wallet',23)+'</span>' +
+        '<span class="sup9-body"><span class="sup9-t">Opening Balance</span>' +
+        '<span class="sup9-s">'+money(supplierOpeningBalance())+'</span></span>' +
+        '<span class="sup9-btns"><button type="button" class="sup9-rowbtn" ' +
+          'onclick="openingBalanceForm()" aria-label="Set opening balance">Set \u203a</button></span></div>' +
+      '<div class="sup9-row"><span class="sup9-ic em" aria-hidden="true">'+home3dIcon('list',23)+'</span>' +
+        '<span class="sup9-body"><span class="sup9-t">Recent Transactions</span>' +
+        '<span class="sup9-s">Full Detail \u00b7 PDF \u00b7 See All</span></span>' +
+        '<span class="sup9-btns">' +
+          '<button type="button" class="sup9-rowbtn" onclick="supplierRecentDetail()" ' +
             'aria-label="Recent Transactions Full Detail">Detail \u203a</button>' +
-          '<button type="button" class="sup8-btn" onclick="suppliersPdf(\'download\')" ' +
+          '<button type="button" class="sup9-rowbtn" onclick="suppliersPdf(\'download\')" ' +
             'aria-label="Suppliers Company Payable PDF">PDF</button>' +
-          '<button type="button" class="sup8-btn" onclick="supScrollTo(\'sup-refill-data\')">See All \u203a</button>' +
-        '</div></div>' +
-      '<div class="sup8-tile em"><div class="sup8-head">' +
-        '<span class="sup8-ic" aria-hidden="true">'+home3dIcon('jug',26)+'</span>' +
-        '<span class="sup8-title">Refill Data</span></div>' +
-        '<span class="sup8-sub">'+esc(sel.label)+'</span>' +
-        '<div class="sup8-btns">' +
-          '<button type="button" class="sup8-btn" onclick="supScrollTo(\'sup-refill-data\')">See \u203a</button>' +
-          '<button type="button" class="sup8-btn" onclick="refillDateWisePdf(\'download\')" ' +
-            'aria-label="Refill PDF, '+esc(sel.label)+'">Refill PDF \u203a</button>' +
-        '</div></div>' +
-    '</div>';
+          '<button type="button" class="sup9-rowbtn" onclick="supScrollTo(\'sup-refill-data\')">All \u203a</button>' +
+        '</span></div>' +
+    '</div>' +
+    '<div class="sup9-refillhead"><span class="t">Refill Data</span>' +
+      '<button type="button" class="sup9-rowbtn" onclick="refillDateWisePdf(\'download\')" ' +
+        'aria-label="Refill PDF, '+esc(sel.label)+'">Refill PDF \u203a</button></div>';
 
   return '<div class="sup6">' + supTop + '<div id="sup-refill-data">' + dateWise + '</div>' +
     '<details class="sup-more"><summary>More \u00b7 Suppliers</summary>' +
