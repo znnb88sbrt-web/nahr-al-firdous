@@ -9287,6 +9287,25 @@ html[data-theme="dark"] .cl3-sortchip.active{background:linear-gradient(150deg,#
 .cl3-tile.t-bottles{background:linear-gradient(150deg,#12708C,#0B556E)}
 html[data-theme="dark"] .cl3-active{background:#1E453C;color:#7BE495}
 @media(max-width:360px){.cl3-tile b{font-size:14px}.cl3-tile{padding:6px 7px}}
+/* 21dec6-customers-xs: Sell/Skip/Take Money screen bhi XS Area Groups.
+   Patli row + choti action line, bari card/tiles khatam. */
+.cl3 .date-filter{margin-bottom:2px}
+.cl3-actrow{display:flex;gap:5px;padding:0 9px 7px 11px;background:#fff}
+.cl3-act{flex:1;min-width:0;border:0;cursor:pointer;font:inherit;font-size:11px;font-weight:900;
+  border-radius:99px;padding:5px 4px;min-height:30px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl3-act.sell{color:#fff;background:linear-gradient(150deg,#0B5C40,#043D2B)}
+.cl3-act.skip{color:#8A5A00;background:#FEF3DC;border:1px solid #F0D9A8}
+.cl3-act.take{color:#043D2B;background:linear-gradient(150deg,#E8C97A,#D9AE5F)}
+.cl3-item{position:relative}
+.cl3-item + .cl3-item{border-top:1px solid #EEF2F0}
+.cl3-item .cl3-row{min-height:46px;padding-bottom:3px}
+.cl3-item::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3.5px;background:#1F9D55;z-index:1}
+.cl3-item.credit::before{background:#D92D20}
+.cl3-item.coupon::before,.cl3-item.advance::before{background:#E8A00C}
+.cl3-item .cl3-row::before{display:none}
+html[data-theme="dark"] .cl3-actrow{background:#10251E}
+html[data-theme="dark"] .cl3-item + .cl3-item{border-top-color:#1C3A30}
+html[data-theme="dark"] .cl3-act.skip{background:#2A2110;color:#F0D9A8;border-color:#8A6A3B}
 </style>
 </head>
 <body>
@@ -17596,6 +17615,9 @@ function custTilesHtml(c,disp,credit,coupons,lastLabel){
   '</div>';
 }
 function customersHtml(){
+  /* 21dec6-customers-xs: Sell/Skip/Take Money screen bhi XS Area
+     Groups — Sajja/Sharjah alag, patli row, Sell/Skip/Take Money
+     choti action line mein. Top Design 3 tiles waisa hi. */
   var list = S.customers.filter(function(c){
     if(c.deleted) return false;
     if(isSalesman()){ var u=currentUser(); if(u.beat&&(c.area||'').toLowerCase()!==u.beat.toLowerCase()) return false; }
@@ -17617,15 +17639,42 @@ function customersHtml(){
     if(isSalesman()){ var u=currentUser(); if(u.beat&&(c.area||'').toLowerCase()!==u.beat.toLowerCase()) return false; }
     return true;
   });
-  return custHeroHtml(heroBase.length,heroBase.length,totalCredit(),
-      heroBase.filter(function(c){return num(c.balance)>0;}).length,
-      bottlesOutTotal(),S.dispensers.filter(function(d){return d.status==='out';}).length) +
-    '<div class="cl2-sheet">' +
+  var dueCount=heroBase.filter(function(c){return num(c.balance)>0;}).length;
+  var dispTotal=S.dispensers.filter(function(d){return d.status==='out';}).length;
+  var groups={}, order=[];
+  list.forEach(function(c){
+    var a=(c.area||'').trim()||'No area';
+    if(!groups[a]){ groups[a]=[]; order.push(a); }
+    groups[a].push(c);
+  });
+  order.sort(function(a,b){
+    function rank(x){ x=x.toLowerCase(); return x==='sajja'?0:x==='sharjah'?1:x==='no area'?3:2; }
+    return rank(a)-rank(b) || a.localeCompare(b);
+  });
+  var groupsHtml=order.map(function(a){
+    var on=custFilter.area===a;
+    return '<button type="button" class="cl3-grouphead'+(on?' on':'')+'" ' +
+      (a==='No area'?'onclick="custFilter.area=\'\';render()"'
+        :'data-a="'+esc(a)+'" onclick="custFilter.area=(custFilter.area===this.dataset.a?\'\':this.dataset.a);render()"') +
+      ' aria-label="'+esc(a)+', '+groups[a].length+' customers">' +
+      '<span class="g">'+esc(a)+'</span><span class="n">'+groups[a].length+'</span>' +
+      '<span class="line"></span></button>' +
+      '<div class="cl3-rows">'+groups[a].map(customerRow).join('')+'</div>';
+  }).join('');
+  return '<div class="cl3">' +
+    '<div class="cl3-top"><h1>Our Customers</h1>' +
+      '<span class="cl3-active">'+heroBase.length+' active</span>' +
+      '<button type="button" class="cl3-add" onclick="customerForm()">+ Add Customer</button></div>' +
+    '<div class="cl3-tiles">' +
+      '<div class="cl3-tile t-total"><small>TOTAL</small><b>'+heroBase.length+'</b><span>customers</span></div>' +
+      '<div class="cl3-tile t-out"><small>OUTSTANDING</small><b>'+money(totalCredit())+'</b><span>'+dueCount+' due</span></div>' +
+      '<div class="cl3-tile t-bottles"><small>BOTTLES OUT</small><b>'+bottlesOutTotal()+'</b><span>'+dispTotal+' dispensers</span></div>' +
+    '</div>' +
     '<div class="cl2-search">'+icon('search')+'<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
     (custFilter.q?'<button type="button" class="cl2-clear" onclick="custFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
-    '<div class="cl2-sortrow"><span class="cl2-showing">Showing '+list.length+' of '+dayBase.length+' customers \u00b7 Advance '+moneyShort(totalAdvance())+'</span>' +
-    '<button type="button" class="cl2-ledger-link" onclick="go(\'customersList\')">Customers List \u203a</button></div>' +
     dateFilterBar() +
+    '<div class="cl3-sortrow"><span class="cl3-showing">'+list.length+' of '+dayBase.length+' \u00b7 Advance '+moneyShort(totalAdvance())+'</span>' +
+    '<button type="button" class="cl3-sortchip" onclick="go(\'customersList\')">Customers List \u203a</button></div>' +
     '<details class="more-fields"><summary>Filter</summary>' +
     '<div class="card" style="padding:10px 12px"><div class="bold">Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Sales '+money(sumBy(dfFilter(S.sales),function(x){return x.total;}))+
@@ -17639,12 +17688,13 @@ function customersHtml(){
     (S.settings.areas.length?'<div class="chips"><button class="chip'+(!custFilter.area?' active':'')+'" onclick="custFilter.area=\'\';render()">All Areas</button>'+
       S.settings.areas.map(function(a){return '<button class="chip'+(custFilter.area===a?' active':'')+'" onclick="custFilter.area=this.dataset.a;render()" data-a="'+esc(a)+'">'+esc(a)+'</button>';}).join('')+'</div>':'') +
     '</details>' +
-    (list.length? '<div class="cl2-list">'+list.map(customerRow).join('')+'</div>' :
+    (list.length? groupsHtml :
       (dayBase.length
         ? '<div class="empty"><div class="big">No old customer matches</div>' +
           (custFilter.q?'<button class="btn magenta" style="margin-top:14px" onclick="quickCustomerFromQuery(custFilter.q)">+ Add \u201c'+esc(custFilter.q)+'\u201d as New Customer</button>':'') +
           '<button class="btn ghost" style="margin-top:14px" onclick="custFilter.day=\'all\';custFilter.area=\'\';custFilter.q=\'\';render()">Show All Customers</button></div>'
-        : '<div class="empty"><div class="big">No customers yet</div><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>')) + '</div>';
+        : '<div class="empty"><div class="big">No customers yet</div><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>')) +
+    '</div>';
 }
 /* Big Rate | Bottles with customer | Dispenser with customer — on every
    customer card and in the customer detail header. */
@@ -17661,16 +17711,30 @@ function custKeyStats(c, st){
    (phone, balance, Call, WhatsApp, Edit, Archive, Delete...) lives in
    the Full Detail screen only. */
 function customerRow(c){
+  /* 21dec6-customers-xs: patli row, Sell/Skip/Take Money choti line. */
   var st=customerStats(c), pay=qcPayMode(c), credit=num(c.balance);
-  return '<div class="cl2-card">' +
-    custCardHeadHtml(c,pay) +
-    custTilesHtml(c,st.dispensersOut.length,credit,c.couponsRemaining||0,
-      st.lastDelivery?fmtDate(st.lastDelivery):'No delivery yet') +
-    '<div class="cl2-actions3">' +
-      '<button type="button" class="cl2-btn ledger" onclick="saleForm(\''+c.id+'\')">Sell '+(c.usualQty||1)+
-        '<small>'+money(qcTotals(c,c.usualQty||1).total)+(dueOf(c)>0?' + due '+money(dueOf(c)):'')+(advanceOf(c)>0?' \u00b7 Advance '+money(advanceOf(c)):'')+'</small></button>' +
-      '<button type="button" class="cl2-btn skipb" onclick="skipForm(\''+c.id+'\')">Skip</button>' +
-      '<button type="button" class="cl2-btn collectb" onclick="collectionForm(\''+c.id+'\')">'+(dueOf(c)>0?'Take '+moneyShort(dueOf(c)):advanceOf(c)>0?'Add Advance':'Take Money')+'</button>' +
+  var kind, amt, label;
+  if(credit>0){ kind='credit'; amt=money(credit); label='CREDIT'; }
+  else if(credit<0){ kind='advance'; amt=money(-credit); label='ADVANCE'; }
+  else if(pay==='Coupon'){ kind='coupon'; amt=(c.couponsRemaining||0)+' left'; label='COUPON'; }
+  else { kind='cash'; amt='AED 0'; label='CASH'; }
+  var sub=moneyShort(c.rate)+' \u00b7 B'+(c.bottlesHeld||0)+' \u00b7 D'+st.dispensersOut.length+
+    (credit<0?' \u00b7 Adv '+moneyShort(-credit).replace(/^AED\s*/,'')
+      :((c.couponsRemaining||0)||pay==='Coupon'?' \u00b7 Coupons '+(c.couponsRemaining||0):''))+
+    (st.lastDelivery?' \u00b7 '+fmtDate(st.lastDelivery):'');
+  var initial=String(c.name||'?').trim().charAt(0).toUpperCase()||'?';
+  return '<div class="cl3-item '+kind+'">' +
+    '<button type="button" class="cl3-row '+kind+'" onclick="customerDetail(\''+c.id+'\')" ' +
+      'aria-label="Open '+esc(c.name)+', '+label.toLowerCase()+' '+esc(amt)+'">' +
+      '<span class="cl3-ava" aria-hidden="true">'+esc(initial)+'</span>' +
+      '<span class="cl3-main"><span class="cl3-name">'+esc(c.name)+'</span>' +
+      '<span class="cl3-sub">'+esc(sub)+'</span></span>' +
+      '<span class="cl3-amt"><b>'+esc(amt)+'</b><small>'+label+'</small></span>' +
+      '<span class="cl3-chev" aria-hidden="true">\u203a</span></button>' +
+    '<div class="cl3-actrow">' +
+      '<button type="button" class="cl3-act sell" onclick="saleForm(\''+c.id+'\')">Sell '+(c.usualQty||1)+' \u00b7 '+moneyShort(qcTotals(c,c.usualQty||1).total).replace(/^AED\s*/,'')+'</button>' +
+      '<button type="button" class="cl3-act skip" onclick="skipForm(\''+c.id+'\')">Skip</button>' +
+      '<button type="button" class="cl3-act take" onclick="collectionForm(\''+c.id+'\')">'+(dueOf(c)>0?'Take '+moneyShort(dueOf(c)):advanceOf(c)>0?'Add Advance':'Take Money')+'</button>' +
     '</div></div>';
 }
 /* ================= customers list (separate option) =================
