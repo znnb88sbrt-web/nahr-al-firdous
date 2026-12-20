@@ -12563,7 +12563,7 @@ function ggReportData(from,to){
       agg[key]={id:id||'',cust:c,name:c?c.name:'Walk-in Customer',area:c?(c.area||''):'',
         del:0,empty:0,cashComp:0,cashPaid:0,otherPaid:0,advance:0,couponVal:0,couponUsed:0,
         credit:0,delCash:0,delCoupon:0,delCredit:0,emptyCash:0,emptyCoupon:0,emptyCredit:0,
-        rateQty:0,rateSum:0,saleIds:[],cashIds:[],couponIds:[],creditIds:[]};
+        rateQty:0,rateSum:0,focBottles:0,focEmpty:0,focIds:[],saleIds:[],cashIds:[],couponIds:[],creditIds:[]};
       order.push(agg[key]);
     }
     return agg[key];
@@ -12578,6 +12578,7 @@ function ggReportData(from,to){
     a.emptyCash+=empty*p.cashComp/denom; a.emptyCoupon+=empty*p.coupon/denom; a.emptyCredit+=empty*p.credit/denom;
     a.rateQty+=qty; a.rateSum+=num(s.rate)*qty;
     a.saleIds.push(s.id);
+    if(s.payMode==='FOC'){ a.focBottles+=qty; a.focEmpty+=empty; a.focIds.push(s.id); }
     if(p.cashComp>0.005) a.cashIds.push(s.id);
     if(num(s.couponUsed)>0) a.couponIds.push(s.id);
     if(p.credit>0.005) a.creditIds.push(s.id);
@@ -12587,7 +12588,7 @@ function ggReportData(from,to){
       var s=(S.sales||[]).find(function(x){return x.id===id;});
       if(!s) return null;
       return {kind:'sale',id:id,label:'Bill #'+s.no+' · '+fmtDate(s.date),
-        sub:s.qty+' bottles · '+money(s.total)+' · '+(s.payMode||'Cash')+
+        sub:s.qty+' bottles · Empty '+num(s.emptyReturned)+' · '+(s.payMode==='FOC'?'FREE · AED 0 · FOC':money(s.total)+' · '+(s.payMode||'Cash'))+
           (num(s.couponUsed)>0?' · '+s.couponUsed+' coupons used':'')+
           (num(s.balanceDue)>0.005?' · Credit '+money(s.balanceDue):'')+
           (num(s.advanceUsed)>0.005?' · Advance used '+money(s.advanceUsed):'')};
@@ -12599,6 +12600,10 @@ function ggReportData(from,to){
     .sort(function(x,y){return y.couponVal-x.couponVal;});
   var creditRows=order.filter(function(a){return a.credit>0.005;})
     .sort(function(x,y){return y.credit-x.credit;});
+  /* FOC (20dec3-foc-closing): Cash/Coupon/Credit ki tarah alag
+     customer-wise section, AED 0 — total sale/cash me nahi jata. */
+  var focRows=order.filter(function(a){return a.focBottles>0;})
+    .sort(function(x,y){return y.focBottles-x.focBottles;});
   /* --- small bottles: separate account --- */
   var smallMap={}, smallOrder=[];
   inP(S.smallSales).forEach(function(x){
@@ -12691,7 +12696,7 @@ function ggReportData(from,to){
   var moneyInTotal=sumBy(moneyIn,function(x){return x.amount;});
   var moneyOutTotal=sumBy(moneyOut,function(x){return x.amount;});
   return {st:st,from:from,to:to,agg:order,cashRows:cashRows,couponRows:couponRows,
-    creditRows:creditRows,smallRows:smallOrder,expenseRows:expOrder,
+    creditRows:creditRows,focRows:focRows,smallRows:smallOrder,expenseRows:expOrder,
     supplierRows:supplierRows,oldCreditRows:oldCreditRows,couponSoldRows:csOrder,
     saleEntries:saleEntries,
     stock:{start:startStock,loaded:loaded,available:startStock+loaded,
@@ -12770,7 +12775,24 @@ function ggDailyPages(d,word){
     ['TOTAL — '+d.creditRows.length+' Customers','',ggQty(crDel),ggQty(crEmpty),
       ggN(crDel>0?st.creditBottle/crDel:0),ggN(crPrev),ggN(st.creditBottle),'AED '+ggN(crNow)],
     d.creditRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.creditIds)};}));
-  var sec04=ggSec('04','Small Bottles Sold','Separate Account — Not in Total / Cash',
+  var focDel=sumBy(d.focRows,function(a){return a.focBottles;});
+  var focEmpty=sumBy(d.focRows,function(a){return a.focEmpty;});
+  var secFoc=ggSec('04','FOC Bottles — Free of Charge '+T,
+    d.focRows.length+' customer'+(d.focRows.length===1?'':'s')+' · free · no cash',
+    focDel+' bottles','AED 0 · FREE',
+    ['Customer Name','Area','Date / Bill','Bottles','Empty Ret.','Amount'],
+    [1.9,1.1,1.5,0.85,0.95,0.95],
+    ['left','left','left','right','right','right'],
+    d.focRows.length?d.focRows.map(function(a){
+      var bills=a.focIds.map(function(id){
+        var r=(S.sales||[]).find(function(y){return y.id===id;});
+        return r?fmtDate(r.date)+' #'+r.no:'';
+      }).filter(Boolean).join(', ');
+      return [a.name,a.area||'—',bills,ggQty(a.focBottles),ggQty(a.focEmpty),'FREE · 0.00'];
+    }):[ggEmptyRow(6,'No FOC bottles')],
+    ['TOTAL FOC — '+d.focRows.length+' Customers','','',ggQty(focDel),ggQty(focEmpty),'AED 0.00'],
+    d.focRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.focIds)};}));
+  var sec04=ggSec('05','Small Bottles Sold','Separate Account — Not in Total / Cash',
     ggM(d.smallAmount),'',
     ['Size / Product','Qty Sold','Rate','Amount'],[2.2,1,0.9,1.1],
     ['left','right','right','right'],
@@ -12786,11 +12808,11 @@ function ggDailyPages(d,word){
           (r.name?' · '+r.name:'')}:null;
     }).filter(Boolean)};}));
   var supplierBalance=sumBy(d.supplierRows,function(a){return a.before+a.newBill-a.paid;});
-  var sec05={type:'stock',no:'05',title:'Bottles — Loading & Stock',
+  var sec05={type:'stock',no:'06',title:'Bottles — Loading & Stock',
     sub:'Opening + Loaded - Delivered = Full Left',
     right:d.stock.fullLeft+' FULL LEFT',rightSub:d.stock.emptyBack+' empty back',
     stock:d.stock};
-  var sec06=ggSec('06','Expenses — Money Spent','Paid '+lower,
+  var sec06=ggSec('07','Expenses — Money Spent','Paid '+lower,
     ggM(st.expensesTotal),'',
     ['Expense','Method','Amount'],[2.6,1.2,1.1],['left','right','right'],
     d.expenseRows.length?d.expenseRows.map(function(e){
@@ -12805,7 +12827,7 @@ function ggDailyPages(d,word){
   var supBefore=sumBy(d.supplierRows,function(a){return a.before;});
   var supNew=sumBy(d.supplierRows,function(a){return a.newBill;});
   var supPaid=sumBy(d.supplierRows,function(a){return a.paid;});
-  var sec07=ggSec('07','Supplier — Money We Owe','Opening + New Bills - Paid = Balance',
+  var sec07=ggSec('08','Supplier — Money We Owe','Opening + New Bills - Paid = Balance',
     ggM(supplierBalance),'still owed',
     ['Supplier','Before','New Bill','Paid','Balance'],[2.2,1,1,1,1.1],
     ['left','right','right','right','right'],
@@ -12844,7 +12866,7 @@ function ggDailyPages(d,word){
     return [a.name,ggN(owed),'+'+ggN(a.collectedCash),ggN(still)];
   });
   var ocCollected=sumBy(d.oldCreditRows,function(a){return a.collectedCash;});
-  var sec08=ggSec('08','Old Credit Collected '+T,'Customer-wise · cash received',
+  var sec08=ggSec('09','Old Credit Collected '+T,'Customer-wise · cash received',
     ggM(ocCollected),'',
     ['Customer','Owed Before','Collected','Still Owed'],[2.6,1.1,1.1,1.1],
     ['left','right','right','right'],
@@ -12858,7 +12880,7 @@ function ggDailyPages(d,word){
           (num(r.advanceReceived)>0.005?' · Advance received '+money(r.advanceReceived):'')}:null;
     }).filter(Boolean)};}));
   var csCoupons=sumBy(d.couponSoldRows,function(a){return a.coupons;});
-  var sec09=ggSec('09','Coupons Sold '+T,'Customer-wise · cash received',
+  var sec09=ggSec('10','Coupons Sold '+T,'Customer-wise · cash received',
     ggM(st.couponCashSale),'',
     ['Customer','Coupons','Rate','Received'],[2.6,1,0.9,1.1],
     ['left','right','right','right'],
@@ -12875,28 +12897,28 @@ function ggDailyPages(d,word){
         sub:r.paidQty+' paid'+(r.freeQty?' + '+r.freeQty+' free':'')+' @ '+money(r.rate)+
           ' · '+money(r.total)+' · '+(r.payMode||'Cash')}:null;
     }).filter(Boolean)};}));
-  var sec10=ggSec('10','Total Sales '+T,
+  var sec10=ggSec('11','Total Sales '+T,
     ggN(cashAmt)+' + '+ggN(st.couponUsedValue)+' + '+ggN(st.creditBottle)+' = '+ggN(st.statementTotalSaleValue),
     ggM(st.statementTotalSaleValue),'',
     ['Sales Type','Bottles','Amount'],[2.4,1,1.2],['left','right','right'],
     [['Cash Sales — Money received · '+ggPct(cashAmt,st.statementTotalSaleValue),ggQty(cashDel),ggN(cashAmt)],
      ['Coupons Used — No cash · '+ggPct(st.couponUsedValue,st.statementTotalSaleValue),ggQty(cpnDel),ggN(st.couponUsedValue)],
      ['Credit Sales — Pay later · '+ggPct(st.creditBottle,st.statementTotalSaleValue),ggQty(crDel),ggN(st.creditBottle)]]
-      .concat(st.focQty>0?[['FOC — Free of Charge · no cash',String(st.focQty),'0.00']]:[]),
+      .concat([['FOC Bottles — Free of Charge · no cash',String(st.focQty),'0.00']]),
     ['Total Sales',String(st.bottlesDelivered),'AED '+ggN(st.statementTotalSaleValue)],null);
-  var sec11=ggSec('11','Money In — Cash Received','Cash in hand calculation, part 1',
+  var sec11=ggSec('12','Money In — Cash Received','Cash in hand calculation, part 1',
     ggM(d.moneyInTotal),'',['Received From','Amount'],[3,1.2],['left','right'],
     d.moneyIn.map(function(x){return [x.label+' — '+x.sub,ggN(x.amount)];}),
     ['Total Money In','AED '+ggN(d.moneyInTotal)],null);
-  var sec12=ggSec('12','Money Out — Cash Paid','Cash in hand calculation, part 2',
+  var sec12=ggSec('13','Money Out — Cash Paid','Cash in hand calculation, part 2',
     ggM(d.moneyOutTotal),'',['Paid For','Amount'],[3,1.2],['left','right'],
     d.moneyOut.map(function(x){return [x.label+' — '+x.sub,ggN(x.amount)];}),
     ['Total Money Out','AED '+ggN(d.moneyOutTotal)],null);
-  var cashBlock={type:'cashblock',no:'13',title:'Cash in Hand Now',
+  var cashBlock={type:'cashblock',no:'14',title:'Cash in Hand Now',
     amount:st.statementCashInHand,
     sub:ggN(d.moneyInTotal)+' money in - '+ggN(d.moneyOutTotal)+' money out',
     check:'NOT COUNTED'};
-  var secCheck={type:'check',no:'13',title:'Cash Check — Final Reconciliation',
+  var secCheck={type:'check',no:'15',title:'Cash Check — Final Reconciliation',
     sub:'System cash vs counted cash',right:'NOT COUNTED',
     system:st.statementCashInHand,counted:null};
   return {
@@ -12908,7 +12930,7 @@ function ggDailyPages(d,word){
          {k:'5-Gallon Delivered',v:st.bottlesDelivered+' <small>bottles</small>',s:''},
          {k:'5-Gallon Average Rate',v:'<small>AED</small> '+ggN(st.averageRate),s:''},
          {k:'Cash in Hand (Page 3)',v:'<small>AED</small> '+ggN(st.statementCashInHand),s:''}],
-       blocks:[{cls:'gg-c2',widths:[0.38,0.62],cols:[[sec01,sec04],[sec02,sec03]]}]},
+       blocks:[{cls:'gg-c2',widths:[0.38,0.62],cols:[[sec01,secFoc,sec04],[sec02,sec03]]}]},
       {label:'Page 2 — Loading, Expenses & Supplier',
        kpis:[
          {k:'Full Bottles Left',v:d.stock.fullLeft+' <small>of '+d.stock.available+' '+' '+lower+'</small>',s:st.bottlesDelivered+' delivered'},
@@ -13673,6 +13695,16 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines,separateCustomers){
           ' = Now '+money(a.now);
       }))
     : ['Credit Customers: none'];
+  var waFocLines=(d.focRows&&d.focRows.length)
+    ? ['FOC Customers ('+d.focRows.length+') — Free of Charge:'].concat(d.focRows.map(function(a){
+        var bills=a.focIds.map(function(id){
+          var r=(S.sales||[]).find(function(y){return y.id===id;});
+          return r?fmtDate(r.date)+' #'+r.no:'';
+        }).filter(Boolean).join(', ');
+        return '- '+a.name+(a.area?' ('+a.area+')':'')+': '+ggQty(a.focBottles)+
+          ' bottles · Empty '+ggQty(a.focEmpty)+' · '+bills+' · FREE '+money(0);
+      })).concat(['Total FOC Bottles: '+st.focQty+' · '+money(0)])
+    : ['FOC Customers: none'];
   var waSeparateLines=[];
   if(separateCustomers){
     waSeparateLines.push(d.cashRows.length?'Cash Customers ('+d.cashRows.length+') — Paid:':'Cash Customers: none');
@@ -13695,9 +13727,10 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines,separateCustomers){
     'Cash Sales: '+money(st.saleCashPart),
     'Coupons Used: '+st.couponUsedCount+' · '+money(st.couponUsedValue),
     'Credit Sales: '+money(st.creditBottle)]
-    .concat(st.focQty>0?['FOC Bottles (Free): '+st.focQty+' · '+money(0)]:[])
+    .concat(['FOC Bottles (Free): '+st.focQty+' · '+money(0)])
     .concat(waSeparateLines)
     .concat(waCreditLines)
+    .concat(waFocLines)
     .concat([
     'Small Bottles (Separate): '+d.smallQty+' · '+money(d.smallAmount),
     'Expenses: '+money(st.expensesTotal),
