@@ -16831,6 +16831,110 @@ function deliveredListHtml(list){
     return '<div class="empty"><div class="big">No match found</div>Try another name, bill number, area or phone.</div>';
   return '<div class="empty"><div class="big">No delivered orders</div>No bills in this period.</div>';
 }
+/* 21dec11-delivered-pdf: Delivered Orders + Collections sheet ke
+   top par PDF + WhatsApp. Dono selected period AUR search follow
+   karte hain — jo list screen par hai wahi PDF/WhatsApp me hai,
+   exact amount/rate/bottles, koi round/average nahi. */
+function sheetPeriodLabel(period,range){
+  var t=todayStr(), from=t, to=t;
+  if(period==='week') from=addDays(t,-6);
+  else if(period==='month') from=t.slice(0,7)+'-01';
+  else if(period==='year') from=t.slice(0,4)+'-01-01';
+  else if(period==='range'){ from=(range&&range.from)||t; to=(range&&range.to)||t;
+    if(from>to){ var tmpP=from; from=to; to=tmpP; } }
+  else if(period==='all') return 'All Time';
+  if(from===to) return deliveredPeriodLabel(period)+' · '+fmtDate(from);
+  return deliveredPeriodLabel(period)+' · '+fmtDate(from)+' to '+fmtDate(to);
+}
+function topPdfWaHtml(pdfFn,waHref,waId,label){
+  return '<div class="gg-actions" style="margin:6px 0 10px">' +
+    '<button type="button" class="btn gg-pdf" style="min-height:44px" onclick="'+pdfFn+'" ' +
+    'aria-label="'+label+' PDF">'+icon('pdf')+'PDF</button>' +
+    '<a class="btn wa" id="'+waId+'" style="min-height:44px" target="_blank" rel="noopener" ' +
+    'href="'+esc(waHref)+'" aria-label="'+label+' on WhatsApp">'+icon('whatsapp')+'WhatsApp</a></div>';
+}
+function deliveredPdfList(){ return deliveredFiltered(deliveredOrdersSales(deliveredPeriod)); }
+function deliveredOrdersPdf(mode){
+  var list=deliveredPdfList();
+  var label=sheetPeriodLabel(deliveredPeriod,deliveredRange);
+  var q=String(deliveredSearch||'').trim();
+  var bottles=sumBy(list,function(x){return num(x.qty);});
+  var empty=sumBy(list,function(x){return num(x.emptyReturned);});
+  var total=sumBy(list,function(x){return num(x.total);});
+  var due=sumBy(list,function(x){return Math.max(0,num(x.balanceDue));});
+  deliverPdf({title:'Delivered Orders',subtitle:label+(q?' · Search: '+q:''),
+    meta:[['Period',label]].concat(q?[['Search',q]]:[]).concat([
+          ['Bills',String(list.length)],['Bottles Delivered',exactQty(bottles)],
+          ['Empty Back',exactQty(empty)],['Total Amount',money(total)]]),
+    head:['Date','Bill','Customer','Area','Full','Empty','Rate','Total','Status'],
+    widths:[1.05,0.65,2,1,0.65,0.7,0.95,1.05,1.55],
+    align:['left','right','left','left','right','right','right','right','left'],
+    rows:pdfRowsOrEmpty(list.map(function(x){ var c=custById(x.customerId);
+      return [fmtDate(x.date),'#'+x.no,c?c.name:'Customer',c&&c.area?c.area:'-',
+        exactQty(x.qty),exactQty(x.emptyReturned),
+        x.payMode==='FOC'?'FOC':rateMoney(x.rate),money(x.total),
+        bill6Status(x).label.replace(/^[★✓◐!]\s*/,'')]; }),9,'No delivered orders in this period'),
+    totals:[['Bills',String(list.length)],['Bottles Delivered',exactQty(bottles)],
+            ['Empty Back',exactQty(empty)],['Total Amount',money(total)],
+            ['Balance Due on These Bills',money(due)]]},
+    'NahrAlFirdous-DeliveredOrders-'+todayStr()+'.pdf',mode);
+}
+function deliveredOrdersWhatsAppHref(){
+  var list=deliveredPdfList();
+  var label=sheetPeriodLabel(deliveredPeriod,deliveredRange);
+  var q=String(deliveredSearch||'').trim();
+  var lines=['*'+S.settings.business+' — Delivered Orders*',label+(q?' · Search: '+q:''),'',
+    'Bills: '+list.length,
+    'Bottles Delivered: '+exactQty(sumBy(list,function(x){return num(x.qty);})),
+    'Empty Back: '+exactQty(sumBy(list,function(x){return num(x.emptyReturned);})),
+    'Total Amount: '+money(sumBy(list,function(x){return num(x.total);}))];
+  if(list.length){
+    lines.push('');
+    list.slice(0,30).forEach(function(x){ var c=custById(x.customerId);
+      lines.push(fmtDate(x.date)+' · Bill #'+x.no+' · '+(c?c.name:'Customer')+
+        ' · Full '+exactQty(x.qty)+' · Empty '+exactQty(x.emptyReturned)+
+        ' · '+(x.payMode==='FOC'?'FOC FREE':rateMoney(x.rate))+' · '+money(x.total)+
+        ' · '+bill6Status(x).label.replace(/^[★✓◐!]\s*/,''));
+    });
+    if(list.length>30) lines.push('… and '+(list.length-30)+' more. Full list is in the PDF.');
+  }else lines.push('','No delivered orders in this period.');
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
+function collectionsPdfList(){ return collectionsFiltered(collectionsList(collectionsPeriod)); }
+function collectionsSheetPdf(mode){
+  var list=collectionsPdfList();
+  var label=sheetPeriodLabel(collectionsPeriod,collectionsRange);
+  var q=String(collectionsSearch||'').trim();
+  var total=sumBy(list,function(x){return num(x.amount);});
+  deliverPdf({title:'Collections',subtitle:label+(q?' · Search: '+q:''),
+    meta:[['Period',label]].concat(q?[['Search',q]]:[]).concat([
+          ['Entries',String(list.length)],['Total Collected',money(total)]]),
+    head:['Date','Customer','Area','Method','Amount'],
+    widths:[1.1,2.4,1.2,1.3,1.3],
+    align:['left','left','left','left','right'],
+    rows:pdfRowsOrEmpty(list.map(function(x){ var c=custById(x.customerId);
+      return [fmtDate(x.date),c?c.name:'Customer',c&&c.area?c.area:'-',
+        x.mode||'Cash',money(x.amount)]; }),5,'No collections in this period'),
+    totals:[['Entries',String(list.length)],['Total Collected',money(total)]]},
+    'NahrAlFirdous-Collections-'+todayStr()+'.pdf',mode);
+}
+function collectionsWhatsAppHref(){
+  var list=collectionsPdfList();
+  var label=sheetPeriodLabel(collectionsPeriod,collectionsRange);
+  var q=String(collectionsSearch||'').trim();
+  var lines=['*'+S.settings.business+' — Collections*',label+(q?' · Search: '+q:''),'',
+    'Entries: '+list.length,
+    'Total Collected: '+money(sumBy(list,function(x){return num(x.amount);}))];
+  if(list.length){
+    lines.push('');
+    list.slice(0,30).forEach(function(x){ var c=custById(x.customerId);
+      lines.push(fmtDate(x.date)+' · '+(c?c.name:'Customer')+
+        (c&&c.area?' · '+c.area:'')+' · '+(x.mode||'Cash')+' · '+money(x.amount));
+    });
+    if(list.length>30) lines.push('… and '+(list.length-30)+' more. Full list is in the PDF.');
+  }else lines.push('','No collections in this period.');
+  return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
+}
 function deliveredSearchLive(v){
   deliveredSearch=v;
   var list=deliveredFiltered(deliveredOrdersSales(deliveredPeriod));
@@ -16842,6 +16946,8 @@ function deliveredSearchLive(v){
   if(sumBox) sumBox.innerHTML=deliveredSummaryHtml(list);
   if(box) box.innerHTML=deliveredListHtml(list);
   if(clr) clr.style.display=String(v||'').trim()?'':'none';
+  var dwa=document.getElementById('delivered-wa');
+  if(dwa) dwa.href=deliveredOrdersWhatsAppHref();
 }
 function clearDeliveredSearch(){
   var inp=document.getElementById('delivered-search');
@@ -17026,6 +17132,7 @@ function showCollectionsSheet(period,resetSearch){
         '" onchange="collectionsRange.to=this.value;showCollectionsSheet(\'range\')" /></label></div></div>'
       : '');
   openSheet('<h2>Collections</h2>' +
+    topPdfWaHtml("collectionsSheetPdf('download')",collectionsWhatsAppHref(),'collections-wa','Collections') +
     '<div class="db-delivered-sum one" id="collections-summary-box">'+collectionsSummaryHtml(list)+'</div>' +
     '<div class="searchbar delivered-search"><input id="collections-search" type="search" ' +
       'aria-label="Search collections" placeholder="Search customer, area, phone" ' +
@@ -17045,6 +17152,8 @@ function collectionsSearchLive(v){
   if(sumBox) sumBox.innerHTML=collectionsSummaryHtml(list);
   if(box) box.innerHTML=collectionsListHtml(list);
   if(clr) clr.style.display=String(v||'').trim()?'':'none';
+  var cwa=document.getElementById('collections-wa');
+  if(cwa) cwa.href=collectionsWhatsAppHref();
 }
 function clearCollectionsSearch(){
   var inp=document.getElementById('collections-search');
@@ -17340,6 +17449,7 @@ function showDeliveredOrders(period,resetSearch){
         '" onchange="deliveredRange.to=this.value;showDeliveredOrders(\'range\')" /></label></div></div>'
       : '');
   openSheet('<h2>Delivered Orders</h2>' +
+    topPdfWaHtml("deliveredOrdersPdf('download')",deliveredOrdersWhatsAppHref(),'delivered-wa','Delivered Orders') +
     '<div class="db-delivered-sum" id="delivered-summary-box">'+deliveredSummaryHtml(list)+'</div>' +
     '<div class="sub" id="delivered-summary">'+esc(deliveredSummaryText(list))+'</div>' +
     '<div class="searchbar delivered-search"><input id="delivered-search" type="search" ' +
