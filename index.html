@@ -10088,7 +10088,7 @@ function hashPw(p){ var h=5381; for(var i=0;i<p.length;i++){ h=((h<<5)+h+p.charC
 function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function num(x){ var n = parseFloat(x); return isNaN(n)?0:n; }
 function money(x){ return 'AED ' + num(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-function moneyShort(x){ var n=num(x); return 'AED ' + (Math.abs(n)>=1000 ? n.toLocaleString('en-US',{maximumFractionDigits:0}) : n.toFixed(2).replace(/\.00$/,'')); }
+function moneyShort(x){ return money(x); } /* 21dec9-exact-graph: amount exact, no round */
 function custById(id){ return S.customers.find(function(c){return c.id===id;}); }
 function waNumber(phone){
   var d = String(phone||'').replace(/\D/g,'');
@@ -22963,9 +22963,9 @@ function reportTrendSvg(trend){
     }).join('') +
     pts.map(function(p){
       if(!(max>0&&p.bucket.total>=max*0.4)) return '';
-      var lx=Math.min(300,Math.max(20,p.x));
+      var lx=Math.min(286,Math.max(34,p.x));
       return '<text class="bar-val" x="'+lx.toFixed(1)+'" y="'+Math.max(11,p.y-13).toFixed(1)+
-        '" text-anchor="middle">'+esc(Math.round(p.bucket.total).toLocaleString('en-US'))+'</text>'+
+        '" text-anchor="middle">'+esc(num(p.bucket.total).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</text>'+
         '<text class="bar-val-aed" x="'+lx.toFixed(1)+'" y="'+Math.max(19,p.y-5).toFixed(1)+
         '" text-anchor="middle">AED</text>';
     }).join('') +
