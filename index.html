@@ -2997,6 +2997,14 @@ html[data-theme="dark"] .db-cashcard .cs-vals .v.cash{color:#4CC46A}
 html[data-theme="dark"] .db-delivered-sum .c{background:#10251E}
 html[data-theme="dark"] .db-delivered-sum .c.gold{background:#2A2110}
 html[data-theme="dark"] .db-delivered-sum .v{color:#EAF7EF}
+/* 20dec10-collections-like-delivered: ek summary, chote bill-style cards */
+.db-delivered-sum.one{grid-template-columns:1fr}
+.db-delivered-sum.one .c{display:flex;align-items:center;gap:10px}
+.db-delivered-sum.one .c .grow{flex:1;min-width:0}
+.db-delivered-sum.one .v{font-size:22px}
+.coll-actions{padding:6px 8px!important;gap:5px}
+.coll-actions .btn{min-height:32px!important;font-size:11.5px!important;padding:4px 3px!important}
+.bill6-band.advance{background:linear-gradient(90deg,#C9931B,#9A6B0F)}
 /* 20dec8-more-reports: Dashboard More Reports / History card +
    andar period chips, search aur 3D icon tiles grid. */
 .db-morereports{width:100%;margin:2px 0 10px;border-radius:18px;
@@ -16402,7 +16410,7 @@ function clearDeliveredSearch(){
   if(inp){ inp.value=''; inp.focus(); }
   deliveredSearchLive('');
 }
-/* 20dec9-collections-card: Collections history sheet — Delivered
+/* 20dec10-collections-like-delivered: Collections history sheet — Delivered
    Orders jaisi: period chips + customer search, exact entries
    (wahi moneyTakenEntryHtml: Receipt PDF / WhatsApp / Delete).
    Collection ka Edit app me pehle se nahi hai, is liye naya
@@ -16438,18 +16446,52 @@ function collectionsFiltered(list){
   });
 }
 function collectionsSummaryHtml(list){
-  var t=todayStr();
-  var todayTotal=sumBy((S.collections||[]).filter(function(x){return x.date===t;}),
-    function(x){return num(x.amount);});
   var periodTotal=sumBy(list,function(x){return num(x.amount);});
   var lbl=deliveredPeriodLabel(collectionsPeriod);
-  return '<div class="c"><span class="k">Today Collection</span>' +
-      '<span class="v">'+money(todayTotal)+'</span><span class="s">'+fmtDate(t)+'</span></div>' +
-    '<div class="c gold"><span class="k">'+lbl+' Collection</span>' +
-      '<span class="v">'+money(periodTotal)+'</span><span class="s">'+list.length+' entr'+(list.length===1?'y':'ies')+'</span></div>';
+  var sub=list.length+' entr'+(list.length===1?'y':'ies')+
+    (collectionsPeriod==='today'?' \u00b7 '+fmtDate(todayStr()):'');
+  return '<div class="c"><span class="grow"><span class="k">'+lbl+' Collection</span>' +
+      '<span class="s">'+sub+'</span></span>' +
+      '<span class="v">'+money(periodTotal)+'</span></div>';
+}
+/* 20dec10-collections-like-delivered: Delivered Orders bill-card
+   style chota card, bottom status band, actions ek choti line
+   mein (Receipt / Share / WhatsApp / Delete wahi purane),
+   bare More box nahi. Exact entry, koi hisaab change nahi.
+   Collection Edit app me pehle se nahi hai. */
+function collectionCardHtml(x){
+  var c=custById(x.customerId);
+  var name=c?c.name:'Customer';
+  var meta=[c&&c.area?c.area:'',c&&c.phone?c.phone:''].filter(function(v){return v;}).join(' \u00b7 ');
+  var duePart=Math.max(0,Math.round(((x.amount||0)-(x.advanceReceived||0))*100)/100);
+  var adv=(x.advanceReceived||0)>0.005;
+  var bandCls=adv?'advance':'paid';
+  var band=adv
+    ? (duePart>0.005?'\u25d0 COLLECTED + ADVANCE \u00b7 Advance now '+money(c?advanceOf(c):x.advanceReceived)
+                     :'\u2605 ADVANCE RECEIVED \u00b7 Advance now '+money(c?advanceOf(c):x.advanceReceived))
+    : '\u2713 COLLECTED'+(c?' \u00b7 '+balanceText(c):'');
+  var detail='Money Taken \u00b7 '+fmtDate(x.date)+' \u00b7 '+esc(x.mode||'Cash')+
+    (x.chequeNo?' \u00b7 Cheque '+esc(x.chequeNo):'')+(x.chequeDate?' \u00b7 '+fmtDate(x.chequeDate):'')+
+    (x.bank?' \u00b7 '+esc(x.bank):'')+(x.notes?' \u00b7 '+esc(x.notes):'');
+  var split=adv?('<div class="bill6-fe">'+(duePart>0.005
+      ?'<span class="fe-full">Due cleared <b>'+money(duePart)+'</b></span> &nbsp;\u00b7&nbsp; ':'')+
+      '<span class="fe-empty">Advance <b>'+money(x.advanceReceived)+'</b></span></div>'):'';
+  return '<div class="bill6"><div class="bill6-main"><div style="min-width:0">' +
+    '<div class="t">'+esc(name)+'</div>' +
+    (meta?'<div class="m">'+esc(meta)+'</div>':'') +
+    '<div class="m">'+detail+'</div>'+split+'</div>' +
+    '<div class="bill6-amt"><div class="k">RECEIVED</div><div class="v">'+money(x.amount)+'</div></div></div>' +
+    '<div class="bill6-band '+bandCls+'"><span class="st">'+esc(band)+'</span></div>' +
+    '<div class="bill6-actions coll-actions">' +
+    '<button class="btn magenta pdf" onclick="collectionPdf(\''+x.id+'\',\'download\')">'+icon('pdf')+'Receipt</button>' +
+    '<button class="btn blue pdf" onclick="collectionPdf(\''+x.id+'\',\'share\')">'+icon('pdf')+'Share PDF</button>' +
+    (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,collectionText(x))+'">WhatsApp</a>':'') +
+    '<button class="btn danger cp-del" onclick="deleteRecord(\'collection\',\''+x.id+'\')" ' +
+    'aria-label="Delete money entry of '+esc(name)+', '+money(x.amount)+'">'+icon('trash')+'Delete</button>' +
+    '</div></div>';
 }
 function collectionsListHtml(list){
-  if(list.length) return list.map(moneyTakenEntryHtml).join('');
+  if(list.length) return list.map(collectionCardHtml).join('');
   if(String(collectionsSearch||'').trim())
     return '<div class="empty"><div class="big">No match found</div>Try another customer name, area or phone.</div>';
   return '<div class="empty"><div class="big">No collections</div>No money taken in this period.</div>';
@@ -16463,7 +16505,7 @@ function showCollectionsSheet(period,resetSearch){
       '" onclick="showCollectionsSheet(\''+c[0]+'\')">'+c[1]+'</button>';
   }).join('');
   openSheet('<h2>Collections</h2>' +
-    '<div class="db-delivered-sum" id="collections-summary-box">'+collectionsSummaryHtml(list)+'</div>' +
+    '<div class="db-delivered-sum one" id="collections-summary-box">'+collectionsSummaryHtml(list)+'</div>' +
     '<div class="searchbar delivered-search"><input id="collections-search" type="search" ' +
       'aria-label="Search collections" placeholder="Search customer, area, phone" ' +
       'autocomplete="off" value="'+esc(collectionsSearch)+'" oninput="collectionsSearchLive(this.value)" />' +
