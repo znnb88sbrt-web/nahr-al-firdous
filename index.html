@@ -7919,6 +7919,9 @@ html[data-theme="dark"] .dgrp-cond.ret{background:#16283F;color:#8FC1F5}
 html[data-theme="dark"] .bill6{background:#122B23;border-color:#24503F}
 html[data-theme="dark"] .bill6-main .t,html[data-theme="dark"] .bill6-amt .v{color:#EAF4EE}
 html[data-theme="dark"] .bill6-actions{background:#0E2A26}
+/* 20dec5-delivered-search */
+.delivered-search{margin-bottom:8px}
+.delivered-search .delivered-clear{flex:none;width:48px;min-height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:18px;font-weight:800;cursor:pointer}
 /* Coupon Design 1 - Bottom Band: LEFT zyada hara, kam narangi, khatam laal */
 .cbook-band{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 12px;color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.02em}
 .cbook-band.ok{background:linear-gradient(90deg,#1E9E4A,#157A38)}
@@ -15954,7 +15957,7 @@ function dashboardHtml(){
       var todayList=deliveredOrdersSales('today');
       var tb=sumBy(todayList,function(x){return num(x.qty);});
       var tt=sumBy(todayList,function(x){return num(x.total);});
-      return '<button type="button" class="db-cs-link wide db-delivered" onclick="showDeliveredOrders(\'today\')" ' +
+      return '<button type="button" class="db-cs-link wide db-delivered" onclick="showDeliveredOrders(\'today\',true)" ' +
         'aria-label="Delivered Orders today, '+todayList.length+' bills, '+tb+' bottles, '+money(tt)+'. Tap to see and edit bills">' +
         '<span class="qa-ic ic amber">'+home3dIcon('truck',36)+'</span>' +
         '<span style="flex:1;min-width:0"><span class="mt">Delivered Orders</span>' +
@@ -16079,6 +16082,7 @@ function saleRow(s){
    tap par wahi exact bill entries, wahi Design 6 card/status
    band/Edit. Period chips se purani entries bhi milti hain. */
 var deliveredPeriod='today';
+var deliveredSearch='';
 function deliveredOrdersSales(period){
   var t=todayStr(), from=t, to=t;
   if(period==='week') from=addDays(t,-6);
@@ -16087,21 +16091,68 @@ function deliveredOrdersSales(period){
   return visibleSales().filter(function(x){return inRange(x.date||'',from,to);})
     .sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.no||0)-(a.no||0); });
 }
-function showDeliveredOrders(period){
-  if(period) deliveredPeriod=period;
-  var list=deliveredOrdersSales(deliveredPeriod);
+/* 20dec5-delivered-search: sirf filter hai — exact entries,
+   rate, bottles, totals kuch change nahi hota. */
+function deliveredFiltered(list){
+  var q=String(deliveredSearch||'').trim().toLowerCase();
+  if(!q) return list;
+  var tokens=q.split(/\s+/);
+  return list.filter(function(x){
+    var c=custById(x.customerId)||{};
+    var hay=[c.name||'',c.area||'',c.phone||'',String(x.no||''),
+      '#'+(x.no||''),'bill '+(x.no||''),x.date||'',fmtDate(x.date)].join(' ').toLowerCase();
+    var digits=hay.replace(/[^0-9]/g,'');
+    return tokens.every(function(tok){
+      if(hay.indexOf(tok)>-1) return true;
+      var d=tok.replace(/[^0-9]/g,'');
+      return d.length>=3 && digits.indexOf(d)>-1;
+    });
+  });
+}
+function deliveredSummaryText(list){
   var bottles=sumBy(list,function(x){return num(x.qty);});
   var total=sumBy(list,function(x){return num(x.total);});
+  return list.length+' bill'+(list.length===1?'':'s')+' · '+bottles+
+    ' bottles · '+money(total)+' · Tap ✎ Edit on a bill to change it';
+}
+function deliveredListHtml(list){
+  if(list.length) return list.map(function(s){return bill6Card(s);}).join('');
+  if(String(deliveredSearch||'').trim())
+    return '<div class="empty"><div class="big">No match found</div>Try another name, bill number, area or phone.</div>';
+  return '<div class="empty"><div class="big">No delivered orders</div>No bills in this period.</div>';
+}
+function deliveredSearchLive(v){
+  deliveredSearch=v;
+  var list=deliveredFiltered(deliveredOrdersSales(deliveredPeriod));
+  var sum=document.getElementById('delivered-summary');
+  var box=document.getElementById('delivered-list');
+  var clr=document.getElementById('delivered-clear');
+  if(sum) sum.textContent=deliveredSummaryText(list);
+  if(box) box.innerHTML=deliveredListHtml(list);
+  if(clr) clr.style.display=String(v||'').trim()?'':'none';
+}
+function clearDeliveredSearch(){
+  var inp=document.getElementById('delivered-search');
+  if(inp){ inp.value=''; inp.focus(); }
+  deliveredSearchLive('');
+}
+function showDeliveredOrders(period,resetSearch){
+  if(period) deliveredPeriod=period;
+  if(resetSearch) deliveredSearch='';
+  var list=deliveredFiltered(deliveredOrdersSales(deliveredPeriod));
   var chips=[['today','Today'],['week','Week'],['month','Month'],['all','All Time']].map(function(c){
     return '<button type="button" class="chip'+(deliveredPeriod===c[0]?' active':'')+
       '" onclick="showDeliveredOrders(\''+c[0]+'\')">'+c[1]+'</button>';
   }).join('');
   openSheet('<h2>Delivered Orders</h2>' +
-    '<div class="sub">'+list.length+' bill'+(list.length===1?'':'s')+' · '+bottles+
-      ' bottles · '+money(total)+' · Tap ✎ Edit on a bill to change it</div>' +
+    '<div class="sub" id="delivered-summary">'+esc(deliveredSummaryText(list))+'</div>' +
+    '<div class="searchbar delivered-search"><input id="delivered-search" type="search" ' +
+      'aria-label="Search delivered orders" placeholder="Search name, bill #, area, phone" ' +
+      'autocomplete="off" value="'+esc(deliveredSearch)+'" oninput="deliveredSearchLive(this.value)" />' +
+      '<button type="button" id="delivered-clear" class="delivered-clear" aria-label="Clear search" ' +
+      'style="display:'+(String(deliveredSearch||'').trim()?'':'none')+'" onclick="clearDeliveredSearch()">✕</button></div>' +
     '<div class="chips" style="margin:4px 0 10px">'+chips+'</div>' +
-    (list.length?list.map(function(s){return bill6Card(s);}).join('')
-      :'<div class="empty"><div class="big">No delivered orders</div>No bills in this period.</div>') +
+    '<div id="delivered-list">'+deliveredListHtml(list)+'</div>' +
     '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="closeSheet()">Close</button>');
 }
 
