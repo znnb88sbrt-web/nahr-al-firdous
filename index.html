@@ -9191,6 +9191,88 @@ html[data-theme="dark"] .pprof-card,html[data-theme="dark"] .pprof-names,html[da
 .date-filter .df-chips,.dash .date-filter .df-chips{display:flex;width:100%;max-width:100%;flex-wrap:nowrap;overflow:visible;gap:4px}
 .date-filter .df-row .df-chips .df-chip{flex:1 1 0;min-width:0;padding:7px 0;font-size:11.5px;letter-spacing:-.2px;white-space:nowrap}
 .mrep-tabs{grid-template-columns:repeat(4,minmax(0,1fr));border-radius:20px}
+
+/* 21dec5-customers3: Customers Design 3 Area Groups (XS).
+   Sajja/Sharjah alag group, rang wali line, tap = Sell/History andar. */
+.cl3{background:#fff;border:1px solid #E3EAE6;border-radius:18px;padding:10px 10px 8px;
+  box-shadow:0 6px 18px rgba(4,61,43,.07)}
+.cl3-top{display:flex;align-items:center;gap:7px}
+.cl3-top h1{font-size:19px;font-weight:900;color:var(--navy);margin:0;white-space:nowrap}
+.cl3-active{font-size:11px;font-weight:800;color:#B97A06;white-space:nowrap}
+.cl3-add{margin-left:auto;flex:none;border:0;cursor:pointer;font:inherit;font-size:12.5px;
+  font-weight:900;color:#fff;background:linear-gradient(150deg,#0B5C40,#043D2B);
+  border-radius:99px;padding:7px 13px;min-height:34px}
+.cl3-sum{font-size:11px;font-weight:700;color:var(--muted);margin-top:3px;line-height:1.35;
+  padding-bottom:7px;border-bottom:2px solid #E8C97A}
+.cl3-sum b{color:var(--navy)}
+.cl3 .cl2-search{margin:8px 0 7px;border-radius:99px;background:#F4F7F5;border-color:#E3EAE6}
+.cl3 .cl2-search input{min-height:36px;font-size:13px}
+.cl3 .date-filter{padding:0;margin:0 0 7px;background:none;border:0;box-shadow:none}
+.cl3 .df-showing{display:none}
+.cl3 .df-chips{display:flex;gap:5px}
+.cl3 .df-chip{flex:1;min-height:30px;padding:4px 2px;font-size:11.5px;border-radius:99px;
+  background:#F1F5F3;border:1px solid #E3EAE6;color:var(--navy);font-weight:800}
+.cl3 .df-chip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);color:#fff;border-color:#043D2B}
+.cl3 .df-range{margin-top:6px}
+.cl3-chips{display:flex;gap:4px;margin-bottom:2px}
+.cl3-chips::-webkit-scrollbar{display:none}
+.cl3-chip{flex:1;min-width:0;white-space:nowrap;border:1px solid #E3EAE6;background:#F8FAF9;color:var(--navy);cursor:pointer;
+  font:inherit;font-size:11px;font-weight:800;border-radius:99px;padding:5px 3px;min-height:30px}
+.cl3-chip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);color:#fff;border-color:#043D2B}
+.cl3-chip.rate{color:#8A5A00;background:#FEF3DC;border-color:#F0D9A8}
+.cl3-sortrow{display:flex;align-items:center;gap:6px;margin:3px 1px 5px}
+.cl3-showing{flex:1;min-width:0;font-size:11px;font-weight:700;color:var(--muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl3-sortchip{flex:none;border:1px solid #E8D9B8;background:#FFF9EC;color:#8A5A00;cursor:pointer;
+  font:inherit;font-size:10.5px;font-weight:800;border-radius:99px;padding:4px 8px;min-height:27px}
+.cl3-sortchip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);color:#fff;border-color:#043D2B}
+.cl3-grouphead{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:0;
+  background:none;cursor:pointer;font:inherit;padding:7px 1px 5px;min-height:30px}
+.cl3-grouphead .g{font-size:12px;font-weight:900;letter-spacing:.07em;color:var(--navy);
+  text-transform:uppercase;white-space:nowrap}
+.cl3-grouphead .n{flex:none;font-size:10.5px;font-weight:900;color:#043D2B;background:#E8C97A;
+  border-radius:99px;padding:1px 8px}
+.cl3-grouphead .line{flex:1;border-top:1px solid #E3EAE6}
+.cl3-grouphead.on .g{color:#0A5C3F}
+.cl3-rows{background:#fff;border:1px solid #E9EFEC;border-radius:14px;overflow:hidden}
+.cl3-row{display:flex;align-items:center;gap:7px;width:100%;text-align:left;border:0;cursor:pointer;
+  font:inherit;background:#fff;padding:7px 9px 7px 11px;position:relative;min-height:52px}
+.cl3-row + .cl3-row{border-top:1px solid #EEF2F0}
+.cl3-row::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3.5px;background:#1F9D55}
+.cl3-row.credit::before{background:#D92D20}
+.cl3-row.coupon::before,.cl3-row.advance::before{background:#E8A00C}
+.cl3-ava{flex:none;width:30px;height:30px;border-radius:50%;background:#E7F0EB;color:#0A5C3F;
+  display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900}
+.cl3-main{flex:1;min-width:0}
+.cl3-name{display:block;font-size:13px;font-weight:900;color:var(--navy);line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl3-sub{display:block;font-size:11px;font-weight:600;color:var(--muted);line-height:1.3;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cl3-amt{flex:none;text-align:right}
+.cl3-amt b{display:block;font-size:13px;font-weight:900;line-height:1.2;color:#14632B;white-space:nowrap}
+.cl3-amt small{display:block;font-size:8.5px;font-weight:900;letter-spacing:.07em;color:#14632B}
+.cl3-row.credit .cl3-amt b,.cl3-row.credit .cl3-amt small{color:#C81E1E}
+.cl3-row.coupon .cl3-amt b,.cl3-row.coupon .cl3-amt small,
+.cl3-row.advance .cl3-amt b,.cl3-row.advance .cl3-amt small{color:#B97A06}
+.cl3-chev{flex:none;width:28px;height:28px;border-radius:50%;color:#E8C97A;font-size:16px;
+  font-weight:900;display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#0B5C40,#043D2B)}
+.cl3-add:focus-visible,.cl3-chip:focus-visible,.cl3-row:focus-visible,
+.cl3-grouphead:focus-visible{outline:3px solid #D9AE5F;outline-offset:2px}
+html[data-theme="dark"] .cl3,html[data-theme="dark"] .cl3-rows,
+html[data-theme="dark"] .cl3-row{background:#10251E;border-color:#23483A}
+html[data-theme="dark"] .cl3-top h1,html[data-theme="dark"] .cl3-name,
+html[data-theme="dark"] .cl3-grouphead .g,html[data-theme="dark"] .cl3-sum b{color:#EAF7EF}
+html[data-theme="dark"] .cl3 .cl2-search{background:#0B1D17;border-color:#23483A}
+html[data-theme="dark"] .cl3 .df-chip,html[data-theme="dark"] .cl3-chip{
+  background:#16332A;border-color:#23483A;color:#EAF7EF}
+html[data-theme="dark"] .cl3-chip.rate{background:#2A2110;color:#F0D9A8;border-color:#8A6A3B}
+html[data-theme="dark"] .cl3-row + .cl3-row{border-top-color:#1C3A30}
+html[data-theme="dark"] .cl3-ava{background:#1E453C;color:#7BE495}
+html[data-theme="dark"] .cl3-sortchip{background:#2A2110;color:#F0D9A8;border-color:#8A6A3B}
+html[data-theme="dark"] .cl3-sortchip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);color:#fff}
+@media(max-width:360px){.cl3-top h1{font-size:17px}.cl3-sum{font-size:10.5px}
+  .cl3-name{font-size:12.5px}.cl3-amt b{font-size:12.5px}}
 </style>
 </head>
 <body>
@@ -17643,6 +17725,10 @@ function customersListRows(){
   return rows;
 }
 function customersListHtml(){
+  /* 21dec5-customers3: Design 3 Area Groups XS — Sajja/Sharjah alag
+     group, rang wali line (green Cash, red Credit, gold Coupon/Advance),
+     row tap = customer andar (Sell + History wahan). Date/filter/Rate
+     Card upar ek ek line mein. */
   var base=customersListBase(), rows=customersListRows();
   var totBottles=sumBy(base,function(r){return r.c.bottlesHeld||0;});
   var totDisp=sumBy(base,function(r){return r.disp;});
@@ -17650,62 +17736,79 @@ function customersListHtml(){
   var dueCount=base.filter(function(r){return r.credit>0;}).length;
   var activeCount=base.filter(function(r){return r.c.active!==false;}).length;
   function payCount(m){ return base.filter(function(r){return r.pay===m;}).length; }
-  /* Saaf filter chips: All, Cash, Credit, Coupon, phir areas —
-     Sajja, Sharjah pehle, baaki areas A-Z. Tap dobara = filter off. */
-  function filterChip(active,label,count,onclick,ic,area){
-    return '<button type="button" class="cl2-chip'+(active?' active':'')+
-      '" onclick="'+onclick+'"'+(area?' data-a="'+esc(area)+'"':'')+'>'+
-      (ic?icon(ic):'')+esc(label)+'<span class="n">'+count+'</span></button>';
+  function chip(active,label,count,onclick,extra){
+    return '<button type="button" class="cl3-chip'+(extra?' '+extra:'')+(active?' active':'')+
+      '" onclick="'+onclick+'">'+esc(label)+(count==null?'':' '+count)+'</button>';
   }
-  var areas=[];
-  base.forEach(function(r){ var a=r.c.area||''; if(a&&areas.indexOf(a)<0) areas.push(a); });
-  areas.sort(function(a,b){
-    function rank(x){ x=x.toLowerCase(); return x==='sajja'?0:x==='sharjah'?1:2; }
+  var filterChips=
+    chip(!custListFilter.pay&&!custListFilter.area,'All',base.length,
+      "custListSimpleFilter('all','')") +
+    chip(custListFilter.pay==='Cash','Cash',payCount('Cash'),
+      "custListSimpleFilter('pay','Cash')") +
+    chip(custListFilter.pay==='Credit','Credit',payCount('Credit'),
+      "custListSimpleFilter('pay','Credit')") +
+    chip(custListFilter.pay==='Coupon','Coupon',payCount('Coupon'),
+      "custListSimpleFilter('pay','Coupon')") +
+    '<button type="button" class="cl3-chip rate" onclick="go(\'rateCard\')">Rate Card \u203a</button>';
+  function rowHtml(r){
+    var c=r.c, kind, amt, label;
+    if(r.credit>0){ kind='credit'; amt=money(r.credit); label='CREDIT'; }
+    else if(r.credit<0){ kind='advance'; amt=money(-r.credit); label='ADVANCE'; }
+    else if(r.pay==='Coupon'){ kind='coupon'; amt=r.coupons+' left'; label='COUPON'; }
+    else { kind='cash'; amt='AED 0'; label='CASH'; }
+    var sub=moneyShort(c.rate)+' \u00b7 B'+(c.bottlesHeld||0)+' \u00b7 D'+r.disp+
+      (r.credit<0?' \u00b7 Adv '+moneyShort(-r.credit).replace(/^AED\s*/,'')
+        :(r.coupons||r.pay==='Coupon'?' \u00b7 Coupons '+r.coupons:''));
+    var initial=String(c.name||'?').trim().charAt(0).toUpperCase()||'?';
+    return '<button type="button" class="cl3-row '+kind+'" onclick="customerDetail(\''+c.id+'\')" ' +
+      'aria-label="Open '+esc(c.name)+', '+label.toLowerCase()+' '+esc(amt)+'. Sell and History inside">' +
+      '<span class="cl3-ava" aria-hidden="true">'+esc(initial)+'</span>' +
+      '<span class="cl3-main"><span class="cl3-name">'+esc(c.name)+'</span>' +
+      '<span class="cl3-sub">'+esc(sub)+'</span></span>' +
+      '<span class="cl3-amt"><b>'+esc(amt)+'</b><small>'+label+'</small></span>' +
+      '<span class="cl3-chev" aria-hidden="true">\u203a</span></button>';
+  }
+  /* Area groups: Sajja, Sharjah pehle, baaki A-Z, No area aakhir mein.
+     Group heading tap = sirf woh area (dobara tap = sab). */
+  var groups={}, order=[];
+  rows.forEach(function(r){
+    var a=(r.c.area||'').trim()||'No area';
+    if(!groups[a]){ groups[a]=[]; order.push(a); }
+    groups[a].push(r);
+  });
+  order.sort(function(a,b){
+    function rank(x){ x=x.toLowerCase(); return x==='sajja'?0:x==='sharjah'?1:x==='no area'?3:2; }
     return rank(a)-rank(b) || a.localeCompare(b);
   });
-  function areaCount(a){ return base.filter(function(r){return (r.c.area||'')===a;}).length; }
-  var filterChips=
-    filterChip(!custListFilter.pay&&!custListFilter.area,'All',base.length,
-      "custListSimpleFilter('all','')") +
-    filterChip(custListFilter.pay==='Cash','Cash',payCount('Cash'),
-      "custListSimpleFilter('pay','Cash')",'wallet') +
-    filterChip(custListFilter.pay==='Credit','Credit',payCount('Credit'),
-      "custListSimpleFilter('pay','Credit')",'credit') +
-    filterChip(custListFilter.pay==='Coupon','Coupon',payCount('Coupon'),
-      "custListSimpleFilter('pay','Coupon')",'coupon') +
-    areas.map(function(a){
-      return filterChip(custListFilter.area===a,a,areaCount(a),
-        "custListSimpleFilter('area',this.dataset.a)",'pin',a);
-    }).join('');
-  function rowHtml(r){
-    var c=r.c;
-    var lastLabel=r.lastDelivery?fmtDate(r.lastDelivery):'No delivery yet';
-    return '<div class="cl2-card">' +
-      custCardHeadHtml(c,r.pay) +
-      custTilesHtml(c,r.disp,r.credit,r.coupons,lastLabel) +
-      (!isSalesman()&&!c.deleted
-        ? '<div class="actions"><button type="button" class="btn danger cp-del" onclick="deleteCustomerForm(\''+c.id+'\')" ' +
-          'aria-label="Delete customer '+esc(c.name)+'">'+icon('trash')+'Delete Customer</button></div>'
-        : '') +
-      '</div>';
-  }
-  return custHeroHtml(activeCount,base.length,totCredit,dueCount,totBottles,totDisp) +
-    '<div class="cl2-sheet">' +
+  var groupsHtml=order.map(function(a){
+    var on=custListFilter.area===a;
+    return '<button type="button" class="cl3-grouphead'+(on?' on':'')+'" ' +
+      (a==='No area'?'onclick="custListSimpleFilter(\'all\',\'\')"'
+        :'data-a="'+esc(a)+'" onclick="custListSimpleFilter(\'area\',this.dataset.a)"') +
+      ' aria-label="'+esc(a)+', '+groups[a].length+' customers'+(a==='No area'?'':' — tap to show only this area')+'">' +
+      '<span class="g">'+esc(a)+'</span><span class="n">'+groups[a].length+'</span>' +
+      '<span class="line"></span></button>' +
+      '<div class="cl3-rows">'+groups[a].map(rowHtml).join('')+'</div>';
+  }).join('');
+  return '<div class="cl3">' +
+    '<div class="cl3-top"><h1>Our Customers</h1>' +
+      '<span class="cl3-active">'+activeCount+' active</span>' +
+      '<button type="button" class="cl3-add" onclick="customerForm()">+ Add</button></div>' +
+    '<div class="cl3-sum"><b>'+base.length+'</b> Total \u00b7 <b>'+money(totCredit)+'</b> Outstanding ('+
+      dueCount+' due) \u00b7 <b>'+totBottles+'</b> Bottles Out \u00b7 '+totDisp+' disp.</div>' +
     '<div class="cl2-search">'+icon('search')+
       '<input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, area or mobile..." value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
       (custListFilter.q?'<button type="button" class="cl2-clear" onclick="custListFilter.q=\'\';render()">Clear</button>':'') +
     '</div>' +
     ownPeriodBar(custListFilter,'setCustListPeriod','Customers date') +
-    '<div class="cl2-chips">' + filterChips + '</div>' +
-    '<div class="cl2-sortrow"><span class="cl2-showing">Showing '+rows.length+' of '+base.length+' customers</span>' +
-      '<label class="cl2-sort">Sort: <select aria-label="Sort customers" onchange="custListFilter.sort=this.value;render()">' +
-        '<option value="area"'+(custListFilter.sort==='area'?' selected':'')+'>Area</option>' +
-        '<option value="recent"'+(custListFilter.sort==='recent'?' selected':'')+'>Recent</option>' +
-        '<option value="name"'+(custListFilter.sort==='name'?' selected':'')+'>Name A-Z</option>' +
-        '<option value="credit"'+(custListFilter.sort==='credit'?' selected':'')+'>Credit High</option>' +
-      '</select></label></div>' +
-    '<button type="button" class="cl2-rate-link" onclick="go(\'rateCard\')">'+icon('tag')+'Customer Rate Card \u2014 rate for every customer \u203a</button>' +
-    (rows.length? '<div class="cl2-list">'+rows.map(rowHtml).join('')+'</div>' :
+    '<div class="cl3-chips">' + filterChips + '</div>' +
+    '<div class="cl3-sortrow"><span class="cl3-showing">'+rows.length+' of '+base.length+
+      (custListFilter.area?' \u00b7 '+esc(custListFilter.area):'')+'</span>' +
+      [['area','Area'],['recent','Recent'],['name','Name A-Z'],['credit','Credit']].map(function(x){
+        return '<button type="button" class="cl3-sortchip'+(custListFilter.sort===x[0]?' active':'')+
+          '" aria-label="Sort by '+x[1]+'" onclick="custListFilter.sort=\''+x[0]+'\';render()">'+x[1]+'</button>';
+      }).join('') + '</div>' +
+    (rows.length? groupsHtml :
       (base.length
         ? '<div class="empty"><div class="big">No old customer matches</div>' +
           (custListFilter.q?'<button class="btn magenta" style="margin-top:14px" onclick="quickCustomerFromQuery(custListFilter.q)">+ Add \u201c'+esc(custListFilter.q)+'\u201d as New Customer</button>':'') +
