@@ -9981,6 +9981,74 @@ html[data-theme="dark"] .cl3-wave .cl3-name{color:#043D2B}
  .cl3-circle b.lg{font-size:14px}.cl3-wave .cl3-name{font-size:13px}}
 
 
+/* 21dec31-credit-wave: Credit List same wave jewel design.
+   Last Month -> This Month -> Total order, handlers, History wahi. */
+.credit-banner.credit-wave{position:relative;overflow:hidden;padding:13px 13px 12px;margin-bottom:10px;
+ border:1.5px solid #C9A227;border-radius:22px;color:#fff;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.credit-banner.credit-wave:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-34px;height:118px;
+ background:#FFF3D6;border-top:2px solid #C9A227;border-radius:50% 50% 0 0/100% 100% 0 0;
+ transform:rotate(-1.2deg);pointer-events:none}
+.credit-banner.credit-wave:after{content:"";position:absolute;top:-30%;left:22%;width:38%;height:120%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));
+ transform:rotate(14deg);pointer-events:none}
+.credit-banner.credit-wave>*{position:relative;z-index:1}
+.credit-banner.credit-wave .label{font-size:10px;font-weight:900;letter-spacing:.14em;color:#F2D98C}
+.credit-banner.credit-wave .small{color:#E6F2EC!important;font-size:11px;font-weight:600;line-height:1.45}
+.credit-wave .credit-split-top{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;
+ gap:6px;margin:11px 0 2px}
+.credit-wave .credit-split-top .cell{width:min(26vw,104px);height:min(26vw,104px);border-radius:50%;
+ background:#FFFDF4;border:3px solid #D98A12;box-shadow:0 8px 18px rgba(4,61,43,.28);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;
+ padding:6px 3px;min-width:0}
+.credit-wave .credit-split-top .cell.this{border-color:#0B6B34}
+.credit-wave .credit-split-top .cell.total{border-color:#D63A2F;background:#FFFDF4}
+.credit-wave .credit-split-top .v{order:1;display:block;font-size:15px;font-weight:900;line-height:1.05;
+ color:#B97A06;white-space:nowrap;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.credit-wave .credit-split-top .cell.this .v{color:#0B6B34}
+.credit-wave .credit-split-top .cell.total .v{color:#C81E1E}
+.credit-wave .credit-split-top .v.lg{font-size:13px}
+.credit-wave .credit-split-top .v.xl{font-size:11px}
+.credit-wave .credit-split-top .v.xxl{font-size:9.5px;letter-spacing:-.04em}
+.credit-wave .credit-split-top .k{order:2;display:block;font-size:8px;font-weight:900;letter-spacing:.05em;
+ text-transform:uppercase;color:#043D2B;margin-top:3px;line-height:1.15}
+.credit-wave .credit-split-top .cell.zero .v{color:#B97A06}
+.credit-wave .credit-split-top .cell.this.zero .v{color:#0B6B34}
+.credit-wave .credit-split-top .cell.total.zero .v{color:#C81E1E}
+.credit-wave .credit-split-top .m{order:3;display:block;font-size:9px;font-weight:600;color:#7A8B7C;
+ margin-top:1px;white-space:nowrap}
+.credit-chips .chip{background:#FFFDF4;border:1.2px solid #E8D9B8;color:#043D2B}
+.credit-chips .chip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);color:#fff;border-color:#043D2B}
+html[data-theme="dark"] .credit-chips .chip{background:#FFFDF4;border-color:#E8D9B8;color:#043D2B}
+html[data-theme="dark"] .credit-chips .chip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);color:#fff}
+.credit-row.d3{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);border-radius:16px;
+ box-shadow:0 5px 12px rgba(4,61,43,.14)}
+.credit-row.d3 .d3-head{background:radial-gradient(180px 90px at 92% -20%,rgba(95,195,242,.45),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 70%)}
+.credit-row.d3 .d3-pill{border:1.2px solid #C9A227}
+.credit-row.d3 .credit-split .cell.last{background:#FEF3DC}
+.credit-row.d3 .credit-split .cell.this{background:#E3F0E1}
+.credit-row.d3 .credit-split .cell.total{background:#FDECEA}
+.credit-row.d3 .credit-split .v.lg{font-size:12.5px}
+.credit-row.d3 .credit-split .v.xl{font-size:11px}
+.credit-row.d3 .credit-split .v.xxl{font-size:9.5px;letter-spacing:-.03em}
+.credit-row.d3 .actions.d3-actions{background:#FFFDF4}
+html[data-theme="dark"] .credit-row.d3{background:#FFFDF4;border-color:rgba(201,162,39,.55)}
+html[data-theme="dark"] .credit-row.d3 .credit-split .cell.last{background:#FEF3DC!important}
+html[data-theme="dark"] .credit-row.d3 .credit-split .cell.this{background:#E3F0E1!important}
+html[data-theme="dark"] .credit-row.d3 .credit-split .cell.total{background:#FDECEA!important}
+html[data-theme="dark"] .credit-row.d3 .credit-split .cell.last .k{color:#8A5A00}
+html[data-theme="dark"] .credit-row.d3 .credit-split .cell.this .k{color:#0A5C3F}
+html[data-theme="dark"] .credit-row.d3 .credit-split .cell.total .k{color:#C81E1E}
+html[data-theme="dark"] .credit-row.d3 .credit-split .v{color:#043D2B}
+html[data-theme="dark"] .credit-row.d3 .credit-split .cell.last .v{color:#8A5A00}
+html[data-theme="dark"] .credit-row.d3 .credit-split .cell.total .v{color:#C81E1E}
+html[data-theme="dark"] .credit-row.d3 .actions.d3-actions{background:#FFFDF4}
+html[data-theme="dark"] .credit-row.d3 .actions.d3-actions .btn.collect{color:#0A7C7C}
+html[data-theme="dark"] .credit-row.d3 .actions.d3-actions .btn.wa{color:#1E9E4A}
+html[data-theme="dark"] .credit-row.d3 .actions.d3-actions .btn.ghost{color:#8A5A00}
+@media(max-width:360px){.credit-wave .credit-split-top .v{font-size:13px}
+ .credit-wave .credit-split-top .v.lg{font-size:11.5px}}
 
 </style>
 </head>
@@ -21408,10 +21476,11 @@ function creditHtml(){
       '" onclick="setCreditPeriod(\''+mode+'\')">'+label+'</button>';
   }
   function splitCell(cls,label,month,amount){
+    var amt=money(amount), sz=amt.length>15?' xxl':amt.length>12?' xl':amt.length>10?' lg':'';
     return '<div class="cell '+cls+(amount>0.005?'':' zero')+'">' +
       '<span class="k">'+label+'</span>' +
       (month?'<span class="m">'+esc(month)+'</span>':'') +
-      '<span class="v">'+money(amount)+'</span></div>';
+      '<span class="v'+sz+'">'+amt+'</span></div>';
   }
   function custRow(c,meta2){
     var x=splitMap[c.id]||{thisPending:0,lastPending:0,older:0,total:Math.max(0,c.balance||0)};
@@ -21471,18 +21540,19 @@ function creditHtml(){
         : '');
   }
   return '<h1 class="view-title">Credit List</h1>' +
-    '<div class="total-banner credit-banner">' +
+    '<div class="total-banner credit-banner credit-wave">' + /* 21dec31-credit-wave */
     '<div class="label">CREDIT PENDING'+(creditAreaFilter?' \u00b7 '+esc(creditAreaFilter.toUpperCase()):'')+' \u00b7 LAST MONTH vs THIS MONTH</div>' +
+    '<div class="small" style="opacity:.92;margin-top:5px">'+sp.rows.length+' customer'+(sp.rows.length===1?'':'s')+' with balance due'+
+    (sp.olderTotal>0.005?' \u00b7 Older / Opening '+money(sp.olderTotal)+' included in Total':'')+
+    (advTotal>0.005?' \u00b7 Advance held '+money(advTotal)+' ('+advList.length+' customers)':'')+
+    ' \u00b7 Payment clears oldest credit first</div>' +
     '<div class="credit-split-top" aria-label="Last month pending '+money(sp.lastTotal)+
       ', this month pending '+money(sp.thisTotal)+', total pending '+money(sp.total)+'">' +
       splitCell('last','Last Month Pending',sp.lastLabel,sp.lastTotal) +
       splitCell('this','This Month Pending',sp.thisLabel,sp.thisTotal) +
       splitCell('total','Total Pending','',sp.total) +
     '</div>' +
-    '<div class="small" style="opacity:.92;margin-top:9px">'+sp.rows.length+' customer'+(sp.rows.length===1?'':'s')+' with balance due'+
-    (sp.olderTotal>0.005?' \u00b7 Older / Opening '+money(sp.olderTotal)+' included in Total':'')+
-    (advTotal>0.005?' \u00b7 Advance held '+money(advTotal)+' ('+advList.length+' customers)':'')+
-    ' \u00b7 Payment clears oldest credit first</div></div>' +
+    '</div>' +
     (creditAreaFilter
       ? '<div class="credit-area-filter"><span><b>'+esc(creditAreaFilter)+' Credit Customers</b>' +
         '<small>'+sp.rows.length+' customer'+(sp.rows.length===1?'':'s')+' with credit \u00b7 Total To Collect '+money(sp.total)+'</small></span>' +
