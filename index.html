@@ -9372,6 +9372,8 @@ html[data-theme="dark"] .cl3-act.skip{background:#2A2110;color:#F0D9A8;border-co
 .srep-kpi .v{overflow:visible;text-overflow:clip;letter-spacing:-.03em}
 .srep-kpi .v small{font-size:9px}
 .fit-num{overflow:visible!important;text-overflow:clip!important;white-space:nowrap!important}
+
+/* 21dec15-graph-exact2 */ .d-chart .chart .val{font-size:9px;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
 </style>
 </head>
 <body>
@@ -15160,7 +15162,7 @@ function partnerProfitHtml(m){
       '<div class="pprof-row"><span>Taken</span><b class="taken">− '+money(g.taken).replace('AED ','')+'</b></div>' +
       '<div class="pprof-row"><span>Remaining</span><b class="rem">'+money(g.remaining)+'</b></div>' +
       '<div class="pprof-bar" aria-hidden="true"><i style="width:'+g.pct.toFixed(1)+'%"></i></div>' +
-      '<div class="pprof-pct">'+g.pct.toFixed(0)+'% taken</div>' +
+      '<div class="pprof-pct">'+g.pct.toFixed(1) /* 21dec15-graph-exact2 */+'% taken</div>' +
       '</div></div>';
   }
   return '<section class="pprof" aria-label="Partner Profit 50 50, '+esc(x.m.label)+'">' +
@@ -16595,7 +16597,7 @@ function dashboardHtml(){
   var sb=salesBuckets();
   var maxDay=Math.max.apply(null,sb.buckets.map(function(x){return x.total;}).concat([1]));
   var chart=sb.buckets.map(function(x){
-    return '<div class="col"><div class="val">'+(x.total?Math.round(x.total):'')+'</div><div class="bar" style="height:'+Math.max(3,Math.round(x.total/maxDay*52))+'px"></div><div class="day">'+esc(x.label)+'</div></div>';
+    return '<div class="col"><div class="val">'+(x.total?ggN(x.total):'') /* 21dec15-graph-exact2 */+'</div><div class="bar" style="height:'+Math.max(3,Math.round(x.total/maxDay*52))+'px"></div><div class="day">'+esc(x.label)+'</div></div>';
   }).join('');
   var targetSale=S.settings.targetSale||0, targetColl=S.settings.targetCollection||0;
   var recent=periodSales.slice().sort(function(a,b){
@@ -22670,7 +22672,7 @@ function reportData(type){
       {k:'Coupons Used',v:fmtCount(couponUsedCount)+' \u00b7 '+amt(couponUsedVal),cls:'sm'},
       {k:'Coupons Sold',v:fmtCount(couponSoldCount)+' \u00b7 '+amt(couponSoldTotal),
        cls:'green sm',
-       s:'Cash '+Math.round(couponSoldCash)+', Cr '+Math.round(couponSoldCredit)},
+       s:'Cash '+amt(couponSoldCash)+', Cr '+amt(couponSoldCredit)}, /* 21dec15-graph-exact2 */
       {k:'Outstanding',v:amt(totalCredit()),cls:'red',s:'credit'},
       {k:'Advance Held',v:amt(totalAdvance())},
       {k:'Company Pay',v:amt(companyPayableNow()),cls:'gold',s:'payable'},
