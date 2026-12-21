@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
+<meta name="app-version" content="21dec55-home-refresh" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -27883,6 +27884,45 @@ try{
   sessionStorage.removeItem('nahr_refresh_unlock');
   sessionStorage.removeItem('nahr_refresh_view');
 }catch(e){}
+
+/* 21dec55-home-refresh: Home-screen icon purana cached page khol sakta hai.
+   Load par aur app wapas samne aane par server se version check (sirf head
+   ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
+   reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
+var APP_VERSION='21dec55-home-refresh';
+function checkAppUpdate(force){
+  try{
+    if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
+    var now=Date.now();
+    var last=parseInt(localStorage.getItem('nahr_update_check')||'0',10);
+    if(!force && now-last<300000) return;
+    localStorage.setItem('nahr_update_check',String(now));
+    var u=new URL(window.location.href);
+    u.searchParams.set('v',String(now));
+    fetch(u.toString(),{cache:'no-store',headers:{'Range':'bytes=0-3000'}})
+      .then(function(r){ return r.text(); })
+      .then(function(t){
+        var m=t.match(/name="app-version" content="([^"]+)"/);
+        if(!m || m[1]===APP_VERSION) return;
+        if(sessionStorage.getItem('nahr_update_tried')===m[1]) return;
+        var root=document.getElementById('sheet-root');
+        if(root && root.querySelector('.sheet')) return;
+        sessionStorage.setItem('nahr_update_tried',m[1]);
+        try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
+        try{
+          sessionStorage.setItem('nahr_refresh_unlock',String(Date.now()));
+          sessionStorage.setItem('nahr_refresh_view',view||'dashboard');
+        }catch(e){}
+        toast('New version — refreshing app\u2026');
+        setTimeout(function(){ window.location.replace(u.toString()); },400);
+      }).catch(function(){});
+  }catch(e){}
+}
+setTimeout(function(){ checkAppUpdate(true); },2500);
+window.addEventListener('pageshow',function(e){ if(e.persisted) checkAppUpdate(true); });
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible') checkAppUpdate(false);
+});
 
 var SUPABASE_SQL = [
 '-- Nahr Al Firdous — Supabase setup (run once in SQL Editor)',
