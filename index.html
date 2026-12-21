@@ -10201,6 +10201,242 @@ html[data-theme="dark"] .cpn2-bottom .exp,html[data-theme="dark"] .cpn2-bottom .
  .cpn2-hero .cpn2-card .v.lg{font-size:14px}.cpn2-hero .cpn2-card .v.xl{font-size:11.5px}
  .cpn2-hero .cpn2-card .v.xxl{font-size:10px}.cpn2-sold{font-size:10px}}
 
+
+/* 21dec32-dashcash-wave: Dashboard Cash Statement Today full screen
+   same wave jewel design. Formula, handlers, numbers bilkul wahi. */
+.cs-wrap .cs-head{position:relative;overflow:hidden;margin:0;padding:13px 13px 6px;
+ border:1.5px solid #C9A227;border-bottom:0;border-radius:22px 22px 0 0;color:#fff;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%)}
+.cs-wrap .cs-head:after{content:"";position:absolute;top:-40%;left:22%;width:38%;height:190%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));
+ transform:rotate(14deg);pointer-events:none}
+.cs-wrap .cs-head h1{position:relative;z-index:1;color:#fff!important;font-size:20px}
+html[data-theme="dark"] .cs-wrap .cs-head h1{color:#fff!important}
+.cs-wrap .cs-pdf{position:relative;z-index:1;min-height:34px;padding:6px 10px;border-radius:10px;
+ background:rgba(3,40,34,.55);border:1.2px solid #C9A227;color:#FFF3D6;font-size:12px}
+.cs-wrap .cs-pdf svg{color:#F2C94C;width:14px;height:14px}
+.cs-wrap>.date-filter{position:relative;overflow:hidden;margin:0 0 10px;padding:2px 13px 30px;
+ border:1.5px solid #C9A227;border-top:0;border-radius:0 0 22px 22px;color:#fff;
+ background:linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30)}
+.cs-wrap>.date-filter:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-30px;height:58px;
+ background:#FFF3D6;border-top:2px solid #C9A227;border-radius:50% 50% 0 0/100% 100% 0 0;
+ transform:rotate(-1.2deg);pointer-events:none}
+.cs-wrap>.date-filter>*{position:relative;z-index:1}
+.cs-wrap .date-filter .df-showing,.cs-wrap .date-filter .df-showing b{color:#F2D98C}
+.cs-wrap .date-filter .df-chip{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);color:#043D2B}
+.cs-wrap .date-filter .df-chip.active{background:linear-gradient(150deg,#F6B73C,#D98A12);
+ border-color:#C9A227;color:#043D2B}
+html[data-theme="dark"] .cs-wrap .date-filter .df-chip{background:#FFFDF4;color:#043D2B}
+html[data-theme="dark"] .cs-wrap .date-filter .df-chip.active{color:#043D2B}
+.cs-wrap .date-filter .df-range label{color:#FFF3D6}
+.cs-wrap .date-filter .df-range input{background:#FFFDF4;color:#043D2B;
+ border:1.2px solid rgba(201,162,39,.55);border-radius:10px;padding:6px}
+.cs-wrap>.cs-notcash-title{color:#043D2B;font-size:15px;letter-spacing:0;text-transform:none;margin:4px 2px 8px}
+html[data-theme="dark"] .cs-wrap>.cs-notcash-title{color:#F5EEDC}
+.cs-wrap .cs-ledger{background:#FFF8E7;border:1.5px solid rgba(201,162,39,.65);border-radius:22px;
+ box-shadow:0 10px 24px rgba(4,61,43,.16);padding:11px 11px 0;overflow:hidden}
+html[data-theme="dark"] .cs-wrap .cs-ledger{background:#FFF8E7;border-color:rgba(201,162,39,.65)}
+.cs-wrap .cs-line{padding:7px 8px;border-top:0;border-radius:12px}
+.cs-wrap .cs-line:nth-child(even){background:#FFF1D2}
+.cs-wrap .cs-line:first-child,.cs-wrap .cs-line:nth-child(2){background:#FFFDF4;
+ border:3px solid #046B8A;border-radius:18px;padding:9px 11px;margin-bottom:9px;
+ box-shadow:0 6px 14px rgba(4,61,43,.16)}
+.cs-wrap .cs-line:nth-child(2){border-color:#D98A12}
+html[data-theme="dark"] .cs-wrap .cs-line:first-child,html[data-theme="dark"] .cs-wrap .cs-line:nth-child(2){background:#FFFDF4}
+.cs-wrap .cs-line:first-child .t{color:#046B8A}
+.cs-wrap .cs-line:nth-child(2) .t{color:#B97A06}
+html[data-theme="dark"] .cs-wrap .cs-line:first-child .t{color:#046B8A}
+html[data-theme="dark"] .cs-wrap .cs-line:nth-child(2) .t{color:#B97A06}
+.cs-wrap .cs-line:first-child .a{color:#046B8A;white-space:nowrap}
+.cs-wrap .cs-line:nth-child(2) .a{color:#B97A06;white-space:nowrap}
+html[data-theme="dark"] .cs-wrap .cs-line:first-child .a{color:#046B8A}
+html[data-theme="dark"] .cs-wrap .cs-line:nth-child(2) .a{color:#B97A06}
+.cs-wrap .cs-line:first-child .s,.cs-wrap .cs-line:nth-child(2) .s{color:#6B7D74}
+.cs-wrap .cs-op{width:34px;height:34px;border-radius:50%;background:#FFFDF4;
+ border:2.5px solid #D63A2F;color:#D92D20}
+.cs-wrap .cs-op.in{border-color:#0B6B34;color:#128A43;background:#FFFDF4}
+.cs-wrap .cs-op.open{border-color:#D98A12;color:#B97A06;background:#FFFDF4}
+.cs-wrap .cs-line .t{color:#043D2B;font-size:13.5px}
+.cs-wrap .cs-line .s{color:#6B7D74}
+.cs-wrap .cs-line .a{color:#043D2B;font-weight:900;white-space:nowrap}
+.cs-wrap .cs-line .a.in{color:#128A43}.cs-wrap .cs-line .a.out{color:#D92D20}
+html[data-theme="dark"] .cs-wrap .cs-line .t{color:#043D2B}
+html[data-theme="dark"] .cs-wrap .cs-line .s{color:#6B7D74}
+html[data-theme="dark"] .cs-wrap .cs-line .a.in{color:#128A43}
+html[data-theme="dark"] .cs-wrap .cs-line .a.out{color:#D92D20}
+.cs-wrap .cs-line.result{margin:9px -11px 0;padding:11px 13px;border-top:2px solid #C9A227;
+ border-radius:0;background:linear-gradient(150deg,#0E7A5E,#033832 85%)}
+.cs-wrap .cs-line.result .cs-op{background:rgba(255,255,255,.14);border-color:#F2C94C;color:#F2C94C}
+.cs-wrap .cs-line.result .t{color:#fff;font-size:15.5px}
+html[data-theme="dark"] .cs-wrap .cs-line.result .t{color:#fff}
+.cs-wrap .cs-line:first-child .a.in{color:#046B8A}
+.cs-wrap .cs-line.result .s{color:#D9EEF2}
+.cs-wrap .cs-line.result .a{color:#F2C94C;font-size:20px}
+.cs-wrap .cs-line.result .a.neg{color:#FFB3A7}
+.cs-wrap .cs-credit-link{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);
+ border-radius:16px;box-shadow:0 5px 12px rgba(4,61,43,.14)}
+html[data-theme="dark"] .cs-wrap .cs-credit-link{background:#FFFDF4}
+.cs-wrap .cs-credit-link .mt{color:#043D2B}
+.cs-wrap .cs-credit-link .ms{color:#6B7D74}
+html[data-theme="dark"] .cs-wrap .cs-credit-link .mt{color:#043D2B}
+html[data-theme="dark"] .cs-wrap .cs-credit-link .ms{color:#6B7D74}
+.cs-wrap .cs-actions .btn{border-radius:14px;box-shadow:0 5px 12px rgba(4,61,43,.18)}
+.cs-wrap .cs-actions2 button{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);
+ border-radius:14px;color:#043D2B;box-shadow:0 5px 12px rgba(4,61,43,.10)}
+html[data-theme="dark"] .cs-wrap .cs-actions2 button{background:#FFFDF4;color:#043D2B}
+.cs-wrap .cs-driver,.cs-wrap .cs-entries{background:#FFFDF4;
+ border:1.2px solid rgba(201,162,39,.55);border-radius:16px;box-shadow:0 5px 12px rgba(4,61,43,.12)}
+html[data-theme="dark"] .cs-wrap .cs-driver,html[data-theme="dark"] .cs-wrap .cs-entries{background:#FFFDF4}
+.cs-wrap .cs-driver .nm,.cs-wrap .cs-entry .t{color:#043D2B}
+.cs-wrap .cs-driver .meta,.cs-wrap .cs-entry .s,.cs-wrap .cs-entry .bal{color:#6B7D74}
+html[data-theme="dark"] .cs-wrap .cs-driver .nm,html[data-theme="dark"] .cs-wrap .cs-entry .t{color:#043D2B}
+html[data-theme="dark"] .cs-wrap .cs-driver .meta,html[data-theme="dark"] .cs-wrap .cs-entry .s,
+html[data-theme="dark"] .cs-wrap .cs-entry .bal{color:#6B7D74}
+@media(max-width:380px){.cs-wrap .cs-head h1{font-size:18px}
+ .cs-wrap .cs-line .a{font-size:13.5px}.cs-wrap .cs-line.result .a{font-size:18px}}
+
+/* 21dec33-expenses-wave: Expenses same wave jewel design.
+   Area split (Sajja/Sharjah/Both by bottles), handlers, numbers
+   bilkul wahi; sirf design. */
+.dexp-hero{position:relative;z-index:1;overflow:visible;padding:13px 13px 12px;margin-bottom:64px;
+ border:1.5px solid #C9A227;border-radius:22px;color:#fff;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.dexp-hero:before{content:"";position:absolute;left:0;right:0;bottom:0;height:74px;
+ background:#FFF3D6;border-top:2px solid #C9A227;
+ border-radius:50% 50% 22px 22px/100% 100% 22px 22px;pointer-events:none}
+.dexp-hero:after{content:"";position:absolute;top:0;left:22%;width:34%;height:100%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));
+ transform:skewX(-14deg);border-radius:22px;pointer-events:none}
+.dexp-hero>*{position:relative;z-index:1}
+.dexp-hero .lbl{color:#F2D98C;font-size:10.5px}
+.dexp-hero .amt{font-family:inherit;font-size:min(34px,7.8vw);font-weight:900;
+ white-space:nowrap;letter-spacing:-.02em}
+.dexp-hero .amt small{font-size:.52em}
+.dexp-entries{flex:none;text-align:center;color:#fff;min-width:52px}
+.dexp-entries .n{display:block;font-size:30px;font-weight:900;line-height:1.05;
+ font-variant-numeric:tabular-nums}
+.dexp-entries .t{display:block;font-size:11px;font-weight:700;color:#D9EEF2}
+.dexp-entries .b{display:block;font-size:9.5px;font-weight:800;color:#F2D98C;margin-top:2px;line-height:1.3}
+.dexp-hero-stats{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;
+ gap:6px;margin:16px 0 -52px;padding:0;border:0}
+.dexp-hero-stat{position:relative;z-index:2;width:min(26vw,104px);height:min(26vw,104px);
+ border-radius:50%;background:#FFFDF4;border:3px solid #046B8A;padding:6px 3px;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;color:#043D2B;box-shadow:0 8px 18px rgba(4,61,43,.28)}
+.dexp-hero-stat:nth-child(2){border-color:#D98A12}
+.dexp-hero-stat:nth-child(3){border-color:#E8871E}
+.dexp-hero-stat+.dexp-hero-stat{border-left:3px solid #D98A12}
+.dexp-hero-stat:nth-child(3){border-left:3px solid #E8871E}
+.dexp-hero-stat .k{font-size:8.5px;font-weight:900;letter-spacing:.05em;
+ text-transform:uppercase;color:#8A6508;white-space:nowrap}
+.dexp-hero-stat .v{font-size:19px;font-weight:900;color:#043D2B;margin-top:2px;
+ white-space:nowrap;letter-spacing:-.02em}
+.dexp-hero-stat .v.lg{font-size:14px}.dexp-hero-stat .v.xl{font-size:11.5px}
+.dexp-hero-stat .v.xxl{font-size:9.5px;letter-spacing:-.04em}
+.dexp-hero-stat .v.gold{color:#0B6B34}
+.dexp-hero-stat .v.neg{color:#C81E1E}
+.dexp-hero-stat .lb{position:absolute;top:calc(100% + 7px);left:50%;
+ transform:translateX(-50%);font-size:12.5px;font-weight:800;color:#043D2B;
+ white-space:nowrap}
+html[data-theme="dark"] .dexp-hero-stat .lb{color:#E6F2EC}
+button.dexp-hero-stat{cursor:pointer;font-family:inherit}
+button.dexp-hero-stat:focus-visible{outline:3px solid #C9A227;outline-offset:2px;border-radius:50%}
+.earea-grid{margin:0 0 9px}
+.earea-card{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);border-radius:18px;
+ box-shadow:0 5px 12px rgba(4,61,43,.12);color:#043D2B}
+html[data-theme="dark"] .earea-card{background:#FFFDF4;color:#043D2B}
+.earea-card .earea-head{background:linear-gradient(155deg,#0E6B5E,#04504A 70%)}
+.earea-card.gold .earea-head{background:linear-gradient(155deg,#D98A12,#A86E08 75%)}
+.earea-body .k{color:#7A8B7C}
+.earea-body .amt{color:#043D2B;font-size:min(23px,5.6vw)}
+html[data-theme="dark"] .earea-body .amt{color:#043D2B}
+.earea-body .ent{color:#7A8B7C}
+.earea-mini div{background:#fff;border:1px solid #E8D9B8}
+.earea-mini .mk{color:#7A8B7C}
+.earea-mini .mv{color:#043D2B;font-size:min(12.5px,3.2vw);letter-spacing:-.02em}
+html[data-theme="dark"] .earea-mini .mv.red{color:#C62828}
+.earea-grid+.both-areas-card{background:#FFF9EA;border:1.2px solid rgba(201,162,39,.65);
+ border-radius:18px;box-shadow:0 5px 12px rgba(4,61,43,.12);color:#043D2B}
+html[data-theme="dark"] .earea-grid+.both-areas-card{background:#FFF9EA;color:#043D2B}
+.earea-grid+.both-areas-card .both-areas-head .t{color:#7A5A00}
+.earea-grid+.both-areas-card .both-areas-head .s{color:#7A8B7C}
+.earea-grid+.both-areas-card .both-areas-total b{color:#C62828}
+.earea-grid+.both-areas-card .both-areas-share{background:#fff;border-color:#E8D9B8}
+html[data-theme="dark"] .earea-grid+.both-areas-card .both-areas-share{background:#fff}
+.earea-grid+.both-areas-card .both-areas-share .v{color:#C62828}
+.earea-grid+.both-areas-card .both-areas-share .k,
+.earea-grid+.both-areas-card .both-areas-share .b{color:#7A8B7C}
+.earea-total{border-radius:18px;
+ background:radial-gradient(200px 100px at 92% -20%,rgba(95,195,242,.45),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#033832 85%);
+ box-shadow:0 8px 20px rgba(4,61,74,.25)}
+.earea-total .amt{font-size:min(25px,6vw)}
+.earea-add{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);border-radius:18px;
+ box-shadow:0 5px 12px rgba(4,61,43,.10)}
+html[data-theme="dark"] .earea-add{background:#FFFDF4}
+.earea-add .t{color:#043D2B}
+.dexp-add{border:1.5px solid #C9A227;border-radius:18px}
+@media(max-width:360px){.dexp-hero-stat .v{font-size:16px}
+ .dexp-hero-stat .v.lg{font-size:12.5px}.dexp-entries .n{font-size:25px}}
+
+
+/* 21dec34-bottlesout-wave: Bottles Out same wave jewel design.
+   Handlers, Full Detail, numbers bilkul wahi; sirf design. */
+.dgrp-sum.btlw-sum{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr);
+ justify-items:center;gap:6px;padding:14px 10px 15px;margin-bottom:10px;
+ border:1.5px solid #C9A227;border-radius:22px;color:#fff;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.dgrp-sum.btlw-sum:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-58px;height:168px;
+ background:#FFF3D6;border-top:2px solid #C9A227;border-radius:50% 50% 0 0/100% 100% 0 0;
+ transform:rotate(-1.2deg);pointer-events:none}
+.dgrp-sum.btlw-sum:after{content:"";position:absolute;top:-30%;left:22%;width:38%;height:170%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));
+ transform:rotate(14deg);pointer-events:none}
+.dgrp-sum.btlw-sum .c{position:relative;z-index:1;width:min(26vw,104px);height:min(26vw,104px);
+ border-radius:50%;background:#FFFDF4;border:3px solid #046B8A;
+ box-shadow:0 8px 18px rgba(4,61,43,.28);display:flex;flex-direction:column;
+ align-items:center;justify-content:center;text-align:center;padding:6px 4px;min-width:0}
+.dgrp-sum.btlw-sum .c+.c{border-left:3px solid #D98A12}
+.dgrp-sum.btlw-sum .c:nth-child(3){border-color:#0B6B34}
+.dgrp-sum.btlw-sum .v{order:1;display:block;font-size:22px;font-weight:900;line-height:1.05;
+ color:#046B8A;white-space:nowrap;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.dgrp-sum.btlw-sum .c:nth-child(2) .v{color:#B97A06;font-size:16px}
+.dgrp-sum.btlw-sum .c:nth-child(3) .v{color:#0B6B34}
+.dgrp-sum.btlw-sum .v.lg{font-size:17px}
+.dgrp-sum.btlw-sum .c:nth-child(2) .v.lg{font-size:13.5px}
+.dgrp-sum.btlw-sum .v.xl{font-size:13.5px}
+.dgrp-sum.btlw-sum .c:nth-child(2) .v.xl{font-size:11.5px;letter-spacing:-.03em}
+.dgrp-sum.btlw-sum .v.xxl{font-size:11px;letter-spacing:-.03em}
+.dgrp-sum.btlw-sum .c:nth-child(2) .v.xxl{font-size:10px;letter-spacing:-.04em}
+.dgrp-sum.btlw-sum .k{order:2;display:block;font-size:8.5px;font-weight:900;letter-spacing:.05em;
+ text-transform:uppercase;color:#043D2B;margin-top:3px;line-height:1.15;white-space:normal;overflow:visible;text-overflow:clip}
+.dgrp-sum.btlw-sum .s{order:3;display:block;font-size:9px;font-weight:600;color:#7A8B7C;
+ margin-top:1px;line-height:1.25;white-space:normal;opacity:1}
+.dgrp-act.btlw-act .btn{border:1.5px solid #C9A227;border-radius:14px;
+ box-shadow:0 6px 14px rgba(4,61,43,.20)}
+.dgrp-pdfs.btlw-pdfs .btn{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.65);
+ color:#043D2B;border-radius:14px;box-shadow:0 5px 12px rgba(4,61,43,.10)}
+.dgrp-row.btlw-row{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);
+ border-radius:16px;box-shadow:0 5px 12px rgba(4,61,43,.12);margin-bottom:7px}
+.dgrp-row.btlw-row .dgrp-ava{width:40px;height:40px;border-radius:50%;background:#FFFDF4;
+ border:3px solid #046B8A;color:#04504A}
+.dgrp-row.btlw-row .dgrp-main .t{color:#043D2B}
+.dgrp-row.btlw-row .dgrp-main .m{color:#6B7D74}
+html[data-theme="dark"] .dgrp-pdfs.btlw-pdfs .btn{background:#FFFDF4;color:#043D2B;border-color:rgba(201,162,39,.65)}
+html[data-theme="dark"] .dgrp-row.btlw-row{background:#FFFDF4;border-color:rgba(201,162,39,.55)}
+html[data-theme="dark"] .dgrp-row.btlw-row .dgrp-ava{background:#FFFDF4;color:#04504A}
+html[data-theme="dark"] .dgrp-row.btlw-row .dgrp-main .t{color:#043D2B}
+html[data-theme="dark"] .dgrp-row.btlw-row .dgrp-main .m{color:#6B7D74}
+html[data-theme="dark"] .dgrp-row.btlw-row .dgrp-detail-btn{background:#FFF3D6;border-color:#E3C878;color:#8A5A00}
+@media(max-width:380px){.dgrp-sum.btlw-sum .v{font-size:18px}
+ .dgrp-sum.btlw-sum .c:nth-child(2) .v{font-size:14px}
+ .dgrp-sum.btlw-sum .v.lg{font-size:14px}
+ .dgrp-sum.btlw-sum .c:nth-child(2) .v.lg{font-size:12px}
+ .dgrp-sum.btlw-sum .v.xl{font-size:11.5px}
+ .dgrp-sum.btlw-sum .c:nth-child(2) .v.xl{font-size:10.5px}}
+
 </style>
 </head>
 <body>
@@ -22419,15 +22655,18 @@ function bottlesOutHtml(){
   var delivered=sumBy(dfFilter(S.sales),function(x){return x.qty;});
   var empties=sumBy(dfFilter(S.sales),function(x){return x.emptyReturned||0;});
   var depositTotal=sumBy(S.customers,function(c){return c.bottleDepositHeld||0;});
+  var depStr=moneyShort(depositTotal); /* 21dec34-bottlesout-wave: bara amount circle mein pora fit */
+  var depCls=depStr.length>12?' xxl':(depStr.length>10?' xl':(depStr.length>8?' lg':''));
+  var botCls=String(bottlesOutTotal()).length>5?' xl':(String(bottlesOutTotal()).length>3?' lg':'');
   return '<h1 class="view-title">Bottles Out</h1>' + dateFilterBar() +
-    '<div class="dgrp-sum">' +
-      '<div class="c"><span class="k">With Customers</span><span class="v">'+bottlesOutTotal()+'</span><span class="s">bottles \u00b7 '+list.length+' customers</span></div>' +
-      '<div class="c"><span class="k">Deposit Held</span><span class="v">'+moneyShort(depositTotal)+'</span><span class="s">total</span></div>' +
+    '<div class="dgrp-sum btlw-sum"><!-- 21dec34-bottlesout-wave -->' +
+      '<div class="c"><span class="k">With Customers</span><span class="v'+botCls+'">'+bottlesOutTotal()+'</span><span class="s">bottles \u00b7 '+list.length+' customers</span></div>' +
+      '<div class="c"><span class="k">Deposit Held</span><span class="v'+depCls+'">'+depStr+'</span><span class="s">total</span></div>' +
       '<div class="c"><span class="k">'+esc(r.short)+'</span><span class="v">'+issued+' / '+returned+'</span><span class="s">issued / returned</span></div>' +
     '</div>' +
-    '<div class="dgrp-act"><button class="btn sale" onclick="bottleTxForm(\'issue\')">+ ISSUE</button>' +
+    '<div class="dgrp-act btlw-act"><button class="btn sale" onclick="bottleTxForm(\'issue\')">+ ISSUE</button>' +
     '<button class="btn collect" onclick="bottleTxForm(\'return\')">RETURN</button></div>' +
-    '<div class="dgrp-pdfs">' +
+    '<div class="dgrp-pdfs btlw-pdfs">' +
       '<button class="btn" onclick="bottlesOutPdf(\'download\')">'+icon('pdf')+'Bottles Out PDF</button>' +
       '<button class="btn" onclick="bottleHistoryPdf(\'download\')">'+icon('pdf')+'Issue / Return PDF</button>' +
     '</div>' +
@@ -22436,7 +22675,7 @@ function bottlesOutHtml(){
       ' \u00b7 Empty returned on bills '+empties+'</div>' +
     '<div class="section-title">Bottles With Customers \u00b7 '+bottlesOutTotal()+'</div>' +
     (list.length?list.map(function(c){
-      return '<div class="list-row dgrp-row">' +
+      return '<div class="list-row dgrp-row btlw-row">' +
         '<div class="dgrp-ava">'+esc(dispenserInitials(c.name))+'</div>' +
         '<div class="dgrp-main"><span class="t">'+esc(c.name)+'</span>' +
         '<span class="m">'+esc(c.area||'')+
@@ -30106,7 +30345,7 @@ function expenseAreaCardsHtml(list){
     return '<button type="button" class="earea-card'+(cls?' '+cls:'')+
       (expenseAreaFilter===name?' active':'')+'" onclick="setExpenseAreaFilter(\''+name+'\')" '+
       'aria-label="'+name+' expenses '+money(g.amount)+', '+g.count+' entries. Tap to see entries">'+
-      '<span class="earea-head"><span>'+name.toUpperCase()+'</span><span class="share">'+share+'%</span></span>'+
+      '<span class="earea-head"><span>'+name.toUpperCase()+'</span><span class="share">'+share.toFixed(1).replace(/\.0$/,'')+'%</span></span>'+
       '<span class="earea-body" style="display:block"><span class="k">TOTAL EXPENSE</span>'+
       '<span class="amt" style="display:block">'+money(g.amount)+'</span>'+
       '<span class="ent">'+g.count+' entr'+(g.count===1?'y':'ies')+'</span>'+
@@ -30388,8 +30627,9 @@ function expensesHtml(){
   var budgetPeriod=Math.round(budgetDaily*days*100)/100;
   var budgetLeft=Math.round((budgetPeriod-periodTotal)*100)/100;
   var pct=budgetPeriod>0?Math.round(periodTotal/budgetPeriod*100):0;
-  var circ=2*Math.PI*52;
-  var prog=Math.min(100,Math.max(0,pct))/100*circ;
+  var budgetTxt=budgetPeriod>0?moneyShort(budgetPeriod):'Set \u203a';
+  var remainTxt=budgetPeriod>0?moneyShort(budgetLeft):'\u2014';
+  function fitCls(t){ t=String(t); return t.length>13?' xxl':t.length>11?' xl':t.length>9?' lg':''; }
   var heroLabel=dateFilter.preset==='today'?'Total Expense Today':
     dateFilter.preset==='month'?'Total Expense This Month':
     dateFilter.preset==='year'?'Total Expense This Year':'Total Expense';
@@ -30401,31 +30641,26 @@ function expensesHtml(){
       '<div class="dexp-hero-main"><span class="lbl">'+heroLabel+' '+icon('wallet')+'</span>' +
       '<div class="amt"><small>AED</small> '+money(periodTotal).replace('AED ','')+'</div>' +
       vsHtml + '</div>' +
-      '<div class="dexp-ring" role="img" aria-label="'+(budgetPeriod>0
-        ? pct+' percent of '+money(budgetPeriod)+' budget used'
-        : list.length+' expense entries, no budget set')+'">' +
-        '<svg viewBox="0 0 118 118" aria-hidden="true">' +
-        '<circle class="track" cx="59" cy="59" r="52"></circle>' +
-        '<circle class="prog'+(pct>100?' over':'')+'" cx="59" cy="59" r="52" ' +
-        'stroke-dasharray="'+prog.toFixed(1)+' '+circ.toFixed(1)+'"></circle></svg>' +
-        '<span class="mid">' + (budgetPeriod>0
-          ? '<span class="pct">'+pct+'%</span><span class="of">of '+moneyShort(budgetPeriod)+
-            (days===1?' daily budget':' budget')+'</span>'
-          : '<span class="pct">'+allList.length+'</span><span class="of">'+
-            (allList.length===1?'entry':'entries')+'<br/>tap Budget to set</span>') +
-        '</span></div>' +
+      '<div class="dexp-entries" role="img" aria-label="'+allList.length+
+        (allList.length===1?' expense entry':' expense entries')+(budgetPeriod>0
+        ? ', '+pct+' percent of '+money(budgetPeriod)+' budget used'
+        : ', no budget set')+'">' +
+        '<span class="n">'+allList.length+'</span>' +
+        '<span class="t">'+(allList.length===1?'entry':'entries')+'</span>' +
+        (budgetPeriod>0?'<span class="b">'+pct+'% of budget</span>':'') +
+        '</div>' + /* 21dec33-expenses-wave */
     '</div>' +
     '<div class="dexp-hero-stats">' +
       '<span class="dexp-hero-stat"><span class="k">Transactions</span>' +
-        '<span class="v">'+allList.length+'</span></span>' +
+        '<span class="v">'+allList.length+'</span><span class="lb">Transactions</span></span>' +
       '<button type="button" class="dexp-hero-stat" onclick="setDailyExpenseBudget()" ' +
         'aria-label="Daily expense budget, '+(budgetDaily>0?money(budgetDaily)+' per day':'not set')+
         '. Tap to set">' +
         '<span class="k">Budget'+(days>1?' \u00b7 '+days+' days':'')+'</span>' +
-        '<span class="v">'+(budgetPeriod>0?moneyShort(budgetPeriod):'Set \u203a')+'</span></button>' +
+        '<span class="v'+fitCls(budgetTxt)+'">'+budgetTxt+'</span><span class="lb">Budget</span></button>' +
       '<span class="dexp-hero-stat"><span class="k">Remaining</span>' +
-        '<span class="v '+(budgetPeriod>0?(budgetLeft<0?'neg':'gold'):'')+'">'+
-        (budgetPeriod>0?moneyShort(budgetLeft):'\u2014')+'</span></span>' +
+        '<span class="v'+fitCls(remainTxt)+(budgetPeriod>0?(budgetLeft<0?' neg':' gold'):'')+'">'+
+        remainTxt+'</span><span class="lb">Remaining</span></span>' +
     '</div></div>' +
     expenseAreaCardsHtml(allList) +
     '<button type="button" class="btn ghost block" style="margin:2px 0 9px" onclick="go(\'areaProfit\')">Area Profit · Sajja vs Sharjah ›</button>' +
