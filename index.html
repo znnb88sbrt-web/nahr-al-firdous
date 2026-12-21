@@ -9435,6 +9435,18 @@ html[data-theme="dark"] .mdash .db-target-main .left{color:#E8C97A}
 .mdash .db8-dispenser .disp-out .v{display:block;font-size:34px;font-weight:900;color:#fff;letter-spacing:-.02em}
 .mdash .db8-dispenser .disp-out .o{display:block;font-size:10px;font-weight:800;letter-spacing:.14em;color:#F2D98C;margin-top:2px}
 .mdash .db8-dispenser:active{transform:scale(.99)}
+.mdash .db8-wave2{display:flex;align-items:stretch;gap:0}
+.mdash .db8-wave2 .half{flex:1;min-width:0;background:transparent;border:0;padding:0;text-align:left;
+  cursor:pointer;font-family:inherit;position:relative;z-index:1;color:#fff}
+.mdash .db8-wave2 .half+.half{border-left:1.5px solid rgba(242,217,140,.75);padding-left:14px;margin-left:14px}
+.mdash .db8-wave2 .k{font-size:15px}
+.mdash .db8-wave2 .num{display:flex;align-items:baseline;gap:7px;margin-top:4px;line-height:1}
+.mdash .db8-wave2 .num .v{font-size:34px;font-weight:900;color:#fff;letter-spacing:-.02em}
+.mdash .db8-wave2 .num .o{font-size:11px;font-weight:800;letter-spacing:.1em;color:#F2D98C}
+.mdash .db8-wave2 .tap{display:block;font-size:11px;font-weight:600;color:#D9EEF2;margin-top:5px}
+.mdash .db8-wave2 .half:active{opacity:.85}
+.mdash .db8-wave2 .half:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:10px}
+
 .mdash .db8-dispenser:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mdash>.db-work{margin-top:-24px;position:relative;z-index:2;margin-bottom:12px}
 .mdash .db-work-stack{grid-template-columns:repeat(3,1fr);gap:8px}
@@ -16810,12 +16822,16 @@ function dashboardHtml(){
         '<span class="db8-note">remaining</span></button>'
       : '') +
     '</div>' +
-    /* 21dec17-dispenser6: Water Wave card, sirf Bottles out (Company Payable nahi) */
-    '<button type="button" class="db8-dispenser" onclick="go(\'dispensersOut\')" ' +
-      'aria-label="Dispensers Out '+dispensersOutList().length+', Bottles out '+bottlesOutTotal()+'">' +
-      '<span class="body"><span class="k">Dispensers Out</span>' +
-      '<span class="s">Bottles out <b>'+bottlesOutTotal()+'</b></span></span>' +
-      '<span class="disp-out"><span class="v db-num">'+dispensersOutList().length+'</span><span class="o">OUT</span></span></button>' +
+    /* 21dec17-dispenser6: Option 1 ek Wave card do hisse, Company Payable nahi, wave neeche circles se lagi */
+    '<div class="db8-dispenser db8-wave2">' +
+      '<button type="button" class="half" onclick="go(\'dispensersOut\')" aria-label="Dispensers Out '+dispensersOutList().length+'. Tap to see list">' +
+      '<span class="k">Dispensers Out</span>' +
+      '<span class="num"><span class="v db-num">'+dispensersOutList().length+'</span><span class="o">OUT \u203a</span></span>' +
+      '<span class="tap">tap = list</span></button>' +
+      '<button type="button" class="half" onclick="go(\'bottlesOut\')" aria-label="Bottles Out '+bottlesOutTotal()+'. Tap to see list">' +
+      '<span class="k">Bottles Out</span>' +
+      '<span class="num"><span class="v db-num">'+bottlesOutTotal()+'</span><span class="o">OUT \u203a</span></span>' +
+      '<span class="tap">tap = list</span></button></div>' +
     '</div>' +
     /* ---- daily work tiles (Sell Bottles card removed from Dashboard) ---- */
     '<div class="db-work">' +
