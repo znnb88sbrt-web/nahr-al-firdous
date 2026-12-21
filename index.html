@@ -9547,6 +9547,66 @@ html[data-theme="dark"] .mdash .db-work-row .t{color:#F5EEDC}
 html[data-theme="dark"] .mdash .db-work-row .sub{color:#B9CDB9}
 @media(min-width:721px){.mdash .db-work-stack{grid-template-columns:repeat(3,1fr);grid-template-rows:none}
   .mdash .db-work-row{flex-direction:column;justify-content:flex-start;text-align:center;min-height:0;padding:0 2px}}
+
+/* 21dec20-reports-top: Reports top wave card + period chips + KPI jewel circles wave touch (reports-top.png) */
+.rd2 .rd2-wave{position:relative;overflow:hidden;margin:0;padding:13px 13px 50px;border:1.5px solid #C9A227;
+ border-radius:22px 22px 46% 54%/22px 22px 34px 34px;color:#fff;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.rd2 .rd2-wave:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-24px;height:62px;background:#FFF3D6;
+ border-top:2px solid #C9A227;border-radius:50% 50% 0 0/100% 100% 0 0;transform:rotate(-1.2deg);pointer-events:none}
+.rd2 .rd2-wave:after{content:"";position:absolute;top:-30%;left:22%;width:38%;height:170%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));transform:rotate(14deg);pointer-events:none}
+.rd2 .rd2-wave>*{position:relative;z-index:1}
+.rd2-wave-head{display:flex;align-items:center;gap:8px}
+.rd2-wave-head .kick{font-size:9.5px;font-weight:900;letter-spacing:.13em;color:#F2D98C;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd2-wave-head .pill{margin-left:auto;flex:none;font:inherit;font-size:9.5px;white-space:nowrap;font-weight:900;letter-spacing:.06em;color:#FFF3D6;
+ border:1.2px solid rgba(242,217,140,.85);background:rgba(255,255,255,.14);border-radius:99px;padding:5px 11px;cursor:pointer;max-width:46%}
+.rd2-wave-head .share{flex:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ color:#FFF3D6;border:1.2px solid rgba(242,217,140,.7);background:rgba(255,255,255,.12);text-decoration:none}
+.rd2-wave-head .share svg{width:15px;height:15px}
+.rd2 .rd2-wave .mrep-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;background:transparent;
+ border:0;padding:0;margin:11px 0 12px;border-radius:0}
+.rd2 .rd2-wave .mrep-tab{min-height:38px;padding:7px 2px;border-radius:99px;font-size:13px;font-weight:800;color:#fff;
+ background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.38);cursor:pointer;font-family:inherit}
+.rd2 .rd2-wave .mrep-tab.active{background:#FFF3D6;color:#04382E;border-color:#C9A227;box-shadow:0 4px 12px rgba(0,0,0,.18)}
+.rd2 .rd2-wave .mrep-range{margin:0 0 12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.32);box-shadow:none}
+.rd2 .rd2-wave .mrep-range label span{color:#FFF3D6}
+.rd2-wave-date{font-size:16px;font-weight:900;line-height:1.25}
+.rd2-wave-sub{font-size:11.5px;font-weight:600;color:#D9EEF2;margin-top:2px;line-height:1.35}
+.rd2 .rd2-kpis{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:-38px 2px 10px}
+.rd2 .rd2-kpi{display:flex;flex-direction:column;align-items:center;text-align:center;width:100%;padding:0 1px;
+ background:transparent;border:0;box-shadow:none;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.rd2-kpi .circ{width:min(19vw,76px);height:min(19vw,76px);border-radius:50%;border:2px solid #C9A227;position:relative;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(4,61,43,.28);flex:none}
+.rd2-kpi .circ:after{content:"";position:absolute;top:-28%;left:-30%;width:55%;height:160%;
+ background:linear-gradient(100deg,rgba(255,255,255,.30),rgba(255,255,255,0));transform:rotate(14deg);pointer-events:none}
+.rd2-kpi .circ.teal{background:linear-gradient(155deg,#1B9BB8,#046B8A 82%)}
+.rd2-kpi .circ.green{background:linear-gradient(155deg,#35C46A,#0B6B34 82%)}
+.rd2-kpi .circ.red{background:linear-gradient(155deg,#F0524A,#B81E18 82%)}
+.rd2-kpi .circ.gold{background:linear-gradient(155deg,#F6B73C,#D98A12 82%)}
+.rd2-kpi .inner{width:64%;height:64%;border-radius:50%;background:#FFFDF4;border:1.2px solid rgba(201,162,39,.65);
+ display:flex;align-items:center;justify-content:center;position:relative;z-index:1;overflow:hidden;padding:0 2px}
+.rd2 .rd2-kpi .v{display:block;font-size:14.5px;font-weight:900;line-height:1;white-space:nowrap;letter-spacing:-.02em;
+ font-variant-numeric:tabular-nums;color:#046B8A}
+.rd2 .rd2-kpi .v.lg{font-size:12px}
+.rd2 .rd2-kpi .v.xl{font-size:10.5px}
+.rd2-kpi .circ.green .v{color:#0B6B34}
+.rd2-kpi .circ.red .v{color:#D63A2F}
+.rd2-kpi .circ.gold .v{color:#D98A12}
+.rd2 .rd2-kpi .k{display:block;width:100%;white-space:normal;overflow-wrap:break-word;margin-top:6px;font-size:12.5px;font-weight:900;letter-spacing:0;text-transform:none;
+ color:#043D2B;line-height:1.15;min-height:29px}
+.rd2 .rd2-kpi .s{display:block;margin-top:1px;font-size:10px;font-weight:600;color:#7A8B7C;line-height:1.3}
+.rd2 .rd2-kpi.active .circ{box-shadow:0 0 0 3px #FFF3D6,0 0 0 5px #C9A227,0 8px 18px rgba(4,61,43,.28)}
+.rd2 .rd2-kpi:active .circ{transform:scale(.96)}
+.rd2 .rd2-kpi:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:16px}
+html[data-theme="dark"] .rd2 .rd2-kpi .k{color:#F5EEDC}
+html[data-theme="dark"] .rd2-kpi .circ.teal .v{color:#046B8A}
+html[data-theme="dark"] .rd2-kpi .circ.green .v{color:#0B6B34}
+html[data-theme="dark"] .rd2-kpi .circ.red .v{color:#D63A2F}
+html[data-theme="dark"] .rd2-kpi .circ.gold .v{color:#D98A12}
+html[data-theme="dark"] .rd2 .rd2-kpi .s{color:#B9CDB9}
+@media(max-width:360px){.rd2-kpi .circ{width:64px;height:64px}.rd2 .rd2-kpi .k{font-size:11.5px}.rd2-wave-head .kick{letter-spacing:.14em}}
 </style>
 </head>
 <body>
@@ -23615,7 +23675,7 @@ function reportsHtml(){
     {type:'sales',cls:'',label:'Total Sales',value:mixAmt2(st.totalSaleValue),
      sub:'AED \u00b7 Avg '+mixAmt2(st.averageRate),
      aria:'Total sales, '+r.label+': '+money(st.totalSaleValue)+'. Average rate '+money(st.averageRate)},
-    {type:'collections',cls:'',label:'Money Rec.',value:mixAmt2(st.collectionsTotal),
+    {type:'collections',cls:'',label:'Money Received',value:mixAmt2(st.collectionsTotal),
      sub:'AED \u00b7 '+st.collectionsCount+' pay',
      aria:'Money received, '+r.label+': '+money(st.collectionsTotal)+'. '+st.collectionsCount+' payments'},
     {type:'credit',cls:'red',label:'Credit Sales',value:mixAmt2(credit.total),
@@ -23644,33 +23704,40 @@ function reportsHtml(){
 
   return '<div class="mrep rd2">' +
     '<div class="mrep-head"><div class="tx"><h1>Reports</h1>' +
-      '<div class="sub">Business Overview \u00b7 <b>'+esc(r.label)+'</b></div></div>' +
-      '<button type="button" class="mrep-date" onclick="setDatePreset(\'range\');render()" ' +
-        'aria-label="Choose From and To dates. Showing '+esc(r.label)+'">' +
-        '<span>'+esc(datePill)+'</span>'+icon('calendar')+'</button></div>' +
-    '<div class="mrep-tabs" role="group" aria-label="Report period">' +
-      tabs.map(function(t){
-        var active=dateFilter.preset===t[0];
-        return '<button type="button" class="mrep-tab'+(active?' active':'')+'" ' +
-          'aria-pressed="'+(active?'true':'false')+'" ' +
-          'onclick="setDatePreset(\''+t[0]+'\');render()">'+t[1]+'</button>';
-      }).join('') +
-      '<a class="mrep-share" target="_blank" rel="noopener" ' +
-        'aria-label="Share '+esc(reportPlainTitle(reportFilter.type,data))+' report on WhatsApp" ' +
-        'href="'+esc(reportWhatsAppHref(reportFilter.type))+'">'+icon('export')+'</a></div>' +
-    (dateFilter.preset==='range'
-      ? '<div class="mrep-range">' +
-        '<label><span>From date</span><input type="date" aria-label="From date" value="'+esc(dateFilter.from)+
-          '" onchange="dateFilter.from=this.value;dateFilter.preset=\'range\';render()" /></label>' +
-        '<label><span>To date</span><input type="date" aria-label="To date" value="'+esc(dateFilter.to)+
-          '" onchange="dateFilter.to=this.value;dateFilter.preset=\'range\';render()" /></label></div>'
-      : '') +
-    '<div class="rd2-kpis">'+rd2Kpis.map(function(k){
+      '<div class="sub">Business Overview \u00b7 <b>'+esc(r.label)+'</b></div></div></div>' +
+    /* 21dec20-reports-top: wave card, period handlers same (setDatePreset+render, range inputs, share) */
+    '<div class="rd2-wave">' +
+      '<div class="rd2-wave-head"><span class="kick">BUSINESS OVERVIEW</span>' +
+        '<button type="button" class="pill" onclick="setDatePreset(\'range\');render()" ' +
+          'aria-label="Choose From and To dates. Showing '+esc(r.label)+'">'+esc(datePill)+'</button>' +
+        '<a class="share" target="_blank" rel="noopener" ' +
+          'aria-label="Share '+esc(reportPlainTitle(reportFilter.type,data))+' report on WhatsApp" ' +
+          'href="'+esc(reportWhatsAppHref(reportFilter.type))+'">'+icon('export')+'</a></div>' +
+      '<div class="mrep-tabs" role="group" aria-label="Report period">' +
+        tabs.map(function(t){
+          var active=dateFilter.preset===t[0];
+          return '<button type="button" class="mrep-tab'+(active?' active':'')+'" ' +
+            'aria-pressed="'+(active?'true':'false')+'" ' +
+            'onclick="setDatePreset(\''+t[0]+'\');render()">'+t[1]+'</button>';
+        }).join('') + '</div>' +
+      (dateFilter.preset==='range'
+        ? '<div class="mrep-range">' +
+          '<label><span>From date</span><input type="date" aria-label="From date" value="'+esc(dateFilter.from)+
+            '" onchange="dateFilter.from=this.value;dateFilter.preset=\'range\';render()" /></label>' +
+          '<label><span>To date</span><input type="date" aria-label="To date" value="'+esc(dateFilter.to)+
+            '" onchange="dateFilter.to=this.value;dateFilter.preset=\'range\';render()" /></label></div>'
+        : '') +
+      '<div class="rd2-wave-date">'+esc(r.label)+'</div>' +
+      '<div class="rd2-wave-sub">Total Sales \u00b7 Money Received \u00b7 Credit \u00b7 Bottles</div>' +
+    '</div>' +
+    '<div class="rd2-kpis">'+rd2Kpis.map(function(k,i){
       var active=reportFilter.type===k.type&&k.label!=='Bottles';
+      var col=['teal','green','red','gold'][i]||'teal';
+      var vl=k.value.length>8?' xl':(k.value.length>6?' lg':'');
       return '<button type="button" class="rd2-kpi '+k.cls+(active?' active':'')+'" ' +
         'aria-label="'+esc(k.aria)+'" onclick="selectReport(\''+k.type+'\')">' +
+        '<span class="circ '+col+'"><span class="inner"><span class="v'+vl+'">'+esc(k.value)+'</span></span></span>' +
         '<span class="k">'+esc(k.label)+'</span>' +
-        '<span class="v">'+esc(k.value)+'</span>' +
         '<span class="s">'+esc(k.sub)+'</span></button>';
     }).join('')+'</div>' +
     '<div class="rd2-combo">' +
