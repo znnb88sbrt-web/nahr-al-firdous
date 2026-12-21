@@ -10966,6 +10966,14 @@ html[data-theme="dark"] .qa-btn.db-cashcard.cv-wave,html[data-theme="dark"] .qa-
 body{overscroll-behavior-y:none}
 .sheet,.overlay{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* 21dec52-searchfix: wobble/glitch band, button tap pakka */
+html,body{overflow-anchor:none;scroll-behavior:auto!important}
+button,a,[onclick]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+#sheet-root:empty,#toast-root:empty{pointer-events:none}
+.searchbar input,input[type="search"]{font-size:16px!important}
+main{overflow-anchor:none}
 </style>
 </head>
 <body>
@@ -12222,7 +12230,19 @@ var deferredInstall = null;
 window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); deferredInstall = e; });
 function isStandalone(){ return window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true; }
 
+/* 21dec52-searchfix: search typing par har keystroke full render +
+   scrollTo(0,0) + refocus se screen upar-neeche wobble hoti thi.
+   Ab debounce hai, scroll aur focus wahi rehte hain. */
+var _searchRenderTimer=0;
+function scheduleSearchRender(q){
+  viewParam={keepSearch:true,q:q};
+  if(_searchRenderTimer) clearTimeout(_searchRenderTimer);
+  _searchRenderTimer=setTimeout(function(){ _searchRenderTimer=0; render(); },160);
+}
 function render(){
+  var _keepSearch=!!(viewParam&&viewParam.keepSearch);
+  var _keepQ=_keepSearch?(viewParam.q||''):'';
+  var _scrollY=_keepSearch?(window.scrollY||window.pageYOffset||0):0;
   var app = document.getElementById('app');
   customerMode=false; if(view==='orders') view='home';
   if(customerMode){ app.innerHTML = customerOrderHtml();
@@ -12292,9 +12312,14 @@ function render(){
   enhanceNumberInputs(app); enhanceEasyForms(app,false);
   if(view==='settings') bindSettings();
   if(view==='setup') bindSetup();
-  window.scrollTo(0,0);
+  if(_keepSearch) window.scrollTo(0,_scrollY); else window.scrollTo(0,0);
   var search = document.getElementById('list-search');
-  if(search && viewParam && viewParam.keepSearch){ search.value = viewParam.q||''; search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
+  if(search && _keepSearch){
+    search.value = _keepQ;
+    try{ search.focus({preventScroll:true}); }catch(e){ search.focus(); }
+    try{ search.setSelectionRange(search.value.length, search.value.length); }catch(e){}
+    window.scrollTo(0,_scrollY);
+  }
 }
 function navBtn(v,label,ic){
   var active = (view===v) || (v==='home' && ['customers','customersList','inactive','damaged','delivery','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','rateCard','service','products','accounts'].indexOf(view)>=0);
@@ -12694,7 +12719,18 @@ function clearEasySearch(btn){
   if(input) input.value='';
   easyListFilter('');
 }
+var _easyFilterRaf=0,_easyFilterQ=null;
 function easyListFilter(q){
+  /* 21dec52-searchfix: har keystroke scan/layout ki jagah ek frame me ek baar */
+  _easyFilterQ=q;
+  if(_easyFilterRaf) return;
+  _easyFilterRaf=requestAnimationFrame(function(){
+    _easyFilterRaf=0;
+    easyListFilterNow(_easyFilterQ);
+  });
+}
+function easyListFilterNow(q){
+  var _sy=window.scrollY||window.pageYOffset||0;
   q=String(q||'').trim().toLowerCase();
   var main=document.querySelector('main'); if(!main) return;
   var sel='.list-row,.alert-row,.menu-item,.step-row,.report-row,.tile,.qa-btn,.stat,table tr';
@@ -12710,6 +12746,7 @@ function easyListFilter(q){
   });
   var note=document.getElementById('easy-nomatch');
   if(note) note.style.display=(q&&total&&!visible)?'block':'none';
+  if((window.scrollY||0)!==_sy) window.scrollTo(0,_sy);
 }
 function enhanceEasyForms(root,inSheet){
   if(!root||!root.querySelectorAll) return;
@@ -12901,7 +12938,14 @@ syncVisualViewport();
 document.addEventListener('focusin',function(e){
   var el=e.target;
   if(!el||!el.closest||!el.closest('.sheet')) return;
-  setTimeout(function(){ try{ el.scrollIntoView({block:'center'}); }catch(err){} },320);
+  if(el.type==='search') return; /* 21dec52-searchfix: search par jump nahi */
+  setTimeout(function(){
+    try{
+      var r=el.getBoundingClientRect();
+      var vh=window.visualViewport?window.visualViewport.height:window.innerHeight;
+      if(r.top<64||r.bottom>vh-24) el.scrollIntoView({block:'nearest'});
+    }catch(err){}
+  },320);
 });
 function openSheet(html){
   var title=sheetTitleOf(html);
@@ -19799,7 +19843,7 @@ function customersHtml(){
   }).join('');
   return '<div class="cl3 cl3-wave">' +
     custWaveTopHtml(heroBase.length,heroBase.length,money(totalCredit()),dueCount,bottlesOutTotal(),dispTotal) +
-    '<div class="cl2-search">'+icon('search')+'<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    '<div class="cl2-search">'+icon('search')+'<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;scheduleSearchRender(this.value)" />' +
     (custFilter.q?'<button type="button" class="cl2-clear" onclick="custFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
     dateFilterBar() +
     '<div class="cl3-sortrow"><span class="cl3-showing">'+list.length+' of '+dayBase.length+' \u00b7 Advance '+moneyShort(totalAdvance())+'</span>' +
@@ -20000,7 +20044,7 @@ function customersListHtml(){
   return '<div class="cl3 cl3-wave">' +
     custWaveTopHtml(activeCount,base.length,money(totCredit),dueCount,totBottles,totDisp) +
     '<div class="cl2-search">'+icon('search')+
-      '<input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, area or mobile..." value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+      '<input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, area or mobile..." value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;scheduleSearchRender(this.value)" />' +
       (custListFilter.q?'<button type="button" class="cl2-clear" onclick="custListFilter.q=\'\';render()">Clear</button>':'') +
     '</div>' +
     ownPeriodBar(custListFilter,'setCustListPeriod','Customers date') +
@@ -20781,7 +20825,7 @@ function deliveryReminderHtml(){
         icon('plus')+'</button></div>' +
     '<div class="searchbar"><input id="list-search" type="search" aria-label="Search today delivery customers" ' +
       'placeholder="Search customer, area or phone" value="'+esc(reminderSearch)+'" ' +
-      'oninput="reminderSearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+      'oninput="reminderSearch=this.value;scheduleSearchRender(this.value)" />' +
       (reminderSearch?'<button class="btn ghost" onclick="reminderSearch=\'\';render()">Clear</button>':'') +
       '</div>' +
     '<div class="chips route-chips">' +
@@ -20830,7 +20874,7 @@ function deliveryHtml(){
     '<div class="actions" style="margin-bottom:9px">' +
     '<button class="btn ghost" onclick="custFilter.day=\'all\';go(\'customers\')">All Customers</button></div>' +
     '</details>' +
-    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search delivery customers" placeholder="Search" value="'+esc(deliverySearch)+'" oninput="deliverySearch=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search delivery customers" placeholder="Search" value="'+esc(deliverySearch)+'" oninput="deliverySearch=this.value;scheduleSearchRender(this.value)" />' +
     (deliverySearch?'<button class="btn ghost" onclick="deliverySearch=\'\';render()">Clear</button>':'') + '</div>' +
     '<div class="section-title">Pending Customers \u00b7 '+esc(fmtDateDay(target))+' \u00b7 Pending '+pend.length+'</div>' +
     (pendShown.length?pendShown.map(customerRow).join('')
@@ -29068,7 +29112,7 @@ function ordersHtml(){
       return '<button class="chip" onclick="saleForm(\''+c.id+'\')">SALE · '+esc(c.name)+'</button>'; }).join('')+'</div>'
       :'<p class="muted small">No customers yet. <button class="bold" style="color:var(--magenta)" onclick="customerForm()">Add customer</button></p>') +
     '</div>' +
-    '<div class="searchbar"><input id="list-search" placeholder="Search" value="'+esc(orderSearch)+'" oninput="orderSearch=this.value;viewParam={keepSearch:true,q:this.value};render()" /></div>' +
+    '<div class="searchbar"><input id="list-search" placeholder="Search" value="'+esc(orderSearch)+'" oninput="orderSearch=this.value;scheduleSearchRender(this.value)" /></div>' +
     '<div class="chips">'+filters.map(function(f){
       return '<button class="chip'+(orderFilter===f[0]?' active':'')+'" onclick="orderFilter=\''+f[0]+'\';render()">'+f[1]+'</button>'; }).join('')+'</div>' +
     '<div class="card"><div class="row-between"><div class="bold">Daily Route Sheet</div>' +
@@ -29762,7 +29806,7 @@ function auditHtml(){
     '<div class="total-banner"><div class="label">AUDIT LOG \u00b7 '+esc(r.label.toUpperCase())+'</div><div class="amount">'+rows.length+' entries</div>' +
     '<div class="small" style="opacity:.92">Who created, edited or deleted sales, collections, customers, stock and settings.</div></div>' +
     pdfButtons("auditPdf(",'Audit Log PDF \u00b7 '+esc(r.short)) +
-    '<div class="searchbar"><input id="list-search" placeholder="Search" value="'+esc(auditSearch)+'" oninput="auditSearch=this.value;viewParam={keepSearch:true,q:this.value};render()" /></div>' +
+    '<div class="searchbar"><input id="list-search" placeholder="Search" value="'+esc(auditSearch)+'" oninput="auditSearch=this.value;scheduleSearchRender(this.value)" /></div>' +
     (rows.length?rows.slice(0,200).map(function(x){
       return '<div class="list-row"><div class="head"><div><span class="bold">'+esc(x.actorName||'Unknown')+'</span> ' +
         '<span class="status-badge st-out">'+esc(x.actorRole||'user')+'</span> ' +
@@ -32668,7 +32712,7 @@ function rateCardHtml(){
                 'onclick="rateCardFilter.area=this.dataset.a;render()">'+esc(a)+'</button>';
             }).join('') + '</div></div>'
       : '') +
-    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search rate card" placeholder="Search name, phone, area" value="'+esc(rateCardFilter.q)+'" oninput="rateCardFilter.q=this.value;viewParam={keepSearch:true,q:this.value};render()" />' +
+    '<div class="searchbar"><input id="list-search" type="search" aria-label="Search rate card" placeholder="Search name, phone, area" value="'+esc(rateCardFilter.q)+'" oninput="rateCardFilter.q=this.value;scheduleSearchRender(this.value)" />' +
     (rateCardFilter.q?'<button class="btn ghost" onclick="rateCardFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
     (rateKeys.length>1
       ? '<div class="chips">' +
