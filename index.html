@@ -8613,6 +8613,37 @@ html[data-theme="dark"] .h3-row .amt b.gold{color:#E8C97A}
 .mdash .mdash-option .ic svg.d3svg{width:20px!important;height:20px!important}
 .mdash .db-tank-foot .ic svg.d3svg{width:40px!important;height:40px!important;flex:none;margin:-5.5px}
 @media(max-width:360px){.h3-hero .v{font-size:32px}.h3-act b{font-size:11.5px}.h3-kpi b{font-size:13.5px}}
+/* 21dec19-home-top: Home Cash wave card + Quick jewel circles wave touch (home-top2.png), 3D icons */
+.h3-hero{position:relative;overflow:hidden;margin:12px 0 0;padding:16px 16px 42px;border:1.5px solid #C9A227;
+ border-radius:22px 22px 46% 54%/22px 22px 34px 34px;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.h3-hero:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-24px;height:62px;background:#FFF3D6;
+ border-top:2px solid #C9A227;border-radius:50% 50% 0 0/100% 100% 0 0;transform:rotate(-1.2deg);pointer-events:none}
+.h3-hero:after{content:"";position:absolute;top:-30%;left:22%;width:38%;height:170%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));transform:rotate(14deg);pointer-events:none}
+.h3-hero .k,.h3-hero .v,.h3-hero-grid{position:relative;z-index:1}
+.h3-hero .today{position:absolute;top:14px;right:14px;z-index:1;font-size:10px;font-weight:900;letter-spacing:.1em;
+ color:#FFF3D6;border:1.2px solid rgba(242,217,140,.85);background:rgba(255,255,255,.14);border-radius:99px;padding:5px 11px}
+.h3-hero-grid span{background:rgba(255,255,255,.15);border-color:rgba(255,255,255,.32)}
+.h3-actions{position:relative;z-index:2;margin-top:-34px;padding:0 2px}
+.h3-act{background:transparent;border:0;box-shadow:none;padding:0 1px;gap:0}
+.h3-act .circ{width:66px;height:66px;border-radius:50%;border:2px solid #C9A227;position:relative;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(4,61,43,.28)}
+.h3-act .circ:after{content:"";position:absolute;top:-28%;left:-30%;width:55%;height:160%;
+ background:linear-gradient(100deg,rgba(255,255,255,.30),rgba(255,255,255,0));transform:rotate(14deg);pointer-events:none}
+.h3-act .circ.teal{background:linear-gradient(155deg,#2AA5A0,#045A5E 82%)}
+.h3-act .circ.orange{background:linear-gradient(155deg,#F68B2E,#C75A0B 82%)}
+.h3-act .circ.green{background:linear-gradient(155deg,#35C46A,#0B6B34 82%)}
+.h3-act .circ.gold{background:linear-gradient(155deg,#F6B73C,#D98A12 82%)}
+.h3-act .circ .inner{width:44px;height:44px;border-radius:50%;background:#FFFDF4;border:1.2px solid rgba(201,162,39,.65);
+ display:flex;align-items:center;justify-content:center;position:relative;z-index:1;overflow:hidden}
+.h3-act .circ .h3-ic{height:auto}
+.h3-act .circ .h3-ic svg{width:36px;height:36px}
+.h3-act b{margin-top:7px;font-size:13px;color:var(--h3ink)}
+.h3-act small{margin-top:1px}
+@media(max-width:360px){.h3-act .circ{width:60px;height:60px}.h3-act .circ .inner{width:40px;height:40px}.h3-act .circ .h3-ic svg{width:32px;height:32px}}
+
 /* Dark mode: cream/white cards that kept a light background while their
    text turned light (Rate Card customer list + Select Area, and the same
    pattern on chart / report cream cards). Dark only; light untouched. */
@@ -17779,9 +17810,10 @@ function homeHtml(){
   var greeting=hour<12?'Good Morning':(hour<17?'Good Afternoon':'Good Evening');
   var user=currentUser();
   var name=user.name&&user.name!=='Admin'?user.name:'Jawad';
-  function act(kind,title,sub,action){
+  function act(kind,title,sub,action,cls){ /* 21dec19-home-top: jewel circle, wave touch */
     return '<button type="button" class="h3-act" onclick="'+action+'" aria-label="'+title+'">'+
-      home3dIcon(kind)+'<b>'+title+'</b><small>'+sub+'</small></button>';
+      '<span class="circ '+(cls||'teal')+'"><span class="inner">'+home3dIcon(kind)+'</span></span>'+
+      '<b>'+title+'</b><small>'+sub+'</small></button>';
   }
   function kpi(kind,label,value,cls,action){
     return '<button type="button" class="h3-kpi" onclick="'+action+'" aria-label="'+label+' '+value+'">'+
@@ -17806,18 +17838,18 @@ function homeHtml(){
       '<div class="sub">'+esc(fmtDateDay(todayStr()))+' · '+esc(r.short)+' summary</div></div>' +
     '<button type="button" class="h3-hero" onclick="showDailyClosing()" ' +
       'aria-label="Cash in hand '+money(st.statementCashInHand)+'. Tap for Daily Closing">' +
-      '<span class="k">CASH IN HAND</span>' +
+      '<span class="k">CASH IN HAND</span><span class="today">TODAY</span>' +
       '<span class="v'+(st.statementCashInHand<0?' neg':'')+'">'+money(st.statementCashInHand)+'</span>' +
       '<span class="h3-hero-grid">' +
         '<span><small>TOTAL SALE</small><b>'+moneyShort(st.totalSaleValue).replace(/^AED\s*/,'')+'</b></span>' +
         '<span><small>PROFIT</small><b>'+moneyShort(p.netProfit).replace(/^AED\s*/,'')+'</b></span>' +
         '<span><small>★ PER BOTTLE</small><b>'+money(p.perBottle)+'</b></span>' +
       '</span></button>' +
-    '<div class="h3-h">Quick Actions</div><div class="h3-actions">' +
-      act('bottle','Sell Bottles','2-tap sale','saleForm()') +
-      act('person','Customer','Add new','customerForm()') +
-      act('jug','New Refill','Load bottles','purchaseForm()') +
-      act('cash','Take Money','Collect due','takeMoneyCreditList()') +
+    '<div class="h3-actions">' +
+      act('bottle','Sell Bottles','2-tap sale','saleForm()','teal') +
+      act('person','Customer','Add new','customerForm()','orange') +
+      act('jug','New Refill','Load bottles','purchaseForm()','green') +
+      act('cash','Take Money','Collect due','takeMoneyCreditList()','gold') +
     '</div>' +
     homeSearchHtml() + dateFilterBar() +
     '<div class="h3-h">'+esc(r.short)+' Overview</div><div class="h3-kpis">' +
