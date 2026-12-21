@@ -9725,6 +9725,8 @@ html[data-theme="dark"] .h3-mid-wave .h3-row .amt b.gold{color:#B8860B}
 .mdash .mdash-bottle .ring{width:44px;height:44px;border-radius:50%;background:#FFFDF4;border:3px solid #0E7C86;
  box-shadow:inset 0 0 0 2px #FFF3D6;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
 .mdash .mdash-bottle .ring svg{width:30px!important;height:30px!important}
+/* 21dec24-sell-logo: left tile circle mein official logo unchanged (header wala hi), stretch nahi */
+.mdash .mdash-bottle .ring img.sell-logo{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
 .mdash .mdash-bottle b{font-size:8.5px;color:#043D2B}
 .mdash .mdash-bottle small{font-size:8.5px;color:#9A7B1E}
 .mdash .mdash-options{gap:6px}
@@ -11080,6 +11082,9 @@ function render(){
     '<nav class="bottom"><div class="inner">' +
       navBtn('dashboard','Dashboard','dashboard') + navBtn('home','Home','home') + navBtn('reports','Reports','reports') +
     '</div></nav>';
+  /* 21dec24-sell-logo: Sell left circle = header official logo, same image unchanged */
+  var _hl=app.querySelector('header.topbar .logo'),_sl=app.querySelector('.mdash-bottle .sell-logo');
+  if(_hl&&_sl&&_hl.src) _sl.src=_hl.src;
   enhanceNumberInputs(app); enhanceEasyForms(app,false);
   if(view==='settings') bindSettings();
   if(view==='setup') bindSetup();
@@ -16964,7 +16969,7 @@ function dashboardPremiumHtml(r,st){
       '<span class="t">Quick Sale \u00b7 Counter</span></span>' +
       '<span class="mdash-new">NEW SALE</span></div>' +
       '<div class="mdash-sell-grid">' +
-        '<div class="mdash-bottle" aria-hidden="true"><span class="ring">'+home3dIcon('jug',30)+'</span>'+
+        '<div class="mdash-bottle" aria-hidden="true"><span class="ring"><!-- 21dec24-sell-logo --><img class="sell-logo" alt="" /></span>'+
           '<b>'+esc(S.settings.business)+'</b><small>Premium Water</small></div>' +
         '<div><div class="mdash-options" role="group" aria-label="Choose product">' +
           options.map(function(o){
