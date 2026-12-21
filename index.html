@@ -9768,6 +9768,9 @@ header.topbar .icon-btn svg{width:21px;height:21px}
 .mdash .mdash-option:nth-child(2) .ic{border-color:#E8860C}
 .mdash .mdash-option:nth-child(3) .ic{border-color:#C98A06}
 .mdash .mdash-option .ic svg{width:32px!important;height:32px!important}
+/* 21dec24-5gal: 5 Gal tile bara 5 gallon bottle icon */
+.mdash .mdash-option.big .ic{width:54px;height:54px;margin-bottom:3px}
+.mdash .mdash-option.big .ic svg{width:46px!important;height:46px!important}
 .mdash .mdash-option .nm{font-size:12.5px;color:#043D2B}
 .mdash .mdash-option .sb{font-size:9.5px;color:#6B7D74}
 .mdash .mdash-option .pr{font-size:12.5px;color:#043D2B;margin-top:5px;white-space:nowrap}
@@ -17004,7 +17007,7 @@ function dashboardPremiumHtml(r,st){
         '<div><div class="mdash-options" role="group" aria-label="Choose product">' +
           options.map(function(o){
             var active=o.kind===sel.kind&&o.productId===sel.productId;
-            return '<button type="button" class="mdash-option'+(active?' active':'')+'" ' +
+            return '<button type="button" class="mdash-option'+(o.kind==='big'?' big':'')+(active?' active':'')+'" ' + /* 21dec24-5gal */
               'data-kind="'+esc(o.kind)+'" data-product-id="'+esc(o.productId)+'" ' +
               'aria-pressed="'+(active?'true':'false')+'" onclick="dashSellPick(this)" ' +
               'aria-label="'+esc(o.label)+', '+esc(o.sub)+', '+rateMoney(o.price)+'">' +
