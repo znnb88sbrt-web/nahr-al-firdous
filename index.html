@@ -16761,18 +16761,16 @@ function bill6Status(s){
   if(paidPart>0.005) return {cls:'part',label:'◐ PART PAID · Due '+money(due)};
   return {cls:'credit',label:'! CREDIT · Due '+money(due)};
 }
-/* 21dec13-status1: Delivered PDF/WhatsApp status Design 1
+/* 21dec14-status-fix: Delivered PDF/WhatsApp status Design 1
    (Status Box Right) — short status, lamba text nahi:
-   COUPON/No due, PAID/Cash, CREDIT Today+Total credit,
-   PART PAID Due+Total. Today = customer ka aaj ka credit
-   (aaj ki bills ka balanceDue), Total = customer ka kul
-   credit abhi (dueOf). Exact amount, koi round/average nahi. */
+   COUPON/No due, PAID/Cash, CREDIT Credit+Total,
+   PART PAID Due+Total. Credit/Due = is bill ka balanceDue
+   (exact entry amount), Total = customer ka kul credit
+   abhi (dueOf). Purana Today sirf aaj ki bills gin kar
+   purani bills par 0.00 dikhata tha — hata diya. */
 function deliveredStatusInfo(s){
   var c=custById(s.customerId);
   var totalCredit=c?dueOf(c):0;
-  var todayCredit=sumBy(visibleSales().filter(function(x){
-    return x.customerId===s.customerId&&x.date===todayStr();
-  }),function(x){return Math.max(0,num(x.balanceDue));});
   function plain(v){ return money(v).replace(/^AED /,''); }
   if(s.payMode==='FOC') return {label:'FOC',sub:'FREE',bg:'#FBF0D3',fg:'#9A7B1E',line:'#C9A227'};
   var total=Math.max(0,num(s.total)), due=Math.max(0,num(s.balanceDue));
@@ -16792,7 +16790,7 @@ function deliveredStatusInfo(s){
   if(paidPart>0.005)
     return {label:'PART PAID',sub:'Due '+plain(due)+'  |  Total '+plain(totalCredit),
       bg:'#FDEBD2',fg:'#D97706',line:'#D97706'};
-  return {label:'CREDIT',sub:'Today '+plain(todayCredit)+'  |  Total '+plain(totalCredit),
+  return {label:'CREDIT',sub:'Credit '+plain(due)+'  |  Total '+plain(totalCredit),
     bg:'#FBE3E0',fg:'#C62828',line:'#C62828'};
 }
 function deliveredStatusText(s){
