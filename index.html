@@ -10381,6 +10381,62 @@ html[data-theme="dark"] .earea-add{background:#FFFDF4}
  .dexp-hero.dexp-wave .dexp-hero-stat .v.lg{font-size:12.5px}.dexp-entries .n{font-size:25px}}
 
 
+/* 21dec35-allreports-wave: All Reports same wave jewel design.
+   Handlers, numbers, PDF/WA bilkul wahi; sirf design + 3D icons. */
+.ar35-head{position:relative;overflow:hidden;border:1.5px solid #C9A227;border-radius:20px;
+ padding:11px 13px 34px;color:#fff;margin:2px 0 9px;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.ar35-head:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-60px;height:86px;
+ background:#FFF3D6;border-top:2px solid #C9A227;border-radius:50% 50% 0 0/100% 100% 0 0;
+ transform:rotate(-1.2deg);pointer-events:none}
+.ar35-head:after{content:"";position:absolute;top:-30%;left:22%;width:38%;height:170%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));
+ transform:rotate(14deg);pointer-events:none}
+.ar35-head>*{position:relative;z-index:1}
+.ar35-kick{font-size:10px;font-weight:900;letter-spacing:.14em;color:#F2D98C}
+.ar35-title{font-size:25px;font-weight:900;line-height:1.12;color:#fff}
+.ar35-sub{font-size:11.5px;font-weight:700;color:#D9EEF2}
+.ar35-circles{position:absolute;right:12px;bottom:6px;display:flex;gap:6px;z-index:2}
+.ar35-circles span{width:38px;height:38px;border-radius:50%;background:#FFFDF4;
+ border:3px solid #C9A227;display:flex;align-items:center;justify-content:center;
+ font-size:11px;font-weight:900;color:#043D2B;box-shadow:0 6px 14px rgba(4,61,43,.28)}
+.ar35-circles span:nth-child(2){border-color:#0B6B34}
+.ar35-circles span:nth-child(3){border-color:#0B6B34;color:#0B6B34}
+.rd2-all.ar35-all{gap:8px}
+.ar35-all .rd2-rep{background:#FFFBEC;border:1.5px solid #D9B84A;border-radius:16px;
+ box-shadow:0 6px 16px rgba(120,90,10,.10)}
+.ar35-all .rd2-rep.active{border-color:#0A5C46;background:#EFF6EE;
+ box-shadow:inset 0 3px 0 #C9A227,0 6px 16px rgba(120,90,10,.12)}
+.ar35-all .rd2-rep-main{flex-wrap:wrap;align-items:center;gap:7px;padding:9px 10px 0}
+.ar35-all .rd2-rep-main .ic{width:42px;height:42px;border-radius:50%;background:#FFFDF4;
+ border:3px solid #046B8A;overflow:hidden}
+.ar35-all .rd2-rep-main .ic svg{width:32px;height:32px}
+.ar35-all .rd2-rep-main .ic.ring-gold{border-color:#D98A12}
+.ar35-all .rd2-rep-main .ic.ring-red{border-color:#D63A2F}
+.ar35-all .rd2-rep-main .ic.ring-green{border-color:#0B6B34}
+.ar35-all .rd2-rep-main .ic.ring-teal{border-color:#0E7C86}
+.ar35-all .rd2-rep-main .lb{font-size:13.5px;color:#043D2B;white-space:normal}
+.ar35-all .rd2-rep-main .sb{font-size:10.5px;color:#7A8B7C;white-space:normal}
+.ar35-all .rd2-rep-main .val{flex:1 1 100%;text-align:right;font-size:19px;font-weight:900;
+ color:#0B6B34;padding:1px 2px 0}
+.ar35-all .rd2-rep-main .val.red{color:#D63A2F}
+.ar35-all .rd2-rep-main .val.green{color:#0B6B34}
+.ar35-all .rd2-rep-main .val.plain{color:#043D2B}
+.ar35-all .rd2-rep-actions{justify-content:flex-start;gap:7px;padding:5px 10px 9px}
+.ar35-all .rd2-rep-actions button,.ar35-all .rd2-rep-actions a{
+ border:1.5px solid #C9A227;border-radius:8px;background:#FFFDF4;
+ padding:3px 12px;font-size:11px;color:#0B6B34}
+html[data-theme="dark"] .ar35-all .rd2-rep{background:#1B2E28;border-color:#8A6D1F}
+html[data-theme="dark"] .ar35-all .rd2-rep-main .lb{color:#F2EAD2}
+html[data-theme="dark"] .ar35-all .rd2-rep-main .sb{color:#A9BDB2}
+html[data-theme="dark"] .ar35-all .rd2-rep-main .val.plain{color:#F2EAD2}
+html[data-theme="dark"] .ar35-all .rd2-rep-main .val{color:#7BE495}
+html[data-theme="dark"] .ar35-all .rd2-rep-main .val.red{color:#FFB3A7}
+html[data-theme="dark"] .ar35-all .rd2-rep-actions button,
+html[data-theme="dark"] .ar35-all .rd2-rep-actions a{background:#24382F;color:#7BE495}
+
+/* 21dec36-dispensers-wave: Dispensers Out same wave design (btlw classes reuse). */
 /* 21dec34-bottlesout-wave: Bottles Out same wave jewel design.
    Handlers, Full Detail, numbers bilkul wahi; sirf design. */
 .dgrp-sum.btlw-sum{position:relative;overflow:hidden;display:grid;grid-template-columns:repeat(3,1fr);
@@ -22993,15 +23049,18 @@ function dispensersOutHtml(){
   var returnedList=S.dispensers.filter(function(d){return d.returnDate&&dfIn(d.returnDate);});
   var svcCount=S.dispenserServices.filter(function(x){return dfIn(x.serviceDate);}).length;
   var groups=dispenserGroups(list);
+  var depStr=moneyShort(sumBy(list,function(d){return d.deposit||0;})); /* 21dec36-dispensers-wave: bara amount circle mein pora fit */
+  var depCls=depStr.length>12?' xxl':(depStr.length>10?' xl':(depStr.length>8?' lg':''));
+  var cntCls=String(list.length).length>5?' xl':(String(list.length).length>3?' lg':'');
   return '<h1 class="view-title">Dispensers Out</h1>' + dateFilterBar() +
-    '<div class="dgrp-sum">' +
-      '<div class="c"><span class="k">With Customers</span><span class="v">'+list.length+'</span><span class="s">dispensers</span></div>' +
-      '<div class="c"><span class="k">Deposit Held</span><span class="v">'+moneyShort(sumBy(list,function(d){return d.deposit||0;}))+'</span><span class="s">total</span></div>' +
+    '<div class="dgrp-sum btlw-sum"><!-- 21dec36-dispensers-wave -->' +
+      '<div class="c"><span class="k">With Customers</span><span class="v'+cntCls+'">'+list.length+'</span><span class="s">dispensers</span></div>' +
+      '<div class="c"><span class="k">Deposit Held</span><span class="v'+depCls+'">'+depStr+'</span><span class="s">total</span></div>' +
       '<div class="c"><span class="k">'+esc(r.short)+'</span><span class="v">'+issuedList.length+' / '+returnedList.length+'</span><span class="s">issued / returned</span></div>' +
     '</div>' +
-    '<div class="dgrp-act"><button class="btn sale" onclick="dispenserIssueForm()">+ ISSUE</button>' +
+    '<div class="dgrp-act btlw-act"><button class="btn sale" onclick="dispenserIssueForm()">+ ISSUE</button>' +
     '<button class="btn collect" onclick="dispenserReturnForm()">RETURN</button></div>' +
-    '<div class="dgrp-pdfs">' +
+    '<div class="dgrp-pdfs btlw-pdfs">' +
       '<button class="btn" onclick="dispensersOutPdf(\'download\')">'+icon('pdf')+'Dispensers Out PDF</button>' +
       '<button class="btn" onclick="dispenserHistoryPdf(\'download\')">'+icon('pdf')+'Issue / Return PDF</button>' +
     '</div>' +
@@ -23013,7 +23072,7 @@ function dispensersOutHtml(){
       var searchText=g.items.map(function(d){
         return (d.serial||'')+' '+(d.brand||'')+' '+(d.type||'')+' '+(d.condition||'');
       }).join(' ');
-      return '<div class="list-row dgrp-row">' +
+      return '<div class="list-row dgrp-row btlw-row">' +
         '<div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
         '<div class="dgrp-main"><span class="t">'+esc(name)+'</span>' +
         '<span class="m">'+esc(g.typeText)+(g.range?' \u00b7 '+esc(g.range):'')+
@@ -24640,18 +24699,22 @@ function reportsHtml(){
           money(rd2Monthly.totals.statementCashInHand)+'. Tap for full monthly account') +
     '</div>' +
     '<div class="h3-mend-wave rep-mend"><!-- 21dec24-reports-mend -->' + monthEndCardHtml(true) + '</div>' +
-    '<div class="mrep-sec-head"><span class="t">All Reports</span>' +
-      '<span class="s">Tap \u00b7 PDF \u00b7 WhatsApp</span></div>' +
-    '<div class="rd2-all">' + cards.map(function(c){
+    '<div class="ar35-head"><!-- 21dec35-allreports-wave -->' +
+      '<div class="ar35-kick">ALL REPORTS</div>' +
+      '<div class="ar35-title">All Reports</div>' +
+      '<div class="ar35-sub">Tap a card \u00b7 PDF \u00b7 WhatsApp</div>' +
+      '<div class="ar35-circles" aria-hidden="true"><span>'+cards.length+'</span><span>PDF</span><span>WA</span></div></div>' +
+    '<div class="rd2-all ar35-all">' + cards.map(function(c){
       var active=reportFilter.type===c.type;
       return '<div class="rd2-rep'+(active?' active':'')+'">' +
         '<button type="button" class="rd2-rep-main" aria-pressed="'+(active?'true':'false')+'" ' +
           'aria-label="'+esc(c.label)+' report, '+esc(r.label)+': '+esc(c.big)+'. '+esc(c.sub)+'" ' +
           'onclick="selectReport(\''+c.type+'\')">' +
-          '<span class="ic '+c.cls+'">'+icon(c.icon)+'</span>' +
+          '<span class="ic '+({sales:'ring-teal',overview:'ring-gold',collections:'ring-green',credit:'ring-red',advance:'ring-gold',couponsUsed:'ring-teal',coupons:'ring-gold',bottles:'ring-teal',customers:'ring-green'}[c.type]||'ring-teal')+'">'+menuGlyph({sales:'Reports',overview:'Profit Report',collections:'Money Taken & Cash',credit:'Credit List',advance:'Advance List',couponsUsed:'Coupons',coupons:'Coupons',bottles:'Bottles with Customers',customers:'All Customers'}[c.type]||'Reports')+'</span>' +
           '<span class="tx"><span class="lb">'+esc(c.label)+'</span>' +
           '<span class="sb">'+esc(c.short||c.sub)+'</span></span>' +
-          '<span class="val'+(c.bigCls?' '+c.bigCls:'')+'">'+
+          '<span class="val'+(c.bigCls?' '+c.bigCls:' plain')+'"'+
+            (String(c.big).length>10?' style="font-size:14px"':String(c.big).length>8?' style="font-size:16px"':'')+'>' +
             esc(c.big.replace('AED ',''))+'</span>' +
         '</button>' +
         '<div class="rd2-rep-actions">' +
