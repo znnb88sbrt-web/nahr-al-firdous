@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="21dec56-fast" />
+<meta name="app-version" content="22dec1-navfix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11011,6 +11011,21 @@ button{cursor:pointer}
 #sheet-root:empty,#toast-root:empty{pointer-events:none}
 .searchbar input,input[type="search"]{font-size:16px!important}
 main{overflow-anchor:none}
+
+/* 22dec1-navfix: bottom nav + toast hamesha screen ke bottom par.
+   iPhone par keyboard khulne/band honay ya Refresh reload ke baad fixed
+   nav screen ke beech mein atak jata tha aur content cover karta tha;
+   safe-area-inset-bottom bhi keyboard jitna barh sakta hai. Is liye
+   bottom/padding capped + pin, keyboard khula ho to nav neeche chhup
+   jata hai (content cover nahi karta), band hotay hi wapas bottom par. */
+nav.bottom{position:fixed!important;top:auto!important;left:10px!important;right:10px!important;
+  bottom:calc(8px + min(env(safe-area-inset-bottom,0px),34px))!important;
+  padding-bottom:calc(4px + min(env(safe-area-inset-bottom,0px),34px))!important;
+  transform:translateZ(0)}
+body.kb-open nav.bottom{transform:translateY(calc(100% + 24px))}
+.toast{top:auto!important;
+  bottom:calc(92px + min(env(safe-area-inset-bottom,0px),34px) + var(--kb-toast,0px))!important;
+  transform:translateX(-50%) translateZ(0)}
 </style>
 </head>
 <body>
@@ -12953,17 +12968,49 @@ function pdfButtons(callPrefix,label){
 /* Keyboard khulne par iPhone ka visual viewport sikudta hai.
    Uski height CSS var me rakho taake sheet + SAVE button hamesha
    keyboard ke upar rahen, uske neeche na chhup jayen. */
-var _vvhLast=0,_vvtLast=-1,_vvRaf=0;
+var _vvhLast=0,_vvtLast=-1,_vvRaf=0,_pinFixAt=0;
+/* 22dec1-navfix: keyboard ki halat dekh kar nav pin karo. Keyboard khula
+   + typing ho to nav neeche chhup jata hai; keyboard band ho lekin visual
+   viewport sikuda reh jaye (Refresh reload ke baad wala atakna) to blur +
+   repaint se iOS ko bottom restore karne par majboor karo. */
+function pinBottomNav(){
+  try{
+    var vv=window.visualViewport;
+    var layoutH=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0);
+    var vvH=vv?vv.height:layoutH, vvT=vv?vv.offsetTop:0;
+    var kb=Math.max(0,Math.round(layoutH-vvH-vvT));
+    var ae=document.activeElement;
+    var typing=!!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=='checkbox'&&ae.type!=='radio');
+    if(kb>80&&typing){
+      document.body.classList.add('kb-open');
+      document.documentElement.style.setProperty('--kb-toast',kb+'px');
+    }else{
+      document.body.classList.remove('kb-open');
+      document.documentElement.style.setProperty('--kb-toast','0px');
+      if(kb>80&&!typing&&Date.now()-_pinFixAt>800){
+        _pinFixAt=Date.now();
+        try{ if(ae&&ae.blur) ae.blur(); }catch(e){}
+        _vvhLast=0; _vvtLast=-1;
+        var nav=document.querySelector('nav.bottom');
+        if(nav){ nav.style.transform='translateZ(0)'; void nav.offsetHeight; nav.style.transform=''; }
+        try{ window.scrollTo(window.scrollX||0,window.scrollY||0); }catch(e){}
+        setTimeout(syncVisualViewport,120);
+      }
+    }
+  }catch(e){}
+}
 function syncVisualViewport(){
   if(_vvRaf) return;
   _vvRaf=requestAnimationFrame(function(){
     _vvRaf=0;
     var vv=window.visualViewport;
     var h=Math.round(vv?vv.height:window.innerHeight), t=Math.round(vv?vv.offsetTop:0);
-    if(Math.abs(h-_vvhLast)<2&&Math.abs(t-_vvtLast)<2) return; /* 21dec45-perf: scroll par har frame style write nahi */
-    _vvhLast=h; _vvtLast=t;
-    document.documentElement.style.setProperty('--vvh',h+'px');
-    document.documentElement.style.setProperty('--vvt',t+'px');
+    if(Math.abs(h-_vvhLast)>=2||Math.abs(t-_vvtLast)>=2){ /* 21dec45-perf: scroll par har frame style write nahi */
+      _vvhLast=h; _vvtLast=t;
+      document.documentElement.style.setProperty('--vvh',h+'px');
+      document.documentElement.style.setProperty('--vvt',t+'px');
+    }
+    pinBottomNav();
   });
 }
 if(window.visualViewport){
@@ -12971,7 +13018,13 @@ if(window.visualViewport){
   window.visualViewport.addEventListener('scroll',syncVisualViewport);
 }
 window.addEventListener('resize',syncVisualViewport);
+window.addEventListener('orientationchange',function(){ setTimeout(syncVisualViewport,120); setTimeout(syncVisualViewport,450); });
+window.addEventListener('pageshow',function(){ syncVisualViewport(); setTimeout(syncVisualViewport,300); setTimeout(syncVisualViewport,900); });
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='visible'){ syncVisualViewport(); setTimeout(syncVisualViewport,350); } });
+document.addEventListener('focusout',function(){ setTimeout(syncVisualViewport,60); setTimeout(syncVisualViewport,380); });
 syncVisualViewport();
+setTimeout(syncVisualViewport,400);
+setTimeout(syncVisualViewport,1200);
 /* Sheet ke andar jis box me likh rahe ho wo keyboard ke upar aa jaye */
 document.addEventListener('focusin',function(e){
   var el=e.target;
@@ -27859,6 +27912,7 @@ function refreshApp(){
   } else done();
 }
 function doAppRefresh(){
+  try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); document.body.classList.remove('kb-open'); }catch(e){}
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){}
   try{
     sessionStorage.setItem('nahr_refresh_unlock', String(Date.now()));
@@ -27889,7 +27943,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='21dec55-home-refresh';
+var APP_VERSION='22dec1-navfix';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -27913,6 +27967,7 @@ function checkAppUpdate(force){
           sessionStorage.setItem('nahr_refresh_unlock',String(Date.now()));
           sessionStorage.setItem('nahr_refresh_view',view||'dashboard');
         }catch(e){}
+        try{ if(document.activeElement&&document.activeElement.blur) document.activeElement.blur(); document.body.classList.remove('kb-open'); }catch(e){}
         toast('New version — refreshing app\u2026');
         setTimeout(function(){ window.location.replace(u.toString()); },400);
       }).catch(function(){});
