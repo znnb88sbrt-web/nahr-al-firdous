@@ -9644,6 +9644,65 @@ html[data-theme="dark"] .rd2 .rd2-kpi .s{color:#B9CDB9}
 .h3-mend-wave .h3-tile b{margin-top:7px;font-size:12.5px;color:#043D2B}
 html[data-theme="dark"] .h3-mend-wave .h3-tile b{color:#F5EEDC}
 @media(max-width:360px){.h3-mend-wave .h3-tile .circ{width:64px;height:64px}.h3-mend-wave .mend-card .t{font-size:17px}}
+
+/* 21dec22-home-middle: Today Overview + Reports wave cards, circles wave touch, 3D icons (home-middle.png) */
+.h3-mid-wave{position:relative;border:1.5px solid #C9A227;border-radius:22px;color:#fff;overflow:hidden;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.h3-mid-wave:before{content:"";position:absolute;left:-6%;right:-6%;top:64px;height:74px;background:#FFF3D6;
+ border-top:2px solid #C9A227;border-radius:50% 50% 0 0/100% 100% 0 0;transform:rotate(-1deg);pointer-events:none}
+.h3-mid-wave:after{content:"";position:absolute;top:-30%;left:22%;width:38%;height:120%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));transform:rotate(14deg);pointer-events:none}
+.h3-mid-wave>*{position:relative;z-index:1}
+.h3-mid-head{padding:13px 14px 30px}
+.h3-mid-head .kick{display:block;font-size:10px;font-weight:900;letter-spacing:.2em;color:#F2D98C;margin-bottom:4px}
+.h3-mid-head .t{display:block;font-size:16.5px;font-weight:850;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.h3-mid-wave.ov{margin:0 0 4px;padding-bottom:12px}
+.h3-mid-wave.ov:before{top:64px;bottom:0;height:auto}
+.h3-mid-wave .h3-kpis{position:relative;z-index:2;margin-top:-34px;padding:0 6px;gap:4px}
+.h3-mid-wave .h3-kpi{background:transparent;border:0;box-shadow:none;padding:0 1px;color:#043D2B}
+.h3-mid-wave .h3-kpi .circ{width:min(19vw,74px);height:min(19vw,74px);border-radius:50%;background:#FFFDF4;
+ border:3px solid #0E7C86;box-shadow:inset 0 0 0 2px #FFF3D6,0 8px 18px rgba(4,61,43,.28);
+ display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.h3-mid-wave .h3-kpi .circ.orange{border-color:#E8860C}
+.h3-mid-wave .h3-kpi .circ.red{border-color:#D63A2F}
+.h3-mid-wave .h3-kpi .circ.gold{border-color:#C98A06}
+.h3-mid-wave .h3-kpi .circ .h3-ic{height:auto;display:flex}
+.h3-mid-wave .h3-kpi .circ .h3-ic svg{width:42px;height:42px}
+.h3-mid-wave .h3-kpi small{margin-top:8px;font-size:10px;color:#043D2B}
+.h3-mid-wave .h3-kpi b{font-size:16px;color:#0E7C86}
+.h3-mid-wave .h3-kpi b.orange{color:#D97A06}
+.h3-mid-wave .h3-kpi b.red{color:#D92D20}
+.h3-mid-wave .h3-kpi b.gold{color:#B8860B}
+.h3-mid-wave.rep{padding-bottom:13px}
+.h3-mid-wave.rep .h3-mid-head .t{font-size:14.5px}
+.h3-mid-wave .h3-row .s{font-size:11px}
+.h3-mid-wave.rep:before{top:66px;height:58px}
+.h3-mid-wave .h3-rows{position:relative;z-index:2;margin:-14px 10px 0;background:transparent;border:0;box-shadow:none;overflow:visible;
+ display:flex;flex-direction:column;gap:8px}
+.h3-mid-wave .h3-row{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);border-radius:16px;padding:8px 12px 8px 9px;
+ box-shadow:0 5px 12px rgba(4,61,43,.18);color:#043D2B}
+.h3-mid-wave .h3-row:last-child{border-bottom:1.2px solid rgba(201,162,39,.55)}
+.h3-mid-wave .h3-row .circ{width:46px;height:46px;border-radius:50%;background:#FFFDF4;flex:none;
+ border:3px solid #0E7C86;box-shadow:inset 0 0 0 2px #FFF3D6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.h3-mid-wave .h3-row .circ.green{border-color:#1E9E4A}
+.h3-mid-wave .h3-row .circ.red{border-color:#D63A2F}
+.h3-mid-wave .h3-row .circ.gold{border-color:#C98A06}
+.h3-mid-wave .h3-row .circ.orange{border-color:#E8860C}
+.h3-mid-wave .h3-row .circ .h3-ic{height:auto;width:auto;display:flex}
+.h3-mid-wave .h3-row .circ .h3-ic svg{width:32px;height:32px}
+.h3-mid-wave .h3-row .t{color:#043D2B}
+.h3-mid-wave .h3-row .s{color:#6B7D74}
+.h3-mid-wave .h3-row .amt b{color:#0E7C86}
+.h3-mid-wave .h3-row .amt b.green{color:#128A43}
+.h3-mid-wave .h3-row .amt b.red{color:#D92D20}
+.h3-mid-wave .h3-row .amt b.gold{color:#B8860B}
+.h3-mid-wave .h3-row .amt b.orange{color:#D97A06}
+.h3-mid-wave .h3-row .amt small{color:#6B7D74}
+html[data-theme="dark"] .h3-mid-wave .h3-kpi small{color:#043D2B}
+html[data-theme="dark"] .h3-mid-wave .h3-kpi b.gold{color:#B8860B}
+html[data-theme="dark"] .h3-mid-wave .h3-row .amt b.gold{color:#B8860B}
+@media(max-width:360px){.h3-mid-wave .h3-kpi .circ{width:64px;height:64px}.h3-mid-wave .h3-kpi .circ .h3-ic svg{width:36px;height:36px}.h3-mid-head .t{font-size:15px}}
 </style>
 </head>
 <body>
@@ -17913,13 +17972,13 @@ function homeHtml(){
       '<span class="circ '+(cls||'teal')+'"><span class="inner">'+home3dIcon(kind)+'</span></span>'+
       '<b>'+title+'</b><small>'+sub+'</small></button>';
   }
-  function kpi(kind,label,value,cls,action){
+  function kpi(kind,label,value,cls,action){ /* 21dec22-home-middle: thin ring circle wave touch + 3D icon */
     return '<button type="button" class="h3-kpi" onclick="'+action+'" aria-label="'+label+' '+value+'">'+
-      home3dIcon(kind)+'<small>'+label+'</small><b class="'+(cls||'')+'">'+value+'</b></button>';
+      '<span class="circ '+(cls||'teal')+'">'+home3dIcon(kind)+'</span><small>'+label+'</small><b class="'+(cls||'')+'">'+value+'</b></button>';
   }
-  function row(kind,title,sub,amt,amtSub,cls,action){
+  function row(kind,title,sub,amt,amtSub,cls,action){ /* 21dec22-home-middle: cream row, thin ring + 3D icon */
     return '<button type="button" class="h3-row" onclick="'+action+'" aria-label="'+title+', '+amt+'">'+
-      home3dIcon(kind)+'<span class="tx"><span class="t">'+title+'</span>'+
+      '<span class="circ '+(cls||'teal')+'">'+home3dIcon(kind)+'</span><span class="tx"><span class="t">'+title+'</span>'+
       '<span class="s">'+sub+'</span></span>'+
       '<span class="amt"><b class="'+(cls||'')+'">'+amt+'</b>'+
       (amtSub?'<small>'+amtSub+'</small>':'')+'</span></button>';
@@ -17951,26 +18010,30 @@ function homeHtml(){
       act('cash','Take Money','Collect due','takeMoneyCreditList()','gold') +
     '</div>' +
     homeSearchHtml() + dateFilterBar() +
-    '<div class="h3-h">'+esc(r.short)+' Overview</div><div class="h3-kpis">' +
-      kpi('truck','Vehicle',flow.remainingFull+' full',flow.remainingFull<0?'red':'',
+    '<div class="h3-h">'+esc(r.short)+' Overview</div>' +
+    '<div class="h3-mid-wave ov"><div class="h3-mid-head"><span class="kick">'+esc(r.short.toUpperCase())+' OVERVIEW</span>' +
+      '<span class="t">Vehicle \u00b7 Empty \u00b7 Credit \u00b7 Coupons</span></div><div class="h3-kpis">' +
+      kpi('truck','Vehicle',flow.remainingFull+' full',flow.remainingFull<0?'red':'teal',
         isSalesman()?'purchaseForm()':"go('suppliers')") +
-      kpi('jug','Empty Back',String(flow.emptyInVehicle),'gold',"go('bottlesOut')") +
+      kpi('jug','Empty Back',String(flow.emptyInVehicle),'orange',"go('bottlesOut')") +
       kpi('card','Credit Due',moneyShort(credit.balanceNow).replace(/^AED\s*/,''),'red','showCreditGiven()') +
-      kpi('coupon','Coupons',coup.period.count+' used','','showCouponsUsedToday()') +
-    '</div>' +
-    '<div class="h3-h">Reports</div><div class="h3-rows">' +
+      kpi('coupon','Coupons',coup.period.count+' used','gold','showCouponsUsedToday()') +
+    '</div></div>' +
+    '<div class="h3-h">Reports</div>' +
+    '<div class="h3-mid-wave rep"><div class="h3-mid-head"><span class="kick">REPORTS</span>' +
+      '<span class="t">Daily \u00b7 Vehicle \u00b7 Credit \u00b7 Coupons \u00b7 Company</span></div><div class="h3-rows">' +
       row('moon','Daily Closing','Cash in Hand · PDF + WhatsApp',
         money(st.statementCashInHand),'','', 'showDailyClosing()') +
       row('truck','Vehicle Load','Refill '+flow.loaded+' − Sold '+flow.sold,
         flow.remainingFull+' full',flow.emptyInVehicle+' empty',
-        flow.remainingFull<0?'red':'', isSalesman()?'purchaseForm()':"go('suppliers')") +
+        flow.remainingFull<0?'red':'green', isSalesman()?'purchaseForm()':"go('suppliers')") +
       row('card','Credit Given',credit.bills+' bills · '+credit.customers+' customers',
         money(credit.total),'to collect '+moneyShort(credit.balanceNow),'red','showCreditGiven()') +
       row('coupon','Coupons Used',coup.period.count+' coupons · '+money(coup.period.value),
-        moneyShort(coup.period.value),esc(r.short),'','showCouponsUsedToday()') +
+        moneyShort(coup.period.value),esc(r.short),'gold','showCouponsUsedToday()') +
       row('cash','Company Payable','Supplier pending',
-        moneyShort(st.supplierPayableNow),'','gold',"go('suppliers')") +
-    '</div>' +
+        moneyShort(st.supplierPayableNow),'','orange',"go('suppliers')") +
+    '</div></div>' +
     '<div class="h3-mend-wave">' + monthEndCardHtml(true) +
     '<div class="h3-send corner">' + /* 21dec20-home-bottom: WhatsApp button removed, Daily PDF chota box corner */
       '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'Daily PDF</button>' +
