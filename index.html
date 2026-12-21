@@ -26011,10 +26011,17 @@ function canSharePdfFile(){
     navigator.canShare({files:[pdfReady.file]}));
 }
 function deliverPdf(doc, filename, mode){
+  /* 21dec46-pdf-ready: pehli tap par bhi logo ke saath PDF bane;
+     logo na aaye to 1.5s baad bina logo, hang kabhi nahi */
+  if(!logoBytesCache&&typeof fetchLogo==='function'&&!deliverPdf._logoWait){
+    deliverPdf._logoWait=true;
+    Promise.race([fetchLogo(),new Promise(function(r){setTimeout(r,1500);})])
+      .then(function(){ deliverPdf._logoWait=false; deliverPdf(doc,filename,mode); });
+    return;
+  }
   var blob;
   try{ blob=buildPdf(doc,logoBytesCache); }
   catch(e){ toast('PDF could not be created — please try again'); return; }
-  if(!logoBytesCache) fetchLogo();
   var file=null;
   try{ file=new File([blob],filename,{type:'application/pdf'}); }catch(e){}
   pdfReady={blob:blob,file:file,filename:filename,title:doc.title||'PDF'};
@@ -26146,7 +26153,7 @@ function receiptSheet(title,sub,summaryRows,doc,filename){
     pdfButtons("lastReceiptPdf(",'Download PDF') +
     '<button class="btn ghost block" onclick="if(!creditGivenReturn())closeSheet()">Close</button>');
 }
-function lastReceiptPdf(mode){ if(lastReceipt) deliverPdf(lastReceipt.doc,lastReceipt.filename,mode); }
+function lastReceiptPdf(mode){ if(lastReceipt) deliverPdf(lastReceipt.doc,lastReceipt.filename,mode); else toast('No receipt yet — make a sale or collection first'); } /* 21dec46-pdf-ready */
 function pdfRowsOrEmpty(rows,cols,msg){
   if(rows.length) return rows;
   var r=[msg||'No records']; while(r.length<cols) r.push(''); return [r];
@@ -26796,7 +26803,7 @@ function monthlyBillWhatsAppHref(c,st){
   return wa?waLink(wa,lines.join('\n')):'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 function monthlyBillPdf(mode){
-  var c=custById(monthlyBillCustomerId); if(!c) return;
+  var c=custById(monthlyBillCustomerId); if(!c){ toast('Select a customer first'); return; } /* 21dec46-pdf-ready */
   var st=monthlyBillStats(c,monthlyBillMonth||todayStr().slice(0,7));
   var items=monthlyBillItems(st);
   var totals=[['Total Bill',money(st.totalBill)]];
@@ -32479,7 +32486,7 @@ function dispenserServicePdf(id,mode){
   genericPdf('Dispenser Service Receipt',['Detail','Amount'],[3,1.4],['left','right'],
     [['Service charges',money(x.charges||0)],['Paid now',money(x.paidAmount||0)]],
     [['Charges',money(x.charges||0)],balanceRow(c||{})],
-    'NahrAlFirdous-DispenserService-'+x.serviceDate+'.pdf',mode,
+    'NahrAlFirdous-DispenserService-'+(x.serviceDate||x.date||todayStr())+'.pdf',mode,
     [['Customer',c?c.name:''],['Service',x.serviceType],['Serial',x.serial||'-'],
      ['Service Date',fmtDate(x.serviceDate)],['Next Due',x.nextServiceDate?fmtDate(x.nextServiceDate):'-']]);
 }
@@ -32675,7 +32682,7 @@ function generateInvoiceForm(customerId){
     save(); render(); toast('Invoice '+inv.number+' generated');
     receiptSheet('Invoice '+inv.number,cust.name,
       [['Period',fmtDate(inv.periodStart)+' to '+fmtDate(inv.periodEnd)],['Bills',String(inv.bills)],['Bottles',String(inv.bottles)],['Total',money(inv.total)]],
-      invoiceDoc(inv),'NahrAlFirdous-'+inv.number+'.pdf');
+      invoiceDoc(inv),'NahrAlFirdous-'+(inv.number||('INV-'+(inv.no||todayStr())))+'.pdf');
   });
 }
 function invoiceDoc(inv){
@@ -32692,7 +32699,7 @@ function invoiceDoc(inv){
 }
 function invoiceDocPdf(id,mode){
   var inv=S.invoices.find(function(x){return x.id===id;}); if(!inv) return;
-  deliverPdf(invoiceDoc(inv),'NahrAlFirdous-'+inv.number+'.pdf',mode);
+  deliverPdf(invoiceDoc(inv),'NahrAlFirdous-'+(inv.number||('INV-'+(inv.no||todayStr())))+'.pdf',mode);
 }
 function setInvoiceStatus(id,status){
   var inv=S.invoices.find(function(x){return x.id===id;}); if(!inv) return;
@@ -32910,7 +32917,7 @@ function stockLoadForm(kind){
           : kind==='unloading'
           ? [['Empty in vehicle \u00b7 '+fmtDate(doc.date),String(bottleFlowStats(doc.date,doc.date).emptyInVehicle)]]
           : []),
-      stockLoadDoc(doc),'NahrAlFirdous-'+doc.docNo+'.pdf');
+      stockLoadDoc(doc),'NahrAlFirdous-'+(doc.docNo||('StockLoad-'+(doc.date||todayStr())))+'.pdf');
   });
 }
 function applyStockLoad(doc){
@@ -32940,7 +32947,7 @@ function stockLoadDoc(doc){
 }
 function stockLoadPdf(id,mode){
   var doc=S.stockLoads.find(function(x){return x.id===id;}); if(!doc) return;
-  deliverPdf(stockLoadDoc(doc),'NahrAlFirdous-'+doc.docNo+'.pdf',mode);
+  deliverPdf(stockLoadDoc(doc),'NahrAlFirdous-'+(doc.docNo||('StockLoad-'+(doc.date||todayStr())))+'.pdf',mode);
 }
 
 /* ================= init ================= */
