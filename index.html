@@ -9797,6 +9797,67 @@ html[data-theme="dark"] .mdash .mdash-add,html[data-theme="dark"] .mdash .mdash-
 html[data-theme="dark"] .mdash .mdash-total .v{color:#fff}
 @media(max-width:360px){.mdash .mdash-sell-head .t{font-size:16.5px}.mdash .mdash-sell-grid{grid-template-columns:52px minmax(0,1fr)}
  .mdash .mdash-option .ic,.mdash .mdash-bottle .ring{width:38px;height:38px}.mdash .mdash-total .v{font-size:20px}}
+/* 21dec26-cash-wave: Cash Statement sheet same wave jewel design (cash-statement.png), formula same */
+.cs-wave{position:relative;border:1.5px solid #C9A227!important;border-radius:22px!important;overflow:hidden;color:#fff;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%)!important;
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)!important}
+.cs-wave:before{content:"";position:absolute;top:-30%;left:22%;width:38%;height:46%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));transform:rotate(14deg);pointer-events:none}
+.cs-wave .db-premium-head{position:relative;z-index:2;background:transparent;border:0;padding:13px 12px 0;gap:8px;flex-wrap:nowrap}
+.cs-wave .db-premium-head .p-ic{width:40px;height:40px;border-radius:50%;flex:none;
+ background:linear-gradient(155deg,#F6B73C,#D98A12 82%);border:2px solid #F2D98C;
+ display:flex;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(0,0,0,.25)}
+.cs-wave .db-premium-head .p-ic svg{width:28px;height:28px}
+.cs-wave .db-premium-head .p-tx{flex:1;min-width:0}
+.cs-wave .db-premium-head .kick{display:block;font-size:9px;font-weight:900;letter-spacing:.18em;color:#F2D98C;white-space:nowrap}
+.cs-wave .db-premium-head .p-t{font-size:15.5px;font-weight:900;color:#fff;white-space:nowrap}
+.cs-wave .db-premium-head .p-s{font-size:9.5px;font-weight:600;color:#D9EEF2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cs-wave .db-premium-head .p-act{gap:5px;flex:none}
+.cs-wave .db-premium-head .d-link{min-height:32px;padding:5px 7px;border-radius:10px;font-size:11.5px;font-weight:800;
+ background:rgba(3,40,34,.55);border:1.2px solid #C9A227;color:#FFF3D6}
+.cs-wave .db-premium-head .d-link.wa{background:#1FA855;border-color:#F2D98C;color:#fff}
+.cs-wave .db-premium-head .d-link svg{width:13px;height:13px}
+.cs-wave .cs-ledger.cs-small{position:relative;z-index:1;margin-top:58px;padding:0 12px 13px;
+ background:#FFF8E7;border-top:2px solid #C9A227;border-radius:50% 50% 0 0/26px 26px 0 0}
+.cs-wave .csx-kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:-46px 0 12px}
+.cs-wave .csx-kpi{aspect-ratio:1;border-radius:50%;background:#FFFDF4;border:3px solid #046B8A;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4px 2px;
+ box-shadow:0 8px 18px rgba(4,61,43,.28);overflow:hidden}
+.cs-wave .csx-kpi.main{background:#FFFDF4;border-color:#046B8A}
+.cs-wave .csx-kpi.avg{border-color:#0B6B34}
+.cs-wave .csx-kpi.btl{border-color:#E8860C}
+.cs-wave .csx-kpi .v{order:1;font-size:17px;font-weight:900;line-height:1.05;color:#046B8A;white-space:nowrap;letter-spacing:-.02em}
+.cs-wave .csx-kpi.avg .v{color:#0B6B34}
+.cs-wave .csx-kpi.btl .v{color:#D97A06;font-size:20px}
+.cs-wave .csx-kpi .v.lg{font-size:14px}.cs-wave .csx-kpi .v.xl{font-size:11.5px}.cs-wave .csx-kpi .v.xxl{font-size:10px;letter-spacing:-.04em}
+.cs-wave .csx-kpi .k{order:2;font-size:9.5px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;color:#043D2B;margin-top:3px;white-space:nowrap}
+.cs-wave .csx-kpi .s{order:3;font-size:9px;font-weight:600;color:#7A8B7C;white-space:nowrap}
+.cs-wave .csx-row{align-items:center;gap:8px;padding:7px 8px;border-radius:12px}
+.cs-wave .csx-row + .csx-row{border-top:0}
+.cs-wave .csx-row:nth-child(even){background:#FFF1D2}
+.cs-wave .csx-row .sg{flex:none;width:26px;height:26px;border-radius:50%;background:#FFFDF4;border:2px solid #D63A2F;color:#D92D20;
+ display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;line-height:1}
+.cs-wave .csx-row .sg.in{border-color:#0B6B34;color:#128A43}
+.cs-wave .csx-row .sg.orange{border-color:#E8860C;color:#D97A06}
+.cs-wave .csx-row .t{font-size:13.5px;font-weight:800;color:#043D2B}
+.cs-wave .csx-row .s{font-size:10.5px;font-weight:600;color:#7A8B7C}
+.cs-wave .csx-row .a{font-size:14.5px;font-weight:900}
+.cs-wave .csx-band{margin-top:10px;padding:11px 13px;border-radius:14px;border:1.2px solid #C9A227;
+ background:linear-gradient(150deg,#0E7A5E,#033832 85%);box-shadow:0 8px 18px rgba(4,61,43,.25)}
+.cs-wave .csx-band .t{font-size:16px;font-weight:900}
+.cs-wave .csx-band .a{font-size:20px;font-weight:900;color:#F2C94C}
+.cs-wave .csx-payable{padding-top:8px;text-align:center;font-size:11.5px;color:#6B7D74}
+.cs-wave .csx-payable b{color:#9A7B1E}
+html[data-theme="dark"] .cs-wave .csx-kpi{background:#FFFDF4}
+html[data-theme="dark"] .cs-wave .csx-kpi .v{color:#046B8A}
+html[data-theme="dark"] .cs-wave .csx-kpi.avg .v{color:#0B6B34}
+html[data-theme="dark"] .cs-wave .csx-kpi.btl .v{color:#D97A06}
+html[data-theme="dark"] .cs-wave .csx-kpi .k{color:#043D2B}
+html[data-theme="dark"] .cs-wave .csx-row .a.out{color:#D92D20}
+html[data-theme="dark"] .cs-wave .csx-row .a.in{color:#128A43}
+@media(max-width:360px){.cs-wave .db-premium-head .p-t{font-size:15px}.cs-wave .db-premium-head .p-ic{width:40px;height:40px}
+ .cs-wave .db-premium-head .d-link{font-size:10.5px;padding:5px 6px}.cs-wave .csx-kpi .v{font-size:14px}}
+
 </style>
 </head>
 <body>
@@ -13505,18 +13566,22 @@ function cashStatementLedgerHtml(st,compact){
        formula — KPI strip + one-line rows + Cash in Hand band. */
     function amt(x){ return money(x).slice(4); }
     function row(sign,title,sub,amount,cls){
-      return '<div class="csx-row"><span class="t">'+sign+' '+esc(title)+
+      return '<div class="csx-row"><span class="sg '+cls+'" aria-hidden="true">'+sign+'</span><span class="t">'+esc(title)+
         (sub?' <span class="s">'+esc(sub)+'</span>':'')+'</span>'+
         '<span class="a '+cls+'">'+sign+' '+amount+'</span></div>';
     }
+    function vcls(t){ t=String(t); return t.length>13?' xxl':t.length>11?' xl':t.length>9?' lg':''; }
     return '<div class="cs-ledger cs-small" aria-label="Cash statement: total sale value, average rate, bottles delivered, minus used coupon, minus credit, minus expenses, minus refill paid to company, plus coupon sale, plus collections, equals cash in hand. Company payable remaining is not minus until paid">' +
       '<div class="csx-kpis">' +
         '<div class="csx-kpi main"><span class="k">Total Sale</span>' +
-          '<span class="v">'+money(st.statementTotalSaleValue)+'</span></div>' +
-        '<div class="csx-kpi"><span class="k">Average</span>' +
-          '<span class="v">'+amt(st.averageRate)+'</span></div>' +
-        '<div class="csx-kpi"><span class="k">Bottles</span>' +
-          '<span class="v">'+st.bottlesDelivered+'</span></div>' +
+          '<span class="v'+vcls(money(st.statementTotalSaleValue))+'">'+money(st.statementTotalSaleValue)+'</span>' +
+          '<span class="s">exact amount</span></div>' +
+        '<div class="csx-kpi avg"><span class="k">Average</span>' +
+          '<span class="v'+vcls(amt(st.averageRate))+'">'+amt(st.averageRate)+'</span>' +
+          '<span class="s">per bottle</span></div>' +
+        '<div class="csx-kpi btl"><span class="k">Bottles</span>' +
+          '<span class="v">'+st.bottlesDelivered+'</span>' +
+          '<span class="s">delivered</span></div>' +
       '</div>' +
       row('\u2212','Used Coupon',st.couponUsedCount+' coupons',amt(st.couponUsedValue),'out') +
       row('\u2212','Credit','pay later',amt(st.creditBottle),'out') +
@@ -13526,7 +13591,7 @@ function cashStatementLedgerHtml(st,compact){
       row('\u2212','Expenses',st.expensesCount+(st.expensesCount===1?' expense':' expenses'),amt(st.expensesTotal),'out') +
       row('\u2212','Refill Paid',
         st.supplierPayableNow>0.005?'payable '+amt(st.supplierPayableNow)+' left':'payable clear \u2713',
-        amt(st.refillPaidCash),'out') +
+        amt(st.refillPaidCash),'out orange') +
       row('+','Coupon Sale',st.couponsSold+' coupons sold'+
         (st.couponCreditSale>0?' \u00b7 '+money(st.couponCreditSale)+' credit':''),
         amt(st.couponCashSale),'in') +
@@ -17722,9 +17787,9 @@ function showCashStatementSheet(){
   var r=dateRange(), st=dailyClosingStats(r.from,r.to);
   openSheet('<h2>Cash Statement</h2>' +
     '<div class="sub">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles delivered \u00b7 same formula</div>' +
-    '<div class="db-premium" style="margin:8px 0 10px">' +
+    '<div class="db-premium cs-wave" style="margin:8px 0 10px">' + /* 21dec26-cash-wave */
     '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+home3dIcon('wallet',24)+'</span>' +
-      '<span class="p-tx"><span class="p-t">Cash Statement</span>' +
+      '<span class="p-tx"><span class="kick">CASH STATEMENT</span><span class="p-t">Cash Statement</span>' +
       '<span class="p-s">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles delivered</span></span>' +
       '<span class="p-act">' +
       '<button type="button" class="d-link" onclick="dailyClosingPdf(\'download\')" aria-label="Cash Statement PDF, '+esc(r.short)+'">'+icon('pdf')+'PDF</button>' +
