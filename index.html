@@ -10834,6 +10834,21 @@ html[data-theme="dark"] .inc-meta{color:#B9CFC6}
 .inc-wa{background:#1FA855}.inc-sell{background:#064E38;border:1px solid var(--gold)}
 .inc-wa.off{background:#B9CFC6;color:#5A6B62;cursor:default}
 @media(max-width:380px){.inc-circ{width:74px;height:74px}.inc-circ b{font-size:21px}.inc-title{font-size:22px}}
+/* 21dec51-damaged: Damaged Bottles damaged-design.png wave jewel */
+.dmg-add{width:100%;border:1.5px solid var(--gold);border-radius:16px;padding:13px;background:linear-gradient(135deg,#F6C453,#E8A81C);color:#043D2B;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(4,61,43,.18);margin:0 0 12px}
+.dmg-loss{font-size:15px;font-weight:800;color:#C0392B;white-space:nowrap}
+.dmg-loss small{display:block;font-size:10.5px;font-weight:700;color:#8A7A55;text-align:right}
+html[data-theme="dark"] .dmg-loss small{color:#B9CFC6}
+.dmg-btns{display:flex;gap:6px}
+.dmg-edit,.dmg-del{border-radius:10px;padding:6px 11px;font-weight:800;font-size:12.5px;cursor:pointer}
+.dmg-edit{background:#FFF3D6;color:#8A5A00;border:1.5px solid var(--gold-light)}
+.dmg-del{background:#FDECEA;color:#C0392B;border:1.5px solid #F2B8B2}
+.dmg-total{display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(135deg,#0B6B5E,#043D2B);border:1.5px solid var(--gold);border-radius:16px;padding:13px 15px;color:#fff;font-weight:800;margin-top:4px}
+.dmg-total b{color:#F6D98B;font-size:18px;white-space:nowrap}
+.dmg-chips{flex-wrap:nowrap}.dmg-chips .inc-chip{min-width:0;padding:9px 2px;font-size:12.5px}
+.dmg-row{gap:8px;padding:10px 9px 10px 12px}.dmg-row .inc-ava{width:38px;height:38px;font-size:16px}
+.dmg-row .inc-name{font-size:15px}.dmg-row .inc-meta{font-size:11.5px;white-space:normal;line-height:1.35}
+.dmg-row .dmg-edit,.dmg-row .dmg-del{padding:5px 8px;font-size:12px}
 /* 21dec42-all-wave: pore app same teal wave gold cream jewel design */
 body{background:linear-gradient(180deg,#EAF3EC 0,#FAF4ED 220px,#FAF4ED 100%)}
 [data-theme="dark"] body{background:linear-gradient(180deg,#0A2E22 0,#071F16 240px,#071F16 100%)}
@@ -10978,7 +10993,7 @@ function defaultState(){
     stockMoves:[], stock:{full:0, empty:0, damaged:0}, cashMoves:[], trips:[], skips:[],
     orders:[], products:[], staff:[], routes:[], vehicleRecords:[], suppliers:[], purchases:[], supplierPayments:[],
     expenses:[], serviceRequests:[], dispenserServices:[], auditLog:[], reconciliations:[],
-    stockLoads:[], partnerTaken:[], deposits:[], charges:[], invoices:[], smallPurchases:[], smallSales:[],
+    stockLoads:[], partnerTaken:[], deposits:[], charges:[], invoices:[], smallPurchases:[], smallSales:[], damagedBottles:[], /* 21dec51-damaged */
     counters:{customer:0, invoice:0, order:0, doc:0}
   };
 }
@@ -12226,6 +12241,7 @@ function render(){
   else if(view==='customers') body = customersHtml();
   else if(view==='customersList') body = customersListHtml();
   else if(view==='inactive') body = inactiveHtml(); /* 21dec50-inactive */
+  else if(view==='damaged') body = damagedHtml(); /* 21dec51-damaged */
   else if(view==='delivery') body = deliveryHtml();
   else if(view==='reminder') body = deliveryReminderHtml();
   else if(view==='collections') body = collectionsHtml();
@@ -12281,7 +12297,7 @@ function render(){
   if(search && viewParam && viewParam.keepSearch){ search.value = viewParam.q||''; search.focus(); search.setSelectionRange(search.value.length, search.value.length); }
 }
 function navBtn(v,label,ic){
-  var active = (view===v) || (v==='home' && ['customers','customersList','inactive','delivery','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','rateCard','service','products','accounts'].indexOf(view)>=0);
+  var active = (view===v) || (v==='home' && ['customers','customersList','inactive','damaged','delivery','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','rateCard','service','products','accounts'].indexOf(view)>=0);
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
 /* 20dec9-back-vehicle: proper Back har screen/sheet par.
@@ -12443,6 +12459,7 @@ function topPdfForView(){
     customers:["customersPdf('download')",'Customers PDF'],
     customersList:["customersListPdf('download')",'Customers List PDF'],
     inactive:["inactivePdf('download')",'Inactive Customers PDF'], /* 21dec50-inactive */
+    damaged:["damagedPdf('download')",'Damaged Bottles PDF'], /* 21dec51-damaged */
     delivery:["deliveryPdf('download')",'Delivery PDF'],
     reminder:["deliveryReminderPdf('download')",'Delivery Reminder PDF'],
     collections:["collectionsListPdf('download')",'Money Taken PDF'],
@@ -12523,7 +12540,7 @@ function customerAdvanceEntriesPdf(customerId,mode){
 function flowBarHtml(){
   /* Back + search in ONE row, no hint block: content starts right away,
      less scrolling on every screen. */
-  var ownSearch=['customers','customersList','inactive','delivery','reminder','orders','audit','areaSale','rateCard'].indexOf(view)>=0;
+  var ownSearch=['customers','customersList','inactive','damaged','delivery','reminder','orders','audit','areaSale','rateCard'].indexOf(view)>=0;
   var topPdf=topPdfForView();
   return '<div class="flow-bar">' +
     '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button>' +
@@ -12725,7 +12742,8 @@ function enhanceEasyForms(root,inSheet){
     var isCustomer=(name==='customerId'||/customer/.test(sel.id||''))&&sel.id!=='sale-customer';
     if(isCustomer){
       if(!sel.value&&typeof recentCustomers==='function'){
-              if(recent.length){
+        var recent=recentCustomers(6); /* 21dec51-damaged: recent undefined bug fix - Add form customer select par throw hota tha */
+        if(recent.length){
           var wrap=document.createElement('div');
           wrap.innerHTML='<div class="easy-label">Recent - tap a name</div>';
           var row=document.createElement('div'); row.className='easy-chips';
@@ -13838,6 +13856,7 @@ function menuGlyph(label){
   'Give Dispenser':mgDispenser(0,1,.96,false),
   'Dispenser Return':mgDispenser(-4,1,.96,true),
   'Dispensers with Customers':mgDispenser(-5,1,.92,false)+mgPerson(35,31,.72,'#0A5C3F'),
+  'Damaged Bottles':mgBottle(-4,1,.96,false)+'<path d="M31 12l5 7-6 3 6 6" fill="none" stroke="#E5483F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="36" r="6.5" fill="#E5483F"/><path d="M35.5 33.5l5 5M40.5 33.5l-5 5" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>', /* 21dec51-damaged */
   'Complaints & Service':'<path d="M8 9h32v22H24l-9 8v-8H8z" fill="#fff" stroke="#8A4A00" stroke-width="1.8" stroke-linejoin="round"/><path d="M15 17h18M15 23h11" stroke="#C2610C" stroke-width="3" stroke-linecap="round"/><circle cx="38" cy="10" r="6" fill="#E5483F"/><text x="38" y="14" font-size="10" font-weight="800" text-anchor="middle" fill="#fff">!</text>',
   'Dispenser Service':'<path d="M31 7a9 9 0 0 0-8.6 11.6L9 32a5 5 0 0 0 7 7l13.4-13.4A9 9 0 0 0 41 17l-6.5 6.5-5.5-2-2-5.5z" fill="#D7E3EC" stroke="#33475A" stroke-width="1.8" stroke-linejoin="round"/>',
   'Small Bottles':'<rect x="19.5" y="4" width="9" height="6.5" rx="1.6" fill="#084E86"/><path d="M20 10.5h8l3.2 5V37a5.5 5.5 0 0 1-5.5 5.5h-3.4A5.5 5.5 0 0 1 16.8 37V15.5z" fill="#5FC3F2" stroke="#074A7A" stroke-width="1.7" stroke-linejoin="round"/><rect x="18.6" y="24" width="10.8" height="9" rx="1.6" fill="#fff"/><path d="M20.6 28.5h6.8" stroke="#0A5C3F" stroke-width="2" stroke-linecap="round"/>',
@@ -13860,7 +13879,7 @@ var MENU3D_TILE={
   'Credit List':'g-red','Customer Monthly Bill':'g-emerald','Advance List':'g-teal','Money Taken & Cash':'g-gold',
   'Coupons':'g-gold','Daily Expenses':'g-red','Company Payable':'g-orange','Give Bottles':'g-blue',
   'Bottle Return':'g-teal','Bottles with Customers':'g-gold','Give Dispenser':'g-emerald','Dispenser Return':'g-blue',
-  'Dispensers with Customers':'g-orange','Complaints & Service':'g-orange','Dispenser Service':'g-teal',
+  'Dispensers with Customers':'g-orange','Damaged Bottles':'g-red', /* 21dec51-damaged */'Complaints & Service':'g-orange','Dispenser Service':'g-teal',
   'Small Bottles':'g-blue','Products & Prices':'g-gold','Salesmen':'g-emerald','Areas & Vehicles':'g-teal',
   'Suppliers & Refill Bills':'g-orange','First Setup':'g-gold','Save / Restore Copy':'g-blue','History':'g-orange',
   'Reports':'g-emerald','Settings':'g-slate','Install App':'g-teal','Logout':'g-red'
@@ -13903,6 +13922,7 @@ function showMenu(){
     item('Bottles & dispensers','dispenser','blue','Give Dispenser','Give a dispenser to a customer','dispenserIssueForm()'),
     item('Bottles & dispensers','bottleReturn','teal','Dispenser Return','Take back an issued dispenser','dispenserReturnForm()'),
     item('Bottles & dispensers','dispenser','magenta','Dispensers with Customers',dispensersOutList().length+' dispenser(s) out',"go('dispensersOut')",dispensersOutList().length||''),
+    item('Bottles & dispensers','bottle','red','Damaged Bottles',damagedTotals(damagedAll()).qty+' damaged \u00b7 loss '+money(damagedTotals(damagedAll()).loss),"go('damaged')",damagedTotals(damagedAll()).qty||''), /* 21dec51-damaged */
     item('Service','service','amber','Complaints & Service',S.serviceRequests.filter(function(r){return r.status!=='done';}).length+' open',"go('service')"),
     item('Service','service','blue','Dispenser Service','Cleaning, filter change, repair, next due','dispenserServiceForm()'),
     item('Bottles & products','bottle','blue','Small Bottles',smallBottleStats().stock+' in stock \u00b7 profit '+money(smallBottleStats().profit)+' \u00b7 '+dateRange().short,"go('smallBottles')"),
@@ -19586,6 +19606,150 @@ function inactivePdf(mode){
     'NahrAlFirdous-InactiveCustomers-'+todayStr()+'.pdf',mode,
     [['Filter',inactiveDaysFilter+'+ days'],['Customers',String(rows.length)]]);
 }
+/* 21dec51-damaged: Damaged Bottle Record - reason, customer,
+   area, bottles and exact cost loss. One place only:
+   More menu -> Bottles & dispensers -> Damaged Bottles.
+   Record only: stock / cash / customer balance change nahi
+   hota (stock damaged aur Damaged Bottle charge pehle se
+   alag hain, double count nahi). */
+var damagedPeriod='month';
+function damagedAll(){ return Array.isArray(S.damagedBottles)?S.damagedBottles:[]; }
+function damagedRange(){
+  var t=todayStr();
+  if(damagedPeriod==='today') return {from:t,to:t,label:'Today · '+fmtDate(t)};
+  if(damagedPeriod==='week'){ var wf=addDays(t,-6);
+    return {from:wf,to:t,label:'Week · '+fmtDate(wf)+' to '+fmtDate(t)}; }
+  if(damagedPeriod==='year') return {from:t.slice(0,4)+'-01-01',to:t,label:t.slice(0,4)};
+  if(damagedPeriod==='all') return {from:'',to:t,label:'All Time'};
+  return {from:t.slice(0,7)+'-01',to:t,label:monthLabel(t.slice(0,7))};
+}
+function damagedList(){
+  var r=damagedRange();
+  return damagedAll().filter(function(x){
+    return (!r.from||(x.date||'')>=r.from)&&(x.date||'')<=r.to;
+  }).sort(function(a,b){
+    return String(b.date||'').localeCompare(String(a.date||''))||
+      String(b.createdAt||'').localeCompare(String(a.createdAt||''));
+  });
+}
+function damagedTotals(rows){
+  return {qty:sumBy(rows,function(x){return num(x.qty);}),
+          loss:sumBy(rows,function(x){return num(x.loss);}),
+          records:rows.length};
+}
+function damagedName(x){
+  var c=x.customerId?custById(x.customerId):null;
+  return (c&&c.name)||x.customerName||'No customer';
+}
+function damagedHtml(){
+  var rows=damagedList(), tot=damagedTotals(rows), r=damagedRange();
+  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['all','All']].map(function(p){
+    return '<button type="button" class="inc-chip'+(damagedPeriod===p[0]?' active':'')+
+      '" onclick="damagedPeriod=\''+p[0]+'\';render()">'+p[1]+'</button>';
+  }).join('');
+  var rowsHtml=rows.map(function(x){
+    var name=damagedName(x), qty=num(x.qty);
+    var tone=qty>=3?'red':(qty===2?'amber':'');
+    var initial=String(name||'?').trim().charAt(0).toUpperCase()||'?';
+    return '<div class="inc-row dmg-row '+tone+'">' +
+      '<span class="inc-ava" aria-hidden="true">'+esc(initial)+'</span>' +
+      '<div class="inc-main"><div class="inc-name">'+esc(name)+'</div>' +
+      '<div class="inc-meta">'+esc(x.reason||'Damaged')+(x.area?' · '+esc(x.area):'')+'</div>' +
+      '<div class="inc-meta">'+fmtDate(x.date)+(x.note?' · '+esc(x.note):'')+'</div></div>' +
+      '<div class="inc-side"><span class="inc-pill '+tone+'">'+qty+(qty===1?' bottle':' bottles')+'</span>' +
+      '<span class="dmg-loss">'+money(x.loss)+'<small>cost loss</small></span>' +
+      '<span class="dmg-btns"><button type="button" class="dmg-edit" onclick="damagedForm(\''+x.id+'\')">✎ Edit</button>' +
+      '<button type="button" class="dmg-del" onclick="deleteDamaged(\''+x.id+'\')">Delete</button></span>' +
+      '</div></div>';
+  }).join('');
+  return '<div class="inc-wrap">' +
+    '<div class="inc-hero"><div class="inc-kick">BOTTLES · STOCK LOSS</div>' +
+    '<div class="inc-title">Damaged Bottles</div>' +
+    '<div class="inc-sub">Broken, cracked or leaking bottles</div>' +
+    '<div class="inc-sub">Reason, customer and cost loss record</div>' +
+    '<div class="inc-circles">' +
+      '<span class="inc-circ red"><b>'+tot.qty+'</b><small>DAMAGED</small></span>' +
+      '<span class="inc-circ amber"><b>'+num(tot.loss).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><small>LOSS AED</small></span>' +
+      '<span class="inc-circ"><b>'+tot.records+'</b><small>RECORDS</small></span>' +
+    '</div></div>' +
+    '<div class="inc-chips dmg-chips">'+chips+'</div>' +
+    '<button type="button" class="dmg-add" onclick="damagedForm()">+ Add Damaged Bottle</button>' +
+    '<div class="inc-head">'+esc(r.label)+' · newest first</div>' +
+    (rows.length?rowsHtml+
+      '<div class="dmg-total"><span>TOTAL LOSS · '+tot.qty+(tot.qty===1?' bottle':' bottles')+'</span><b>'+money(tot.loss)+'</b></div>'
+      :'<div class="empty"><div class="big">No damaged bottles</div>'+
+       '<div class="small muted" style="margin-top:6px">Tap + Add Damaged Bottle to record one.</div></div>') +
+    '</div>';
+}
+function damagedForm(id){
+  if(!Array.isArray(S.damagedBottles)) S.damagedBottles=[];
+  var x=id?damagedAll().find(function(r){return r.id===id;}):null;
+  if(id&&!x){ toast('Record not found'); return; }
+  var reasons=['Cracked neck','Broken base','Leaking body','Dropped / broken','Cracked body','Other'];
+  var reasonOpts=reasons.map(function(v){
+    return '<option'+(x&&x.reason===v?' selected':'')+'>'+esc(v)+'</option>';
+  }).join('');
+  openSheet('<h2>'+(x?'Edit Damaged Bottle':'Add Damaged Bottle')+'</h2>' +
+    '<div class="sub">Record only. Stock, cash and customer balance stay unchanged.</div>' +
+    '<form id="damaged-form">' +
+    field('Customer (optional)','<select name="customerId">'+customerOptions(x?x.customerId:'')+'</select>') +
+    '<div class="field-row">' +
+      field('Reason','<select name="reason">'+reasonOpts+'</select>') +
+      field('Area','<input name="area" list="dmg-areas" value="'+esc(x?x.area||'':'')+'" placeholder="Sajja / Sharjah" />' +
+        '<datalist id="dmg-areas">'+beatNames().map(function(a){return '<option value="'+esc(a)+'">';}).join('')+'</datalist>') +
+    '</div><div class="field-row">' +
+      field('Bottles *','<input name="qty" type="number" step="1" min="1" required value="'+(x?num(x.qty):1)+'" />') +
+      field('Cost Loss (AED) *','<input name="loss" type="number" step="0.01" min="0" required value="'+(x?num(x.loss):'')+'" placeholder="e.g. 45.00" />') +
+    '</div>' +
+    field('Date','<input name="date" type="date" value="'+esc(x?x.date||todayStr():todayStr())+'" />') +
+    field('Note','<input name="note" value="'+esc(x?x.note||'':'')+'" placeholder="Optional" />') +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
+    (x?'<button type="button" class="btn skip" style="background:var(--red);color:#fff" onclick="deleteDamaged(\''+x.id+'\')">Delete</button>':'') +
+    '<button class="btn magenta" type="submit">'+(x?'SAVE CHANGES':'SAVE RECORD')+'</button></div></form>');
+  document.getElementById('damaged-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    var qty=Math.round(num(d.qty)), loss=num(d.loss);
+    if(qty<1){ toast('Enter bottles'); return; }
+    if(loss<0){ toast('Enter cost loss'); return; }
+    var cust=d.customerId?custById(d.customerId):null;
+    var rec={customerId:cust?cust.id:'',customerName:cust?cust.name:'',
+      reason:d.reason||'Other',area:(d.area||'').trim()||(cust?cust.area||'':''),
+      qty:qty,loss:loss,date:d.date||todayStr(),note:(d.note||'').trim()};
+    if(x){ Object.assign(x,rec); }
+    else{ rec.id=uid(); rec.createdAt=new Date().toISOString(); S.damagedBottles.push(rec); x=rec; }
+    logAudit(id?'Edited':'Created','Damaged Bottle',
+      damagedName(x)+' · '+x.reason+' · '+x.qty+' bottle(s) · '+money(x.loss));
+    save(); closeSheet(); render(); toast('Damaged bottle saved');
+  });
+}
+function deleteDamaged(id){
+  var x=damagedAll().find(function(r){return r.id===id;}); if(!x) return;
+  confirmAction('Delete Damaged Record?',
+    damagedName(x)+' · '+x.reason+' · '+fmtDate(x.date)+' · '+num(x.qty)+
+    ' bottle(s) · Loss '+money(x.loss)+'.',
+    'Delete',function(){
+      S.damagedBottles=damagedAll().filter(function(r){return r.id!==id;});
+      logAudit('Deleted','Damaged Bottle',
+        damagedName(x)+' · '+x.reason+' · '+num(x.qty)+' bottle(s) · '+money(x.loss));
+      save(); render(); toast('Record deleted');
+    });
+}
+function damagedPdf(mode){
+  var rows=damagedList(), tot=damagedTotals(rows), r=damagedRange();
+  genericPdf('Damaged Bottles - '+r.label,
+    ['Customer','Reason','Area','Date','Bottles','Cost Loss','Note'],
+    [2,1.6,1.1,1.1,0.8,1.2,1.6],
+    ['left','left','left','left','right','right','left'],
+    rows.map(function(x){
+      return [damagedName(x),x.reason||'',x.area||'',fmtDate(x.date),
+        String(num(x.qty)),money(x.loss),x.note||''];
+    }),
+    [['Damaged Bottles',String(tot.qty)],['Total Loss',money(tot.loss)]],
+    'NahrAlFirdous-DamagedBottles-'+todayStr()+'.pdf',mode,
+    [['Period',r.label],['Records',String(tot.records)],
+     ['Damaged',String(tot.qty)],['Total Loss',money(tot.loss)]]);
+}
+
 function customersHtml(){
   /* 21dec6-customers-xs: Sell/Skip/Take Money screen bhi XS Area
      Groups — Sajja/Sharjah alag, patli row, Sell/Skip/Take Money
