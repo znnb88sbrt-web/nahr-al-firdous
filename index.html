@@ -9607,6 +9607,43 @@ html[data-theme="dark"] .rd2-kpi .circ.red .v{color:#D63A2F}
 html[data-theme="dark"] .rd2-kpi .circ.gold .v{color:#D98A12}
 html[data-theme="dark"] .rd2 .rd2-kpi .s{color:#B9CDB9}
 @media(max-width:360px){.rd2-kpi .circ{width:64px;height:64px}.rd2 .rd2-kpi .k{font-size:11.5px}.rd2-wave-head .kick{letter-spacing:.14em}}
+
+/* 21dec20-home-bottom: Month-End wave + small PDF/WhatsApp boxes + Also Today jewel circles wave touch (home-bottom6.png), 3D icons */
+.h3-mend-wave{position:relative;margin:12px 0 68px;padding:13px 13px 0;border:1.5px solid #C9A227;border-radius:22px;color:#fff;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.h3-mend-wave:before{content:"";position:absolute;left:0;right:0;bottom:0;height:136px;background:#FFF3D6;
+ border-top:2px solid #C9A227;border-radius:50% 50% 22px 22px/38px 38px 22px 22px;pointer-events:none}
+.h3-mend-wave:after{content:"";position:absolute;top:-30%;left:22%;width:38%;height:120%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));transform:rotate(14deg);pointer-events:none;overflow:hidden}
+.h3-mend-wave>*{position:relative;z-index:1}
+.h3-mend-wave .mend-card{position:relative;z-index:2;background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:0;color:#fff}
+.h3-mend-wave .mend-card .kick{display:block;font-size:10px;font-weight:900;letter-spacing:.2em;color:#F2D98C;margin-bottom:5px}
+.h3-mend-wave .mend-card .t{font-size:17px;white-space:nowrap}
+.h3-mend-wave .mend-card .auto{background:rgba(255,255,255,.14);color:#FFF3D6;border:1.2px solid rgba(242,217,140,.85);padding:4px 11px}
+.h3-mend-wave .mend-card .sub{color:#D9EEF2}
+.h3-mend-wave .mend-card .nums span{background:rgba(255,255,255,.14);border-color:rgba(255,255,255,.34)}
+.h3-mend-wave .h3-send.corner{display:flex;justify-content:flex-end;margin:16px 2px 0}
+.h3-mend-wave .h3-send.corner .btn{flex:none;min-width:118px}
+.h3-mend-wave .h3-send .btn{min-height:38px;border-radius:10px;font-size:13px;padding:6px 10px;box-shadow:0 5px 12px rgba(4,61,43,.22)}
+.h3-mend-wave .h3-h.also{color:#043D2B;margin:13px 2px 8px;font-size:17px}
+.h3-mend-wave .h3-tiles.also{margin-bottom:-60px;padding:0 2px}
+.h3-mend-wave .h3-tile{background:transparent;border:0;box-shadow:none;padding:0 1px;gap:0;color:#043D2B}
+.h3-mend-wave .h3-tile .circ{width:min(19vw,76px);height:min(19vw,76px);border-radius:50%;border:2px solid #C9A227;position:relative;overflow:hidden;
+ display:flex;align-items:center;justify-content:center;box-shadow:0 8px 18px rgba(4,61,43,.28);flex:none}
+.h3-mend-wave .h3-tile .circ:after{content:"";position:absolute;top:-28%;left:-30%;width:55%;height:160%;
+ background:linear-gradient(100deg,rgba(255,255,255,.30),rgba(255,255,255,0));transform:rotate(14deg);pointer-events:none}
+.h3-mend-wave .h3-tile .circ.gold{background:linear-gradient(155deg,#F6B73C,#D98A12 82%)}
+.h3-mend-wave .h3-tile .circ.orange{background:linear-gradient(155deg,#F68B2E,#C75A0B 82%)}
+.h3-mend-wave .h3-tile .circ.blue{background:linear-gradient(155deg,#2E9BE6,#0B5FA5 82%)}
+.h3-mend-wave .h3-tile .circ.teal{background:linear-gradient(155deg,#2AA5A0,#045A5E 82%)}
+.h3-mend-wave .h3-tile .inner{width:58%;height:58%;border-radius:50%;background:#FFFDF4;border:1.2px solid rgba(201,162,39,.65);
+ display:flex;align-items:center;justify-content:center;position:relative;z-index:1;overflow:hidden}
+.h3-mend-wave .h3-tile .h3-ic{height:auto}
+.h3-mend-wave .h3-tile .h3-ic svg{width:34px;height:34px}
+.h3-mend-wave .h3-tile b{margin-top:7px;font-size:12.5px;color:#043D2B}
+html[data-theme="dark"] .h3-mend-wave .h3-tile b{color:#F5EEDC}
+@media(max-width:360px){.h3-mend-wave .h3-tile .circ{width:64px;height:64px}.h3-mend-wave .mend-card .t{font-size:17px}}
 </style>
 </head>
 <body>
@@ -15598,14 +15635,15 @@ function monthEndStats(key){
     fullLeft:ggFullLeftAt(st.range.to),
     emptyBack:st.flow?st.flow.emptyInVehicle:st.emptyReturnedBills};
 }
-function monthEndCardHtml(){
+function monthEndCardHtml(wave){ /* 21dec20-home-bottom */
   var x=monthEndStats(monthEndMonth||monthEndDefaultKey()), st=x.st, ap=x.ap;
   function n2(v){ return num(v).toLocaleString('en-US',
     {minimumFractionDigits:2,maximumFractionDigits:2}); }
-  return '<button type="button" class="mend-card" onclick="showMonthEndSummary()" ' +
+  return '<button type="button" class="mend-card'+(wave?' wave':'')+'" onclick="showMonthEndSummary()" ' +
     'aria-label="Month-End Auto Summary, '+esc(x.label)+'. Net profit '+
     money(ap.netProfit)+', '+fmtCount(st.bottlesDelivered)+' bottles, average rate '+
     money(st.averageRate)+'. Tap to open summary">' +
+    (wave?'<span class="kick">MONTH-END AUTO</span>':'') +
     '<span class="top"><span class="t">Month-End Auto Summary</span>' +
     '<span class="auto">AUTO ✓</span></span>' +
     '<span class="sub">'+esc(x.label.toUpperCase())+' · '+
@@ -17886,9 +17924,10 @@ function homeHtml(){
       '<span class="amt"><b class="'+(cls||'')+'">'+amt+'</b>'+
       (amtSub?'<small>'+amtSub+'</small>':'')+'</span></button>';
   }
-  function tile(kind,title,action){
+  function tile(kind,title,action,cls){ /* 21dec20-home-bottom: jewel circle + 3D icon */
     return '<button type="button" class="h3-tile" onclick="'+action+'" aria-label="'+title+'">'+
-      home3dIcon(kind)+'<b>'+title+'</b></button>';
+      '<span class="circ '+(cls||'teal')+'"><span class="inner">'+home3dIcon(kind)+'</span></span>'+
+      '<b>'+title+'</b></button>';
   }
   var saleTotal=sumBy(dfFilter(visibleSales()),function(x){return x.total;});
   var cashPeriod=sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;});
@@ -17932,17 +17971,16 @@ function homeHtml(){
       row('cash','Company Payable','Supplier pending',
         moneyShort(st.supplierPayableNow),'','gold',"go('suppliers')") +
     '</div>' +
-    monthEndCardHtml() +
-    '<div class="h3-send">' +
+    '<div class="h3-mend-wave">' + monthEndCardHtml(true) +
+    '<div class="h3-send corner">' + /* 21dec20-home-bottom: WhatsApp button removed, Daily PDF chota box corner */
       '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'Daily PDF</button>' +
-      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a>' +
     '</div>' +
-    '<div class="h3-h">Also Today</div><div class="h3-tiles">' +
-      tile('coupon','Coupons',"go('coupons')") +
-      tile('people','Customers',"go('customers')") +
-      tile('list','Cust. List',"go('customersList')") +
-      tile('more','More','showMenu()') +
-    '</div>' +
+    '<div class="h3-h also">Also Today</div><div class="h3-tiles also">' +
+      tile('coupon','Coupons',"go('coupons')",'gold') +
+      tile('people','Customers',"go('customers')",'orange') +
+      tile('list','Cust. List',"go('customersList')",'blue') +
+      tile('more','More','showMenu()','teal') +
+    '</div></div>' +
     '<details class="more-fields"><summary>More</summary>' +
     '<div class="grid3" style="margin-bottom:14px">' +
       '<div class="stat"><span class="label">Sale · '+esc(r.short)+'</span><span class="value magenta" style="display:block;font-size:16px">'+moneyShort(saleTotal)+'</span></div>' +
