@@ -9981,6 +9981,79 @@ html[data-theme="dark"] .cl3-wave .cl3-name{color:#043D2B}
  .cl3-circle b.lg{font-size:14px}.cl3-wave .cl3-name{font-size:13px}}
 
 
+
+/* 21dec29-advance-wave: Advance List same wave jewel design.
+   Handlers, numbers, History bilkul wahi; sirf design. */
+.advw-card{position:relative;overflow:hidden;padding:13px 13px 56px;border:1.5px solid #C9A227;
+ border-radius:22px;color:#fff;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.advw-card:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-26px;height:64px;
+ background:#FFF3D6;border-top:2px solid #C9A227;border-radius:50% 50% 0 0/100% 100% 0 0;
+ transform:rotate(-1.2deg);pointer-events:none}
+.advw-card:after{content:"";position:absolute;top:-30%;left:22%;width:38%;height:170%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));
+ transform:rotate(14deg);pointer-events:none}
+.advw-card>*{position:relative;z-index:1}
+.advw-card .kick{display:block;font-size:9.5px;font-weight:900;letter-spacing:.2em;color:#F2D98C;margin-bottom:2px}
+.advw-title{color:#fff!important;margin:0 0 8px;font-size:20px}
+.advw .date-filter{background:transparent;border:0;box-shadow:none;padding:0;margin:0 0 10px}
+html[data-theme="dark"] .advw .date-filter{background:transparent;border:0}
+.advw .df-showing{color:#D9EEF2}.advw .df-showing b{color:#F2D98C}
+.advw .df-chip{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);color:#043D2B;
+ min-height:34px;padding:5px 10px;font-size:12px}
+.advw .df-chip.active{background:linear-gradient(150deg,#F6B73C,#D98A12);border-color:#C9A227;color:#043D2B}
+html[data-theme="dark"] .advw .df-chip{background:#FFFDF4;color:#043D2B}
+html[data-theme="dark"] .advw .df-chip.active{background:linear-gradient(150deg,#F6B73C,#D98A12);color:#043D2B}
+.advw .df-range label{color:#FFF3D6}
+.advw .df-range input{background:#FFFDF4;color:#043D2B;border:1.2px solid rgba(201,162,39,.55);border-radius:10px;padding:6px}
+.advw-amt{font-size:min(30px,7.4vw);font-weight:900;line-height:1.1;color:#fff;white-space:nowrap;
+ font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.advw-sub{font-size:11.5px;font-weight:600;color:#D9EEF2;margin-top:3px;line-height:1.45}
+.advw-circles{position:relative;z-index:2;display:grid;grid-template-columns:1fr 1fr;
+ justify-items:center;gap:8px;margin:-44px 10px 10px}
+.advw-circle{width:min(25vw,100px);height:min(25vw,100px);border-radius:50%;
+ border:2px solid #C9A227;padding:10px;white-space:normal;line-height:1.15;font-size:12.5px;
+ font-weight:800;color:#fff;background:linear-gradient(155deg,#2FA36B,#0A5C3F 82%);
+ box-shadow:0 8px 18px rgba(4,61,43,.28);position:relative;overflow:hidden;cursor:pointer;font-family:inherit}
+.advw-circle:after{content:"";position:absolute;top:-28%;left:-30%;width:55%;height:160%;
+ background:linear-gradient(100deg,rgba(255,255,255,.30),rgba(255,255,255,0));
+ transform:rotate(14deg);pointer-events:none}
+.advw-circle.gold{background:linear-gradient(155deg,#F6B73C,#D98A12 82%);color:#043D2B}
+.advw-circle:active{transform:scale(.96)}
+.advw .pdf-bar{margin:0 0 4px}
+.advw .pdf-bar .btn{min-height:42px;padding:8px 12px;font-size:13px;border-radius:14px;
+ background:#FFFDF4;border:1.5px solid #C9A227;color:#043D2B;box-shadow:0 5px 12px rgba(4,61,43,.14)}
+html[data-theme="dark"] .advw .pdf-bar .btn{background:#FFFDF4;color:#043D2B}
+.advw .section-title{margin:10px 0 8px}
+.advw-row{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);border-radius:16px;
+ box-shadow:0 5px 12px rgba(4,61,43,.14);padding:10px 11px;margin-bottom:8px;overflow:hidden}
+html[data-theme="dark"] .advw-row{background:#FFFDF4}
+.advw-row .head{background:transparent!important;padding:0!important;margin:0!important;border:0!important}
+.advw-row .actions .btn.hist{color:#8A5A00!important}
+.advw-row .code{color:#B97A06;font-weight:800;letter-spacing:.06em}
+.advw-row .title{color:#043D2B;font-size:15px}
+html[data-theme="dark"] .advw-row .title{color:#043D2B}
+.advw-row .meta{color:#6B7D74;font-size:11.5px}
+html[data-theme="dark"] .advw-row .meta{color:#6B7D74}
+.advw-row .bal.ok{color:#B97A06;font-size:16px;font-variant-numeric:tabular-nums}
+.advw-row .bal .small{color:#D98A12;font-size:10.5px;font-weight:800}
+.advw-row .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:9px;
+ border-top:1.5px dashed rgba(201,162,39,.5);padding-top:9px}
+.advw-row .actions .btn{min-height:42px;padding:6px 3px;font-size:11px;border-radius:12px;
+ white-space:normal;line-height:1.15;text-align:center}
+.advw-row .actions .btn svg{width:14px;height:14px;flex:none}
+.advw-row .actions .btn.sale{background:linear-gradient(150deg,#0B5C40,#043D2B)!important;color:#fff!important;border:1.2px solid #043D2B}
+.advw-row .btn.collect{background:#EAF6F3;color:#046B8A;border:1.2px solid #BFE3DA}
+.advw-row .btn.danger{background:#FDE7E7;color:#C81E1E}
+.advw-row .btn.hist{background:#FEF3DC;color:#8A5A00;border:1.2px solid rgba(201,162,39,.55)}
+.advw .empty{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);border-radius:16px;color:#6B7D74}
+html[data-theme="dark"] .advw .empty{background:#FFFDF4;color:#6B7D74}
+.advw .empty .big{color:#043D2B}
+html[data-theme="dark"] .advw .empty .big{color:#043D2B}
+@media(max-width:360px){.advw-circle{font-size:11px;padding:7px}
+ .advw-row .actions .btn{font-size:10px}.advw-title{font-size:18px}}
+
 /* 21dec31-credit-wave: Credit List same wave jewel design.
    Last Month -> This Month -> Total order, handlers, History wahi. */
 .credit-banner.credit-wave{position:relative;overflow:hidden;padding:13px 13px 12px;margin-bottom:10px;
@@ -10049,6 +10122,84 @@ html[data-theme="dark"] .credit-row.d3 .actions.d3-actions .btn.wa{color:#1E9E4A
 html[data-theme="dark"] .credit-row.d3 .actions.d3-actions .btn.ghost{color:#8A5A00}
 @media(max-width:360px){.credit-wave .credit-split-top .v{font-size:13px}
  .credit-wave .credit-split-top .v.lg{font-size:11.5px}}
+
+/* 21dec30-coupons-wave: Coupons same wave jewel design.
+   Handlers, numbers, date chips, books bilkul wahi; sirf design. */
+.cpn2-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;
+ padding:13px 13px 16px;border:1.5px solid #C9A227;border-radius:22px;color:#fff;margin-bottom:10px;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.cpn2-hero:before{content:"";position:absolute;left:-8%;right:-8%;bottom:-58px;height:168px;
+ background:#FFF3D6;border-top:2px solid #C9A227;border-radius:50% 50% 0 0/100% 100% 0 0;
+ transform:rotate(-1.2deg);pointer-events:none}
+.cpn2-hero:after{content:"";position:absolute;top:-30%;left:22%;width:38%;height:170%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));
+ transform:rotate(14deg);pointer-events:none}
+.cpn2-hero>*{position:relative;z-index:1}
+.cpn2-hero .cpn2-biz{order:1;color:#F2D98C}
+.cpn2-hero h1{order:2;color:#fff}
+.cpn2-hero .cpn2-sub{order:3;color:#D9EEF2}
+.cpn2-hero .cpn2-sold{order:4;margin-top:8px;background:rgba(255,255,255,.14);
+ border:1px solid rgba(242,217,140,.55);color:#FFF3D6}
+.cpn2-hero .cpn2-sold b{color:#F2D98C}
+.cpn2-hero .cpn2-top{order:5;display:grid;grid-template-columns:repeat(3,1fr);
+ justify-items:center;gap:6px;margin-top:16px}
+.cpn2-hero .cpn2-card{width:min(26vw,104px);height:min(26vw,104px);border-radius:50%;
+ background:#FFFDF4;border:3px solid #046B8A;box-shadow:0 8px 18px rgba(4,61,43,.28);
+ display:flex;flex-direction:column;align-items:center;justify-content:center;
+ text-align:center;padding:6px 4px;color:#043D2B}
+.cpn2-hero .cpn2-card.rem{background:#FFFDF4;border:3px solid #D98A12;color:#043D2B}
+.cpn2-hero .cpn2-card:nth-child(3){border-color:#0B6B34}
+.cpn2-hero .cpn2-card .v{order:1;display:block;font-size:22px;font-weight:900;line-height:1.05;
+ color:#046B8A;white-space:nowrap;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.cpn2-hero .cpn2-card.rem .v{color:#B97A06}
+.cpn2-hero .cpn2-card:nth-child(3) .v{color:#0B6B34}
+.cpn2-hero .cpn2-card .v.lg{font-size:17px}
+.cpn2-hero .cpn2-card .v.xl{font-size:13.5px}
+.cpn2-hero .cpn2-card .v.xxl{font-size:11px}
+.cpn2-hero .cpn2-card .v small{display:block;font-size:9px;font-weight:800;color:#7A8B7C;margin-top:1px}
+.cpn2-hero .cpn2-card .k{order:2;display:block;font-size:8.5px;font-weight:900;
+ letter-spacing:.06em;text-transform:uppercase;color:#043D2B;margin-top:2px;white-space:nowrap}
+.cpn2-hero .cpn2-card.rem .k{color:#043D2B}
+.cpn2-hero .cpn2-card .s{order:3;display:block;font-size:9px;font-weight:600;color:#7A8B7C;
+ margin-top:1px;white-space:normal;line-height:1.25;overflow:visible;text-overflow:clip}
+.cpn2-hero .cpn2-card.rem .s{color:#7A8B7C}
+.cpn2-chip{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);color:#043D2B;
+ box-shadow:0 3px 8px rgba(4,61,43,.08)}
+.cpn2-chip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);border-color:#C9A227;color:#FFF3D6}
+.cpn2-issue .btn{border-radius:14px;box-shadow:0 5px 12px rgba(4,61,43,.18)}
+.cpn2-issue .used-btn{background:#FFF3D6;border:1.5px solid #C9A227;color:#6B5510}
+.cpn2-book{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);border-left:4px solid #0E7A4B;
+ border-radius:16px;box-shadow:0 5px 12px rgba(4,61,43,.14);padding:9px 11px}
+.cpn2-book.low{border-left-color:#E8871E}.cpn2-book.zero{border-left-color:#D63A2F}
+.cpn2-nm{color:#043D2B}
+.cpn2-book-foot{flex-wrap:nowrap}.cpn2-status{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cpn2-act{padding:5px 10px;flex:none}
+.cpn2-sb{color:#6B7D74}
+.cpn2-left{width:52px;height:52px;border-radius:50%;background:#fff;border:3px solid #0E7A3E;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2px;color:#0E7A3E}
+.cpn2-left.low{background:#fff;border-color:#E8871E;color:#B45309}
+.cpn2-left.zero{background:#fff;border-color:#D63A2F;color:#B42318}
+.cpn2-recent{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);border-radius:16px;
+ box-shadow:0 5px 12px rgba(4,61,43,.12)}
+.cpn2-bottom .exp,.cpn2-bottom .shr{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);color:#043D2B}
+.cpn2-bottom details{background:#FFF3D6;border:1.2px solid #C9A227}
+.cpn2-history{background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);border-radius:16px}
+html[data-theme="dark"] .cpn2-chip{background:#FFFDF4;border-color:rgba(201,162,39,.55);color:#043D2B}
+html[data-theme="dark"] .cpn2-chip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);color:#FFF3D6}
+html[data-theme="dark"] .cpn2-book,html[data-theme="dark"] .cpn2-recent,
+html[data-theme="dark"] .cpn2-history{background:#FFFDF4;border-color:rgba(201,162,39,.55)}
+html[data-theme="dark"] .cpn2-nm,html[data-theme="dark"] .cpn2-act-row .nm{color:#043D2B}
+html[data-theme="dark"] .cpn2-sb,html[data-theme="dark"] .cpn2-act-row .sb,
+html[data-theme="dark"] .cpn2-act-row .qty small{color:#6B7D74}
+html[data-theme="dark"] .cpn2-left{background:#fff;color:#0E7A3E}
+html[data-theme="dark"] .cpn2-left.low{background:#fff;color:#B45309}
+html[data-theme="dark"] .cpn2-left.zero{background:#fff;color:#B42318}
+html[data-theme="dark"] .cpn2-bottom .exp,html[data-theme="dark"] .cpn2-bottom .shr{
+ background:#FFFDF4;border-color:rgba(201,162,39,.55);color:#043D2B}
+@media(max-width:380px){.cpn2-hero .cpn2-card .v{font-size:18px}
+ .cpn2-hero .cpn2-card .v.lg{font-size:14px}.cpn2-hero .cpn2-card .v.xl{font-size:11.5px}
+ .cpn2-hero .cpn2-card .v.xxl{font-size:10px}.cpn2-sold{font-size:10px}}
 
 </style>
 </head>
@@ -20425,13 +20576,13 @@ function couponsHtml(){
     '<div class="cpn2-sub">'+esc(r.label)+' &middot; '+cpn.rows.length+' customer'+(cpn.rows.length===1?'':'s')+'</div>' +
     '<div class="cpn2-top">' +
       '<div class="cpn2-card rem"><span class="k">★ Remaining</span>' +
-      '<span class="v">'+fmtCount(remaining)+'</span>' +
+      '<span class="v'+(fmtCount(remaining).length>9?' xxl':fmtCount(remaining).length>6?' xl':fmtCount(remaining).length>4?' lg':'')+'">'+fmtCount(remaining)+'</span>' +
       '<span class="s">'+usedPct+'% used'+(finishing?' &middot; '+finishing+' finishing':'')+'</span></div>' +
       '<div class="cpn2-card"><span class="k">Issued</span>' +
-      '<span class="v">'+fmtCount(issued)+' <small>'+fmtCount(totalPaid)+' paid</small></span>' +
+      '<span class="v'+(fmtCount(issued).length>9?' xxl':fmtCount(issued).length>6?' xl':fmtCount(issued).length>4?' lg':'')+'">'+fmtCount(issued)+' <small>'+fmtCount(totalPaid)+' paid</small></span>' +
       '<span class="s">'+(totalFree?'+'+fmtCount(totalFree)+' free &middot; ':'')+esc(r.short)+'</span></div>' +
       '<div class="cpn2-card"><span class="k">Used</span>' +
-      '<span class="v">'+fmtCount(totalUsed)+' <small>'+esc(money(cpn.usedValue).replace(/\.00$/,''))+'</small></span>' +
+      '<span class="v'+(fmtCount(totalUsed).length>9?' xxl':fmtCount(totalUsed).length>6?' xl':fmtCount(totalUsed).length>4?' lg':'')+'">'+fmtCount(totalUsed)+' <small>'+esc(money(cpn.usedValue).replace(/\.00$/,''))+'</small></span>' +
       '<span class="s">'+(cpn.isAll?'Valid now':'Period end')+'</span></div>' +
     '</div>' +
     '<div class="cpn2-sold">Sold <b>'+esc(money(soldAmt).replace(/\.00$/,''))+'</b> &middot; Cash '+
@@ -21671,22 +21822,24 @@ function advanceHtml(){
     });
   });
   taken=Math.round(taken*100)/100; used=Math.round(used*100)/100;
-  return '<h1 class="view-title">Advance List</h1>' +
+  return '<div class="advw"><div class="advw-card">' + /* 21dec29-advance-wave */
+    '<span class="kick">TOTAL ADVANCE HELD (NOW)</span>' +
+    '<h1 class="view-title advw-title">Advance List</h1>' +
     ownPeriodBar(advancePeriod,'setAdvancePeriod','Advance date') +
-    '<div class="total-banner"><div class="label">TOTAL ADVANCE HELD (NOW)</div><div class="amount">'+money(total)+'</div>' +
-    '<div class="small" style="opacity:.92">'+allList.length+' customer'+(allList.length===1?'':'s')+
+    '<div class="advw-amt">'+money(total)+'</div>' +
+    '<div class="advw-sub">'+allList.length+' customer'+(allList.length===1?'':'s')+
     ' with advance \u00b7 used automatically on the next sale'+
     (r.isAll?'':'<br>'+esc(r.short)+' \u00b7 Taken '+money(taken)+' \u00b7 Used '+money(used)+
       ' \u00b7 '+list.length+' customer'+(list.length===1?'':'s')+' in period')+
     '</div></div>' +
-    '<div class="actions" style="margin-bottom:9px">' +
-      '<button class="btn collect" onclick="advanceMoneyPicker()">+ Take Advance Money</button>' +
-      '<button class="btn ghost" onclick="go(\'credit\')">Credit List</button></div>' +
+    '<div class="advw-circles">' +
+      '<button type="button" class="advw-circle" onclick="advanceMoneyPicker()">+ Take Advance Money</button>' +
+      '<button type="button" class="advw-circle gold" onclick="go(\'credit\')">Credit List</button></div>' +
     pdfButtons("advancePdf(",'Advance List PDF \u00b7 '+esc(r.short)) +
     '<div class="section-title">Customers With Advance</div>' +
     (list.length?list.map(function(c){
       var wa=custWhatsApp(c);
-      return '<div class="list-row"><div class="head"><div style="min-width:0"><span class="code">'+esc(c.code||'')+'</span>' +
+      return '<div class="list-row advw-row"><div class="head"><div style="min-width:0"><span class="code">'+esc(c.code||'')+'</span>' +
         '<div class="title">'+esc(c.name)+'</div><div class="meta">'+esc(c.area||'No area')+
         (c.phone?' \u00b7 '+esc(c.phone):'')+' \u00b7 Rate '+rateMoney(c.rate)+
         ' \u00b7 Coupons left '+(c.couponsRemaining||0)+'</div></div>' +
@@ -21699,7 +21852,7 @@ function advanceHtml(){
     }).join('')
     : '<div class="empty"><div class="big">'+(r.isAll||!allList.length?'No customer advance':'No advance activity in '+esc(r.short))+'</div>' +
       (r.isAll||!allList.length?'Extra money taken from a customer will show here as advance.':'Select another date above \u2014 advance held now is '+money(total)+'.')+'<br>' +
-      '<button class="btn collect" style="margin-top:12px" onclick="advanceMoneyPicker()">+ Take Advance Money</button></div>');
+      '<button class="btn collect" style="margin-top:12px" onclick="advanceMoneyPicker()">+ Take Advance Money</button></div>') + '</div>';
 }
 /* Delete a customer's whole advance (wrong entry): advance becomes
    AED 0. Only the advance part is removed, newest entry first, so
