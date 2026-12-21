@@ -9703,6 +9703,65 @@ html[data-theme="dark"] .h3-mid-wave .h3-kpi small{color:#043D2B}
 html[data-theme="dark"] .h3-mid-wave .h3-kpi b.gold{color:#B8860B}
 html[data-theme="dark"] .h3-mid-wave .h3-row .amt b.gold{color:#B8860B}
 @media(max-width:360px){.h3-mid-wave .h3-kpi .circ{width:64px;height:64px}.h3-mid-wave .h3-kpi .circ .h3-ic svg{width:36px;height:36px}.h3-mid-head .t{font-size:15px}}
+
+/* 21dec23-sell: Sell Bottles wave card (sell-bottles.png), 3D icons ring mein, handlers same */
+.mdash .mdash-sell{position:relative;overflow:hidden;padding:13px 13px 14px;margin-bottom:10px;
+ border:1.5px solid #C9A227;border-radius:22px;color:#fff;
+ background:radial-gradient(240px 170px at 92% -10%,rgba(95,195,242,.5),rgba(95,195,242,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%)!important;
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.mdash .mdash-sell:before{content:"";position:absolute;left:-6%;right:-6%;bottom:-34px;height:118px;background:#FFF3D6;
+ border-top:2px solid #C9A227;border-radius:50% 50% 0 0/100% 100% 0 0;transform:rotate(-1.2deg);pointer-events:none}
+.mdash .mdash-sell:after{content:"";position:absolute;top:-30%;left:22%;width:38%;height:130%;
+ background:linear-gradient(100deg,rgba(255,255,255,.13),rgba(255,255,255,0));transform:rotate(14deg);pointer-events:none}
+.mdash .mdash-sell>*{position:relative;z-index:1}
+.mdash .mdash-sell-head{align-items:flex-start;gap:8px}
+.mdash .mdash-sell-head .kick{display:block;font-size:10px;font-weight:900;letter-spacing:.2em;color:#F2D98C;margin-bottom:3px}
+.mdash .mdash-sell-head .t{display:block;font-size:19px;font-weight:900;color:#fff;line-height:1.2;white-space:nowrap}
+.mdash .mdash-new{background:linear-gradient(150deg,#F6C453,#E3A008);color:#04382E;border-radius:99px;
+ padding:5px 11px;font-size:9.5px;font-weight:900;letter-spacing:.08em;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.mdash .mdash-sell-grid{grid-template-columns:60px minmax(0,1fr);gap:8px;margin-top:12px;align-items:stretch}
+.mdash .mdash-bottle{height:auto;min-height:118px;border-radius:16px;padding:9px 3px;gap:5px;
+ background:linear-gradient(165deg,#E4F2E4,#CDE8D2)!important;border:1.2px solid rgba(201,162,39,.55)}
+.mdash .mdash-bottle .ring{width:44px;height:44px;border-radius:50%;background:#FFFDF4;border:3px solid #0E7C86;
+ box-shadow:inset 0 0 0 2px #FFF3D6;display:flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.mdash .mdash-bottle .ring svg{width:30px!important;height:30px!important}
+.mdash .mdash-bottle b{font-size:8.5px;color:#043D2B}
+.mdash .mdash-bottle small{font-size:8.5px;color:#9A7B1E}
+.mdash .mdash-options{gap:6px}
+.mdash .mdash-option{min-height:118px;padding:9px 3px 8px;border-radius:16px;background:#FFFDF4!important;
+ border:1.2px solid rgba(201,162,39,.55);color:#043D2B;box-shadow:0 5px 12px rgba(4,61,43,.18)}
+.mdash .mdash-option.active{background:#FFF3D6!important;border:2px solid #C9A227;box-shadow:0 5px 12px rgba(4,61,43,.22)}
+.mdash .mdash-option .ic{width:44px;height:44px;margin:0 auto 6px;border-radius:50%;background:#FFFDF4;
+ border:3px solid #0B8A4B;box-shadow:inset 0 0 0 2px #FFF3D6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.mdash .mdash-option:nth-child(2) .ic{border-color:#E8860C}
+.mdash .mdash-option:nth-child(3) .ic{border-color:#C98A06}
+.mdash .mdash-option .ic svg{width:32px!important;height:32px!important}
+.mdash .mdash-option .nm{font-size:12.5px;color:#043D2B}
+.mdash .mdash-option .sb{font-size:9.5px;color:#6B7D74}
+.mdash .mdash-option .pr{font-size:12.5px;color:#043D2B;margin-top:5px;white-space:nowrap}
+.mdash .mdash-qty-row{margin-top:11px;gap:10px}
+.mdash .mdash-stepper{background:#FFFDF4!important;border:1.2px solid rgba(201,162,39,.55);border-radius:14px}
+.mdash .mdash-stepper button{height:44px;color:#043D2B}
+.mdash .mdash-stepper button.plus{background:linear-gradient(155deg,#0E7A5E,#04503E);color:#fff;height:38px;border-radius:10px}
+.mdash .mdash-stepper .qv b{color:#043D2B}
+.mdash .mdash-stepper .qv small{color:#6B7D74}
+.mdash .mdash-total .k{color:#D9EEF2;font-size:11px}
+.mdash .mdash-total .v{color:#fff;font-size:24px;white-space:nowrap}
+.mdash .mdash-sell-actions{margin-top:28px;gap:8px;grid-template-columns:minmax(0,1fr) 84px}
+.mdash .mdash-sell-now{min-height:52px;border-radius:99px;padding:7px 9px 7px 18px;font-size:16px;
+ background:linear-gradient(150deg,#0E7A5E,#04382E);border:1.5px solid #C9A227;color:#FFF8E7;
+ box-shadow:0 8px 18px rgba(4,61,43,.28);justify-content:flex-start}
+.mdash .mdash-sell-now .arr{width:36px;height:36px;border:2px solid #E3C565;background:transparent;color:#F2D98C}
+.mdash .mdash-add{min-height:52px;border-radius:16px;background:#FFFDF4!important;border:1.5px solid #C9A227;
+ color:#043D2B;font-size:11.5px;box-shadow:0 5px 12px rgba(4,61,43,.18)}
+.mdash .mdash-add b{display:block;font-size:15px;line-height:1.05;color:#043D2B}
+html[data-theme="dark"] .mdash .mdash-sell-head .t{color:#fff}
+html[data-theme="dark"] .mdash .mdash-option .nm,html[data-theme="dark"] .mdash .mdash-option .pr,
+html[data-theme="dark"] .mdash .mdash-bottle b,html[data-theme="dark"] .mdash .mdash-stepper .qv b,
+html[data-theme="dark"] .mdash .mdash-add,html[data-theme="dark"] .mdash .mdash-add b{color:#043D2B}
+html[data-theme="dark"] .mdash .mdash-total .v{color:#fff}
+@media(max-width:360px){.mdash .mdash-sell-head .t{font-size:16.5px}.mdash .mdash-sell-grid{grid-template-columns:52px minmax(0,1fr)}
+ .mdash .mdash-option .ic,.mdash .mdash-bottle .ring{width:38px;height:38px}.mdash .mdash-total .v{font-size:20px}}
 </style>
 </head>
 <body>
@@ -16900,13 +16959,12 @@ function dashboardPremiumHtml(r,st){
         '<span class="ic orange" aria-hidden="true">'+home3dIcon('jugGreen',38)+'</span>' +
         '<span class="t">Empty</span><span class="sub">'+fmtCount(st.emptyReturnedBills)+' \u00b7 '+esc(r.short)+'</span></button>' +
       '</div></div>' +
-    '<div class="mdash-sell"><div class="mdash-sell-head">' +
-      '<span class="ic">'+home3dIcon('bottle',28)+'</span>' +
-      '<span class="tx"><span class="t">Sell Bottles</span>' +
-      '<span class="s">Quick Sale \u00b7 Counter</span></span>' +
+    '<div class="mdash-sell"><!-- 21dec23-sell --><div class="mdash-sell-head">' +
+      '<span class="tx"><span class="kick">SELL BOTTLES</span>' +
+      '<span class="t">Quick Sale \u00b7 Counter</span></span>' +
       '<span class="mdash-new">NEW SALE</span></div>' +
       '<div class="mdash-sell-grid">' +
-        '<div class="mdash-bottle" aria-hidden="true">'+home3dIcon('jug',35)+
+        '<div class="mdash-bottle" aria-hidden="true"><span class="ring">'+home3dIcon('jug',30)+'</span>'+
           '<b>'+esc(S.settings.business)+'</b><small>Premium Water</small></div>' +
         '<div><div class="mdash-options" role="group" aria-label="Choose product">' +
           options.map(function(o){
@@ -16915,7 +16973,7 @@ function dashboardPremiumHtml(r,st){
               'data-kind="'+esc(o.kind)+'" data-product-id="'+esc(o.productId)+'" ' +
               'aria-pressed="'+(active?'true':'false')+'" onclick="dashSellPick(this)" ' +
               'aria-label="'+esc(o.label)+', '+esc(o.sub)+', '+rateMoney(o.price)+'">' +
-              '<span class="ic">'+home3dIcon(o.icon==='coupon'?'coupon':(o.icon==='product'?'small':'jug'),20)+'</span>' +
+              '<span class="ic">'+home3dIcon(o.icon==='coupon'?'coupon':(o.icon==='product'?'small':'jug'),27)+'</span>' +
               '<span class="nm">'+esc(o.label)+'</span>' +
               '<span class="sb">'+esc(o.sub)+'</span>' +
               '<span class="pr">'+esc(moneyShort(o.price))+'</span></button>';
