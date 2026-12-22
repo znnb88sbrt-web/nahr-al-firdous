@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec9-resultonly" />
+<meta name="app-version" content="22dec10-profit-sold" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14837,6 +14837,48 @@ function creditGivenPdf(mode){
 }
 
 
+/* 22dec10-profit-sold: Refill cost sirf BIKI bottles par.
+   FIFO: pehle aayi refill pehle biki. Raat/month-end par bachi
+   full bottles stock me rehti hain, unka kharcha jab bikengi
+   tab lagega. Free bottles lot me shamil hain, bill sirf paid
+   ka hai, is liye per-bottle cost total/qty (free se kam).
+   Opening stock ka rate pehli refill wala. Sold zyada ho total
+   refill se to aakhri rate. Supplier payable/cash alag, same. */
+function refillSoldCost(from,to){
+  var lots=(S.purchases||[]).map(function(x,i){return {x:x,i:i};})
+    .filter(function(o){return isRefillPurchase(o.x)&&o.x.openingBalance!==true&&num(o.x.qty)>0;})
+    .sort(function(a,b){
+      var da=a.x.date||'', db=b.x.date||'';
+      return da<db?-1:da>db?1:a.i-b.i; })
+    .map(function(o){ var q=num(o.x.qty);
+      return {qty:q,left:q,unit:q>0?num(o.x.total)/q:0}; });
+  var opening=openingFullStock();
+  if(opening>0) lots.unshift({qty:opening,left:opening,
+    unit:lots.length?lots[0].unit:0});
+  var lastUnit=lots.length?lots[lots.length-1].unit:0;
+  var sales=visibleSales().map(function(x,i){return {x:x,i:i};})
+    .sort(function(a,b){
+      var da=a.x.date||'', db=b.x.date||'';
+      if(da!==db) return da<db?-1:1;
+      var ca=a.x.createdAt||'', cb=b.x.createdAt||'';
+      return ca<cb?-1:ca>cb?1:a.i-b.i; });
+  var li=0, cost=0, soldQty=0;
+  sales.forEach(function(o){
+    var q=Math.max(0,num(o.x.qty)), need=q, c=0;
+    while(need>0.000001&&li<lots.length){
+      var lot=lots[li], take=Math.min(need,lot.left);
+      c+=take*lot.unit; lot.left-=take; need-=take;
+      if(lot.left<=0.000001) li++;
+    }
+    if(need>0.000001) c+=need*lastUnit;
+    if(inRange(o.x.date||'',from,to)){ cost+=c; soldQty+=q; }
+  });
+  var stockQty=0, stockCost=0;
+  lots.forEach(function(l){ stockQty+=Math.max(0,l.left);
+    stockCost+=Math.max(0,l.left)*l.unit; });
+  return {cost:Math.round(cost*100)/100,soldQty:soldQty,
+    stockQty:stockQty,stockCost:Math.round(stockCost*100)/100};
+}
 /* ================= DAILY CLOSING — NIGHT SUMMARY (automatic) =================
    Raat ka pura hisaab, khud ban jata hai — no manual calculation.
    Average Rate Per Bottle =
@@ -14880,11 +14922,14 @@ function dailyClosingStats(from,to){
      purchases, or item named refill/bottle/water. */
   var refillPurchases=purchases.filter(isRefillPurchase);
   var purchaseQty=sumBy(refillPurchases,function(x){return x.qty||0;});
-  /* purchaseCost = refill BILL is period ka (profit ke liye).
-     Cash Statement me bill minus nahi hota — sirf woh paisa minus
-     hota hai jo is period me company ko asal me diya gaya, usi
-     payment ki date par. Credit bill = Company Payable, cash same. */
-  var purchaseCost=sumBy(refillPurchases,function(x){return x.total||0;});
+  /* purchaseCost = biki bottles ka refill cost (profit ke liye,
+     22dec10). refillBillCost = is period ka poora bill, sirf
+     record/payable ke liye. Cash Statement me bill minus nahi
+     hota — sirf asal diya gaya paisa, payment ki date par. */
+  var refillBillCost=sumBy(refillPurchases.filter(function(x){
+    return x.openingBalance!==true;}),function(x){return x.total||0;});
+  var refillSold=refillSoldCost(r.from,r.to);
+  var purchaseCost=refillSold.cost;
   var refillPaymentsPeriod=supplierPaymentsIn(r.from,r.to,true);
   var supplierPaid=sumBy(refillPaymentsPeriod,function(x){return x.pay.amount||0;});
   var supplierPaidCash=sumBy(refillPaymentsPeriod.filter(function(x){return x.pay.method==='Cash';}),
@@ -14894,7 +14939,7 @@ function dailyClosingStats(from,to){
   var unpaidBillsNow=unpaidPurchases().length;
   var expensesTotal=sumBy(expenses,function(x){return x.amount||0;});
   var totalSaleValue=sumBy(sales,function(x){return x.total||0;});
-  /* Net Profit/Loss = Total Sale - Refill Purchase - Expenses */
+  /* Net Profit/Loss = Total Sale - Sold Refill Cost - Expenses */
   var netProfit=totalSaleValue-purchaseCost-expensesTotal;
   var moves=inP(S.cashMoves);
   var openingLedger=sumBy(S.cashMoves.filter(function(m){return r.from&&m.date<r.from;}),
@@ -14949,6 +14994,8 @@ function dailyClosingStats(from,to){
     otherExpenses:expensesTotal-cashExpenses,
     purchases:purchases,refillPurchases:refillPurchases,
     purchaseQty:purchaseQty,purchaseCost:purchaseCost,
+    refillBillCost:refillBillCost,refillSoldQty:refillSold.soldQty,
+    refillStockQty:refillSold.stockQty,refillStockCost:refillSold.stockCost,
     purchaseCount:refillPurchases.length,
     supplierPaid:supplierPaid,supplierPaidCash:supplierPaidCash,
     refillPaidCash:supplierPaidCash,refillPaid:supplierPaid,
@@ -15100,7 +15147,7 @@ function sectionBox(title,rowsHtml){
 function profitBoxHtml(st,title){
   return sectionBox(title,
     closingRow('Total Sale Value',money(st.totalSaleValue),'green') +
-    closingRow('\u2212 Refill Bill ('+st.purchaseQty+' bottles)',money(st.purchaseCost),'red') +
+    closingRow('\u2212 Refill Cost ('+st.bottlesDelivered+' bottles)',money(st.purchaseCost),'red') +
     closingRow('\u2212 Expenses',money(st.expensesTotal),'red') +
     '<div class="row-between grand"><span>Net '+(st.netProfit<0?'Loss':'Profit')+'</span>' +
       '<span style="color:var(--'+(st.netProfit<0?'red':'green')+')">'+money(st.netProfit)+'</span></div>' +
@@ -16590,7 +16637,7 @@ function showMonthlyAccount(){
   var d=ggReportData(m.from,st.range.to), info=ggMonthlyInfo(m);
   var built=ggMonthlyPages(d,m);
   var dayRows=m.days.slice().reverse().map(function(day){
-    var active=day.bills||day.collectionsTotal||day.expensesTotal||day.couponSaleValue||day.purchaseCost||day.refillPaidCash;
+    var active=day.bills||day.collectionsTotal||day.expensesTotal||day.couponSaleValue||day.refillBillCost||day.refillPaidCash;
     return '<button type="button" class="month-day'+(day.date===t?' today':'')+'" onclick="openDayAccount(\''+day.date+'\')" '+
       'aria-label="'+esc(fmtDateDay(day.date))+'. Total sale value '+money(day.statementTotalSaleValue)+', '+day.bottlesDelivered+
       ' bottles. Cash in hand '+money(day.statementCashInHand)+'">'+
@@ -16663,7 +16710,7 @@ function profitReportRows(p){
   var st=p.st;
   var rows=[
     ['Total Sale ('+st.bottlesDelivered+' bottles)',money(st.totalSaleValue)],
-    ['- Refill Bill ('+st.purchaseQty+' bottles)','- '+money(st.purchaseCost)],
+    ['- Refill Cost ('+st.bottlesDelivered+' bottles)','- '+money(st.purchaseCost)],
     ['- Expenses','- '+money(st.expensesTotal)],
     ['Bottle '+(p.bottleProfit<0?'Loss':'Profit'),money(p.bottleProfit)]];
   if(Math.abs(p.smb.profit)>0.005||p.smb.soldQty)
@@ -17528,13 +17575,13 @@ function showProfitReport(){
     dateFilterBar('showProfitReport()') +
     '<div class="mprof-details-head" style="border-top:none;padding-top:0"><span class="t">Profit Details</span>' +
     '<span class="s">'+esc(r.label)+'</span></div>' +
-    '<div class="pr-grid" aria-label="Profit report: total sale minus refill bill minus expenses equals profit">' +
+    '<div class="pr-grid" aria-label="Profit report">' +
       '<div class="pr-box sale"><span class="pr-k">Total Sale</span>' +
         '<span class="pr-v">'+money(st.totalSaleValue)+'</span>' +
         '<span class="pr-s">'+st.bottlesDelivered+' bottles · Average Rate '+money(st.averageRate)+'</span></div>' +
-      '<div class="pr-box refill"><span class="pr-k">− Refill Bill</span>' +
+      '<div class="pr-box refill"><span class="pr-k">− Refill Cost</span>' +
         '<span class="pr-v">− '+money(st.purchaseCost)+'</span>' +
-        '<span class="pr-s">'+st.purchaseQty+' bottles refill · '+
+        '<span class="pr-s">'+st.bottlesDelivered+' bottles · '+
           (st.supplierPayableNow>0.005
             ? 'Payable '+money(st.supplierPayableNow)
             : 'Payable Clear ✓')+'</span></div>' +
@@ -24880,7 +24927,7 @@ function reportData(type){
         {minimumFractionDigits:2,maximumFractionDigits:2}); };
     var profitCards=[
       {k:'Total Sale',v:amt(pst.totalSaleValue),s:fmtCount(pst.bottlesDelivered)+' btl'},
-      {k:'Refill Bill',v:'-'+amt(pst.purchaseCost),cls:'red',s:fmtCount(pst.purchaseQty)+' btl'},
+      {k:'Refill Cost',v:'-'+amt(pst.purchaseCost),cls:'red',s:fmtCount(pst.bottlesDelivered)+' btl'},
       {k:'Expenses',v:'-'+amt(pst.expensesTotal),cls:'red',
        s:pst.expensesCount+(pst.expensesCount===1?' exp':' exp')},
       {k:'Bottle '+(pr.bottleProfit<0?'Loss':'Profit'),v:amt(pr.bottleProfit),
@@ -24925,7 +24972,7 @@ function reportData(type){
               ['Bottle '+(pr.bottleProfit<0?'Loss':'Profit'),money(pr.bottleProfit)],
               ['Profit Per Bottle',money(pr.perBottle)],
               ['Coupons Sold',String(couponSoldCount)+' ('+money(couponSoldTotal)+')']],
-      csv:[['Total Sale',pst.totalSaleValue],['Refill Bill',pst.purchaseCost],
+      csv:[['Total Sale',pst.totalSaleValue],['Refill Cost',pst.purchaseCost],
            ['Expenses',pst.expensesTotal],['Bottle Profit',pr.bottleProfit],
            ['Small Bottles Profit',pr.smb.profit],['Charges',pr.charges],
            ['Net Profit',pr.netProfit],['Profit Per Bottle',pr.perBottle],
@@ -24954,7 +25001,7 @@ function reportData(type){
     return {title:'Area Profit',range:r,
       head:['Area','Bottles','Sales','Avg Rate','Refill Share','Expenses','Net Profit','Profit / Bottle'],
       rows:ap.rows.map(function(g){return [g.name,g.bottles,money(g.total),money(g.avgRate),'- '+money(g.refillShare),'- '+money(g.expense),money(g.profit),money(g.perBottle)];}),
-      totals:[['Total Sales',money(ap.totalSale)],['Refill Bill','- '+money(ap.refillCost)],
+      totals:[['Total Sales',money(ap.totalSale)],['Refill Cost','- '+money(ap.refillCost)],
               ['Sajja Expenses',money(ap.expenseStats.byArea.Sajja.amount)],
               ['Sharjah Expenses',money(ap.expenseStats.byArea.Sharjah.amount)],
               ['Both Areas (Shared) Total',money(ap.both.amount)],
@@ -28076,7 +28123,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec9-resultonly';
+var APP_VERSION='22dec10-profit-sold';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -31923,7 +31970,7 @@ function areaProfitPdf(mode){
     ['left','right','right','right','right','right','right','right'],
     ap.rows.map(function(g){return [g.name+(ap.winner&&ap.winner.name===g.name?' ★':''),g.bottles,money(g.total),money(g.avgRate),
       '- '+money(g.refillShare),'- '+money(g.expense),money(g.profit),money(g.perBottle)];}),
-    [['Total Sales',money(ap.totalSale)],['Refill Bill','- '+money(ap.refillCost)],
+    [['Total Sales',money(ap.totalSale)],['Refill Cost','- '+money(ap.refillCost)],
      ['Sajja Expenses',money(ap.expenseStats.byArea.Sajja.amount)],
      ['Sharjah Expenses',money(ap.expenseStats.byArea.Sharjah.amount)],
      ['Both Areas (Shared) Total',money(ap.both.amount)],
