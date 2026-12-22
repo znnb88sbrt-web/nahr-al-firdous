@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec6-headerfix" />
+<meta name="app-version" content="22dec7-overview" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11116,6 +11116,15 @@ header.topbar{top:0;padding-bottom:29px;
 html[data-theme="dark"] header.topbar{
   box-shadow:0 0 0 14px #0A2E22,0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
 header.topbar:before{height:27px;border-radius:50% 50% 22px 22px/16px 16px 22px 22px}
+
+/* 22dec7-overview: Today Overview labels icon circles ke upar, app kick style
+   (gold uppercase letter-spacing, jaisa CASH IN HAND), value cream par neeche */
+.h3-mid-wave.ov .h3-kpis{margin-top:-30px}
+.h3-mid-wave.ov .h3-kpi small{margin:0 0 6px;font-size:9.5px;font-weight:900;letter-spacing:.12em;
+ color:#F2D98C;text-shadow:0 1px 2px rgba(0,0,0,.4);white-space:nowrap}
+html[data-theme="dark"] .h3-mid-wave.ov .h3-kpi small{color:#F2D98C}
+.h3-mid-wave.ov .h3-kpi b{margin-top:7px}
+@media(max-width:360px){.h3-mid-wave.ov .h3-kpi small{font-size:8.5px;letter-spacing:.08em}}
 </style>
 </head>
 <body>
@@ -19535,9 +19544,9 @@ function homeHtml(){
       '<span class="circ '+(cls||'teal')+'"><span class="inner">'+home3dIcon(kind)+'</span></span>'+
       '<b>'+title+'</b><small>'+sub+'</small></button>';
   }
-  function kpi(kind,label,value,cls,action){ /* 21dec22-home-middle: thin ring circle wave touch + 3D icon */
+  function kpi(kind,label,value,cls,action){ /* 22dec7-overview: label icon ke upar gold kick style, value neeche */
     return '<button type="button" class="h3-kpi" onclick="'+action+'" aria-label="'+label+' '+value+'">'+
-      '<span class="circ '+(cls||'teal')+'">'+home3dIcon(kind)+'</span><small>'+label+'</small><b class="'+(cls||'')+'">'+value+'</b></button>';
+      '<small>'+label+'</small><span class="circ '+(cls||'teal')+'">'+home3dIcon(kind)+'</span><b class="'+(cls||'')+'">'+value+'</b></button>';
   }
   function row(kind,title,sub,amt,amtSub,cls,action){ /* 21dec22-home-middle: cream row, thin ring + 3D icon */
     return '<button type="button" class="h3-row" onclick="'+action+'" aria-label="'+title+', '+amt+'">'+
@@ -28033,7 +28042,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec6-headerfix';
+var APP_VERSION='22dec7-overview';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
