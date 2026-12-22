@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="23dec1-collections-date" />
+<meta name="app-version" content="23dec2-todaycredit-date" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -18898,12 +18898,12 @@ function dashboardHtml(){
     /* 21dec53-todaycredit: Today Credit card Vehicle ke neeche,
        aaj ke credit bills (balanceDue) real data, tap = bills sheet */
     (function(){
-      var tcList=deliveredOrdersSales('today').filter(function(x){return num(x.balanceDue)>0.005;});
+      var tcList=todayCreditList(todayStr());
       var tcTotal=sumBy(tcList,function(x){return num(x.balanceDue);});
       var tcBottles=sumBy(tcList,function(x){return num(x.qty);});
       var tcCust={}; tcList.forEach(function(x){tcCust[x.customerId]=1;});
       var tcCustomers=Object.keys(tcCust).length;
-      return '<button type="button" class="db-todaycredit" onclick="showTodayCredit()" ' +
+      return '<button type="button" class="db-todaycredit" onclick="showTodayCredit(true)" ' +
         'aria-label="Today Credit, '+money(tcTotal)+', '+tcCustomers+' customers, '+tcBottles+' bottles, '+tcList.length+' credit bills today. Tap to see today credit bills">' +
         '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('card',40)+'</span>' +
         '<span><span class="tc-kick">Today Credit</span><span class="tc-title">Today Credit</span>' +
@@ -19101,21 +19101,40 @@ function bill6Card(s,extraActions){
 
 /* 21dec53-todaycredit: tap par aaj ke credit bills Delivered
    Orders jaisi bill6 rows (exact total/due/rate), andar Credit List */
-function showTodayCredit(){
-  var list=deliveredOrdersSales('today').filter(function(x){return num(x.balanceDue)>0.005;});
+/* 23dec2-todaycredit-date: Collections/Delivered jaisa single
+   date picker sheet mein — select date ka credit, naam date ke
+   hisaab se. Strip hamesha asal aaj ka, Delivered date se alag. */
+var todayCreditDate='';
+function todayCreditList(d){
+  return visibleSales().filter(function(x){return (x.date||'')===d&&num(x.balanceDue)>0.005;})
+    .sort(function(a,b){return (b.no||0)-(a.no||0);});
+}
+function setTodayCreditDate(d){ todayCreditDate=d||todayStr(); showTodayCredit(); }
+function shiftTodayCreditDate(n){ setTodayCreditDate(addDays(todayCreditDate||todayStr(),n)); }
+function showTodayCredit(resetDate){
+  if(resetDate||!todayCreditDate) todayCreditDate=todayStr();
+  var d=todayCreditDate, isToday=(d===todayStr());
+  var name=isToday?'Today Credit':fmtDate(d)+' Credit';
+  var list=todayCreditList(d);
   var total=sumBy(list,function(x){return num(x.balanceDue);});
   var bottles=sumBy(list,function(x){return num(x.qty);});
   var cust={}; list.forEach(function(x){cust[x.customerId]=1;});
   var customers=Object.keys(cust).length;
-  openSheet('<h2>Today Credit</h2><div class="sub">Credit given today \u00b7 '+fmtDate(todayStr())+'</div>' +
+  openSheet('<h2>'+name+'</h2><div class="sub">Credit given '+(isToday?'today':'on '+fmtDate(d))+' \u00b7 '+fmtDate(d)+'</div>' +
+    '<div class="chips" style="margin:4px 0 2px">' +
+    '<button type="button" class="chip'+(isToday?' active':'')+'" onclick="setTodayCreditDate(todayStr())">Today</button></div>' +
+    '<div class="vb-date" style="width:100%;margin:8px 0 2px">' +
+    '<button type="button" onclick="shiftTodayCreditDate(-1)" aria-label="Previous day">\u2039</button>' +
+    '<input type="date" value="'+esc(d)+'" max="'+todayStr()+'" onchange="setTodayCreditDate(this.value)" aria-label="Date" />' +
+    '<button type="button" onclick="shiftTodayCreditDate(1)" aria-label="Next day">\u203a</button></div>' +
     '<div class="dgrp-sum four">' +
-    '<div class="c"><span class="v">'+moneyShort(total)+'</span><span class="k">Today Credit</span></div>' +
+    '<div class="c"><span class="v">'+moneyShort(total)+'</span><span class="k">'+(isToday?'Today Credit':'Credit')+'</span></div>' +
     '<div class="c"><span class="v">'+customers+'</span><span class="k">Customers</span></div>' +
     '<div class="c"><span class="v">'+bottles+'</span><span class="k">Bottles</span></div>' +
     '<div class="c"><span class="v">'+list.length+'</span><span class="k">Credit Bills</span></div></div>' +
-    '<div class="cu-note">Today Credit Bills \u00b7 '+list.length+' bill'+(list.length===1?'':'s')+' \u00b7 Total '+money(total)+'</div>' +
+    '<div class="cu-note">'+name+' Bills \u00b7 '+list.length+' bill'+(list.length===1?'':'s')+' \u00b7 Total '+money(total)+'</div>' +
     (list.length?list.map(function(x){return bill6Card(x);}).join('')
-      :'<div class="empty"><div class="big">No credit given today</div>No credit bills today.</div>') +
+      :'<div class="empty"><div class="big">No credit given '+(isToday?'today':'on '+fmtDate(d))+'</div>No credit bills '+(isToday?'today':'on this date')+'.</div>') +
     '<button class="btn magenta block" onclick="closeSheet();go(\'credit\')">Credit List</button>' +
     '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
 }
@@ -28443,7 +28462,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='23dec1-collections-date';
+var APP_VERSION='23dec2-todaycredit-date';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
