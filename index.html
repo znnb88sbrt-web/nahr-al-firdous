@@ -17592,9 +17592,7 @@ function monthEndCardHtml(wave){ /* 21dec20-home-bottom */
     (wave?'<span class="kick">MONTH-END AUTO</span>':'') +
     '<span class="top"><span class="t">Month-End Auto Summary</span>' +
     '<span class="auto">AUTO ✓</span></span>' +
-    '<span class="sub">'+esc(x.label.toUpperCase())+' · '+
-    (x.isCurrent?'Auto ready at month end':'Summary ready')+
-    ' · One tap WhatsApp / PDF</span>' +
+    '<span class="sub">'+esc(x.label.toUpperCase())+'</span>' +
     '<span class="nums">' +
     '<span><small>Net Profit</small><b>'+n2(ap.netProfit)+'</b></span>' +
     '<span><small>★ Avg Rate</small><b>'+n2(st.averageRate)+'</b></span>' +
@@ -18732,7 +18730,7 @@ function dashboardPremiumHtml(r,st){
     /* 21dec18-dashboard-top: same wave card, period handlers same (setDatePreset+render, range inputs) */
     '<div class="dbtop-wrap"><div class="dbtop-card">' +
       '<div class="dbtop-title">'+esc(r.label)+'</div>' +
-      '<div class="dbtop-sub">Bottles \u00b7 Customers \u00b7 Empty</div>' +
+      '' +
       '<div class="dbtop-chips" role="group" aria-label="Select date">' +
       [['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']].map(function(pp){
         return '<button type="button" class="dbtop-chip'+(dateFilter.preset===pp[0]?' active':'')+
@@ -19982,10 +19980,10 @@ function homeHtml(){
         '<span><small>★ PER BOTTLE</small><b>'+money(p.perBottle)+'</b></span>' +
       '</span></button>' +
     '<div class="h3-actions">' +
-      act('bottle','Sell Bottles','2-tap sale','saleForm()','teal') +
-      act('person','Customer','Add new','customerForm()','orange') +
-      act('jug','New Refill','Load bottles','purchaseForm()','green') +
-      act('cash','Take Money','Collect due','takeMoneyCreditList()','gold') +
+      act('bottle','Sell Bottles','','saleForm()','teal') +
+      act('person','Customer','','customerForm()','orange') +
+      act('jug','New Refill','','purchaseForm()','green') +
+      act('cash','Take Money','','takeMoneyCreditList()','gold') +
     '</div>' +
     homeSearchHtml() + dateFilterBar() +
     '<div class="h3-mid-wave ov"><div class="h3-mid-head"><span class="t">'+esc(r.short)+' Overview</span>' +
