@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec14-vehicle-history" />
+<meta name="app-version" content="22dec15-vehicle-periods" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11085,16 +11085,16 @@ html[data-theme="dark"] .vb-reshead .d{background:#123B30;color:var(--gold-light
 .vb-hist .q{font-size:16px;font-weight:900;color:#0A5C3F;font-variant-numeric:tabular-nums}
 html[data-theme="dark"] .vb-hist .q{color:#7ED3A8}
 .vb-hist .none{font-size:13px;font-weight:700;color:var(--muted);padding:4px 0 2px}
-/* 22dec14-vehicle-history: date-wise poora hisaab list */
-.vb-dhist{margin-top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:11px 10px}
-.vb-dhist .ht{font-size:15px;font-weight:900;color:var(--ink);margin:0 4px 6px}
-.vb-drow{display:grid;grid-template-columns:1.35fr .8fr .8fr .8fr .8fr .9fr;gap:4px;align-items:center;width:100%;box-sizing:border-box;text-align:center;background:none;border:0;border-top:1px solid var(--line);padding:7px 4px;font:inherit;font-size:13px;font-weight:800;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
-.vb-drow.head{border-top:0;cursor:default;font-size:9.5px;font-weight:900;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;padding:2px 4px 5px}
-.vb-drow .dt{text-align:left;font-weight:900;white-space:nowrap}
-.vb-drow .night{color:#0A5C3F;font-weight:900}
-html[data-theme="dark"] .vb-drow .night{color:#7ED3A8}
-.vb-drow.on{background:linear-gradient(155deg,rgba(232,201,122,.28),rgba(232,201,122,.10));border-radius:12px}
-.vb-drow .neg{color:#C62828}
+/* 22dec15-vehicle-periods: Today/Week/Month/Year/From-To chips, list nahi */
+.vb-chips{display:flex;gap:6px;margin:12px 0 2px}
+.vb-chips button{flex:1;min-width:0;height:36px;border-radius:12px;border:1.5px solid var(--gold);
+ background:var(--card);color:var(--ink);font:inherit;font-size:12px;font-weight:900;cursor:pointer;padding:0 2px;white-space:nowrap}
+.vb-chips button.on{background:linear-gradient(155deg,#0E7A6B,#04504A);color:#fff}
+.vb-range{display:flex;gap:7px;margin-top:8px}
+.vb-range label{flex:1;min-width:0}
+.vb-range span{display:block;font-size:10px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:0 2px 3px}
+.vb-range input{width:100%;height:42px;box-sizing:border-box;border:1.5px solid var(--gold);border-radius:13px;
+ background:var(--card);color:var(--ink);font:inherit;font-weight:800;text-align:center;padding:0 6px}
 @media(max-width:360px){.vb-title{font-size:29px}.vb-circ{font-size:24px}.vb-card .vb-circ{width:56px;height:56px;font-size:21px}}
 
 /* 21dec49-names: Today Overview/Reports naam card ke oper clear, bahir duplicate heading nahi */
@@ -14579,67 +14579,90 @@ function bottleFlowCards(){
    same-to-same, date-wise. Numbers bottleFlowStats(date,date)
    se — prevFull carry-over, new loading add, sold, Full Left Now. */
 var vehicleDate='';
-function setVehicleDate(d){ vehicleDate=d||todayStr(); render(); }
+var vehiclePeriod={preset:'today',from:'',to:''};
+function setVehicleDate(d){ vehicleDate=d||todayStr(); vehiclePeriod.preset='today'; render(); }
 function shiftVehicleDate(n){ setVehicleDate(addDays(vehicleDate||todayStr(),n)); }
+function setVehiclePeriod(p){
+  vehiclePeriod.preset=p;
+  if(p==='range'){
+    if(!vehiclePeriod.from) vehiclePeriod.from=todayStr().slice(0,7)+'-01';
+    if(!vehiclePeriod.to) vehiclePeriod.to=todayStr();
+  }
+  render();
+}
+function vehicleRange(){
+  var t=todayStr(), p=vehiclePeriod.preset;
+  if(p==='week'){ var wf=addDays(t,-6);
+    return {from:wf,to:t,label:'Week · '+fmtDate(wf)+' – '+fmtDate(t)}; }
+  if(p==='month'){ var mf=t.slice(0,7)+'-01';
+    return {from:mf,to:t,label:monthLabel(t.slice(0,7))+' · '+fmtDate(mf)+' – '+fmtDate(t)}; }
+  if(p==='year'){ var yf=t.slice(0,4)+'-01-01';
+    return {from:yf,to:t,label:t.slice(0,4)+' · '+fmtDate(yf)+' – '+fmtDate(t)}; }
+  if(p==='range'){
+    var rf=vehiclePeriod.from||t, rt=vehiclePeriod.to||t;
+    if(rf>rt){ var tmp=rf; rf=rt; rt=tmp; }
+    return {from:rf,to:rt,label:fmtDate(rf)+' – '+fmtDate(rt)};
+  }
+  var d=vehicleDate||t; vehicleDate=d;
+  return {from:d,to:d,label:fmtDateDay(d)};
+}
 function vehicleBottlesHtml(){
-  var date=vehicleDate||todayStr(); vehicleDate=date;
-  var st=bottleFlowStats(date,date);
+  var r=vehicleRange(), single=(r.from===r.to);
+  var st=bottleFlowStats(r.from,r.to);
   var newLoad=st.loaded+st.movesNet;
+  var lblFull=single?'Full Left':'Opening Full';
+  var lblLoad=single?'New Loading':'Total Loading';
+  var lblSold=(single&&r.from===todayStr())?'Sold Today':'Sold';
   function circ(v,cls){ return '<span class="vb-circ '+(cls||'')+(v<0?' neg':'')+'">'+v+'</span>'; }
   function cell(v,lbl,cls,lcls){ return '<span class="cell">'+circ(v,cls)+'<span class="vb-lbl '+(lcls||'')+'">'+lbl+'</span></span>'; }
   function card(ic,v,lbl,cls){
     return '<div class="vb-card '+(cls||'')+'"><span class="ic">'+home3dIcon(ic,58)+'</span>'+circ(v)+
       '<span class="vb-lbl">'+lbl+'</span></div>'; }
+  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From–To']]
+    .map(function(c){ return '<button type="button" class="'+(vehiclePeriod.preset===c[0]?'on':'')+
+      '" onclick="setVehiclePeriod(\''+c[0]+'\')">'+c[1]+'</button>'; }).join('');
+  var picker='';
+  if(vehiclePeriod.preset==='today'){
+    picker='<div class="vb-date"><button type="button" onclick="shiftVehicleDate(-1)" aria-label="Previous day">\u2039</button>' +
+      '<input type="date" value="'+r.from+'" max="'+todayStr()+'" onchange="setVehicleDate(this.value)" aria-label="Date" />' +
+      '<button type="button" onclick="shiftVehicleDate(1)" aria-label="Next day">\u203a</button></div>';
+  } else if(vehiclePeriod.preset==='range'){
+    picker='<div class="vb-range">' +
+      '<label><span>From</span><input type="date" value="'+esc(vehiclePeriod.from)+'" max="'+todayStr()+
+      '" onchange="vehiclePeriod.from=this.value;render()" aria-label="From date" /></label>' +
+      '<label><span>To</span><input type="date" value="'+esc(vehiclePeriod.to)+'" max="'+todayStr()+
+      '" onchange="vehiclePeriod.to=this.value;render()" aria-label="To date" /></label></div>';
+  }
   return '<div class="vb-wrap">' +
     '<div class="vb-hero"><span class="vb-pill">'+home3dIcon('truck',18)+'VEHICLE</span>' +
     '<div class="vb-title">Vehicle<br><span>Bottles</span></div>' +
     '<span class="vb-truck">'+home3dIcon('truck',220)+'</span></div>' +
-    '<div class="vb-date"><button type="button" onclick="shiftVehicleDate(-1)" aria-label="Previous day">\u2039</button>' +
-    '<input type="date" value="'+date+'" max="'+todayStr()+'" onchange="setVehicleDate(this.value)" aria-label="Date" />' +
-    '<button type="button" onclick="shiftVehicleDate(1)" aria-label="Next day">\u203a</button>' +
-    '<button type="button" class="vb-today'+(date===todayStr()?' on':'')+'" onclick="setVehicleDate(todayStr())">Today</button></div>' +
-    '<div class="vb-reshead"><span class="t">Results</span><span class="d">'+esc(fmtDateDay(date))+'</span></div>' +
-    '<div class="vb-eq">'+cell(st.prevFull,'Full Left')+'<span class="op">+</span>'+
-      cell(newLoad,'New Loading')+'<span class="op">=</span>'+
+    '<div class="vb-chips">'+chips+'</div>' + picker +
+    '<div class="vb-reshead"><span class="t">Results</span><span class="d">'+esc(r.label)+'</span></div>' +
+    '<div class="vb-eq">'+cell(st.prevFull,lblFull)+'<span class="op">+</span>'+
+      cell(newLoad,lblLoad)+'<span class="op">=</span>'+
       cell(st.totalFull,'Total Full','total','gold')+'</div>' +
-    '<div class="vb-grid3">'+card('gal5',st.prevFull,'Full Left')+
-      card('truck',newLoad,'New Loading')+card('jug',st.totalFull,'Total Full')+'</div>' +
-    '<div class="vb-grid2">'+card('bottle',st.sold,date===todayStr()?'Sold Today':'Sold','sold')+
+    '<div class="vb-grid3">'+card('gal5',st.prevFull,lblFull)+
+      card('truck',newLoad,lblLoad)+card('jug',st.totalFull,'Total Full')+'</div>' +
+    '<div class="vb-grid2">'+card('bottle',st.sold,lblSold,'sold')+
       '<div class="vb-card now"><span class="ic">'+home3dIcon('gal5',58)+'</span>'+circ(st.remainingFull)+
       '<span class="vb-lbl">Full Left Now</span></div></div>' +
-    vehicleLoadingHistoryHtml(date) +
+    vehicleLoadingHistoryHtml(r.from,r.to) +
     '</div>';
 }
 
-function vehicleLoadingHistoryHtml(date){
+function vehicleLoadingHistoryHtml(from,to){
   var rows=[];
-  (S.purchases||[]).filter(function(x){return isRefillPurchase(x)&&x.date===date;})
-    .forEach(function(x){ rows.push({label:'New Loading',qty:num(x.qty)}); });
-  (S.stockMoves||[]).filter(function(m){return m.date===date&&stockMoveFullDelta(m)!==0;})
-    .forEach(function(m){ rows.push({label:'Loading',qty:stockMoveFullDelta(m)}); });
+  (S.purchases||[]).filter(function(x){return isRefillPurchase(x)&&inRange(x.date||'',from,to);})
+    .forEach(function(x){ rows.push({date:x.date,label:'New Loading',qty:num(x.qty)}); });
+  (S.stockMoves||[]).filter(function(m){return inRange(m.date||'',from,to)&&stockMoveFullDelta(m)!==0;})
+    .forEach(function(m){ rows.push({date:m.date,label:'Loading',qty:stockMoveFullDelta(m)}); });
+  rows.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
   var body=rows.length?rows.map(function(r){
-    return '<div class="row"><span>'+esc(fmtDate(date))+' \u00b7 '+r.label+'</span>'+
+    return '<div class="row"><span>'+esc(fmtDate(r.date))+' · '+r.label+'</span>'+
       '<span class="q">'+(r.qty>0?'+':'')+r.qty+'</span></div>'; }).join('')
     : '<div class="none">No Loading</div>';
-  /* 22dec14-vehicle-history: date-wise poora hisaab, pichle 30
-     din newest first. Row: date, shuruaat Full Left (kal raat
-     ke bache), Loading, Total, Sold, Night Full Left.
-     Row tap = wo date upar khul jati hai. */
-  var hist='<div class="vb-dhist"><div class="ht">Date History</div>' +
-    '<div class="vb-drow head"><span class="dt">Date</span><span>Full</span>' +
-    '<span>Loading</span><span>Total</span><span>Sold</span><span>Night Full</span></div>';
-  for(var i=0;i<30;i++){
-    var d=addDays(todayStr(),-i);
-    var st=bottleFlowStats(d,d);
-    var load=st.loaded+st.movesNet;
-    var nn=function(v,cls){ return '<span class="'+(cls||'')+(v<0?' neg':'')+'">'+v+'</span>'; };
-    hist+='<button type="button" class="vb-drow'+(d===date?' on':'')+'" ' +
-      'onclick="setVehicleDate(\''+d+'\')" aria-label="'+esc(fmtDateDay(d))+'">' +
-      '<span class="dt">'+esc(fmtDate(d))+'</span>'+nn(st.prevFull)+nn(load)+
-      nn(st.totalFull)+nn(st.sold)+nn(st.remainingFull,'night')+'</button>';
-  }
-  hist+='</div>';
-  return '<div class="vb-hist"><div class="ht">Loading History</div>'+body+'</div>'+hist;
+  return '<div class="vb-hist"><div class="ht">Loading History</div>'+body+'</div>';
 }
 /* One day's vehicle load note - for the Route / Delivery screen */
 function vehicleLoadNoteHtml(date){
@@ -28278,7 +28301,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec14-vehicle-history';
+var APP_VERSION='22dec15-vehicle-periods';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
