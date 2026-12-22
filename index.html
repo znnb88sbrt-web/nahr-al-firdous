@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec17-free2-pdf" />
+<meta name="app-version" content="22dec18-coupon-blue" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -8345,6 +8345,7 @@ html[data-theme="dark"] .bill6-fe b{color:#fff}
 .bill6-amt .v{font-size:16px;font-weight:800;color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bill6-band{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 12px;color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.02em}
 .bill6-band.paid{background:linear-gradient(90deg,#1E9E4A,#157A38)}
+.bill6-band.coupon{background:linear-gradient(90deg,#1E88E5,#1565C0)}
 .bill6-band.credit{background:linear-gradient(90deg,#D63A2F,#B3261E)}
 .bill6-band.part{background:linear-gradient(90deg,#E8871E,#D96F06)}
 .bill6-band .st{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -19040,11 +19041,11 @@ function bill6Status(s){
   var paidCash=Math.min(Math.max(0,num(s.paid)),total);
   var paidPart=Math.min(total,paidCash+advance+coupon);
   if(due<=0.005){
-    var label='✓ PAID';
-    if(coupon>0.005&&paidCash<=0.005&&advance<=0.005) label='✓ PAID (COUPON)';
+    var label='✓ PAID', cls='paid';
+    if(coupon>0.005&&paidCash<=0.005&&advance<=0.005){ label='✓ PAID (COUPON)'; cls='coupon'; }
     else if(coupon>0.005) label='✓ PAID · Coupon '+money(coupon);
     else if(advance>0.005&&paidCash<=0.005) label='✓ PAID (ADVANCE)';
-    return {cls:'paid',label:label+' · Due '+money(0)};
+    return {cls:cls,label:label+' · Due '+money(0)};
   }
   if(paidPart>0.005) return {cls:'part',label:'◐ PART PAID · Due '+money(due)};
   return {cls:'credit',label:'! CREDIT · Due '+money(due)};
@@ -19067,7 +19068,7 @@ function deliveredStatusInfo(s){
   var paidPart=Math.min(total,paidCash+advance+coupon);
   if(due<=0.005){
     if(coupon>0.005&&paidCash<=0.005&&advance<=0.005)
-      return {label:'COUPON',sub:'No due',bg:'#D9EEF2',fg:'#0E7C86',line:'#0E7C86'};
+      return {label:'COUPON',sub:'No due',bg:'#DCEEFF',fg:'#1565C0',line:'#1565C0'};
     if(advance>0.005&&paidCash<=0.005&&coupon<=0.005)
       return {label:'ADVANCE',sub:'No due',bg:'#E8E4F8',fg:'#5B4CAD',line:'#5B4CAD'};
     var how=paidCash>0.005?'Cash':(coupon>0.005?'Coupon':'Advance');
@@ -28406,7 +28407,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec17-free2-pdf';
+var APP_VERSION='22dec18-coupon-blue';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
