@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec19-delivered-date" />
+<meta name="app-version" content="23dec1-collections-date" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -19212,6 +19212,7 @@ function deliveredListHtml(list){
 function sheetPeriodLabel(period,range){
   var t=todayStr(), from=t, to=t;
   if(period==='today'&&range===deliveredRange) from=to=(deliveredDate||t);
+  if(period==='today'&&range===collectionsRange) from=to=(collectionsDate||t);
   if(period==='week') from=addDays(t,-6);
   else if(period==='month') from=t.slice(0,7)+'-01';
   else if(period==='year') from=t.slice(0,4)+'-01-01';
@@ -19336,10 +19337,16 @@ function clearDeliveredSearch(){
    WhatsApp / Delete Edit sheet ke andar. */
 var collectionsPeriod='today';
 var collectionsRange={from:'',to:''}; /* 21dec3 */
+/* 23dec1-collections-date: Delivered Orders jaisa single date
+   picker Today chip ke saath — kisi bhi date ki collections. */
+var collectionsDate='';
+function setCollectionsDate(d){ collectionsDate=d||todayStr(); showCollectionsSheet('today'); }
+function shiftCollectionsDate(n){ setCollectionsDate(addDays(collectionsDate||todayStr(),n)); }
 var collectionsSearch='';
 function collectionsList(period){
   var t=todayStr(), from=t, to=t;
-  if(period==='week') from=addDays(t,-6);
+  if(period==='today'){ from=to=(collectionsDate||t); }
+  else if(period==='week') from=addDays(t,-6);
   else if(period==='month') from=t.slice(0,7)+'-01';
   else if(period==='year') from=t.slice(0,4)+'-01-01';
   else if(period==='range'){ from=collectionsRange.from||t; to=collectionsRange.to||t;
@@ -19370,9 +19377,10 @@ function collectionsFiltered(list){
 }
 function collectionsSummaryHtml(list){
   var periodTotal=sumBy(list,function(x){return num(x.amount);});
-  var lbl=deliveredPeriodLabel(collectionsPeriod);
+  var lbl=(collectionsPeriod==='today'&&collectionsDate&&collectionsDate!==todayStr())
+    ? fmtDate(collectionsDate) : deliveredPeriodLabel(collectionsPeriod);
   var sub=list.length+' entr'+(list.length===1?'y':'ies')+
-    (collectionsPeriod==='today'?' \u00b7 '+fmtDate(todayStr()):'');
+    (collectionsPeriod==='today'?' \u00b7 '+fmtDate(collectionsDate||todayStr()):'');
   return '<div class="c"><span class="grow"><span class="k">'+lbl+' Collection</span>' +
       '<span class="s">'+sub+'</span></span>' +
       '<span class="v">'+money(periodTotal)+'</span></div>';
@@ -19491,7 +19499,8 @@ function collectionsListHtml(list){
 }
 function showCollectionsSheet(period,resetSearch){
   if(period) collectionsPeriod=period;
-  if(resetSearch) collectionsSearch='';
+  if(resetSearch){ collectionsSearch=''; if(period==='today') collectionsDate=todayStr(); }
+  if(!collectionsDate) collectionsDate=todayStr();
   var list=collectionsFiltered(collectionsList(collectionsPeriod));
   if(collectionsPeriod==='range'){
     if(!collectionsRange.from) collectionsRange.from=todayStr().slice(0,7)+'-01';
@@ -19499,8 +19508,16 @@ function showCollectionsSheet(period,resetSearch){
   }
   var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']].map(function(c){
     return '<button type="button" class="chip'+(collectionsPeriod===c[0]?' active':'')+
-      '" onclick="showCollectionsSheet(\''+c[0]+'\')">'+c[1]+'</button>';
+      '" onclick="'+(c[0]==='today'?'collectionsDate=todayStr();':'')+
+      'showCollectionsSheet(\''+c[0]+'\')">'+c[1]+'</button>';
   }).join('') +
+    (collectionsPeriod==='today'
+      ? '<div class="vb-date" style="width:100%;margin:8px 0 2px">' +
+        '<button type="button" onclick="shiftCollectionsDate(-1)" aria-label="Previous day">\u2039</button>' +
+        '<input type="date" value="'+esc(collectionsDate)+'" max="'+todayStr()+
+        '" onchange="setCollectionsDate(this.value)" aria-label="Date" />' +
+        '<button type="button" onclick="shiftCollectionsDate(1)" aria-label="Next day">\u203a</button></div>'
+      : '') +
     (collectionsPeriod==='range'
       ? '<div class="date-filter" style="margin-top:8px"><div class="df-range">' +
         '<label class="df-input"><span>From date</span><input type="date" aria-label="Collections from date" value="'+esc(collectionsRange.from)+
@@ -28426,7 +28443,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec19-delivered-date';
+var APP_VERSION='23dec1-collections-date';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
