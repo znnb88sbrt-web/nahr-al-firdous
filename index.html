@@ -25782,11 +25782,12 @@ function reportTrendSvg(trend){
         '" rx="'+Math.min(5,barW/2).toFixed(1)+'"></rect>';
     }).join('') +
     pts.map(function(p,i){
-      if(i!==peakIdx) return '';
+      if(!(p.bucket.total>0)) return '';
       var lx=Math.min(286,Math.max(34,p.x));
-      return '<text class="bar-val" x="'+lx.toFixed(1)+'" y="'+Math.max(11,p.y-13).toFixed(1)+
+      var ly=Math.max(11,p.y-13-(i%3)*11);
+      return '<text class="bar-val" x="'+lx.toFixed(1)+'" y="'+ly.toFixed(1)+
         '" text-anchor="middle">'+esc(num(p.bucket.total).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}))+'</text>'+
-        '<text class="bar-val-aed" x="'+lx.toFixed(1)+'" y="'+Math.max(19,p.y-5).toFixed(1)+
+        '<text class="bar-val-aed" x="'+lx.toFixed(1)+'" y="'+(ly+8).toFixed(1)+
         '" text-anchor="middle">AED</text>';
     }).join('') +
     pts.map(function(p,i){
