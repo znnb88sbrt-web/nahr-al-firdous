@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="23dec2-todaycredit-date" />
+<meta name="app-version" content="23dec3-editfix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -21932,6 +21932,23 @@ function editSaleForm(saleId){
       paidEl=document.getElementById('edit-sale-paid'), coupEl=document.getElementById('edit-sale-coupons'),
       modeEl=document.getElementById('edit-sale-paymode');
   var emptyTouched=num(s.emptyReturned)!==num(s.qty), couponWarned='';
+  /* 23dec3-editfix: bill pehle FULL paid tha to rate/qty sahi karne par
+     Money Paid khud naye total ke barabar ho jata hai. Pehle paid purana
+     (maslan 136.50) reh jata tha aur farq (6.50) excess ban kar
+     Collection / old-due entry ban jata tha, halanke customer ne sirf
+     sahi bill (130) diya tha. Sirf wahi extra rakha jata hai jo pehle
+     se jaan boojh kar old due/advance mein gaya tha. User khud Money
+     Paid type kare to uski value hi chalti hai. */
+  var origExcess=Math.round((num(s.dueCollected)+num(s.advanceReceived))*100)/100;
+  var origFullPaid=num(s.balanceDue)<=0.005 && s.payMode!=='Coupon' && s.payMode!=='FOC' &&
+    num(s.paid)+num(s.advanceUsed)+0.005>=num(s.total);
+  var paidTouched=false;
+  function syncPaidToTotal(){
+    if(paidTouched||!origFullPaid) return;
+    if(modeEl.value==='Coupon'||modeEl.value==='Credit'||modeEl.value==='FOC') return;
+    var t=totals(), adv=preview().advUsed;
+    paidEl.value=Math.max(0,Math.round((t.total-adv+origExcess)*100)/100).toFixed(2);
+  }
   function totals(){
     var qty=num(qtyEl.value), rate=num(rateEl.value), amount=Math.round(qty*rate*100)/100;
     var vat=Math.round(amount*vatRate)/100;
@@ -21964,6 +21981,8 @@ function editSaleForm(saleId){
       '<div class="row-between grand"><span>Total</span><span>'+money(t.total)+'</span></div>' +
       (p.advUsed>0?'<div class="row-between"><span>Advance Used</span><span class="bold" style="color:var(--green)">− '+money(p.advUsed)+'</span></div>':'') +
       '<div class="row-between"><span>Money Paid Now</span><span>'+money(p.paid)+'</span></div>' +
+      (origExcess>0?'<div class="row-between"><span>Includes old due / advance</span><span class="bold">'+money(origExcess)+'</span></div>'+
+        '<div style="font-size:12px;opacity:.75;margin:2px 0 6px">If the customer paid only the bill amount, set Money Paid to '+money(Math.max(0,t.total-p.advUsed))+' and save — the extra collection entry will be removed.</div>':'') +
       (p.dueTaken>0?'<div class="row-between"><span>Old due cleared</span><span class="bold" style="color:var(--green)">'+money(p.dueTaken)+'</span></div>':'') +
       (p.advNew>0?'<div class="row-between"><span>Advance received</span><span class="bold" style="color:var(--green)">'+money(p.advNew)+'</span></div>':'') +
       '<div class="row-between"><span>Balance Due</span><span class="bold" style="color:'+(p.due>0?'var(--red)':'var(--green)')+'">'+money(p.due)+'</span></div>' +
@@ -21973,19 +21992,24 @@ function editSaleForm(saleId){
         ? '<button type="button" class="btn sale block" id="edit-sale-paid-full" style="margin-top:10px">Paid Full · '+money(Math.max(0,t.total-p.advUsed))+'</button>' : '');
     var pf=document.getElementById('edit-sale-paid-full');
     if(pf) pf.addEventListener('click',function(){
+      paidTouched=false; origFullPaid=true; origExcess=0;
       paidEl.value=Math.max(0,preview().t.total-preview().advUsed).toFixed(2); refresh();
     });
   }
   qtyEl.addEventListener('input',function(){
     if(!emptyTouched) emptyEl.value=qtyEl.value;
     if(modeEl.value==='Coupon') coupEl.value=num(qtyEl.value);
+    syncPaidToTotal();
     couponWarned=''; refresh();
   });
   emptyEl.addEventListener('input',function(){ emptyTouched=true; refresh(); });
-  [rateEl,paidEl,coupEl].forEach(function(el){ el.addEventListener('input',function(){ couponWarned=''; refresh(); }); });
+  rateEl.addEventListener('input',function(){ syncPaidToTotal(); couponWarned=''; refresh(); });
+  paidEl.addEventListener('input',function(){ paidTouched=true; couponWarned=''; refresh(); });
+  coupEl.addEventListener('input',function(){ couponWarned=''; refresh(); });
   custEl.addEventListener('change',function(){
     var cc=custById(custEl.value);
     if(cc&&cc.id!==s.customerId) rateEl.value=num(cc.rate);
+    syncPaidToTotal();
     couponWarned=''; refresh();
   });
   document.querySelectorAll('#edit-sale-payseg button').forEach(function(b){
@@ -21993,7 +22017,7 @@ function editSaleForm(saleId){
       modeEl.value=b.dataset.mode;
       document.querySelectorAll('#edit-sale-payseg button').forEach(function(x){x.classList.toggle('active',x===b);});
       var t=totals(), p=preview();
-      if(modeEl.value==='Cash'){ paidEl.value=Math.max(0,t.total-p.advUsed).toFixed(2); coupEl.value=0; }
+      if(modeEl.value==='Cash'){ paidTouched=false; origFullPaid=true; origExcess=0; paidEl.value=Math.max(0,t.total-p.advUsed).toFixed(2); coupEl.value=0; }
       else if(modeEl.value==='Coupon'){ coupEl.value=t.qty; paidEl.value=0; }
       else if(modeEl.value==='Credit'||modeEl.value==='FOC'){ paidEl.value=0; coupEl.value=0; }
       couponWarned=''; refresh();
@@ -22008,6 +22032,8 @@ function editSaleForm(saleId){
         paid=mode==='FOC'?0:num(paidEl.value), couponUsed=mode==='FOC'?0:num(coupEl.value),
         date=document.getElementById('edit-sale-date').value||s.date||todayStr();
     if(qty<=0){ toast('How many full bottles? Type the quantity'); qtyEl.focus(); return; }
+    syncPaidToTotal();
+    paid=mode==='FOC'?0:num(paidEl.value);
     var p=preview();
     if(couponUsed>p.couponsBefore){
       var sig=couponUsed+'|'+p.couponsBefore;
@@ -28462,7 +28488,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='23dec2-todaycredit-date';
+var APP_VERSION='23dec3-editfix';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
