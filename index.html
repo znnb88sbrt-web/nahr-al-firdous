@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec5-monthlybill" />
+<meta name="app-version" content="22dec6-headerfix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11107,6 +11107,15 @@ html[data-theme="dark"] .mbill-cust-row .rem .k{color:var(--muted)}
 html[data-theme="dark"] .mbill-fact .v{color:var(--ink)}
 html[data-theme="dark"] .asale-all-credit .months span{
   background:#0E2723;color:var(--muted);border-color:var(--line)}
+/* 22dec6-headerfix: header sticky gap se top card (Cash In Hand) header ke
+   peeche/upar cut nazar aata tha, cream wave oval bhi bara tha. Header
+   top:0 par pin + page-bg halo taake scroll par content header ke upar/
+   side se na jhaanke; cream wave patli, design/handlers bilkul same. */
+header.topbar{top:0;padding-bottom:29px;
+  box-shadow:0 0 0 14px #EAF3EC,0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+html[data-theme="dark"] header.topbar{
+  box-shadow:0 0 0 14px #0A2E22,0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+header.topbar:before{height:27px;border-radius:50% 50% 22px 22px/16px 16px 22px 22px}
 </style>
 </head>
 <body>
@@ -28024,7 +28033,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec5-monthlybill';
+var APP_VERSION='22dec6-headerfix';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
