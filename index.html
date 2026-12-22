@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec10-profit-sold" />
+<meta name="app-version" content="22dec11-vehicle-carry" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -10992,6 +10992,8 @@ html[data-theme="dark"] .qa-btn.cv-wave .qa-t{color:#fff!important;font-size:15p
 .qa-btn.db-cashcard.cv-wave .qa-s,.qa-btn.db-vehicle-thin.cv-wave .qa-s,
 html[data-theme="dark"] .qa-btn.cv-wave .qa-s{color:#FFF3D6!important;font-size:9.5px;line-height:1.3;
  white-space:nowrap;overflow:visible;text-overflow:clip;font-weight:800;transform:translateY(-4px);text-shadow:0 1px 2px rgba(0,0,0,.45)} /* 21dec48-clear */
+/* 22dec11-vehicle-carry: carry line poori dikhe, kate nahi */
+.qa-btn.db-vehicle-thin.cv-wave .qa-s{font-size:8.8px;letter-spacing:-.01em}
 html[data-theme="dark"] .qa-btn.db-cashcard.cv-wave,html[data-theme="dark"] .qa-btn.db-vehicle-thin.cv-wave{
  background:radial-gradient(240px 170px at 92% -10%,rgba(232,201,122,.35),rgba(232,201,122,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%)!important;
  border-color:var(--gold);color:#fff}
@@ -14451,10 +14453,19 @@ function bottleFlowStats(from,to){
      Bottles Out me jata hai, yahan minus nahi hota. */
   var sold=billsDelivered;
   var emptyReturnedTotal=billsEmpty+issueEmpties+returnedTx;
+  /* 22dec11-vehicle-carry: raat ko bachi full bottles agle din
+     Full Left me rehti hain, nayi loading un ke upar add hoti hai.
+     prevFull = period se pehle ki Full Left (ggFullLeftAt se,
+     reports wala hi hisaab). remainingFull = Full Left Now. */
+  var movesNet=0;
+  moves.forEach(function(m){ movesNet+=stockMoveFullDelta(m); });
+  var prevFull=(f&&f.length===10)?ggFullLeftAt(addDays(f,-1)):0;
+  var totalFull=prevFull+loaded+movesNet;
   return {range:hasRange?{from:f,to:t,label:fmtDate(f),short:fmtDate(f)}:r,
     bills:periodSales.length, loaded:loaded, refillLoaded:loaded, pendingLoaded:pendingLoaded,
     unloaded:unloaded, pendingUnloaded:pendingUnloaded,
-    sold:sold, remainingFull:loaded-sold,
+    sold:sold, prevFull:prevFull, totalFull:totalFull, movesNet:movesNet,
+    remainingFull:totalFull-sold, fullLeftNow:totalFull-sold,
     delivered:sold, billsDelivered:billsDelivered, issued:issued,
     emptyReturnedTotal:emptyReturnedTotal, emptyInVehicle:emptyReturnedTotal-unloaded,
     returned:emptyReturnedTotal, billsEmpty:billsEmpty,
@@ -14463,7 +14474,7 @@ function bottleFlowStats(from,to){
 function bottleFlowCards(){
   var st=bottleFlowStats(), r=st.range;
   var over=st.remainingFull<0;
-  var fullSub='Refill '+st.loaded+' \u2212 Sold '+st.sold+' = '+st.remainingFull;
+  var fullSub='Full Left '+st.prevFull+' + Loading '+(st.loaded+st.movesNet)+' = '+st.totalFull+' \u00b7 Sold '+st.sold;
   var emptySub=st.emptyReturnedTotal+' \u2212 '+st.unloaded+' = '+st.emptyInVehicle+
     (st.pendingUnloaded>0?' \u00b7 '+st.pendingUnloaded+' pending':'');
   return '<div class="bottle-head"><span class="ic">'+icon('bottle')+'</span>' +
@@ -14490,10 +14501,10 @@ function bottleFlowCards(){
 function vehicleLoadNoteHtml(date){
   var st=bottleFlowStats(date,date);
   return '<div class="card" style="padding:10px 12px"><div class="bold">Vehicle Load \u00b7 '+esc(fmtDateDay(date))+'</div>' +
-    '<div class="small muted" style="margin-top:3px">Refill loaded <b>'+st.loaded+'</b> full \u2212 Sold <b>'+st.sold+'</b> = ' +
-    '<b style="color:'+(st.remainingFull<0?'var(--red)':'var(--green)')+'">'+st.remainingFull+' full remaining in vehicle</b>' +
-    ' \u00b7 '+st.emptyReturnedTotal+' \u2212 '+st.unloaded+' = <b>'+st.emptyInVehicle+' empty</b>' +
-    (st.remainingFull<0?'<br><b style="color:var(--red)">Warning: sold is more than refill \u2014 add New Refill first.</b>':'') +
+    '<div class="small muted" style="margin-top:3px">Full Left <b>'+st.prevFull+'</b> + Loading <b>'+(st.loaded+st.movesNet)+'</b> = <b>'+st.totalFull+'</b>' +
+    ' \u00b7 Sold <b>'+st.sold+'</b> \u00b7 Full Left Now ' +
+    '<b style="color:'+(st.remainingFull<0?'var(--red)':'var(--green)')+'">'+st.remainingFull+'</b>' +
+    ' \u00b7 Empty <b>'+st.emptyInVehicle+'</b>' +
     '</div></div>';
 }
 var couponUsedReturnCustomerId='';
@@ -18633,10 +18644,10 @@ function dashboardHtml(){
       '<span class="cv-circ cv-teal"><span class="v">'+money(st.statementTotalSaleValue).replace('AED ','')+'</span><span class="k">Total Sale</span></span>' +
       '<span class="cv-circ cv-gold"><span class="v cash">'+money(st.statementCashInHand).replace('AED ','')+'</span><span class="k">Cash in Hand</span></span></span></button>' +
     '<button type="button" class="qa-btn db-vehicle-thin cv-wave" onclick="'+(isSalesman()?'purchaseForm()':"go('suppliers')")+'" ' +
-      'aria-label="Vehicle Bottles. Refill Loaded '+f.loaded+', Sold '+f.sold+', Full Remaining '+f.remainingFull+', Empty in Vehicle '+f.emptyInVehicle+'">' +
+      'aria-label="Vehicle Bottles. Full Left '+f.prevFull+', New Loading '+(f.loaded+f.movesNet)+', Total Full '+f.totalFull+', Sold Today '+f.sold+', Full Left Now '+f.remainingFull+', Empty in Vehicle '+f.emptyInVehicle+'">' +
       '<span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',36)+'</span>' +
       '<span class="cs-body"><span class="cv-kick">Vehicle Bottles</span><span class="qa-t">Vehicle Bottles</span>' +
-      '<span class="qa-s">Loaded '+f.loaded+' \u00b7 Sold '+f.sold+(isSalesman()?'':' \u00b7 Tap = Suppliers \u203a')+'</span></span>' +
+      '<span class="qa-s">Full '+f.prevFull+' + Load '+(f.loaded+f.movesNet)+' = '+f.totalFull+' \u00b7 Sold '+f.sold+'</span></span>' +
       '<span class="db8-rings">' +
       '<span class="db8-ring ring-full"><span class="n">'+Math.max(0,f.remainingFull)+'</span><span class="k">FULL</span></span>' +
       '<span class="db8-ring ring-empty"><span class="n">'+Math.max(0,f.emptyInVehicle)+'</span><span class="k">EMPTY</span></span>' +
@@ -26921,7 +26932,7 @@ function stockPdf(mode){
     align:['left','left','left','right','right','right'],
     rows:moves.length?moves.map(function(m){return [fmtDate(m.date),m.type,m.vehicle||'-',m.full,m.empty,m.damaged];})
                       :[['-','No stock movements in this period','','','','']],
-    totals:[['Refill Loaded - Sold = Remaining in Vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
+    totals:[['Full Left + Loading - Sold = Full Left Now ('+r.short+')',bottleFlowStats().prevFull+' + '+bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
             ['Empty in Vehicle (Returned - Unloaded) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Full Stock',String(S.stock.full)],['Empty Stock',String(S.stock.empty)],['Damaged Stock',String(S.stock.damaged)]]},
     'NahrAlFirdous-StockReport-'+todayStr()+'.pdf',mode);
@@ -26967,7 +26978,7 @@ function dashboardPdf(mode){
           ['Unattended ('+weekdayCode(todayStr())+' scheduled)',String(unattendedCustomers().length)],['Cash in Hand (Now)',money(cashInHand())]],
     head:['Date / Month','Bills','Bottles','Sales'],widths:[2,1,1,1.4],align:['left','right','right','right'],
     rows:rows,
-    totals:cashStatementRows(dailyClosingStats()).concat([            ['Refill Loaded - Sold = Remaining in Vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
+    totals:cashStatementRows(dailyClosingStats()).concat([            ['Full Left + Loading - Sold = Full Left Now ('+r.short+')',bottleFlowStats().prevFull+' + '+bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
             ['Empty in Vehicle (Returned - Unloaded) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Credit Given ('+r.short+')',money(creditGivenStats().total)+' ('+creditGivenStats().bills+' bills, '+creditGivenStats().customers+' customers)'],
             ['Coupons Used ('+r.short+')',String(couponUsedStats().period.count)+' ('+money(couponUsedStats().period.value)+')'],
@@ -26988,7 +26999,7 @@ function homePdf(mode){
           ['Average Rate ('+r.short+')',money(dailyClosingStats().averageRate)],
           ['Sale ('+r.short+')',money(sumBy(dfFilter(visibleSales()),function(x){return x.total;}))],
           ['Bills ('+r.short+')',dfFilter(visibleSales()).length],
-          ['Refill loaded - sold = remaining in vehicle ('+r.short+')',bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
+          ['Full Left + Loading - Sold = Full Left Now ('+r.short+')',bottleFlowStats().prevFull+' + '+bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
           ['Empty in vehicle (returned - unloaded) ('+r.short+')',bottleFlowStats().emptyInVehicle],
           ['Cash received ('+r.short+')',money(sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
           ['Collections ('+r.short+')',money(sumBy(dfFilter(S.collections),function(c){return c.amount;}))],
@@ -28123,7 +28134,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec10-profit-sold';
+var APP_VERSION='22dec11-vehicle-carry';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
