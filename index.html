@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec15-vehicle-periods" />
+<meta name="app-version" content="22dec16-free2-date17" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11452,6 +11452,43 @@ function applyOneTimeCash225Delete(){
     m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
   }
   if(changed) cash225JustDeleted=true;
+  return changed;
+}
+
+/* One-time date fix (owner confirmed 22 Dec 2026: "Date 17 Dec kar do").
+   The 2 free refill entry (qty 2, bill AED 0.20, rate 0.10, note
+   "Free refil") was saved dated 16 Dec 2026 while the 179 entry is
+   17 Dec. Change ONLY that exact entry's date to 2026-12-17.
+   Qty, bill, rate, note, supplier payable, profit and cash stay
+   exactly as entered (same month). Exact match required and only
+   when there is exactly one such entry; the flag syncs with the
+   data so it runs once and never touches a later similar entry. */
+var FREE2_DATE_ID='free2-date-2026-12-17-v1';
+function applyOneTimeFree2DateFix(){
+  if(!S || S.free2DateId===FREE2_DATE_ID) return false;
+  if(!Array.isArray(S.purchases)) return false;
+  var matches=S.purchases.filter(function(x){
+    return isRefillPurchase(x) &&
+      String(x.date||'').slice(0,10)==='2026-12-16' &&
+      num(x.qty)===2 &&
+      Math.abs(num(x.total)-0.20)<0.005 &&
+      Math.abs(num(x.unitCost)-0.10)<0.005 &&
+      String(x.note||'').trim().toLowerCase()==='free refil';
+  });
+  if(matches.length>1) return false; /* ambiguous: touch nothing, retry later */
+  var changed=false;
+  if(matches.length===1){
+    matches[0].date='2026-12-17';
+    changed=true;
+    try{ logAudit('Edited','Supplier entry','2 free refill entry date 16 Dec 2026 -> 17 Dec 2026 · Bill '+money(matches[0].total)); }catch(e){}
+  }
+  S.free2DateId=FREE2_DATE_ID;
+  try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+  if(changed){
+    var m=syncMeta(); m.dirty=true;
+    if(m.baseVersion>0) m.pendingFree2DateId=FREE2_DATE_ID;
+    m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+  }
   return changed;
 }
 
@@ -28071,14 +28108,17 @@ function applyRemote(remoteData,version){
      (fresh phone, or another phone added entries first): delete it
      from this newest data too, then upload the cleaned state. */
   var cash225Changed=applyOneTimeCash225Delete();
+  var free2Changed=applyOneTimeFree2DateFix();
   var oldLoadingChanged=applyOneTimeOldLoadingDelete();
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
   suppressSync=false;
-  var m=syncMeta(); m.baseVersion=version; m.dirty=cash225Changed||oldLoadingChanged;
+  var m=syncMeta(); m.baseVersion=version; m.dirty=cash225Changed||free2Changed||oldLoadingChanged;
   if(S.dataResetId===DATA_RESET_ID) m.pendingResetId='';
   if(S.cashResetId===CASH_RESET_ID) m.pendingCashResetId='';
   if(cash225Changed) m.pendingCash225DeleteId=CASH225_DELETE_ID;
   else if(S.cash225DeleteId===CASH225_DELETE_ID) m.pendingCash225DeleteId='';
+  if(free2Changed) m.pendingFree2DateId=FREE2_DATE_ID;
+  else if(S.free2DateId===FREE2_DATE_ID) m.pendingFree2DateId='';
   if(oldLoadingChanged) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
   else if(S.settings&&S.settings.autoFixStockV7_20261219&&!oldLoadingChanged) m.pendingOldLoadingDeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
@@ -28087,6 +28127,7 @@ function applyRemote(remoteData,version){
     toast('Old loading removed from app data — Loaded 181, Full Left 0'); scheduleSync(); }
   else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
   else if(cash225Changed){ cash225JustDeleted=false; toast('Cash December AED 225 deleted'); scheduleSync(); }
+  else if(free2Changed){ scheduleSync(); }
 }
 function localHasData(){ return S.customers.length||S.sales.length||S.collections.length||S.couponSales.length; }
 function remoteHasData(d){ return !!(d&&((d.customers||[]).length||(d.sales||[]).length||(d.collections||[]).length||(d.couponSales||[]).length)); }
@@ -28116,7 +28157,7 @@ function syncNow(manual){
         body:JSON.stringify({id:'main',data:syncPayload(),version:1,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
         .then(function(r){
           if(!r.ok) return sbError(r).then(function(e){ throw e; });
-          m.baseVersion=1; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+          m.baseVersion=1; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingFree2DateId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
           setSyncState('synced'); if(manual) toast('Synced \u2014 data is now online'); });
     }
     /* One-time reset pending: the zeroed state must overwrite the old online
@@ -28154,6 +28195,19 @@ function syncNow(manual){
       if(manual) toast('Synced');
       return;
     }
+    /* Same for the one-time 2 free refill date fix: the corrected
+       state must overwrite the 16 Dec date online — never pull it
+       back. If online already has the fix, or another phone added
+       newer entries, take online data (applyRemote fixes the date
+       in that newest data and uploads it). */
+    var free2Pending=(m.pendingFree2DateId===FREE2_DATE_ID&&S.free2DateId===FREE2_DATE_ID);
+    if(free2Pending&&remote.data&&
+       (remote.data.free2DateId===FREE2_DATE_ID||remote.version!==m.baseVersion)){
+      m.pendingFree2DateId=''; setSyncMeta(m);
+      applyRemote(remote.data,remote.version);
+      if(manual) toast('Synced');
+      return;
+    }
     /* Same for the one-time old loading delete: the cleaned state
        must overwrite the old online loading — never pull it back.
        If the online data already has the delete, or another phone
@@ -28182,7 +28236,7 @@ function syncNow(manual){
       if(manual) toast('Synced');
       return;
     }
-    var forceUpload=resetPending||cashResetPending||cash225Pending||oldLoadingPending;
+    var forceUpload=resetPending||cashResetPending||cash225Pending||free2Pending||oldLoadingPending;
     if(!forceUpload&&!m.dirty&&remote.version===m.baseVersion){
       /* Nothing changed and online data is the same - do not upload again. */
       m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
@@ -28214,7 +28268,7 @@ function syncNow(manual){
       .then(function(r){ if(!r.ok) return sbError(r).then(function(e){ throw e; }); return r.json(); })
       .then(function(updated){
         if(!updated.length){ syncBusy=false; return syncNow(manual); }
-        m.baseVersion=newVersion; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+        m.baseVersion=newVersion; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingFree2DateId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
         setSyncState('synced'); if(manual) toast('Synced'); else if(resetPending) toast('All data cleared online too — fresh start');
         else if(cashResetPending) toast('Remaining balance is now AED 0');
         else if(cash225Pending) toast('Cash December AED 225 deleted online too');
@@ -28301,7 +28355,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec15-vehicle-periods';
+var APP_VERSION='22dec16-free2-date17';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -33993,6 +34047,7 @@ function stockLoadPdf(id,mode){
 applyOneTimeDataReset();
 applyOneTimeCashReset();
 applyOneTimeCash225Delete();
+applyOneTimeFree2DateFix();
 applyOneTimeOldLoadingDelete();
 pinMode = pinStore().set ? 'login' : 'set';
 handleAuthHash();
