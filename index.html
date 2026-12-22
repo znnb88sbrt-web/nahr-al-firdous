@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec18-coupon-blue" />
+<meta name="app-version" content="22dec19-delivered-date" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -19135,9 +19135,15 @@ function saleRow(s){
    band/Edit. Period chips se purani entries bhi milti hain. */
 var deliveredPeriod='today';
 var deliveredRange={from:'',to:''}; /* 21dec3 */
+/* 22dec19-delivered-date: Today chip ke saath single date picker
+   (Vehicle Bottles jaisa) — kisi bhi date ke bills. */
+var deliveredDate='';
+function setDeliveredDate(d){ deliveredDate=d||todayStr(); showDeliveredOrders('today'); }
+function shiftDeliveredDate(n){ setDeliveredDate(addDays(deliveredDate||todayStr(),n)); }
 var deliveredSearch='';
 function deliveredOrdersSales(period){
   var t=todayStr(), from=t, to=t;
+  if(period==='today'){ from=to=(deliveredDate||t); }
   if(period==='week') from=addDays(t,-6);
   else if(period==='month') from=t.slice(0,7)+'-01';
   else if(period==='year') from=t.slice(0,4)+'-01-01';
@@ -19176,7 +19182,9 @@ function deliveredSummaryText(list){
     ' bottles delivered · '+empty+' empty back · '+money(total)+
     '';
 }
-function deliveredPeriodLabel(period){
+function deliveredPeriodLabel(period,forDelivered){
+  if(forDelivered&&period==='today'&&deliveredDate&&deliveredDate!==todayStr())
+    return fmtDate(deliveredDate);
   return period==='week'?'This Week':period==='month'?'This Month':
     period==='year'?'This Year':period==='range'?'From \u2013 To':
     period==='all'?'All Time':'Today';
@@ -19185,7 +19193,7 @@ function deliveredSummaryHtml(list){
   var bottles=sumBy(list,function(x){return num(x.qty);});
   var empty=sumBy(list,function(x){return num(x.emptyReturned);});
   var total=sumBy(list,function(x){return num(x.total);});
-  var lbl=deliveredPeriodLabel(deliveredPeriod);
+  var lbl=deliveredPeriodLabel(deliveredPeriod,true);
   return '<div class="c"><span class="k">'+lbl+' · Bottles Delivered</span>' +
       '<span class="v">'+bottles+'</span><span class="s">'+list.length+' bill'+(list.length===1?'':'s')+' · '+money(total)+'</span></div>' +
     '<div class="c gold"><span class="k">'+lbl+' · Empty Back</span>' +
@@ -19203,14 +19211,16 @@ function deliveredListHtml(list){
    exact amount/rate/bottles, koi round/average nahi. */
 function sheetPeriodLabel(period,range){
   var t=todayStr(), from=t, to=t;
+  if(period==='today'&&range===deliveredRange) from=to=(deliveredDate||t);
   if(period==='week') from=addDays(t,-6);
   else if(period==='month') from=t.slice(0,7)+'-01';
   else if(period==='year') from=t.slice(0,4)+'-01-01';
   else if(period==='range'){ from=(range&&range.from)||t; to=(range&&range.to)||t;
     if(from>to){ var tmpP=from; from=to; to=tmpP; } }
   else if(period==='all') return 'All Time';
-  if(from===to) return deliveredPeriodLabel(period)+' · '+fmtDate(from);
-  return deliveredPeriodLabel(period)+' · '+fmtDate(from)+' to '+fmtDate(to);
+  if(from===to) return (period==='today'&&from!==t)
+    ? fmtDate(from) : deliveredPeriodLabel(period,range===deliveredRange)+' · '+fmtDate(from);
+  return deliveredPeriodLabel(period,range===deliveredRange)+' · '+fmtDate(from)+' to '+fmtDate(to);
 }
 function topPdfWaHtml(pdfFn,waHref,waId,label){
   return '<div class="gg-actions" style="margin:6px 0 10px">' +
@@ -19801,7 +19811,8 @@ function showFocHistory(){
 
 function showDeliveredOrders(period,resetSearch){
   if(period) deliveredPeriod=period;
-  if(resetSearch) deliveredSearch='';
+  if(resetSearch){ deliveredSearch=''; if(period==='today') deliveredDate=todayStr(); }
+  if(!deliveredDate) deliveredDate=todayStr();
   var list=deliveredFiltered(deliveredOrdersSales(deliveredPeriod));
   if(deliveredPeriod==='range'){
     if(!deliveredRange.from) deliveredRange.from=todayStr().slice(0,7)+'-01';
@@ -19809,8 +19820,16 @@ function showDeliveredOrders(period,resetSearch){
   }
   var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']].map(function(c){
     return '<button type="button" class="chip'+(deliveredPeriod===c[0]?' active':'')+
-      '" onclick="showDeliveredOrders(\''+c[0]+'\')">'+c[1]+'</button>';
+      '" onclick="'+(c[0]==='today'?'deliveredDate=todayStr();':'')+
+      'showDeliveredOrders(\''+c[0]+'\')">'+c[1]+'</button>';
   }).join('') +
+    (deliveredPeriod==='today'
+      ? '<div class="vb-date" style="width:100%;margin:8px 0 2px">' +
+        '<button type="button" onclick="shiftDeliveredDate(-1)" aria-label="Previous day">\u2039</button>' +
+        '<input type="date" value="'+esc(deliveredDate)+'" max="'+todayStr()+
+        '" onchange="setDeliveredDate(this.value)" aria-label="Date" />' +
+        '<button type="button" onclick="shiftDeliveredDate(1)" aria-label="Next day">\u203a</button></div>'
+      : '') +
     (deliveredPeriod==='range'
       ? '<div class="date-filter" style="margin-top:8px"><div class="df-range">' +
         '<label class="df-input"><span>From date</span><input type="date" aria-label="Delivered from date" value="'+esc(deliveredRange.from)+
@@ -28407,7 +28426,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec18-coupon-blue';
+var APP_VERSION='22dec19-delivered-date';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
