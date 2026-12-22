@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec13-vehicle-load" />
+<meta name="app-version" content="22dec14-vehicle-history" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11085,6 +11085,16 @@ html[data-theme="dark"] .vb-reshead .d{background:#123B30;color:var(--gold-light
 .vb-hist .q{font-size:16px;font-weight:900;color:#0A5C3F;font-variant-numeric:tabular-nums}
 html[data-theme="dark"] .vb-hist .q{color:#7ED3A8}
 .vb-hist .none{font-size:13px;font-weight:700;color:var(--muted);padding:4px 0 2px}
+/* 22dec14-vehicle-history: date-wise poora hisaab list */
+.vb-dhist{margin-top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:11px 10px}
+.vb-dhist .ht{font-size:15px;font-weight:900;color:var(--ink);margin:0 4px 6px}
+.vb-drow{display:grid;grid-template-columns:1.35fr .8fr .8fr .8fr .8fr .9fr;gap:4px;align-items:center;width:100%;box-sizing:border-box;text-align:center;background:none;border:0;border-top:1px solid var(--line);padding:7px 4px;font:inherit;font-size:13px;font-weight:800;color:var(--ink);cursor:pointer;font-variant-numeric:tabular-nums}
+.vb-drow.head{border-top:0;cursor:default;font-size:9.5px;font-weight:900;letter-spacing:.04em;color:var(--muted);text-transform:uppercase;padding:2px 4px 5px}
+.vb-drow .dt{text-align:left;font-weight:900;white-space:nowrap}
+.vb-drow .night{color:#0A5C3F;font-weight:900}
+html[data-theme="dark"] .vb-drow .night{color:#7ED3A8}
+.vb-drow.on{background:linear-gradient(155deg,rgba(232,201,122,.28),rgba(232,201,122,.10));border-radius:12px}
+.vb-drow .neg{color:#C62828}
 @media(max-width:360px){.vb-title{font-size:29px}.vb-circ{font-size:24px}.vb-card .vb-circ{width:56px;height:56px;font-size:21px}}
 
 /* 21dec49-names: Today Overview/Reports naam card ke oper clear, bahir duplicate heading nahi */
@@ -14611,7 +14621,25 @@ function vehicleLoadingHistoryHtml(date){
     return '<div class="row"><span>'+esc(fmtDate(date))+' \u00b7 '+r.label+'</span>'+
       '<span class="q">'+(r.qty>0?'+':'')+r.qty+'</span></div>'; }).join('')
     : '<div class="none">No Loading</div>';
-  return '<div class="vb-hist"><div class="ht">Loading History</div>'+body+'</div>';
+  /* 22dec14-vehicle-history: date-wise poora hisaab, pichle 30
+     din newest first. Row: date, shuruaat Full Left (kal raat
+     ke bache), Loading, Total, Sold, Night Full Left.
+     Row tap = wo date upar khul jati hai. */
+  var hist='<div class="vb-dhist"><div class="ht">Date History</div>' +
+    '<div class="vb-drow head"><span class="dt">Date</span><span>Full</span>' +
+    '<span>Loading</span><span>Total</span><span>Sold</span><span>Night Full</span></div>';
+  for(var i=0;i<30;i++){
+    var d=addDays(todayStr(),-i);
+    var st=bottleFlowStats(d,d);
+    var load=st.loaded+st.movesNet;
+    var nn=function(v,cls){ return '<span class="'+(cls||'')+(v<0?' neg':'')+'">'+v+'</span>'; };
+    hist+='<button type="button" class="vb-drow'+(d===date?' on':'')+'" ' +
+      'onclick="setVehicleDate(\''+d+'\')" aria-label="'+esc(fmtDateDay(d))+'">' +
+      '<span class="dt">'+esc(fmtDate(d))+'</span>'+nn(st.prevFull)+nn(load)+
+      nn(st.totalFull)+nn(st.sold)+nn(st.remainingFull,'night')+'</button>';
+  }
+  hist+='</div>';
+  return '<div class="vb-hist"><div class="ht">Loading History</div>'+body+'</div>'+hist;
 }
 /* One day's vehicle load note - for the Route / Delivery screen */
 function vehicleLoadNoteHtml(date){
@@ -28250,7 +28278,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec13-vehicle-load';
+var APP_VERSION='22dec14-vehicle-history';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
