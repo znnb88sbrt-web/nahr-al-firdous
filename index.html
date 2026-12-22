@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec16-free2-date17" />
+<meta name="app-version" content="22dec17-free2-pdf" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11463,33 +11463,39 @@ function applyOneTimeCash225Delete(){
    exactly as entered (same month). Exact match required and only
    when there is exactly one such entry; the flag syncs with the
    data so it runs once and never touches a later similar entry. */
-var FREE2_DATE_ID='free2-date-2026-12-17-v1';
+var FREE2_DATE_ID='free2-date-2026-12-17-v2';
+function free2Candidates(list,date){
+  return (list||[]).filter(function(x){
+    return isRefillPurchase(x) &&
+      String(x.date||'').slice(0,10)===date &&
+      num(x.qty)===2 &&
+      (Math.abs(num(x.total)-0.20)<0.01 || num(x.total)<=1 ||
+       /free/i.test(String(x.note||'')+' '+(x.itemName||'')));
+  });
+}
 function applyOneTimeFree2DateFix(){
   if(!S || S.free2DateId===FREE2_DATE_ID) return false;
   if(!Array.isArray(S.purchases)) return false;
-  var matches=S.purchases.filter(function(x){
-    return isRefillPurchase(x) &&
-      String(x.date||'').slice(0,10)==='2026-12-16' &&
-      num(x.qty)===2 &&
-      Math.abs(num(x.total)-0.20)<0.005 &&
-      Math.abs(num(x.unitCost)-0.10)<0.005 &&
-      String(x.note||'').trim().toLowerCase()==='free refil';
-  });
-  if(matches.length>1) return false; /* ambiguous: touch nothing, retry later */
-  var changed=false;
-  if(matches.length===1){
-    matches[0].date='2026-12-17';
-    changed=true;
-    try{ logAudit('Edited','Supplier entry','2 free refill entry date 16 Dec 2026 -> 17 Dec 2026 · Bill '+money(matches[0].total)); }catch(e){}
+  var matches=free2Candidates(S.purchases,'2026-12-16');
+  if(matches.length>1) return false; /* ambiguous: touch nothing, no flag, retry later */
+  if(matches.length===0){
+    /* Already fixed (entry sits on 17 Dec): set flag. Otherwise do
+       NOT set the flag — v1 set it on a no-match at boot, so the fix
+       never retried after cloud data arrived and 16 Dec stayed. */
+    if(free2Candidates(S.purchases,'2026-12-17').length===1){
+      S.free2DateId=FREE2_DATE_ID;
+      try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+    }
+    return false;
   }
+  matches[0].date='2026-12-17';
+  try{ logAudit('Edited','Supplier entry','2 free refill entry date 16 Dec 2026 -> 17 Dec 2026 \u00b7 Bill '+money(matches[0].total)); }catch(e){}
   S.free2DateId=FREE2_DATE_ID;
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
-  if(changed){
-    var m=syncMeta(); m.dirty=true;
-    if(m.baseVersion>0) m.pendingFree2DateId=FREE2_DATE_ID;
-    m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
-  }
-  return changed;
+  var m=syncMeta(); m.dirty=true;
+  if(m.baseVersion>0) m.pendingFree2DateId=FREE2_DATE_ID;
+  m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+  return true;
 }
 
 /* One-time auto-delete of old loading (owner confirmed 19 Dec 2026:
@@ -12859,7 +12865,8 @@ function topPdfForView(){
     rateCard:["rateCardPdf('download')",'Rate Card PDF'],
     service:["servicePdf('download')",'Service PDF'],
     products:["productsPdf('download')",'Products PDF'],
-    accounts:["accountsPdf('download')",'Accounts PDF']
+    accounts:["accountsPdf('download')",'Accounts PDF'],
+    vehicleBottles:["vehicleBottlesPdf('download')",'Vehicle Bottles PDF']
   };
   if(view==='pending') return ["pendingPdf('"+(viewParam||'')+"','download')",'Pending PDF'];
   return map[view]||null;
@@ -14685,21 +14692,52 @@ function vehicleBottlesHtml(){
       '<div class="vb-card now"><span class="ic">'+home3dIcon('gal5',58)+'</span>'+circ(st.remainingFull)+
       '<span class="vb-lbl">Full Left Now</span></div></div>' +
     vehicleLoadingHistoryHtml(r.from,r.to) +
+    pdfButtons("vehicleBottlesPdf(",'Vehicle Bottles PDF') +
     '</div>';
 }
 
-function vehicleLoadingHistoryHtml(from,to){
-  var rows=[];
+function vehicleLoadingRows(from,to){
+  var map={}, rows=[];
+  function add(date,label,qty){
+    var k=date+'|'+label;
+    if(!map[k]){ map[k]={date:date,label:label,qty:0}; rows.push(map[k]); }
+    map[k].qty+=qty;
+  }
   (S.purchases||[]).filter(function(x){return isRefillPurchase(x)&&inRange(x.date||'',from,to);})
-    .forEach(function(x){ rows.push({date:x.date,label:'New Loading',qty:num(x.qty)}); });
+    .forEach(function(x){ add(x.date,'New Loading',num(x.qty)); });
   (S.stockMoves||[]).filter(function(m){return inRange(m.date||'',from,to)&&stockMoveFullDelta(m)!==0;})
-    .forEach(function(m){ rows.push({date:m.date,label:'Loading',qty:stockMoveFullDelta(m)}); });
+    .forEach(function(m){ add(m.date,'Loading',stockMoveFullDelta(m)); });
   rows.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
+  return rows;
+}
+function vehicleLoadingHistoryHtml(from,to){
+  var rows=vehicleLoadingRows(from,to);
   var body=rows.length?rows.map(function(r){
-    return '<div class="row"><span>'+esc(fmtDate(r.date))+' · '+r.label+'</span>'+
+    return '<div class="row"><span>'+esc(fmtDate(r.date))+' \u00b7 '+r.label+'</span>'+
       '<span class="q">'+(r.qty>0?'+':'')+r.qty+'</span></div>'; }).join('')
     : '<div class="none">No Loading</div>';
   return '<div class="vb-hist"><div class="ht">Loading History</div>'+body+'</div>';
+}
+function vehicleBottlesPdf(mode){
+  var r=vehicleRange(), single=(r.from===r.to);
+  var st=bottleFlowStats(r.from,r.to);
+  var newLoad=st.loaded+st.movesNet;
+  var lblFull=single?'Full Left':'Opening Full';
+  var lblLoad=single?'New Loading':'Total Loading';
+  var lblSold=(single&&r.from===todayStr())?'Sold Today':'Sold';
+  var rows=vehicleLoadingRows(r.from,r.to);
+  deliverPdf({title:'Vehicle Bottles',subtitle:r.label,
+    meta:[['Period',r.label],[lblFull,String(st.prevFull)],[lblLoad,String(newLoad)],
+          ['Total Full',String(st.totalFull)],[lblSold,String(st.sold)],
+          ['Full Left Now',String(st.remainingFull)]],
+    head:['Date','Loading','Bottles'],widths:[1.4,2,1],
+    align:['left','left','right'],
+    rows:pdfRowsOrEmpty(rows.map(function(x){
+      return [fmtDate(x.date),x.label,(x.qty>0?'+':'')+x.qty]; }),3,'No Loading'),
+    totals:[[lblFull,String(st.prevFull)],[lblLoad,String(newLoad)],
+            ['Total Full',String(st.totalFull)],[lblSold,String(st.sold)],
+            ['Full Left Now',String(st.remainingFull)]]},
+    'NahrAlFirdous-VehicleBottles-'+r.from+(single?'':'-'+r.to)+'.pdf',mode);
 }
 /* One day's vehicle load note - for the Route / Delivery screen */
 function vehicleLoadNoteHtml(date){
@@ -28200,6 +28238,19 @@ function syncNow(manual){
        back. If online already has the fix, or another phone added
        newer entries, take online data (applyRemote fixes the date
        in that newest data and uploads it). */
+    /* Cloud copy still holds the 16 Dec entry (v1 flag was set locally
+       without a match, so nothing ever uploaded): pull that newest
+       cloud data, applyRemote fixes the date in it, then it uploads.
+       Skip only when this phone has unsynced newer entries on the
+       same base version — boot migration fixed the local copy and
+       the pending upload below carries it. */
+    if(remote.data&&remote.data.free2DateId!==FREE2_DATE_ID&&
+       free2Candidates(remote.data.purchases,'2026-12-16').length===1&&
+       (!m.dirty||remote.version!==m.baseVersion)){
+      applyRemote(remote.data,remote.version);
+      if(manual) toast('Synced');
+      return;
+    }
     var free2Pending=(m.pendingFree2DateId===FREE2_DATE_ID&&S.free2DateId===FREE2_DATE_ID);
     if(free2Pending&&remote.data&&
        (remote.data.free2DateId===FREE2_DATE_ID||remote.version!==m.baseVersion)){
@@ -28355,7 +28406,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec16-free2-date17';
+var APP_VERSION='22dec17-free2-pdf';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
