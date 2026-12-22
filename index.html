@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="22dec12-vehicle-date" />
+<meta name="app-version" content="22dec13-vehicle-load" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11022,7 +11022,7 @@ html[data-theme="dark"] .qa-btn.db-cashcard.cv-wave,html[data-theme="dark"] .qa-
  .qa-btn.db-vehicle-thin.cv-wave{height:74px;min-height:74px}}
 
 
-/* 22dec12-vehicle-date: Vehicle Bottles mockup same-to-same, date-wise */
+/* 22dec13-vehicle-load: Vehicle Bottles mockup same-to-same, date-wise */
 .vb-wrap{max-width:560px;margin:0 auto;padding:2px 2px 14px}
 .vb-hero{position:relative;overflow:hidden;border:1.5px solid var(--gold);border-radius:22px;color:#fff;
  background:radial-gradient(280px 190px at 92% -12%,rgba(232,201,122,.42),rgba(232,201,122,0) 62%),linear-gradient(155deg,#0E7A6B,#04504A 58%,#033832 92%);
@@ -11077,6 +11077,14 @@ html[data-theme="dark"] .vb-reshead .d{background:#123B30;color:var(--gold-light
  background:rgba(251,243,223,.16);border-top:2px solid var(--gold-light);border-radius:50%}
 .vb-card.now>*{position:relative;z-index:1}
 .vb-card.now .vb-lbl{color:#FFF3D6}
+
+.vb-hist{margin-top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:11px 14px}
+.vb-hist .ht{font-size:15px;font-weight:900;color:var(--ink);margin-bottom:6px}
+.vb-hist .row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:13.5px;font-weight:700;color:var(--ink)}
+.vb-hist .row:first-of-type{border-top:0}
+.vb-hist .q{font-size:16px;font-weight:900;color:#0A5C3F;font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .vb-hist .q{color:#7ED3A8}
+.vb-hist .none{font-size:13px;font-weight:700;color:var(--muted);padding:4px 0 2px}
 @media(max-width:360px){.vb-title{font-size:29px}.vb-circ{font-size:24px}.vb-card .vb-circ{width:56px;height:56px;font-size:21px}}
 
 /* 21dec49-names: Today Overview/Reports naam card ke oper clear, bahir duplicate heading nahi */
@@ -14557,7 +14565,7 @@ function bottleFlowCards(){
     '</div>';
 }
 
-/* 22dec12-vehicle-date: Vehicle Bottles andar screen, mockup
+/* 22dec13-vehicle-load: Vehicle Bottles andar screen, mockup
    same-to-same, date-wise. Numbers bottleFlowStats(date,date)
    se — prevFull carry-over, new loading add, sold, Full Left Now. */
 var vehicleDate='';
@@ -14589,7 +14597,21 @@ function vehicleBottlesHtml(){
     '<div class="vb-grid2">'+card('bottle',st.sold,date===todayStr()?'Sold Today':'Sold','sold')+
       '<div class="vb-card now"><span class="ic">'+home3dIcon('gal5',58)+'</span>'+circ(st.remainingFull)+
       '<span class="vb-lbl">Full Left Now</span></div></div>' +
+    vehicleLoadingHistoryHtml(date) +
     '</div>';
+}
+
+function vehicleLoadingHistoryHtml(date){
+  var rows=[];
+  (S.purchases||[]).filter(function(x){return isRefillPurchase(x)&&x.date===date;})
+    .forEach(function(x){ rows.push({label:'New Loading',qty:num(x.qty)}); });
+  (S.stockMoves||[]).filter(function(m){return m.date===date&&stockMoveFullDelta(m)!==0;})
+    .forEach(function(m){ rows.push({label:'Loading',qty:stockMoveFullDelta(m)}); });
+  var body=rows.length?rows.map(function(r){
+    return '<div class="row"><span>'+esc(fmtDate(date))+' \u00b7 '+r.label+'</span>'+
+      '<span class="q">'+(r.qty>0?'+':'')+r.qty+'</span></div>'; }).join('')
+    : '<div class="none">No Loading</div>';
+  return '<div class="vb-hist"><div class="ht">Loading History</div>'+body+'</div>';
 }
 /* One day's vehicle load note - for the Route / Delivery screen */
 function vehicleLoadNoteHtml(date){
@@ -28228,7 +28250,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='22dec12-vehicle-date';
+var APP_VERSION='22dec13-vehicle-load';
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
