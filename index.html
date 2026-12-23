@@ -19146,7 +19146,7 @@ function showTodayCredit(resetDate){
 var emptyNotReturnedDate='';
 function emptyNotReturnedList(d){var m={};visibleSales().filter(function(x){return (x.date||'')===d;}).forEach(function(x){var a=m[x.customerId]||(m[x.customerId]={customerId:x.customerId,date:d,qty:0,emptyReturned:0,no:x.no});a.qty+=num(x.qty);a.emptyReturned+=num(x.emptyReturned);});
  (S.bottleTx||[]).filter(function(x){return x.date===d&&x.type==='return';}).forEach(function(x){var a=m[x.customerId];if(a)a.emptyReturned+=num(x.qty);});
- return Object.keys(m).map(function(k){return m[k];}).filter(function(x){return x.qty>x.emptyReturned;});}).sort(function(a,b){return (b.no||0)-(a.no||0);});}
+ return Object.keys(m).map(function(k){return m[k];}).filter(function(x){return x.qty>x.emptyReturned;});}
 function setEmptyNotReturnedDate(d){emptyNotReturnedDate=d||todayStr();showEmptyNotReturned();}
 function shiftEmptyNotReturnedDate(n){setEmptyNotReturnedDate(addDays(emptyNotReturnedDate||todayStr(),n));}
 function emptyNotReturnedPdf(mode){var d=emptyNotReturnedDate||todayStr(),list=emptyNotReturnedList(d);var tot=sumBy(list,function(x){return num(x.qty)-num(x.emptyReturned);});
