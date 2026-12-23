@@ -14025,7 +14025,7 @@ function doPinLogin(pin){
         : 'No internet. Turn on internet for first-time PIN setup.';
       pinMsgType='error'; render(); shakePin(); return;
     }
-    pinLoginRequest(pin).then(function(res){
+    Promise.race([pinLoginRequest(pin),new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'));},8000);})]).then(function(res){
       if(res.ok && res.body.access_token){ finishPinAuth(res.body, pin, 'Welcome to Nahr Al Firdous'); return; }
       var raw = sbRawError(res.body);
       if(raw.indexOf('email not confirmed')>=0 || raw.indexOf('email_not_confirmed')>=0){
