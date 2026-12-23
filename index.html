@@ -11409,8 +11409,6 @@ function applyOneTimeCashReset(){
    collections and every other record stay untouched. The
    cash225DeleteId flag is saved in the state itself, so this runs
    once only and any cash entered after it counts normally. */
-
-function applyOneTimeBaitDelete(){if(!S||S.baitDeleteId==='bait-23dec-v2')return false;var names=['bait al mamar room','bait al mamar building materials'];var ids={};(S.customers||[]).forEach(function(c){if(names.indexOf(String(c.name||'').trim().toLowerCase())>=0)ids[c.id]=1;});var before=(S.bottleTx||[]).length;S.bottleTx=(S.bottleTx||[]).filter(function(x){return !(x.date==='2026-12-23'&&(x.type==='issue'||x.type==='return')&&num(x.qty)===3&&ids[x.customerId]);});var changed=S.bottleTx.length!==before;S.baitDeleteId='bait-23dec-v2';try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}if(changed){var m=syncMeta();m.dirty=true;if(m.baseVersion>0)m.pendingBaitDeleteId='bait-23dec-v2';m.localUpdatedAt=new Date().toISOString();setSyncMeta(m);}return changed;}
 var CASH225_DELETE_ID='cash-dec-225-delete-2026-12-17-v1';
 var cash225JustDeleted=false; /* toast after PIN login, not over the PIN screen */
 function applyOneTimeCash225Delete(){
@@ -13472,7 +13470,7 @@ function pinCanSubmit(){
 function pinMatchesLocal(pin){
   var st = pinStore();
   if(!st.hash) return Promise.resolve(false);
-  return Promise.race([pinHash(pin),new Promise(function(r){setTimeout(function(){r('');},2000);})]).then(function(h){ return h === st.hash; });
+  return pinHash(pin).then(function(h){ return h === st.hash; });
 }
 /* ================= Face ID unlock =================
    Optional one-tap unlock with the phone's own Face ID / fingerprint
@@ -14017,7 +14015,6 @@ function doPinLogin(pin){
   ensureOnlineConfig();
   pinBusyMsg('Checking PIN…');
   pinMatchesLocal(pin).then(function(localMatch){
-    if(localMatch){ unlockOffline(); return; }
     if(!navigator.onLine){
       if(localMatch){ unlockOffline(); return; }
       pinBusy=false; pinEntry='';
@@ -14026,7 +14023,7 @@ function doPinLogin(pin){
         : 'No internet. Turn on internet for first-time PIN setup.';
       pinMsgType='error'; render(); shakePin(); return;
     }
-    Promise.race([pinLoginRequest(pin),new Promise(function(_,rej){setTimeout(function(){rej(new Error('timeout'));},8000);})]).then(function(res){
+    pinLoginRequest(pin).then(function(res){
       if(res.ok && res.body.access_token){ finishPinAuth(res.body, pin, 'Welcome to Nahr Al Firdous'); return; }
       var raw = sbRawError(res.body);
       if(raw.indexOf('email not confirmed')>=0 || raw.indexOf('email_not_confirmed')>=0){
@@ -14566,7 +14563,7 @@ function bottleFlowStats(from,to){
   var billsEmpty=sumBy(periodSales,function(x){return x.emptyReturned||0;});
   var issued=sumBy(tx.filter(function(x){return x.type==='issue';}),function(x){return x.qty||0;});
   var issueEmpties=sumBy(tx.filter(function(x){return x.type==='issue';}),function(x){return x.emptiesReceived||0;});
-  var returnedTx=sumBy(tx.filter(function(x){return x.type==='return';}),
+  var returnedTx=sumBy(tx.filter(function(x){return x.type==='return'&&(!x.returnType||x.returnType==='Empty');}),
     function(x){return x.qty||0;});
   var loaded=sumBy(inP(S.purchases||[]).filter(isRefillPurchase),
     function(x){return x.qty||0;});
@@ -17583,7 +17580,7 @@ function monthEndStats(key){
     bottlesOut:st.bottlesOutNow,
     dispensersOut:(S.dispensers||[]).filter(function(d){return d.status==='out';}).length,
     fullLeft:ggFullLeftAt(st.range.to),
-    emptyBack:st.flow?st.flow.emptyInVehicle:st.flow.emptyReturnedTotal};
+    emptyBack:st.flow?st.flow.emptyInVehicle:st.emptyReturnedBills};
 }
 function monthEndCardHtml(wave){ /* 21dec20-home-bottom */
   var x=monthEndStats(monthEndMonth||monthEndDefaultKey()), st=x.st, ap=x.ap;
@@ -18754,9 +18751,9 @@ function dashboardPremiumHtml(r,st){
         '<span class="num"><span class="v db-num">'+fmtCount(st.bottlesDelivered)+'</span>' +
         '<span class="o">'+esc(r.short)+' \u203a</span></span></button>' +
       '<button type="button" class="dbtop-half" onclick="go(\'bottlesOut\')" ' +
-        'aria-label="Empty bottles returned '+esc(r.label)+': '+st.flow.emptyReturnedTotal+'">' +
+        'aria-label="Empty bottles returned '+esc(r.label)+': '+st.emptyReturnedBills+'">' +
         '<span class="k">Empty Returned</span>' +
-        '<span class="num"><span class="v db-num">'+fmtCount(st.flow.emptyReturnedTotal)+'</span>' +
+        '<span class="num"><span class="v db-num">'+fmtCount(st.emptyReturnedBills)+'</span>' +
         '<span class="o">'+esc(r.short)+' \u203a</span></span></button>' +
       '</div></div>' +
       '<div class="dbtop-circles">' +
@@ -18769,9 +18766,9 @@ function dashboardPremiumHtml(r,st){
         '<span class="ic green" aria-hidden="true">'+home3dIcon('people',38)+'</span>' +
         '<span class="t">All Customers</span><span class="sub">'+fmtCount(allCustCount)+' \u00b7 Total</span></button>' +
       '<button type="button" class="dbtop-circle" onclick="go(\'bottlesOut\')" ' +
-        'aria-label="Empty bottles returned '+esc(r.label)+': '+st.flow.emptyReturnedTotal+'">' +
+        'aria-label="Empty bottles returned '+esc(r.label)+': '+st.emptyReturnedBills+'">' +
         '<span class="ic orange" aria-hidden="true">'+home3dIcon('jugGreen',38)+'</span>' +
-        '<span class="t">Empty</span><span class="sub">'+fmtCount(st.flow.emptyReturnedTotal)+' \u00b7 '+esc(r.short)+'</span></button>' +
+        '<span class="t">Empty</span><span class="sub">'+fmtCount(st.emptyReturnedBills)+' \u00b7 '+esc(r.short)+'</span></button>' +
       '</div></div>' +
     '<div class="mdash-sell"><!-- 21dec23-sell --><div class="mdash-sell-head">' +
       '<span class="tx"><span class="kick">SELL BOTTLES</span>' +
@@ -18912,7 +18909,25 @@ function dashboardHtml(){
         '</span></span>' +
         '<span class="tc-circles">' +
         '<span class="tc-circ red"><span class="v">'+money(tcTotal).replace('AED ','')+'</span><span class="k">Today Credit</span><span class="u">AED</span></span>' +
-        '<span class="tc-circ gold"><span class="v">'+tcCustomers+'</span><span class="k">Customers</span><span class="u">today</span></span>'  +
+        '<span class="tc-circ gold"><span class="v">'+tcCustomers+'</span><span class="k">Customers</span><span class="u">today</span></span>' +
+        '<span class="tc-circ teal"><span class="v">'+tcBottles+'</span><span class="k">Bottles</span><span class="u">credit</span></span>' +
+        '</span></button>';
+    })() +
+    (function(){var el=emptyNotReturnedList(todayStr());var et=sumBy(el,function(x){return num(x.qty)-num(x.emptyReturned);});
+      return '<button type="button" class="db-todaycredit" onclick="showEmptyNotReturned(true)" aria-label="Today Empty Not Returned '+et+' bottles, '+el.length+' customers. Tap to see list">'+
+      '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',40)+'</span><span><span class="tc-kick">Today Empty Not Returned</span><span class="tc-title">Empty Not Returned</span></span></span>'+
+      '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+et+'</span><span class="k">Not Returned</span><span class="u">empty</span></span>'+
+      '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span>'+
+      '<span class="tc-circ teal"><span class="v">'+(sumBy(visibleSales().filter(function(x){return x.date===todayStr();}),function(x){return num(x.emptyReturned);})+sumBy((S.bottleTx||[]).filter(function(x){return x.date===todayStr()&&x.type==='return';}),function(x){return num(x.qty);}))+'</span><span class="k">Empty Back</span><span class="u">today</span></span></span></button>';})() +
+    '<div class="db8-grid">' +
+    (function(){
+      var todayList=deliveredOrdersSales('today');
+      var tb=sumBy(todayList,function(x){return num(x.qty);});
+      var tt=sumBy(todayList,function(x){return num(x.total);});
+      return '<button type="button" class="db8-tile db8-delivered" onclick="showDeliveredOrders(\'today\',true)" ' +
+        'aria-label="Delivered Orders today, '+todayList.length+' bills, '+tb+' bottles, '+money(tt)+'. Tap to see and edit bills">' +
+        '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('truck',30)+'</span>' +
+        '<span class="db8-title">Delivered Orders</span><span class="chev">\u203a</span></span>' +
         '<span class="db8-sub">'+todayList.length+' bill'+(todayList.length===1?'':'s')+' \u00b7 '+tb+' bottles</span>' +
         '<span class="db8-amt">'+money(tt)+'</span>' +
         '<span class="db8-note">Today delivered</span></button>';
@@ -25328,7 +25343,7 @@ function reportData(type){
       {k:'Full Stock',v:fmtCount(S.stock.full)},
       {k:'Empty Stock',v:fmtCount(S.stock.empty)},
       {k:'Bills',v:fmtCount(pst.bills)},
-      {k:'Empty Back',v:fmtCount(pst.flow.emptyReturnedTotal)});
+      {k:'Empty Back',v:fmtCount(pst.emptyReturnedBills)});
     return {title:'Profit Report',range:r,head:['Item','Amount'],profitCards:profitCards,
       rows:profitReportRows(pr).concat([
             ['Collections (all methods)',money(collTotal)],
@@ -25956,7 +25971,7 @@ function reportsHtml(){
      change:reportChangeHtml(coupons.period.count,prevCoupons)},
     {type:'sales',cls:'',icon:'bottle',label:'Bottles Delivered',
      value:fmtCount(st.bottlesDelivered),
-     sub:fmtCount(st.flow.emptyReturnedTotal)+' empty back \u00b7 '+st.bills+
+     sub:fmtCount(st.emptyReturnedBills)+' empty back \u00b7 '+st.bills+
        ' bill'+(st.bills===1?'':'s'),
      change:reportChangeHtml(st.bottlesDelivered,prevSt?prevSt.bottlesDelivered:0)}
   ];
@@ -28264,7 +28279,7 @@ function applyRemote(remoteData,version){
   /* Pulled online data may still hold the old AED 225 cash entry
      (fresh phone, or another phone added entries first): delete it
      from this newest data too, then upload the cleaned state. */
-  var cash225Changed=applyOneTimeCash225Delete();applyOneTimeBaitDelete();
+  var cash225Changed=applyOneTimeCash225Delete();
   var free2Changed=applyOneTimeFree2DateFix();
   var oldLoadingChanged=applyOneTimeOldLoadingDelete();
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
@@ -34216,7 +34231,7 @@ function stockLoadPdf(id,mode){
 /* ================= init ================= */
 applyOneTimeDataReset();
 applyOneTimeCashReset();
-applyOneTimeCash225Delete();applyOneTimeBaitDelete();
+applyOneTimeCash225Delete();
 applyOneTimeFree2DateFix();
 applyOneTimeOldLoadingDelete();
 pinMode = pinStore().set ? 'login' : 'set';
