@@ -14017,6 +14017,7 @@ function doPinLogin(pin){
   ensureOnlineConfig();
   pinBusyMsg('Checking PIN…');
   pinMatchesLocal(pin).then(function(localMatch){
+    if(localMatch){ unlockOffline(); return; }
     if(!navigator.onLine){
       if(localMatch){ unlockOffline(); return; }
       pinBusy=false; pinEntry='';
