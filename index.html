@@ -17580,7 +17580,7 @@ function monthEndStats(key){
     bottlesOut:st.bottlesOutNow,
     dispensersOut:(S.dispensers||[]).filter(function(d){return d.status==='out';}).length,
     fullLeft:ggFullLeftAt(st.range.to),
-    emptyBack:st.flow?st.flow.emptyInVehicle:st.emptyReturnedBills};
+    emptyBack:st.flow?st.flow.emptyInVehicle:st.flow.emptyReturnedTotal};
 }
 function monthEndCardHtml(wave){ /* 21dec20-home-bottom */
   var x=monthEndStats(monthEndMonth||monthEndDefaultKey()), st=x.st, ap=x.ap;
@@ -18751,9 +18751,9 @@ function dashboardPremiumHtml(r,st){
         '<span class="num"><span class="v db-num">'+fmtCount(st.bottlesDelivered)+'</span>' +
         '<span class="o">'+esc(r.short)+' \u203a</span></span></button>' +
       '<button type="button" class="dbtop-half" onclick="go(\'bottlesOut\')" ' +
-        'aria-label="Empty bottles returned '+esc(r.label)+': '+st.emptyReturnedBills+'">' +
+        'aria-label="Empty bottles returned '+esc(r.label)+': '+st.flow.emptyReturnedTotal+'">' +
         '<span class="k">Empty Returned</span>' +
-        '<span class="num"><span class="v db-num">'+fmtCount(st.emptyReturnedBills)+'</span>' +
+        '<span class="num"><span class="v db-num">'+fmtCount(st.flow.emptyReturnedTotal)+'</span>' +
         '<span class="o">'+esc(r.short)+' \u203a</span></span></button>' +
       '</div></div>' +
       '<div class="dbtop-circles">' +
@@ -18766,9 +18766,9 @@ function dashboardPremiumHtml(r,st){
         '<span class="ic green" aria-hidden="true">'+home3dIcon('people',38)+'</span>' +
         '<span class="t">All Customers</span><span class="sub">'+fmtCount(allCustCount)+' \u00b7 Total</span></button>' +
       '<button type="button" class="dbtop-circle" onclick="go(\'bottlesOut\')" ' +
-        'aria-label="Empty bottles returned '+esc(r.label)+': '+st.emptyReturnedBills+'">' +
+        'aria-label="Empty bottles returned '+esc(r.label)+': '+st.flow.emptyReturnedTotal+'">' +
         '<span class="ic orange" aria-hidden="true">'+home3dIcon('jugGreen',38)+'</span>' +
-        '<span class="t">Empty</span><span class="sub">'+fmtCount(st.emptyReturnedBills)+' \u00b7 '+esc(r.short)+'</span></button>' +
+        '<span class="t">Empty</span><span class="sub">'+fmtCount(st.flow.emptyReturnedTotal)+' \u00b7 '+esc(r.short)+'</span></button>' +
       '</div></div>' +
     '<div class="mdash-sell"><!-- 21dec23-sell --><div class="mdash-sell-head">' +
       '<span class="tx"><span class="kick">SELL BOTTLES</span>' +
@@ -25343,7 +25343,7 @@ function reportData(type){
       {k:'Full Stock',v:fmtCount(S.stock.full)},
       {k:'Empty Stock',v:fmtCount(S.stock.empty)},
       {k:'Bills',v:fmtCount(pst.bills)},
-      {k:'Empty Back',v:fmtCount(pst.emptyReturnedBills)});
+      {k:'Empty Back',v:fmtCount(pst.flow.emptyReturnedTotal)});
     return {title:'Profit Report',range:r,head:['Item','Amount'],profitCards:profitCards,
       rows:profitReportRows(pr).concat([
             ['Collections (all methods)',money(collTotal)],
@@ -25971,7 +25971,7 @@ function reportsHtml(){
      change:reportChangeHtml(coupons.period.count,prevCoupons)},
     {type:'sales',cls:'',icon:'bottle',label:'Bottles Delivered',
      value:fmtCount(st.bottlesDelivered),
-     sub:fmtCount(st.emptyReturnedBills)+' empty back \u00b7 '+st.bills+
+     sub:fmtCount(st.flow.emptyReturnedTotal)+' empty back \u00b7 '+st.bills+
        ' bill'+(st.bills===1?'':'s'),
      change:reportChangeHtml(st.bottlesDelivered,prevSt?prevSt.bottlesDelivered:0)}
   ];
