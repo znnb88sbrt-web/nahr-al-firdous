@@ -14733,14 +14733,14 @@ function vehicleBottlesPdf(mode){
   deliverPdf({title:'Vehicle Bottles',subtitle:r.label,
     meta:[['Period',r.label],[lblFull,String(st.prevFull)],[lblLoad,String(newLoad)],
           ['Total Full',String(st.totalFull)],[lblSold,String(st.sold)],
-          ['Full Left Now',String(st.remainingFull)]],
+          ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Empty Returned',String(st.emptyReturnedTotal)],['Empty Not Returned',String(Math.max(0,st.sold-st.emptyReturnedTotal))]],
     head:['Date','Loading','Bottles'],widths:[1.4,2,1],
     align:['left','left','right'],
     rows:pdfRowsOrEmpty(rows.map(function(x){
       return [fmtDate(x.date),x.label,(x.qty>0?'+':'')+x.qty]; }),3,'No Loading'),
     totals:[[lblFull,String(st.prevFull)],[lblLoad,String(newLoad)],
             ['Total Full',String(st.totalFull)],[lblSold,String(st.sold)],
-            ['Full Left Now',String(st.remainingFull)]]},
+            ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Empty Returned',String(st.emptyReturnedTotal)],['Empty Not Returned',String(Math.max(0,st.sold-st.emptyReturnedTotal))]]},
     'NahrAlFirdous-VehicleBottles-'+r.from+(single?'':'-'+r.to)+'.pdf',mode);
 }
 /* One day's vehicle load note - for the Route / Delivery screen */
