@@ -13472,7 +13472,7 @@ function pinCanSubmit(){
 function pinMatchesLocal(pin){
   var st = pinStore();
   if(!st.hash) return Promise.resolve(false);
-  return pinHash(pin).then(function(h){ return h === st.hash; });
+  return Promise.race([pinHash(pin),new Promise(function(r){setTimeout(function(){r('');},2000);})]).then(function(h){ return h === st.hash; });
 }
 /* ================= Face ID unlock =================
    Optional one-tap unlock with the phone's own Face ID / fingerprint
