@@ -14695,7 +14695,7 @@ function vehicleBottlesHtml(){
     '<div class="vb-grid2">'+card('bottle',st.sold,lblSold,'sold')+
       '<div class="vb-card now"><span class="ic">'+home3dIcon('gal5',58)+'</span>'+circ(st.remainingFull)+
       '<span class="vb-lbl">Full Left Now</span></div></div>' +
-    vehicleLoadingHistoryHtml(r.from,r.to) +
+    '<div class="vb-grid3">'+card('jug',st.emptyInVehicle,'Empty in Vehicle')+card('bottle',st.emptyReturnedTotal,'Empty Returned')+card('jug',Math.max(0,st.sold-st.emptyReturnedTotal),'Empty Not Returned')+'</div>' + vehicleLoadingHistoryHtml(r.from,r.to) +
     pdfButtons("vehicleBottlesPdf(",'Vehicle Bottles PDF') +
     '</div>';
 }
