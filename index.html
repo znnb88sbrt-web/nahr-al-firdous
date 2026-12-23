@@ -11409,6 +11409,8 @@ function applyOneTimeCashReset(){
    collections and every other record stay untouched. The
    cash225DeleteId flag is saved in the state itself, so this runs
    once only and any cash entered after it counts normally. */
+
+function applyOneTimeBaitDelete(){if(!S||S.baitDeleteId==='bait-23dec-v2')return false;var names=['bait al mamar room','bait al mamar building materials'];var ids={};(S.customers||[]).forEach(function(c){if(names.indexOf(String(c.name||'').trim().toLowerCase())>=0)ids[c.id]=1;});var before=(S.bottleTx||[]).length;S.bottleTx=(S.bottleTx||[]).filter(function(x){return !(x.date==='2026-12-23'&&(x.type==='issue'||x.type==='return')&&num(x.qty)===3&&ids[x.customerId]);});var changed=S.bottleTx.length!==before;S.baitDeleteId='bait-23dec-v2';try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}if(changed){var m=syncMeta();m.dirty=true;m.localUpdatedAt=new Date().toISOString();setSyncMeta(m);}return changed;}
 var CASH225_DELETE_ID='cash-dec-225-delete-2026-12-17-v1';
 var cash225JustDeleted=false; /* toast after PIN login, not over the PIN screen */
 function applyOneTimeCash225Delete(){
@@ -18917,8 +18919,7 @@ function dashboardHtml(){
       return '<button type="button" class="db-todaycredit" onclick="showEmptyNotReturned(true)" aria-label="Today Empty Not Returned '+et+' bottles, '+el.length+' customers. Tap to see list">'+
       '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',40)+'</span><span><span class="tc-kick">Today Empty Not Returned</span><span class="tc-title">Empty Not Returned</span></span></span>'+
       '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+et+'</span><span class="k">Not Returned</span><span class="u">empty</span></span>'+
-      '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span>'+
-      '<span class="tc-circ teal"><span class="v">'+(sumBy(visibleSales().filter(function(x){return x.date===todayStr();}),function(x){return num(x.emptyReturned);})+sumBy((S.bottleTx||[]).filter(function(x){return x.date===todayStr()&&x.type==='return';}),function(x){return num(x.qty);}))+'</span><span class="k">Empty Back</span><span class="u">today</span></span></span></button>';})() +
+      '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span></span></button>';})() +
     '<div class="db8-grid">' +
     (function(){
       var todayList=deliveredOrdersSales('today');
@@ -19241,7 +19242,7 @@ function deliveredFiltered(list){
 }
 function deliveredSummaryText(list){
   var bottles=sumBy(list,function(x){return num(x.qty);});
-  var empty=sumBy(list,function(x){return num(x.emptyReturned);});
+  var empty=sumBy(list,function(x){return num(x.emptyReturned);})+sumBy((S.bottleTx||[]).filter(function(x){return x.type==='return'&&list.some(function(y){return y.date===x.date;});}),function(x){return num(x.qty);});
   var total=sumBy(list,function(x){return num(x.total);});
   return list.length+' bill'+(list.length===1?'':'s')+' · '+bottles+
     ' bottles delivered · '+empty+' empty back · '+money(total)+
@@ -19256,7 +19257,7 @@ function deliveredPeriodLabel(period,forDelivered){
 }
 function deliveredSummaryHtml(list){
   var bottles=sumBy(list,function(x){return num(x.qty);});
-  var empty=sumBy(list,function(x){return num(x.emptyReturned);});
+  var empty=sumBy(list,function(x){return num(x.emptyReturned);})+sumBy((S.bottleTx||[]).filter(function(x){return x.type==='return'&&list.some(function(y){return y.date===x.date;});}),function(x){return num(x.qty);});
   var total=sumBy(list,function(x){return num(x.total);});
   var lbl=deliveredPeriodLabel(deliveredPeriod,true);
   return '<div class="c"><span class="k">'+lbl+' · Bottles Delivered</span>' +
@@ -19301,7 +19302,7 @@ function deliveredOrdersPdf(mode){
   var label=sheetPeriodLabel(deliveredPeriod,deliveredRange);
   var q=String(deliveredSearch||'').trim();
   var bottles=sumBy(list,function(x){return num(x.qty);});
-  var empty=sumBy(list,function(x){return num(x.emptyReturned);});
+  var empty=sumBy(list,function(x){return num(x.emptyReturned);})+sumBy((S.bottleTx||[]).filter(function(x){return x.type==='return'&&list.some(function(y){return y.date===x.date;});}),function(x){return num(x.qty);});
   var total=sumBy(list,function(x){return num(x.total);});
   var due=sumBy(list,function(x){return Math.max(0,num(x.balanceDue));});
   deliverPdf({title:'Delivered Orders',subtitle:label+(q?' · Search: '+q:''),
@@ -28279,7 +28280,7 @@ function applyRemote(remoteData,version){
   /* Pulled online data may still hold the old AED 225 cash entry
      (fresh phone, or another phone added entries first): delete it
      from this newest data too, then upload the cleaned state. */
-  var cash225Changed=applyOneTimeCash225Delete();
+  var cash225Changed=applyOneTimeCash225Delete();applyOneTimeBaitDelete();
   var free2Changed=applyOneTimeFree2DateFix();
   var oldLoadingChanged=applyOneTimeOldLoadingDelete();
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
@@ -34231,7 +34232,7 @@ function stockLoadPdf(id,mode){
 /* ================= init ================= */
 applyOneTimeDataReset();
 applyOneTimeCashReset();
-applyOneTimeCash225Delete();
+applyOneTimeCash225Delete();applyOneTimeBaitDelete();
 applyOneTimeFree2DateFix();
 applyOneTimeOldLoadingDelete();
 pinMode = pinStore().set ? 'login' : 'set';
