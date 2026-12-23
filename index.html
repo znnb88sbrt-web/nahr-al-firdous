@@ -18913,6 +18913,12 @@ function dashboardHtml(){
         '<span class="tc-circ teal"><span class="v">'+tcBottles+'</span><span class="k">Bottles</span><span class="u">credit</span></span>' +
         '</span></button>';
     })() +
+    (function(){var el=emptyNotReturnedList(todayStr());var et=sumBy(el,function(x){return num(x.qty)-num(x.emptyReturned);});
+      return '<button type="button" class="db-todaycredit" onclick="showEmptyNotReturned(true)" aria-label="Today Empty Not Returned '+et+' bottles, '+el.length+' customers. Tap to see list">'+
+      '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',40)+'</span><span><span class="tc-kick">Today Empty Not Returned</span><span class="tc-title">Empty Not Returned</span></span></span>'+
+      '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+et+'</span><span class="k">Not Returned</span><span class="u">empty</span></span>'+
+      '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span>'+
+      '<span class="tc-circ teal"><span class="v">'+sumBy(el,function(x){return num(x.emptyReturned);})+'</span><span class="k">Empty Back</span><span class="u">today</span></span></span></button>';})() +
     '<div class="db8-grid">' +
     (function(){
       var todayList=deliveredOrdersSales('today');
@@ -19137,6 +19143,24 @@ function showTodayCredit(resetDate){
     '<button class="btn magenta block" onclick="closeSheet();go(\'credit\')">Credit List</button>' +
     '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
 }
+
+var emptyNotReturnedDate='';
+function emptyNotReturnedList(d){return visibleSales().filter(function(x){return (x.date||'')===d&&num(x.qty)>num(x.emptyReturned);}).sort(function(a,b){return (b.no||0)-(a.no||0);});}
+function setEmptyNotReturnedDate(d){emptyNotReturnedDate=d||todayStr();showEmptyNotReturned();}
+function shiftEmptyNotReturnedDate(n){setEmptyNotReturnedDate(addDays(emptyNotReturnedDate||todayStr(),n));}
+function emptyNotReturnedPdf(mode){var d=emptyNotReturnedDate||todayStr(),list=emptyNotReturnedList(d);var tot=sumBy(list,function(x){return num(x.qty)-num(x.emptyReturned);});
+ deliverPdf({title:'Today Empty Not Returned',subtitle:fmtDate(d),meta:[['Date',fmtDate(d)],['Customers',String(list.length)],['Empty Not Returned',String(tot)]],
+ head:['Customer','Area','Delivered','Empty Back','Not Returned'],widths:[2.4,1.4,1,1,1.2],align:['left','left','right','right','right'],
+ rows:list.length?list.map(function(x){var c=custById(x.customerId)||{};return [c.name||'',c.area||'-',num(x.qty),num(x.emptyReturned),num(x.qty)-num(x.emptyReturned)];}):[['No empty pending','','','','']],
+ totals:[['Total Empty Not Returned',String(tot)]]},'NahrAlFirdous-EmptyNotReturned-'+d+'.pdf',mode);}
+function showEmptyNotReturned(resetDate){if(resetDate||!emptyNotReturnedDate)emptyNotReturnedDate=todayStr();var d=emptyNotReturnedDate,isToday=d===todayStr(),list=emptyNotReturnedList(d);
+ var tot=sumBy(list,function(x){return num(x.qty)-num(x.emptyReturned);});
+ openSheet('<h2>Today Empty Not Returned</h2><div class="sub">'+fmtDate(d)+' · '+tot+' empty not returned</div>'+
+ '<div class="chips" style="margin:4px 0 2px"><button type="button" class="chip'+(isToday?' active':'')+'" onclick="setEmptyNotReturnedDate(todayStr())">Today</button></div>'+
+ '<div class="vb-date" style="width:100%;margin:8px 0 2px"><button type="button" onclick="shiftEmptyNotReturnedDate(-1)">‹</button><input type="date" value="'+esc(d)+'" max="'+todayStr()+'" onchange="setEmptyNotReturnedDate(this.value)" /><button type="button" onclick="shiftEmptyNotReturnedDate(1)">›</button></div>'+
+ '<div class="dgrp-sum four"><div class="c"><span class="v">'+tot+'</span><span class="k">Not Returned</span></div><div class="c"><span class="v">'+list.length+'</span><span class="k">Customers</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.qty);})+'</span><span class="k">Delivered</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.emptyReturned);})+'</span><span class="k">Empty Back</span></div></div>'+
+ (list.length?list.map(function(x){var c=custById(x.customerId)||{};return '<div class="cu-note"><b>'+esc(c.name||'')+'</b> · '+esc(c.area||'')+'<br>Delivered '+num(x.qty)+' · Empty Back '+num(x.emptyReturned)+' · <b>Not Returned '+(num(x.qty)-num(x.emptyReturned))+'</b> · '+fmtDate(x.date)+'</div>';}).join(''):'<div class="empty"><div class="big">All empty returned</div>No empty pending on this date.</div>')+
+ '<button class="btn magenta block" onclick="emptyNotReturnedPdf(\'download\')">PDF</button><button class="btn ghost block" onclick="closeSheet()">Close</button>');}
 function saleRow(s){
   var c=custById(s.customerId);
   var actions='<div class="bill6-actions">' +
