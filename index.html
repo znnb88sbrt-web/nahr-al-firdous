@@ -19161,6 +19161,27 @@ function showEmptyNotReturned(resetDate){if(resetDate||!emptyNotReturnedDate)emp
  '<div class="dgrp-sum four"><div class="c"><span class="v">'+tot+'</span><span class="k">Not Returned</span></div><div class="c"><span class="v">'+list.length+'</span><span class="k">Customers</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.qty);})+'</span><span class="k">Delivered</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.emptyReturned);})+'</span><span class="k">Empty Back</span></div></div>'+
  (list.length?list.map(function(x){return bill6Card(x);}).join(''):'<div class="empty"><div class="big">All empty returned</div>No empty pending on this date.</div>')+
  '<button class="btn magenta block" onclick="emptyNotReturnedPdf(\'download\')">PDF</button><button class="btn ghost block" onclick="closeSheet()">Close</button>');}
+
+var issueReturnDate='',issueReturnKind='';
+function issueReturnList(kind,d){
+ if(kind==='dispenserIssue')return (S.dispensers||[]).filter(function(x){return x.issueDate===d;}).map(function(x){return {customerId:x.customerId,date:x.issueDate,qty:1};});
+ if(kind==='dispenserReturn')return (S.dispensers||[]).filter(function(x){return x.returnDate===d;}).map(function(x){return {customerId:x.customerId,date:x.returnDate,qty:1};});
+ var t=kind==='bottleIssue'?'issue':'return';
+ return (S.bottleTx||[]).filter(function(x){return x.date===d&&x.type===t;});
+}
+function issueReturnTitle(k){return {dispenserIssue:'Dispenser Issue',dispenserReturn:'Dispenser Return',bottleIssue:'Bottle Issue',bottleReturn:'Bottle Return'}[k];}
+function setIssueReturnDate(d){issueReturnDate=d||todayStr();showIssueReturn(issueReturnKind);}
+function shiftIssueReturnDate(n){setIssueReturnDate(addDays(issueReturnDate||todayStr(),n));}
+function issueReturnPdf(mode){var d=issueReturnDate||todayStr(),list=issueReturnList(issueReturnKind,d),tot=sumBy(list,function(x){return num(x.qty)||1;});
+ deliverPdf({title:issueReturnTitle(issueReturnKind),subtitle:fmtDate(d),meta:[['Date',fmtDate(d)],['Total',String(tot)]],
+ head:['Customer','Area','Qty','Date'],widths:[2.4,1.4,1,1.2],align:['left','left','right','left'],
+ rows:list.length?list.map(function(x){var c=custById(x.customerId)||{};return [c.name||'',c.area||'-',num(x.qty)||1,fmtDate(x.date)];}):[['No record','','','']],
+ totals:[['Total',String(tot)]]},'NahrAlFirdous-'+issueReturnTitle(issueReturnKind).replace(/\s/g,'')+'-'+d+'.pdf',mode);}
+function showIssueReturn(kind,resetDate){issueReturnKind=kind;if(resetDate||!issueReturnDate)issueReturnDate=todayStr();var d=issueReturnDate,list=issueReturnList(kind,d),tot=sumBy(list,function(x){return num(x.qty)||1;}),green=kind.indexOf('Issue')>-1;
+ openSheet('<h2 style="color:'+(green?'#0E7A3E':'#D63A2F')+'">'+issueReturnTitle(kind)+'</h2><div class="sub">'+fmtDate(d)+' · '+tot+' total</div>'+
+ '<div class="vb-date" style="width:100%;margin:8px 0 2px"><button type="button" onclick="shiftIssueReturnDate(-1)">‹</button><input type="date" value="'+esc(d)+'" max="'+todayStr()+'" onchange="setIssueReturnDate(this.value)" /><button type="button" onclick="shiftIssueReturnDate(1)">›</button></div>'+
+ (list.length?list.map(function(x){var c=custById(x.customerId)||{};return '<div class="cu-note" style="border-left:5px solid '+(green?'#0E7A3E':'#D63A2F')+'"><b>'+esc(c.name||'')+'</b> · '+esc(c.area||'')+'<br>Qty '+(num(x.qty)||1)+' · '+fmtDate(x.date)+'</div>';}).join(''):'<div class="empty"><div class="big">No record</div>Nothing on this date.</div>')+
+ '<button class="btn magenta block" onclick="issueReturnPdf(\'download\')">PDF</button><button class="btn ghost block" onclick="showMoreReports()">Back to More Reports</button>');}
 function saleRow(s){
   var c=custById(s.customerId);
   var actions='<div class="bill6-actions">' +
@@ -19749,6 +19770,10 @@ function moreReportsTiles(){
     {id:'partnerProfit',label:'Partner Profit',glyph:'Partner Profit',tile:'g-gold',
      sub:'50/50 · '+money0(partner.ap.netProfit),
      kw:'partner profit jawad junaid taken remaining',act:"showPartnerProfit()"},
+    {id:'dispenserIssue',label:'Dispenser Issue',glyph:'Dispenser',tile:'g-emerald',sub:'Green · Issue',kw:'dispenser issue',act:"showIssueReturn('dispenserIssue',true)"},
+    {id:'dispenserReturn',label:'Dispenser Return',glyph:'Dispenser Return',tile:'g-red',sub:'Red · Return',kw:'dispenser return',act:"showIssueReturn('dispenserReturn',true)"},
+    {id:'bottleIssue',label:'Bottle Issue',glyph:'Give Bottles',tile:'g-emerald',sub:'Green · Issue',kw:'bottle issue',act:"showIssueReturn('bottleIssue',true)"},
+    {id:'bottleReturn',label:'Bottle Return',glyph:'Bottle Return',tile:'g-red',sub:'Red · Return',kw:'bottle return',act:"showIssueReturn('bottleReturn',true)"},
     {id:'foc',label:'FOC',glyph:'Give Bottles',tile:'g-emerald',
      sub:sumBy(foc,function(x){return x.qty||0;})+' free bottles',
      kw:'foc free of charge free bottles',act:"showFocHistory()"}
@@ -19837,6 +19862,7 @@ function openMoreReport(id){
   else if(id==='delivered') openMoreDelivered();
   else if(id==='bottles') go('bottlesOut');
   else if(id==='dispensers') go('dispensersOut');
+  else if(id==='dispenserIssue'||id==='dispenserReturn'||id==='bottleIssue'||id==='bottleReturn') showIssueReturn(id,true);
   else if(id==='collections') go('collections');
   else if(id==='credit') showCreditGiven();
   else if(id==='couponsUsed') showCouponsUsedToday();
