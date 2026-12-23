@@ -18917,7 +18917,8 @@ function dashboardHtml(){
       return '<button type="button" class="db-todaycredit" onclick="showEmptyNotReturned(true)" aria-label="Today Empty Not Returned '+et+' bottles, '+el.length+' customers. Tap to see list">'+
       '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',40)+'</span><span><span class="tc-kick">Today Empty Not Returned</span><span class="tc-title">Empty Not Returned</span></span></span>'+
       '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+et+'</span><span class="k">Not Returned</span><span class="u">empty</span></span>'+
-      '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span></span></button>';})() +
+      '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span>'+
+      '<span class="tc-circ teal"><span class="v">'+(sumBy(visibleSales().filter(function(x){return x.date===todayStr();}),function(x){return num(x.emptyReturned);})+sumBy((S.bottleTx||[]).filter(function(x){return x.date===todayStr()&&x.type==='return';}),function(x){return num(x.qty);}))+'</span><span class="k">Empty Back</span><span class="u">today</span></span></span></button>';})() +
     '<div class="db8-grid">' +
     (function(){
       var todayList=deliveredOrdersSales('today');
