@@ -11409,6 +11409,8 @@ function applyOneTimeCashReset(){
    collections and every other record stay untouched. The
    cash225DeleteId flag is saved in the state itself, so this runs
    once only and any cash entered after it counts normally. */
+
+function applyOneTimeBaitDelete(){if(!S||S.baitDeleteId==='bait-23dec-v2')return false;var names=['bait al mamar room','bait al mamar building materials'];var ids={};(S.customers||[]).forEach(function(c){if(names.indexOf(String(c.name||'').trim().toLowerCase())>=0)ids[c.id]=1;});var before=(S.bottleTx||[]).length;S.bottleTx=(S.bottleTx||[]).filter(function(x){return !(x.date==='2026-12-23'&&(x.type==='issue'||x.type==='return')&&num(x.qty)===3&&ids[x.customerId]);});var changed=S.bottleTx.length!==before;S.baitDeleteId='bait-23dec-v2';try{localStorage.setItem(LS_KEY,JSON.stringify(S));}catch(e){}if(changed){var m=syncMeta();m.dirty=true;if(m.baseVersion>0)m.pendingBaitDeleteId='bait-23dec-v2';m.localUpdatedAt=new Date().toISOString();setSyncMeta(m);}return changed;}
 var CASH225_DELETE_ID='cash-dec-225-delete-2026-12-17-v1';
 var cash225JustDeleted=false; /* toast after PIN login, not over the PIN screen */
 function applyOneTimeCash225Delete(){
@@ -28261,7 +28263,7 @@ function applyRemote(remoteData,version){
   /* Pulled online data may still hold the old AED 225 cash entry
      (fresh phone, or another phone added entries first): delete it
      from this newest data too, then upload the cleaned state. */
-  var cash225Changed=applyOneTimeCash225Delete();
+  var cash225Changed=applyOneTimeCash225Delete();applyOneTimeBaitDelete();
   var free2Changed=applyOneTimeFree2DateFix();
   var oldLoadingChanged=applyOneTimeOldLoadingDelete();
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
@@ -34213,7 +34215,7 @@ function stockLoadPdf(id,mode){
 /* ================= init ================= */
 applyOneTimeDataReset();
 applyOneTimeCashReset();
-applyOneTimeCash225Delete();
+applyOneTimeCash225Delete();applyOneTimeBaitDelete();
 applyOneTimeFree2DateFix();
 applyOneTimeOldLoadingDelete();
 pinMode = pinStore().set ? 'login' : 'set';
