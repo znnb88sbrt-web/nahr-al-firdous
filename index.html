@@ -31148,7 +31148,7 @@ function refillDayDetail(dateStr){
       }).join('')
     : '';
   openSheet('<div class="sup6"><h2>'+title+' \u00b7 Full Detail</h2>'+
-    '<div class="sub">'+fmtDate(dateStr)+' ('+weekdayCode(dateStr)+')</div>'+
+    '<div class="sub">'+fmtDate(dateStr)+' ('+weekdayCode(dateStr)+')</div><input type="date" value="'+dateStr+'" onchange="refillDayDetail(this.value)" style="width:100%;padding:12px;border-radius:12px;margin:8px 0">'+
     '<div class="rfd-sum rf-grid">'+
       cell('','Loading',fmtCount(d.qty)+' <small>bottles</small>')+
       cell('paid','Bill / Paid',moneyShort(d.bill)+' / '+(d.paidThatDay>0.005?moneyShort(d.paidThatDay):'0'))+
