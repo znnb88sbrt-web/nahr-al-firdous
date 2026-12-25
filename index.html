@@ -25053,7 +25053,7 @@ function cashMoveForm(kind){
       field('Amount (AED) *','<input name="amount" type="number" step="0.01" min="0" required />') +
       field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
     '</div>' +
-    (kind==='expense'?expenseAreaFieldHtml('Both')+field('Expense Category','<select name="category"><option>Petrol</option><option>Food</option><option>Salary</option><option>Vehicle Repair</option><option>Salik / Parking</option><option>Bottle Purchase</option><option>Office</option><option>Other</option></select>')
+    (kind==='expense'?expenseAreaFieldHtml('Both')+field('Expense Category','<select name="category"><option>Fuel</option><option>Dinner</option><option>Lunch</option><option>Saloon</option><option>Room Rent</option><option>Vehicle Repair</option><option>Mess</option><option>Coupon Purchase</option><option>Our Own Expense</option></select>')
       :field('Category','<input name="category" value="'+(kind==='opening'?'Opening Cash':'Cash In')+'" />')) +
     field('Notes','<input name="notes" placeholder="Optional" />') +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
@@ -32135,7 +32135,7 @@ function refillDateWisePdf(mode){
    asal S.expenses se — Cash Statement me Expenses wahi total
    minus hota hai jo yahan dikhta hai. Budget Jawad khud set
    karta hai (Budget par tap), koi number pehle se nahi likha. */
-var EXPENSE_CATS=['Petrol','Food','Fuel','Salik / Parking','Vehicle Repair','Salary','Rent','Utilities','Bottle Purchase','Office','Marketing','Other'];
+var EXPENSE_CATS=['Fuel','Dinner','Lunch','Saloon','Room Rent','Vehicle Repair','Mess','Coupon Purchase','Our Own Expense'];
 function expenseCatGroup(cat){ return cat==='Fuel'?'Petrol':(cat||'Other'); }
 function expenseCatIcon(cat){
   return {'Petrol':'fuel','Food':'food','Salik / Parking':'route',
