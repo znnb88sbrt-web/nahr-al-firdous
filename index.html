@@ -12408,7 +12408,7 @@ function dateFilterBar(refresh){
   var r=dateRange();
   var presets=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']];
   return '<div class="date-filter" role="group" aria-label="Select date">' +
-    '<div class="df-row"><div class="df-showing"><b>'+esc(r.label)+'</b></div>' +
+    '<div class="df-row"><div class="df-showing"><b>Date \u00b7 '+esc(r.label)+'</b></div>' +
     '<div class="df-chips">'+presets.map(function(p){
       return '<button type="button" class="df-chip'+(dateFilter.preset===p[0]?' active':'')+
         '" onclick="setDatePreset(\''+p[0]+'\');'+refresh+'">'+p[1]+'</button>';
@@ -20566,9 +20566,9 @@ function customersHtml(){
   }).join('');
   return '<div class="cl3 cl3-wave">' +
     custWaveTopHtml(heroBase.length,heroBase.length,money(totalCredit()),dueCount,bottlesOutTotal(),dispTotal) +
+    dateFilterBar() +
     '<div class="cl2-search">'+icon('search')+'<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(custFilter.q)+'" oninput="custFilter.q=this.value;scheduleSearchRender(this.value)" />' +
     (custFilter.q?'<button type="button" class="cl2-clear" onclick="custFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
-    dateFilterBar() +
     '<div class="cl3-sortrow"><span class="cl3-showing">'+list.length+' of '+dayBase.length+' \u00b7 Advance '+moneyShort(totalAdvance())+'</span>' +
     '<button type="button" class="cl3-sortchip" onclick="go(\'customersList\')">Customers List \u203a</button></div>' +
     '<details class="more-fields"><summary>Filter</summary>' +
@@ -20766,11 +20766,11 @@ function customersListHtml(){
   }).join('');
   return '<div class="cl3 cl3-wave">' +
     custWaveTopHtml(activeCount,base.length,money(totCredit),dueCount,totBottles,totDisp) +
+    ownPeriodBar(custListFilter,'setCustListPeriod','Customers date') +
     '<div class="cl2-search">'+icon('search')+
       '<input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, area or mobile..." value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;scheduleSearchRender(this.value)" />' +
       (custListFilter.q?'<button type="button" class="cl2-clear" onclick="custListFilter.q=\'\';render()">Clear</button>':'') +
     '</div>' +
-    ownPeriodBar(custListFilter,'setCustListPeriod','Customers date') +
     '<div class="cl3-chips">' + filterChips + '</div>' +
     '<div class="cl3-sortrow"><span class="cl3-showing">'+rows.length+' of '+base.length+
       (custListFilter.area?' \u00b7 '+esc(custListFilter.area):'')+'</span>' +
@@ -22375,7 +22375,7 @@ function couponsHtml(){
     ', issued '+fmtCount(issued)+', used '+fmtCount(totalUsed)+'">' +
     '<div class="cpn2-biz">'+esc(S.settings.business)+'</div>' +
     '<h1>Coupons</h1>' +
-    '<div class="cpn2-sub">'+esc(r.label)+' &middot; '+cpn.rows.length+' customer'+(cpn.rows.length===1?'':'s')+'</div>' +
+    '<div class="cpn2-sub">Date &middot; '+esc(r.label)+' &middot; '+cpn.rows.length+' customer'+(cpn.rows.length===1?'':'s')+'</div>' +
     '<div class="cpn2-top">' +
       '<div class="cpn2-card rem"><span class="k">★ Remaining</span>' +
       '<span class="v'+(fmtCount(remaining).length>9?' xxl':fmtCount(remaining).length>6?' xl':fmtCount(remaining).length>4?' lg':'')+'">'+fmtCount(remaining)+'</span>' +
@@ -23587,7 +23587,7 @@ function ownPeriodBar(p,setter,label){
   var r=ownPeriodRange(p);
   var presets=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']];
   return '<div class="date-filter" role="group" aria-label="'+esc(label||'Select date')+'">' +
-    '<div class="df-row"><div class="df-showing"><b>'+esc(r.label)+'</b></div>' +
+    '<div class="df-row"><div class="df-showing"><b>Date \u00b7 '+esc(r.label)+'</b></div>' +
     '<div class="df-chips">'+presets.map(function(x){
       return '<button type="button" class="df-chip'+(p.preset===x[0]?' active':'')+
         '" onclick="'+setter+'(\''+x[0]+'\')">'+x[1]+'</button>';
@@ -23876,8 +23876,8 @@ function smallBottlesHtml(){
       (sel?' · Sell '+money(sel.price||0)+' each':'') +
       '</small></span><span class="sup-chev">›</span></button>' +
     '</div>' +
-    '<details class="sup-more"><summary>More · Account · Entries · PDF · Products</summary>' +
     dateFilterBar() +
+    '<details class="sup-more"><summary>More · Account · Entries · PDF · Products</summary>' +
     '<div class="smb-premium smbw-premium">' +
     '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('bottle')+'</span>' +
       '<span class="p-tx"><span class="p-t">'+esc(title)+'</span>' +
