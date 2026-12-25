@@ -14714,11 +14714,19 @@ function vehicleLoadingRows(from,to){
   rows.sort(function(a,b){ return a.date<b.date?1:(a.date>b.date?-1:0); });
   return rows;
 }
+function vehicleLoadingEdit(dateStr){
+  var bills=(S.purchases||[]).filter(function(x){
+    return isRefillPurchase(x)&&x.date===dateStr; });
+  if(bills.length===1) purchaseEditForm(bills[0].id);
+  else go('suppliers');
+}
 function vehicleLoadingHistoryHtml(from,to){
   var rows=vehicleLoadingRows(from,to);
   var body=rows.length?rows.map(function(r){
     return '<div class="row"><span>'+esc(fmtDate(r.date))+' \u00b7 '+r.label+'</span>'+
-      '<span class="q">'+(r.qty>0?'+':'')+r.qty+'</span></div>'; }).join('')
+      '<span class="q">'+(r.qty>0?'+':'')+r.qty+'</span>'+
+      '<button type="button" class="btn ghost small" aria-label="Edit loading on '+esc(fmtDate(r.date))+
+      '" onclick="vehicleLoadingEdit(\''+r.date+'\')">\u270e Edit</button></div>'; }).join('')
     : '<div class="none">No Loading</div>';
   return '<div class="vb-hist"><div class="ht">Loading History</div>'+body+'</div>';
 }
@@ -17073,7 +17081,8 @@ function monthlyProfitHtml(){
     '<button type="button" aria-label="Previous month" ' +
       'onclick="setMonthlyProfitMonth(\''+shiftMonth(m.key,-1)+'\')">\u2039</button>' +
     '<span class="mid"><span class="m">'+esc(m.label)+'</span>' +
-    '<span class="r">'+esc(monthlyProfitRangeLabel(m))+'</span></span>' +
+    '<span class="r">'+esc(monthlyProfitRangeLabel(m))+'</span>' +
+    '<input type="month" aria-label="Select month" value="'+esc(m.key)+'" onchange="if(this.value)setMonthlyProfitMonth(this.value)" /></span>' +
     '<button type="button" aria-label="Next month"'+(m.isCurrent?' disabled':'')+' ' +
       'onclick="setMonthlyProfitMonth(\''+shiftMonth(m.key,1)+'\')">\u203a</button></div>' +
     '<div class="mprof-hero"><div class="k">\u2605 NET '+(ap.netProfit<0?'LOSS':'PROFIT')+'</div>' +
@@ -17409,7 +17418,8 @@ function showPartnerProfit(){
     '<div class="mprof-nav">' +
     '<button type="button" aria-label="Previous month" onclick="partnerSetMonth(\''+shiftMonth(m.key,-1)+'\')">‹</button>' +
     '<span class="mid"><span class="m">'+esc(m.label)+'</span>' +
-    '<span class="r">'+esc(monthlyProfitRangeLabel(m))+'</span></span>' +
+    '<span class="r">'+esc(monthlyProfitRangeLabel(m))+'</span>' +
+    '<input type="month" aria-label="Select month" value="'+esc(m.key)+'" onchange="if(this.value)partnerSetMonth(this.value)" /></span>' +
     '<button type="button" aria-label="Next month"'+(m.isCurrent?' disabled':'')+
     ' onclick="partnerSetMonth(\''+shiftMonth(m.key,1)+'\')">›</button></div>' +
     partnerProfitHtml(m) +
@@ -19146,7 +19156,7 @@ function showTodayCredit(resetDate){
 }
 
 var emptyNotReturnedDate='';
-function emptyNotReturnedList(d){var m={};visibleSales().filter(function(x){return (x.date||'')===d;}).forEach(function(x){var a=m[x.customerId]||(m[x.customerId]={customerId:x.customerId,date:d,qty:0,emptyReturned:0,no:x.no});a.qty+=num(x.qty);a.emptyReturned+=num(x.emptyReturned);});
+function emptyNotReturnedList(d){var m={};visibleSales().filter(function(x){return (x.date||'')===d;}).forEach(function(x){var a=m[x.customerId]||(m[x.customerId]={id:x.id,customerId:x.customerId,date:d,qty:0,emptyReturned:0,no:x.no,rate:num(x.rate),payMode:x.payMode,total:0,balanceDue:0,paid:0,couponUsed:0,advanceUsed:0});a.qty+=num(x.qty);a.emptyReturned+=num(x.emptyReturned);a.total+=num(x.total);a.balanceDue+=num(x.balanceDue);a.paid+=num(x.paid);a.couponUsed+=num(x.couponUsed);a.advanceUsed+=num(x.advanceUsed);});
  (S.bottleTx||[]).filter(function(x){return x.date===d&&x.type==='return';}).forEach(function(x){var a=m[x.customerId];if(a)a.emptyReturned+=num(x.qty);});
  return Object.keys(m).map(function(k){return m[k];}).filter(function(x){return x.qty>x.emptyReturned;});}
 function setEmptyNotReturnedDate(d){emptyNotReturnedDate=d||todayStr();showEmptyNotReturned();}
@@ -19167,8 +19177,8 @@ function showEmptyNotReturned(resetDate){if(resetDate||!emptyNotReturnedDate)emp
 
 var issueReturnDate='',issueReturnKind='';
 function issueReturnList(kind,d){
- if(kind==='dispenserIssue')return (S.dispensers||[]).filter(function(x){return x.issueDate===d;}).map(function(x){return {customerId:x.customerId,date:x.issueDate,qty:1};});
- if(kind==='dispenserReturn')return (S.dispensers||[]).filter(function(x){return x.returnDate===d;}).map(function(x){return {customerId:x.customerId,date:x.returnDate,qty:1};});
+ if(kind==='dispenserIssue')return (S.dispensers||[]).filter(function(x){return x.issueDate===d;}).map(function(x){return {id:x.id,customerId:x.customerId,date:x.issueDate,qty:1};});
+ if(kind==='dispenserReturn')return (S.dispensers||[]).filter(function(x){return x.returnDate===d;}).map(function(x){return {id:x.id,customerId:x.customerId,date:x.returnDate,qty:1};});
  var t=kind==='bottleIssue'?'issue':'return';
  return (S.bottleTx||[]).filter(function(x){return x.date===d&&x.type===t;});
 }
@@ -19183,7 +19193,9 @@ function issueReturnPdf(mode){var d=issueReturnDate||todayStr(),list=issueReturn
 function showIssueReturn(kind,resetDate){issueReturnKind=kind;if(resetDate||!issueReturnDate)issueReturnDate=todayStr();var d=issueReturnDate,list=issueReturnList(kind,d),tot=sumBy(list,function(x){return num(x.qty)||1;}),green=kind.indexOf('Issue')>-1;
  openSheet('<h2 style="color:'+(green?'#0E7A3E':'#D63A2F')+'">'+issueReturnTitle(kind)+'</h2><div class="sub">'+fmtDate(d)+' · '+tot+' total</div>'+
  '<div class="vb-date" style="width:100%;margin:8px 0 2px"><button type="button" onclick="shiftIssueReturnDate(-1)">‹</button><input type="date" value="'+esc(d)+'" max="'+todayStr()+'" onchange="setIssueReturnDate(this.value)" /><button type="button" onclick="shiftIssueReturnDate(1)">›</button></div>'+
- (list.length?list.map(function(x){var c=custById(x.customerId)||{};return '<div class="bill6"><div class="bill6-main"><div style="min-width:0"><div class="t">'+esc(c.name||'')+'</div><div class="m">'+fmtDate(x.date)+' · '+esc(c.area||'')+'</div><div class="bill6-fe"><span class="'+(green?'fe-full':'fe-empty')+'">'+issueReturnTitle(kind)+' <b>'+(num(x.qty)||1)+'</b></span></div></div><div class="bill6-amt"><div class="k">QTY</div><div class="v" style="color:'+(green?'#0E7A3E':'#D63A2F')+'">'+(num(x.qty)||1)+'</div></div></div><div class="bill6-band '+(green?'paid':'due')+'"><span class="st">'+issueReturnTitle(kind)+'</span></div></div>';}).join(''):'<div class="empty"><div class="big">No record</div>Nothing on this date.</div>')+
+ (list.length?list.map(function(x){var c=custById(x.customerId)||{};return '<div class="bill6"><div class="bill6-main"><div style="min-width:0"><div class="t">'+esc(c.name||'')+'</div><div class="m">'+fmtDate(x.date)+' · '+esc(c.area||'')+'</div><div class="bill6-fe"><span class="'+(green?'fe-full':'fe-empty')+'">'+issueReturnTitle(kind)+' <b>'+(num(x.qty)||1)+'</b></span></div></div><div class="bill6-amt"><div class="k">QTY</div><div class="v" style="color:'+(green?'#0E7A3E':'#D63A2F')+'">'+(num(x.qty)||1)+'</div></div></div><div class="bill6-band '+(green?'paid':'due')+'"><span class="st">'+issueReturnTitle(kind)+'</span>'+
+ '<button type="button" class="bill6-edit" aria-label="Edit '+issueReturnTitle(kind)+' entry for '+esc(c.name||'customer')+'" onclick="event.stopPropagation();'+
+ (kind.indexOf('dispenser')===0?'dispenserEditForm':'bottleTxEditForm')+'(\''+x.id+'\')">\u270e Edit</button></div></div>';}).join(''):'<div class="empty"><div class="big">No record</div>Nothing on this date.</div>')+
  '<button class="btn magenta block" onclick="issueReturnPdf(\'download\')">PDF</button><button class="btn ghost block" onclick="showMoreReports()">Back to More Reports</button>');}
 function saleRow(s){
   var c=custById(s.customerId);
@@ -19629,6 +19641,7 @@ function showCashStatementSheet(){
   var r=dateRange(), st=dailyClosingStats(r.from,r.to);
   openSheet('<h2>Cash Statement</h2>' +
     '<div class="sub">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles delivered</div>' +
+    dateFilterBar('showCashStatementSheet()') +
     '<div class="db-premium cs-wave" style="margin:8px 0 10px">' + /* 21dec26-cash-wave */
     '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+home3dIcon('wallet',24)+'</span>' +
       '<span class="p-tx"><span class="kick">CASH STATEMENT</span><span class="p-t">Cash Statement</span>' +
@@ -19684,6 +19697,12 @@ function moreReportsApplyPeriod(){
     advancePeriod.preset=moreReportsPeriod;
     if(moreReportsPeriod==='range'){
       advancePeriod.from=dateFilter.from; advancePeriod.to=dateFilter.to;
+    }
+  }
+  if(typeof rateCardFilter!=='undefined'&&rateCardFilter){
+    rateCardFilter.preset=moreReportsPeriod;
+    if(moreReportsPeriod==='range'){
+      rateCardFilter.from=dateFilter.from; rateCardFilter.to=dateFilter.to;
     }
   }
   if(typeof custListFilter!=='undefined'&&custListFilter){
@@ -19882,15 +19901,33 @@ function openMoreReport(id){
   else if(id==='partnerProfit') showPartnerProfit();
   else if(id==='foc') showFocHistory();
 }
-function showFocHistory(){
+function showFocHistory(period){
+  if(period) moreReportsPeriod=period;
+  if(moreReportsPeriod==='range'){
+    if(!moreReportsRangeDates.from) moreReportsRangeDates.from=todayStr().slice(0,7)+'-01';
+    if(!moreReportsRangeDates.to) moreReportsRangeDates.to=todayStr();
+  }
   var r=moreReportsRange(moreReportsPeriod);
   var list=visibleSales().filter(function(x){
     return x.payMode==='FOC'&&inRange(x.date||'',r.from,r.to);
   }).sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.no||0)-(a.no||0); });
   var bottles=sumBy(list,function(x){return num(x.qty);});
+  var focChips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']]
+    .map(function(c){
+      return '<button type="button" class="chip'+(moreReportsPeriod===c[0]?' active':'')+
+        '" onclick="showFocHistory(\''+c[0]+'\')">'+c[1]+'</button>';
+    }).join('') +
+    (moreReportsPeriod==='range'
+      ? '<div class="date-filter" style="margin-top:8px"><div class="df-range">' +
+        '<label class="df-input"><span>From date</span><input type="date" aria-label="FOC from date" value="'+esc(moreReportsRangeDates.from)+
+        '" onchange="moreReportsRangeDates.from=this.value;showFocHistory(\'range\')" /></label>' +
+        '<label class="df-input"><span>To date</span><input type="date" aria-label="FOC to date" value="'+esc(moreReportsRangeDates.to)+
+        '" onchange="moreReportsRangeDates.to=this.value;showFocHistory(\'range\')" /></label></div></div>'
+      : '');
   openSheet('<h2>FOC Bottles — Free of Charge</h2>' +
     '<div class="sub">'+esc(r.short)+' · '+list.length+' bill'+(list.length===1?'':'s')+
       ' · '+bottles+' free bottles · AED 0.00</div>' +
+    '<div class="chips" style="margin:4px 0 8px">'+focChips+'</div>' +
     (list.length?list.map(function(s){return bill6Card(s);}).join('')
       :'<div class="empty"><div class="big">No FOC bottles</div>No free bottles in this period.</div>') +
     '<button type="button" class="btn ghost block" style="margin-top:10px;min-height:50px" onclick="showMoreReports()">Back to More Reports</button>' +
@@ -33378,14 +33415,28 @@ function areaSaleWhatsAppHref(){
    se: standard rates Settings se, bottle sizes Products se, aur
    har customer ka apna rate (kis ko kitne mein bottle). Rate par
    tap = wahi se rate change, PDF / WhatsApp 1 tap. */
-var rateCardFilter={q:'',area:'',rate:''};
+var rateCardFilter={q:'',area:'',rate:'',preset:'all',from:'',to:''};
+function setRateCardPeriod(p){ rateCardFilter.preset=p; render(); }
+function setRateCardPeriodRange(k,v){ rateCardFilter[k]=v; rateCardFilter.preset='range'; render(); }
 function rateCardCustomers(){
   return visibleCustomers().filter(function(c){return !c.deleted;});
 }
 function rateCardRows(){
   var q=rateCardFilter.q.trim().toLowerCase();
+  var pr=ownPeriodRange(rateCardFilter), activeIds=null;
+  if(!pr.isAll){
+    activeIds={};
+    function mark(list){ (list||[]).forEach(function(x){
+      if(x.customerId&&inRange(x.date||'',pr.from,pr.to)) activeIds[x.customerId]=1; }); }
+    mark(S.sales); mark(S.collections); mark(S.couponSales); mark(S.smallSales);
+    (S.customers||[]).forEach(function(c){
+      var cd=String(c.created||c.createdAt||'').slice(0,10);
+      if(cd&&inRange(cd,pr.from,pr.to)) activeIds[c.id]=1;
+    });
+  }
   return rateCardCustomers().filter(function(c){
-    return (!rateCardFilter.area||(c.area||'')===rateCardFilter.area) &&
+    return (!activeIds||activeIds[c.id]) &&
+      (!rateCardFilter.area||(c.area||'')===rateCardFilter.area) &&
       (rateCardFilter.rate===''||num(c.rate)===num(rateCardFilter.rate)) &&
       custMatches(c,q);
   }).sort(function(a,b){
@@ -33486,6 +33537,7 @@ function rateCardHtml(){
     '</div>' +
     '<div class="searchbar rcw-search"><input id="list-search" type="search" aria-label="Search rate card" placeholder="Search customer name, phone, area" value="'+esc(rateCardFilter.q)+'" oninput="rateCardFilter.q=this.value;scheduleSearchRender(this.value)" />' +
     (rateCardFilter.q?'<button class="btn ghost" onclick="rateCardFilter.q=\'\';render()">Clear</button>':'') + '</div>' +
+    ownPeriodBar(rateCardFilter,'setRateCardPeriod','Rate Card date') +
     areaAvgHtml +
     '<div class="rcw-chips">' +
       '<button type="button" class="chip'+(!rateCardFilter.area?' active':'')+'" ' +
@@ -33535,7 +33587,7 @@ function rateCardHtml(){
         }).join('') + '</div>'
       : (base.length
         ? '<div class="empty"><div class="big">No customer matches</div>' +
-            '<button class="btn ghost" style="margin-top:14px" onclick="rateCardFilter={q:\'\',area:\'\',rate:\'\'};render()">Show All Customers</button></div>'
+            '<button class="btn ghost" style="margin-top:14px" onclick="rateCardFilter={q:\'\',area:\'\',rate:\'\',preset:\'all\',from:\'\',to:\'\'};render()">Show All Customers</button></div>'
         : '<div class="empty"><div class="big">No customers yet</div>' +
             '<br><button class="btn magenta" style="margin-top:14px" onclick="customerForm()">+ New Customer</button></div>')) +
     (products.length
