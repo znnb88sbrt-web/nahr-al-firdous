@@ -10059,6 +10059,20 @@ html[data-theme="dark"] .advw-row .meta{color:#6B7D74}
 html[data-theme="dark"] .advw .empty{background:#FFFDF4;color:#6B7D74}
 .advw .empty .big{color:#043D2B}
 html[data-theme="dark"] .advw .empty .big{color:#043D2B}
+/* 26dec-advance-visibility: date bar top par visible, customer
+   name dark (list-row>.head white title advw par override) */
+.advw-date-top .date-filter{background:#FFFDF4;border:1.5px solid rgba(201,162,39,.65);
+ border-radius:16px;box-shadow:0 5px 12px rgba(4,61,43,.14);padding:10px 11px;margin:0 0 10px}
+html[data-theme="dark"] .advw-date-top .date-filter{background:#FFFDF4;border:1.5px solid rgba(201,162,39,.65)}
+.advw-date-top .df-showing{color:#043D2B}
+.advw-date-top .df-showing b{color:#8A5A00}
+.advw-date-top .df-range label{color:#043D2B}
+.advw-row>.head .title{color:#043D2B!important}
+html[data-theme="dark"] .advw-row>.head .title{color:#043D2B!important}
+.advw-row>.head .meta{color:#4A5D55!important}
+html[data-theme="dark"] .advw-row>.head .meta{color:#4A5D55!important}
+.advw-row>.head .bal.ok{color:#9A6503!important}
+.advw-row>.head .bal .small{color:#B96A06!important}
 @media(max-width:360px){.advw-circle{font-size:11px;padding:7px}
  .advw-row .actions .btn{font-size:10px}.advw-title{font-size:18px}}
 
@@ -23621,10 +23635,11 @@ function advanceHtml(){
     });
   });
   taken=Math.round(taken*100)/100; used=Math.round(used*100)/100;
-  return '<div class="advw"><div class="advw-card">' + /* 21dec29-advance-wave */
+  return '<div class="advw"><div class="advw-date-top">' +
+    ownPeriodBar(advancePeriod,'setAdvancePeriod','Advance date') + '</div>' +
+    '<div class="advw-card">' + /* 21dec29-advance-wave */
     '<span class="kick">TOTAL ADVANCE HELD (NOW)</span>' +
     '<h1 class="view-title advw-title">Advance List</h1>' +
-    ownPeriodBar(advancePeriod,'setAdvancePeriod','Advance date') +
     '<div class="advw-amt">'+money(total)+'</div>' +
     '<div class="advw-sub">'+allList.length+' customer'+(allList.length===1?'':'s')+
     ' with advance'+
