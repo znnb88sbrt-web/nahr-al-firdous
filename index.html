@@ -31131,7 +31131,7 @@ function refillDayDetail(dateStr){
       (hist?'<div class="rfd-payhist">'+hist+'</div>':'')+
       '<div class="actions">'+
       (due>0.005?'<button class="btn collect" onclick="payCompanyForm(\''+p.id+'\')">Pay Company \u00b7 '+moneyShort(due)+'</button>':'')+
-      '<button class="btn ghost small" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>'+
+      '<button class="btn magenta small" onclick="purchaseEditForm(\''+p.id+'\')">Edit</button>'+'<button class="btn ghost small" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>'+
       '<button class="btn danger small" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">'+icon('trash')+'Delete Entry</button>'+
       '</div></div>';
   }).join('');
