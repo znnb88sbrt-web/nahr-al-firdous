@@ -11241,6 +11241,13 @@ html[data-theme="dark"] .vb-hero:after{background:#123B30}
  background:var(--card);color:var(--ink);font:inherit;font-weight:800;text-align:center;padding:0 8px}
 .vb-date .vb-today{width:auto;padding:0 14px;font-size:12.5px;background:linear-gradient(155deg,#0E7A6B,#04504A);color:#fff}
 .vb-date .vb-today.on{background:linear-gradient(155deg,#E8C97A,#C9A227);color:#043D2B}
+.vb-date-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0}
+.vb-date-head .lbl{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#8A6D1B}
+html[data-theme="dark"] .vb-date-head .lbl{color:var(--gold-light)}
+.vb-date-head .vb-today{flex:none;height:34px;padding:0 16px;border-radius:99px;border:1.5px solid var(--gold);
+ background:linear-gradient(155deg,#0E7A6B,#04504A);color:#fff;font-size:12.5px;font-weight:900;cursor:pointer}
+.vb-date-head .vb-today.on{background:linear-gradient(155deg,#E8C97A,#C9A227);color:#043D2B}
+.vb-sheet-date{margin-top:6px}
 .vb-reshead{display:flex;align-items:center;justify-content:space-between;margin:10px 2px 8px}
 .vb-reshead .t{font-size:21px;font-weight:900;color:var(--ink);border-left:4px solid var(--gold);padding-left:9px;line-height:1.15}
 .vb-reshead .d{font-size:11px;font-weight:900;color:#8A6D1B;border:1.5px solid var(--gold-light);
@@ -15079,8 +15086,19 @@ function customerBottleFlow(from,to){
     notReturnedTotal:sumBy(notReturned,function(a){return a.notReturned;})};
 }
 var vehicleEmptyKind='extra';
+var vehicleEmptyRange=null; /* null = follow Vehicle Bottles period */
+function vehicleEmptyCurrentRange(){ return vehicleEmptyRange||vehicleRange(); }
+function setVehicleEmptyDate(d){
+  if(!d) return;
+  if(d>todayStr()) d=todayStr();
+  vehicleEmptyRange={from:d,to:d,label:fmtDateDay(d)};
+  showVehicleEmptyList(vehicleEmptyKind,true);
+}
+function shiftVehicleEmptyDate(n){
+  setVehicleEmptyDate(addDays(vehicleEmptyCurrentRange().to||todayStr(),n));
+}
 function vehicleEmptyPdf(mode){
-  var r=vehicleRange(), isExtra=vehicleEmptyKind==='extra';
+  var r=vehicleEmptyCurrentRange(), isExtra=vehicleEmptyKind==='extra';
   var flow=customerBottleFlow(r.from,r.to);
   var list=isExtra?flow.extra:flow.notReturned;
   var tot=isExtra?flow.extraTotal:flow.notReturnedTotal;
@@ -15096,15 +15114,25 @@ function vehicleEmptyPdf(mode){
     'NahrAlFirdous-'+(isExtra?'ExtraEmptyReturned':'EmptyNotReturned')+'-'+r.from+
     (r.from===r.to?'':'-'+r.to)+'.pdf',mode);
 }
-function showVehicleEmptyList(kind){
+function showVehicleEmptyList(kind,keepRange){
   vehicleEmptyKind=kind;
-  var r=vehicleRange(), isExtra=kind==='extra';
+  if(!keepRange) vehicleEmptyRange=null;
+  var r=vehicleEmptyCurrentRange(), isExtra=kind==='extra';
   var flow=customerBottleFlow(r.from,r.to);
   var list=isExtra?flow.extra:flow.notReturned;
   var tot=isExtra?flow.extraTotal:flow.notReturnedTotal;
   var title=isExtra?'Extra Empty Returned':'Empty Not Returned';
+  var isToday=(r.from===r.to&&r.from===todayStr());
   openSheet('<h2>'+title+'</h2><div class="sub">'+esc(r.label)+' \u00b7 '+tot+
     (isExtra?' extra empty returned':' empty not returned')+'</div>' +
+    '<div class="vb-date-head"><span class="lbl">Date</span>' +
+    '<button type="button" class="vb-today'+(isToday?' on':'')+
+    '" onclick="setVehicleEmptyDate(todayStr())">Today</button></div>' +
+    '<div class="vb-date vb-sheet-date" style="width:100%">' +
+    '<button type="button" onclick="shiftVehicleEmptyDate(-1)" aria-label="Previous day">\u2039</button>' +
+    '<input type="date" value="'+esc(r.to)+'" max="'+todayStr()+
+    '" onchange="setVehicleEmptyDate(this.value)" aria-label="Date" />' +
+    '<button type="button" onclick="shiftVehicleEmptyDate(1)" aria-label="Next day">\u203a</button></div>' +
     '<div class="dgrp-sum four"><div class="c"><span class="v">'+tot+'</span><span class="k">'+
     (isExtra?'Extra':'Not Returned')+'</span></div><div class="c"><span class="v">'+list.length+
     '</span><span class="k">Customers</span></div><div class="c"><span class="v">'+
