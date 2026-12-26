@@ -8476,18 +8476,21 @@ html[data-theme="dark"] .csx-payable b{color:var(--gold-light)}
 .qce-kicker{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9A7B1E}
 .qce-name{font-size:27px;font-weight:800;line-height:1.12;color:var(--navy);overflow-wrap:anywhere;margin-top:1px}
 .qce-line{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.35;margin-top:3px}
-/* 26dec-sell-header-pills: Name/Area/Rate/Dispensers/Bottles chote pills (approved preview) */
-.qce-name-card{display:flex;align-items:center;gap:9px;margin-top:4px;padding:6px 12px 6px 7px;border-radius:999px;background:#FFFDF6;border:1.5px solid var(--gold-light)}
-.qce-avatar{flex:none;width:38px;height:38px;border-radius:50%;background:#043D2B;border:2px solid var(--gold-light);display:flex;align-items:center;justify-content:center}
+/* 26dec-sell-header-design1-small: Option 1 emerald name card, thoda chota (Jawad) */
+.qce-name-card{display:flex;align-items:center;gap:8px;margin-top:3px;padding:7px 10px;border-radius:16px;background:linear-gradient(135deg,#043D2B,#0A5C3F);border:1.5px solid var(--gold-light);box-shadow:0 3px 10px rgba(4,61,43,.18)}
+.qce-avatar{flex:none;width:40px;height:40px;border-radius:50%;background:#043D2B;border:2px solid var(--gold-light);display:flex;align-items:center;justify-content:center;color:#F3D98B;font-size:19px;font-weight:800;line-height:1}
 .qce-avatar svg{width:22px;height:22px;fill:#fff}
 .qce-name-wrap{min-width:0;flex:1}
-.qce-name-card .qce-name{font-size:23px;margin-top:0}
-.qce-customer-tag{font-size:9px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#9A7B1E;line-height:1.2}
-.qce-info{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
-.qce-info span{flex:1 1 auto;text-align:center;font-size:12px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:10px;padding:6px 8px;background:#FFFDF6;border:1.5px solid var(--gold-light);color:var(--muted)}
+.qce-sell-tag{font-size:8.5px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#F3D98B;line-height:1.15}
+.qce-name-card .qce-name{font-size:21px;margin-top:0;color:#fff;line-height:1.12}
+.qce-customer-tag{font-size:10px;font-weight:600;letter-spacing:.02em;text-transform:none;color:#E8D9A8;line-height:1.2}
+.qce-brand{flex:none;text-align:center;color:#F3D98B;font-size:14px;line-height:1.1}
+.qce-brand small{display:block;font-size:6.5px;font-weight:800;letter-spacing:.12em;margin-top:2px}
+.qce-info{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.qce-info span{flex:1 1 auto;text-align:center;font-size:11px;font-weight:700;line-height:1.2;white-space:nowrap;border-radius:999px;padding:4px 7px;background:#FFFDF6;border:1.5px solid var(--gold-light);color:var(--muted)}
 .qce-info b{font-weight:800;color:var(--navy)}
-.qce-info .qce-area{font-size:13.5px;font-weight:800;color:var(--navy)}
-html[data-theme="dark"] .qce-name-card,html[data-theme="dark"] .qce-info span{background:#12312A;border-color:#6B5322}
+.qce-info .qce-area{font-size:12px;font-weight:800;color:var(--navy)}
+html[data-theme="dark"] .qce-info span{background:#12312A;border-color:#6B5322}
 html[data-theme="dark"] .qce-avatar{background:#0A5C3F}
 .qce-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .qce-pill{font-size:12px;font-weight:800;border-radius:999px;padding:4px 9px;background:#FFF7EE;border:1px solid var(--gold-light);color:#7A5B00}
@@ -18646,9 +18649,9 @@ function qcSellHtml(){
   var st=qcSale, c=custById(st.id), dueAmt=dueOf(c), advAmt=advanceOf(c);
   var amt=Math.round(st.qty*st.rate*100)/100;
   var dispHeld=(S.dispensers||[]).filter(function(d){return d.customerId===c.id&&d.status==='out';}).length;
-  return '<div class="qce-kicker">Sell</div>' +
-    '<div class="qce-name-card"><div class="qce-avatar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5zm0 2c-4.4 0-8 2.2-8 5v1h16v-1c0-2.8-3.6-5-8-5z"/></svg></div>' +
-    '<div class="qce-name-wrap"><div class="qce-name">'+esc(c.name)+'</div><div class="qce-customer-tag">Customer</div></div></div>' +
+  return '<div class="qce-name-card"><div class="qce-avatar">'+esc((c.name||'?').trim().charAt(0).toUpperCase()||'?')+'</div>' +
+    '<div class="qce-name-wrap"><div class="qce-sell-tag">Sell</div><div class="qce-name">'+esc(c.name)+'</div><div class="qce-customer-tag">Customer Account</div></div>' +
+    '<div class="qce-brand" aria-hidden="true">\uD83D\uDCA7<small>NAHR AL FIRDOUS</small></div></div>' +
     '<div class="qce-info"><span>\uD83D\uDCCD <b class="qce-area">'+esc(c.area||'No area')+'</b></span>' +
     '<span>Rate <b>'+rateMoney(c.rate)+'</b></span>' +
     '<span>Dispensers <b>'+dispHeld+'</b></span><span>Bottles <b>'+(c.bottlesHeld||0)+'</b></span></div>' +
