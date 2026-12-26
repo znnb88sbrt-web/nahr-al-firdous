@@ -8492,6 +8492,18 @@ html[data-theme="dark"] .csx-payable b{color:var(--gold-light)}
 .qce-info .qce-area{font-size:12px;font-weight:800;color:var(--navy)}
 html[data-theme="dark"] .qce-info span{background:#12312A;border-color:#6B5322}
 html[data-theme="dark"] .qce-avatar{background:#0A5C3F}
+/* 26dec-info-cards: Design 1 small square cards, compact */
+.qce-cards{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:5px;margin-top:6px}
+.qce-card{grid-column:span 3;min-width:0;box-sizing:border-box;text-align:center;padding:5px 2px 6px;border-radius:12px;background:linear-gradient(180deg,#FFFDF6,#FFF6DE);border:1px solid var(--gold-light);box-shadow:0 2px 6px rgba(4,61,43,.08)}
+.qce-card.wide{grid-column:span 4}
+.qce-card .ic{display:flex;align-items:center;justify-content:center;width:24px;height:24px;margin:0 auto 3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#0E7A55,#043D2B);border:1.5px solid var(--gold-light);font-size:12px;line-height:1}
+.qce-card .k{display:block;font-size:7.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);line-height:1.15;white-space:nowrap}
+.qce-card .v{display:block;margin-top:1px;font-size:12.5px;font-weight:900;color:#043D2B;line-height:1.15;white-space:nowrap;font-variant-numeric:tabular-nums}
+.qce-card.wide .v{font-size:12px}
+.qce-card.due .v{color:#A51212}.qce-card.adv .v{color:#14632F}
+html[data-theme="dark"] .qce-card{background:#12312A;border-color:#6B5322}
+html[data-theme="dark"] .qce-card .v{color:#F3D98B}
+html[data-theme="dark"] .qce-card.due .v{color:#FFB3A7}html[data-theme="dark"] .qce-card.adv .v{color:#8FE3AC}
 .qce-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .qce-pill{font-size:12px;font-weight:800;border-radius:999px;padding:4px 9px;background:#FFF7EE;border:1px solid var(--gold-light);color:#7A5B00}
 .qce-pill.due{background:#FDECEC;border-color:#F0B8AC;color:#A51212}
@@ -18654,13 +18666,14 @@ function qcSellHtml(){
   return '<div class="qce-name-card"><div class="qce-avatar">'+esc((c.name||'?').trim().charAt(0).toUpperCase()||'?')+'</div>' +
     '<div class="qce-name-wrap"><div class="qce-sell-tag">Sell</div><div class="qce-name">'+esc(c.name)+'</div><div class="qce-customer-tag">Customer Account</div></div>' +
     '<div class="qce-brand" aria-hidden="true">\uD83D\uDCA7<small>NAHR AL FIRDOUS</small></div></div>' +
-    '<div class="qce-info"><span>\uD83D\uDCCD <b class="qce-area">'+esc(c.area||'No area')+'</b></span>' +
-    '<span>Rate <b>'+rateMoney(c.rate)+'</b></span>' +
-    '<span>Dispensers <b>'+dispHeld+'</b></span><span>Bottles <b>'+(c.bottlesHeld||0)+'</b></span></div>' +
-    '<div class="qce-pills">' +
-      '<span class="qce-pill due">Balance '+money(dueAmt)+'</span>' +
-      '<span class="qce-pill adv">Advance '+money(advAmt)+'</span>' +
-      '<span class="qce-pill">Coupons Left '+(c.couponsRemaining||0)+'</span></div>' +
+    '<div class="qce-cards">' +
+      '<div class="qce-card"><span class="ic">\uD83D\uDCCD</span><span class="k">Location</span><span class="v">'+esc(c.area||'No area')+'</span></div>' +
+      '<div class="qce-card"><span class="ic">\uD83C\uDFF7\uFE0F</span><span class="k">Rate</span><span class="v">'+rateMoney(c.rate)+'</span></div>' +
+      '<div class="qce-card"><span class="ic">\uD83D\uDEB0</span><span class="k">Dispensers</span><span class="v">'+dispHeld+'</span></div>' +
+      '<div class="qce-card"><span class="ic">\uD83C\uDF7E</span><span class="k">Bottles</span><span class="v">'+(c.bottlesHeld||0)+'</span></div>' +
+      '<div class="qce-card wide due"><span class="ic">\uD83D\uDC5B</span><span class="k">Balance</span><span class="v">'+money(dueAmt)+'</span></div>' +
+      '<div class="qce-card wide adv"><span class="ic">\u23F0</span><span class="k">Advance</span><span class="v">'+money(advAmt)+'</span></div>' +
+      '<div class="qce-card wide"><span class="ic">\uD83C\uDF9F\uFE0F</span><span class="k">Coupons Left</span><span class="v">'+(c.couponsRemaining||0)+'</span></div></div>' +
     '<div class="qce-label">Step 1 \u00b7 Bottles</div>' +
     '<div class="qce-chips" role="group" aria-label="Quick bottle quantity">' +
       [1,2,3,5,10].map(function(n){
