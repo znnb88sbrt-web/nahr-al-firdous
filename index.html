@@ -8520,21 +8520,23 @@ html[data-theme="dark"] .qce-avatar{background:#0A5C3F}
 .qce-warn{background:#FDECEC;color:#A51212;border:1.5px solid #E88;border-radius:11px;font-size:13px;font-weight:800;line-height:1.3;padding:7px 10px;margin-top:9px;text-align:center}
 .qce-note{font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;margin-top:8px;line-height:1.35}
 /* 26dec-partpay-smallcust: part payment box + small customer rows */
-.qce-part{margin-top:7px;background:#FFF8E8;border:1.5px dashed #C9A227;border-radius:11px;padding:6px 8px}
-.qce-part .pt{display:block;font-size:10.5px;line-height:1.25;font-weight:900;letter-spacing:.04em;color:#8A6D1B;text-transform:uppercase;overflow-wrap:anywhere}
-/* 26dec-partpay-compact: chips enhancer AED chips label ke andar daalta hai;
-   label display:contents se chips poori width ki ek row me aate hain,
-   Paid/Remaining/Save fixed choti height, koi stretch nahi. */
-.qce-part .prow{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1fr) minmax(0,1.15fr);grid-template-rows:auto auto auto;column-gap:6px;row-gap:3px;align-items:start;margin-top:3px}
+/* 26dec-partpay-design2-small: emerald header strip, Paid+Remaining,
+   full-width Save, chips ek tiny row. Chips enhancer label ke andar
+   daalta hai; label display:contents se chips grid ki last row me. */
+.qce-part{margin-top:7px;background:#FFFCF4;border:1.5px solid #E4C766;border-radius:12px;padding:0;overflow:hidden}
+.qce-part .pt{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#043D2B;padding:5px 9px;font-size:10.5px;line-height:1.2;font-weight:900;letter-spacing:.05em;color:#F3D98B;text-transform:uppercase}
+.qce-part .pt .tb{text-align:right;color:#fff;font-size:10px;letter-spacing:.02em;overflow-wrap:anywhere}
+.qce-part .pt .tb b{color:#F3D98B;font-size:13px;white-space:nowrap}
+.qce-part .prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:7px;row-gap:4px;align-items:start;padding:6px 8px 7px}
 .qce-part label{display:contents;font-size:10px;line-height:1.2;font-weight:800;color:var(--muted)}
-.qce-part input{grid-column:1;grid-row:2;width:100%;box-sizing:border-box;margin:0;min-height:38px;height:38px;border:1.5px solid #C9A227;border-radius:8px;background:#fff;color:#043D2B;font-size:17px;font-weight:900;text-align:center;padding:2px}
-.qce-part .easy-chips{grid-column:1/-1;grid-row:3;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;margin:1px 0 0;padding-bottom:1px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.qce-part input{grid-column:1;grid-row:2;width:100%;box-sizing:border-box;margin:0;min-height:34px;height:34px;border:1.5px solid #C9A227;border-radius:8px;background:#fff;color:#043D2B;font-size:16px;font-weight:900;text-align:center;padding:2px}
+.qce-part .easy-chips{grid-column:1/-1;grid-row:4;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;margin:0;padding-bottom:1px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .qce-part .easy-chips::-webkit-scrollbar{display:none}
-.qce-part .easy-chips .chip{flex:none;min-height:26px;height:26px;padding:3px 9px;font-size:11px;line-height:1.2;white-space:nowrap}
-.qce-part .rem{grid-column:2;grid-row:1/3;align-self:start;height:50px;box-sizing:border-box;min-width:0;background:#FDECEC;border-radius:8px;padding:3px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.qce-part .easy-chips .chip{flex:none;min-height:23px;height:23px;padding:2px 8px;font-size:10.5px;line-height:1.2;white-space:nowrap}
+.qce-part .rem{grid-column:2;grid-row:1/3;align-self:start;height:46px;box-sizing:border-box;min-width:0;background:#FDECEC;border-radius:8px;padding:3px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center}
 .qce-part .rem .k{display:block;font-size:9px;line-height:1.2;font-weight:900;color:#A51212;text-transform:uppercase;white-space:nowrap}
 .qce-part .rem .v{display:block;font-size:15.5px;line-height:1.2;font-weight:900;color:#C62828;font-variant-numeric:tabular-nums;white-space:nowrap}
-.qce-part .save{grid-column:3;grid-row:1/3;align-self:start;height:50px;box-sizing:border-box;min-width:0;border:none;border-radius:8px;background:#043D2B;color:#fff;font-size:11px;line-height:1.15;font-weight:900;padding:3px 5px;overflow-wrap:anywhere}
+.qce-part .save{grid-column:1/-1;grid-row:3;align-self:start;height:32px;box-sizing:border-box;min-width:0;border:none;border-radius:8px;background:#043D2B;color:#fff;font-size:12.5px;line-height:1.15;font-weight:900;padding:3px 6px;overflow-wrap:anywhere}
 html[data-theme="dark"] .qce-part{background:#2A2413}
 html[data-theme="dark"] .qce-part input{background:#16332C;color:#fff}
 .smb-custline{display:block;font-size:12.5px;font-weight:800;margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
@@ -18714,8 +18716,8 @@ function qcSellRestHtml(){
         return '<button type="button" class="'+m.toLowerCase()+(st.mode===m?' active':'')+(isWarned?' warned':'')+'" aria-label="Confirm sale, pay by '+m+'" onclick="qcSellMode(\''+m+'\')">'+
           (isWarned?'Tap again ':'')+m+'<small>'+(isWarned?'Confirm anyway \u00b7 ':'')+modeSub[m]+'</small></button>';
       }).join('') + '</div>' +
-    '<div class="qce-part"><span class="pt">Part Payment \u00b7 Total Bill '+money(billTotal)+
-      (advUsed>0?' \u00b7 Advance used '+money(advUsed)+' \u00b7 Pay '+money(payable):'')+'</span>' +
+    '<div class="qce-part"><span class="pt"><span>Part Payment</span><span class="tb">Total Bill <b>'+money(billTotal)+'</b>'+
+      (advUsed>0?'<br>Advance used '+money(advUsed)+' \u00b7 Pay '+money(payable):'')+'</span></span>' +
       '<div class="prow"><label>Paid AED<input id="qc-part-paid" class="no-step" type="number" inputmode="decimal" min="0" step="0.01" ' +
       'value="'+esc(ppRaw)+'" placeholder="'+payable.toFixed(2)+'" onfocus="this.select()" oninput="qcPaidType(this.value)" /></label>' +
       '<span class="rem"><span class="k">Remaining Credit</span><span class="v" id="qc-part-remain">'+money(ppRemain)+'</span></span>' +
