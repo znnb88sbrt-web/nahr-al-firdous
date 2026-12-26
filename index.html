@@ -10015,6 +10015,61 @@ html[data-theme="dark"] .cl3-wave .cl3-name{color:#043D2B}
 .cl3-wave .cl3-chev{width:34px;height:34px}
 @media(max-width:360px){.cl3-wave .cl3-top h1{font-size:18px}.cl3-circle b{font-size:18px}
  .cl3-circle b.lg{font-size:14px}.cl3-wave .cl3-name{font-size:13px}}
+/* 26dec-clist-header: Customers List header preview design, sirf isi screen par.
+   Upar emerald card (logo+drops+bell), neeche Our Customers row, square KPI cards. */
+.clh{margin:0 0 10px}
+.clh-hero{position:relative;overflow:hidden;border:1.5px solid #C9A227;border-radius:26px;
+ padding:13px 15px 30px;color:#fff;
+ background:radial-gradient(260px 180px at 95% -20%,rgba(95,195,242,.45),rgba(95,195,242,0) 62%),linear-gradient(150deg,#0E6B5E,#04504A 58%,#033832 92%);
+ box-shadow:0 12px 26px rgba(4,61,74,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.clh-hero:before{content:"";position:absolute;top:-35%;left:30%;width:36%;height:180%;
+ background:linear-gradient(100deg,rgba(255,255,255,.14),rgba(255,255,255,0));transform:rotate(14deg);pointer-events:none}
+.clh-hero:after{content:"";position:absolute;left:-10%;right:-10%;bottom:-42px;height:66px;
+ border-top:2.5px solid #E8C97A;border-radius:50%;transform:rotate(-1.6deg);pointer-events:none;
+ box-shadow:0 -6px 14px rgba(201,162,39,.25)}
+.clh-hero>*{position:relative;z-index:1}
+.clh-top{display:flex;align-items:center;gap:8px}
+.clh-logo{width:38px;height:38px;border-radius:50%;object-fit:cover;flex:none;
+ border:2px solid #E8C97A;background:#fff;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+.clh-kick{font-size:11px;font-weight:900;letter-spacing:.22em;color:#F2D98C;white-space:nowrap}
+.clh-drops{display:flex;margin-left:auto}
+.clh-drops i{width:34px;height:34px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+ border:2.5px solid #2A8A8A;box-shadow:0 4px 10px rgba(0,0,0,.22)}
+.clh-drops i+i{margin-left:-9px}
+.clh-drops i:nth-child(2){border-color:#C9A227}
+.clh-drops i:nth-child(3){border-color:#1F9D55}
+.clh-bell{flex:none;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.45);
+ background:rgba(255,255,255,.10);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.clh-bell svg{width:19px;height:19px}
+.clh-hero h1{margin:10px 0 0;font-size:27px;font-weight:900;color:#fff;line-height:1.1}
+.clh-sub{display:flex;align-items:center;gap:5px;margin-top:5px;font-size:12.5px;font-weight:700;color:#D9EEF2}
+.clh-sub svg{width:14px;height:14px;flex:none}
+.clh-row{display:flex;align-items:center;gap:8px;margin:12px 2px 10px}
+.clh-our{font-size:11.5px;font-weight:900;letter-spacing:.18em;color:#0B6B5E;white-space:nowrap;
+ border-bottom:2.5px solid #E8C97A;padding-bottom:3px}
+html[data-theme="dark"] .clh-our{color:#7FD8C4}
+.clh-active{font-size:11px;font-weight:800;color:#0B6B5E;background:#DDF3E7;border-radius:999px;padding:4px 10px;white-space:nowrap}
+html[data-theme="dark"] .clh-active{background:#123B2E;color:#A7E8C8}
+.clh-add{margin-left:auto;flex:none;border:1.5px solid #C9A227;border-radius:999px;cursor:pointer;
+ background:linear-gradient(155deg,#F6D98C,#E3B64B);color:#043D2B;font-size:12.5px;font-weight:900;
+ padding:9px 14px;min-height:38px;box-shadow:0 6px 14px rgba(201,162,39,.35)}
+.clh-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.clh-kpi{background:linear-gradient(180deg,#FFFDF8,#FFF8E8);border:1.5px solid #046B8A;border-top-width:5px;
+ border-radius:18px;padding:9px 10px 10px;box-shadow:0 7px 16px rgba(4,61,43,.14);min-width:0}
+.clh-kpi .ic{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+ background:#0E7C86;color:#fff;margin-bottom:5px}
+.clh-kpi .ic svg{width:16px;height:16px}
+.clh-kpi b{display:block;font-size:23px;font-weight:900;line-height:1.05;color:#046B8A;white-space:nowrap;
+ letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.clh-kpi b.lg{font-size:18px}.clh-kpi b.xl{font-size:15px}.clh-kpi b.xxl{font-size:12.5px}
+.clh-kpi small{display:block;font-size:9px;font-weight:900;letter-spacing:.07em;color:#043D2B;margin-top:3px;white-space:nowrap}
+.clh-kpi span{display:block;font-size:10.5px;font-weight:600;color:#7A8B7C;margin-top:1px;white-space:nowrap}
+.clh-kpi.out{border-color:#D98A12}.clh-kpi.out .ic{background:#D98A12}.clh-kpi.out b{color:#B97A06}
+.clh-kpi.btl{border-color:#1F9D55}.clh-kpi.btl .ic{background:#1F9D55}.clh-kpi.btl b{color:#046B8A}
+@media(max-width:360px){.clh-kick{font-size:9.5px;letter-spacing:.14em}.clh-drops i{width:29px;height:29px}
+ .clh-hero h1{font-size:23px}.clh-our{font-size:10px}.clh-add{font-size:11.5px;padding:8px 10px}
+ .clh-kpi{padding:8px 7px}.clh-kpi b{font-size:19px}.clh-kpi b.lg{font-size:15px}}
+
 
 
 
@@ -20481,6 +20536,28 @@ function custWaveTopHtml(activeCount,totalCount,outAmt,dueCount,bottlesTotal,dis
       '<div class="cl3-circle btl"><b>'+bottlesTotal+'</b><small>BOTTLES OUT</small><span>'+dispTotal+' dispensers</span></div>' +
     '</div>';
 }
+/* 26dec-clist-header: sirf Customers List ka header preview jaisa.
+   All Customers (custWaveTopHtml) waisa hi rehta hai. Numbers/handlers wahi. */
+function custListHeaderHtml(activeCount,totalCount,outAmt,dueCount,bottlesTotal,dispTotal){
+  var out=String(outAmt).replace(/^AED\s*/,'');
+  var vl=out.length>10?' xxl':(out.length>8?' xl':(out.length>6?' lg':''));
+  function drop(c){return '<svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2z" fill="'+c+'"/><ellipse cx="9.5" cy="15" rx="2" ry="3" fill="rgba(255,255,255,.55)"/></svg>';}
+  return '<div class="clh"><div class="clh-hero">' +
+    '<div class="clh-top"><img class="clh-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
+      '<span class="clh-kick">NAHR AL FIRDOUS</span>' +
+      '<span class="clh-drops" aria-hidden="true"><i>'+drop('#2A8A8A')+'</i><i>'+drop('#C9A227')+'</i><i>'+drop('#1F9D55')+'</i></span>' +
+      '<button type="button" class="clh-bell" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+'</button></div>' +
+    '<h1>Customers List</h1>' +
+    '<div class="clh-sub">'+icon('pin')+'<span>Sajja \u00b7 Sharjah \u00b7 All areas</span></div></div>' +
+    '<div class="clh-row"><span class="clh-our">OUR CUSTOMERS</span>' +
+      '<span class="clh-active">\u25cf '+activeCount+' active</span>' +
+      '<button type="button" class="clh-add" onclick="customerForm()">+ Add Customer</button></div>' +
+    '<div class="clh-kpis">' +
+      '<div class="clh-kpi"><span class="ic">'+icon('customers')+'</span><b>'+totalCount+'</b><small>TOTAL</small><span>customers</span></div>' +
+      '<div class="clh-kpi out"><span class="ic">'+icon('wallet')+'</span><b class="'+vl.trim()+'">'+esc(out)+'</b><small>OUTSTANDING</small><span>AED \u00b7 '+dueCount+' due</span></div>' +
+      '<div class="clh-kpi btl"><span class="ic">'+icon('bottle')+'</span><b>'+bottlesTotal+'</b><small>BOTTLES OUT</small><span>'+dispTotal+' dispensers</span></div>' +
+    '</div></div>';
+}
 /* 21dec50-inactive: Inactive Customers - real last delivery
    (sales + delivered orders), oldest first. One place only:
    More menu -> Daily work. Alerts wala inactive note waisa hi. */
@@ -20959,7 +21036,7 @@ function customersListHtml(){
       '<div class="cl3-rows">'+groups[a].map(rowHtml).join('')+'</div>';
   }).join('');
   return '<div class="cl3 cl3-wave">' +
-    custWaveTopHtml(activeCount,base.length,money(totCredit),dueCount,totBottles,totDisp) +
+    custListHeaderHtml(activeCount,base.length,money(totCredit),dueCount,totBottles,totDisp) +
     ownPeriodBar(custListFilter,'setCustListPeriod','Customers date') +
     '<div class="cl2-search">'+icon('search')+
       '<input id="list-search" type="search" aria-label="Search customers list" placeholder="Search name, area or mobile..." value="'+esc(custListFilter.q)+'" oninput="custListFilter.q=this.value;scheduleSearchRender(this.value)" />' +
@@ -34537,7 +34614,7 @@ maybeAutoFaceId(); /* Enrolled phones scan Face ID by themselves on open */
 <script>
 /* 21dec42-all-wave: remaining screens par same wave hero, handlers/formulas untouched */
 (function(){
-  var TITLES={delivery:['Delivery',''],reminder:['Delivery Reminder',''],collections:['Collections',''],settings:['Settings',''],pending:['Pending Customers',''],alerts:['Alerts',''],setup:['Setup',''],export:['Export & Share',''],audit:['Audit Log',''],petrol:['Petrol',''],areaSale:['Area Sale',''],areaProfit:['Area Profit',''],service:['Service',''],accounts:['Money Taken & Cash',''],customersList:['Customers List',''],orders:['Orders','']};
+  var TITLES={delivery:['Delivery',''],reminder:['Delivery Reminder',''],collections:['Collections',''],settings:['Settings',''],pending:['Pending Customers',''],alerts:['Alerts',''],setup:['Setup',''],export:['Export & Share',''],audit:['Audit Log',''],petrol:['Petrol',''],areaSale:['Area Sale',''],areaProfit:['Area Profit',''],service:['Service',''],accounts:['Money Taken & Cash',''],orders:['Orders','']};
   var busy=false,timer=null;
   function droplet(c){return '<svg width="19" height="19" viewBox="0 0 24 24"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2z" fill="'+c+'"/><ellipse cx="9.5" cy="15" rx="2" ry="3" fill="rgba(255,255,255,.55)"/></svg>';}
   function apply(){
