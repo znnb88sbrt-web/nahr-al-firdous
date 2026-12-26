@@ -8476,6 +8476,13 @@ html[data-theme="dark"] .csx-payable b{color:var(--gold-light)}
 .qce-kicker{font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#9A7B1E}
 .qce-name{font-size:27px;font-weight:800;line-height:1.12;color:var(--navy);overflow-wrap:anywhere;margin-top:1px}
 .qce-line{font-size:13.5px;font-weight:600;color:var(--muted);line-height:1.35;margin-top:3px}
+/* 26dec-sell-held: name ke saath chote Dispensers/Bottles pills, area medium bold */
+.qce-name-row{display:flex;flex-wrap:wrap;align-items:center;gap:5px 7px;margin-top:1px}
+.qce-name-row .qce-name{flex:0 1 auto;min-width:0;max-width:100%;margin-top:0}
+.qce-held{display:flex;flex-wrap:wrap;gap:5px;flex:none;max-width:100%}
+.qce-held span{font-size:11.5px;font-weight:800;line-height:1.2;white-space:nowrap;border-radius:8px;padding:4px 8px;background:#FFF7EE;border:1.5px solid var(--gold-light);color:#043D2B}
+.qce-line .qce-area{font-size:16px;font-weight:800;color:var(--navy)}
+html[data-theme="dark"] .qce-held span{background:#3A2E1B;border-color:#6B5322;color:#E8C97A}
 .qce-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
 .qce-pill{font-size:12px;font-weight:800;border-radius:999px;padding:4px 9px;background:#FFF7EE;border:1px solid var(--gold-light);color:#7A5B00}
 .qce-pill.due{background:#FDECEC;border-color:#F0B8AC;color:#A51212}
@@ -18632,9 +18639,11 @@ function qcSell(id){
 function qcSellHtml(){
   var st=qcSale, c=custById(st.id), dueAmt=dueOf(c), advAmt=advanceOf(c);
   var amt=Math.round(st.qty*st.rate*100)/100;
+  var dispHeld=(S.dispensers||[]).filter(function(d){return d.customerId===c.id&&d.status==='out';}).length;
   return '<div class="qce-kicker">Sell</div>' +
-    '<div class="qce-name">'+esc(c.name)+'</div>' +
-    '<div class="qce-line">'+esc(c.area||'No area')+' \u00b7 Rate '+rateMoney(c.rate)+' \u00b7 Bottles with customer '+(c.bottlesHeld||0)+'</div>' +
+    '<div class="qce-name-row"><div class="qce-name">'+esc(c.name)+'</div>' +
+    '<div class="qce-held"><span>Dispensers '+dispHeld+'</span><span>Bottles '+(c.bottlesHeld||0)+'</span></div></div>' +
+    '<div class="qce-line"><span class="qce-area">'+esc(c.area||'No area')+'</span> \u00b7 Rate '+rateMoney(c.rate)+'</div>' +
     '<div class="qce-pills">' +
       '<span class="qce-pill due">Balance '+money(dueAmt)+'</span>' +
       '<span class="qce-pill adv">Advance '+money(advAmt)+'</span>' +
