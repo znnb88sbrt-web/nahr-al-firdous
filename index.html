@@ -10069,6 +10069,21 @@ html[data-theme="dark"] .clh-active{background:#123B2E;color:#A7E8C8}
 @media(max-width:360px){.clh-kick{font-size:9.5px;letter-spacing:.14em}.clh-drops i{width:29px;height:29px}
  .clh-hero h1{font-size:23px}.clh-our{font-size:10px}.clh-add{font-size:11.5px;padding:8px 10px}
  .clh-kpi{padding:8px 7px}.clh-kpi b{font-size:19px}.clh-kpi b.lg{font-size:15px}}
+/* 26dec-credit-header: Credit List header Customers List jaisa square KPI design.
+   Gol circles khatam; hero + CREDIT PENDING row + 3 square cream cards. */
+.crh .clh-sub{align-items:flex-start;line-height:1.45}
+.crh .clh-row{flex-wrap:wrap;row-gap:7px}
+.crh .clh-sub svg{margin-top:2px}
+.crh-vs{margin-left:auto;flex:none;border:1.5px solid #C9A227;border-radius:999px;
+ background:linear-gradient(155deg,#F6D98C,#E3B64B);color:#043D2B;font-size:11.5px;font-weight:900;
+ padding:8px 12px;box-shadow:0 6px 14px rgba(201,162,39,.35);white-space:nowrap}
+.crh .clh-kpi small{white-space:normal;line-height:1.3}
+.crh .clh-kpi span{white-space:normal;line-height:1.3}
+.crh .clh-kpi.this{border-color:#1F9D55}.crh .clh-kpi.this .ic{background:#1F9D55}
+.crh .clh-kpi.this b{color:#0B6B34}
+.crh .clh-kpi.total{border-color:#D63A2F}.crh .clh-kpi.total .ic{background:#D63A2F}
+.crh .clh-kpi.total b{color:#C81E1E}
+@media(max-width:360px){.crh-vs{font-size:10.5px;padding:7px 9px}.crh .clh-active{padding:4px 7px}}
 
 
 
@@ -23703,6 +23718,14 @@ function creditHtml(){
       (month?'<span class="m">'+esc(month)+'</span>':'') +
       '<span class="v'+sz+'">'+amt+'</span></div>';
   }
+  /* 26dec-credit-header: square KPI card (Customers List clh-kpi jaisa) */
+  function topKpi(cls,ic,label,sub,amount){
+    var amt=String(money(amount)).replace(/^AED\s*/,'');
+    var sz=amt.length>10?' xxl':amt.length>8?' xl':amt.length>6?' lg':'';
+    return '<div class="clh-kpi '+cls+'"><span class="ic">'+icon(ic)+'</span>' +
+      '<b class="'+sz.trim()+'">'+esc(amt)+'</b><small>'+label+'</small><span>'+sub+'</span></div>';
+  }
+  function dropIcon(c){return '<svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2z" fill="'+c+'"/><ellipse cx="9.5" cy="15" rx="2" ry="3" fill="rgba(255,255,255,.55)"/></svg>';}
   function custRow(c,meta2){
     var x=splitMap[c.id]||{thisPending:0,lastPending:0,older:0,total:Math.max(0,c.balance||0)};
     var meta=[c.code||'',c.area||'',c.phone||''].filter(function(v){return v;}).join(' \u00b7 ');
@@ -23760,20 +23783,27 @@ function creditHtml(){
           '<div class="row-between grand"><span>Total Balance Now</span><span>'+money(st.totalNow)+'</span></div></div>'
         : '');
   }
-  return '<h1 class="view-title">Credit List</h1>' +
-    '<div class="total-banner credit-banner credit-wave">' + /* 21dec31-credit-wave */
-    '<div class="label">CREDIT PENDING'+(creditAreaFilter?' \u00b7 '+esc(creditAreaFilter.toUpperCase()):'')+' \u00b7 LAST MONTH vs THIS MONTH</div>' +
-    '<div class="small" style="opacity:.92;margin-top:5px">'+sp.rows.length+' customer'+(sp.rows.length===1?'':'s')+' with balance due'+
+  /* 26dec-credit-header: Customers List jaisa header — emerald hero,
+     CREDIT PENDING row, 3 square KPI cards. Numbers/info wahi. */
+  return '<div class="clh crh"><div class="clh-hero">' +
+    '<div class="clh-top"><img class="clh-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
+      '<span class="clh-kick">NAHR AL FIRDOUS</span>' +
+      '<span class="clh-drops" aria-hidden="true"><i>'+dropIcon('#2A8A8A')+'</i><i>'+dropIcon('#C9A227')+'</i><i>'+dropIcon('#1F9D55')+'</i></span>' +
+      '<button type="button" class="clh-bell" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+'</button></div>' +
+    '<h1>Credit List</h1>' +
+    '<div class="clh-sub">'+icon('credit')+'<span>'+sp.rows.length+' customer'+(sp.rows.length===1?'':'s')+' with balance due'+
     (sp.olderTotal>0.005?' \u00b7 Older / Opening '+money(sp.olderTotal):'')+
     (advTotal>0.005?' \u00b7 Advance held '+money(advTotal)+' ('+advList.length+' customers)':'')+
-    ' \u00b7 Payment clears oldest credit first</div>' +
-    '<div class="credit-split-top" aria-label="Last month pending '+money(sp.lastTotal)+
+    ' \u00b7 Payment clears oldest credit first</span></div></div>' +
+    '<div class="clh-row"><span class="clh-our">CREDIT PENDING'+(creditAreaFilter?' \u00b7 '+esc(creditAreaFilter.toUpperCase()):'')+'</span>' +
+      '<span class="clh-active">\u25cf '+sp.rows.length+' due</span>' +
+      '<span class="crh-vs">Last vs This Month</span></div>' +
+    '<div class="clh-kpis" aria-label="Last month pending '+money(sp.lastTotal)+
       ', this month pending '+money(sp.thisTotal)+', total pending '+money(sp.total)+'">' +
-      splitCell('last','Last Month Pending',sp.lastLabel,sp.lastTotal) +
-      splitCell('this','This Month Pending',sp.thisLabel,sp.thisTotal) +
-      splitCell('total','Total Pending','',sp.total) +
-    '</div>' +
-    '</div>' +
+      topKpi('out','calendar','LAST MONTH PENDING','AED \u00b7 '+esc(sp.lastLabel),sp.lastTotal) +
+      topKpi('this','credit','THIS MONTH PENDING','AED \u00b7 '+esc(sp.thisLabel),sp.thisTotal) +
+      topKpi('total','wallet','TOTAL PENDING','AED \u00b7 '+sp.rows.length+' due',sp.total) +
+    '</div></div>' +
     (creditAreaFilter
       ? '<div class="credit-area-filter"><span><b>'+esc(creditAreaFilter)+' Credit Customers</b>' +
         '<small>'+sp.rows.length+' customer'+(sp.rows.length===1?'':'s')+' with credit \u00b7 Total To Collect '+money(sp.total)+'</small></span>' +
