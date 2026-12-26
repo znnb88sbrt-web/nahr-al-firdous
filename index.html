@@ -8532,25 +8532,30 @@ html[data-theme="dark"] .qce-card.due .v{color:#FFB3A7}html[data-theme="dark"] .
 .qce-warn{background:#FDECEC;color:#A51212;border:1.5px solid #E88;border-radius:11px;font-size:13px;font-weight:800;line-height:1.3;padding:7px 10px;margin-top:9px;text-align:center}
 .qce-note{font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;margin-top:8px;line-height:1.35}
 /* 26dec-partpay-smallcust: part payment box + small customer rows */
-/* 26dec-partpay-design2-small: emerald header strip, Paid+Remaining,
-   full-width Save, chips ek tiny row. Chips enhancer label ke andar
-   daalta hai; label display:contents se chips grid ki last row me. */
-.qce-part{margin-top:7px;background:#FFFCF4;border:1.5px solid #E4C766;border-radius:12px;padding:0;overflow:hidden}
-.qce-part .pt{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#043D2B;padding:5px 9px;font-size:10.5px;line-height:1.2;font-weight:900;letter-spacing:.05em;color:#F3D98B;text-transform:uppercase}
-.qce-part .pt .tb{text-align:right;color:#fff;font-size:10px;letter-spacing:.02em;overflow-wrap:anywhere}
-.qce-part .pt .tb b{color:#F3D98B;font-size:13px;white-space:nowrap}
-.qce-part .prow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto auto auto;column-gap:7px;row-gap:4px;align-items:start;padding:6px 8px 7px}
-.qce-part label{display:contents;font-size:10px;line-height:1.2;font-weight:800;color:var(--muted)}
-.qce-part input{grid-column:1;grid-row:2;width:100%;box-sizing:border-box;margin:0;min-height:34px;height:34px;border:1.5px solid #C9A227;border-radius:8px;background:#fff;color:#043D2B;font-size:16px;font-weight:900;text-align:center;padding:2px}
-.qce-part .easy-chips{grid-column:1/-1;grid-row:4;display:flex;flex-wrap:nowrap;overflow-x:auto;gap:4px;margin:0;padding-bottom:1px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.qce-part .easy-chips::-webkit-scrollbar{display:none}
-.qce-part .easy-chips .chip{flex:none;min-height:23px;height:23px;padding:2px 8px;font-size:10.5px;line-height:1.2;white-space:nowrap}
-.qce-part .rem{grid-column:2;grid-row:1/3;align-self:start;height:46px;box-sizing:border-box;min-width:0;background:#FDECEC;border-radius:8px;padding:3px 4px;text-align:center;display:flex;flex-direction:column;justify-content:center}
-.qce-part .rem .k{display:block;font-size:9px;line-height:1.2;font-weight:900;color:#A51212;text-transform:uppercase;white-space:nowrap}
-.qce-part .rem .v{display:block;font-size:15.5px;line-height:1.2;font-weight:900;color:#C62828;font-variant-numeric:tabular-nums;white-space:nowrap}
-.qce-part .save{grid-column:1/-1;grid-row:3;align-self:start;height:32px;box-sizing:border-box;min-width:0;border:none;border-radius:8px;background:#043D2B;color:#fff;font-size:12.5px;line-height:1.15;font-weight:900;padding:3px 6px;overflow-wrap:anywhere}
-html[data-theme="dark"] .qce-part{background:#2A2413}
-html[data-theme="dark"] .qce-part input{background:#16332C;color:#fff}
+/* 26dec-partpay-variant02: Jawad ki picked preview ka 02 — EMERALD DARK.
+   Ek hi patli emerald patti, gold kinara: leaf + PART PAYMENT | TOTAL |
+   PAID (✓ AED input) | REMAINING (pink label, gold amount) | gold
+   Save Sale pill. Preview me chips nahi, is liye chips band. */
+.qce-part{display:flex;align-items:center;margin-top:7px;min-height:52px;box-sizing:border-box;background:linear-gradient(135deg,#065F46,#043D2B 55%,#032E20);border:1.5px solid #C9A227;border-radius:16px;padding:7px 6px;box-shadow:0 4px 12px rgba(4,61,43,.25)}
+.qce-part .pp-sec{display:flex;flex:none;flex-direction:column;justify-content:center;min-width:0;padding:0 5px}
+.qce-part label.pp-sec{flex:0 1 auto}
+.qce-part .pp-sec+.pp-sec{border-left:1px solid rgba(243,217,139,.45)}
+.qce-part .pp-brand{flex:0 1 auto;flex-direction:row;align-items:center;gap:3px;padding-left:1px;color:#F3D98B;font-size:7.5px;line-height:1.15;font-weight:900;letter-spacing:.03em;text-transform:uppercase}
+.qce-part .pp-brand svg{flex:none}
+.qce-part .k{display:block;font-size:6.5px;line-height:1.25;font-weight:900;letter-spacing:.08em;color:#E9C766;text-transform:uppercase;white-space:nowrap}
+.qce-part .v{display:block;font-size:11px;line-height:1.25;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+.qce-part .rem .k{color:#F2A0B5}
+.qce-part .rem .v{color:#F3D98B}
+.qce-part .pp-in{display:flex;align-items:center;gap:3px;min-width:0}
+.qce-part .tick{flex:none;width:12px;height:12px;box-sizing:border-box;border:1.5px solid #E9C766;border-radius:50%;color:#E9C766;font-size:7.5px;line-height:10px;text-align:center;font-weight:900}
+.qce-part .cur{font-size:10px;line-height:1.25;font-weight:900;color:#fff}
+.qce-part input{width:36px;min-width:28px;box-sizing:border-box;margin:0;min-height:0;height:auto;border:none;outline:none;background:transparent;color:#fff;font-size:11px;line-height:1.25;font-weight:900;font-variant-numeric:tabular-nums;text-align:left;padding:0}
+.qce-part input::placeholder{color:rgba(255,255,255,.75)}
+.qce-part input::-webkit-outer-spin-button,.qce-part input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.qce-part .easy-chips{display:none!important}
+.qce-part .save{flex:none;margin-left:4px;border:none;border-radius:99px;background:linear-gradient(135deg,#F6DE9C,#D9B84A);color:#043D2B;font-size:10.5px;line-height:1.15;font-weight:900;padding:7px 9px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+html[data-theme="dark"] .qce-part{background:linear-gradient(135deg,#065F46,#043D2B 55%,#032E20)}
+html[data-theme="dark"] .qce-part input{background:transparent;color:#fff}
 .smb-custline{display:block;font-size:12.5px;font-weight:800;margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
 .smb-custline .cr{color:#C62828}.smb-custline .pd{color:#14632B}
 .smb-entry .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:5px;flex-wrap:wrap}
@@ -18720,8 +18725,7 @@ function qcSellRestHtml(){
   var ppNum=ppRaw===''?null:parseFloat(ppRaw);
   var ppValid=ppNum!=null&&!isNaN(ppNum)&&ppNum>=0&&ppNum<=payable+0.005;
   var ppRemain=ppValid?Math.max(0,Math.round((payable-ppNum)*100)/100):payable;
-  var ppSave=ppValid?('Save Sale \u00b7 Paid '+money(ppNum)+' + Credit '+money(ppRemain))
-    :(ppNum!=null&&!isNaN(ppNum)&&ppNum>payable?'Paid zyada hai \u00b7 Max '+money(payable):'Save Sale \u00b7 Paid + Credit');
+  var ppSave=(ppNum!=null&&!isNaN(ppNum)&&ppNum>payable)?('Max '+money(payable)):'Save Sale \u203a';
   return '<div class="qce-label">Step 2 \u00b7 Payment tap = sale done</div>' +
     '<div class="qce-modes">' +
       ['Cash','Coupon','Credit','FOC'].map(function(m){
@@ -18729,12 +18733,14 @@ function qcSellRestHtml(){
         return '<button type="button" class="'+m.toLowerCase()+(st.mode===m?' active':'')+(isWarned?' warned':'')+'" aria-label="Confirm sale, pay by '+m+'" onclick="qcSellMode(\''+m+'\')">'+
           (isWarned?'Tap again ':'')+m+'<small>'+(isWarned?'Confirm anyway \u00b7 ':'')+modeSub[m]+'</small></button>';
       }).join('') + '</div>' +
-    '<div class="qce-part"><span class="pt"><span>Part Payment</span><span class="tb">Total Bill <b>'+money(billTotal)+'</b>'+
-      (advUsed>0?'<br>Advance used '+money(advUsed)+' \u00b7 Pay '+money(payable):'')+'</span></span>' +
-      '<div class="prow"><label>Paid AED<input id="qc-part-paid" class="no-step" type="number" inputmode="decimal" min="0" step="0.01" ' +
-      'value="'+esc(ppRaw)+'" placeholder="'+payable.toFixed(2)+'" onfocus="this.select()" oninput="qcPaidType(this.value)" /></label>' +
-      '<span class="rem"><span class="k">Remaining Credit</span><span class="v" id="qc-part-remain">'+money(ppRemain)+'</span></span>' +
-      '<button type="button" class="save" id="qc-part-save" onclick="qcPartSave()">'+ppSave+'</button></div></div>' +
+    '<div class="qce-part">' +
+      '<span class="pp-sec pp-brand"><svg width="11" height="14" viewBox="0 0 24 30" fill="none" stroke="#E9C766" stroke-width="1.8" stroke-linecap="round"><path d="M12 28V8"/><path d="M12 14C12 9 9 5 4 4c0 6 3 10 8 10z"/><path d="M12 11c0-5 3-8 8-9 0 6-3 9-8 9z"/></svg><span>Part Payment</span></span>' +
+      '<span class="pp-sec"><span class="k">Total</span><span class="v">'+money(billTotal)+'</span></span>' +
+      '<label class="pp-sec"><span class="k">Paid</span><span class="pp-in"><span class="tick">\u2713</span><span class="cur">AED</span>' +
+      '<input id="qc-part-paid" class="no-step" data-easy-chips="1" type="number" inputmode="decimal" min="0" step="0.01" aria-label="Paid AED" ' +
+      'value="'+esc(ppRaw)+'" placeholder="'+payable.toFixed(2)+'" onfocus="this.select()" oninput="qcPaidType(this.value)" /></span></label>' +
+      '<span class="pp-sec rem"><span class="k">Remaining</span><span class="v" id="qc-part-remain">'+money(ppRemain)+'</span></span>' +
+      '<button type="button" class="save" id="qc-part-save" onclick="qcPartSave()">'+ppSave+'</button></div>' +
     (warn.length?'<div class="qce-warn">'+warn.join(' \u00b7 ')+'</div>':'') +
     (dueAmt>0&&st.mode!=='FOC'
       ? '<button type="button" class="qce-due'+(takeDueCash?' on':'')+'" aria-pressed="'+(takeDueCash?'true':'false')+'" onclick="qcSellDue()">' +
@@ -18840,12 +18846,12 @@ function qcPaidType(v){
   var payable=qcPayableNow(), n=parseFloat(v);
   var rem=document.getElementById('qc-part-remain'), btn=document.getElementById('qc-part-save');
   if(v===''||isNaN(n)){ if(rem) rem.textContent=money(payable);
-    if(btn) btn.textContent='Save Sale \u00b7 Paid + Credit'; return; }
+    if(btn) btn.textContent='Save Sale \u203a'; return; }
   if(n<0||n>payable+0.005){ if(rem) rem.textContent=money(0);
-    if(btn) btn.textContent='Paid zyada hai \u00b7 Max '+money(payable); return; }
+    if(btn) btn.textContent='Max '+money(payable); return; }
   var remain=Math.max(0,Math.round((payable-n)*100)/100);
   if(rem) rem.textContent=money(remain);
-  if(btn) btn.textContent='Save Sale \u00b7 Paid '+money(n)+' + Credit '+money(remain);
+  if(btn) btn.textContent='Save Sale \u203a';
 }
 function qcPartSave(){
   var payable=qcPayableNow(), raw=String(qcSale.partPaidInput||'').trim();
