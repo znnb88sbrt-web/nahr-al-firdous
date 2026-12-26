@@ -8503,6 +8503,23 @@ html[data-theme="dark"] .csx-payable b{color:var(--gold-light)}
 .qce-modes button.active small{color:var(--gold-light)}
 .qce-warn{background:#FDECEC;color:#A51212;border:1.5px solid #E88;border-radius:11px;font-size:13px;font-weight:800;line-height:1.3;padding:7px 10px;margin-top:9px;text-align:center}
 .qce-note{font-size:12.5px;font-weight:700;color:var(--muted);text-align:center;margin-top:8px;line-height:1.35}
+/* 26dec-partpay-smallcust: part payment box + small customer rows */
+.qce-part{margin-top:10px;background:#FFF8E8;border:1.5px dashed #C9A227;border-radius:14px;padding:10px}
+.qce-part .pt{font-size:12px;font-weight:900;letter-spacing:.06em;color:#8A6D1B;text-transform:uppercase}
+.qce-part .prow{display:flex;gap:8px;align-items:stretch;margin-top:7px}
+.qce-part label{flex:1;min-width:0;font-size:12px;font-weight:800;color:var(--muted)}
+.qce-part input{width:100%;box-sizing:border-box;margin-top:3px;min-height:48px;border:1.5px solid #C9A227;border-radius:11px;background:#fff;color:#043D2B;font-size:20px;font-weight:900;text-align:center;padding:4px}
+.qce-part .rem{flex:1;min-width:0;background:#FDECEC;border-radius:11px;padding:6px 8px;text-align:center}
+.qce-part .rem .k{display:block;font-size:11px;font-weight:900;color:#A51212;text-transform:uppercase}
+.qce-part .rem .v{display:block;font-size:19px;font-weight:900;color:#C62828;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.qce-part .save{width:100%;margin-top:8px;min-height:50px;border:none;border-radius:12px;background:#043D2B;color:#fff;font-size:16px;font-weight:900;padding:8px;overflow-wrap:anywhere}
+html[data-theme="dark"] .qce-part{background:#2A2413}
+html[data-theme="dark"] .qce-part input{background:#16332C;color:#fff}
+.smb-custline{display:block;font-size:12.5px;font-weight:800;margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
+.smb-custline .cr{color:#C62828}.smb-custline .pd{color:#14632B}
+.smb-entry .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:5px;flex-wrap:wrap}
+.smb-sum{background:#FFF8E8;border:1px solid #E4C766;border-radius:12px;padding:8px 11px;font-size:13px;font-weight:800;margin:8px 0;line-height:1.5;overflow-wrap:anywhere}
+html[data-theme="dark"] .smb-sum{background:#2A2413}
 .qce-due{display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:#FFF7EE;border:1.5px solid var(--gold-light);border-radius:11px;padding:8px 11px;margin-top:9px;font-size:13.5px;font-weight:800;color:var(--navy)}
 .qce-due .tick{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--gold);display:flex;align-items:center;justify-content:center;color:transparent;font-size:14px}
 .qce-due.on{background:#E2F4E7;border-color:var(--green)}.qce-due.on .tick{background:var(--green);border-color:var(--green);color:#fff}
@@ -15186,7 +15203,7 @@ function creditGivenStats(from,to){
     return x.payMode!=='Cash' && ((x.total||0)-(x.advanceUsed||0))>0.005 &&
       (u.role!=='salesman' || !x.createdBy || x.createdBy===u.email); });
   var smalls=inP(S.smallSales).filter(function(x){
-    return x.customerId && x.payMode==='Credit' && ((x.total||0)-(x.advanceUsed||0))>0.005 &&
+    return x.customerId && smbSaleCredit(x)>0.005 &&
       (u.role!=='salesman' || !x.createdBy || x.createdBy===u.email); });
   var entries=sales.map(function(s){ return {kind:'sale',id:s.id,date:s.date,createdAt:s.createdAt||'',
       customerId:s.customerId,no:s.no,qty:s.qty,total:s.total||0,paid:s.paid||0,
@@ -15195,9 +15212,9 @@ function creditGivenStats(from,to){
       customerId:x.customerId,no:'',qty:x.paidQty||0,total:x.total||0,paid:0,
       amount:Math.max(0,(x.total||0)-(x.advanceUsed||0)),payMode:x.payMode||'Credit',salesman:x.collectedBy||''}; }))
     .concat(smalls.map(function(x){ return {kind:'small',id:x.id,date:x.date,createdAt:x.createdAt||'',
-      customerId:x.customerId,no:'',qty:x.qty||0,total:x.total||0,paid:0,
+      customerId:x.customerId,no:'',qty:x.qty||0,total:x.total||0,paid:smbSalePaid(x),
       productName:x.productName||'Small Bottle',
-      amount:Math.max(0,(x.total||0)-(x.advanceUsed||0)),payMode:'Credit',salesman:''}; }))
+      amount:smbSaleCredit(x),payMode:'Credit',salesman:''}; }))
     .sort(function(a,b){ var ka=(a.createdAt||a.date+'T00:00'), kb=(b.createdAt||b.date+'T00:00');
       return ka<kb?1:ka>kb?-1:(b.no||0)-(a.no||0); });
   var custIds={}; entries.forEach(function(e){ custIds[e.customerId]=1; });
@@ -15205,7 +15222,7 @@ function creditGivenStats(from,to){
     total:sumBy(entries,function(e){return e.amount;}),
     bottleTotal:sumBy(sales,function(s){return s.balanceDue||0;}),
     couponTotal:sumBy(coupons,function(x){return Math.max(0,(x.total||0)-(x.advanceUsed||0));}),
-    smallTotal:sumBy(smalls,function(x){return Math.max(0,(x.total||0)-(x.advanceUsed||0));}),
+    smallTotal:sumBy(smalls,smbSaleCredit),
     bills:entries.length, bottleBills:sales.length, couponBills:coupons.length, smallBills:smalls.length,
     customers:Object.keys(custIds).length,
     collected:sumBy(inP(S.collections),function(c){return c.amount;}),
@@ -15751,7 +15768,7 @@ function ggBalanceDelta(custId,loExclusive,hiInclusive){
   var delta=0;
   (S.sales||[]).forEach(function(s){ if(s.customerId===custId&&inD(s.date)) delta+=num(s.balanceDue)+num(s.advanceUsed); });
   (S.couponSales||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.date)) delta+=(x.payMode==='Credit'?num(x.total):num(x.advanceUsed)); });
-  (S.smallSales||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.date)) delta+=(x.payMode==='Credit'?num(x.total):num(x.advanceUsed)); });
+  (S.smallSales||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.date)) delta+=smbSaleCredit(x)+num(x.advanceUsed); });
   (S.collections||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.date)) delta-=num(x.amount); });
   (S.charges||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.date)) delta+=num(x.amount); });
   (S.dispenserServices||[]).forEach(function(x){ if(x.customerId===custId&&inD(x.serviceDate)) delta+=num(x.charges)-num(x.paidAmount); });
@@ -15887,11 +15904,16 @@ function ggReportData(from,to){
   /* --- small bottles: separate account --- */
   var smallMap={}, smallOrder=[];
   inP(S.smallSales).forEach(function(x){
-    var name=x.productName||'Small Bottle';
-    var skey=name+'|'+num(x.rate);
-    if(!smallMap[skey]){ smallMap[skey]={name:name,rate:num(x.rate),qty:0,amount:0,ids:[]}; smallOrder.push(smallMap[skey]); }
-    smallMap[skey].qty+=num(x.qty); smallMap[skey].amount+=num(x.total); smallMap[skey].ids.push(x.id);
+    var custName=smbCustName(x), prodName=x.productName||'Small Bottle';
+    var skey=(x.customerId||custName)+'|'+x.date+'|'+prodName+'|'+num(x.rate);
+    if(!smallMap[skey]){ smallMap[skey]={name:custName,customerId:x.customerId||'',
+      date:x.date,product:prodName,rate:num(x.rate),qty:0,amount:0,paid:0,credit:0,ids:[]};
+      smallOrder.push(smallMap[skey]); }
+    smallMap[skey].qty+=num(x.qty); smallMap[skey].amount+=num(x.total);
+    smallMap[skey].paid+=smbSalePaid(x); smallMap[skey].credit+=smbSaleCredit(x);
+    smallMap[skey].ids.push(x.id);
   });
+  smallOrder.sort(function(a,b){ return a.date<b.date?-1:a.date>b.date?1:(a.name<b.name?-1:1); });
   /* --- expenses --- */
   var expMap={}, expOrder=[];
   inP(S.expenses).forEach(function(e){
@@ -15988,7 +16010,9 @@ function ggReportData(from,to){
     moneyIn:moneyIn,moneyOut:moneyOut,moneyInTotal:moneyInTotal,moneyOutTotal:moneyOutTotal,
     cashFromSales:cashFromSales,
     smallQty:sumBy(smallOrder,function(x){return x.qty;}),
-    smallAmount:sumBy(smallOrder,function(x){return x.amount;})};
+    smallAmount:sumBy(smallOrder,function(x){return x.amount;}),
+    smallPaid:sumBy(smallOrder,function(x){return x.paid;}),
+    smallCredit:sumBy(smallOrder,function(x){return x.credit;})};
 }
 
 function ggSec(no,title,sub,right,rightSub,head,widths,align,rows,total,editRows){
@@ -16077,20 +16101,22 @@ function ggDailyPages(d,word){
     }):[ggEmptyRow(6,'No FOC bottles')],
     ['TOTAL FOC — '+d.focRows.length+' Customers','','',ggQty(focDel),ggQty(focEmpty),'AED 0.00'],
     d.focBillRows.map(function(a){return {label:a.name,entries:d.saleEntries(a.ids)};}));
-  var sec04=ggSec('05','Small Bottles Sold','Separate Account',
-    ggM(d.smallAmount),'',
-    ['Size / Product','Qty Sold','Rate','Amount'],[2.2,1,0.9,1.1],
-    ['left','right','right','right'],
+  var sec04=ggSec('05','Small Bottles Sold — Customer Wise','Separate Account \u00b7 not in Cash in Hand',
+    ggM(d.smallAmount),'Paid '+ggM(d.smallPaid||0)+' \u00b7 Credit '+ggM(d.smallCredit||0),
+    ['Customer','Date','Product','Cartons/Qty','Amount','Paid','Credit'],
+    [1.9,1,1.3,0.9,0.95,0.95,0.95],
+    ['left','left','left','right','right','right','right'],
     d.smallRows.length?d.smallRows.map(function(x){
-      return [x.name,String(x.qty),(Math.round(num(x.rate)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}),ggN(x.amount)];
-    }):[ggEmptyRow(4,'No small bottles sold')],
-    ['Total Sold',String(d.smallQty),'','AED '+ggN(d.smallAmount)],
-    d.smallRows.map(function(x){return {label:x.name,entries:x.ids.map(function(id){
+      return [x.name,fmtDate(x.date),x.product,String(x.qty),ggN(x.amount),ggN(x.paid),ggN(x.credit)];
+    }):[ggEmptyRow(7,'No small bottles sold')],
+    ['Total Sold','','',String(d.smallQty),'AED '+ggN(d.smallAmount),ggN(d.smallPaid||0),ggN(d.smallCredit||0)],
+    d.smallRows.map(function(x){return {label:x.name+' \u00b7 '+fmtDate(x.date),entries:x.ids.map(function(id){
       var r=(S.smallSales||[]).find(function(y){return y.id===id;});
       return r?{kind:'smallSale',id:id,customerId:r.customerId||'',
-        label:(r.productName||'Small Bottle')+' · '+fmtDate(r.date),
-        sub:r.qty+' × '+rateMoney(r.rate)+' = '+money(r.total)+' · '+(r.payMode||'Cash')+
-          (r.name?' · '+r.name:'')}:null;
+        label:smbCustName(r)+' \u00b7 '+fmtDate(r.date),
+        sub:(r.productName||'Small Bottle')+' \u00b7 '+r.qty+' cartons/qty \u00d7 '+rateMoney(r.rate)+
+          ' = '+money(r.total)+' \u00b7 Paid '+money(smbSalePaid(r))+
+          ' \u00b7 Credit '+money(smbSaleCredit(r))}:null;
     }).filter(Boolean)};}));
   var supplierBalance=sumBy(d.supplierRows,function(a){return a.before+a.newBill-a.paid;});
   var sec05={type:'stock',no:'06',title:'Bottles — Loading & Stock',
@@ -17011,8 +17037,16 @@ function ggWhatsAppLines(title,periodLabel,d,extraLines,separateCustomers){
     .concat(waSeparateLines)
     .concat(waCreditLines)
     .concat(waFocLines)
+    .concat((d.smallRows&&d.smallRows.length)
+      ? ['Small Bottle Customers ('+d.smallRows.length+'):'].concat(d.smallRows.map(function(x){
+          return '- '+x.name+' · '+fmtDate(x.date)+' · '+x.product+' · '+x.qty+
+            ' cartons/qty · Amount '+money(x.amount)+' · Paid '+money(x.paid)+
+            ' · Credit '+money(x.credit);
+        }))
+      : ['Small Bottle Customers: none'])
     .concat([
-    'Small Bottles (Separate): '+d.smallQty+' · '+money(d.smallAmount),
+    'Small Bottles (Separate): '+d.smallQty+' cartons/qty · '+money(d.smallAmount)+
+      ' · Paid '+money(d.smallPaid||0)+' · Credit '+money(d.smallCredit||0),
     'Expenses: '+money(st.expensesTotal),
     'Supplier Balance Owed: '+money(d.supplierRows.reduce(function(a,x){return a+x.before+x.newBill-x.paid;},0))+
       (supplierOpeningBalance()>0.005?' (incl. Opening Balance '+money(supplierOpeningBalance())+')':''),
@@ -18586,7 +18620,7 @@ function qcSell(id){
   var startMode=advanceOf(c)>0.005?'Cash':qcPayMode(c);
   qcSale={id:id,qty:c.usualQty||1,empty:c.usualQty||1,emptyTouched:false,rate:num(c.rate),
     mode:startMode,overWarned:false,couponWarned:false,warnedMode:'',
-    collectDue:(c.balance||0)>0&&startMode!=='Credit',dueTouched:false};
+    collectDue:(c.balance||0)>0&&startMode!=='Credit',dueTouched:false,partPaidInput:'',partPaid:null};
   openSheet(qcSellHtml());
 }
 function qcSellHtml(){
@@ -18640,6 +18674,13 @@ function qcSellRestHtml(){
   if(advAmt>0) note='Advance used '+money(Math.min(advUsed,billTotal))+' \u00b7 '+advanceLeftText(advLeft);
   if(dueAmt>0) note+=(note?' \u00b7 ':'')+(takeDueCash?'Old due '+money(dueAmt)+' taken with Cash/Coupon':'Old due '+money(dueAmt)+' stays');
   if(t.vat>0) note+=(note?' \u00b7 ':'')+'Total incl. VAT '+money(billTotal);
+  var payable=Math.max(0,Math.round((billTotal-advUsed)*100)/100);
+  var ppRaw=(st.partPaidInput==null?'':String(st.partPaidInput));
+  var ppNum=ppRaw===''?null:parseFloat(ppRaw);
+  var ppValid=ppNum!=null&&!isNaN(ppNum)&&ppNum>=0&&ppNum<=payable+0.005;
+  var ppRemain=ppValid?Math.max(0,Math.round((payable-ppNum)*100)/100):payable;
+  var ppSave=ppValid?('Save Sale \u00b7 Paid '+money(ppNum)+' + Credit '+money(ppRemain))
+    :(ppNum!=null&&!isNaN(ppNum)&&ppNum>payable?'Paid zyada hai \u00b7 Max '+money(payable):'Save Sale \u00b7 Paid + Credit');
   return '<div class="qce-label">Step 2 \u00b7 Payment tap = sale done</div>' +
     '<div class="qce-modes">' +
       ['Cash','Coupon','Credit','FOC'].map(function(m){
@@ -18647,6 +18688,12 @@ function qcSellRestHtml(){
         return '<button type="button" class="'+m.toLowerCase()+(st.mode===m?' active':'')+(isWarned?' warned':'')+'" aria-label="Confirm sale, pay by '+m+'" onclick="qcSellMode(\''+m+'\')">'+
           (isWarned?'Tap again ':'')+m+'<small>'+(isWarned?'Confirm anyway \u00b7 ':'')+modeSub[m]+'</small></button>';
       }).join('') + '</div>' +
+    '<div class="qce-part"><span class="pt">Part Payment \u00b7 Total Bill '+money(billTotal)+
+      (advUsed>0?' \u00b7 Advance used '+money(advUsed)+' \u00b7 Pay '+money(payable):'')+'</span>' +
+      '<div class="prow"><label>Paid AED<input id="qc-part-paid" class="no-step" type="number" inputmode="decimal" min="0" step="0.01" ' +
+      'value="'+esc(ppRaw)+'" placeholder="'+payable.toFixed(2)+'" onfocus="this.select()" oninput="qcPaidType(this.value)" /></label>' +
+      '<span class="rem"><span class="k">Remaining Credit</span><span class="v" id="qc-part-remain">'+money(ppRemain)+'</span></span></div>' +
+      '<button type="button" class="save" id="qc-part-save" onclick="qcPartSave()">'+ppSave+'</button></div>' +
     (warn.length?'<div class="qce-warn">'+warn.join(' \u00b7 ')+'</div>':'') +
     (dueAmt>0&&st.mode!=='FOC'
       ? '<button type="button" class="qce-due'+(takeDueCash?' on':'')+'" aria-pressed="'+(takeDueCash?'true':'false')+'" onclick="qcSellDue()">' +
@@ -18733,7 +18780,7 @@ function qcSellMode(m){
      Warning gates still apply inside qcConfirmSale: first tap shows
      the warning, tapping the same payment again confirms anyway. */
   if(qcSale.mode!==m){ qcSale.couponWarned=false; qcSale.warnedMode=''; }
-  qcSale.mode=m;
+  qcSale.mode=m; qcSale.partPaid=null;
   if(!qcSale.dueTouched) qcSale.collectDue=(m!=='Credit'&&m!=='FOC');
   qcConfirmSale();
 }
@@ -18741,6 +18788,35 @@ function qcSellDue(){
   var cur=!qcSale.dueTouched||qcSale.collectDue;
   qcSale.collectDue=!cur; qcSale.dueTouched=true;
   openSheet(qcSellHtml());
+}
+function qcPayableNow(){
+  var st=qcSale, c=custById(st.id); if(!c) return 0;
+  var t=qcTotals(c,st.qty,st.rate), bill=Math.round(t.total*100)/100;
+  return Math.max(0,Math.round((bill-advanceUsedFor(c,bill))*100)/100);
+}
+function qcPaidType(v){
+  qcSale.partPaidInput=v; qcSale.partPaid=null;
+  var payable=qcPayableNow(), n=parseFloat(v);
+  var rem=document.getElementById('qc-part-remain'), btn=document.getElementById('qc-part-save');
+  if(v===''||isNaN(n)){ if(rem) rem.textContent=money(payable);
+    if(btn) btn.textContent='Save Sale \u00b7 Paid + Credit'; return; }
+  if(n<0||n>payable+0.005){ if(rem) rem.textContent=money(0);
+    if(btn) btn.textContent='Paid zyada hai \u00b7 Max '+money(payable); return; }
+  var remain=Math.max(0,Math.round((payable-n)*100)/100);
+  if(rem) rem.textContent=money(remain);
+  if(btn) btn.textContent='Save Sale \u00b7 Paid '+money(n)+' + Credit '+money(remain);
+}
+function qcPartSave(){
+  var payable=qcPayableNow(), raw=String(qcSale.partPaidInput||'').trim();
+  if(raw===''){ toast('Paid AED likho \u2014 maslan 20, baaki Credit reh jayega');
+    var inp=document.getElementById('qc-part-paid'); if(inp) inp.focus(); return; }
+  var n=Math.round(parseFloat(raw)*100)/100;
+  if(isNaN(n)||n<0){ toast('Paid AED sahi likho'); return; }
+  if(n>payable+0.005){ toast('Paid zyada hai \u2014 is bill par max '+money(payable)+' hai'); return; }
+  qcSale.partPaid=n;
+  qcSale.mode=n>0?'Cash':'Credit';
+  qcSale.dueTouched=true; qcSale.collectDue=false; /* old due alag, is bill ka part hi */
+  qcConfirmSale();
 }
 function qcConfirmSale(){
   var st=qcSale, cust=custById(st.id); if(!cust){ closeSheet(); return; }
@@ -18760,15 +18836,18 @@ function qcConfirmSale(){
   var isFoc=st.mode==='FOC';
   if(isFoc) billTotal=0;
   var advUsed=(!isFoc&&st.mode!=='Coupon')?advanceUsedFor(cust,billTotal):0;
-  var paid=st.mode==='Cash'?Math.max(0,billTotal-advUsed):0,
+  var isPart=st.partPaid!=null&&(st.mode==='Cash'||st.mode==='Credit');
+  var paid=isPart?Math.min(st.partPaid,Math.max(0,billTotal-advUsed))
+    :(st.mode==='Cash'?Math.max(0,billTotal-advUsed):0),
     couponUsed=st.mode==='Coupon'?qty:0;
-  var due=st.mode==='Credit'?Math.max(0,billTotal-advUsed):0;
+  var due=isPart?Math.max(0,Math.round((billTotal-advUsed-paid)*100)/100)
+    :(st.mode==='Credit'?Math.max(0,billTotal-advUsed):0);
   var oldDue=(!isFoc&&st.mode!=='Credit'&&(!st.dueTouched||st.collectDue))?dueOf(cust):0;
   S.counters.invoice++;
   var sale={id:uid(),no:S.counters.invoice,date:date,customerId:cust.id,qty:qty,emptyReturned:empty,
     rate:t.rate,amount:isFoc?0:t.amount,vat:isFoc?0:t.vat,roundOff:0,total:billTotal,payMode:st.mode,
     paid:paid,couponUsed:couponUsed,balanceDue:due,advanceUsed:advUsed,cashAdded:paid,
-    notes:isFoc?'FOC · Free of Charge':'',createdBy:currentUser().email,
+    notes:isFoc?'FOC · Free of Charge':(isPart&&due>0&&paid>0?'Part paid':'') ,createdBy:currentUser().email,
     salesman:'',productName:'Water Bottle',orderId:'',createdAt:new Date().toISOString(),gps:null};
   S.sales.push(sale);
   cust.bottlesHeld=(cust.bottlesHeld||0)+qty-empty;
@@ -18784,6 +18863,7 @@ function qcConfirmSale(){
   save(); closeSheet(); render();
   getGps(function(gps){ if(gps){ sale.gps=gps; save(); } });
   doneToast('Bill #'+sale.no+' saved \u00b7 '+cust.name+
+    (due>0?' \u00b7 Credit '+money(due)+' reh gaya':'')+
     (advUsed>0?' \u00b7 Advance used '+money(advUsed)+' \u00b7 '+advanceLeftText(advanceOf(cust)):'')+
     (dueTaken?' \u00b7 old due '+money(dueTaken)+' taken':''),
     "undoSale('"+sale.id+"')",cust.id,
@@ -21489,7 +21569,7 @@ function customerDetail(id){
   S.sales.filter(function(s){return s.customerId===id;}).forEach(function(s){events.push({date:s.date,saleId:s.id,del:"deleteRecord('sale','"+s.id+"')",text:'Sale Bill #'+s.no+' · '+s.qty+' full, '+s.emptyReturned+' empty · '+s.payMode+((s.advanceUsed||0)>0?' · Advance used '+money(s.advanceUsed):'')+((s.advanceReceived||0)>0?' · Advance received '+money(s.advanceReceived):''),amount:s.total,due:s.balanceDue});});
   S.collections.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteRecord('collection','"+x.id+"')",text:'Money Taken · '+x.mode+((x.advanceReceived||0)>0?' · Advance received '+money(x.advanceReceived):''),amount:-x.amount});});
   S.couponSales.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteCouponEntry('"+x.id+"')",text:'Coupons sold · '+x.paidQty+' paid'+(x.freeQty?' + '+x.freeQty+' free':'')+' @ '+rateMoney(x.rate)+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total});});
-  (S.smallSales||[]).filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteSmallBottle('sale','"+x.id+"')",text:(x.productName||'Small Bottle')+' sale · '+x.qty+' × '+rateMoney(x.rate)+' · '+(x.payMode||'Cash')+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total,due:x.payMode==='Credit'?Math.max(0,(x.total||0)-(x.advanceUsed||0)):0});});
+  (S.smallSales||[]).filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteSmallBottle('sale','"+x.id+"')",text:(x.productName||'Small Bottle')+' sale · '+x.qty+' × '+rateMoney(x.rate)+' · '+(x.payMode||'Cash')+((x.advanceUsed||0)>0?' · Advance used '+money(x.advanceUsed):''),amount:x.total,due:smbSaleCredit(x)});});
   S.bottleTx.filter(function(x){return x.customerId===id;}).forEach(function(x){events.push({date:x.date,del:"deleteRecord('bottleTx','"+x.id+"')",text:'Bottle '+(x.type==='issue'?'issued':'returned')+' · '+x.qty,amount:0});});
   S.dispensers.filter(function(x){return x.customerId===id;}).forEach(function(x){
     events.push({date:x.issueDate,del:"deleteRecord('dispenser','"+x.id+"')",text:'Dispenser issued · '+x.type+(x.brand?' · '+x.brand:'')+(x.serial?' · '+x.serial:'')+' ('+x.status+')',amount:0});
@@ -23181,11 +23261,12 @@ function customerCreditEntries(c){
         "editCouponEntry('"+x.id+"')","couponPdf('"+x.id+"','download')");
     });
   (S.smallSales||[]).filter(function(x){
-      return x.customerId===c.id&&x.payMode==='Credit'&&((x.total||0)-(x.advanceUsed||0))>0.005; })
+      return x.customerId===c.id&&smbSaleCredit(x)>0.005; })
     .forEach(function(x){
       add(x.date,x.createdAt,c.name+' \u00b7 Credit \u00b7 '+(x.productName||'Small Bottle'),
-        fmtDate(x.date)+' \u00b7 '+x.qty+' \u00d7 '+rateMoney(x.rate)+' \u00b7 Bill '+money(x.total),
-        '+ '+money(Math.max(0,(x.total||0)-(x.advanceUsed||0))),'credit',
+        fmtDate(x.date)+' \u00b7 '+x.qty+' cartons/qty \u00d7 '+rateMoney(x.rate)+' \u00b7 Bill '+money(x.total)+
+        ' \u00b7 Paid '+money(smbSalePaid(x)),
+        '+ '+money(smbSaleCredit(x)),'credit',
         "deleteSmallBottle('sale','"+x.id+"')",
         "editSmallBottle('sale','"+x.id+"')","customerCreditEntriesPdf('"+c.id+"','download')");
     });
@@ -23222,7 +23303,7 @@ function customerCreditEntries(c){
   (S.couponSales||[]).forEach(function(x){
     if(x.customerId===c.id&&x.payMode==='Credit') lots+=Math.max(0,(x.total||0)-(x.advanceUsed||0)); });
   (S.smallSales||[]).forEach(function(x){
-    if(x.customerId===c.id&&x.payMode==='Credit') lots+=Math.max(0,(x.total||0)-(x.advanceUsed||0)); });
+    if(x.customerId===c.id) lots+=smbSaleCredit(x); });
   (S.charges||[]).forEach(function(x){ if(x.customerId===c.id) lots+=x.amount||0; });
   (S.dispenserServices||[]).forEach(function(x){ if(x.customerId===c.id) lots+=x.charges||0; });
   (S.collections||[]).forEach(function(x){ if(x.customerId===c.id) payments+=x.amount||0; });
@@ -23584,8 +23665,8 @@ function creditRangeStats(from,to,label){
         lots.push({date:x.date||'',amount:net,kind:'coupon'});
     });
     (S.smallSales||[]).forEach(function(x){
-      var net=(x.total||0)-(x.advanceUsed||0);
-      if(x.customerId===c.id&&x.payMode==='Credit'&&net>0.005)
+      var net=smbSaleCredit(x);
+      if(x.customerId===c.id&&net>0.005)
         lots.push({date:x.date||'',amount:net,kind:'small'});
     });
     (S.charges||[]).forEach(function(x){
@@ -24130,6 +24211,22 @@ function smbProduct(id){
 }
 function setSmbFilter(id){ smbFilter=id; render(); }
 function smbSelId(){ return smbFilter==='all'?undefined:smbFilter; }
+/* 26dec-partpay-smallcust: small sale paid/credit hisse.
+   Nayi entry: paid = cash diya, balanceDue = credit baaki
+   (advance used ke baad). Purani entry: Cash = pura paid,
+   Credit = pura credit (advance used minus). */
+function smbSalePaid(x){
+  if(x.paid!=null) return Math.min(Math.max(0,num(x.paid)),Math.max(0,num(x.total)));
+  return x.payMode==='Credit'?0:Math.max(0,Math.round((num(x.total)-num(x.advanceUsed))*100)/100);
+}
+function smbSaleCredit(x){
+  if(x.balanceDue!=null) return Math.max(0,num(x.balanceDue));
+  return x.payMode==='Credit'?Math.max(0,Math.round((num(x.total)-num(x.advanceUsed))*100)/100):0;
+}
+function smbCustName(x){
+  var c=x.customerId?custById(x.customerId):null;
+  return c?c.name:((x.name||'').trim()||'Walk-in Customer');
+}
 function smallBottleStats(from,to,productId){
   var r=(from!==undefined)?{from:from,to:to}:dateRange();
   function match(x){ return productId===undefined||(x.productId||'')===productId; }
@@ -24140,6 +24237,8 @@ function smallBottleStats(from,to,productId){
   var purAmt=sumBy(pur,function(x){return x.total||0;});
   var soldQty=sumBy(sal,function(x){return x.qty||0;});
   var soldAmt=sumBy(sal,function(x){return x.total||0;});
+  var soldPaid=sumBy(sal,smbSalePaid);
+  var soldCredit=sumBy(sal,smbSaleCredit);
   var allPurQty=sumBy(allPur,function(x){return x.qty||0;});
   var allPurAmt=sumBy(allPur,function(x){return x.total||0;});
   var allSoldQty=sumBy(allSal,function(x){return x.qty||0;});
@@ -24147,7 +24246,7 @@ function smallBottleStats(from,to,productId){
   var soldCost=Math.round(soldQty*avgCost*100)/100;
   var stock=allPurQty-allSoldQty;
   return {range:r,purchases:pur,sales:sal,
-    purQty:purQty,purAmt:purAmt,soldQty:soldQty,soldAmt:soldAmt,
+    purQty:purQty,purAmt:purAmt,soldQty:soldQty,soldAmt:soldAmt,soldPaid:soldPaid,soldCredit:soldCredit,
     avgCost:avgCost,soldCost:soldCost,
     profit:Math.round((soldAmt-soldCost)*100)/100,
     stock:stock,stockValue:Math.round(stock*avgCost*100)/100,
@@ -24227,7 +24326,34 @@ function smallBottlesHtml(){
       '</small></span><span class="sup-chev">›</span></button>' +
     '</div>' +
     dateFilterBar() +
-    '<details class="sup-more"><summary>More · Account · Entries · PDF · Products</summary>' +
+    '<div class="section-title">Customer Entries \u00b7 '+esc(r.label)+(entries.length?' \u00b7 '+entries.length:'')+'</div>' +
+    '<div class="smb-sum">Sold '+st.soldQty+' cartons/qty \u00b7 Amount '+money(st.soldAmt)+
+      ' \u00b7 <span style="color:#14632B">Paid '+money(st.soldPaid)+'</span>'+
+      ' \u00b7 <span style="color:#C62828">Credit '+money(st.soldCredit)+'</span></div>' +
+    (entries.length?entries.map(function(e){
+      var x=e.x, isPur=e.kind==='purchase';
+      var prodName=x.productName||(x.productId?(smbProduct(x.productId)||{}).name:'')||'Small Bottle';
+      var who=isPur?((x.name||'').trim()||'Supplier'):smbCustName(x);
+      return '<div class="smb-entry smbw-entry"><span class="ei '+(isPur?'buy':'sell')+'" aria-hidden="true">' +
+        icon(isPur?'load':'cart')+'</span>' +
+        '<span class="et"><span class="t">'+esc(who)+'</span>' +
+        '<span class="s">'+fmtDate(x.date)+' \u00b7 '+(isPur?'Purchase':'Sale')+' \u00b7 '+esc(prodName)+
+        ' \u00b7 '+x.qty+' cartons/qty \u00d7 '+rateMoney(x.rate)+
+        (x.note?' \u00b7 '+esc(x.note):'')+'</span>' +
+        (isPur?'<span class="smb-custline">Amount '+money(x.total)+'</span>'
+          :'<span class="smb-custline">Amount '+money(x.total)+
+           ' \u00b7 <span class="pd">Paid '+money(smbSalePaid(x))+'</span>'+
+           (num(x.advanceUsed)>0.005?' \u00b7 Advance used '+money(x.advanceUsed):'')+
+           ' \u00b7 <span class="cr">Credit '+money(smbSaleCredit(x))+'</span></span>') +
+        '</span>' +
+        '<span class="ea"><span class="a '+(isPur?'buy':'sell')+'">'+(isPur?'\u2212 ':'+ ')+money(x.total)+'</span>' +
+        '<span class="acts"><button type="button" class="coll-xs-edit" onclick="editSmallBottle(\''+e.kind+'\',\''+x.id+'\')" aria-label="Edit small bottle entry for '+esc(who)+'">\u270e Edit</button>' +
+        '<button type="button" class="coll-xs-edit" onclick="deleteSmallBottle(\''+e.kind+'\',\''+x.id+'\')" aria-label="Delete small bottle entry for '+esc(who)+'">Delete</button></span></span></div>';
+    }).join('')
+    : '<div class="smb-empty"><span class="ei" aria-hidden="true">'+icon('bottle')+'</span>' +
+      '<div class="big">No entry yet'+(sel?' \u00b7 '+esc(sel.name):'')+'</div>' +
+      '</div>') +
+    '<details class="sup-more"><summary>More · Account · PDF · Products</summary>' +
     '<div class="smb-premium smbw-premium">' +
     '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('bottle')+'</span>' +
       '<span class="p-tx"><span class="p-t">'+esc(title)+'</span>' +
@@ -24248,24 +24374,6 @@ function smallBottlesHtml(){
       icon('edit')+' Edit Product · '+esc(sel.name)+' (name / price)</button>':'') +
     '<button type="button" class="btn ghost small smb-edit" onclick="smallProductForm()">' +
       icon('plus')+' Add Product (name · buy · sell price)</button>' +
-    '<div class="section-title">Entries · '+esc(r.label)+(entries.length?' · '+entries.length:'')+'</div>' +
-    (entries.length?entries.map(function(e){
-      var x=e.x, isPur=e.kind==='purchase';
-      var prodName=x.productName||(x.productId?(smbProduct(x.productId)||{}).name:'')||'';
-      return '<div class="smb-entry smbw-entry"><span class="ei '+(isPur?'buy':'sell')+'" aria-hidden="true">' +
-        icon(isPur?'load':'cart')+'</span>' +
-        '<span class="et"><span class="t">'+(isPur?'Purchase':'Sale')+' · '+x.qty+' bottles' +
-        (prodName&&smbFilter==='all'?' · '+esc(prodName):'')+'</span>' +
-        '<span class="s">'+fmtDate(x.date)+' · '+x.qty+' × '+rateMoney(x.rate)+
-        (x.name?' · '+esc(x.name):'')+
-        (!isPur&&x.payMode?' · '+(x.payMode==='Credit'?'<b style="color:var(--red)">Credit</b>':'Cash'):'')+
-        (x.note?' · '+esc(x.note):'')+'</span></span>' +
-        '<span class="ea"><span class="a '+(isPur?'buy':'sell')+'">'+(isPur?'− ':'+ ')+money(x.total)+'</span>' +
-        '<button type="button" class="coll-xs-edit" onclick="editSmallBottle(\''+e.kind+'\',\''+x.id+'\')" aria-label="Edit small bottle entry">\u270e Edit</button></span></div>';
-    }).join('')
-    : '<div class="smb-empty"><span class="ei" aria-hidden="true">'+icon('bottle')+'</span>' +
-      '<div class="big">No entry yet'+(sel?' · '+esc(sel.name):'')+'</div>' +
-      '</div>') +
     '</details>';
 }
 /* Add own product — easy: name, purchase price, sale price only.
@@ -24356,9 +24464,16 @@ function smbPickCustomer(){
   if(form){
     var d=formData(form);
     smbDraft={qty:d.qty||'',rate:d.rate||'',productId:d.productId||'',
-      payMode:d.payMode||'Cash',name:d.name||'',date:d.date||'',note:d.note||''};
+      payMode:d.payMode||'Cash',paid:d.paid||'',name:d.name||'',date:d.date||'',note:d.note||''};
   }
   customerPicker('small-sale');
+}
+function smbWalkIn(){
+  var form=document.getElementById('smb-form');
+  if(form){ var d=formData(form);
+    smbDraft={qty:d.qty||'',rate:d.rate||'',productId:d.productId||'',
+      payMode:'Cash',paid:d.paid||'',name:'',date:d.date||'',note:d.note||''}; }
+  smallBottleForm('sale','');
 }
 function smallBottleForm(kind,customerId){
   var isPur=kind==='purchase';
@@ -24392,13 +24507,15 @@ function smallBottleForm(kind,customerId){
       (cust
         ? '<div class="cp-cust"><div style="min-width:0"><div class="nm">'+esc(cust.name)+'</div>' +
           '<div class="sb">'+(cust.area?esc(cust.area)+' \u00b7 ':'')+esc(balanceText(cust))+'</div></div>' +
-          '<button type="button" class="btn ghost chg" onclick="smbPickCustomer()">Change</button></div>'
+          '<button type="button" class="btn ghost chg" onclick="smbPickCustomer()">Change</button>' +
+          '<button type="button" class="btn ghost chg" onclick="smbWalkIn()">Walk-in</button></div>'
         : '<div class="field"><label>Customer</label>' +
           '<button type="button" class="picker-btn" onclick="smbPickCustomer()" ' +
           'aria-label="Pick customer from all customers list">' +
           '<span style="min-width:0"><span class="pb-name" style="display:block">Pick Customer</span>' +
           '</span>' +
-          '<span class="pb-right">\u203a</span></button></div>')) +
+          '<span class="pb-right">\u203a</span></button>' +
+          '<div class="small muted" style="margin-top:4px">No customer = Walk-in Customer (Cash only)</div></div>')) +
     (prods.length?'<div class="field"><label>Product</label><div class="smb-pick">' +
       prods.map(function(pr){ return pickBtn(pr.id,pr.name,isPur?pr.costPrice:pr.price,pr.id===selId); }).join('') +
       pickBtn('','Small Bottle',
@@ -24406,7 +24523,7 @@ function smallBottleForm(kind,customerId){
         selId==='') +
       '</div></div>':'') +
     '<div class="big-input">' +
-    field('Quantity (bottles) *','<input name="qty" id="smb-qty" type="number" inputmode="numeric" step="1" min="0" value="'+esc(draft?draft.qty:(last.qty||''))+'" placeholder="e.g. 100" required />') +
+    field('Quantity (cartons / bottles) *','<input name="qty" id="smb-qty" type="number" inputmode="numeric" step="1" min="0" value="'+esc(draft?draft.qty:(last.qty||''))+'" placeholder="e.g. 100" required />') +
     '</div>' +
     '<div class="smb-qty-quick" aria-label="Quick quantity">' +
       [10,20,50,100].map(function(n){
@@ -24419,10 +24536,12 @@ function smallBottleForm(kind,customerId){
       '<button type="button" class="'+(payMode==='Cash'?'active':'')+'" aria-pressed="'+(payMode==='Cash')+'" onclick="smbSetPay(this,\'Cash\')">Cash</button>' +
       '<button type="button" class="'+(payMode==='Credit'?'active':'')+'" aria-pressed="'+(payMode==='Credit')+'" onclick="smbSetPay(this,\'Credit\')">Credit</button>' +
       '</div>')) +
-    '<div class="calc-box" id="smb-total"></div>' +
-    '<details class="sup-more"><summary>More ('+(cust?'date, note':'name, date, note')+')</summary>' +
-    (cust?'':field(isPur?'Supplier name':'Customer name','<input name="name" value="'+esc(draft?draft.name:(isPur?(last.name||''):(last.customerId?'':(last.name||''))))+'" placeholder="Optional" />')) +
+    (isPur?'':field('Paid AED (khali = '+(payMode==='Credit'?'0':'full Cash')+')',
+      '<input name="paid" id="smb-paid" type="number" inputmode="decimal" step="0.01" min="0" value="'+esc(draft?draft.paid:'')+'" placeholder="e.g. 20" />')) +
     field('Date','<input name="date" type="date" value="'+esc(draft&&draft.date?draft.date:todayStr())+'" />') +
+    '<div class="calc-box" id="smb-total"></div>' +
+    '<details class="sup-more"><summary>More ('+(cust?'note':'name, note')+')</summary>' +
+    (cust?'':field(isPur?'Supplier name':'Customer name (Walk-in)','<input name="name" value="'+esc(draft?draft.name:(isPur?(last.name||''):(last.customerId?'':(last.name||''))))+'" placeholder="Optional" />')) +
     field('Note','<input name="note" value="'+esc(draft?draft.note:'')+'" placeholder="Optional" />') +
     '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
@@ -24438,9 +24557,13 @@ function smallBottleForm(kind,customerId){
     var part=Math.max(0,Math.round((total-advUsed)*100)/100);
     var payText='';
     if(!isPur){
-      if(mode==='Credit'&&!cust) payText=' · Pick a customer for Credit';
-      else if(mode==='Credit') payText=' · Added to Due ('+cust.name+'): '+money(part);
-      else payText=' · Cash to Take: '+money(part);
+      var paidEl=document.getElementById('smb-paid');
+      var paidRaw=paidEl?paidEl.value.trim():'';
+      var paidAmt=paidRaw===''? (mode==='Credit'?0:part) : Math.round(num(paidRaw)*100)/100;
+      var creditAmt=Math.max(0,Math.round((part-paidAmt)*100)/100);
+      if(paidAmt>part+0.005) payText=' · Paid zyada hai, max '+money(part);
+      else if(creditAmt>0.005&&!cust) payText=' · Paid '+money(paidAmt)+' · Credit '+money(creditAmt)+' ke liye customer pick karo';
+      else payText=' · Paid '+money(paidAmt)+' · Credit '+money(creditAmt);
       if(advUsed>0.005) payText+=' · Advance used '+money(advUsed);
     }
     document.getElementById('smb-total').textContent=
@@ -24450,6 +24573,8 @@ function smallBottleForm(kind,customerId){
   qtyEl.addEventListener('input',refresh); rateEl.addEventListener('input',refresh);
   var payModeEl=document.getElementById('smb-paymode');
   if(payModeEl) payModeEl.addEventListener('change',refresh);
+  var paidInputEl=document.getElementById('smb-paid');
+  if(paidInputEl) paidInputEl.addEventListener('input',refresh);
   refresh();
   document.getElementById('smb-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
@@ -24457,27 +24582,35 @@ function smallBottleForm(kind,customerId){
     if(qty<=0){ toast('Enter quantity'); return; }
     if(rate<=0){ toast('Enter price per bottle'); return; }
     var mode=isPur?'':(d.payMode==='Credit'?'Credit':'Cash');
-    if(mode==='Credit'&&!cust){
-      toast('Pick a customer first for Credit');
-      smbPickCustomer(); return;
-    }
     var saveBtn=document.getElementById('smb-save-btn');
     if(saveBtn&&saveBtn.disabled) return; /* double tap = double entry nahi */
     if(saveBtn) saveBtn.disabled=true;
     var total=Math.round(qty*rate*100)/100;
-    var advUsed=cust?advanceUsedFor(cust,total):0;
+    var advUsed=(!isPur&&cust)?advanceUsedFor(cust,total):0;
     var part=Math.max(0,Math.round((total-advUsed)*100)/100);
+    var paidAmt=isPur?0:((d.paid||'').trim()===''? (mode==='Credit'?0:part)
+      : Math.round(num(d.paid)*100)/100);
+    if(!isPur&&(paidAmt<0||paidAmt>part+0.005)){
+      toast('Paid zyada hai \u2014 is bill par max '+money(part)+' hai');
+      if(saveBtn) saveBtn.disabled=false; return;
+    }
+    var creditAmt=isPur?0:Math.max(0,Math.round((part-paidAmt)*100)/100);
+    if(!isPur&&creditAmt>0.005&&!cust){
+      toast('Credit ke liye customer pick karo');
+      if(saveBtn) saveBtn.disabled=false; smbPickCustomer(); return;
+    }
+    if(!isPur) mode=creditAmt>0.005?(paidAmt>0?'Cash':'Credit'):'Cash';
     var rec={id:uid(),date:d.date||todayStr(),qty:qty,rate:rate,
       productId:d.productId||'',productName:d.productName||'Small Bottle',
       total:total,name:cust?cust.name:(d.name||'').trim(),note:d.note||'',
       customerId:cust?cust.id:'',payMode:mode,advanceUsed:advUsed,
-      cashAdded:mode==='Cash'?part:0,
+      paid:isPur?0:paidAmt,balanceDue:creditAmt,
+      cashAdded:isPur?0:paidAmt,
       createdBy:currentUser().email,createdAt:new Date().toISOString()};
     if(isPur){ if(!Array.isArray(S.smallPurchases)) S.smallPurchases=[]; S.smallPurchases.push(rec); }
     else{ if(!Array.isArray(S.smallSales)) S.smallSales=[]; S.smallSales.push(rec); }
-    if(cust){
-      if(mode==='Credit') cust.balance=(cust.balance||0)+total;
-      else applyAdvanceUsed(cust,advUsed);
+    if(cust&&!isPur){
+      cust.balance=(cust.balance||0)+creditAmt+advUsed;
       snapBalance(cust);
     }
     logAudit('Created','Small Bottle '+(isPur?'Purchase':'Sale'),
@@ -24486,10 +24619,10 @@ function smallBottleForm(kind,customerId){
       (advUsed>0.005?' · Advance used '+money(advUsed):''));
     smbFilter=rec.productId||'all';
     save(); closeSheet(); go('smallBottles');
-    toast(mode==='Credit'
-      ? 'Sale saved · '+money(part)+' added to '+cust.name+' due · Due now '+money(dueOf(cust))
+    toast(!isPur&&creditAmt>0.005
+      ? 'Sale saved · '+(cust?cust.name+' · ':'')+'Paid '+money(paidAmt)+' · Credit '+money(creditAmt)+' reh gaya'
       : rec.productName+' '+(isPur?'purchase':'sale')+' saved'+
-        (cust?' · '+cust.name+' · Cash '+money(part):'')+' · Stock '+
+        (!isPur?' · '+smbCustName(rec)+' · Paid '+money(paidAmt):'')+' · Stock '+
         smallBottleStats(null,null,rec.productId).stock+' bottles');
   });
 }
@@ -24498,12 +24631,11 @@ function deleteSmallBottle(kind,id){
     .find(function(x){return x.id===id;});
   var cust=rec&&rec.customerId?custById(rec.customerId):null;
   var detail='Stock and profit will adjust back.';
-  if(rec&&kind==='sale'&&cust){
-    var net=Math.max(0,Math.round(((rec.total||0)-(rec.advanceUsed||0))*100)/100);
-    detail=rec.qty+' × '+rateMoney(rec.rate)+' = '+money(rec.total)+' · '+cust.name+' · '+(rec.payMode||'Cash')+'. '+
-      (rec.payMode==='Credit'
-        ? money(net)+' due will be removed from '+cust.name+'.'
-        : ((rec.advanceUsed||0)>0.005?'Advance '+money(rec.advanceUsed)+' will go back to '+cust.name+'.':''));
+  if(rec&&kind==='sale'){
+    detail=fmtDate(rec.date)+' · '+smbCustName(rec)+' · '+rec.qty+' cartons/qty × '+rateMoney(rec.rate)+
+      ' = '+money(rec.total)+' · Paid '+money(smbSalePaid(rec))+' · Credit '+money(smbSaleCredit(rec))+'. '+
+      (cust&&smbSaleCredit(rec)>0.005?money(smbSaleCredit(rec))+' due will be removed from '+cust.name+'. ':'')+
+      (cust&&(rec.advanceUsed||0)>0.005?'Advance '+money(rec.advanceUsed)+' will go back to '+cust.name+'.':'');
   }
   confirmAction('Delete this small bottle '+(kind==='purchase'?'purchase':'sale')+'?',
     detail,'Confirm Delete',function(){
@@ -24512,8 +24644,7 @@ function deleteSmallBottle(kind,id){
     if(r&&kind==='sale'&&r.customerId){
       var c=custById(r.customerId);
       if(c){
-        if(r.payMode==='Credit') c.balance=(c.balance||0)-(r.total||0);
-        else if(r.advanceUsed) c.balance=(c.balance||0)-r.advanceUsed;
+        c.balance=(c.balance||0)-smbSaleCredit(r)-num(r.advanceUsed);
         snapBalance(c);
       }
     }
@@ -24529,7 +24660,9 @@ function deleteSmallBottle(kind,id){
 function smallBottleRows(st){
   return [
     ['Purchased ('+st.purQty+' bottles)',money(st.purAmt)],
-    ['Sold ('+st.soldQty+' bottles)',money(st.soldAmt)],
+    ['Sold ('+st.soldQty+' cartons/qty)',money(st.soldAmt)],
+    ['Paid (received)',money(st.soldPaid||0)],
+    ['Credit (remaining)',money(st.soldCredit||0)],
     ['- Cost of Sold ('+st.soldQty+' x avg '+money(st.avgCost)+')','- '+money(st.soldCost)],
     ['Profit',money(st.profit)],
     ['Stock Left',st.stock+' bottles ('+money(st.stockValue)+')']];
@@ -24547,10 +24680,12 @@ function smallBottlesPdf(mode){
   var entries=st.purchases.map(function(x){return {kind:'Purchase',x:x};})
     .concat(st.sales.map(function(x){return {kind:'Sale',x:x};}))
     .sort(function(a,b){ return a.x.date<b.x.date?-1:a.x.date>b.x.date?1:0; });
-  genericPdf((sel?sel.name:'Small Bottle Account')+' - '+r.label,['Date','Type','Name','Qty','Rate','Amount'],
-    [1.1,1,1.8,0.7,0.9,1.1],['left','left','left','right','right','right'],
+  genericPdf((sel?sel.name:'Small Bottle Account')+' - '+r.label,['Date','Customer','Product','Cartons/Qty','Amount','Paid','Credit'],
+    [1,1.7,1.4,0.9,0.9,0.9,0.9],['left','left','left','right','right','right','right'],
     entries.map(function(e){ var x=e.x;
-      return [fmtDate(x.date),e.kind,(x.productName?x.productName+(x.name?' · '+x.name:''):(x.name||'-'))+(e.kind==='Sale'&&x.payMode?' ('+x.payMode+')':''),x.qty,rateMoney(x.rate),money(x.total)]; }),
+      return [fmtDate(x.date),e.kind==='Sale'?smbCustName(x):((x.name||'').trim()||'Supplier'),
+        (x.productName||'Small Bottle')+' ('+e.kind+')',x.qty,money(x.total),
+        e.kind==='Sale'?money(smbSalePaid(x)):'-',e.kind==='Sale'?money(smbSaleCredit(x)):'-']; }),
     smallBottleRows(st),
     'NahrAlFirdous-SmallBottles-'+todayStr()+'.pdf',mode,
     [['Period',r.label],['Entries',String(entries.length)]]);
@@ -29334,6 +29469,7 @@ function editSmallBottle(kind,id){
     field('Date','<input name="date" type="date" value="'+esc(x.date||todayStr())+'" />') +
     (isPur?'':field('Payment','<select name="payMode">'+eeOpts(['Cash','Credit'],x.payMode||'Cash')+'</select>')) +
     '</div>' +
+    (isPur?'':field('Paid AED','<input name="paid" type="number" inputmode="decimal" step="0.01" min="0" value="'+smbSalePaid(x)+'" />')) +
     field('Note','<input name="note" value="'+esc(x.note||'')+'" placeholder="Optional" />') +
     eeSaveCancel() +
     eeActions("eeSmallPdf('"+kind+"','"+x.id+"')",
@@ -29345,25 +29481,33 @@ function editSmallBottle(kind,id){
     if(qty<=0||rate<=0){ toast('Enter quantity and rate'); return; }
     var total=Math.round(qty*rate*100)/100;
     var oldCust=x.customerId?custById(x.customerId):null;
-    /* purana balance effect wapas */
-    if(!isPur&&oldCust){
-      if(x.payMode==='Credit') oldCust.balance=(oldCust.balance||0)-(x.total||0);
-      else if(x.advanceUsed) oldCust.balance=(oldCust.balance||0)-x.advanceUsed;
-      snapBalance(oldCust);
-    }
     var newCust=!isPur&&d.customerId?custById(d.customerId):null;
     var mode=isPur?'':(d.payMode==='Credit'?'Credit':'Cash');
-    if(mode==='Credit'&&!newCust){ toast('Pick a customer for Credit'); return; }
-    var advUsed=newCust?advanceUsedFor(newCust,total):0;
+    /* advance preview: purani entry wapas honay ke baad wala balance */
+    var balBefore=newCust?(newCust===oldCust
+      ? num(newCust.balance)-smbSaleCredit(x)-num(x.advanceUsed) : num(newCust.balance)):0;
+    var advUsed=newCust?Math.round(Math.min(Math.max(0,-balBefore),total)*100)/100:0;
     var part=Math.max(0,Math.round((total-advUsed)*100)/100);
+    var paidAmt=isPur?0:Math.round(num(d.paid)*100)/100;
+    if(!isPur&&(paidAmt<0||paidAmt>part+0.005)){
+      toast('Paid zyada hai \u2014 max '+money(part)+' hai'); return; }
+    var creditAmt=isPur?0:Math.max(0,Math.round((part-paidAmt)*100)/100);
+    if(!isPur&&creditAmt>0.005&&!newCust){
+      toast('Credit ke liye customer pick karo'); return; }
+    if(!isPur) mode=creditAmt>0.005?(paidAmt>0?'Cash':'Credit'):'Cash';
+    /* purana balance effect wapas (validate ke baad) */
+    if(!isPur&&oldCust){
+      oldCust.balance=(oldCust.balance||0)-smbSaleCredit(x)-num(x.advanceUsed);
+      snapBalance(oldCust);
+    }
     x.qty=qty; x.rate=rate; x.total=total; x.date=d.date||x.date; x.note=d.note||'';
     if(isPur){ x.name=(d.name||'').trim(); }
     else{
       x.customerId=newCust?newCust.id:''; x.name=newCust?newCust.name:(x.name||'');
-      x.payMode=mode; x.advanceUsed=advUsed; x.cashAdded=mode==='Cash'?part:0;
+      x.payMode=mode; x.advanceUsed=advUsed; x.paid=paidAmt;
+      x.balanceDue=creditAmt; x.cashAdded=paidAmt;
       if(newCust){
-        if(mode==='Credit') newCust.balance=(newCust.balance||0)+total;
-        else applyAdvanceUsed(newCust,advUsed);
+        newCust.balance=(newCust.balance||0)+creditAmt+advUsed;
         snapBalance(newCust);
       }
     }
@@ -29378,7 +29522,10 @@ function eeSmallPdf(kind,id){
   eePdf('Small Bottle '+(kind==='purchase'?'Purchase':'Sale')+' Receipt',
     [[(x.productName||'Small Bottle')+' · '+x.qty+' x '+rateMoney(x.rate),money(x.total)]],
     'Total',money(x.total),'NahrAlFirdous-SmallBottle-'+x.date+'.pdf',
-    [['Date',fmtDate(x.date)],['Name',x.name||'-'],['Payment',x.payMode||'-']]);
+    [['Date',fmtDate(x.date)],['Customer',kind==='sale'?smbCustName(x):(x.name||'-')],
+     ['Cartons/Qty',String(x.qty||0)],['Payment',x.payMode||'-'],
+     ['Paid',kind==='sale'?money(smbSalePaid(x)):'-'],
+     ['Credit',kind==='sale'?money(smbSaleCredit(x)):'-']]);
 }
 /* ---- 3 Deposit ---- */
 function editDeposit(id){
