@@ -11272,6 +11272,16 @@ html[data-theme="dark"] .vb-reshead .d{background:#123B30;color:var(--gold-light
  background:rgba(251,243,223,.16);border-top:2px solid var(--gold-light);border-radius:50%}
 .vb-card.now>*{position:relative;z-index:1}
 .vb-card.now .vb-lbl{color:#FFF3D6}
+button.vb-card{font:inherit;cursor:pointer;width:100%}
+.vb-card.tap .vb-lbl{white-space:normal;line-height:1.15;font-size:11.5px}
+.vb-extra{display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:12px 10px 11px;text-align:center;cursor:pointer;font:inherit;color:#fff;background:linear-gradient(155deg,#12947E,#04504A 82%);border:1.5px solid var(--gold);border-radius:18px;box-shadow:var(--shadow)}
+.vb-extra-title{display:block;font-size:15px;font-weight:900;letter-spacing:.02em}
+.vb-extra .vb-circ{width:64px;height:64px;font-size:24px;margin:8px auto 7px;background:#FFF8E7}
+.vb-extra-sub{display:block;font-size:12.5px;font-weight:800;color:#FFF3D6}
+.vb-flow-row{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--card);border:1.5px solid var(--gold-light);border-radius:14px;padding:10px 12px;margin-bottom:8px;box-shadow:var(--shadow)}
+.vb-flow-row .nm{font-size:14.5px;font-weight:900;color:var(--ink);overflow-wrap:anywhere}
+.vb-flow-row .mt{font-size:12px;font-weight:700;color:var(--muted);margin-top:2px}
+.vb-flow-row .qt{flex:0 0 auto;width:48px;height:48px;border-radius:50%;background:#FFF8E7;border:2.5px solid #0E7A6B;box-shadow:inset 0 0 0 2px #E8C97A;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:900;color:#043D2B}
 
 .vb-hist{margin-top:12px;background:var(--card);border:1.5px solid var(--line);border-radius:18px;box-shadow:var(--shadow);padding:11px 14px}
 .vb-hist .ht{font-size:15px;font-weight:900;color:var(--ink);margin-bottom:6px}
@@ -15032,9 +15042,90 @@ function vehicleRange(){
   var d=vehicleDate||t; vehicleDate=d;
   return {from:d,to:d,label:fmtDateDay(d)};
 }
+
+/* 26dec-extra-empty: customer-wise delivered vs returned for a
+   period. Extra = returned more than delivered (old bottles back,
+   incl. standalone returns); Not Returned = delivered more than
+   returned. Card totals are the gross sums of these lists. */
+function customerBottleFlow(from,to){
+  var map={};
+  function row(id){
+    if(!map[id]) map[id]={customerId:id,delivered:0,returned:0,extra:0,notReturned:0};
+    return map[id];
+  }
+  visibleSales().filter(function(x){return inRange(x.date||'',from,to);})
+    .forEach(function(x){ var a=row(x.customerId);
+      a.delivered+=num(x.qty); a.returned+=num(x.emptyReturned); });
+  (S.bottleTx||[]).filter(function(x){return inRange(x.date||'',from,to);})
+    .forEach(function(x){
+      if(x.type==='return'&&(!x.returnType||x.returnType==='Empty'))
+        row(x.customerId).returned+=num(x.qty);
+      else if(x.type==='issue')
+        row(x.customerId).returned+=num(x.emptiesReceived);
+    });
+  var rows=Object.keys(map).map(function(k){ return map[k]; });
+  rows.forEach(function(a){
+    a.extra=Math.max(0,a.returned-a.delivered);
+    a.notReturned=Math.max(0,a.delivered-a.returned);
+  });
+  function byQty(key){ return function(a,b){
+    if(b[key]!==a[key]) return b[key]-a[key];
+    var an=(custById(a.customerId)||{}).name||'', bn=(custById(b.customerId)||{}).name||'';
+    return an<bn?-1:(an>bn?1:0); }; }
+  var extra=rows.filter(function(a){return a.extra>0;}).sort(byQty('extra'));
+  var notReturned=rows.filter(function(a){return a.notReturned>0;}).sort(byQty('notReturned'));
+  return {rows:rows,extra:extra,notReturned:notReturned,
+    extraTotal:sumBy(extra,function(a){return a.extra;}),
+    notReturnedTotal:sumBy(notReturned,function(a){return a.notReturned;})};
+}
+var vehicleEmptyKind='extra';
+function vehicleEmptyPdf(mode){
+  var r=vehicleRange(), isExtra=vehicleEmptyKind==='extra';
+  var flow=customerBottleFlow(r.from,r.to);
+  var list=isExtra?flow.extra:flow.notReturned;
+  var tot=isExtra?flow.extraTotal:flow.notReturnedTotal;
+  var title=isExtra?'Extra Empty Returned':'Empty Not Returned';
+  deliverPdf({title:title,subtitle:r.label,
+    meta:[['Period',r.label],['Customers',String(list.length)],[title,String(tot)]],
+    head:['Customer','Area','Delivered','Returned',isExtra?'Extra':'Not Returned'],
+    widths:[2.4,1.4,1,1,1.2],align:['left','left','right','right','right'],
+    rows:list.length?list.map(function(x){ var c=custById(x.customerId)||{};
+      return [c.name||'',c.area||'-',x.delivered,x.returned,isExtra?x.extra:x.notReturned]; })
+      :[[isExtra?'No extra empty returned':'No empty pending','','','','']],
+    totals:[['Total '+title,String(tot)]]},
+    'NahrAlFirdous-'+(isExtra?'ExtraEmptyReturned':'EmptyNotReturned')+'-'+r.from+
+    (r.from===r.to?'':'-'+r.to)+'.pdf',mode);
+}
+function showVehicleEmptyList(kind){
+  vehicleEmptyKind=kind;
+  var r=vehicleRange(), isExtra=kind==='extra';
+  var flow=customerBottleFlow(r.from,r.to);
+  var list=isExtra?flow.extra:flow.notReturned;
+  var tot=isExtra?flow.extraTotal:flow.notReturnedTotal;
+  var title=isExtra?'Extra Empty Returned':'Empty Not Returned';
+  openSheet('<h2>'+title+'</h2><div class="sub">'+esc(r.label)+' \u00b7 '+tot+
+    (isExtra?' extra empty returned':' empty not returned')+'</div>' +
+    '<div class="dgrp-sum four"><div class="c"><span class="v">'+tot+'</span><span class="k">'+
+    (isExtra?'Extra':'Not Returned')+'</span></div><div class="c"><span class="v">'+list.length+
+    '</span><span class="k">Customers</span></div><div class="c"><span class="v">'+
+    sumBy(list,function(x){return x.delivered;})+'</span><span class="k">Delivered</span></div>'+
+    '<div class="c"><span class="v">'+sumBy(list,function(x){return x.returned;})+
+    '</span><span class="k">Returned</span></div></div>' +
+    (list.length?list.map(function(x){ var c=custById(x.customerId)||{};
+      return '<div class="vb-flow-row"><span style="min-width:0"><span class="nm">'+
+        esc(c.name||'Customer')+'</span><span class="mt" style="display:block">'+
+        esc(c.area||'-')+' \u00b7 Delivered '+x.delivered+' \u00b7 Returned '+x.returned+
+        '</span></span><span class="qt">'+(isExtra?x.extra:x.notReturned)+'</span></div>'; }).join('')
+      :'<div class="empty"><div class="big">'+
+        (isExtra?'No extra empty returned':'All empty returned')+'</div>'+
+        (isExtra?'No customer returned extra bottles in this period.':'No empty pending in this period.')+'</div>') +
+    '<button class="btn magenta block" onclick="vehicleEmptyPdf(\'download\')">PDF</button>'+
+    '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+}
 function vehicleBottlesHtml(){
   var r=vehicleRange(), single=(r.from===r.to);
   var st=bottleFlowStats(r.from,r.to);
+  var flow=customerBottleFlow(r.from,r.to);
   var newLoad=st.loaded+st.movesNet;
   var lblFull=single?'Full Left':'Opening Full';
   var lblLoad=single?'New Loading':'Total Loading';
@@ -15044,6 +15135,10 @@ function vehicleBottlesHtml(){
   function card(ic,v,lbl,cls){
     return '<div class="vb-card '+(cls||'')+'"><span class="ic">'+home3dIcon(ic,58)+'</span>'+circ(v)+
       '<span class="vb-lbl">'+lbl+'</span></div>'; }
+  function tapCard(ic,v,lbl,kind){
+    return '<button type="button" class="vb-card tap" onclick="showVehicleEmptyList(\''+kind+'\')" '+
+      'aria-label="'+lbl+' '+v+'. Tap to see list"><span class="ic">'+home3dIcon(ic,58)+'</span>'+circ(v)+
+      '<span class="vb-lbl">'+lbl+'</span></button>'; }
   var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From–To']]
     .map(function(c){ return '<button type="button" class="'+(vehiclePeriod.preset===c[0]?'on':'')+
       '" onclick="setVehiclePeriod(\''+c[0]+'\')">'+c[1]+'</button>'; }).join('');
@@ -15073,7 +15168,12 @@ function vehicleBottlesHtml(){
     '<div class="vb-grid2">'+card('bottle',st.sold,lblSold,'sold')+
       '<div class="vb-card now"><span class="ic">'+home3dIcon('gal5',58)+'</span>'+circ(st.remainingFull)+
       '<span class="vb-lbl">Full Left Now</span></div></div>' +
-    '<div class="vb-grid3">'+card('jug',st.emptyInVehicle,'Empty in Vehicle')+card('bottle',st.emptyReturnedTotal,'Empty Returned')+card('jug',Math.max(0,st.sold-st.emptyReturnedTotal),'Empty Not Returned')+'</div>' + vehicleLoadingHistoryHtml(r.from,r.to) +
+    '<div class="vb-grid3">'+card('jug',st.emptyInVehicle,'Empty in Vehicle')+card('bottle',st.emptyReturnedTotal,'Empty Returned')+tapCard('jug',flow.notReturnedTotal,'Empty Not Returned','notReturned')+'</div>' +
+    '<button type="button" class="vb-extra" onclick="showVehicleEmptyList(\'extra\')" '+
+      'aria-label="Extra Empty Returned '+flow.extraTotal+'. Tap to see list">'+
+      '<span class="vb-extra-title">Extra Empty Returned</span>'+circ(flow.extraTotal)+
+      '<span class="vb-extra-sub">Sold '+st.sold+' \u2022 Returned '+st.emptyReturnedTotal+'</span></button>' +
+    vehicleLoadingHistoryHtml(r.from,r.to) +
     pdfButtons("vehicleBottlesPdf(",'Vehicle Bottles PDF') +
     '</div>';
 }
@@ -15111,6 +15211,7 @@ function vehicleLoadingHistoryHtml(from,to){
 function vehicleBottlesPdf(mode){
   var r=vehicleRange(), single=(r.from===r.to);
   var st=bottleFlowStats(r.from,r.to);
+  var flow=customerBottleFlow(r.from,r.to);
   var newLoad=st.loaded+st.movesNet;
   var lblFull=single?'Full Left':'Opening Full';
   var lblLoad=single?'New Loading':'Total Loading';
@@ -15119,14 +15220,14 @@ function vehicleBottlesPdf(mode){
   deliverPdf({title:'Vehicle Bottles',subtitle:r.label,
     meta:[['Period',r.label],[lblFull,String(st.prevFull)],[lblLoad,String(newLoad)],
           ['Total Full',String(st.totalFull)],[lblSold,String(st.sold)],
-          ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Empty Returned',String(st.emptyReturnedTotal)],['Empty Not Returned',String(Math.max(0,st.sold-st.emptyReturnedTotal))]],
+          ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Empty Returned',String(st.emptyReturnedTotal)],['Extra Empty Returned',String(flow.extraTotal)],['Empty Not Returned',String(flow.notReturnedTotal)]],
     head:['Date','Loading','Bottles'],widths:[1.4,2,1],
     align:['left','left','right'],
     rows:pdfRowsOrEmpty(rows.map(function(x){
       return [fmtDate(x.date),x.label,(x.qty>0?'+':'')+x.qty]; }),3,'No Loading'),
     totals:[[lblFull,String(st.prevFull)],[lblLoad,String(newLoad)],
             ['Total Full',String(st.totalFull)],[lblSold,String(st.sold)],
-            ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Empty Returned',String(st.emptyReturnedTotal)],['Empty Not Returned',String(Math.max(0,st.sold-st.emptyReturnedTotal))]]},
+            ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Empty Returned',String(st.emptyReturnedTotal)],['Extra Empty Returned',String(flow.extraTotal)],['Empty Not Returned',String(flow.notReturnedTotal)]]},
     'NahrAlFirdous-VehicleBottles-'+r.from+(single?'':'-'+r.to)+'.pdf',mode);
 }
 /* One day's vehicle load note - for the Route / Delivery screen */
