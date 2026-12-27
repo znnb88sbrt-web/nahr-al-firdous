@@ -3415,7 +3415,9 @@ html[data-theme="dark"] .sup6 .sup9-act.dark{background:linear-gradient(155deg,#
 .mr-search .mr-clear{flex:none;width:48px;min-height:52px;border-radius:16px;border:1px solid var(--line);background:var(--card);color:var(--navy);font-size:18px;font-weight:800;cursor:pointer}
 .mr-chips{margin:2px 0 10px}
 /* 27dec-reports-b: Design 2 option B — dark emerald header strip,
-   2-column, icon on dark, gold value on cream (Jawad pick). */
+   2-column, icon on dark, gold value on cream (Jawad pick).
+   27dec-mr-icons2: Icon Design 2 — flat gold line icons on emerald
+   rounded tile, full icon, lightweight inline SVG (Jawad pick). */
 .mr-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
 .mr-tile{display:flex;flex-direction:column;align-items:stretch;text-align:left;min-width:0;
   background:#FFFDF7;border:1px solid #E7DCC0;border-radius:16px;overflow:hidden;
@@ -3424,11 +3426,11 @@ html[data-theme="dark"] .sup6 .sup9-act.dark{background:linear-gradient(155deg,#
 .mr-tile:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .mr-head{display:flex;align-items:center;gap:8px;min-height:52px;padding:7px 10px;
   background:linear-gradient(150deg,#0E6B45,#043D2B 78%);border-bottom:2px solid var(--gold)}
-.mr-tile .menu3d-tile{width:38px;height:38px;border-radius:11px;flex:none;overflow:visible;
-  background:rgba(255,255,255,.10);box-shadow:inset 0 0 0 1px rgba(232,201,122,.45)}
-.mr-tile .menu3d-tile::before,.mr-tile .menu3d-tile::after{display:none}
-.mr-tile .menu3d-tile img{width:38px!important;height:38px!important;object-fit:contain;display:block}
-.mr-tile .menu3d-tile svg{width:32px;height:32px}
+.mr-ico{width:38px;height:38px;border-radius:11px;flex:none;display:flex;
+  align-items:center;justify-content:center;
+  background:linear-gradient(150deg,#12805A,#065C3F);
+  box-shadow:inset 0 0 0 1px rgba(232,201,122,.65),0 3px 8px rgba(0,0,0,.25)}
+.mr-ico svg{width:30px;height:30px;display:block}
 .mr-tile .t{display:block;font-family:Georgia,'Times New Roman',serif;font-size:14.5px;
   font-weight:700;color:#fff;line-height:1.15;overflow-wrap:anywhere;min-width:0}
 .mr-body{flex:1;display:flex;align-items:flex-end;justify-content:space-between;gap:6px;
@@ -3440,8 +3442,7 @@ html[data-theme="dark"] .mr-tile{background:var(--card);border-color:var(--line)
 html[data-theme="dark"] .mr-tile .v{color:#E8C97A}
 .mr-empty{grid-column:1/-1}
 @media(max-width:360px){.mr-tile .t{font-size:13px}
-  .mr-tile .menu3d-tile{width:34px;height:34px}
-  .mr-tile .menu3d-tile img{width:34px!important;height:34px!important}
+  .mr-ico{width:34px;height:34px}.mr-ico svg{width:27px;height:27px}
   .mr-tile .v{font-size:11.5px}}
 .smb-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-bottom:9px}
 .smb-actions .btn{width:100%}
@@ -20547,6 +20548,46 @@ function moreReportsApplyPeriod(){
     refillPeriod.from=dateFilter.from; refillPeriod.to=dateFilter.to;
   }
 }
+/* 27dec-mr-icons2: Icon Design 2 flat gold line icons (preview pick),
+   sirf More Reports grid ke liye, baqi menu icons unchanged. */
+function mrIcon(id){
+  var B='<path d="M20 6h8M21 6v5l3 4v23a4 4 0 0 1-4 4h-6a4 4 0 0 1-4-4V15l3-4V6"/>';
+  var DROP='<path d="M17 24c2.4 3 3.6 4.8 3.6 6.4a3.6 3.6 0 1 1-7.2 0C13.4 28.8 14.6 27 17 24z"/>';
+  var CART='<path d="M24 22h3l2.4 12h11"/><path d="M27 27h13l-1.6 7H29.4"/><circle cx="31" cy="39" r="2"/><circle cx="39" cy="39" r="2"/>';
+  var TICKET='<path d="M8 15h32v7a4 4 0 0 0 0 8v7H8v-7a4 4 0 0 0 0-8z"/><path d="M30 15v22" stroke-dasharray="3 3"/>';
+  var PCT='<circle cx="17" cy="21" r="2.6"/><circle cx="25" cy="31" r="2.6"/><path d="M26 19 16 33"/>';
+  var CAL='<rect x="8" y="11" width="30" height="29" rx="4"/><path d="M8 19h30M16 7v8M30 7v8"/>';
+  var DISP='<path d="M17 5h14l-1.6 9H18.6z"/><path d="M15 14h18v24a4 4 0 0 1-4 4H19a4 4 0 0 1-4-4z"/><path d="M19 23h10M21 29h2.4M24.6 29H27"/><path d="M34 32h6l-.8 8h-4.4z"/>';
+  var PERSON=function(cx){return '<circle cx="'+cx+'" cy="17" r="5"/><path d="M'+(cx-8)+' 40c0-6 3.6-9 8-9s8 3 8 9"/>';};
+  var G={
+   sale:'<path d="M9 40h30"/><path d="M14 40V29M21 40V23M28 40V27"/><path d="M11 24 24 13l5 4 8-9"/><path d="M31 8h6v6"/><circle cx="35" cy="35" r="5"/><path d="m38.6 38.6 3.4 3.4"/>',
+   profit:'<path d="M13 6h15l7 7v27a3 3 0 0 1-3 3H13a3 3 0 0 1-3-3V9a3 3 0 0 1 3-3z"/><path d="M28 6v7h7"/><path d="M17 30V18M13.5 21.5 17 18l3.5 3.5"/><circle cx="34" cy="35" r="7"/><path d="M34 31v8M31.8 33.2c.6-.8 3.8-.8 4.4.2.5 1-.6 1.7-2.2 1.9s-2.7.8-2.2 1.9c.6 1 3.8 1 4.4.2"/>',
+   delivered:B+DROP+CART,
+   bottles:'<path d="M11 12h5M11.8 12v4l2 3v19a3.4 3.4 0 0 1-3.4 3.4h-1A3.4 3.4 0 0 1 6 38V19l2-3v-4"/><path d="M22 9h6M22.8 9v5l2.4 3.4V38a3.8 3.8 0 0 1-3.8 3.8h-1.2A3.8 3.8 0 0 1 16.4 38V17.4L18.8 14V9"/><path d="M36 12h5M36.8 12v4l2 3v19a3.4 3.4 0 0 1-3.4 3.4h-1A3.4 3.4 0 0 1 31 38V19l2-3v-4"/><path d="M25 25c1.8 2.2 2.7 3.6 2.7 4.8a2.7 2.7 0 1 1-5.4 0c0-1.2.9-2.6 2.7-4.8z"/>',
+   dispensers:DISP,
+   collections:'<path d="M9 16a3 3 0 0 1 3-3h24v5"/><rect x="8" y="16" width="32" height="22" rx="4"/><path d="M8 22h32"/><circle cx="33" cy="29" r="3.4"/><path d="M14 10l14-4 1.4 5M20 9l11-3"/>',
+   credit:'<rect x="12" y="8" width="24" height="34" rx="3"/><path d="M19 8a5 5 0 0 1 10 0"/><path d="m17 19 2.4 2.4L24 17M17 28l2.4 2.4L24 26"/><circle cx="35" cy="35" r="7"/><path d="M35 30.5V35l3 2"/>',
+   couponsUsed:TICKET+PCT+'<path d="M36 40c1.4 1.8 2.1 2.9 2.1 3.9a2.1 2.1 0 1 1-4.2 0c0-1 .7-2.1 2.1-3.9z"/>',
+   couponsSold:TICKET+PCT+'<circle cx="36" cy="12" r="5"/><path d="M36 9.4c1.2 1.5 1.8 2.4 1.8 3.2a1.8 1.8 0 1 1-3.6 0c0-.8.6-1.7 1.8-3.2z"/>',
+   expenses:'<path d="M9 17a3 3 0 0 1 3-3h20"/><rect x="8" y="17" width="28" height="21" rx="4"/><path d="M8 23h28"/><circle cx="35" cy="14" r="8"/><path d="M30.5 17v-3M35 17V11M39.5 17v-5"/>',
+   suppliers:'<path d="M6 13h24v22H6z"/><path d="M30 21h7l5 6v8h-12"/><circle cx="14" cy="38" r="3.4"/><circle cx="35" cy="38" r="3.4"/><path d="M17.4 38h14.2M6 35h4.6M38.4 35H42"/><path d="M18 19c1.8 2.2 2.7 3.6 2.7 4.8a2.7 2.7 0 1 1-5.4 0c0-1.2.9-2.6 2.7-4.8z"/>',
+   areaSale:'<path d="M8 12l10-4 12 4 10-4v28l-10 4-12-4-10 4z"/><path d="M18 8v28M30 12v28"/><path d="M24 30s-6-5.4-6-10a6 6 0 0 1 12 0c0 4.6-6 10-6 10z"/><path d="M21.5 22.5v-2M24 22.5v-4M26.5 22.5v-3"/><circle cx="37" cy="37" r="5"/><path d="M37 34.6v4.8"/>',
+   areaProfit:'<path d="M8 38 20 24l7 6L40 13"/><circle cx="40" cy="13" r="3.4"/>',
+   delivery:B+DROP+CART+'<path d="M8 42h6" stroke-dasharray="2.4 2.6"/>',
+   customers:PERSON(16)+PERSON(33)+'<path d="M30 24s-4.6-4.2-4.6-7.8a4.6 4.6 0 0 1 9.2 0C34.6 19.8 30 24 30 24z"/>',
+   dailyClosing:CAL+'<circle cx="15" cy="35" r="6"/><path d="M15 31.5V35l2.4 1.6"/><circle cx="35" cy="35" r="6"/><path d="m32.4 35 1.9 1.9 3.4-3.6"/>',
+   monthlyClosing:CAL+'<path d="M15 35v-6M21 35V25M27 35v-8"/><circle cx="36" cy="13" r="6"/><path d="m33.6 13 1.8 1.8 3.2-3.4"/>',
+   advance:'<path d="M8 33c6 1 10 3 15 3h13a4 4 0 0 0 2-7.6L27 25"/><path d="M8 33V25l9 2"/><path d="M27 8c2.6 3.2 3.9 5.2 3.9 6.9a3.9 3.9 0 1 1-7.8 0c0-1.7 1.3-3.7 3.9-6.9z"/><path d="M36 18a9 9 0 0 1-3-6.4M33 8v4h4"/>',
+   partnerProfit:PERSON(16)+PERSON(33)+'<circle cx="20" cy="9" r="2"/><circle cx="28" cy="15" r="2"/><path d="M29 7 19 17"/><ellipse cx="24" cy="41" rx="7" ry="2.6"/><path d="M17 41v-2.4c0 1.4 3.1 2.6 7 2.6s7-1.2 7-2.6V41"/>',
+   dispenserIssue:DISP+'<path d="M40 18v8M36 22h8"/>',
+   dispenserReturn:DISP+'<path d="M42 30a7 7 0 0 1-7 7M42 24v6h-6"/>',
+   bottleIssue:B+DROP+'<path d="M38 18v10M33 23h10"/>',
+   bottleReturn:B+DROP+'<path d="M42 30a8 8 0 0 1-8 8M42 23v7h-7"/>',
+   foc:B+DROP+'<path d="m37 12 1.6 3.4 3.7.5-2.7 2.6.7 3.7-3.3-1.8-3.3 1.8.7-3.7-2.7-2.6 3.7-.5z"/>'
+  };
+  return '<svg viewBox="0 0 48 48" fill="none" stroke="#E8C97A" stroke-width="2.1" '+
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(G[id]||G.sale)+'</svg>';
+}
 function moreReportsTiles(){
   var r=moreReportsRange(moreReportsPeriod);
   var sales=visibleSales().filter(function(x){return inRange(x.date||'',r.from,r.to);});
@@ -20642,7 +20683,7 @@ function moreReportsGridHtml(){
   return tiles.map(function(t){
     return '<button type="button" class="mr-tile" onclick="openMoreReport(\''+t.id+'\')" ' +
       'aria-label="'+esc(t.label)+', '+esc(t.sub)+'">' +
-      '<span class="mr-head"><span class="menu3d-tile '+t.tile+'" aria-hidden="true">'+menuGlyph(t.glyph)+'</span>' +
+      '<span class="mr-head"><span class="mr-ico" aria-hidden="true">'+mrIcon(t.id)+'</span>' +
       '<span class="t">'+esc(t.label)+'</span></span>' +
       '<span class="mr-body"><span class="v">'+esc(t.sub)+'</span>' +
       '<span class="mr-chev" aria-hidden="true">›</span></span></button>';
