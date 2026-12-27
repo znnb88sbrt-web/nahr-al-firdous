@@ -8398,7 +8398,9 @@ html[data-theme="dark"] .bill6-fe b{color:#fff}
 .bill6-amt .v{font-size:16px;font-weight:800;color:var(--navy);white-space:nowrap;font-variant-numeric:tabular-nums}
 .bill6-band{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 12px;color:#fff;font-size:12.5px;font-weight:800;letter-spacing:.02em}
 .bill6-band.paid{background:linear-gradient(90deg,#1E9E4A,#157A38)}
-.bill6-band.coupon{background:linear-gradient(90deg,#1E88E5,#1565C0)}
+.bill6-band.coupon{background:linear-gradient(90deg,#FFD54F,#FFC107);color:#4A3200}
+.bill6-band.coupon .bill6-edit{background:rgba(74,50,0,.10);border-color:rgba(74,50,0,.45);color:#4A3200}
+.bill6-band.coupon .bill6-edit:active{background:rgba(74,50,0,.20)}
 .bill6-band.credit{background:linear-gradient(90deg,#D63A2F,#B3261E)}
 .bill6-band.part{background:linear-gradient(90deg,#E8871E,#D96F06)}
 .bill6-band .st{flex:1;min-width:0;overflow-wrap:anywhere}
@@ -19912,7 +19914,7 @@ function deliveredStatusInfo(s){
   var paidPart=Math.min(total,paidCash+advance+coupon);
   if(due<=0.005){
     if(coupon>0.005&&paidCash<=0.005&&advance<=0.005)
-      return {label:'COUPON',sub:'No due',bg:'#DCEEFF',fg:'#1565C0',line:'#1565C0'};
+      return {label:'COUPON',sub:'No due',bg:'#FFF3C4',fg:'#7A5200',line:'#E6A817'};
     if(advance>0.005&&paidCash<=0.005&&coupon<=0.005)
       return {label:'ADVANCE',sub:'No due',bg:'#E8E4F8',fg:'#5B4CAD',line:'#5B4CAD'};
     var how=paidCash>0.005?'Cash':(coupon>0.005?'Coupon':'Advance');
