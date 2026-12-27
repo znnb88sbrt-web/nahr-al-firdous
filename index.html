@@ -25450,7 +25450,10 @@ function bottleCustomerDetail(customerId){
     '<button class="btn collect" onclick="bottleTxForm(\'return\',\''+customerId+'\')">RETURN</button></div>' +
     (items.length?items.map(bottleTxEntryHtml).join('')
       :'<div class="empty"><div class="big">No bottle issue/return history</div></div>') +
-    '<button class="btn collect block" style="min-height:46px;margin-top:4px" onclick="closeSheet()">Close</button>');
+    (cust&&!cust.deleted&&!isSalesman()
+      ?'<button class="btn danger block" style="min-height:46px;margin-top:8px" onclick="deleteCustomerForm(\''+customerId+'\')" aria-label="Delete Customer '+esc(name)+'">'+icon('trash')+'Delete Customer</button>'
+      :'') +
+    '<button class="btn collect block" style="min-height:46px;margin-top:8px" onclick="closeSheet()">Close</button>');
 }
 function bottleHistoryDetail(customerId,kind){
   var cust=custById(customerId), name=cust?cust.name:'Customer';
@@ -25680,17 +25683,52 @@ function dispenserGroups(list){
   });
   return groups;
 }
+/* 27dec-zero-dispenser: Zero Bottles jaisa option dispensers mein.
+   Chips All / With Dispenser / Zero Dispenser, search + PDF follow.
+   Default With Dispenser = purani list waisi. */
+var dispenserCustFilter='with', dispenserCustQ='';
+function setDispenserCustFilter(f){
+  dispenserCustFilter=(f==='all'||f==='zero')?f:'with'; render();
+}
+function dispenserCustLists(){
+  var groups=dispenserGroups(dispensersOutList());
+  var withD=groups.map(function(g){
+    return {cust:g.cust,customerId:g.customerId,count:g.items.length,group:g};
+  });
+  var withIds={}; withD.forEach(function(e){ withIds[e.customerId]=1; });
+  var zero=visibleCustomers().filter(function(c){return !c.deleted&&!withIds[c.id];})
+    .sort(function(a,b){return a.name.localeCompare(b.name);})
+    .map(function(c){return {cust:c,customerId:c.id,count:0,group:null};});
+  var base=dispenserCustFilter==='zero'?zero:(dispenserCustFilter==='all'
+    ? withD.concat(zero) : withD);
+  var q=String(dispenserCustQ||'').trim().toLowerCase();
+  var list=base.filter(function(e){
+    if(!q) return true;
+    if(e.cust&&custMatches(e.cust,dispenserCustQ)) return true;
+    var hay=(e.cust?e.cust.name:'Customer')+' '+(e.group?e.group.items.map(function(d){
+      return (d.serial||'')+' '+(d.brand||'')+' '+(d.type||'')+' '+(d.condition||'');
+    }).join(' '):'');
+    return hay.toLowerCase().indexOf(q)>=0;
+  });
+  return {all:withD.concat(zero),withD:withD,zero:zero,list:list};
+}
 function dispensersOutHtml(){
   var r=dateRange();
   var list=dispensersOutList();
   var issuedList=S.dispensers.filter(function(d){return dfIn(d.issueDate);});
   var returnedList=S.dispensers.filter(function(d){return d.returnDate&&dfIn(d.returnDate);});
   var svcCount=S.dispenserServices.filter(function(x){return dfIn(x.serviceDate);}).length;
-  var groups=dispenserGroups(list);
+  var dl=dispenserCustLists(), custList=dl.list;
   var depStr=moneyShort(sumBy(list,function(d){return d.deposit||0;})); /* 21dec36-dispensers-wave: bara amount circle mein pora fit */
   var depCls=depStr.length>12?' xxl':(depStr.length>10?' xl':(depStr.length>8?' lg':''));
   var cntCls=String(list.length).length>5?' xl':(String(list.length).length>3?' lg':'');
   return '<h1 class="view-title">Dispensers Out</h1>' + dateFilterBar() +
+    '<div class="searchbar btlz-search"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(dispenserCustQ)+'" oninput="dispenserCustQ=this.value;scheduleSearchRender(this.value)" /></div>' +
+    '<div class="btlz-chips" role="group" aria-label="Dispensers filter">' +
+      '<button type="button" class="btlz-chip'+(dispenserCustFilter==='all'?' active':'')+'" onclick="setDispenserCustFilter(\'all\')">All ('+dl.all.length+')</button>' +
+      '<button type="button" class="btlz-chip'+(dispenserCustFilter==='with'?' active':'')+'" onclick="setDispenserCustFilter(\'with\')">With Dispenser ('+dl.withD.length+')</button>' +
+      '<button type="button" class="btlz-chip'+(dispenserCustFilter==='zero'?' active':'')+'" onclick="setDispenserCustFilter(\'zero\')">Zero Dispenser ('+dl.zero.length+')</button>' +
+    '</div>' +
     '<div class="dgrp-sum btlw-sum"><!-- 21dec36-dispensers-wave -->' +
       '<div class="c"><span class="k">With Customers</span><span class="v'+cntCls+'">'+list.length+'</span><span class="s">dispensers</span></div>' +
       '<div class="c"><span class="k">Deposit Held</span><span class="v'+depCls+'">'+depStr+'</span><span class="s">total</span></div>' +
@@ -25704,22 +25742,34 @@ function dispensersOutHtml(){
     '</div>' +
     '<div class="dgrp-actline">Dispenser Activity \u00b7 '+esc(r.label)+' \u00b7 Issued '+issuedList.length+
       ' \u00b7 Returned '+returnedList.length+' \u00b7 Service records '+svcCount+'</div>' +
-    '<div class="section-title">Dispensers With Customers \u00b7 '+list.length+'</div>' +
-    (groups.length?groups.map(function(g){
-      var name=g.cust?g.cust.name:'Customer';
-      var searchText=g.items.map(function(d){
+    '<div class="section-title">'+(dispenserCustFilter==='zero'
+      ? 'Zero Dispenser \u00b7 '+custList.length+' customers'
+      : dispenserCustFilter==='all'
+        ? 'All Customers \u00b7 '+custList.length+' customers'
+        : 'Dispensers With Customers \u00b7 '+list.length)+'</div>' +
+    (custList.length?custList.map(function(e){
+      var g=e.group, name=e.cust?e.cust.name:'Customer';
+      var searchText=g?g.items.map(function(d){
         return (d.serial||'')+' '+(d.brand||'')+' '+(d.type||'')+' '+(d.condition||'');
-      }).join(' ');
+      }).join(' '):((e.cust&&e.cust.area||'')+' '+(e.cust&&e.cust.phone||'')+' 0 dispenser');
       return '<div class="list-row dgrp-row btlw-row">' +
         '<div class="dgrp-ava">'+esc(dispenserInitials(name))+'</div>' +
         '<div class="dgrp-main"><span class="t">'+esc(name)+'</span>' +
-        '<span class="m">'+esc(g.typeText)+(g.range?' \u00b7 '+esc(g.range):'')+
-        (g.deposit>0?' \u00b7 Dep '+moneyShort(g.deposit):'')+'</span>' +
+        '<span class="m">'+(g
+          ? esc(g.typeText)+(g.range?' \u00b7 '+esc(g.range):'')+
+            (g.deposit>0?' \u00b7 Dep '+moneyShort(g.deposit):'')
+          : esc(e.cust&&e.cust.area||''))+'</span>' +
         '<span class="dgrp-hidden">'+esc(searchText)+'</span></div>' +
-        '<span class="dgrp-count">\u00d7'+g.items.length+'</span>' +
-        '<button type="button" class="dgrp-detail-btn" onclick="dispenserCustomerDetail(\''+g.customerId+'\')" ' +
+        (e.count===0
+          ? '<span class="dgrp-count btlz-zero">0 Dispenser</span>'
+          : '<span class="dgrp-count">\u00d7'+e.count+'</span>') +
+        '<button type="button" class="dgrp-detail-btn" onclick="dispenserCustomerDetail(\''+e.customerId+'\')" ' +
         'aria-label="Full Detail '+esc(name)+'">Full Detail \u203a</button></div>';
-    }).join(''):'<div class="empty"><div class="big">No dispensers out</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>') +
+    }).join(''):(dispenserCustQ
+      ? '<div class="empty"><div class="big">No customer matches your search</div></div>'
+      : dispenserCustFilter==='zero'
+        ? '<div class="empty"><div class="big">No zero-dispenser customers</div></div>'
+        : '<div class="empty"><div class="big">No dispensers out</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>')) +
     '<div class="section-title">Issued / Returned \u00b7 '+esc(r.label)+'</div>' +
     ((issuedList.length||returnedList.length)
       ? dispenserHistoryGroups(issuedList,'issued').map(function(g){
@@ -28484,7 +28534,25 @@ function bottlesOutPdf(mode){
     [['Date',r.label],['Filter',title],['Customers',String(list.length)]]
       .concat(bottlesCustQ?[['Search',bottlesCustQ]]:[]));
 }
-function dispensersOutPdf(mode){ reportPdf('dispensers',mode); }
+function dispensersOutPdf(mode){
+  /* 27dec-zero-dispenser: PDF chip + search follow kare.
+     Default With Dispenser bina search = purana report. */
+  if(dispenserCustFilter==='with'&&!dispenserCustQ){ reportPdf('dispensers',mode); return; }
+  var r=dateRange(), dl=dispenserCustLists(), list=dl.list;
+  var title=dispenserCustFilter==='zero'?'Zero Dispenser'
+    :dispenserCustFilter==='all'?'Dispensers With Customers - All':'Dispensers With Customers';
+  genericPdf(title+' - '+r.label,['Customer','Area','Dispensers','Deposit Held'],
+    [2.2,1.2,1,1.1],['left','left','right','right'],
+    list.map(function(e){return [e.cust?e.cust.name:'Customer',e.cust&&e.cust.area||'-',
+      String(e.count),money(e.group?e.group.deposit:0)];}),
+    [['Customers',String(list.length)],
+     ['Total Dispensers',String(sumBy(list,function(e){return e.count;}))],
+     ['Zero Dispenser Customers',String(dl.zero.length)],
+     ['Total Dispensers Out (Now)',String(dispensersOutList().length)]],
+    'NahrAlFirdous-'+title.replace(/[^A-Za-z0-9]+/g,'')+'-'+todayStr()+'.pdf',mode,
+    [['Date',r.label],['Filter',title],['Customers',String(list.length)]]
+      .concat(dispenserCustQ?[['Search',dispenserCustQ]]:[]));
+}
 function stockPdf(mode){
   var r=dateRange();
   var moves=dfFilter(S.stockMoves).slice().sort(function(a,b){return a.date<b.date?-1:1;});
