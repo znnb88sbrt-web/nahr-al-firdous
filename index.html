@@ -2092,6 +2092,23 @@ nav.bottom button:focus-visible,.chip:focus-visible,.d-act:focus-visible,.d-row:
 html[data-theme="dark"] .mbt-ctl,html[data-theme="dark"] .mbt-day{background:#123B2E;border-color:#2A5A48}
 html[data-theme="dark"] .mbt-day .d{color:#fff}
 html[data-theme="dark"] .mbt-row input{background:#0B2E23;color:#fff;border-color:#2A5A48}
+/* 27dec-target-head1: Design 1 circled header only */
+.mbt-head{display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#06402E,#043D2B 60%,#0A5C3F);border:1.5px solid #C9A227;border-radius:14px;padding:10px 12px;margin:0 0 10px;color:#fff}
+.mbt-head .tx{flex:1;min-width:0}
+.mbt-head .ttl{display:flex;align-items:center;gap:7px;font-family:Georgia,serif;font-size:19px;font-weight:700;color:#F3D98B;line-height:1.15;white-space:nowrap}
+.mbt-head .ttl svg{width:18px;height:18px;flex:none;color:#F3D98B}
+.mbt-head .mon{font-size:12.5px;color:#EAF4EE;margin:2px 0 0 25px}
+.mbt-head .line{border-top:1px solid rgba(243,217,139,.35);margin-top:7px;padding-top:6px;font-size:13px;color:#DDEAE2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mbt-head .line b{color:#F3D98B;font-size:14.5px}
+.mbt-head .line .pc{color:#57C98A;font-weight:800}
+.mbt-ring{position:relative;width:62px;height:62px;flex:none}
+.mbt-ring svg{width:62px;height:62px;transform:rotate(-90deg)}
+.mbt-ring .bg{fill:none;stroke:rgba(255,255,255,.18);stroke-width:5}
+.mbt-ring .fg{fill:none;stroke:#E9C766;stroke-width:5;stroke-linecap:round}
+.mbt-ring .c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.05}
+.mbt-ring .c b{color:#F3D98B;font-size:16px}
+.mbt-ring .c small{color:#C9DCD2;font-size:8.5px}
+@media(max-width:380px){.mbt-head .ttl{font-size:16.5px}.mbt-head .line{font-size:12px}.mbt-ring,.mbt-ring svg{width:54px;height:54px}}
 
 @media(max-width:380px){.db-target-main .done-num{font-size:26px}.db-target-main .left{font-size:13.5px}}
 
@@ -17585,9 +17602,15 @@ function showMonthlyBottleTargetDetail(){
       '<span class="b">'+fmtCount(x.bottles)+' bottles</span>'+
       '<span class="a">'+money(x.sale)+'</span></div>';
   }).join(''):'<div class="mbt-empty">Is date mein sale nahi hui</div>';
-  openSheet('<h2>Monthly Bottle Target</h2>' +
-    '<div class="sub">'+esc(t.label)+' - '+fmtCount(t.done)+
-    (t.target?' / '+fmtCount(t.target)+' bottles - '+t.pct+'% - '+fmtCount(t.left)+' left':' bottles')+'</div>' +
+  var ringC=163.36, ringOff=(ringC*(1-(t.target?t.pct:0)/100)).toFixed(1);
+  openSheet('<div class="mbt-head"><div class="tx">' +
+    '<div class="ttl">'+icon('bottle')+'Monthly Bottle Target</div>' +
+    '<div class="mon">'+esc(t.label)+'</div>' +
+    '<div class="line"><b>'+fmtCount(t.done)+'</b>'+
+    (t.target?' / '+fmtCount(t.target)+' bottles &middot; <span class="pc">'+t.pct+'%</span> &middot; '+fmtCount(t.left)+' left':' bottles this month')+'</div></div>' +
+    '<div class="mbt-ring" aria-hidden="true"><svg viewBox="0 0 62 62"><circle class="bg" cx="31" cy="31" r="26"/>' +
+    '<circle class="fg" cx="31" cy="31" r="26" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+ringOff+'"/></svg>' +
+    '<span class="c"><b>'+(t.target?t.pct+'%':'-')+'</b><small>'+(t.target?'of target':'no target')+'</small></span></div></div>' +
     '<div class="mbt-ctl"><div class="chips">'+chip('today','Today')+chip('week','Week')+chip('month','Month')+'</div>' +
     '<div class="mbt-row"><label>Date</label>' +
       '<button type="button" class="btn ghost" aria-label="Previous month" onclick="mbtShiftMonth(-1)">&#8249;</button>' +
