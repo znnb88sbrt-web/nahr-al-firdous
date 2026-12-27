@@ -11811,6 +11811,27 @@ body.kb-open nav.bottom{transform:none!important}
 .pin7 .pin-key{width:56px;height:56px}
 .pin7 .pin-links{margin-top:2px}
 @media (max-height:780px){.pin7 .lock-date{margin-top:10px;font-size:13.5px}.pin7 .lock-time{font-size:44px}.pin7 .lock-arch{margin:5px 26px 0;padding:11px 10px 8px;border-radius:50% 50% 16px 16px/70px 70px 16px 16px}.auth-card.pin-card.pin7 .logo{width:84px;height:84px;margin-bottom:3px}.auth-card.pin-card.pin7 h1{font-size:19px}.pin7 .lock-arabic{font-size:15.5px}.auth-card.pin-card.pin7 .tag{font-size:9px}.pin7 .pin-key{width:50px;height:50px;font-size:19px}.pin7 .pin-pad{gap:7px 18px}.pin7 .faceid-btn{padding:9px 18px;font-size:14px}}
+/* 28dec-dash-head4: Design 4 dashboard header only, mobile small */
+.top-pdf-row.dash4-top{margin:0;padding:9px 11px 1px;border:1.5px solid rgba(201,162,39,.65);border-bottom:0;border-radius:18px 18px 0 0;background:linear-gradient(100deg,#FFFDF4 0%,#FFF8E7 58%,#E9F3E9 78%,#0A5C40 78.4%,#043D2B 100%)}
+.top-pdf-row.dash4-top .top-pdf-label{font-family:Georgia,'Times New Roman',serif;font-size:13px;letter-spacing:.14em;color:#064E38}
+.top-pdf-row.dash4-top .top-pdf-btn{min-height:34px;padding:5px 13px;border-radius:99px;background:rgba(255,248,231,.14);border-color:#E7C46A;color:#FFF8E7}
+.mdash-greet.dash4{position:relative;overflow:hidden;align-items:center;gap:9px;margin:0 0 8px;padding:5px 11px 10px;border:1.5px solid rgba(201,162,39,.65);border-top:0;border-radius:0 0 18px 18px;background:linear-gradient(100deg,#FFFDF4 0%,#FFF8E7 58%,#E9F3E9 78%,#0A5C40 78.4%,#043D2B 100%);box-shadow:0 8px 18px rgba(4,61,43,.14)}
+.mdash-greet.dash4:before{content:"";position:absolute;right:-58px;top:-72px;width:190px;height:190px;border-radius:50%;border:1.5px solid rgba(231,196,106,.8);box-shadow:0 0 0 14px rgba(231,196,106,.08);pointer-events:none}
+.mdash-greet.dash4>*{position:relative;z-index:1}
+.dash4-sun{flex:none;width:42px;height:42px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 35% 30%,#FFF3C4,#F6D98B);border:1.5px solid #E7C46A;color:#B8860B;box-shadow:0 4px 10px rgba(184,134,11,.22)}
+.dash4-sun svg{width:23px;height:23px}
+.dash4-tx{min-width:0;flex:1}
+.mdash-greet.dash4 .hello{font-size:11.5px;color:#43554F}
+.mdash-greet.dash4 h1{font-family:Georgia,'Times New Roman',serif;font-size:25px;line-height:1.05;font-weight:700;color:#064E38}
+.mdash-greet.dash4 .meta{display:inline-flex;margin-top:3px;padding:2px 8px 2px 5px;border:1px solid rgba(201,162,39,.55);border-radius:99px;background:rgba(255,253,244,.85);font-size:10.5px;color:#43554F;max-width:100%}
+.mdash-greet.dash4 .meta{border-radius:12px}.mdash-greet.dash4 .meta span{overflow-wrap:anywhere}
+.mdash-greet.dash4 .mdash-duty{background:#FFF8E7;color:#0E7A3E;border-color:#E7C46A;padding:5px 10px;font-size:11.5px;align-self:flex-start;margin-top:2px}
+html[data-theme="dark"] .top-pdf-row.dash4-top,html[data-theme="dark"] .mdash-greet.dash4{background:linear-gradient(100deg,#17352E 0%,#143128 58%,#0E4534 78%,#0A5C40 78.4%,#043D2B 100%)}
+html[data-theme="dark"] .top-pdf-row.dash4-top .top-pdf-label,html[data-theme="dark"] .mdash-greet.dash4 h1{color:#FFF8E7}
+html[data-theme="dark"] .mdash-greet.dash4 .hello{color:#BFD8C9}
+html[data-theme="dark"] .mdash-greet.dash4 .meta{background:rgba(255,248,231,.12);color:#FFF3D6}
+@media(max-width:370px){.dash4-sun{width:36px;height:36px}.mdash-greet.dash4 h1{font-size:22px}.mdash-greet.dash4 .meta{font-size:9.5px}.mdash-greet.dash4 .mdash-duty{padding:4px 8px;font-size:10.5px}}
+
 </style>
 </head>
 <body>
@@ -13456,7 +13477,7 @@ function topPdfRowHtml(){
      kahin se aaye hon (masalan More Reports tile se). */
   var back=(view==='reports'&&navStack.length)
     ? '<button type="button" class="btn ghost" onclick="goBack()" aria-label="Back to previous screen">\u2190 Back</button>' : '';
-  return '<div class="top-pdf-row">'+back+'<span class="top-pdf-label">'+esc(names[view]||'')+'</span>'+topPdfBtnHtml(t[0],t[1])+'</div>';
+  return '<div class="top-pdf-row'+(view==='dashboard'?' dash4-top':'')+'">'+back+'<span class="top-pdf-label">'+esc(names[view]||'')+'</span>'+topPdfBtnHtml(t[0],t[1])+'</div>';
 }
 function sheetTopPdfRow(call,label){
   return '<div class="top-pdf-row"><span class="top-pdf-label">'+esc(label||'')+'</span>'+topPdfBtnHtml(call,(label||'')+' PDF')+'</div>';
@@ -19586,7 +19607,7 @@ function dashboardPremiumHtml(r,st){
     (user.beat?' \u00b7 '+user.beat:'');
   var allCustCount=visibleCustomers().filter(function(c){return !c.deleted;}).length;
   var options=dashSellOptions(), sel=dashSellSelected(options);
-  return '<div class="mdash-greet"><div style="min-width:0">' +
+  return '<div class="mdash-greet dash4"><span class="dash4-sun" aria-hidden="true">'+icon('sun')+'</span><div class="dash4-tx">' +
       '<div class="hello">'+greeting+',</div><h1>'+esc(name)+'</h1>' +
       '<div class="meta">'+icon('pin')+'<span>'+esc(meta)+'</span></div></div>' +
       '<span class="mdash-duty"><i></i>'+(isSalesman()?'On Duty':'Admin')+'</span></div>' +
