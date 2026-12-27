@@ -13741,22 +13741,20 @@ function enhanceEasyForms(root,inSheet){
     if(/rate|vat|meter|serial|target|threshold|inactive|dueDays|lowStock|creditLimit|balance|opening|round/i.test(name)) return;
     var form=inp.closest('form');
     if(form&&form.querySelector('.quick-amounts')) return;
-    var step=parseFloat(inp.getAttribute('step'));
-    var values=null, moneyChips=false;
+    /* 27dec-noamtchips: AED amount preset chips (AED 5/10/20/50/100/200)
+       har jagah se remove — Jawad amount apni marzi se type karega,
+       space bachega. Sirf quantity chips rehte hain. */
+    var values=null;
     if(/emptyReturned|couponUsed|usualQty|bottlesHeld|couponsRemaining/.test(name)) values=[0,1,2,3,5,10];
     else if(/paidQty|freeQty|leaflet/i.test(name)) values=[0,10,20,25,50];
     else if(/fullQty|emptyQty|damagedQty|otherQty|^full$|^empty$|^damaged$/.test(name)) values=[0,10,20,50,100];
-    else if(/depositPer/.test(name)){ values=[0,10,20,25,50]; moneyChips=true; }
     else if(/qty/i.test(name)) values=[1,2,3,5,10,20];
-    else if((step&&step<1)||/amount|charge|refund|deposit|paid|cost|price|rent|salary/i.test(name)){
-      values=[5,10,20,50,100,200]; moneyChips=true;
-    }
     if(!values) return;
     inp.dataset.easyChips='1';
     var row=document.createElement('div'); row.className='easy-chips';
     values.forEach(function(v){
       var b=document.createElement('button'); b.type='button'; b.className='chip';
-      b.textContent=moneyChips?('AED '+v):String(v);
+      b.textContent=String(v);
       b.addEventListener('click',function(){
         inp.value=v;
         inp.dispatchEvent(new Event('input',{bubbles:true}));
@@ -33035,9 +33033,6 @@ function payCompanyForm(purchaseId,supplierId){
       '<br><span class="small muted">Bill '+money(p.total)+
       (purchasePaid(p)>0.005?' \u00b7 Paid '+money(purchasePaid(p)):'')+'</span></span><b>'+money(purchasePayable(p))+'</b></div>';
   }).join('');
-  function chip(v,label){
-    return '<button type="button" class="chip" onclick="document.getElementById(\'payco-amount\').value='+v+';payCompanyPreview('+remaining+')">'+label+'</button>';
-  }
   openSheet('<h2>Pay Company</h2><div class="sub">'+esc(supName)+' \u00b7 To pay '+money(remaining)+
     ' \u00b7 What you pay today is minus from cash today.</div>' +
     '<div class="summary-box">'+billRows+
@@ -33045,13 +33040,7 @@ function payCompanyForm(purchaseId,supplierId){
     '<form id="pay-company-form">' +
     '<div class="big-input">'+field('Amount to pay (AED)',
       '<input name="amount" id="payco-amount" class="no-step" type="number" step="0.01" min="0" inputmode="decimal" value="'+remaining+'" required />')+'</div>' +
-    '<div class="easy-chips" style="margin:0 0 12px">' +
-      chip(remaining,'Full '+money(remaining)) +
-      (remaining>200?chip(Math.round(remaining/2),'Half '+money(Math.round(remaining/2))):'') +
-      (remaining>100?chip(100,'100'):'') +
-      (remaining>200?chip(200,'200'):'') +
-      (remaining>400?chip(400,'400'):'') +
-    '</div>' +
+    /* 27dec-noamtchips: Pay Company Full/Half/100/200/400 chips remove, amount type hoga (full pehle se bhara hai) */
     '<div class="calc-box" id="payco-preview"></div>' +
     '<details class="sup-more"><summary>More (date, method, note)</summary>' +
     '<div class="field-row">' +
