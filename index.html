@@ -10709,6 +10709,19 @@ html[data-theme="dark"] .dgrp-row.btlw-row .dgrp-ava{background:#FFFDF4;color:#0
 html[data-theme="dark"] .dgrp-row.btlw-row .dgrp-main .t{color:#043D2B}
 html[data-theme="dark"] .dgrp-row.btlw-row .dgrp-main .m{color:#6B7D74}
 html[data-theme="dark"] .dgrp-row.btlw-row .dgrp-detail-btn{background:#FFF3D6;border-color:#E3C878;color:#8A5A00}
+/* 27dec-zero-bottles: All / With Bottles / Zero Bottles chips */
+.btlz-search{margin:0 0 7px}
+.btlz-search input{width:100%;box-sizing:border-box;min-height:40px;border-radius:12px;
+ border:1.2px solid rgba(201,162,39,.55);background:#FFFDF4;color:#043D2B;
+ padding:8px 12px;font-size:14px;font-weight:600}
+.btlz-chips{display:grid;grid-template-columns:1fr 1.25fr 1.25fr;gap:6px;margin:0 0 9px}
+.btlz-chip{min-height:38px;padding:6px 4px;border-radius:99px;border:1.2px solid rgba(201,162,39,.65);
+ background:#FFFDF4;color:#043D2B;font-size:12.5px;font-weight:800;white-space:nowrap}
+.btlz-chip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);border-color:#043D2B;color:#fff;
+ box-shadow:inset 0 -3px 0 #C9A227}
+.btlz-zero{background:linear-gradient(160deg,#F6C1B8,#E8A49A);color:#7A1F14;border-color:#C46A5C}
+html[data-theme="dark"] .btlz-search input,html[data-theme="dark"] .btlz-chip{background:#FFFDF4;color:#043D2B}
+html[data-theme="dark"] .btlz-chip.active{background:linear-gradient(150deg,#0B5C40,#043D2B);color:#fff}
 @media(max-width:380px){.dgrp-sum.btlw-sum .v{font-size:18px}
  .dgrp-sum.btlw-sum .c:nth-child(2) .v{font-size:14px}
  .dgrp-sum.btlw-sum .v.lg{font-size:14px}
@@ -25293,10 +25306,27 @@ function smallBottlesPdf(mode){
    ek customer = ek patli line + gold xN bottles badge (count
    saaf parha jaye, dark-on-teal wala masla khatam), Full Detail
    sheet me issue/return history Edit/Delete ke saath. */
+/* 27dec-zero-bottles: jis ke paas 0 bottle hai wo bhi show ho.
+   Chips All / With Bottles / Zero Bottles, search + PDF isi list
+   ko follow karte hain. Default With Bottles = purani list waisi. */
+var bottlesCustFilter='with', bottlesCustQ='';
+function setBottlesCustFilter(f){
+  bottlesCustFilter=(f==='all'||f==='zero')?f:'with'; render();
+}
+function bottlesCustLists(){
+  var all=visibleCustomers().filter(function(c){return !c.deleted;});
+  var withB=all.filter(function(c){return (c.bottlesHeld||0)!==0;})
+    .sort(function(a,b){return (b.bottlesHeld||0)-(a.bottlesHeld||0)||a.name.localeCompare(b.name);});
+  var zero=all.filter(function(c){return (c.bottlesHeld||0)===0;})
+    .sort(function(a,b){return a.name.localeCompare(b.name);});
+  var base=bottlesCustFilter==='zero'?zero:(bottlesCustFilter==='all'
+    ? withB.concat(zero) : withB);
+  var list=base.filter(function(c){return custMatches(c,bottlesCustQ);});
+  return {all:all,withB:withB,zero:zero,list:list};
+}
 function bottlesOutHtml(){
   var r=dateRange();
-  var list=visibleCustomers().filter(function(c){return (c.bottlesHeld||0)!==0;})
-    .sort(function(a,b){return (b.bottlesHeld||0)-(a.bottlesHeld||0);});
+  var bl=bottlesCustLists(), list=bl.list;
   var tx=dfFilter(S.bottleTx).slice().sort(function(a,b){return a.date<b.date?1:-1;});
   var issued=sumBy(tx.filter(function(x){return x.type==='issue';}),function(x){return x.qty;});
   var returned=sumBy(tx.filter(function(x){return x.type==='return';}),function(x){return x.qty;});
@@ -25307,8 +25337,14 @@ function bottlesOutHtml(){
   var depCls=depStr.length>12?' xxl':(depStr.length>10?' xl':(depStr.length>8?' lg':''));
   var botCls=String(bottlesOutTotal()).length>5?' xl':(String(bottlesOutTotal()).length>3?' lg':'');
   return '<h1 class="view-title">Bottles Out</h1>' + dateFilterBar() +
+    '<div class="searchbar btlz-search"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(bottlesCustQ)+'" oninput="bottlesCustQ=this.value;scheduleSearchRender(this.value)" /></div>' +
+    '<div class="btlz-chips" role="group" aria-label="Bottles filter">' +
+      '<button type="button" class="btlz-chip'+(bottlesCustFilter==='all'?' active':'')+'" onclick="setBottlesCustFilter(\'all\')">All ('+bl.all.length+')</button>' +
+      '<button type="button" class="btlz-chip'+(bottlesCustFilter==='with'?' active':'')+'" onclick="setBottlesCustFilter(\'with\')">With Bottles ('+bl.withB.length+')</button>' +
+      '<button type="button" class="btlz-chip'+(bottlesCustFilter==='zero'?' active':'')+'" onclick="setBottlesCustFilter(\'zero\')">Zero Bottles ('+bl.zero.length+')</button>' +
+    '</div>' +
     '<div class="dgrp-sum btlw-sum"><!-- 21dec34-bottlesout-wave -->' +
-      '<div class="c"><span class="k">With Customers</span><span class="v'+botCls+'">'+bottlesOutTotal()+'</span><span class="s">bottles \u00b7 '+list.length+' customers</span></div>' +
+      '<div class="c"><span class="k">With Customers</span><span class="v'+botCls+'">'+bottlesOutTotal()+'</span><span class="s">bottles \u00b7 '+bl.withB.length+' customers</span></div>' +
       '<div class="c"><span class="k">Deposit Held</span><span class="v'+depCls+'">'+depStr+'</span><span class="s">total</span></div>' +
       '<div class="c"><span class="k">'+esc(r.short)+'</span><span class="v">'+issued+' / '+returned+'</span><span class="s">issued / returned</span></div>' +
     '</div>' +
@@ -25321,7 +25357,11 @@ function bottlesOutHtml(){
     '<div class="dgrp-actline">Bottle Activity \u00b7 '+esc(r.label)+' \u00b7 Issued '+issued+
       ' \u00b7 Returned '+returned+' \u00b7 Delivered on bills '+delivered+
       ' \u00b7 Empty returned on bills '+empties+'</div>' +
-    '<div class="section-title">Bottles With Customers \u00b7 '+bottlesOutTotal()+'</div>' +
+    '<div class="section-title">'+(bottlesCustFilter==='zero'
+      ? 'Zero Bottles \u00b7 '+list.length+' customers'
+      : bottlesCustFilter==='all'
+        ? 'All Customers \u00b7 '+list.length+' customers'
+        : 'Bottles With Customers \u00b7 '+bottlesOutTotal())+'</div>' +
     (list.length?list.map(function(c){
       return '<div class="list-row dgrp-row btlw-row">' +
         '<div class="dgrp-ava">'+esc(dispenserInitials(c.name))+'</div>' +
@@ -25329,10 +25369,16 @@ function bottlesOutHtml(){
         '<span class="m">'+esc(c.area||'')+
         ((c.bottleDepositHeld||0)>0?' \u00b7 Dep '+moneyShort(c.bottleDepositHeld):' \u00b7 Dep AED 0')+'</span>' +
         '<span class="dgrp-hidden">'+esc((c.area||'')+' '+(c.phone||'')+' '+(c.bottlesHeld||0)+' bottles')+'</span></div>' +
-        '<span class="dgrp-count">\u00d7'+(c.bottlesHeld||0)+'</span>' +
+        ((c.bottlesHeld||0)===0
+          ? '<span class="dgrp-count btlz-zero">0 Bottles</span>'
+          : '<span class="dgrp-count">\u00d7'+(c.bottlesHeld||0)+'</span>') +
         '<button type="button" class="dgrp-detail-btn" onclick="bottleCustomerDetail(\''+c.id+'\')" ' +
         'aria-label="Full Detail '+esc(c.name)+'">Full Detail \u203a</button></div>';
-    }).join(''):'<div class="empty"><div class="big">No bottles out</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue Bottles</button></div>') +
+    }).join(''):(bottlesCustQ
+      ? '<div class="empty"><div class="big">No customer matches your search</div></div>'
+      : bottlesCustFilter==='zero'
+        ? '<div class="empty"><div class="big">No zero-bottle customers</div></div>'
+        : '<div class="empty"><div class="big">No bottles out</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue Bottles</button></div>')) +
     '<div class="section-title">Issue / Return \u00b7 '+esc(r.label)+'</div>' +
     (tx.length
       ? bottleHistoryGroups(tx,'issue').map(function(g){ return bottleHistoryRow(g,'issue'); }).join('') +
@@ -28420,7 +28466,24 @@ function couponPdf(recId,mode){
   },'NahrAlFirdous-CouponReceipt-'+x.date+'.pdf',mode);
 }
 function creditPdf(mode){ reportPdf('credit',mode); }
-function bottlesOutPdf(mode){ reportPdf('bottles',mode); }
+function bottlesOutPdf(mode){
+  /* 27dec-zero-bottles: PDF screen wali chip + search ko follow kare.
+     Default With Bottles bina search = purana Bottles Out report. */
+  if(bottlesCustFilter==='with'&&!bottlesCustQ){ reportPdf('bottles',mode); return; }
+  var r=dateRange(), bl=bottlesCustLists(), list=bl.list;
+  var title=bottlesCustFilter==='zero'?'Zero Bottles'
+    :bottlesCustFilter==='all'?'Bottles With Customers - All':'Bottles With Customers';
+  genericPdf(title+' - '+r.label,['Customer','Area','Bottles','Deposit Held'],
+    [2.2,1.2,0.9,1.1],['left','left','right','right'],
+    list.map(function(c){return [c.name,c.area||'-',String(c.bottlesHeld||0),money(c.bottleDepositHeld||0)];}),
+    [['Customers',String(list.length)],
+     ['Total Bottles',String(sumBy(list,function(c){return Math.max(0,c.bottlesHeld||0);}))],
+     ['Zero Bottles Customers',String(bl.zero.length)],
+     ['Total Bottles Out (Now)',String(bottlesOutTotal())]],
+    'NahrAlFirdous-'+title.replace(/[^A-Za-z0-9]+/g,'')+'-'+todayStr()+'.pdf',mode,
+    [['Date',r.label],['Filter',title],['Customers',String(list.length)]]
+      .concat(bottlesCustQ?[['Search',bottlesCustQ]]:[]));
+}
 function dispensersOutPdf(mode){ reportPdf('dispensers',mode); }
 function stockPdf(mode){
   var r=dateRange();
