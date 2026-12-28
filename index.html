@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-syncfix" />
+<meta name="app-version" content="28dec-bottlecheck" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13267,6 +13267,7 @@ function render(){
   else if(view==='inactive') body = inactiveHtml(); /* 21dec50-inactive */
   else if(view==='lastDelivery') body = lastDeliveryHtml(); /* 27dec-last-delivery */
   else if(view==='deliveryAlert') body = deliveryAlertHtml(); /* 28dec-delivery-alert */
+  else if(view==='bottleCheck') body = bottleCheckHtml(); /* 28dec-bottle-check */
   else if(view==='damaged') body = damagedHtml(); /* 21dec51-damaged */
   else if(view==='delivery') body = deliveryHtml();
   else if(view==='reminder') body = deliveryReminderHtml();
@@ -13330,7 +13331,7 @@ function render(){
   }
 }
 function navBtn(v,label,ic){
-  var active = (view===v) || (v==='home' && ['customers','customersList','customerHistory','inactive','lastDelivery','deliveryAlert','damaged','delivery','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','areaProfit','rateCard','service','products','accounts','vehicleBottles'].indexOf(view)>=0);
+  var active = (view===v) || (v==='home' && ['customers','customersList','customerHistory','inactive','lastDelivery','deliveryAlert','bottleCheck','damaged','delivery','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','areaProfit','rateCard','service','products','accounts','vehicleBottles'].indexOf(view)>=0);
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
 /* 20dec9-back-vehicle: proper Back har screen/sheet par.
@@ -13496,6 +13497,7 @@ function topPdfForView(){
     inactive:["inactivePdf('download')",'Inactive Customers PDF'], /* 21dec50-inactive */
     lastDelivery:["lastDeliveryPdf('download')",'Last Delivery PDF'], /* 27dec-last-delivery */
     deliveryAlert:["deliveryAlertPdf('download')",'Delivery Alert PDF'], /* 28dec-delivery-alert */
+    bottleCheck:["bottleCheckPdf('download')",'Bottle Check PDF'], /* 28dec-bottle-check */
     damaged:["damagedPdf('download')",'Damaged Bottles PDF'], /* 21dec51-damaged */
     delivery:["deliveryPdf('download')",'Delivery PDF'],
     reminder:["deliveryReminderPdf('download')",'Delivery Reminder PDF'],
@@ -13578,7 +13580,7 @@ function customerAdvanceEntriesPdf(customerId,mode){
 function flowBarHtml(){
   /* Back + search in ONE row, no hint block: content starts right away,
      less scrolling on every screen. */
-  var ownSearch=['customers','customersList','customerHistory','inactive','lastDelivery','deliveryAlert','damaged','delivery','reminder','orders','audit','areaSale','rateCard','vehicleBottles'].indexOf(view)>=0;
+  var ownSearch=['customers','customersList','customerHistory','inactive','lastDelivery','deliveryAlert','bottleCheck','damaged','delivery','reminder','orders','audit','areaSale','rateCard','vehicleBottles'].indexOf(view)>=0;
   var topPdf=topPdfForView();
   return '<div class="flow-bar">' +
     '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button>' +
@@ -14983,6 +14985,7 @@ function menuGlyph(label,forceSvg){ if(!forceSvg&&MENU_ICON_IMG[label]) return '
   'Give Bottles':mgBottle(0,1,.96,false),
   'Bottle Return':mgBottle(-4,1,.96,true),
   'Bottles with Customers':mgBottle(-5,1,.92,false)+mgPerson(35,31,.72,'#B02A22'),
+  'Bottle Check':mgBottle(-7,1,.92,false)+'<circle cx="35" cy="14" r="9" fill="#C0392B" stroke="#fff" stroke-width="2.4"/><path d="M35 9v6" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="35" cy="18.5" r="1.7" fill="#fff"/>', /* 28dec-bottle-check */
   'Give Dispenser':mgDispenser(0,1,.96,false),
   'Dispenser Return':mgDispenser(-4,1,.96,true),
   'Dispensers with Customers':mgDispenser(-5,1,.92,false)+mgPerson(35,31,.72,'#0A5C3F'),
@@ -15008,7 +15011,7 @@ var MENU3D_TILE={
   'Cash Statement':'g-emerald','Profit Report':'g-teal','Partner Profit':'g-gold','Area Sale Report':'g-blue','Area Profit':'g-teal','Customer Rate Card':'g-gold',
   'Credit List':'g-red','Customer Monthly Bill':'g-emerald','Advance List':'g-teal','Money Taken & Cash':'g-gold',
   'Coupons':'g-gold','Daily Expenses':'g-red','Company Payable':'g-orange','Give Bottles':'g-blue',
-  'Bottle Return':'g-teal','Bottles with Customers':'g-gold','Give Dispenser':'g-emerald','Dispenser Return':'g-blue',
+  'Bottle Return':'g-teal','Bottles with Customers':'g-gold','Bottle Check':'g-red','Give Dispenser':'g-emerald','Dispenser Return':'g-blue',
   'Dispensers with Customers':'g-orange','Damaged Bottles':'g-red', /* 21dec51-damaged */'Complaints & Service':'g-orange','Dispenser Service':'g-teal',
   'Small Bottles':'g-blue','Products & Prices':'g-gold','Salesmen':'g-emerald','Areas & Vehicles':'g-teal',
   'Suppliers & Refill Bills':'g-orange','First Setup':'g-gold','Save / Restore Copy':'g-blue','History':'g-orange',
@@ -15019,7 +15022,7 @@ var MENU3D_TILE={
 function showMenu(){
   var u=currentUser(), admin=!isSalesman();
   var alerts=computeAlerts().length;
-  var SHORT={'Daily Closing':'Daily report','Monthly Sale Account':'Month account','All Customers':'Manage list','Customers List':'Phone & credit','Customer History':'Sale, credit, coupon','Last Delivery':'Last delivery date','Delivery Alert':'No water for 5+ days','Inactive Customers':'No order 7+ days','Cash Statement':'Daily report','Profit Report':'Sales & summary','Partner Profit':'50 / 50 share','Area Sale Report':'Sajja / Sharjah','Area Profit':'Per bottle','Customer Rate Card':'Rate per customer','Credit List':'To collect','Customer Monthly Bill':'PDF / WhatsApp','Advance List':'Advance held','Money Taken & Cash':'Credit & dues','Coupons':'Offers & sales','Daily Expenses':'Today expense','Company Payable':'To pay company','Give Bottles':'Issue bottles','Bottle Return':'Take back','Bottles with Customers':'Bottles out','Give Dispenser':'Issue dispenser','Dispenser Return':'Take back','Dispensers with Customers':'Dispensers out','Damaged Bottles':'Damage & loss','Complaints & Service':'Open requests','Dispenser Service':'Cleaning & repair','Small Bottles':'Stock & profit','Products & Prices':'All products','Salesmen':'Team & routes','Areas & Vehicles':'Areas & vehicles','Suppliers & Refill Bills':'Refill bills','First Setup':'Business setup','Save / Restore Copy':'Backup copy','History':'Changes log','Reports':'Sales & summary','Settings':'App preferences','Install App':'Home Screen','Logout':'Sign out'};
+  var SHORT={'Daily Closing':'Daily report','Monthly Sale Account':'Month account','All Customers':'Manage list','Customers List':'Phone & credit','Customer History':'Sale, credit, coupon','Last Delivery':'Last delivery date','Delivery Alert':'No water for 5+ days','Inactive Customers':'No order 7+ days','Cash Statement':'Daily report','Profit Report':'Sales & summary','Partner Profit':'50 / 50 share','Area Sale Report':'Sajja / Sharjah','Area Profit':'Per bottle','Customer Rate Card':'Rate per customer','Credit List':'To collect','Customer Monthly Bill':'PDF / WhatsApp','Advance List':'Advance held','Money Taken & Cash':'Credit & dues','Coupons':'Offers & sales','Daily Expenses':'Today expense','Company Payable':'To pay company','Give Bottles':'Issue bottles','Bottle Return':'Take back','Bottles with Customers':'Bottles out','Bottle Check':'Current vs correct','Give Dispenser':'Issue dispenser','Dispenser Return':'Take back','Dispensers with Customers':'Dispensers out','Damaged Bottles':'Damage & loss','Complaints & Service':'Open requests','Dispenser Service':'Cleaning & repair','Small Bottles':'Stock & profit','Products & Prices':'All products','Salesmen':'Team & routes','Areas & Vehicles':'Areas & vehicles','Suppliers & Refill Bills':'Refill bills','First Setup':'Business setup','Save / Restore Copy':'Backup copy','History':'Changes log','Reports':'Sales & summary','Settings':'App preferences','Install App':'Home Screen','Logout':'Sign out'};
   function item(group,iconName,cls,label,sub,action,badge,adminOnly){
     if(adminOnly&&!admin) return '';
     var b=String(badge==null?'':badge);
@@ -15053,6 +15056,7 @@ function showMenu(){
     item('Bottles & dispensers','bottle','blue','Give Bottles','Give bottles to a customer',"bottleTxForm('issue')"),
     item('Bottles & dispensers','bottleReturn','teal','Bottle Return','Take bottles back from a customer',"bottleTxForm('return')"),
     item('Bottles & dispensers','bottlesOut','magenta','Bottles with Customers',bottlesOutTotal()+' bottle(s) out',"go('bottlesOut')",bottlesOutTotal()||''),
+    item('Bottles & dispensers','bottle','red','Bottle Check',bottleCheckRows().length+' customers · current vs correct bottles',"bottleCheck.q='';go('bottleCheck')",bottleCheckRows().length||''), /* 28dec-bottle-check */
     item('Bottles & dispensers','dispenser','blue','Give Dispenser','Give a dispenser to a customer','dispenserIssueForm()'),
     item('Bottles & dispensers','bottleReturn','teal','Dispenser Return','Take back an issued dispenser','dispenserReturnForm()'),
     item('Bottles & dispensers','dispenser','magenta','Dispensers with Customers',dispensersOutList().length+' dispenser(s) out',"go('dispensersOut')",dispensersOutList().length||''),
@@ -19195,7 +19199,7 @@ function undoSale(id){
   var s=S.sales.find(function(x){return x.id===id;}); if(!s) return;
   var c=custById(s.customerId);
   reverseDueCollection(s,c);
-  if(c){ c.bottlesHeld=(c.bottlesHeld||0)-s.qty+s.emptyReturned;
+  if(c){ /* 28dec-bottle-check: sale se bottlesHeld change nahi */
     if(s.couponUsed) c.couponsRemaining=(c.couponsRemaining||0)+s.couponUsed;
     if(s.balanceDue) c.balance=(c.balance||0)-s.balanceDue;
     if(s.advanceUsed) c.balance=(c.balance||0)-s.advanceUsed; }
@@ -19482,7 +19486,7 @@ function qcConfirmSale(){
     salesman:'',productName:'Water Bottle',orderId:'',createdAt:new Date().toISOString(),gps:null};
   if(isPart){ sale.partReceived=st.partPaid; sale.partOldCredit=oldDueBefore; }
   S.sales.push(sale);
-  cust.bottlesHeld=(cust.bottlesHeld||0)+qty-empty;
+  /* 28dec-bottle-check: sale empty difference bottlesHeld me plus/minus nahi */
   if(couponUsed) cust.couponsRemaining=(cust.couponsRemaining||0)-couponUsed;
   if(due>0) cust.balance=(cust.balance||0)+due;
   applyAdvanceUsed(cust,advUsed); snapBalance(cust);
@@ -21671,6 +21675,95 @@ function deliveryAlertPdf(mode){
      ['Area',area||'No Alert (Friday)'],['Alert','5+ Days / Never'],['Alert Customers',String(rows.length)],
      ['Search',delAlert.q||'All']]);
 }
+
+/* 28dec-bottle-check: Bottle Check - sirf list, data change nahi.
+   Correct = manual Issue - manual Return only (opening / new
+   customer issue bhi bottleTx issue hai, wo included hai).
+   Sale par Empty kam/zyada ho to bottlesHeld change nahi hota.
+   Fix abhi nahi - pehle Jawad poori list dekhega. */
+var bottleCheck={q:''};
+function bottleCheckRows(){
+  var map={};
+  (S.bottleTx||[]).forEach(function(x){
+    if(!x||!x.customerId) return;
+    var m=map[x.customerId]||(map[x.customerId]={issued:0,empties:0,returned:0});
+    if(x.type==='return') m.returned+=num(x.qty);
+    else { m.issued+=num(x.qty); m.empties+=num(x.emptiesReceived); }
+  });
+  return visibleCustomers().filter(function(c){return !c.deleted;}).map(function(c){
+    var m=map[c.id]||{issued:0,empties:0,returned:0};
+    var correct=m.issued-m.empties-m.returned;
+    var current=num(c.bottlesHeld);
+    return {c:c,current:current,correct:correct,diff:current-correct,
+      issued:m.issued,empties:m.empties,returned:m.returned};
+  }).filter(function(r){return r.diff!==0;})
+  .sort(function(a,b){
+    return Math.abs(b.diff)-Math.abs(a.diff)||
+      String(a.c.name||'').localeCompare(String(b.c.name||''));
+  });
+}
+function bottleCheckFiltered(){
+  return bottleCheckRows().filter(function(r){ return custMatches(r.c,bottleCheck.q); });
+}
+function bottleCheckDiffLabel(d){ return (d>0?'+':'')+d; }
+function bottleCheckHtml(){
+  var all=bottleCheckRows(), rows=bottleCheckFiltered();
+  var checked=visibleCustomers().filter(function(c){return !c.deleted;}).length;
+  var net=all.reduce(function(t,r){return t+r.diff;},0);
+  var rowsHtml=rows.map(function(r){
+    var c=r.c;
+    var initial=String(c.name||'?').trim().charAt(0).toUpperCase()||'?';
+    return '<div class="inc-row ldel-row red">' +
+      '<span class="inc-ava" aria-hidden="true">'+esc(initial)+'</span>' +
+      '<button type="button" class="inc-main" onclick="customerDetail(\''+c.id+'\')" aria-label="Open '+esc(c.name)+'">' +
+        '<div class="inc-name">'+esc(c.name)+'</div>' +
+        '<div class="inc-meta">'+esc(c.area||'No area')+' · Current '+r.current+' · Correct '+r.correct+'</div>' +
+        '<div class="inc-meta ldel-last">Issue '+r.issued+
+          (r.empties?' · Empty on Issue '+r.empties:'')+
+          ' · Return '+r.returned+'</div></button>' +
+      '<div class="inc-side"><span class="inc-pill ldel-pill red">'+bottleCheckDiffLabel(r.diff)+'</span></div></div>';
+  }).join('');
+  return '<div class="inc-wrap">' +
+    '<div class="inc-hero"><div class="inc-kick">BOTTLES · CHECK</div>' +
+    '<div class="inc-title">Bottle Check</div>' +
+    '<div class="inc-sub">Current bottles vs correct bottles</div>' +
+    '<div class="inc-sub">Correct = Issue - Return only · No data changed</div>' +
+    '<div class="inc-circles">' +
+      '<span class="inc-circ"><b>'+checked+'</b><small>CHECKED</small></span>' +
+      '<span class="inc-circ red"><b>'+all.length+'</b><small>MISMATCH</small></span>' +
+      '<span class="inc-circ amber"><b>'+bottleCheckDiffLabel(net)+'</b><small>DIFFERENCE</small></span>' +
+    '</div></div>' +
+    '<div class="cl2-search ldel-search">'+icon('search')+
+    '<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(bottleCheck.q)+'" oninput="bottleCheck.q=this.value;scheduleSearchRender(this.value)" />' +
+    (bottleCheck.q?'<button type="button" class="cl2-clear" onclick="bottleCheck.q=\'\';render()">Clear</button>':'') +
+    '</div>' +
+    '<div class="inc-head">Bottle Check · '+rows.length+' customers</div>' +
+    (rows.length?rowsHtml
+      :(bottleCheck.q
+        ? '<div class="empty"><div class="big">No customer found</div>' +
+          '<div class="small muted" style="margin-top:6px">Search another name.</div></div>'
+        : '<div class="empty"><div class="big">All bottles correct</div>' +
+          '<div class="small muted" style="margin-top:6px">No mismatch found.</div></div>')) +
+    '<div class="actions" style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:11px">' +
+    '<button type="button" class="btn magenta" onclick="bottleCheckPdf(\'download\')">PDF</button></div>' +
+    '</div>';
+}
+function bottleCheckPdf(mode){
+  var rows=bottleCheckFiltered();
+  var pdfRows=rows.map(function(r){
+    return [r.c.name,r.c.area||'',String(r.current),String(r.correct),
+      bottleCheckDiffLabel(r.diff),String(r.issued),String(r.returned),r.c.phone||''];
+  });
+  genericPdf('Bottle Check - '+fmtDate(todayStr()),
+    ['Customer','Area','Current','Correct','Difference','Issue','Return','Phone'],
+    [2,1.1,0.9,0.9,1,0.8,0.8,1.3],
+    ['left','left','right','right','right','right','right','left'],pdfRows,
+    [['Mismatch Customers',String(rows.length)],
+     ['Difference',bottleCheckDiffLabel(rows.reduce(function(t,r){return t+r.diff;},0))]],
+    'NahrAlFirdous-BottleCheck-'+todayStr()+'.pdf',mode,
+    [['Date',fmtDate(todayStr())],['Correct','Issue - Return only'],
+     ['Mismatch Customers',String(rows.length)],['Search',bottleCheck.q||'All']]);
+}
 /* 21dec51-damaged: Damaged Bottle Record - reason, customer,
    area, bottles and exact cost loss. One place only:
    More menu -> Bottles & dispensers -> Damaged Bottles.
@@ -23466,7 +23559,7 @@ function saleFormFull(customerId,orderId){
       notes:d.payMode==='FOC'?'FOC · Free of Charge':(d.notes||''),createdBy:currentUser().email,
       salesman:d.salesman||'',productName:d.productName||'Water Bottle',orderId:linkedOrder?linkedOrder.id:'',createdAt:new Date().toISOString(),gps:null};
     S.sales.push(sale);
-    cust.bottlesHeld=(cust.bottlesHeld||0)+qty-empty;
+    /* 28dec-bottle-check: sale empty difference bottlesHeld me plus/minus nahi */
     if(couponUsed) cust.couponsRemaining=(cust.couponsRemaining||0)-couponUsed;
     if(due>0) cust.balance=(cust.balance||0)+due;
     applyAdvanceUsed(cust,advUsed); snapBalance(cust);
@@ -23496,7 +23589,7 @@ function saleFormFull(customerId,orderId){
 function reverseSaleEffects(s){
   var c=custById(s.customerId);
   reverseDueCollection(s,c);
-  if(c){ c.bottlesHeld=num(c.bottlesHeld)-num(s.qty)+num(s.emptyReturned);
+  if(c){ /* 28dec-bottle-check: sale reverse se bottlesHeld change nahi */
     if(s.couponUsed) c.couponsRemaining=num(c.couponsRemaining)+num(s.couponUsed);
     c.balance=num(c.balance)-num(s.balanceDue)-num(s.advanceUsed); snapBalance(c); }
   S.stock.full+=num(s.qty); S.stock.empty-=num(s.emptyReturned);
@@ -23698,7 +23791,7 @@ function editSaleForm(saleId){
     s.advanceUsed=advUsed; s.cashAdded=cashAdded;
     s.dueCollected=0; s.collectionId=''; s.advanceReceived=0; s.advanceCollectionId='';
     s.editedAt=new Date().toISOString();
-    cust.bottlesHeld=num(cust.bottlesHeld)+qty-empty;
+    /* 28dec-bottle-check: edit sale se bottlesHeld change nahi */
     if(couponUsed) cust.couponsRemaining=num(cust.couponsRemaining)-couponUsed;
     if(due>0) cust.balance=num(cust.balance)+due;
     applyAdvanceUsed(cust,advUsed); snapBalance(cust);
@@ -30247,7 +30340,6 @@ function mergeLocalIntoRemote(local,remote,recentOnly){
       var cust=rec.customerId?custByIdMap[rec.customerId]:null;
       if(cust&&k==='sales'){
         cust.balance=Math.round(((cust.balance||0)+num(rec.balanceDue)+num(rec.advanceUsed))*100)/100;
-        cust.bottlesHeld=(cust.bottlesHeld||0)+num(rec.qty)-num(rec.emptyReturned);
         if(rec.couponUsed) cust.couponsRemaining=(cust.couponsRemaining||0)-num(rec.couponUsed);
         if(result.stock){ result.stock.full=num(result.stock.full)-num(rec.qty); result.stock.empty=num(result.stock.empty)+num(rec.emptyReturned); }
       }else if(cust&&k==='collections'){
@@ -30615,7 +30707,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-syncfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-bottlecheck'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -31629,7 +31721,7 @@ function deleteRecord(kind,id,opts){
       var s=S.sales.find(function(x){return x.id===id;}); if(!s) return;
       var c=custById(s.customerId);
       reverseDueCollection(s,c);
-      if(c){ c.bottlesHeld=(c.bottlesHeld||0)-s.qty+s.emptyReturned;
+      if(c){ /* 28dec-bottle-check: sale se bottlesHeld change nahi */
         if(s.couponUsed) c.couponsRemaining=(c.couponsRemaining||0)+s.couponUsed;
         if(s.balanceDue) c.balance=(c.balance||0)-s.balanceDue;
         if(s.advanceUsed) c.balance=(c.balance||0)-s.advanceUsed;
@@ -32287,10 +32379,8 @@ function deliverOrderForm(orderId){
       ln.textContent=(afterFull<0?'Warning: this delivery is more than the refill quantity! ':'')+
         'Vehicle bottles today: Refill '+vf.loaded+' \u2212 Sold '+vf.sold+' = '+vf.remainingFull+
         ' full remaining \u2192 after this delivery '+afterFull+' full will remain \u00b7 Empty in vehicle '+vf.emptyInVehicle+' \u2192 '+(vf.emptyInVehicle+num(emptyEl.value)); }
-    document.getElementById('dl-note').textContent=diff===0
-      ? 'Equal exchange: '+qtyEl.value+' full given, '+emptyEl.value+' empty back — bottles with customer stay '+(c.bottlesHeld||0)+'.'
-      : diff>0 ? diff+' bottle(s) extra with customer — held '+(c.bottlesHeld||0)+' → '+((c.bottlesHeld||0)+diff)+'.'
-               : Math.abs(diff)+' extra empty returned — held '+(c.bottlesHeld||0)+' → '+((c.bottlesHeld||0)+diff)+'.';
+    document.getElementById('dl-note').textContent=
+      qtyEl.value+' full given, '+emptyEl.value+' empty back — bottles with customer stay '+(c.bottlesHeld||0)+'. Change only with Issue / Return.';
   }
   qtyEl.addEventListener('input',function(){ if(!emptyDirty) emptyEl.value=qtyEl.value; refresh(); });
   emptyEl.addEventListener('input',function(){ emptyDirty=true; refresh(); });
@@ -32321,7 +32411,7 @@ function deliverOrderForm(orderId){
         notes:'DO #'+o.no,createdBy:currentUser().email,orderId:o.id,salesman:d.collectedBy||o.salesman||'',
         productName:o.productName||'Water Bottle',createdAt:new Date().toISOString(),gps:gps||null};
       S.sales.push(sale);
-      c.bottlesHeld=(c.bottlesHeld||0)+qty-empty;
+      /* 28dec-bottle-check: delivery sale se bottlesHeld change nahi */
       if(coupons) c.couponsRemaining=(c.couponsRemaining||0)-coupons;
       if(due>0) c.balance=(c.balance||0)+due;
       applyAdvanceUsed(c,advUsed); snapBalance(c);
