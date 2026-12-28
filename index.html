@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-bottlefix" />
+<meta name="app-version" content="28dec-bottleedit" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -21676,29 +21676,42 @@ function deliveryAlertPdf(mode){
      ['Search',delAlert.q||'All']]);
 }
 
-/* 28dec-bottle-check + 28dec-bottlefix: Bottle Check list aur
-   manual Fix All (Jawad ne list dekh kar Correct approve kiya).
-   Correct = manual Issue - manual Return only, minimum 0
-   (opening / new customer issue bhi bottleTx issue hai).
-   Sale par Empty kam/zyada ho to bottlesHeld change nahi hota.
-   Fix sirf button + confirmation se hota hai, auto/one-time
-   migration nahi - mismatch phir aye to button phir ayega. */
+/* 28dec-bottle-check + 28dec-bottlefix + 28dec-bottleedit:
+   Bottle Check list, manual Fix All, aur per-row Edit Correct
+   Bottles. Correct = manual Issue - manual Return only,
+   minimum 0 (opening / new customer issue bhi bottleTx issue
+   hai). Sale par Empty kam/zyada ho to bottlesHeld change
+   nahi hota. Fix sirf button + confirmation se hota hai,
+   auto/one-time migration nahi - mismatch phir aye to button
+   phir ayega.
+   Edit Correct: Jawad actual bottles type karta hai (maslan
+   Al Qaiser Issue 30 dikha raha tha, asal issue 15 tha).
+   bottlesHeld exact wohi number ho jata hai aur farq
+   c.bottleCheckAdjust mein save hota hai, taake Correct bhi
+   wohi ho, row list se gayab ho, aur aage Issue/Return par
+   Current aur Correct dono sath chalein. Duplicate/wrong
+   Issue entry khud delete/edit karne se mismatch dobara
+   ayega - tab Edit dobara karna hoga. */
 var bottleCheck={q:''};
 function bottleCheckRows(){
   var map={};
   (S.bottleTx||[]).forEach(function(x){
     if(!x||!x.customerId) return;
-    var m=map[x.customerId]||(map[x.customerId]={issued:0,empties:0,returned:0});
-    if(x.type==='return') m.returned+=num(x.qty);
-    else { m.issued+=num(x.qty); m.empties+=num(x.emptiesReceived); }
+    var m=map[x.customerId]||(map[x.customerId]={issued:0,empties:0,returned:0,
+      issueCount:0,returnCount:0,entries:[]});
+    if(x.type==='return'){ m.returned+=num(x.qty); m.returnCount++; }
+    else { m.issued+=num(x.qty); m.empties+=num(x.emptiesReceived); m.issueCount++; }
+    m.entries.push(x);
   });
   return visibleCustomers().filter(function(c){return !c.deleted;}).map(function(c){
-    var m=map[c.id]||{issued:0,empties:0,returned:0};
-    var correctRaw=m.issued-m.empties-m.returned;
+    var m=map[c.id]||{issued:0,empties:0,returned:0,issueCount:0,returnCount:0,entries:[]};
+    var adjust=num(c.bottleCheckAdjust);
+    var correctRaw=m.issued-m.empties-m.returned+adjust;
     var correct=Math.max(0,correctRaw);
     var current=num(c.bottlesHeld);
     return {c:c,current:current,correct:correct,correctRaw:correctRaw,diff:current-correct,
-      issued:m.issued,empties:m.empties,returned:m.returned};
+      issued:m.issued,empties:m.empties,returned:m.returned,adjust:adjust,
+      issueCount:m.issueCount,returnCount:m.returnCount,entries:m.entries};
   }).filter(function(r){return r.diff!==0;})
   .sort(function(a,b){
     return Math.abs(b.diff)-Math.abs(a.diff)||
@@ -21722,11 +21735,16 @@ function bottleCheckHtml(){
         '<div class="inc-name">'+esc(c.name)+'</div>' +
         '<div class="inc-meta">'+esc(c.area||'No area')+' · Current '+r.current+' · Correct '+r.correct+'</div>' +
         '<div class="inc-meta ldel-last">Issue '+r.issued+
+          (r.issueCount?' ('+r.issueCount+(r.issueCount===1?' entry':' entries')+')':'')+
           (r.empties?' · Empty on Issue '+r.empties:'')+
           ' · Return '+r.returned+
-          (r.correctRaw<0?' · Issue - Return '+r.correctRaw+', Correct set to 0':'')+
+          (r.returnCount?' ('+r.returnCount+(r.returnCount===1?' entry':' entries')+')':'')+
+          (r.adjust?' · Manual adjustment '+bottleCheckDiffLabel(r.adjust):'')+
+          (r.correctRaw<0?' · Correct '+r.correctRaw+', set to 0':'')+
           '</div></button>' +
-      '<div class="inc-side"><span class="inc-pill ldel-pill red">'+bottleCheckDiffLabel(r.diff)+'</span></div></div>';
+      '<div class="inc-side"><span class="inc-pill ldel-pill red">'+bottleCheckDiffLabel(r.diff)+'</span>' +
+      '<button type="button" class="inc-sell" onclick="bottleCheckEdit(\''+c.id+'\')" ' +
+        'aria-label="Edit correct bottles for '+esc(c.name)+'">Edit</button></div></div>';
   }).join('');
   return '<div class="inc-wrap">' +
     '<div class="inc-hero"><div class="inc-kick">BOTTLES · CHECK</div>' +
@@ -21738,7 +21756,8 @@ function bottleCheckHtml(){
       '<span class="inc-circ red"><b>'+all.length+'</b><small>MISMATCH</small></span>' +
       '<span class="inc-circ amber"><b>'+bottleCheckDiffLabel(net)+'</b><small>DIFFERENCE</small></span>' +
     '</div></div>' +
-    (all.length?'<button type="button" class="btn collect" style="width:100%;margin:11px 0 2px" onclick="bottleCheckFixAll()">Fix All Correct Bottles ('+all.length+' customers)</button>':'') +
+    (all.length?'<div style="background:#FFF3D6;border:1.5px solid #E3C878;color:#6B4E00;border-radius:13px;padding:9px 11px;margin:11px 0 2px;font-size:12.5px;font-weight:700;line-height:1.45">Warning: Fix All sets every customer to Issue - Return. Check each customer first. If Issue is wrong or duplicate, use Edit on that row instead.</div>' +
+      '<button type="button" class="btn collect" style="width:100%;margin:8px 0 2px" onclick="bottleCheckFixAll()">Fix All Correct Bottles ('+all.length+' customers)</button>':'') +
     '<div class="cl2-search ldel-search">'+icon('search')+
     '<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(bottleCheck.q)+'" oninput="bottleCheck.q=this.value;scheduleSearchRender(this.value)" />' +
     (bottleCheck.q?'<button type="button" class="cl2-clear" onclick="bottleCheck.q=\'\';render()">Clear</button>':'') +
@@ -21754,11 +21773,62 @@ function bottleCheckHtml(){
     '<button type="button" class="btn magenta" onclick="bottleCheckPdf(\'download\')">PDF</button></div>' +
     '</div>';
 }
+function bottleCheckEdit(id){
+  var r=bottleCheckRows().filter(function(x){return x.c.id===id;})[0];
+  if(!r){ toast('All bottles correct'); return; }
+  var c=r.c;
+  var entries=r.entries.slice().sort(function(a,b){
+    return String(a.date||'').localeCompare(String(b.date||''));
+  }).map(function(x){
+    var isIssue=x.type!=='return';
+    return '<div class="inc-meta" style="white-space:normal">' +
+      (isIssue?'Issue':'Return')+' · '+fmtDate(x.date||'')+' · '+num(x.qty)+' bottles' +
+      (isIssue&&num(x.emptiesReceived)?' · Empty received '+num(x.emptiesReceived):'') +
+      '</div>';
+  }).join('');
+  openSheet('<h2>Edit Correct Bottles</h2>' +
+    '<div class="sub">'+esc(c.name)+(c.area?' · '+esc(c.area):'')+'</div>' +
+    '<div class="inc-meta" style="white-space:normal">Current '+r.current+
+      ' · Correct '+r.correct+'</div>' +
+    '<div class="inc-meta ldel-last" style="white-space:normal">Issue '+r.issued+
+      (r.empties?' · Empty on Issue '+r.empties:'')+' · Return '+r.returned+
+      (r.adjust?' · Manual adjustment '+bottleCheckDiffLabel(r.adjust):'')+'</div>' +
+    (entries?'<div class="inc-head" style="margin-top:10px">Issue / Return entries ('+
+      r.entries.length+')</div>'+entries+
+      '<div class="inc-meta" style="white-space:normal;margin-top:5px">If an entry is duplicate or wrong, fix that entry from Bottles with Customers. Or type the actual bottles below.</div>':'') +
+    '<form id="bottle-check-edit-form" style="margin-top:11px">' +
+    field('Actual Bottles With Customer *',
+      '<input name="correct" type="number" step="1" min="0" inputmode="numeric" value="'+r.current+'" required />') +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
+    '<button class="btn magenta" type="submit">SAVE</button></div></form>');
+  document.getElementById('bottle-check-edit-form').addEventListener('submit',function(e){
+    e.preventDefault(); var d=formData(e.target);
+    if(d.correct===''||d.correct===null||d.correct===undefined){
+      toast('Enter bottles'); return;
+    }
+    var v=Math.round(num(d.correct));
+    if(v<0){ toast('Bottles cannot be less than 0'); return; }
+    var fresh=bottleCheckRows().filter(function(x){return x.c.id===id;})[0];
+    if(!fresh){ closeSheet(); render(); toast('All bottles correct'); return; }
+    var cust=fresh.c, oldCurrent=fresh.current;
+    var raw=fresh.issued-fresh.empties-fresh.returned;
+    var adjust=v-raw;
+    cust.bottlesHeld=v;
+    if(adjust) cust.bottleCheckAdjust=adjust;
+    else delete cust.bottleCheckAdjust;
+    logAudit('Edited','Bottle Check',cust.name+' · Bottles '+oldCurrent+' -> '+v+
+      ' · Issue '+fresh.issued+' · Return '+fresh.returned+
+      (adjust?' · Manual adjustment '+bottleCheckDiffLabel(adjust):''));
+    save(); closeSheet(); render();
+    toast(cust.name+' bottles set to '+v);
+  });
+}
 function bottleCheckFixAll(){
   var rows=bottleCheckRows();
   if(!rows.length){ toast('All bottles correct'); return; }
   confirmAction('Fix All Correct Bottles?',
-    rows.length+' customers will be fixed. Bottles will become Issue - Return (minimum 0).',
+    rows.length+' customers will be fixed. Bottles will become Issue - Return (minimum 0). ' +
+    'Check each customer first - if Issue is wrong or duplicate, cancel and use Edit on that row.',
     'Fix All',function(){
       var fresh=bottleCheckRows();
       if(!fresh.length){ toast('All bottles correct'); render(); return; }
@@ -21779,16 +21849,17 @@ function bottleCheckPdf(mode){
   var rows=bottleCheckFiltered();
   var pdfRows=rows.map(function(r){
     return [r.c.name,r.c.area||'',String(r.current),String(r.correct),
-      bottleCheckDiffLabel(r.diff),String(r.issued),String(r.returned),r.c.phone||''];
+      bottleCheckDiffLabel(r.diff),String(r.issued),String(r.returned),
+      bottleCheckDiffLabel(r.adjust||0),r.c.phone||''];
   });
   genericPdf('Bottle Check - '+fmtDate(todayStr()),
-    ['Customer','Area','Current','Correct','Difference','Issue','Return','Phone'],
-    [2,1.1,0.9,0.9,1,0.8,0.8,1.3],
-    ['left','left','right','right','right','right','right','left'],pdfRows,
+    ['Customer','Area','Current','Correct','Difference','Issue','Return','Manual Adj','Phone'],
+    [2,1,0.8,0.8,0.9,0.7,0.7,0.8,1.2],
+    ['left','left','right','right','right','right','right','right','left'],pdfRows,
     [['Mismatch Customers',String(rows.length)],
      ['Difference',bottleCheckDiffLabel(rows.reduce(function(t,r){return t+r.diff;},0))]],
     'NahrAlFirdous-BottleCheck-'+todayStr()+'.pdf',mode,
-    [['Date',fmtDate(todayStr())],['Correct','Issue - Return only (minimum 0)'],
+    [['Date',fmtDate(todayStr())],['Correct','Issue - Return + Manual Adj (minimum 0)'],
      ['Mismatch Customers',String(rows.length)],['Search',bottleCheck.q||'All']]);
 }
 /* 21dec51-damaged: Damaged Bottle Record - reason, customer,
@@ -30734,7 +30805,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-bottlefix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-bottleedit'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
