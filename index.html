@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-searchfix" />
+<meta name="app-version" content="28dec-syncfix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14921,7 +14921,9 @@ function showSyncSheet(){
     '<div class="row-between"><span>User</span><b>Admin (PIN login)</b></div>' +
     '<div class="row-between"><span>Last Synced</span><b>'+(m.lastSyncedAt?esc(m.lastSyncedAt.replace('T',' ').slice(0,16)):'Never')+'</b></div>' +
     '<div class="row-between"><span>Pending Changes</span><b>'+(m.dirty?'Yes \u2014 will sync':'None')+'</b></div></div>' +
-    errHtml + fixHtml + conflictHtml +
+    errHtml +
+    (syncState==='retry'?'<p class="muted small" style="margin-top:10px">Sync will retry automatically. Your data is safe on this phone.</p>':'') +
+    fixHtml + conflictHtml +
     (supabaseConfigured()
       ? '<button class="btn magenta block" style="margin-top:10px" onclick="closeSheet();syncNow(true)">Sync Now</button>'
       : '<p class="muted small">Data is saved on this phone only. Connect Supabase from Settings to sync online across all phones.</p><button class="btn magenta block" onclick="closeSheet();go(\'settings\')">Open Settings</button>') +
@@ -29975,6 +29977,7 @@ function syncPillHtml(compact){
   if(syncState==='syncing') return dot('var(--blue)')+'Syncing\u2026';
   if(syncState==='offline') return dot('var(--amber)')+(compact?'Offline':'Offline \u2014 will sync');
   if(syncState==='conflict') return dot('var(--amber)')+(compact?'Choose':'Choose data');
+  if(syncState==='retry') return dot('var(--amber)')+(compact?'Retry':'Sync will retry');
   if(syncState==='error') return dot('var(--red)')+(compact?'Error':'Sync error');
   var m=syncMeta();
   return dot('var(--green)')+'Synced'+(m.lastSyncedAt?' '+(compact?'':'\u00b7 ')+m.lastSyncedAt.slice(11,16):'');
@@ -30009,15 +30012,25 @@ function sbFetch(path,opts){
   opts=opts||{}; opts.headers=sbHeaders(opts.headers,path);
   /* 28dec-perf: timeout na ho to kamzor net par sync hamesha ke liye
      atak jata tha (Syncing... rukta nahi, baqi sync bhi band). 20s. */
+  var timeoutMs=opts.timeoutMs||(((opts.method||'GET').toUpperCase()==='GET')?30000:60000);
+  delete opts.timeoutMs;
+  var timer=null;
   if(!opts.signal&&typeof AbortController!=='undefined'){
     var ctl=new AbortController(); opts.signal=ctl.signal;
-    setTimeout(function(){ try{ ctl.abort(); }catch(e){} },20000);
+    timer=setTimeout(function(){ try{ ctl.abort(); }catch(e){} },timeoutMs);
   }
-  return fetch(cfg.url.replace(/\/+$/,'')+path,opts);
+  return fetch(cfg.url.replace(/\/+$/,'')+path,opts).then(function(r){
+    if(timer) clearTimeout(timer); return r;
+  },function(e){ if(timer) clearTimeout(timer); throw e; });
 }
-var _tokenPromise=null;
+var _tokenPromise=null,_tokenTransient=false;
 function ensureFreshToken(force){
-  if(_tokenPromise) return _tokenPromise;
+  if(_tokenPromise){
+    /* 401 par force refresh: pehle wala (bina force) khatam ho to phir
+       asal refresh karo, warna purana token hi dobara use hota tha. */
+    if(force) return _tokenPromise.then(function(){ return ensureFreshToken(true); });
+    return _tokenPromise;
+  }
   var _p=ensureFreshTokenInner(force); _tokenPromise=_p;
   _p.then(function(){ if(_tokenPromise===_p) _tokenPromise=null; },function(){ if(_tokenPromise===_p) _tokenPromise=null; });
   return _p;
@@ -30027,13 +30040,19 @@ function ensureFreshTokenInner(force){
   var stillValid=!ses.expires_at || Date.now()<ses.expires_at-60000;
   if(stillValid&&!force) return Promise.resolve(true);
   if(!ses.refresh_token) return Promise.resolve(stillValid&&!force);
-  return sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:ses.refresh_token})})
-    .then(function(r){ if(!r.ok) throw 0; return r.json(); })
-    .then(function(d){ if(!d.access_token) throw 0; storeSession(d,ses.email); return true; })
-    .catch(function(){ return stillValid&&!force; });
+  _tokenTransient=false;
+  return sbFetch('/auth/v1/token?grant_type=refresh_token',{method:'POST',timeoutMs:20000,body:JSON.stringify({refresh_token:ses.refresh_token})})
+    .then(function(r){ if(!r.ok){ var e=new Error('token refresh '+r.status); e.status=r.status; throw e; } return r.json(); })
+    .then(function(d){ if(!d.access_token) throw new Error('token refresh empty'); storeSession(d,ses.email,ses.refresh_token); return true; })
+    .catch(function(e){
+      /* Network/429/server error = session expired NAHI hai, retry hoga.
+         Sirf 400/401 ka matlab hai refresh token asal me khatam. */
+      _tokenTransient=!(e&&(e.status===400||e.status===401));
+      return stillValid&&!force;
+    });
 }
-function storeSession(d,emailFallback){
-  sbSetSession({access_token:d.access_token,refresh_token:d.refresh_token,
+function storeSession(d,emailFallback,oldRefresh){
+  sbSetSession({access_token:d.access_token,refresh_token:d.refresh_token||oldRefresh||'',
     email:(d.user&&d.user.email)||emailFallback||'',expires_at:Date.now()+((d.expires_in||3600)*1000)});
 }
 /* Read the real Supabase error so Sync Status shows the reason, not
@@ -30046,10 +30065,16 @@ function sbError(r){
     var needsSql = r.status===404 || code==='PGRST205' || code==='42P01' || code==='42501' ||
       /permission denied|does not exist|schema cache|row-level security/i.test(raw);
     var msg;
-    if(needsSql) msg='No permission for online data (error '+r.status+'). Run the Fix SQL given in Sync Status once in Supabase, then tap Sync Now.';
-    else if(r.status===401) msg='Login session has expired. Log out, enter your PIN again, then sync will work.';
-    else msg='Sync failed (error '+r.status+'). Check your internet and tap Sync Now again.';
+    if(needsSql) msg='No permission for online data (error '+r.status+'). Run the Fix SQL given in Sync Status once in Supabase, then tap Sync Now. Your data is safe on this phone.';
+    else if(r.status===401) msg='Login session has expired. Log out, enter your PIN again, then sync will work. Your data is safe on this phone.';
+    else if(r.status===403) msg='Online data permission was refused (error 403). Your data is safe on this phone. Tap Error to see the reason.';
+    else if(r.status===413) msg='Online data is too large to upload in one go (error 413). Your data is safe on this phone.';
+    else if(r.status===429) msg='Online sync is busy right now (error 429). Your data is safe on this phone and sync will retry automatically.';
+    else if(r.status===408) msg='Sync timed out because the internet is slow. Your data is safe on this phone and sync will retry automatically.';
+    else if(r.status>=500) msg='Online server is busy right now (error '+r.status+'). Your data is safe on this phone and sync will retry automatically.';
+    else msg='Sync failed (error '+r.status+'). Your data is safe on this phone. Check your internet and tap Sync Now again.';
     var err=new Error(msg); err.status=r.status; err.code=code; err.needsSql=needsSql;
+    err.retryable=(r.status===408||r.status===429||r.status>=500);
     err.detail=('HTTP '+r.status+(code?' \u00b7 '+code:'')+(raw?' \u00b7 '+raw:'')).slice(0,320);
     return err;
   }).catch(function(){
@@ -30057,9 +30082,42 @@ function sbError(r){
     err.status=r.status; return err;
   });
 }
+/* 28dec-syncfix: pehle ek transient network/timeout par Error pill
+   atak jata tha — koi auto-retry nahi tha, agli entry/manual tak.
+   Ab clear English reason + backoff retry (5s/15s/45s/2min). */
+var _syncRetryTimer=null,_syncRetryCount=0;
+function friendlySyncError(err){
+  if(err&&err.friendly) return err;
+  var msg='',retryable=!!(err&&err.retryable);
+  if(err&&err.code==='SYNC_CONFLICT'){ msg='Online data changed on another phone. Your data is safe on this phone and sync will retry and merge safely.'; retryable=true; }
+  else if(err&&err.name==='AbortError'){ msg='Sync timed out because the internet is slow. Your data is safe on this phone and sync will retry automatically.'; retryable=true; }
+  else if(err&&(err.name==='TypeError'||/load failed|failed to fetch|network/i.test(String(err.message||'')))){
+    msg='No internet connection for sync. Your data is safe on this phone and sync will retry automatically.'; retryable=true;
+  }
+  else if(err&&err.message) msg=err.message;
+  else msg='Sync failed. Your data is safe on this phone. Tap Sync Now again.';
+  var e=new Error(msg); e.friendly=true; e.retryable=retryable;
+  if(err){ e.status=err.status; e.code=err.code; e.needsSql=err.needsSql; e.detail=err.detail||''; }
+  return e;
+}
+function scheduleSyncRetry(err){
+  if(!err||!err.retryable||!navigator.onLine||!sbSession()||!supabaseConfigured()) return false;
+  _syncRetryCount++;
+  var delays=[5000,15000,45000,120000];
+  var delay=delays[Math.min(_syncRetryCount-1,delays.length-1)];
+  clearTimeout(_syncRetryTimer);
+  _syncRetryTimer=setTimeout(function(){
+    _syncRetryTimer=null;
+    if(navigator.onLine&&sbSession()&&pinUnlocked) syncNow(false);
+  },delay);
+  setSyncState('retry');
+  return true;
+}
+function resetSyncRetry(){ _syncRetryCount=0; clearTimeout(_syncRetryTimer); _syncRetryTimer=null; }
 function recordSyncError(err){
   try{ var m=syncMeta();
-    m.lastError=(err&&err.message)||'Sync error';
+    err=friendlySyncError(err);
+    m.lastError=err.message||'Sync error';
     m.lastErrorDetail=(err&&err.detail)||'';
     m.lastErrorAt=new Date().toISOString();
     m.needsSql=!!(err&&err.needsSql);
@@ -30082,7 +30140,49 @@ function syncPayload(){
   _payloadGen=_localGen;
   var copy=JSON.parse(JSON.stringify(S));
   delete copy.auth; delete copy.loggedIn;
+  /* Tombstones saaf rakho: duplicate/empty/live-record ids payload
+     ko bila wajah bara karte thay (slow upload, timeout). */
+  try{
+    var d=copy.settings&&copy.settings.deletedRecordIds;
+    if(d&&typeof d==='object'){
+      var present=collectRecordIds(copy);
+      Object.keys(d).forEach(function(k){
+        var seen={},list=[];
+        (Array.isArray(d[k])?d[k]:[]).forEach(function(id){
+          if(id&&!seen[id]&&!(present[k]&&present[k][id])){ seen[id]=1; list.push(id); }
+        });
+        list=list.slice(-2000);
+        if(list.length) d[k]=list; else delete d[k];
+      });
+    }
+  }catch(e){}
   return copy;
+}
+/* PATCH response me poora data wapas na mangao (select=version),
+   warna har upload ke sath poora data dobara download hota tha. */
+function sbUploadState(remoteVersion){
+  var newVersion=(remoteVersion||0)+1;
+  return sbRest('/rest/v1/app_state?id=eq.main&version=eq.'+remoteVersion+'&select=version',{method:'PATCH',
+    headers:{'Prefer':'return=representation'},
+    body:JSON.stringify({data:syncPayload(),version:newVersion,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
+    .then(function(r){ if(!r.ok) return sbError(r).then(function(e){ throw e; }); return r.json(); })
+    .then(function(updated){
+      if(!updated||!updated.length){
+        var e=new Error('Online data changed on another phone.');
+        e.code='SYNC_CONFLICT'; e.retryable=true; throw e;
+      }
+      return newVersion;
+    });
+}
+function markSyncUploaded(newVersion){
+  var m=syncMeta();
+  m.baseVersion=newVersion; m.dirty=(_localGen!==_payloadGen);
+  m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId='';
+  m.pendingFree2DateId=''; m.pendingOldLoadingDeleteId='';
+  m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+  setSyncState('synced');
+  var pill=document.getElementById('sync-pill'); if(pill) pill.innerHTML=syncPillHtml(true);
+  return m;
 }
 /* 28dec-perf: online data aane par screen ungli ke neeche dobara
    banti thi (scroll upar, typing/sheet ke beech glitch). Sheet khuli
@@ -30239,17 +30339,46 @@ function syncNow(manual){
   if(!supabaseConfigured()||!sbSession()){ if(manual) toast('Enter your PIN and log in first'); return Promise.resolve(); }
   if(syncBusy){ _syncQueued=true; return Promise.resolve(); } /* 28dec-perf: sync ke beech wali entry gum na ho */
   if(!navigator.onLine){ setSyncState('offline'); if(manual) toast('Offline \u2014 changes will sync when internet returns'); return Promise.resolve(); }
+  if(manual) resetSyncRetry();
   syncBusy=true; var myRun=++syncRun, okRun=true; _syncGuardGen=_localGen; setSyncState('syncing');
   return ensureFreshToken().then(function(ok){
-    if(!ok){ var e=new Error('Login session has expired. Log out, enter your PIN again, then sync will work.'); e.status=401; throw e; }
-    return sbRest('/rest/v1/app_state?id=eq.main&select=data,version,updated_at');
+    if(!ok){
+      if(_tokenTransient){ var te=new Error('No internet connection for sync.'); te.name='TypeError'; te.retryable=true; throw te; }
+      var e=new Error('Login session has expired. Log out, enter your PIN again, then sync will work. Your data is safe on this phone.'); e.status=401; throw e;
+    }
+    /* 28dec-syncfix: pehle sirf version (halka). Poora data har sync
+       par download karna slow net par timeout/Error ki bari wajah tha.
+       Version same ho to ya kuch nahi, ya seedha upload. */
+    return sbRest('/rest/v1/app_state?id=eq.main&select=version,updated_at');
   }).then(function(r){
     if(!r.ok) return sbError(r).then(function(e){ throw e; });
     return r.json();
+  }).then(function(lightRows){
+    var light=lightRows&&lightRows[0], lm=syncMeta();
+    var pendingKnown=lm.pendingResetId||lm.pendingCashResetId||lm.pendingCash225DeleteId||
+      lm.pendingFree2DateId||lm.pendingOldLoadingDeleteId;
+    if(light&&light.version===lm.baseVersion&&!pendingKnown&&S.free2DateId===FREE2_DATE_ID){
+      if(!lm.dirty){
+        lm.lastSyncedAt=new Date().toISOString(); clearSyncError(lm); setSyncMeta(lm);
+        setSyncState('synced'); if(manual) toast('Synced \u2014 everything is online');
+        return null;
+      }
+      return sbUploadState(light.version).then(function(newVersion){
+        markSyncUploaded(newVersion);
+        if(manual) toast('Synced');
+        return null;
+      });
+    }
+    return sbRest('/rest/v1/app_state?id=eq.main&select=data,version,updated_at')
+      .then(function(r){
+        if(!r.ok) return sbError(r).then(function(e){ throw e; });
+        return r.json();
+      });
   }).then(function(rows){
+    if(rows===null) return; /* light path ho gaya */
     var remote=rows&&rows[0], m=syncMeta();
     if(!remote){
-      return sbRest('/rest/v1/app_state',{method:'POST',headers:{'Prefer':'return=representation'},
+      return sbRest('/rest/v1/app_state?select=id,version',{method:'POST',headers:{'Prefer':'return=representation'},
         body:JSON.stringify({id:'main',data:syncPayload(),version:1,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
         .then(function(r){
           if(!r.ok) return sbError(r).then(function(e){ throw e; });
@@ -30383,25 +30512,22 @@ function syncNow(manual){
       m.baseVersion=remote.version; m.dirty=true; m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
       syncRender();
     }
-    var newVersion=(remote.version||0)+1;
-    return sbRest('/rest/v1/app_state?id=eq.main&version=eq.'+remote.version,{method:'PATCH',
-      headers:{'Prefer':'return=representation'},
-      body:JSON.stringify({data:syncPayload(),version:newVersion,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
-      .then(function(r){ if(!r.ok) return sbError(r).then(function(e){ throw e; }); return r.json(); })
-      .then(function(updated){
-        if(!updated.length){ syncBusy=false; return syncNow(manual); }
-        m.baseVersion=newVersion; m.dirty=(_localGen!==_payloadGen); m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingFree2DateId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
-        setSyncState('synced'); if(manual) toast('Synced'); else if(resetPending) toast('All data cleared online too — fresh start');
+    return sbUploadState(remote.version)
+      .then(function(newVersion){
+        markSyncUploaded(newVersion);
+        if(manual) toast('Synced'); else if(resetPending) toast('All data cleared online too — fresh start');
         else if(cashResetPending) toast('Remaining balance is now AED 0');
         else if(cash225Pending) toast('Cash December AED 225 deleted online too');
-        var pill=document.getElementById('sync-pill'); if(pill) pill.innerHTML=syncPillHtml(true);
       });
   }).catch(function(err){
     okRun=false;
+    err=friendlySyncError(err);
     recordSyncError(err);
-    setSyncState(navigator.onLine?'error':'offline');
+    var willRetry=scheduleSyncRetry(err);
+    if(!willRetry) setSyncState(navigator.onLine?'error':'offline');
     if(manual) toast(err.message||'Sync error');
   }).then(function(){
+    if(okRun) resetSyncRetry();
     if(syncRun===myRun){ syncBusy=false; _syncGuardGen=null; }
     /* sync chalte hue nayi entry aayi ho to dobara sync karo
        (fail ho to loop nahi; agli entry/online par khud hoga) */
@@ -30423,7 +30549,7 @@ function resolveFirstSync(choice){
     syncNow(true);
   }
 }
-window.addEventListener('online',function(){ if(pinUnlocked&&supabaseConfigured()&&sbSession()) syncNow(false); });
+window.addEventListener('online',function(){ resetSyncRetry(); if(pinUnlocked&&supabaseConfigured()&&sbSession()) syncNow(false); });
 window.addEventListener('offline',function(){ if(supabaseConfigured()) setSyncState('offline'); });
 
 /* 21dec54-refresh: Refresh button — pehle data save+sync, phir cache-bust
@@ -30489,7 +30615,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-searchfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-syncfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
