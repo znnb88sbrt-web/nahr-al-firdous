@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-datasafe" />
+<meta name="app-version" content="28dec-searchfix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13623,13 +13623,21 @@ function custPhoneKey(x){
   return d;
 }
 function custHaystack(c){
+  /* 28dec-searchfix: sirf name/code/phone/area match karo. Address/
+     salesman/reference/payMode hidden fields hain — un par match ho to
+     search kharab lagta hai (Khan likha, saari list phir bhi show). */
   return (c.name+' '+(c.code||'')+' '+(c.phone||'')+' '+(c.whatsapp||'')+' '+
-    (c.area||'')+' '+(c.address||'')+' '+(c.salesman||'')+' '+(c.reference||'')+' '+
-    (c.payMode||'')).toLowerCase();
+    (c.area||'')).toLowerCase();
 }
 function custMatches(c,q){
   q=String(q||'').trim().toLowerCase(); if(!q) return true;
   var hay=custHaystack(c), phones=custPhoneKey(c.phone)+' '+custPhoneKey(c.whatsapp);
+  /* 28dec-searchfix: poora number spaces ke sath (+971 52 825...) ek
+     phone search hai, alag alag words nahi. */
+  if(/^[+\d][\d\s()-]*$/.test(q)){
+    var pd=custPhoneKey(q);
+    if(pd.length>=3) return phones.indexOf(pd)>=0;
+  }
   return q.split(/\s+/).every(function(tok){
     if(hay.indexOf(tok)>=0) return true;
     var d=custPhoneKey(tok);
@@ -13749,13 +13757,17 @@ function easyListFilterNow(q){
   var sel='.list-row,.cpn2-book,.cl3-item,.alert-row,.menu-item,.step-row,.report-row,.tile,.qa-btn,.stat,table tr';
   if(['settings','setup','export'].indexOf(view)>=0) sel+=',.card';
   var visible=0, total=0;
+  var toks=q?q.split(/\s+/):[];
   Array.prototype.forEach.call(main.querySelectorAll(sel),function(el){
     if(el.querySelector('th')) return;
     if(el.closest('.easy-search')||el.closest('[hidden]')) return;
     total++;
-    if(!el._easyTxt) el._easyTxt=el.textContent.toLowerCase();
-    var show=!q||el._easyTxt.indexOf(q)>=0;
-    var _d=show?'':'none'; if(el.style.display!==_d) el.style.display=_d;
+    /* 28dec-searchfix: text har dafa fresh (cache stale ho sakta tha),
+       har word alag match (name + area kisi bhi order me). */
+    var txt=el.textContent.toLowerCase();
+    var show=toks.every(function(t){ return txt.indexOf(t)>=0; });
+    if(show) el.style.removeProperty('display');
+    else el.style.setProperty('display','none','important');
     if(show) visible++;
   });
   var note=document.getElementById('easy-nomatch');
@@ -13852,14 +13864,15 @@ function enhanceEasyForms(root,inSheet){
     inp.addEventListener('input',function(){
       var q=inp.value.trim().toLowerCase();
       Array.prototype.forEach.call(sel.options,function(o){
-        o.style.display=(!q||o.value===''||o.textContent.toLowerCase().indexOf(q)>=0)?'':'none';
+        var ok=(!q||o.value===''||o.textContent.toLowerCase().indexOf(q)>=0);
+        o.style.display=ok?'':'none'; o.hidden=!ok; o.disabled=!ok&&o.value!=='';
       });
     });
     inp.addEventListener('keydown',function(e){
       if(e.key!=='Enter') return; e.preventDefault();
       for(var i=0;i<sel.options.length;i++){
         var o=sel.options[i];
-        if(o.value&&o.style.display!=='none'){ sel.value=o.value;
+        if(o.value&&!o.hidden&&o.style.display!=='none'){ sel.value=o.value;
           sel.dispatchEvent(new Event('change',{bubbles:true})); break; }
       }
     });
@@ -15077,12 +15090,14 @@ function menuSearch(q){
   Array.prototype.forEach.call(list.querySelectorAll('.menu3d-group'),function(g){
     var any=false;
     Array.prototype.forEach.call(g.querySelectorAll('.menu3d-item'),function(el){
-      var hay=el.getAttribute('data-search')||el.textContent.toLowerCase();
-      var show=!q||hay.indexOf(q)>=0;
-      el.style.display=show?'':'none';
+      var hay=(el.getAttribute('data-search')||'')+' '+el.textContent.toLowerCase();
+      var show=!q||q.split(/\s+/).every(function(t){return hay.indexOf(t)>=0;});
+      if(show) el.style.removeProperty('display');
+      else el.style.setProperty('display','none','important');
       if(show) any=true;
     });
-    g.style.display=any?'':'none';
+    if(any) g.style.removeProperty('display');
+    else g.style.setProperty('display','none','important');
   });
 }
 function showInstall(){
@@ -19001,7 +19016,7 @@ function customerPicker(mode,fromSellNow){
       ? '<button type="button" class="btn magenta block" style="margin:0 0 10px;min-height:54px;font-size:16px" onclick="pickerAddNew()">+ Add New Customer</button>'
       : '') +
     '<div id="picker-list">' + list.map(function(c){
-      return '<button type="button" class="picker-btn" data-cust="'+c.id+'" onclick="pickerPick(\''+mode+'\',\''+c.id+'\')">' +
+      return '<button type="button" class="picker-btn" data-cust="'+c.id+'" data-search="'+esc(custHaystack(c))+'" onclick="pickerPick(\''+mode+'\',\''+c.id+'\')">' +
         '<span style="min-width:0"><span class="pb-name" style="display:block">'+esc(c.name)+'</span>' +
         '<span class="pb-sub">'+esc(pickerSub(c,mode))+'</span></span>' +
         '<span class="pb-right">'+(sellMode?'Sell \u203a':'\u203a')+'</span></button>';
@@ -19014,17 +19029,39 @@ function customerPicker(mode,fromSellNow){
     (mode==='small-sale'?'<button type="button" class="btn ghost" onclick="pickerPick(\'small-sale\',\'\')">No Customer (Cash only)</button>':'') +
     '</div>');
   pickerQuery='';
+  /* 28dec-searchfix: inline oninput ke sath direct listener bhi —
+     iPhone par kisi wajah se inline na chale to bhi live filter ho. */
+  var _ps=document.getElementById('picker-search');
+  if(_ps) _ps.addEventListener('input',function(){ filterPicker(this.value); });
   /* Search box khud focus NA karo: keyboard khulte hi customer
      list chhup jati thi. Naam pehle dikhen, search sirf tap par. */
 }
 var pickerQuery='';
+/* 28dec-searchfix: sheet search inputs ka delegated backup — inline
+   oninput kisi wajah se na chale to bhi typing par live filter ho.
+   list-search yahan nahi (uska apna debounce render hai). */
+document.addEventListener('input',function(e){
+  var el=e.target; if(!el||el.type!=='search'||el.getAttribute('oninput')) return;
+  if(el.id==='picker-search') filterPicker(el.value);
+  else if(el.id==='menu-search') menuSearch(el.value);
+  else if(el.id==='delivered-search') deliveredSearchLive(el.value);
+  else if(el.id==='collections-search') collectionsSearchLive(el.value);
+  else if(el.id==='mr-search') moreReportsSearchLive(el.value);
+  else if(el.closest&&el.closest('.easy-search')) easyListFilter(el.value);
+});
 function filterPicker(q){
   pickerQuery=String(q||'').trim();
   var visible=0;
   Array.prototype.forEach.call(document.querySelectorAll('#picker-list .picker-btn'),function(b){
     var c=custById(b.dataset.cust);
-    var show=!pickerQuery||(c&&custMatches(c,pickerQuery));
-    b.style.display=show?'':'none'; if(show) visible++;
+    /* 28dec-searchfix: data-search (name/area/phone) + visible text
+       fallback, display none !important taake koi CSS row wapas na laye. */
+    var show=!pickerQuery||(c&&custMatches(c,pickerQuery))||
+      pickerQuery.toLowerCase().split(/\s+/).every(function(t){
+        return ((b.getAttribute('data-search')||'')+' '+b.textContent.toLowerCase()).indexOf(t)>=0;
+      });
+    if(show){ b.style.removeProperty('display'); visible++; }
+    else b.style.setProperty('display','none','important');
   });
   var note=document.getElementById('picker-nomatch');
   if(note) note.style.display=visible?'none':'block';
@@ -23380,7 +23417,8 @@ function saleFormFull(customerId,orderId){
     document.querySelectorAll('.cust-pick').forEach(function(b){
       var cc=custById(b.getAttribute('data-cust'));
       var ok=!q||(cc&&custMatches(cc,q));
-      b.style.display=ok?'':'none'; if(ok) shown++;
+      if(ok){ b.style.removeProperty('display'); shown++; }
+      else b.style.setProperty('display','none','important');
     });
     var none=document.getElementById('sale-cust-none');
     if(none) none.style.display=shown?'none':'';
@@ -29812,7 +29850,8 @@ function filterMonthlyBillList(q){
   Array.prototype.forEach.call(document.querySelectorAll('#mbill-list .mbill-cust-row'),function(b){
     var c=custById(b.dataset.cust);
     var show=!String(q||'').trim()||(c&&custMatches(c,q));
-    b.style.display=show?'':'none'; if(show) visible++;
+    if(show){ b.style.removeProperty('display'); visible++; }
+    else b.style.setProperty('display','none','important');
   });
   var note=document.getElementById('mbill-nomatch');
   if(note) note.style.display=visible?'none':'block';
@@ -30450,7 +30489,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-datasafe'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-searchfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
