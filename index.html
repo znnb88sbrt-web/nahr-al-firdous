@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-english" />
+<meta name="app-version" content="28dec-partold" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -8591,7 +8591,11 @@ html[data-theme="dark"] .qce-card.due .v{color:#FFB3A7}html[data-theme="dark"] .
    Ek hi patli emerald patti, gold kinara: leaf + PART PAYMENT | TOTAL |
    PAID (✓ AED input) | REMAINING (pink label, gold amount) | gold
    Save Sale pill. Preview me chips nahi, is liye chips band. */
-.qce-part{display:flex;align-items:center;justify-content:space-between;overflow:hidden;margin-top:7px;min-height:78px;box-sizing:border-box;background:linear-gradient(135deg,#065F46,#043D2B 55%,#032E20);border:1.5px solid #C9A227;border-radius:16px;padding:13px 6px;box-shadow:0 4px 12px rgba(4,61,43,.25)}
+.qce-part{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;overflow:hidden;margin-top:7px;min-height:92px;box-sizing:border-box;background:linear-gradient(135deg,#065F46,#043D2B 55%,#032E20);border:1.5px solid #C9A227;border-radius:16px;padding:9px 6px;box-shadow:0 4px 12px rgba(4,61,43,.25)}
+.qce-part .pp-row2{flex-basis:100%;height:0;border-top:1px solid rgba(243,217,139,.35);margin:7px 2px 7px}
+.qce-part .pp-recv{flex:1 1 auto}
+.qce-part .pp-recv .pp-in{justify-content:flex-start}
+.qce-part .pp-recv input{width:72px;min-width:72px}
 .qce-part .pp-sec{display:flex;flex:none;flex-direction:column;justify-content:center;min-width:0;padding:0 4px}
 .qce-part label.pp-sec{flex:none}
 .qce-part .pp-sec+.pp-sec{border-left:1px solid rgba(243,217,139,.45)}
@@ -8612,7 +8616,7 @@ html[data-theme="dark"] .qce-card.due .v{color:#FFB3A7}html[data-theme="dark"] .
 .qce-part .save{flex:none;margin-left:2px;border:none;border-radius:99px;background:linear-gradient(135deg,#F6DE9C,#D9B84A);color:#043D2B;font-size:12px;line-height:1.15;font-weight:900;padding:12px 8px;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.25)}
 html[data-theme="dark"] .qce-part{background:linear-gradient(135deg,#065F46,#043D2B 55%,#032E20)}
 html[data-theme="dark"] .qce-part input{background:#FFFDF7!important;color:#043D2B!important;-webkit-text-fill-color:#043D2B}
-@media(max-width:370px){.qce-part .v{font-size:12px}.qce-part input{width:42px;min-width:42px;font-size:12px}.qce-part .save{font-size:11.5px;padding:11px 7px}.qce-part .pp-sec{padding:0 3px}}
+@media(max-width:370px){.qce-part .v{font-size:11.5px}.qce-part .k{font-size:8px}.qce-part input{width:42px;min-width:42px;font-size:12px}.qce-part .pp-recv input{width:64px;min-width:64px}.qce-part .save{font-size:11.5px;padding:11px 7px}.qce-part .pp-sec{padding:0 3px}}
 .smb-custline{display:block;font-size:12.5px;font-weight:800;margin-top:3px;line-height:1.45;overflow-wrap:anywhere}
 .smb-custline .cr{color:#C62828}.smb-custline .pd{color:#14632B}
 .smb-entry .acts{display:flex;gap:6px;justify-content:flex-end;margin-top:5px;flex-wrap:wrap}
@@ -19209,14 +19213,18 @@ function qcSellRestHtml(){
   var warned=(over&&st.overWarned)||(st.mode==='Coupon'&&couponShort&&st.couponWarned);
   var note='';
   if(advAmt>0) note='Advance used '+money(Math.min(advUsed,billTotal))+' \u00b7 '+advanceLeftText(advLeft);
-  if(dueAmt>0) note+=(note?' \u00b7 ':'')+(takeDueCash?'Old due '+money(dueAmt)+' taken with Cash/Coupon':'Old due '+money(dueAmt)+' stays');
+  if(dueAmt>0) note+=(note?' \u00b7 ':'')+(takeDueCash?'Old due '+money(dueAmt)+' taken with Cash/Coupon, or type Received in Part Payment':'Old due '+money(dueAmt)+' stays with Cash/Coupon, or type Received in Part Payment');
   if(t.vat>0) note+=(note?' \u00b7 ':'')+'Total incl. VAT '+money(billTotal);
   var payable=Math.max(0,Math.round((billTotal-advUsed)*100)/100);
+  /* Part Payment = Old Credit + Today Bill (after advance) in one
+     Received amount. Received clears old credit first (FIFO), then
+     today's bill; anything extra becomes advance. */
+  var ppTotalDue=Math.round((dueAmt+payable)*100)/100;
   var ppRaw=(st.partPaidInput==null?'':String(st.partPaidInput));
   var ppNum=ppRaw===''?null:parseFloat(ppRaw);
-  var ppValid=ppNum!=null&&!isNaN(ppNum)&&ppNum>=0&&ppNum<=payable+0.005;
-  var ppRemain=ppValid?Math.max(0,Math.round((payable-ppNum)*100)/100):payable;
-  var ppSave=(ppNum!=null&&!isNaN(ppNum)&&ppNum>payable)?('Max '+money(payable)):'Save Sale \u203a';
+  var ppValid=ppNum!=null&&!isNaN(ppNum)&&ppNum>=0;
+  var ppRemain=ppValid?Math.max(0,Math.round((ppTotalDue-ppNum)*100)/100):ppTotalDue;
+  var ppSave='Save Sale \u203a';
   return '<div class="qce-label">Step 2 \u00b7 Payment tap = sale done</div>' +
     '<div class="qce-modes">' +
       ['Cash','Coupon','Credit','FOC'].map(function(m){
@@ -19226,10 +19234,13 @@ function qcSellRestHtml(){
       }).join('') + '</div>' +
     '<div class="qce-part">' +
       '<span class="pp-sec pp-brand"><svg width="13" height="17" viewBox="0 0 24 30" fill="none" stroke="#E9C766" stroke-width="1.8" stroke-linecap="round"><path d="M12 28V8"/><path d="M12 14C12 9 9 5 4 4c0 6 3 10 8 10z"/><path d="M12 11c0-5 3-8 8-9 0 6-3 9-8 9z"/></svg><span>Part Payment</span></span>' +
-      '<span class="pp-sec"><span class="k">Total</span><span class="v">'+money(billTotal)+'</span></span>' +
-      '<label class="pp-sec"><span class="k">Paid</span><span class="pp-in"><span class="tick">\u2713</span><span class="cur">AED</span>' +
-      '<input id="qc-part-paid" class="no-step" data-easy-chips="1" type="number" inputmode="decimal" min="0" step="0.01" aria-label="Paid AED" ' +
-      'value="'+esc(ppRaw)+'" placeholder="'+payable.toFixed(2)+'" onfocus="this.select()" oninput="qcPaidType(this.value)" /></span></label>' +
+      '<span class="pp-sec"><span class="k">Old Credit</span><span class="v">'+money(dueAmt)+'</span></span>' +
+      '<span class="pp-sec"><span class="k">Today Bill</span><span class="v">'+money(payable)+'</span></span>' +
+      '<span class="pp-sec"><span class="k">Total Due</span><span class="v">'+money(ppTotalDue)+'</span></span>' +
+      '<span class="pp-row2"></span>' +
+      '<label class="pp-sec pp-recv"><span class="k">Received</span><span class="pp-in"><span class="tick">\u2713</span><span class="cur">AED</span>' +
+      '<input id="qc-part-paid" class="no-step" data-easy-chips="1" type="number" inputmode="decimal" min="0" step="0.01" aria-label="Received AED" ' +
+      'value="'+esc(ppRaw)+'" placeholder="'+ppTotalDue.toFixed(2)+'" onfocus="this.select()" oninput="qcPaidType(this.value)" /></span></label>' +
       '<span class="pp-sec rem"><span class="k">Remaining</span><span class="v" id="qc-part-remain">'+money(ppRemain)+'</span></span>' +
       '<button type="button" class="save" id="qc-part-save" onclick="qcPartSave()">'+ppSave+'</button></div>' +
     (warn.length?'<div class="qce-warn">'+warn.join(' \u00b7 ')+'</div>':'') +
@@ -19327,33 +19338,35 @@ function qcSellDue(){
   qcSale.collectDue=!cur; qcSale.dueTouched=true;
   openSheet(qcSellHtml());
 }
-function qcPayableNow(){
-  var st=qcSale, c=custById(st.id); if(!c) return 0;
+function qcPartTotalsNow(){
+  var st=qcSale, c=custById(st.id); if(!c) return {payable:0,oldDue:0,totalDue:0};
   var t=qcTotals(c,st.qty,st.rate), bill=Math.round(t.total*100)/100;
-  return Math.max(0,Math.round((bill-advanceUsedFor(c,bill))*100)/100);
+  var payable=Math.max(0,Math.round((bill-advanceUsedFor(c,bill))*100)/100);
+  var oldDue=dueOf(c);
+  return {payable:payable,oldDue:oldDue,totalDue:Math.round((oldDue+payable)*100)/100};
 }
+function qcPayableNow(){ return qcPartTotalsNow().totalDue; }
 function qcPaidType(v){
   qcSale.partPaidInput=v; qcSale.partPaid=null;
-  var payable=qcPayableNow(), n=parseFloat(v);
+  var totalDue=qcPayableNow(), n=parseFloat(v);
   var rem=document.getElementById('qc-part-remain'), btn=document.getElementById('qc-part-save');
-  if(v===''||isNaN(n)){ if(rem) rem.textContent=money(payable);
+  if(v===''||isNaN(n)){ if(rem) rem.textContent=money(totalDue);
     if(btn) btn.textContent='Save Sale \u203a'; return; }
-  if(n<0||n>payable+0.005){ if(rem) rem.textContent=money(0);
-    if(btn) btn.textContent='Max '+money(payable); return; }
-  var remain=Math.max(0,Math.round((payable-n)*100)/100);
+  if(n<0){ if(rem) rem.textContent=money(totalDue);
+    if(btn) btn.textContent='Save Sale \u203a'; return; }
+  var remain=Math.max(0,Math.round((totalDue-n)*100)/100);
   if(rem) rem.textContent=money(remain);
   if(btn) btn.textContent='Save Sale \u203a';
 }
 function qcPartSave(){
-  var payable=qcPayableNow(), raw=String(qcSale.partPaidInput||'').trim();
-  if(raw===''){ toast('Enter Paid AED \u2014 for example 20, the rest will stay as Credit');
+  var raw=String(qcSale.partPaidInput||'').trim();
+  if(raw===''){ toast('Enter Received AED \u2014 old credit and today bill together, the rest will stay as Credit');
     var inp=document.getElementById('qc-part-paid'); if(inp) inp.focus(); return; }
   var n=Math.round(parseFloat(raw)*100)/100;
-  if(isNaN(n)||n<0){ toast('Enter a correct Paid AED amount'); return; }
-  if(n>payable+0.005){ toast('Paid amount is too high \u2014 maximum for this bill is '+money(payable)); return; }
-  qcSale.partPaid=n;
+  if(isNaN(n)||n<0){ toast('Enter a correct Received AED amount'); return; }
+  qcSale.partPaid=n; /* total received: old credit first, then today */
   qcSale.mode=n>0?'Cash':'Credit';
-  qcSale.dueTouched=true; qcSale.collectDue=false; /* old due alag, is bill ka part hi */
+  qcSale.dueTouched=true; qcSale.collectDue=true;
   qcConfirmSale();
 }
 function qcConfirmSale(){
@@ -19375,18 +19388,27 @@ function qcConfirmSale(){
   if(isFoc) billTotal=0;
   var advUsed=(!isFoc&&st.mode!=='Coupon')?advanceUsedFor(cust,billTotal):0;
   var isPart=st.partPaid!=null&&(st.mode==='Cash'||st.mode==='Credit');
-  var paid=isPart?Math.min(st.partPaid,Math.max(0,billTotal-advUsed))
-    :(st.mode==='Cash'?Math.max(0,billTotal-advUsed):0),
+  var payableNow=Math.max(0,Math.round((billTotal-advUsed)*100)/100);
+  var oldDueBefore=dueOf(cust);
+  /* FIFO: Received pehle old credit, phir today bill, extra advance.
+     sale.paid sirf today bill mein laga hissa hai; old hissa alag
+     Collection entry banta hai, is liye cash double-count nahi hota. */
+  var partOldTaken=isPart?Math.min(st.partPaid,oldDueBefore):0;
+  var partAdvance=isPart?Math.max(0,Math.round((st.partPaid-partOldTaken-payableNow)*100)/100):0;
+  var paid=isPart?Math.max(0,Math.min(payableNow,Math.round((st.partPaid-partOldTaken)*100)/100))
+    :(st.mode==='Cash'?payableNow:0),
     couponUsed=st.mode==='Coupon'?qty:0;
-  var due=isPart?Math.max(0,Math.round((billTotal-advUsed-paid)*100)/100)
-    :(st.mode==='Credit'?Math.max(0,billTotal-advUsed):0);
-  var oldDue=(!isFoc&&st.mode!=='Credit'&&(!st.dueTouched||st.collectDue))?dueOf(cust):0;
+  var due=isPart?Math.max(0,Math.round((payableNow-paid)*100)/100)
+    :(st.mode==='Credit'?payableNow:0);
+  var oldDue=isPart?partOldTaken
+    :(!isFoc&&st.mode!=='Credit'&&(!st.dueTouched||st.collectDue))?oldDueBefore:0;
   S.counters.invoice++;
   var sale={id:uid(),no:S.counters.invoice,date:date,customerId:cust.id,qty:qty,emptyReturned:empty,
     rate:t.rate,amount:isFoc?0:t.amount,vat:isFoc?0:t.vat,roundOff:0,total:billTotal,payMode:st.mode,
     paid:paid,couponUsed:couponUsed,balanceDue:due,advanceUsed:advUsed,cashAdded:paid,
-    notes:isFoc?'FOC · Free of Charge':(isPart&&due>0&&paid>0?'Part paid':'') ,createdBy:currentUser().email,
+    notes:isFoc?'FOC · Free of Charge':(isPart&&(due>0||partOldTaken>0)&&st.partPaid>0?'Part paid':'') ,createdBy:currentUser().email,
     salesman:'',productName:'Water Bottle',orderId:'',createdAt:new Date().toISOString(),gps:null};
+  if(isPart){ sale.partReceived=st.partPaid; sale.partOldCredit=oldDueBefore; }
   S.sales.push(sale);
   cust.bottlesHeld=(cust.bottlesHeld||0)+qty-empty;
   if(couponUsed) cust.couponsRemaining=(cust.couponsRemaining||0)-couponUsed;
@@ -19395,15 +19417,18 @@ function qcConfirmSale(){
   S.stock.full-=qty; S.stock.empty+=empty;
   if(paid>0) addCash(date,'in',paid,'Sale','Bill #'+sale.no+' · '+cust.name);
   var dueTaken=oldDue>0?applyDueCollection(sale,cust,oldDue,date):0;
+  var advTaken=partAdvance>0?applyAdvanceCollection(sale,cust,partAdvance,date):0;
   sale.bottlesWithCustomer=cust.bottlesHeld; sale.customerBalance=cust.balance||0;
   logAudit('Created','Sale','Bill #'+sale.no+' \u00b7 '+cust.name+' \u00b7 '+qty+' bottles'+
     ' \u00b7 '+(isFoc?'FOC · FREE':money(billTotal)));
   save(); closeSheet(); render();
   getGps(function(gps){ if(gps){ sale.gps=gps; save(); } });
   doneToast('Bill #'+sale.no+' saved \u00b7 '+cust.name+
-    (due>0?' \u00b7 Credit '+money(due)+' remaining':'')+
+    (isPart&&dueOf(cust)>0?' \u00b7 Credit '+money(dueOf(cust))+' remaining'
+      :due>0?' \u00b7 Credit '+money(due)+' remaining':'')+
     (advUsed>0?' \u00b7 Advance used '+money(advUsed)+' \u00b7 '+advanceLeftText(advanceOf(cust)):'')+
-    (dueTaken?' \u00b7 old due '+money(dueTaken)+' taken':''),
+    (dueTaken?' \u00b7 old due '+money(dueTaken)+' taken':'')+
+    (advTaken?' \u00b7 Advance received '+money(advTaken):''),
     "undoSale('"+sale.id+"')",cust.id,
     ['Invoice',"showInvoice('"+sale.id+"')",true]);
 }
@@ -23437,7 +23462,7 @@ function editSaleForm(saleId){
     '<input type="hidden" name="payMode" id="edit-sale-paymode" value="'+esc(s.payMode||'Cash')+'" />' +
     '<div class="field-row">' +
       field('Coupons used','<input name="couponUsed" id="edit-sale-coupons" type="number" inputmode="numeric" step="1" min="0" value="'+num(s.couponUsed)+'" />') +
-      field('Money paid now (AED)','<input name="paid" id="edit-sale-paid" type="number" inputmode="decimal" step="0.01" min="0" value="'+num(s.paid)+'" />') +
+      field(s.partReceived!=null?'Received AED (old credit + today bill)':'Money paid now (AED)','<input name="paid" id="edit-sale-paid" type="number" inputmode="decimal" step="0.01" min="0" value="'+(s.partReceived!=null?num(s.partReceived):num(s.paid))+'" />') +
     '</div>' +
     '<div class="summary-box" id="edit-sale-summary"></div>' +
     '<div class="actions sale-row-actions">' +
@@ -23482,12 +23507,23 @@ function editSaleForm(saleId){
     var advBefore=Math.max(0,-balBefore), dueBefore=Math.max(0,balBefore);
     var couponsBefore=cust?num(cust.couponsRemaining)+(cust.id===s.customerId?num(s.couponUsed):0):0;
     var advUsed=mode!=='Coupon'?Math.round(Math.min(advBefore,t.total)*100)/100:0;
-    var due=mode==='Coupon'?0:Math.max(0,Math.round((t.total-paid-advUsed)*100)/100);
-    var excess=Math.max(0,Math.round((paid-(mode==='Coupon'?0:Math.max(0,t.total-advUsed)))*100)/100);
-    var dueTaken=Math.min(excess,dueBefore), advNew=Math.max(0,Math.round((excess-dueTaken)*100)/100);
+    var isPartEdit=s.partReceived!=null&&(mode==='Cash'||mode==='Credit');
+    var due, dueTaken, advNew, todayPaid;
+    if(isPartEdit){
+      /* Received FIFO: old credit pehle, phir today bill, extra advance */
+      dueTaken=Math.min(paid,dueBefore);
+      todayPaid=Math.max(0,Math.min(Math.max(0,t.total-advUsed),Math.round((paid-dueTaken)*100)/100));
+      due=Math.max(0,Math.round((t.total-advUsed-todayPaid)*100)/100);
+      advNew=Math.max(0,Math.round((paid-dueTaken-Math.max(0,t.total-advUsed))*100)/100);
+    }else{
+      due=mode==='Coupon'?0:Math.max(0,Math.round((t.total-paid-advUsed)*100)/100);
+      var excess=Math.max(0,Math.round((paid-(mode==='Coupon'?0:Math.max(0,t.total-advUsed)))*100)/100);
+      dueTaken=Math.min(excess,dueBefore); advNew=Math.max(0,Math.round((excess-dueTaken)*100)/100);
+      todayPaid=Math.max(0,Math.round((paid-dueTaken-advNew)*100)/100);
+    }
     return {cust:cust,t:t,mode:mode,paid:paid,balBefore:balBefore,advBefore:advBefore,
       dueBefore:dueBefore,couponsBefore:couponsBefore,advUsed:advUsed,due:due,
-      dueTaken:dueTaken,advNew:advNew,
+      dueTaken:dueTaken,advNew:advNew,todayPaid:todayPaid,isPartEdit:isPartEdit,
       advLeft:Math.max(0,Math.round((advBefore-advUsed+advNew)*100)/100)};
   }
   function refresh(){
@@ -23499,8 +23535,10 @@ function editSaleForm(saleId){
       '<div class="row-between grand"><span>Total</span><span>'+money(t.total)+'</span></div>' +
       (p.advUsed>0?'<div class="row-between"><span>Advance Used</span><span class="bold" style="color:var(--green)">− '+money(p.advUsed)+'</span></div>':'') +
       '<div class="row-between"><span>Money Paid Now</span><span>'+money(p.paid)+'</span></div>' +
-      (origExcess>0?'<div class="row-between"><span>Includes old due / advance</span><span class="bold">'+money(origExcess)+'</span></div>'+
+      (origExcess>0&&!p.isPartEdit?'<div class="row-between"><span>Includes old due / advance</span><span class="bold">'+money(origExcess)+'</span></div>'+
         '<div style="font-size:12px;opacity:.75;margin:2px 0 6px">If the customer paid only the bill amount, set Money Paid to '+money(Math.max(0,t.total-p.advUsed))+' and save — the extra collection entry will be removed.</div>':'') +
+      (p.isPartEdit?'<div class="row-between"><span>Old Credit</span><span class="bold">'+money(p.dueBefore)+'</span></div>'+
+        '<div class="row-between"><span>Remaining Credit</span><span class="bold" style="color:'+((p.dueBefore-p.dueTaken+p.due)>0?'var(--red)':'var(--green)')+'">'+money(Math.max(0,p.dueBefore-p.dueTaken+p.due))+'</span></div>':'') +
       (p.dueTaken>0?'<div class="row-between"><span>Old due cleared</span><span class="bold" style="color:var(--green)">'+money(p.dueTaken)+'</span></div>':'') +
       (p.advNew>0?'<div class="row-between"><span>Advance received</span><span class="bold" style="color:var(--green)">'+money(p.advNew)+'</span></div>':'') +
       '<div class="row-between"><span>Balance Due</span><span class="bold" style="color:'+(p.due>0?'var(--red)':'var(--green)')+'">'+money(p.due)+'</span></div>' +
@@ -23535,7 +23573,7 @@ function editSaleForm(saleId){
       modeEl.value=b.dataset.mode;
       document.querySelectorAll('#edit-sale-payseg button').forEach(function(x){x.classList.toggle('active',x===b);});
       var t=totals(), p=preview();
-      if(modeEl.value==='Cash'){ paidTouched=false; origFullPaid=true; origExcess=0; paidEl.value=Math.max(0,t.total-p.advUsed).toFixed(2); coupEl.value=0; }
+      if(modeEl.value==='Cash'){ paidTouched=false; origFullPaid=true; origExcess=0; paidEl.value=(s.partReceived!=null?Math.max(0,p.dueBefore+t.total-p.advUsed):Math.max(0,t.total-p.advUsed)).toFixed(2); coupEl.value=0; }
       else if(modeEl.value==='Coupon'){ coupEl.value=t.qty; paidEl.value=0; }
       else if(modeEl.value==='Credit'||modeEl.value==='FOC'){ paidEl.value=0; coupEl.value=0; }
       couponWarned=''; refresh();
@@ -23561,16 +23599,29 @@ function editSaleForm(saleId){
     }
     var cashLike=['Cheque','Bank Transfer','Card'].indexOf(mode)<0;
     /* 1) Purani sale pura wapas, 2) nayi values lagao */
+    var wasPart=s.partReceived!=null;
     reverseSaleEffects(s);
     var advUsed=(mode!=='Coupon'&&mode!=='FOC')?advanceUsedFor(cust,t.total):0;
-    var due=(mode==='Coupon'||mode==='FOC')?0:Math.max(0,Math.round((t.total-paid-advUsed)*100)/100);
-    var excess=cashLike?Math.max(0,Math.round((paid-(mode==='Coupon'?0:Math.max(0,t.total-advUsed)))*100)/100):0;
-    var dueTakenAmt=Math.min(excess,dueOf(cust));
-    var advNewAmt=Math.max(0,Math.round((excess-dueTakenAmt)*100)/100);
-    var cashAdded=cashLike?Math.max(0,Math.round((paid-dueTakenAmt-advNewAmt)*100)/100):paid;
+    var isPartEdit=wasPart&&(mode==='Cash'||mode==='Credit');
+    var due, dueTakenAmt, advNewAmt, cashAdded, storedPaid=paid;
+    if(isPartEdit){
+      dueTakenAmt=Math.min(paid,dueOf(cust));
+      var todayPaid=Math.max(0,Math.min(Math.max(0,t.total-advUsed),Math.round((paid-dueTakenAmt)*100)/100));
+      due=Math.max(0,Math.round((t.total-advUsed-todayPaid)*100)/100);
+      advNewAmt=Math.max(0,Math.round((paid-dueTakenAmt-Math.max(0,t.total-advUsed))*100)/100);
+      cashAdded=todayPaid; storedPaid=todayPaid;
+    }else{
+      due=(mode==='Coupon'||mode==='FOC')?0:Math.max(0,Math.round((t.total-paid-advUsed)*100)/100);
+      var excess=cashLike?Math.max(0,Math.round((paid-(mode==='Coupon'?0:Math.max(0,t.total-advUsed)))*100)/100):0;
+      dueTakenAmt=Math.min(excess,dueOf(cust));
+      advNewAmt=Math.max(0,Math.round((excess-dueTakenAmt)*100)/100);
+      cashAdded=cashLike?Math.max(0,Math.round((paid-dueTakenAmt-advNewAmt)*100)/100):paid;
+    }
     s.customerId=cust.id; s.date=date; s.qty=qty; s.emptyReturned=empty;
     s.rate=t.rate; s.amount=t.amount; s.vat=t.vat; s.total=t.total;
-    s.payMode=mode; s.paid=paid; s.couponUsed=couponUsed; s.balanceDue=due;
+    s.payMode=mode; s.paid=storedPaid; s.couponUsed=couponUsed; s.balanceDue=due;
+    if(isPartEdit){ s.partReceived=paid; s.partOldCredit=dueOf(cust); }
+    else { delete s.partReceived; delete s.partOldCredit; }
     s.advanceUsed=advUsed; s.cashAdded=cashAdded;
     s.dueCollected=0; s.collectionId=''; s.advanceReceived=0; s.advanceCollectionId='';
     s.editedAt=new Date().toISOString();
@@ -23600,7 +23651,7 @@ function invoiceText(s){
     '\nFull bottles: '+s.qty+' × '+rateMoney(s.rate)+' = '+money(s.amount)+
     ((s.smallQty||0)>0?'\nSmall bottles: '+s.smallQty+' × '+rateMoney(s.smallRate)+' = '+money(s.smallAmount):'')+
     '\nEmpty returned: '+s.emptyReturned+'\nVAT: '+money(s.vat)+'\nTotal: '+money(s.total)+
-    '\nPayment: '+s.payMode+(s.dueCollected?'\nOld due received: '+money(s.dueCollected):'')+
+    '\nPayment: '+s.payMode+(s.partReceived!=null?'\nReceived: '+money(s.partReceived)+' (Old Credit '+money(s.partOldCredit||0)+' + Today Bill '+money(s.total)+')':'')+(s.dueCollected?'\nOld due received: '+money(s.dueCollected):'')+
     ((s.advanceUsed||0)>0?'\nAdvance used: '+money(s.advanceUsed):'')+
     ((s.advanceReceived||0)>0?'\nAdvance received: '+money(s.advanceReceived):'')+
     (s.balanceDue>0?'\nBalance due: '+money(s.balanceDue):'\nPaid. Thank you!')+
@@ -23632,6 +23683,7 @@ function showInvoice(saleId){
     '<div class="row-between"><span>Round Off</span><span>'+money(s.roundOff)+'</span></div>' +
     '<div class="row-between grand"><span>Total</span><span>'+money(s.total)+'</span></div>' +
     '<div class="row-between"><span>Payment</span><b>'+esc(s.payMode)+'</b></div>' +
+    (s.partReceived!=null?'<div class="row-between"><span>Received (Old Credit '+money(s.partOldCredit||0)+' + Today Bill)</span><b style="color:var(--green)">'+money(s.partReceived)+'</b></div>':'') +
     (s.dueCollected?'<div class="row-between"><span>Old due received</span><b style="color:var(--green)">'+money(s.dueCollected)+'</b></div>':'') +
     ((s.advanceUsed||0)>0?'<div class="row-between"><span>Advance Used</span><b style="color:var(--green)">'+money(s.advanceUsed)+'</b></div>':'') +
     ((s.advanceReceived||0)>0?'<div class="row-between"><span>Advance Received</span><b style="color:var(--green)">'+money(s.advanceReceived)+'</b></div>':'') +
@@ -28925,6 +28977,8 @@ function invoicePdf(saleId,mode){
       .concat((s.smallQty||0)>0?[['Small Bottles',money(s.smallAmount)]]:[])
       .concat([['VAT',money(s.vat)],['Round Off',money(s.roundOff)],
             ['Total',money(s.total)],['Paid',money(s.paid)]])
+      .concat(s.partReceived!=null?[['Received (Old Credit + Today Bill)',money(s.partReceived)],['Old Credit',money(s.partOldCredit||0)]]:[])
+      .concat((s.dueCollected||0)>0?[['Old Due Received',money(s.dueCollected)]]:[])
       .concat((s.advanceUsed||0)>0?[['Advance Used',money(s.advanceUsed)]]:[])
       .concat((s.advanceReceived||0)>0?[['Advance Received',money(s.advanceReceived)]]:[])
       .concat([['Balance Due',money(s.balanceDue)]])
@@ -30278,7 +30332,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-english'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-partold'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
