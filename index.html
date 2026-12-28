@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-partadvance" />
+<meta name="app-version" content="28dec-datasafe" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11857,7 +11857,7 @@ function defaultState(){
     version:1, auth:null, loggedIn:false, dataResetId:'', cashResetId:'', cash225DeleteId:'',
     settings:{ business:'Nahr Al Firdous', phone:'', trn:'', vatRate:5, bottlePrice:5, bottleDeposit:15,
       couponRate:5, couponLeaflets:20, couponFreeLeaflets:0, couponBookPrice:0,
-      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'', autoFixStockV4_20261219:'', autoFixStockV5_20261219:'', autoFixStockV6_20261219:'', autoFixStockV7_20261219:'', deletedLoadingIds:[], deletedStockMoveIds:[], deletedStockLoadIds:[],
+      targetSale:0, targetCollection:0, monthlyTarget:0, monthlyBottleTarget:0, dailyExpenseBudget:0, openingCash:0, openingFullStock:0, autoDeleteOldLoading20261219:'', autoDeleteOldLoading20261219v2:'', autoFixStock132_20261219:'', autoFixStockV4_20261219:'', autoFixStockV5_20261219:'', autoFixStockV6_20261219:'', autoFixStockV7_20261219:'', deletedLoadingIds:[], deletedStockMoveIds:[], deletedStockLoadIds:[], deletedRecordIds:{},
       address:'', email:'', deliveryNote:'', paymentTerms:'', banks:'',
       lowStockThreshold:20, inactiveDays:14, chequeDueDays:7, pendingCollectionDays:7, serviceDueDays:7,
       lastBackupAt:'', partner1Name:'Jawad', partner2Name:'Junaid',
@@ -11895,8 +11895,33 @@ function loadState(){
    listener) aur har dafa poora data JSON+localStorage likhta tha = hang.
    Ab ek tick ke saare save ek hi write me; page band/hide par flush. */
 var _saveQueued=false,_saveDirty=false; var _dataGen=0; /* 28dec-perf3 alerts cache */
+/* 28dec-datasafe: deletion tombstones. Sync merge ko pata hona chahiye
+   ke record jaan-boojh kar delete hua tha, warna merge use wapas la
+   sakta hai. Har save par pichle ids se diff karke deleted ids
+   settings.deletedRecordIds me likh dete hain (data ke sath sync). */
+var MERGE_KEYS=['customers','sales','couponSales','collections','bottleTx','dispensers','stockMoves','cashMoves','trips','skips','orders','products','staff','routes','vehicleRecords','suppliers','purchases','expenses','serviceRequests','dispenserServices','auditLog','reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments','damagedBottles'];
+function collectRecordIds(st){ var out={}; MERGE_KEYS.forEach(function(k){ out[k]={}; (st[k]||[]).forEach(function(r){ if(r&&r.id) out[k][r.id]=1; }); }); return out; }
+var _idBaseline=collectRecordIds(S);
+function resetIdBaseline(){ _idBaseline=collectRecordIds(S); }
+function recordDeletedRecords(){
+  try{
+    if(!S.settings) S.settings={};
+    if(!S.settings.deletedRecordIds||typeof S.settings.deletedRecordIds!=='object') S.settings.deletedRecordIds={};
+    var now=collectRecordIds(S);
+    MERGE_KEYS.forEach(function(k){
+      var gone=Object.keys(_idBaseline[k]||{}).filter(function(id){ return !now[k][id]; });
+      if(gone.length){
+        var list=S.settings.deletedRecordIds[k]||[];
+        gone.forEach(function(id){ if(list.indexOf(id)<0) list.push(id); });
+        S.settings.deletedRecordIds[k]=list.slice(-2000);
+      }
+    });
+    _idBaseline=now;
+  }catch(e){}
+}
 function flushSave(){
   if(!_saveDirty) return;
+  recordDeletedRecords();
   try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); _saveDirty=false; }catch(e){ toast('Storage full \u2014 please take a backup'); }
   if(typeof scheduleSync==='function') scheduleSync();
 }
@@ -28292,6 +28317,7 @@ function backupRestore(input){
         'Restore replaces ALL current customers, sales, payments, stock and settings with the backup file ('+
         data.customers.length+' customers, '+data.sales.length+' sales). Download a fresh backup first if unsure.',
         'Restore — Replace All',function(){
+          snapshotLocalBeforeOverwrite('backup-restore');
           var keepAuth=S.auth, keepLogin=S.loggedIn;
           var keepTombstones=(S.settings&&Array.isArray(S.settings.deletedLoadingIds))
             ?S.settings.deletedLoadingIds.slice():[];
@@ -28335,6 +28361,7 @@ function backupRestore(input){
           /* V7 flag deliberately not set here: exact Loaded 501 /
              Full 320 / Opening 188 state in a restored backup must
              still be fixed on next load; tombstones already applied. */
+          resetIdBaseline();
           logAudit('Restored','Full backup',data.customers.length+' customers, '+data.sales.length+' sales');
           save(); render(); toast('Backup restored — all data loaded');
         });
@@ -29914,9 +29941,9 @@ function syncPillHtml(compact){
   return dot('var(--green)')+'Synced'+(m.lastSyncedAt?' '+(compact?'':'\u00b7 ')+m.lastSyncedAt.slice(11,16):'');
 }
 function scheduleSync(){
-  if(suppressSync||!supabaseConfigured()) return;
   _localGen++;
   var m=syncMeta(); m.dirty=true; m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+  if(suppressSync||!supabaseConfigured()) return;
   if(!sbSession()){ setSyncState('login'); return; }
   if(!navigator.onLine){ setSyncState('offline'); return; }
   clearTimeout(syncTimer);
@@ -30038,6 +30065,63 @@ function syncRender(){
   render();
   if(y) window.scrollTo(0,y);
 }
+/* 28dec-datasafe: overwrite se pehle is phone ka snapshot (2 rotation),
+   taake galti ho bhi jaye to data phone par recovery ke liye rahe. */
+function snapshotLocalBeforeOverwrite(reason){
+  try{
+    var prev=localStorage.getItem(LS_KEY+'-pre-sync-backup');
+    if(prev) localStorage.setItem(LS_KEY+'-pre-sync-backup-2',prev);
+    var copy=JSON.parse(JSON.stringify(S)); delete copy.auth; delete copy.loggedIn;
+    localStorage.setItem(LS_KEY+'-pre-sync-backup',JSON.stringify({at:new Date().toISOString(),reason:reason||'',data:copy}));
+  }catch(e){}
+}
+/* 28dec-datasafe: whole-state replace ki jagah record merge.
+   Local records jo online me nahi hain woh wapas add hote hain
+   (tombstoned deleted nahi), taake aaj ki entry sync par gayab na ho.
+   recentOnly=true (normal pull) par sirf aaj/kal ke dated records,
+   taake doosre phone ki purani deletion wapas na aaye. */
+function mergeLocalIntoRemote(local,remote,recentOnly){
+  var result=JSON.parse(JSON.stringify(remote||{}));
+  var added=0;
+  if(!result.settings) result.settings={};
+  var tomb={};
+  [local,remote].forEach(function(st){
+    var d=(st&&st.settings&&st.settings.deletedRecordIds)||{};
+    Object.keys(d).forEach(function(k){ tomb[k]=tomb[k]||{}; (d[k]||[]).forEach(function(id){ tomb[k][id]=1; }); });
+  });
+  result.settings.deletedRecordIds={};
+  Object.keys(tomb).forEach(function(k){ result.settings.deletedRecordIds[k]=Object.keys(tomb[k]).slice(-2000); });
+  var cutoff=addDays(todayStr(),-1);
+  var custByIdMap={};
+  (result.customers||[]).forEach(function(c){ if(c&&c.id) custByIdMap[c.id]=c; });
+  MERGE_KEYS.forEach(function(k){
+    if(!Array.isArray(result[k])) result[k]=[];
+    var have={}; result[k].forEach(function(r){ if(r&&r.id) have[r.id]=1; });
+    (local[k]||[]).forEach(function(r){
+      if(!r||!r.id||have[r.id]) return;
+      if(tomb[k]&&tomb[k][r.id]) return;
+      if(recentOnly&&k!=='customers'&&!(r.date&&String(r.date).slice(0,10)>=cutoff)) return;
+      var rec=JSON.parse(JSON.stringify(r));
+      result[k].push(rec); have[r.id]=1; added++;
+      if(k==='customers') custByIdMap[rec.id]=rec;
+      /* customer aggregates: sirf add hue record ka asar lagao */
+      var cust=rec.customerId?custByIdMap[rec.customerId]:null;
+      if(cust&&k==='sales'){
+        cust.balance=Math.round(((cust.balance||0)+num(rec.balanceDue)+num(rec.advanceUsed))*100)/100;
+        cust.bottlesHeld=(cust.bottlesHeld||0)+num(rec.qty)-num(rec.emptyReturned);
+        if(rec.couponUsed) cust.couponsRemaining=(cust.couponsRemaining||0)-num(rec.couponUsed);
+        if(result.stock){ result.stock.full=num(result.stock.full)-num(rec.qty); result.stock.empty=num(result.stock.empty)+num(rec.emptyReturned); }
+      }else if(cust&&k==='collections'){
+        cust.balance=Math.round(((cust.balance||0)-num(rec.amount))*100)/100;
+      }else if(cust&&k==='bottleTx'){
+        cust.bottlesHeld=(cust.bottlesHeld||0)+(rec.type==='return'?-num(rec.qty):num(rec.qty)-num(rec.emptiesReceived));
+      }
+    });
+    /* tombstoned records result se bhi hatao (doosri taraf delete hue) */
+    if(tomb[k]) result[k]=result[k].filter(function(r){ return !(r&&r.id&&tomb[k][r.id]); });
+  });
+  return {data:result,added:added};
+}
 function applyRemote(remoteData,version){
   if(_syncGuardGen!==null&&_localGen!==_syncGuardGen){ _syncQueued=true; return; } /* sync ke beech entry gum na ho */
   var keepAuth=S.auth, keepLogin=S.loggedIn, base=defaultState();
@@ -30060,6 +30144,12 @@ function applyRemote(remoteData,version){
     Array.isArray(remoteData.settings.deletedStockLoadIds))
     ?remoteData.settings.deletedStockLoadIds.slice():[];
   for(var k in base){ if(remoteData[k]===undefined) remoteData[k]=base[k]; }
+  /* 28dec-datasafe: local unsynced/aaj ke records merge karo, snapshot lo */
+  var _wasDirty=!!syncMeta().dirty;
+  snapshotLocalBeforeOverwrite('sync-pull');
+  var _merged=mergeLocalIntoRemote(S,remoteData,!_wasDirty);
+  remoteData=_merged.data;
+  for(var k2 in base){ if(remoteData[k2]===undefined) remoteData[k2]=base[k2]; }
   suppressSync=true;
   S=normalizeState(remoteData); _dataGen++; S.auth=keepAuth; S.loggedIn=keepLogin||!!sbSession();
   if(!S.settings) S.settings={};
@@ -30078,7 +30168,7 @@ function applyRemote(remoteData,version){
   var oldLoadingChanged=applyOneTimeOldLoadingDelete();
   try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
   suppressSync=false;
-  var m=syncMeta(); m.baseVersion=version; m.dirty=cash225Changed||baitChanged||free2Changed||oldLoadingChanged;
+  var m=syncMeta(); m.baseVersion=version; m.dirty=_wasDirty||_merged.added>0||cash225Changed||baitChanged||free2Changed||oldLoadingChanged; resetIdBaseline();
   if(S.dataResetId===DATA_RESET_ID) m.pendingResetId='';
   if(S.cashResetId===CASH_RESET_ID) m.pendingCashResetId='';
   if(cash225Changed) m.pendingCash225DeleteId=CASH225_DELETE_ID;
@@ -30089,6 +30179,7 @@ function applyRemote(remoteData,version){
   else if(S.settings&&S.settings.autoFixStockV7_20261219&&!oldLoadingChanged) m.pendingOldLoadingDeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
   setSyncState('synced'); syncRender(); /* 28dec-perf */
+  if(m.dirty) scheduleSync(); /* merged/local records online bhejo */
   if(oldLoadingChanged){ oldLoadingJustDeleted=false; cash225JustDeleted=false;
     toast('Old loading removed from app data — Loaded 181, Full Left 0'); scheduleSync(); }
   else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
@@ -30223,9 +30314,17 @@ function syncNow(manual){
       return;
     }
     if(!forceUpload&&m.baseVersion===0&&localHasData()&&remoteHasData(remote.data)){
-      /* Data exists on both sides - not an error, the user must choose. */
-      window.__pendingRemote=remote; setSyncState('conflict'); showFirstSyncChoice();
-      return;
+      /* 28dec-datasafe: dono taraf data ho to choose karne par ek taraf
+         ka data gayab hota tha. Ab merge karke upload karo. */
+      snapshotLocalBeforeOverwrite('first-sync-merge');
+      var _fm=mergeLocalIntoRemote(S,remote.data,false);
+      var _keepAuth=S.auth,_keepLogin=S.loggedIn;
+      S=normalizeState(_fm.data); _dataGen++; S.auth=_keepAuth; S.loggedIn=_keepLogin;
+      try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+      resetIdBaseline();
+      m.baseVersion=remote.version; m.dirty=true; m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+      syncRender();
+      /* neeche upload path chalega (dirty + baseVersion match) */
     }
     if(!forceUpload&&remote.version!==m.baseVersion&&(!m.dirty||(m.baseVersion===0&&!localHasData()&&remoteHasData(remote.data)))){
       applyRemote(remote.data,remote.version);
@@ -30233,12 +30332,17 @@ function syncNow(manual){
       return;
     }
     if(!forceUpload&&m.dirty&&remote.version!==m.baseVersion){
-      var localTime=m.localUpdatedAt||'', remoteTime=remote.updated_at||'';
-      if(remoteTime>localTime){
-        window.__pendingRemote=remote; setSyncState('conflict'); showFirstSyncChoice();
-        toast('Both phones have changes \u2014 choose which data to keep');
-        return;
-      }
+      /* 28dec-datasafe: dono phone par changes hon to whole-state
+         overwrite/choose se ek taraf ki aaj ki entries gayab hoti thi.
+         Ab record merge karke merged state upload karo. */
+      snapshotLocalBeforeOverwrite('conflict-merge');
+      var _cm=mergeLocalIntoRemote(S,remote.data,false);
+      var _kAuth=S.auth,_kLogin=S.loggedIn;
+      S=normalizeState(_cm.data); _dataGen++; S.auth=_kAuth; S.loggedIn=_kLogin;
+      try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+      resetIdBaseline();
+      m.baseVersion=remote.version; m.dirty=true; m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
+      syncRender();
     }
     var newVersion=(remote.version||0)+1;
     return sbRest('/rest/v1/app_state?id=eq.main&version=eq.'+remote.version,{method:'PATCH',
@@ -30270,6 +30374,12 @@ function resolveFirstSync(choice){
   if(!remote) return;
   if(choice==='remote'){ _syncGuardGen=null; applyRemote(remote.data,remote.version); toast('Online data loaded'); }
   else{
+    snapshotLocalBeforeOverwrite('choose-local');
+    var _rm=mergeLocalIntoRemote(S,remote.data,false);
+    var _rAuth=S.auth,_rLogin=S.loggedIn;
+    S=normalizeState(_rm.data); _dataGen++; S.auth=_rAuth; S.loggedIn=_rLogin;
+    try{ localStorage.setItem(LS_KEY,JSON.stringify(S)); }catch(e){}
+    resetIdBaseline();
     var m=syncMeta(); m.baseVersion=remote.version; m.dirty=true; m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
     syncNow(true);
   }
@@ -30340,7 +30450,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-partadvance'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-datasafe'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
