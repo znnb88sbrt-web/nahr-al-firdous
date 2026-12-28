@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-bottlecheck" />
+<meta name="app-version" content="28dec-bottlefix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -21676,11 +21676,13 @@ function deliveryAlertPdf(mode){
      ['Search',delAlert.q||'All']]);
 }
 
-/* 28dec-bottle-check: Bottle Check - sirf list, data change nahi.
-   Correct = manual Issue - manual Return only (opening / new
-   customer issue bhi bottleTx issue hai, wo included hai).
+/* 28dec-bottle-check + 28dec-bottlefix: Bottle Check list aur
+   manual Fix All (Jawad ne list dekh kar Correct approve kiya).
+   Correct = manual Issue - manual Return only, minimum 0
+   (opening / new customer issue bhi bottleTx issue hai).
    Sale par Empty kam/zyada ho to bottlesHeld change nahi hota.
-   Fix abhi nahi - pehle Jawad poori list dekhega. */
+   Fix sirf button + confirmation se hota hai, auto/one-time
+   migration nahi - mismatch phir aye to button phir ayega. */
 var bottleCheck={q:''};
 function bottleCheckRows(){
   var map={};
@@ -21692,9 +21694,10 @@ function bottleCheckRows(){
   });
   return visibleCustomers().filter(function(c){return !c.deleted;}).map(function(c){
     var m=map[c.id]||{issued:0,empties:0,returned:0};
-    var correct=m.issued-m.empties-m.returned;
+    var correctRaw=m.issued-m.empties-m.returned;
+    var correct=Math.max(0,correctRaw);
     var current=num(c.bottlesHeld);
-    return {c:c,current:current,correct:correct,diff:current-correct,
+    return {c:c,current:current,correct:correct,correctRaw:correctRaw,diff:current-correct,
       issued:m.issued,empties:m.empties,returned:m.returned};
   }).filter(function(r){return r.diff!==0;})
   .sort(function(a,b){
@@ -21720,19 +21723,22 @@ function bottleCheckHtml(){
         '<div class="inc-meta">'+esc(c.area||'No area')+' · Current '+r.current+' · Correct '+r.correct+'</div>' +
         '<div class="inc-meta ldel-last">Issue '+r.issued+
           (r.empties?' · Empty on Issue '+r.empties:'')+
-          ' · Return '+r.returned+'</div></button>' +
+          ' · Return '+r.returned+
+          (r.correctRaw<0?' · Issue - Return '+r.correctRaw+', Correct set to 0':'')+
+          '</div></button>' +
       '<div class="inc-side"><span class="inc-pill ldel-pill red">'+bottleCheckDiffLabel(r.diff)+'</span></div></div>';
   }).join('');
   return '<div class="inc-wrap">' +
     '<div class="inc-hero"><div class="inc-kick">BOTTLES · CHECK</div>' +
     '<div class="inc-title">Bottle Check</div>' +
     '<div class="inc-sub">Current bottles vs correct bottles</div>' +
-    '<div class="inc-sub">Correct = Issue - Return only · No data changed</div>' +
+    '<div class="inc-sub">Correct = Issue - Return only · Minimum 0</div>' +
     '<div class="inc-circles">' +
       '<span class="inc-circ"><b>'+checked+'</b><small>CHECKED</small></span>' +
       '<span class="inc-circ red"><b>'+all.length+'</b><small>MISMATCH</small></span>' +
       '<span class="inc-circ amber"><b>'+bottleCheckDiffLabel(net)+'</b><small>DIFFERENCE</small></span>' +
     '</div></div>' +
+    (all.length?'<button type="button" class="btn collect" style="width:100%;margin:11px 0 2px" onclick="bottleCheckFixAll()">Fix All Correct Bottles ('+all.length+' customers)</button>':'') +
     '<div class="cl2-search ldel-search">'+icon('search')+
     '<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(bottleCheck.q)+'" oninput="bottleCheck.q=this.value;scheduleSearchRender(this.value)" />' +
     (bottleCheck.q?'<button type="button" class="cl2-clear" onclick="bottleCheck.q=\'\';render()">Clear</button>':'') +
@@ -21748,6 +21754,27 @@ function bottleCheckHtml(){
     '<button type="button" class="btn magenta" onclick="bottleCheckPdf(\'download\')">PDF</button></div>' +
     '</div>';
 }
+function bottleCheckFixAll(){
+  var rows=bottleCheckRows();
+  if(!rows.length){ toast('All bottles correct'); return; }
+  confirmAction('Fix All Correct Bottles?',
+    rows.length+' customers will be fixed. Bottles will become Issue - Return (minimum 0).',
+    'Fix All',function(){
+      var fresh=bottleCheckRows();
+      if(!fresh.length){ toast('All bottles correct'); render(); return; }
+      var clamped=fresh.filter(function(r){return r.correctRaw<0;}).length;
+      var details=fresh.map(function(r){
+        return r.c.name+' '+r.current+' -> '+r.correct;
+      }).join('; ');
+      fresh.forEach(function(r){ r.c.bottlesHeld=r.correct; });
+      logAudit('Fixed','Bottle Check',fresh.length+
+        ' customers · Correct = Issue - Return (minimum 0)'+
+        (clamped?' · '+clamped+' negative set to 0':'')+' · '+details);
+      bottleCheck.q='';
+      save(); render();
+      toast(fresh.length+' customers fixed');
+    });
+}
 function bottleCheckPdf(mode){
   var rows=bottleCheckFiltered();
   var pdfRows=rows.map(function(r){
@@ -21761,7 +21788,7 @@ function bottleCheckPdf(mode){
     [['Mismatch Customers',String(rows.length)],
      ['Difference',bottleCheckDiffLabel(rows.reduce(function(t,r){return t+r.diff;},0))]],
     'NahrAlFirdous-BottleCheck-'+todayStr()+'.pdf',mode,
-    [['Date',fmtDate(todayStr())],['Correct','Issue - Return only'],
+    [['Date',fmtDate(todayStr())],['Correct','Issue - Return only (minimum 0)'],
      ['Mismatch Customers',String(rows.length)],['Search',bottleCheck.q||'All']]);
 }
 /* 21dec51-damaged: Damaged Bottle Record - reason, customer,
@@ -30707,7 +30734,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-bottlecheck'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-bottlefix'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
