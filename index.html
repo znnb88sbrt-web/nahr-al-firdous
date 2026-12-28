@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-perf1" />
+<meta name="app-version" content="28dec-perf2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12703,12 +12703,18 @@ function hashPw(p){ var h=5381; for(var i=0;i<p.length;i++){ h=((h<<5)+h+p.charC
 /* ================= helpers ================= */
 function esc(x){ return String(x==null?'':x).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function num(x){ var n = parseFloat(x); return isNaN(n)?0:n; }
-function money(x){ return 'AED ' + num(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+/* 28dec-perf2: toLocaleString har call par naya formatter banata tha;
+   list/report me hazaron calls = hang. Formatter cache, output same. */
+var _fmtMoney=null,_fmtRate=null,_fmtQty=null;
+try{ _fmtMoney=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+  _fmtRate=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:4});
+  _fmtQty=new Intl.NumberFormat('en-US',{maximumFractionDigits:4}); }catch(e){}
+function money(x){ return 'AED ' + (_fmtMoney?_fmtMoney.format(num(x)):num(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})); }
 function moneyShort(x){ return money(x); } /* 21dec9-exact-graph: amount exact, no round */
 /* 21dec10-exact-all: entered rate exact (4 decimal tak), qty exact,
    percent 1 decimal — koi round/truncate/average entry par nahi */
-function rateMoney(x){ return 'AED ' + (Math.round(num(x)*10000)/10000).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4}); }
-function exactQty(x){ return (Math.round(num(x)*10000)/10000).toLocaleString('en-US',{maximumFractionDigits:4}); }
+function rateMoney(x){ var v=Math.round(num(x)*10000)/10000; return 'AED ' + (_fmtRate?_fmtRate.format(v):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})); }
+function exactQty(x){ var v=Math.round(num(x)*10000)/10000; return _fmtQty?_fmtQty.format(v):v.toLocaleString('en-US',{maximumFractionDigits:4}); }
 function exactPct(part,total){ return total>0.005?(part/total*100).toFixed(1)+'%':'0.0%'; }
 function custById(id){ return S.customers.find(function(c){return c.id===id;}); }
 function waNumber(phone){
@@ -16222,7 +16228,7 @@ function profitBoxHtml(st,title){
    se purane Edit / Delete form khulte hain (koi naya delete logic
    nahi). */
 var ggReturn=null, ggEntryStore=[], ggWatching=false;
-function ggN(x){ return num(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function ggN(x){ return _fmtMoney?_fmtMoney.format(num(x)):num(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); } /* 28dec-perf2 */
 function ggM(x){ return 'AED '+ggN(x); }
 function ggQty(x){ return exactQty(x); } /* 21dec10-exact-all */
 function ggPct(part,total){ return exactPct(part,total); } /* 21dec10-exact-all */
@@ -27670,8 +27676,8 @@ function reportsHtml(){
   var mixCouponSoldRows=(S.couponSales||[]).filter(function(x){return inRange(x.date||'',r.from,r.to);});
   var mixCouponSoldTotal=sumBy(mixCouponSoldRows,function(x){return x.total||0;});
   var mixCouponSoldCount=sumBy(mixCouponSoldRows,function(x){return x.paidQty||0;});
-  var mixAmt2=function(v){ var n=num(v);
-    return n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
+  var mixAmt2=function(v){ var n=num(v); /* 28dec-perf2 cached formatter */
+    return _fmtMoney?_fmtMoney.format(n):n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); };
   var mixBoxes=[
     {cls:'cash',type:'collections',label:'Cash',value:mixAmt2(st.saleCashPart),aed:1,
      sub:mixPct(st.saleCashPart)+'% of sale',aria:'Cash '+money(st.saleCashPart)+', '+mixPct(st.saleCashPart)+'% of sale mix'},
@@ -27735,7 +27741,7 @@ function reportsHtml(){
      sub:st.bills+' bill'+(st.bills===1?'':'s'),
      aria:'Bottles delivered, '+r.label+': '+st.bottlesDelivered+'. '+st.bills+' bills'}
   ];
-  var rd2Monthly=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7));
+  var rd2Monthly=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7),true); /* 28dec-perf2: Reports ko sirf totals chahiye, 28 din ka hisaab nahi */
   function rd2CloseRow(ic,title,sub,amt,openFn,pdfFn,waHref,aria){
     return '<div class="rd2-close-row">' +
       '<span class="ic" aria-hidden="true">'+icon(ic)+'</span>' +
@@ -30264,7 +30270,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-perf1'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-perf2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
