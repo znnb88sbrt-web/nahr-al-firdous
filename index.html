@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-dashsimple" />
+<meta name="app-version" content="28dec-alert5days" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14973,7 +14973,7 @@ var MENU3D_TILE={
 function showMenu(){
   var u=currentUser(), admin=!isSalesman();
   var alerts=computeAlerts().length;
-  var SHORT={'Daily Closing':'Daily report','Monthly Sale Account':'Month account','All Customers':'Manage list','Customers List':'Phone & credit','Customer History':'Sale, credit, coupon','Last Delivery':'Kab last delivery hui','Delivery Alert':'1 week se pani nahi','Inactive Customers':'No order 7+ days','Cash Statement':'Daily report','Profit Report':'Sales & summary','Partner Profit':'50 / 50 share','Area Sale Report':'Sajja / Sharjah','Area Profit':'Per bottle','Customer Rate Card':'Rate per customer','Credit List':'To collect','Customer Monthly Bill':'PDF / WhatsApp','Advance List':'Advance held','Money Taken & Cash':'Credit & dues','Coupons':'Offers & sales','Daily Expenses':'Today expense','Company Payable':'To pay company','Give Bottles':'Issue bottles','Bottle Return':'Take back','Bottles with Customers':'Bottles out','Give Dispenser':'Issue dispenser','Dispenser Return':'Take back','Dispensers with Customers':'Dispensers out','Damaged Bottles':'Damage & loss','Complaints & Service':'Open requests','Dispenser Service':'Cleaning & repair','Small Bottles':'Stock & profit','Products & Prices':'All products','Salesmen':'Team & routes','Areas & Vehicles':'Areas & vehicles','Suppliers & Refill Bills':'Refill bills','First Setup':'Business setup','Save / Restore Copy':'Backup copy','History':'Changes log','Reports':'Sales & summary','Settings':'App preferences','Install App':'Home Screen','Logout':'Sign out'};
+  var SHORT={'Daily Closing':'Daily report','Monthly Sale Account':'Month account','All Customers':'Manage list','Customers List':'Phone & credit','Customer History':'Sale, credit, coupon','Last Delivery':'Kab last delivery hui','Delivery Alert':'5+ days se pani nahi','Inactive Customers':'No order 7+ days','Cash Statement':'Daily report','Profit Report':'Sales & summary','Partner Profit':'50 / 50 share','Area Sale Report':'Sajja / Sharjah','Area Profit':'Per bottle','Customer Rate Card':'Rate per customer','Credit List':'To collect','Customer Monthly Bill':'PDF / WhatsApp','Advance List':'Advance held','Money Taken & Cash':'Credit & dues','Coupons':'Offers & sales','Daily Expenses':'Today expense','Company Payable':'To pay company','Give Bottles':'Issue bottles','Bottle Return':'Take back','Bottles with Customers':'Bottles out','Give Dispenser':'Issue dispenser','Dispenser Return':'Take back','Dispensers with Customers':'Dispensers out','Damaged Bottles':'Damage & loss','Complaints & Service':'Open requests','Dispenser Service':'Cleaning & repair','Small Bottles':'Stock & profit','Products & Prices':'All products','Salesmen':'Team & routes','Areas & Vehicles':'Areas & vehicles','Suppliers & Refill Bills':'Refill bills','First Setup':'Business setup','Save / Restore Copy':'Backup copy','History':'Changes log','Reports':'Sales & summary','Settings':'App preferences','Install App':'Home Screen','Logout':'Sign out'};
   function item(group,iconName,cls,label,sub,action,badge,adminOnly){
     if(adminOnly&&!admin) return '';
     var b=String(badge==null?'':badge);
@@ -14989,7 +14989,7 @@ function showMenu(){
     item('Daily work','orders','teal','Customers List',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 phone, bottles, rate, credit, coupons, days',"go('customersList')"),
     item('Daily work','history','green','Customer History','Full history \u00b7 sale, credit, coupon, bottle',"custHist.customerId='';custHist.filter='all';custHist.date='';go('customerHistory')"), /* 27dec-customer-history */
     item('Daily work','history','teal','Last Delivery','Last delivery kab hui \u00b7 kitne din ho gaye',"lastDel.q='';lastDel.date='';go('lastDelivery')"), /* 27dec-last-delivery */
-    item('Daily work','history','red','Delivery Alert',deliveryAlertDayLabel(todayStr())+' \u00b7 '+deliveryAlertRows(todayStr()).length+' customers \u00b7 1 week se zyada pani nahi liya',"delAlert.q='';delAlert.date='';go('deliveryAlert')",deliveryAlertRows(todayStr()).length||''), /* 28dec-delivery-alert */
+    item('Daily work','history','red','Delivery Alert',deliveryAlertDayLabel(todayStr())+' \u00b7 '+deliveryAlertRows(todayStr()).length+' customers \u00b7 5+ days se pani nahi liya',"delAlert.q='';delAlert.date='';go('deliveryAlert')",deliveryAlertRows(todayStr()).length||''), /* 28dec-delivery-alert */
     item('Daily work','customers','red','Inactive Customers',inactiveList(7).length+' customers \u00b7 no order 7+ days',"go('inactive')",inactiveList(7).length||''), /* 21dec50-inactive */
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
@@ -19852,8 +19852,8 @@ function dashboardHtml(){
       '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+et+'</span><span class="k">Not Returned</span><span class="u">empty</span></span>'+
       '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span></span></button>';})() +
     (function(){var da=deliveryAlertRows(todayStr());var never=da.filter(function(r){return r.days===null;}).length;var daArea=deliveryAlertArea(todayStr());
-      return '<button type="button" class="db-todaycredit db-deliveryalert" onclick="delAlert.q=\'\';delAlert.date=\'\';go(\'deliveryAlert\')" aria-label="Delivery Alert '+esc(deliveryAlertDayLabel(todayStr()))+', '+da.length+' customers, 1 week se zyada pani nahi liya. Tap to see list">'+
-      '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('truck',40)+'</span><span><span class="tc-kick">Delivery Alert \u00b7 '+esc(weekdayFull(todayStr()))+'</span><span class="tc-title">'+(daArea?esc(daArea)+' \u00b7 1 Week Se Pani Nahi':'Friday \u00b7 No Alert')+'</span></span></span>'+
+      return '<button type="button" class="db-todaycredit db-deliveryalert" onclick="delAlert.q=\'\';delAlert.date=\'\';go(\'deliveryAlert\')" aria-label="Delivery Alert '+esc(deliveryAlertDayLabel(todayStr()))+', '+da.length+' customers, 5+ days se pani nahi liya. Tap to see list">'+
+      '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('truck',40)+'</span><span><span class="tc-kick">Delivery Alert \u00b7 '+esc(weekdayFull(todayStr()))+'</span><span class="tc-title">'+(daArea?esc(daArea)+' \u00b7 5+ Days Se Pani Nahi':'Friday \u00b7 No Alert')+'</span></span></span>'+
       '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+da.length+'</span><span class="k">Alert</span><span class="u">customers</span></span>'+
       '<span class="tc-circ gold"><span class="v">'+never+'</span><span class="k">Never</span><span class="u">delivery</span></span></span></button>';})() + /* 28dec-delivery-alert */
     '<div class="db8-grid">' +
@@ -21471,8 +21471,8 @@ function lastDeliveryPdf(mode){
     [['Date',fmtDate(asOf)],['Customers',String(rows.length)],
      ['Search',lastDel.q||'All']]);
 }
-/* 28dec-delivery-alert: 1 week se zyada pani nahi liya.
-   Last Delivery logic reuse; Never + days>7, oldest first.
+/* 28dec-delivery-alert: 5+ days se pani nahi liya.
+   Last Delivery logic reuse; Never (old customer) + days>=5, oldest first.
    28dec-delivery-alert-area: Sharjah Sun/Tue/Thu,
    Sajja Mon/Wed/Sat, Friday koi alert nahi. Selected
    Date ka weekday area decide karta hai. */
@@ -21500,9 +21500,9 @@ function deliveryAlertRows(asOf){
   return lastDeliveryRows(d).filter(function(r){
     var a=String(r.c.area||'').trim().toLowerCase();
     var created=String(r.c.created||r.c.createdAt||'').slice(0,10);
-    var isNewNever=r.days===null&&created&&daysBetween(created,d)<=7;
+    var isNewNever=r.days===null&&created&&daysBetween(created,d)<5;
     return a.indexOf(area.toLowerCase())>=0 && !isNewNever &&
-      (r.days===null||r.days>7);
+      (r.days===null||r.days>=5);
   });
 }
 function deliveryAlertFiltered(){
@@ -21532,12 +21532,12 @@ function deliveryAlertHtml(){
   return '<div class="inc-wrap">' +
     '<div class="inc-hero"><div class="inc-kick">CUSTOMERS · DELIVERY ALERT</div>' +
     '<div class="inc-title">Delivery Alert</div>' +
-    '<div class="inc-sub">'+esc(deliveryAlertDayLabel(asOf))+' · 1 week se zyada pani nahi liya</div>' +
+    '<div class="inc-sub">'+esc(deliveryAlertDayLabel(asOf))+' · 5+ days se pani nahi liya</div>' +
     '<div class="inc-sub">Sharjah Sun Tue Thu · Sajja Mon Wed Sat · Friday off</div>' +
     '<div class="inc-sub">Oldest first · '+fmtDate(asOf)+' tak</div>' +
     '<div class="inc-circles">' +
       '<span class="inc-circ red"><b>'+all.length+'</b><small>ALERT</small></span>' +
-      '<span class="inc-circ amber"><b>'+(all.length-never)+'</b><small>8+ DAYS</small></span>' +
+      '<span class="inc-circ amber"><b>'+(all.length-never)+'</b><small>5+ DAYS</small></span>' +
       '<span class="inc-circ red"><b>'+never+'</b><small>NEVER</small></span>' +
     '</div></div>' +
     '<div class="ldel-date"><div class="vb-date-head"><span class="lbl">Date</span>' +
@@ -21553,7 +21553,7 @@ function deliveryAlertHtml(){
     '<div class="inc-head">Delivery Alert · '+esc(deliveryAlertDayLabel(asOf))+' · oldest first · '+rows.length+' customers</div>' +
     (rows.length?rowsHtml
       :'<div class="empty"><div class="big">No delivery alert</div>' +
-       '<div class="small muted" style="margin-top:6px">'+(area?esc(area)+' ke sab customer ko 1 week ke andar pani mila hai.':'Friday ko delivery alert nahi hota.')+'</div></div>') +
+       '<div class="small muted" style="margin-top:6px">'+(area?esc(area)+' ke sab customer ko 5 din ke andar pani mila hai.':'Friday ko delivery alert nahi hota.')+'</div></div>') +
     '<div class="actions" style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:11px">' +
     '<button type="button" class="btn magenta" onclick="deliveryAlertPdf(\'download\')">PDF</button></div>' +
     '</div>';
@@ -21564,14 +21564,14 @@ function deliveryAlertPdf(mode){
     return [r.c.name,r.c.area||'',r.last?fmtDate(r.last):'Never',
       r.qty?String(r.qty):'',lastDelDaysLabel(r),String(r.c.bottlesHeld||0),r.c.phone||''];
   });
-  genericPdf('Delivery Alert - '+deliveryAlertDayLabel(asOf)+' - '+fmtDate(asOf),
+  genericPdf('Delivery Alert (5+ Days) - '+deliveryAlertDayLabel(asOf)+' - '+fmtDate(asOf),
     ['Customer','Area','Last Delivery','Bottles','Days Ago','Bottles Held','Phone'],
     [2,1.1,1.3,0.8,1,1,1.3],['left','left','left','right','right','right','left'],pdfRows,
     [['Alert Customers',String(rows.length)],
      ['Never',String(rows.filter(function(r){return r.days===null;}).length)]],
     'NahrAlFirdous-DeliveryAlert-'+(area||'Friday')+'-'+asOf+'.pdf',mode,
     [['Date',fmtDate(asOf)],['Day',weekdayFull(asOf)],
-     ['Area',area||'No Alert (Friday)'],['Alert Customers',String(rows.length)],
+     ['Area',area||'No Alert (Friday)'],['Alert','5+ Days / Never'],['Alert Customers',String(rows.length)],
      ['Search',delAlert.q||'All']]);
 }
 /* 21dec51-damaged: Damaged Bottle Record - reason, customer,
@@ -30278,7 +30278,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-dashsimple'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-alert5days'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
