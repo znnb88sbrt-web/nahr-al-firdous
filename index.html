@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-partold" />
+<meta name="app-version" content="28dec-partadvance" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -8606,6 +8606,8 @@ html[data-theme="dark"] .qce-card.due .v{color:#FFB3A7}html[data-theme="dark"] .
 .qce-part .v{display:block;font-size:12.5px;line-height:1.25;font-weight:900;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
 .qce-part .rem .k{color:#F2A0B5}
 .qce-part .rem .v{color:#F3D98B}
+.qce-part .rem.adv .k{color:#8FE3A8}
+.qce-part .rem.adv .v{color:#7BE495}
 .qce-part .pp-in{display:flex;flex:none;align-items:center;gap:2px;min-width:0}
 .qce-part .tick{flex:none;width:14px;height:14px;box-sizing:border-box;border:1.5px solid #E9C766;border-radius:50%;color:#E9C766;font-size:9px;line-height:12px;text-align:center;font-weight:900}
 .qce-part .cur{flex:none;font-size:10.5px;line-height:1.25;font-weight:900;color:#fff}
@@ -19224,6 +19226,8 @@ function qcSellRestHtml(){
   var ppNum=ppRaw===''?null:parseFloat(ppRaw);
   var ppValid=ppNum!=null&&!isNaN(ppNum)&&ppNum>=0;
   var ppRemain=ppValid?Math.max(0,Math.round((ppTotalDue-ppNum)*100)/100):ppTotalDue;
+  var ppAdvance=ppValid?Math.max(0,Math.round((ppNum-ppTotalDue)*100)/100):0;
+  var ppIsAdvance=ppAdvance>0.005;
   var ppSave='Save Sale \u203a';
   return '<div class="qce-label">Step 2 \u00b7 Payment tap = sale done</div>' +
     '<div class="qce-modes">' +
@@ -19241,7 +19245,7 @@ function qcSellRestHtml(){
       '<label class="pp-sec pp-recv"><span class="k">Received</span><span class="pp-in"><span class="tick">\u2713</span><span class="cur">AED</span>' +
       '<input id="qc-part-paid" class="no-step" data-easy-chips="1" type="number" inputmode="decimal" min="0" step="0.01" aria-label="Received AED" ' +
       'value="'+esc(ppRaw)+'" placeholder="'+ppTotalDue.toFixed(2)+'" onfocus="this.select()" oninput="qcPaidType(this.value)" /></span></label>' +
-      '<span class="pp-sec rem"><span class="k">Remaining</span><span class="v" id="qc-part-remain">'+money(ppRemain)+'</span></span>' +
+      '<span class="pp-sec rem'+(ppIsAdvance?' adv':'')+'" id="qc-part-remain-wrap"><span class="k" id="qc-part-remain-label">'+(ppIsAdvance?'Advance':'Remaining')+'</span><span class="v" id="qc-part-remain">'+money(ppIsAdvance?ppAdvance:ppRemain)+'</span></span>' +
       '<button type="button" class="save" id="qc-part-save" onclick="qcPartSave()">'+ppSave+'</button></div>' +
     (warn.length?'<div class="qce-warn">'+warn.join(' \u00b7 ')+'</div>':'') +
     (dueAmt>0&&st.mode!=='FOC'
@@ -19350,13 +19354,17 @@ function qcPaidType(v){
   qcSale.partPaidInput=v; qcSale.partPaid=null;
   var totalDue=qcPayableNow(), n=parseFloat(v);
   var rem=document.getElementById('qc-part-remain'), btn=document.getElementById('qc-part-save');
-  if(v===''||isNaN(n)){ if(rem) rem.textContent=money(totalDue);
-    if(btn) btn.textContent='Save Sale \u203a'; return; }
-  if(n<0){ if(rem) rem.textContent=money(totalDue);
-    if(btn) btn.textContent='Save Sale \u203a'; return; }
-  var remain=Math.max(0,Math.round((totalDue-n)*100)/100);
-  if(rem) rem.textContent=money(remain);
-  if(btn) btn.textContent='Save Sale \u203a';
+  var wrap=document.getElementById('qc-part-remain-wrap'), label=document.getElementById('qc-part-remain-label');
+  function showPartState(isAdvance,amount){
+    if(label) label.textContent=isAdvance?'Advance':'Remaining';
+    if(wrap) wrap.classList.toggle('adv',!!isAdvance);
+    if(rem) rem.textContent=money(amount);
+    if(btn) btn.textContent='Save Sale \u203a';
+  }
+  if(v===''||isNaN(n)||n<0){ showPartState(false,totalDue); return; }
+  var advance=Math.max(0,Math.round((n-totalDue)*100)/100);
+  if(advance>0.005){ showPartState(true,advance); return; }
+  showPartState(false,Math.max(0,Math.round((totalDue-n)*100)/100));
 }
 function qcPartSave(){
   var raw=String(qcSale.partPaidInput||'').trim();
@@ -23483,7 +23491,7 @@ function editSaleForm(saleId){
      se jaan boojh kar old due/advance mein gaya tha. User khud Money
      Paid type kare to uski value hi chalti hai. */
   var origExcess=Math.round((num(s.dueCollected)+num(s.advanceReceived))*100)/100;
-  var origFullPaid=num(s.balanceDue)<=0.005 && s.payMode!=='Coupon' && s.payMode!=='FOC' &&
+  var origFullPaid=s.partReceived==null && num(s.balanceDue)<=0.005 && s.payMode!=='Coupon' && s.payMode!=='FOC' &&
     num(s.paid)+num(s.advanceUsed)+0.005>=num(s.total);
   var paidTouched=false;
   function syncPaidToTotal(){
@@ -23573,7 +23581,7 @@ function editSaleForm(saleId){
       modeEl.value=b.dataset.mode;
       document.querySelectorAll('#edit-sale-payseg button').forEach(function(x){x.classList.toggle('active',x===b);});
       var t=totals(), p=preview();
-      if(modeEl.value==='Cash'){ paidTouched=false; origFullPaid=true; origExcess=0; paidEl.value=(s.partReceived!=null?Math.max(0,p.dueBefore+t.total-p.advUsed):Math.max(0,t.total-p.advUsed)).toFixed(2); coupEl.value=0; }
+      if(modeEl.value==='Cash'){ paidTouched=false; origFullPaid=s.partReceived==null; origExcess=0; paidEl.value=(s.partReceived!=null?Math.max(num(paidEl.value),Math.max(0,p.dueBefore+t.total-p.advUsed)):Math.max(0,t.total-p.advUsed)).toFixed(2); coupEl.value=0; }
       else if(modeEl.value==='Coupon'){ coupEl.value=t.qty; paidEl.value=0; }
       else if(modeEl.value==='Credit'||modeEl.value==='FOC'){ paidEl.value=0; coupEl.value=0; }
       couponWarned=''; refresh();
@@ -30332,7 +30340,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-partold'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-partadvance'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
