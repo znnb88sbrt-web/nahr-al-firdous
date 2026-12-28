@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="23dec3-editfix" />
+<meta name="app-version" content="28dec-perf1" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11924,7 +11924,23 @@ function loadState(){
     return normalizeState(parsed);
   }catch(e){ return defaultState(); }
 }
-function save(){ try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ toast('Storage full — please take a backup'); } if(typeof scheduleSync==='function') scheduleSync(); }
+/* 28dec-perf: ek hi tap par save() kai dafa chalta tha (handler + submit
+   listener) aur har dafa poora data JSON+localStorage likhta tha = hang.
+   Ab ek tick ke saare save ek hi write me; page band/hide par flush. */
+var _saveQueued=false,_saveDirty=false;
+function flushSave(){
+  if(!_saveDirty) return; _saveDirty=false;
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(S)); }catch(e){ toast('Storage full \u2014 please take a backup'); }
+  if(typeof scheduleSync==='function') scheduleSync();
+}
+function save(){
+  _saveDirty=true;
+  if(_saveQueued) return; _saveQueued=true;
+  var run=function(){ _saveQueued=false; flushSave(); };
+  if(window.queueMicrotask) queueMicrotask(run); else Promise.resolve().then(run);
+}
+window.addEventListener('pagehide',flushSave);
+document.addEventListener('visibilitychange',function(){ if(document.visibilityState==='hidden') flushSave(); });
 /* One-time full data reset (owner confirmed 15 Dec 2026: "sara data 0 kar do").
    Clears ALL business data on this phone and marks sync so the empty state
    overwrites Supabase app_state on next login. PIN login, logo, theme and
@@ -13243,6 +13259,7 @@ function render(){
   if(view==='stock') view=isSalesman()?'home':'suppliers';
   if(isSalesman() && ['settings','cash','setup','export','audit','suppliers','staff'].indexOf(view)>=0) view='home';
   var body = '';
+  var _alertCount=computeAlerts().length; /* 28dec-perf: pehle header me 2 dafa */
   if(view==='dashboard') body = dashboardHtml();
   else if(view==='home') body = homeHtml();
   else if(view==='reports') body = reportsHtml();
@@ -13286,13 +13303,13 @@ function render(){
   else body = topPdfRowHtml() + body;
   app.innerHTML =
     '<header class="topbar">' +
-      '<img class="logo" src="'+window.__NAHR_ICON_PNG+'" alt="Nahr Al Firdous logo" />' +
+      '<img class="logo" decoding="async" src="'+window.__NAHR_ICON_PNG+'" alt="Nahr Al Firdous logo" />' +
       '<div class="brand"><div class="name">'+esc(S.settings.business)+'</div>' +
       '<div class="sub">DRINKING WATER</div></div>' +
       '<button id="sync-pill" class="sync-pill" onclick="showSyncSheet()" aria-label="Sync status">'+syncPillHtml(true)+'</button>' +
       '<button id="refresh-btn" class="refresh-pill" onclick="refreshApp()" aria-label="Refresh app" title="Refresh app"><span class="refresh-ico">\u21bb</span> Refresh</button>' +
       '<button class="icon-btn theme-toggle" data-theme-toggle onclick="toggleTheme()" aria-label="'+(currentTheme()==='dark'?'Light Mode':'Dark Mode')+'" title="'+(currentTheme()==='dark'?'Light Mode':'Dark Mode')+'">'+icon(currentTheme()==='dark'?'sun':'moon')+'</button>' +
-      '<button class="icon-btn" style="position:relative" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+(computeAlerts().length?'<span class="badge" style="position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 4px">'+computeAlerts().length+'</span>':'')+'</button>' +
+      '<button class="icon-btn" style="position:relative" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+(_alertCount?'<span class="badge" style="position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 4px">'+_alertCount+'</span>':'')+'</button>' +
       '<button class="icon-btn blue" onclick="showMenu()" aria-label="More - all features">'+icon('menu')+'</button>' +
     '</header>' +
     '<main>'+body+'</main>' +
@@ -13911,7 +13928,7 @@ function pdfButtons(callPrefix,label){
 /* Keyboard khulne par iPhone ka visual viewport sikudta hai.
    Uski height CSS var me rakho taake sheet + SAVE button hamesha
    keyboard ke upar rahen, uske neeche na chhup jayen. */
-var _vvhLast=0,_vvtLast=-1,_vvRaf=0,_pinFixAt=0;
+var _vvhLast=0,_vvtLast=-1,_vvRaf=0,_pinFixAt=0,_pinSig='',_kbToastLast=null; /* 28dec-perf */
 /* 22dec1-navfix: keyboard ki halat dekh kar nav pin karo. Keyboard khula
    + typing ho to nav neeche chhup jata hai; keyboard band ho lekin visual
    viewport sikuda reh jaye (Refresh reload ke baad wala atakna) to blur +
@@ -13924,11 +13941,23 @@ function pinBottomNav(){
     var kb=Math.max(0,Math.round(layoutH-vvH-vvT));
     var ae=document.activeElement;
     var typing=!!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName)&&ae.type!=='checkbox'&&ae.type!=='radio');
+    /* 28dec-perf: scroll ke har frame style/class likhne se glitch hota
+       tha; sirf halat badle to likho. */
+    var sig=(kb>80?'kb':'ok')+'|'+(typing?'t':'-');
+    if(sig===_pinSig&&!(kb>80&&!typing)) {
+      if(kb>80&&typing&&_kbToastLast!==null&&Math.abs(kb-_kbToastLast)>4){
+        _kbToastLast=kb; document.documentElement.style.setProperty('--kb-toast',kb+'px');
+      }
+      return;
+    }
+    _pinSig=sig;
     if(kb>80&&typing){
       document.body.classList.add('kb-open');
+      _kbToastLast=kb;
       document.documentElement.style.setProperty('--kb-toast',kb+'px');
     }else{
       document.body.classList.remove('kb-open');
+      _kbToastLast=0;
       document.documentElement.style.setProperty('--kb-toast','0px');
       if(kb>80&&!typing&&Date.now()-_pinFixAt>800){
         _pinFixAt=Date.now();
@@ -17544,7 +17573,7 @@ function shiftMonth(key,n){
   var d=new Date(parseInt(key.slice(0,4),10),parseInt(key.slice(5,7),10)-1+n,1);
   return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
 }
-function monthlyAccountStats(key){
+function monthlyAccountStats(key,totalsOnly){ /* 28dec-perf */
   key=/^\d{4}-\d{2}$/.test(key||'')?key:todayStr().slice(0,7);
   var from=key+'-01';
   var last=new Date(parseInt(key.slice(0,4),10),parseInt(key.slice(5,7),10),0).getDate();
@@ -17553,13 +17582,15 @@ function monthlyAccountStats(key){
   var totals=dailyClosingStats(from,upto);
   totals.range={from:from,to:upto,label:monthLabel(key),short:monthLabel(key)};
   var days=[];
-  for(var d=from;d<=upto;d=addDays(d,1)){
+  /* Dashboard/card ko sirf totals chahiye: 28 din ka alag hisaab
+     har render par mat karo (sab se bara hang yahi tha). */
+  if(!totalsOnly) for(var d=from;d<=upto;d=addDays(d,1)){
     var st=dailyClosingStats(d,d); st.date=d; days.push(st);
   }
   return {key:key,label:monthLabel(key),from:from,to:to,totals:totals,days:days};
 }
 function monthlyAccountCard(){
-  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
+  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7),true), st=m.totals;
   function mini(ic,k,v){ return '<span class="mini"><span class="k">'+icon(ic)+k+'</span><span class="v">'+v+'</span></span>'; }
   return '<div class="closing-card gg-card gg-daily-card">' +
     '<button type="button" class="closing-main" onclick="showMonthlyAccount()" ' +
@@ -17801,7 +17832,7 @@ function showMonthlyAccount(){
 function monthlyAccountWhatsAppHref(){
   /* WhatsApp bhi Daily Closing jaisa same format — sirf title aur
      month label farq hai. */
-  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), st=m.totals;
+  var m=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7),true), st=m.totals;
   var d=ggReportData(m.from,st.range.to);
   return 'https://wa.me/?text='+encodeURIComponent(
     ggWhatsAppLines('Monthly Closing Report',m.label,d).join('\n'));
@@ -18420,10 +18451,10 @@ function monthEndDefaultKey(){
 }
 function monthEndStats(key){
   key=/^\d{4}-\d{2}$/.test(key||'')?key:monthEndDefaultKey();
-  var m=monthlyAccountStats(key), st=m.totals;
+  var m=monthlyAccountStats(key,true), st=m.totals;
   var mp=monthlyProfitStats(key), ap=mp.ap;
   var prevKey=shiftMonth(key,-1);
-  var prev=monthlyAccountStats(prevKey), pst=prev.totals;
+  var prev=monthlyAccountStats(prevKey,true), pst=prev.totals;
   var prevMp=monthlyProfitStats(prevKey);
   /* Collections = purana credit jo is month aaya (dueCleared),
      advance wala hissa is me nahi — Sale Mix wala hi hisaab. */
@@ -19758,7 +19789,7 @@ function dashboardHtml(){
      same selected period (Today / Month / Year / From-To). */
   var st=dailyClosingStats(r.from,r.to), cp=couponUsedStats(), f=st.flow;
   var smb=smallBottleStats(r.from,r.to);
-  var mon=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7)), mst=mon.totals;
+  var mon=monthlyAccountStats(monthlyAccountMonth||todayStr().slice(0,7),true), mst=mon.totals;
   var sb=salesBuckets();
   var maxDay=Math.max.apply(null,sb.buckets.map(function(x){return x.total;}).concat([1]));
   var chart=sb.buckets.map(function(x){
@@ -29778,6 +29809,7 @@ function sbSetSession(s){ if(s) localStorage.setItem(SB_SES_KEY,JSON.stringify(s
 function syncMeta(){ try{ return JSON.parse(localStorage.getItem(SB_META_KEY))||{baseVersion:0,lastSyncedAt:'',dirty:false}; }catch(e){ return {baseVersion:0,lastSyncedAt:'',dirty:false}; } }
 function setSyncMeta(m){ localStorage.setItem(SB_META_KEY,JSON.stringify(m)); }
 var syncState='local', syncTimer=null, syncBusy=false, suppressSync=false, syncRun=0;
+var _localGen=0,_payloadGen=0,_syncQueued=false; /* 28dec-perf */
 function currentUser(){
   var ses=sbSession();
   if(supabaseConfigured()&&ses&&ses.email){
@@ -29819,6 +29851,7 @@ function syncPillHtml(compact){
 }
 function scheduleSync(){
   if(suppressSync||!supabaseConfigured()) return;
+  _localGen++;
   var m=syncMeta(); m.dirty=true; m.localUpdatedAt=new Date().toISOString(); setSyncMeta(m);
   if(!sbSession()){ setSyncState('login'); return; }
   if(!navigator.onLine){ setSyncState('offline'); return; }
@@ -29844,6 +29877,12 @@ function sbHeaders(extra,path){
 function sbFetch(path,opts){
   var cfg=sbConfig();
   opts=opts||{}; opts.headers=sbHeaders(opts.headers,path);
+  /* 28dec-perf: timeout na ho to kamzor net par sync hamesha ke liye
+     atak jata tha (Syncing... rukta nahi, baqi sync bhi band). 20s. */
+  if(!opts.signal&&typeof AbortController!=='undefined'){
+    var ctl=new AbortController(); opts.signal=ctl.signal;
+    setTimeout(function(){ try{ ctl.abort(); }catch(e){} },20000);
+  }
   return fetch(cfg.url.replace(/\/+$/,'')+path,opts);
 }
 function ensureFreshToken(force){
@@ -29899,9 +29938,30 @@ function sbRest(path,opts){
   });
 }
 function syncPayload(){
+  _payloadGen=_localGen;
   var copy=JSON.parse(JSON.stringify(S));
   delete copy.auth; delete copy.loggedIn;
   return copy;
+}
+/* 28dec-perf: online data aane par screen ungli ke neeche dobara
+   banti thi (scroll upar, typing/sheet ke beech glitch). Sheet khuli
+   ho, typing ho ya touch chal raha ho to render ruk kar baad me,
+   scroll wahi rehta hai. */
+var _syncRenderTimer=null,_touchActive=false;
+document.addEventListener('touchstart',function(){ _touchActive=true; },{passive:true});
+document.addEventListener('touchend',function(){ _touchActive=false; },{passive:true});
+document.addEventListener('touchcancel',function(){ _touchActive=false; },{passive:true});
+function syncRender(){
+  var root=document.getElementById('sheet-root');
+  var ae=document.activeElement;
+  var typing=!!(ae&&/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName));
+  if((root&&root.querySelector('.sheet'))||typing||_touchActive){
+    if(!_syncRenderTimer) _syncRenderTimer=setTimeout(function(){ _syncRenderTimer=null; syncRender(); },700);
+    return;
+  }
+  var y=window.scrollY||window.pageYOffset||0;
+  render();
+  if(y) window.scrollTo(0,y);
 }
 function applyRemote(remoteData,version){
   var keepAuth=S.auth, keepLogin=S.loggedIn, base=defaultState();
@@ -29952,7 +30012,7 @@ function applyRemote(remoteData,version){
   if(oldLoadingChanged) m.pendingOldLoadingDeleteId=OLD_LOADING_DELETE_ID;
   else if(S.settings&&S.settings.autoFixStockV7_20261219&&!oldLoadingChanged) m.pendingOldLoadingDeleteId='';
   m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
-  setSyncState('synced'); render();
+  setSyncState('synced'); syncRender(); /* 28dec-perf */
   if(oldLoadingChanged){ oldLoadingJustDeleted=false; cash225JustDeleted=false;
     toast('Old loading removed from app data — Loaded 181, Full Left 0'); scheduleSync(); }
   else if(oldLoadingAbortMsg){ toast(oldLoadingAbortMsg); oldLoadingAbortMsg=''; }
@@ -29971,9 +30031,9 @@ function showFirstSyncChoice(){
 }
 function syncNow(manual){
   if(!supabaseConfigured()||!sbSession()){ if(manual) toast('Enter your PIN and log in first'); return Promise.resolve(); }
-  if(syncBusy) return Promise.resolve();
+  if(syncBusy){ _syncQueued=true; return Promise.resolve(); } /* 28dec-perf: sync ke beech wali entry gum na ho */
   if(!navigator.onLine){ setSyncState('offline'); if(manual) toast('Offline \u2014 changes will sync when internet returns'); return Promise.resolve(); }
-  syncBusy=true; var myRun=++syncRun; setSyncState('syncing');
+  syncBusy=true; var myRun=++syncRun, okRun=true; setSyncState('syncing');
   return ensureFreshToken().then(function(ok){
     if(!ok){ var e=new Error('Login session has expired. Log out, enter your PIN again, then sync will work.'); e.status=401; throw e; }
     return sbRest('/rest/v1/app_state?id=eq.main&select=data,version,updated_at');
@@ -29987,7 +30047,7 @@ function syncNow(manual){
         body:JSON.stringify({id:'main',data:syncPayload(),version:1,updated_at:new Date().toISOString(),updated_by:currentUser().email})})
         .then(function(r){
           if(!r.ok) return sbError(r).then(function(e){ throw e; });
-          m.baseVersion=1; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingFree2DateId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+          m.baseVersion=1; m.dirty=(_localGen!==_payloadGen); m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingFree2DateId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
           setSyncState('synced'); if(manual) toast('Synced \u2014 data is now online'); });
     }
     /* One-time reset pending: the zeroed state must overwrite the old online
@@ -30111,17 +30171,23 @@ function syncNow(manual){
       .then(function(r){ if(!r.ok) return sbError(r).then(function(e){ throw e; }); return r.json(); })
       .then(function(updated){
         if(!updated.length){ syncBusy=false; return syncNow(manual); }
-        m.baseVersion=newVersion; m.dirty=false; m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingFree2DateId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
+        m.baseVersion=newVersion; m.dirty=(_localGen!==_payloadGen); m.pendingResetId=''; m.pendingCashResetId=''; m.pendingCash225DeleteId=''; m.pendingFree2DateId=''; m.pendingOldLoadingDeleteId=''; m.lastSyncedAt=new Date().toISOString(); clearSyncError(m); setSyncMeta(m);
         setSyncState('synced'); if(manual) toast('Synced'); else if(resetPending) toast('All data cleared online too — fresh start');
         else if(cashResetPending) toast('Remaining balance is now AED 0');
         else if(cash225Pending) toast('Cash December AED 225 deleted online too');
         var pill=document.getElementById('sync-pill'); if(pill) pill.innerHTML=syncPillHtml(true);
       });
   }).catch(function(err){
+    okRun=false;
     recordSyncError(err);
     setSyncState(navigator.onLine?'error':'offline');
     if(manual) toast(err.message||'Sync error');
-  }).then(function(){ if(syncRun===myRun) syncBusy=false; });
+  }).then(function(){
+    if(syncRun===myRun) syncBusy=false;
+    /* sync chalte hue nayi entry aayi ho to dobara sync karo
+       (fail ho to loop nahi; agli entry/online par khud hoga) */
+    if(_syncQueued){ _syncQueued=false; if(okRun&&navigator.onLine&&syncMeta().dirty) scheduleSync(); }
+  });
 }
 function resolveFirstSync(choice){
   var remote=window.__pendingRemote; window.__pendingRemote=null; closeSheet();
@@ -30198,7 +30264,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='23dec3-editfix';
+var APP_VERSION='28dec-perf1'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -30208,7 +30274,9 @@ function checkAppUpdate(force){
     localStorage.setItem('nahr_update_check',String(now));
     var u=new URL(window.location.href);
     u.searchParams.set('v',String(now));
-    fetch(u.toString(),{cache:'no-store',headers:{'Range':'bytes=0-3000'}})
+    var _uctl=(typeof AbortController!=='undefined')?new AbortController():null;
+    if(_uctl) setTimeout(function(){ try{ _uctl.abort(); }catch(e){} },8000); /* 28dec-perf */
+    fetch(u.toString(),{cache:'no-store',headers:{'Range':'bytes=0-3000'},signal:_uctl?_uctl.signal:undefined})
       .then(function(r){ return r.text(); })
       .then(function(t){
         var m=t.match(/name="app-version" content="([^"]+)"/);
@@ -31544,16 +31612,20 @@ function computeAlerts(){
     push('Service request',r.dueDate<today?'high':'medium',r.title+(c?' — '+c.name:''),
       'Due '+fmtDate(r.dueDate)+' · '+r.status,'go(\'service\')');
   });
+  /* 28dec-perf: pehle har customer ke liye poori sales/orders/collections
+     dobara scan hoti thi (customers x sales) har render par. Ab ek pass. */
+  var _lastSale={},_lastPay={},_openOrder={};
+  S.sales.forEach(function(s){ if(s.customerId&&(!_lastSale[s.customerId]||s.date>_lastSale[s.customerId])) _lastSale[s.customerId]=s.date; });
+  S.collections.forEach(function(x){ if(x.customerId&&(!_lastPay[x.customerId]||x.date>_lastPay[x.customerId])) _lastPay[x.customerId]=x.date; });
+  S.orders.forEach(function(o){ if(o.status==='pending'||o.status==='out') _openOrder[o.customerId]=1; });
   S.customers.filter(function(c){return c.active!==false;}).forEach(function(c){
-    var last=null;
-    S.sales.forEach(function(s){ if(s.customerId===c.id&&(!last||s.date>last)) last=s.date; });
-    var openOrder=S.orders.some(function(o){return o.customerId===c.id&&(o.status==='pending'||o.status==='out');});
+    var last=_lastSale[c.id]||null;
+    var openOrder=!!_openOrder[c.id];
     if(last&&daysBetween(last,today)>=st.inactiveDays&&!openOrder)
       push('Inactive customer','low','No order for '+daysBetween(last,today)+' days — '+c.name,
         'Last delivery '+fmtDate(last)+(c.area?' · '+c.area:''),'customerDetail(\''+c.id+'\')');
     if((c.balance||0)>0&&last&&daysBetween(last,today)>st.pendingCollectionDays){
-      var lastPay=null;
-      S.collections.forEach(function(x){ if(x.customerId===c.id&&(!lastPay||x.date>lastPay)) lastPay=x.date; });
+      var lastPay=_lastPay[c.id]||null;
       if(!lastPay||daysBetween(lastPay,today)>st.pendingCollectionDays)
         push('Pending collection','medium','Collection pending — '+c.name,
           money(c.balance)+' due · Last delivery '+fmtDate(last)+(lastPay?' · Last payment '+fmtDate(lastPay):' · No payment yet'),'go(\'credit\')');
@@ -35960,12 +36032,31 @@ maybeAutoFaceId(); /* Enrolled phones scan Face ID by themselves on open */
 <script>
 /* 21dec7-full-digit: jahan amount/number dots se kat raha ho, font auto chota karke pora digit fit karo */
 (function(){
-  var busy=false,timer=null;
+  var busy=false,timer=null,pending=[],fullScan=true;
   function isNum(t){return /[0-9]/.test(t)&&(/AED/.test(t)||/^[\s\-\+0-9.,%\/·:x×()]+$/.test(t)||/(bottles|dispensers|due|left|records|active|customers|coupons)/i.test(t));}
+  /* 28dec-perf: pehle har chhoti tabdeeli (toast, sheet, chip) par poori
+     screen ke saare elements scan + layout check hota tha = glitch.
+     Ab sirf naye aaye hisse scan hote hain, woh bhi idle time me. */
   function fit(){
-    if(busy)return; busy=true;
+    if(busy){ schedule(); return; } busy=true;
     try{
-      var els=document.querySelectorAll('body *');
+      var els=[];
+      if(fullScan){ fullScan=false; pending=[]; els=document.querySelectorAll('body *'); }
+      else{
+        var roots=pending; pending=[];
+        for(var r=0;r<roots.length;r++){
+          var node=roots[r];
+          if(!node||node.nodeType!==1||!document.body.contains(node)) continue;
+          var dup=false;
+          for(var d=0;d<roots.length;d++){ if(d!==r&&roots[d]&&roots[d].nodeType===1&&roots[d].contains&&roots[d].contains(node)){ dup=true; break; } }
+          if(dup) continue;
+          els.push(node);
+          if(node.querySelectorAll){
+            var sub=node.querySelectorAll('*');
+            for(var q=0;q<sub.length;q++) els.push(sub[q]);
+          }
+        }
+      }
       for(var i=0;i<els.length;i++){
         var el=els[i];
         if(!el.children||el.children.length>1)continue; /* 21dec45-perf leaf numbers only */
@@ -35994,10 +36085,22 @@ maybeAutoFaceId(); /* Enrolled phones scan Face ID by themselves on open */
     }catch(e){}
     busy=false;
   }
-  function schedule(){if(timer)return;timer=setTimeout(function(){timer=null;requestAnimationFrame(fit);},120);}
+  function schedule(){
+    if(timer)return;
+    timer=setTimeout(function(){
+      timer=null;
+      if(window.requestIdleCallback) requestIdleCallback(fit,{timeout:600});
+      else requestAnimationFrame(fit);
+    },120);
+  }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule);else schedule();
-  try{new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}catch(e){} /* 21dec45-perf */
-  window.addEventListener('resize',schedule);
+  try{new MutationObserver(function(muts){
+    for(var i=0;i<muts.length;i++)
+      for(var j=0;j<muts[i].addedNodes.length;j++) pending.push(muts[i].addedNodes[j]);
+    if(pending.length>60){ pending=[]; fullScan=true; } /* boht tabdeeli ho to ek full scan, number cut na ho */
+    schedule();
+  }).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  window.addEventListener('resize',function(){ fullScan=true; schedule(); });
   window.__fitFullDigits=fit;
 })();
 </script>
@@ -36026,9 +36129,13 @@ maybeAutoFaceId(); /* Enrolled phones scan Face ID by themselves on open */
     }catch(e){}
     busy=false;
   }
-  function schedule(){if(timer)return;timer=setTimeout(function(){timer=null;apply();},80);} /* 21dec45-perf */
+  function schedule(){if(timer)return;timer=setTimeout(function(){timer=null;apply();},80);}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule);else schedule();
-  try{new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});}catch(e){}
+  /* 28dec-perf: hero sirf #app me lagta hai; poori body dekhna band */
+  try{
+    var _appEl=document.getElementById('app');
+    new MutationObserver(schedule).observe(_appEl||document.body,{childList:true,subtree:!_appEl}); /* render = #app ke direct bachay badalte hain */
+  }catch(e){}
   window.__allWave=apply;
 })();
 </script>
