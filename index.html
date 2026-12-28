@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="28dec-bottleedit" />
+<meta name="app-version" content="28dec-periods" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11337,6 +11337,20 @@ html[data-theme="dark"] .vb-hero:after{background:#123B30}
 .vb-date-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:10px 0 0}
 .vb-date-head .lbl{font-size:13px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#8A6D1B}
 html[data-theme="dark"] .vb-date-head .lbl{color:var(--gold-light)}
+/* 28dec-periods: Today Weekly Monthly Yearly From-To compact bar */
+.per-bar{margin:8px 0 2px}
+.per-chips{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
+.per-chips.six{grid-template-columns:repeat(6,1fr)}
+.per-chip{padding:7px 1px;border-radius:99px;background:#FAF4ED;border:1.5px solid var(--gold);
+  font-weight:800;font-size:12px;min-height:36px;color:#043D2B;white-space:nowrap;overflow:hidden}
+.per-chip.active{background:linear-gradient(155deg,#0E7A6B,#04504A);color:#fff;border-color:#04504A}
+.per-range{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:7px}
+.per-range label{display:block;font-size:11px;font-weight:800;color:var(--muted)}
+.per-range input{width:100%;box-sizing:border-box;height:40px;margin-top:3px;padding:7px 9px;
+  border:1.5px solid var(--gold);border-radius:11px;background:#fff;font-weight:700;font-size:14px;color:#043D2B}
+html[data-theme="dark"] .per-chip{background:#10251E;color:var(--ink)}
+html[data-theme="dark"] .per-chip.active{background:linear-gradient(155deg,#0E7A6B,#04504A);color:#fff}
+html[data-theme="dark"] .per-range input{background:#10251E;color:var(--ink)}
 .vb-date-head .vb-today{flex:none;height:34px;padding:0 16px;border-radius:99px;border:1.5px solid var(--gold);
  background:linear-gradient(155deg,#0E7A6B,#04504A);color:#fff;font-size:12.5px;font-weight:900;cursor:pointer}
 .vb-date-head .vb-today.on{background:linear-gradient(155deg,#E8C97A,#C9A227);color:#043D2B}
@@ -13022,8 +13036,8 @@ function dateRange(){
   if(dateFilter.preset==='week'){
     var wf=addDays(t,-6);
     return {from:wf,to:t,
-      label:'Week \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),
-      short:'Week'};
+      label:'Weekly \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),
+      short:'Weekly'};
   }
   if(dateFilter.preset==='month'){
     var mf=t.slice(0,7)+'-01';
@@ -13053,7 +13067,7 @@ function setDatePreset(p){
 function dateFilterBar(refresh){
   refresh=refresh||'render()';
   var r=dateRange();
-  var presets=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']];
+  var presets=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From\u2013To'],['all','All']];
   return '<div class="date-filter" role="group" aria-label="Select date">' +
     '<div class="df-row"><div class="df-showing"><b>Date \u00b7 '+esc(r.label)+'</b></div>' +
     '<div class="df-chips">'+presets.map(function(p){
@@ -13068,6 +13082,99 @@ function dateFilterBar(refresh){
         '" onchange="dateFilter.to=this.value;dateFilter.preset=\'range\';'+refresh+'" /></label></div>'
       : '') +
     '</div>';
+}
+
+/* 28dec-periods: har Date wali list screen par same period -
+   Today / Weekly / Monthly / Yearly / From-To (+ All jahan
+   pehle tha). Weekly = last 7 days, Monthly = month ki 1 se
+   aaj, Yearly = saal ki 1 Jan se aaj. Single date picker
+   Today preset mein rehta hai, taake kisi purani date ka
+   data bhi mile. */
+var sheetPeriods={
+  emptyNot:{preset:'today',date:'',from:'',to:''},
+  todayCredit:{preset:'today',date:'',from:'',to:''},
+  issueReturn:{preset:'today',date:'',from:'',to:''},
+  vehicleEmpty:{preset:'today',date:'',from:'',to:''},
+  custHist:{preset:'all',date:'',from:'',to:''},
+  lastDel:{preset:'all',date:'',from:'',to:''},
+  delAlert:{preset:'today',date:'',from:'',to:''},
+  damaged:{preset:'month',date:'',from:'',to:''}
+};
+function sheetPeriodRange(key){
+  var st=sheetPeriods[key], t=todayStr();
+  if(st.preset==='all') return {from:'',to:'9999-12-31',label:'All Time',short:'All Time',isAll:true};
+  if(st.preset==='week'){ var wf=addDays(t,-6);
+    return {from:wf,to:t,label:'Weekly \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),short:'Weekly'}; }
+  if(st.preset==='month'){ var mf=t.slice(0,7)+'-01';
+    return {from:mf,to:t,label:'Monthly \u00b7 '+fmtDate(mf)+' to '+fmtDate(t),short:'Monthly'}; }
+  if(st.preset==='year'){ var yf=t.slice(0,4)+'-01-01';
+    return {from:yf,to:t,label:'Yearly \u00b7 '+fmtDate(yf)+' to '+fmtDate(t),short:'Yearly'}; }
+  if(st.preset==='range'){
+    var rf=st.from||t.slice(0,7)+'-01', rt=st.to||t;
+    if(rf>rt){ var tmp=rf; rf=rt; rt=tmp; }
+    return {from:rf,to:rt,label:'From \u2013 To \u00b7 '+fmtDate(rf)+' to '+fmtDate(rt),short:'From \u2013 To'};
+  }
+  var d=st.date||t;
+  return {from:d,to:d,label:(d===t?'Today \u00b7 ':'')+fmtDate(d),short:d===t?'Today':fmtDate(d)};
+}
+function sheetPeriodRefresh(key){
+  if(key==='emptyNot') showEmptyNotReturned();
+  else if(key==='todayCredit') showTodayCredit();
+  else if(key==='issueReturn') showIssueReturn(issueReturnKind);
+  else if(key==='vehicleEmpty') showVehicleEmptyList(vehicleEmptyKind,true);
+  else render();
+}
+function setSheetPeriod(key,preset){
+  var st=sheetPeriods[key]; if(!st) return;
+  st.preset=preset;
+  if(preset==='today'&&!st.date) st.date=todayStr();
+  if(preset==='range'){
+    if(!st.from) st.from=todayStr().slice(0,7)+'-01';
+    if(!st.to) st.to=todayStr();
+  }
+  sheetPeriodRefresh(key);
+}
+function setSheetPeriodDate(key,d){
+  var st=sheetPeriods[key]; if(!st) return;
+  if(d&&d>todayStr()) d=todayStr();
+  st.date=d||todayStr(); st.preset='today';
+  sheetPeriodRefresh(key);
+}
+function shiftSheetPeriodDate(key,n){
+  var st=sheetPeriods[key];
+  setSheetPeriodDate(key,addDays(st.date||todayStr(),n));
+}
+function setSheetPeriodRange(key,which,v){
+  var st=sheetPeriods[key]; if(!st||!v) return;
+  st[which]=v; st.preset='range';
+  sheetPeriodRefresh(key);
+}
+function sheetPeriodBar(key,opts){
+  opts=opts||{};
+  var st=sheetPeriods[key], r=sheetPeriodRange(key);
+  var presets=[['today','Today'],['week','Weekly'],['month','Monthly'],
+    ['year','Yearly'],['range','From\u2013To']];
+  if(opts.all) presets.push(['all','All']);
+  var html='<div class="per-bar" role="group" aria-label="Select period">' +
+    '<div class="per-chips'+(opts.all?' six':'')+'">'+presets.map(function(p){
+      return '<button type="button" class="per-chip'+(st.preset===p[0]?' active':'')+
+        '" onclick="setSheetPeriod(\''+key+'\',\''+p[0]+'\')">'+p[1]+'</button>';
+    }).join('')+'</div>';
+  if(st.preset==='today'&&!opts.noDate){
+    html+='<div class="vb-date" style="width:100%;margin:7px 0 2px">' +
+      '<button type="button" onclick="shiftSheetPeriodDate(\''+key+'\',-1)" aria-label="Previous day">\u2039</button>' +
+      '<input type="date" value="'+esc(st.date||todayStr())+'" max="'+todayStr()+
+      '" onchange="setSheetPeriodDate(\''+key+'\',this.value)" aria-label="Date" />' +
+      '<button type="button" onclick="shiftSheetPeriodDate(\''+key+'\',1)" aria-label="Next day">\u203a</button></div>';
+  }
+  if(st.preset==='range'){
+    html+='<div class="per-range">' +
+      '<label>From date<input type="date" aria-label="From date" value="'+esc(st.from||r.from)+
+      '" onchange="setSheetPeriodRange(\''+key+'\',\'from\',this.value)" /></label>' +
+      '<label>To date<input type="date" aria-label="To date" value="'+esc(st.to||r.to)+
+      '" onchange="setSheetPeriodRange(\''+key+'\',\'to\',this.value)" /></label></div>';
+  }
+  return html+'</div>';
 }
 
 /* ================= DELIVERY SCHEDULE — route =================
@@ -15036,9 +15143,9 @@ function showMenu(){
     item('Daily work','reports','magenta','Monthly Sale Account','Same as Daily Closing + one line for every day — PDF / WhatsApp in 1 tap','showMonthlyAccount()','',true),
     item('Daily work','customers','blue','All Customers',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers',"custFilter.day='all';custFilter.area='';go('customers')",S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length||''),
     item('Daily work','orders','teal','Customers List',S.customers.filter(function(c){return c.active!==false&&!c.deleted;}).length+' customers \u00b7 phone, bottles, rate, credit, coupons, days',"go('customersList')"),
-    item('Daily work','history','green','Customer History','Full history \u00b7 sale, credit, coupon, bottle',"custHist.customerId='';custHist.filter='all';custHist.date='';go('customerHistory')"), /* 27dec-customer-history */
-    item('Daily work','history','teal','Last Delivery','Last delivery date \u00b7 days ago',"lastDel.q='';lastDel.date='';go('lastDelivery')"), /* 27dec-last-delivery */
-    item('Daily work','history','red','Delivery Alert',deliveryAlertDayLabel(todayStr())+' \u00b7 '+deliveryAlertRows(todayStr()).length+' customers \u00b7 no water for 5+ days',"delAlert.q='';delAlert.date='';go('deliveryAlert')",deliveryAlertRows(todayStr()).length||''), /* 28dec-delivery-alert */
+    item('Daily work','history','green','Customer History','Full history \u00b7 sale, credit, coupon, bottle',"custHist.customerId='';custHist.filter='all';custHist.date='';sheetPeriods.custHist.preset='all';go('customerHistory')"), /* 27dec-customer-history */
+    item('Daily work','history','teal','Last Delivery','Last delivery date \u00b7 days ago',"lastDel.q='';lastDel.date='';sheetPeriods.lastDel.preset='all';go('lastDelivery')"), /* 27dec-last-delivery */
+    item('Daily work','history','red','Delivery Alert',deliveryAlertDayLabel(todayStr())+' \u00b7 '+deliveryAlertRows(todayStr()).length+' customers \u00b7 no water for 5+ days',"delAlert.q='';delAlert.date='';sheetPeriods.delAlert.preset='today';sheetPeriods.delAlert.date=todayStr();go('deliveryAlert')",deliveryAlertRows(todayStr()).length||''), /* 28dec-delivery-alert */
     item('Daily work','customers','red','Inactive Customers',inactiveList(7).length+' customers \u00b7 no order 7+ days',"go('inactive')",inactiveList(7).length||''), /* 21dec50-inactive */
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
@@ -15391,13 +15498,11 @@ function customerBottleFlow(from,to){
 }
 var vehicleEmptyKind='extra';
 var vehicleEmptyRange=null; /* null = follow Vehicle Bottles period */
-function vehicleEmptyCurrentRange(){ return vehicleEmptyRange||vehicleRange(); }
-function setVehicleEmptyDate(d){
-  if(!d) return;
-  if(d>todayStr()) d=todayStr();
-  vehicleEmptyRange={from:d,to:d,label:fmtDateDay(d)};
-  showVehicleEmptyList(vehicleEmptyKind,true);
+function vehicleEmptyCurrentRange(){
+  if(vehicleEmptyRange) return vehicleEmptyRange;
+  return sheetPeriodRange('vehicleEmpty');
 }
+function setVehicleEmptyDate(d){ setSheetPeriodDate('vehicleEmpty',d); }
 function shiftVehicleEmptyDate(n){
   setVehicleEmptyDate(addDays(vehicleEmptyCurrentRange().to||todayStr(),n));
 }
@@ -15408,7 +15513,7 @@ function vehicleEmptyPdf(mode){
   var tot=isExtra?flow.extraTotal:flow.notReturnedTotal;
   var title=isExtra?'Extra Empty Returned':'Empty Not Returned';
   deliverPdf({title:title,subtitle:r.label,
-    meta:[['Period',r.label],['Customers',String(list.length)],[title,String(tot)]],
+    meta:[['Period',r.label],['From',fmtDate(r.from)],['To',fmtDate(r.to)],['Customers',String(list.length)],[title,String(tot)]],
     head:['Customer','Area','Delivered','Returned',isExtra?'Extra':'Not Returned'],
     widths:[2.4,1.4,1,1,1.2],align:['left','left','right','right','right'],
     rows:list.length?list.map(function(x){ var c=custById(x.customerId)||{};
@@ -15420,7 +15525,14 @@ function vehicleEmptyPdf(mode){
 }
 function showVehicleEmptyList(kind,keepRange){
   vehicleEmptyKind=kind;
-  if(!keepRange) vehicleEmptyRange=null;
+  if(!keepRange){
+    vehicleEmptyRange=null;
+    var vp=vehiclePeriod.preset;
+    sheetPeriods.vehicleEmpty.preset=(vp==='range'?'range':vp);
+    sheetPeriods.vehicleEmpty.date=vehicleDate||todayStr();
+    sheetPeriods.vehicleEmpty.from=vehiclePeriod.from||'';
+    sheetPeriods.vehicleEmpty.to=vehiclePeriod.to||'';
+  }
   var r=vehicleEmptyCurrentRange(), isExtra=kind==='extra';
   var flow=customerBottleFlow(r.from,r.to);
   var list=isExtra?flow.extra:flow.notReturned;
@@ -15429,14 +15541,7 @@ function showVehicleEmptyList(kind,keepRange){
   var isToday=(r.from===r.to&&r.from===todayStr());
   openSheet('<h2>'+title+'</h2><div class="sub">'+esc(r.label)+' \u00b7 '+tot+
     (isExtra?' extra empty returned':' empty not returned')+'</div>' +
-    '<div class="vb-date-head"><span class="lbl">Date</span>' +
-    '<button type="button" class="vb-today'+(isToday?' on':'')+
-    '" onclick="setVehicleEmptyDate(todayStr())">Today</button></div>' +
-    '<div class="vb-date vb-sheet-date" style="width:100%">' +
-    '<button type="button" onclick="shiftVehicleEmptyDate(-1)" aria-label="Previous day">\u2039</button>' +
-    '<input type="date" value="'+esc(r.to)+'" max="'+todayStr()+
-    '" onchange="setVehicleEmptyDate(this.value)" aria-label="Date" />' +
-    '<button type="button" onclick="shiftVehicleEmptyDate(1)" aria-label="Next day">\u203a</button></div>' +
+    sheetPeriodBar('vehicleEmpty') +
     '<div class="dgrp-sum four"><div class="c"><span class="v">'+tot+'</span><span class="k">'+
     (isExtra?'Extra':'Not Returned')+'</span></div><div class="c"><span class="v">'+list.length+
     '</span><span class="k">Customers</span></div><div class="c"><span class="v">'+
@@ -15471,7 +15576,7 @@ function vehicleBottlesHtml(){
     return '<button type="button" class="vb-card tap" onclick="showVehicleEmptyList(\''+kind+'\')" '+
       'aria-label="'+lbl+' '+v+'. Tap to see list"><span class="ic">'+home3dIcon(ic,58)+'</span>'+circ(v)+
       '<span class="vb-lbl">'+lbl+'</span></button>'; }
-  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From–To']]
+  var chips=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From–To']]
     .map(function(c){ return '<button type="button" class="'+(vehiclePeriod.preset===c[0]?'on':'')+
       '" onclick="setVehiclePeriod(\''+c[0]+'\')">'+c[1]+'</button>'; }).join('');
   var picker='';
@@ -17698,7 +17803,8 @@ var mbtDetail={preset:'month',from:'',to:'',month:''};
 function mbtRange(){
   var t=todayStr();
   if(mbtDetail.preset==='today') return {from:t,to:t,label:'Today - '+fmtDate(t)};
-  if(mbtDetail.preset==='week') return {from:addDays(t,-6),to:t,label:'Last 7 Days'};
+  if(mbtDetail.preset==='week') return {from:addDays(t,-6),to:t,label:'Weekly \u00b7 Last 7 Days'};
+  if(mbtDetail.preset==='year') return {from:t.slice(0,4)+'-01-01',to:t,label:'Yearly \u00b7 '+t.slice(0,4)};
   if(mbtDetail.preset==='range'&&mbtDetail.from&&mbtDetail.to){
     var a=mbtDetail.from<=mbtDetail.to?mbtDetail.from:mbtDetail.to;
     var b=mbtDetail.from<=mbtDetail.to?mbtDetail.to:mbtDetail.from;
@@ -17757,7 +17863,7 @@ function showMonthlyBottleTargetDetail(){
     '<div class="mbt-ring" aria-hidden="true"><svg viewBox="0 0 62 62"><circle class="bg" cx="31" cy="31" r="26"/>' +
     '<circle class="fg" cx="31" cy="31" r="26" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+ringOff+'"/></svg>' +
     '<span class="c"><b>'+(t.target?t.pct+'%':'-')+'</b><small>'+(t.target?'of target':'no target')+'</small></span></div></div>' +
-    '<div class="mbt-ctl"><div class="chips">'+chip('today','Today')+chip('week','Week')+chip('month','Month')+'</div>' +
+    '<div class="mbt-ctl"><div class="chips">'+chip('today','Today')+chip('week','Weekly')+chip('month','Monthly')+chip('year','Yearly')+'</div>' +
     '<div class="mbt-row"><label>Date</label>' +
       '<button type="button" class="btn ghost" aria-label="Previous month" onclick="mbtShiftMonth(-1)">&#8249;</button>' +
       '<input type="month" aria-label="Month" value="'+monthKey+'" onchange="mbtMonth(this.value)" />' +
@@ -19764,7 +19870,7 @@ function dashboardPremiumHtml(r,st){
       '<div class="dbtop-title">'+esc(r.label)+'</div>' +
       '' +
       '<div class="dbtop-chips" role="group" aria-label="Select date">' +
-      [['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']].map(function(pp){
+      [['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From\u2013To'],['all','All']].map(function(pp){
         return '<button type="button" class="dbtop-chip'+(dateFilter.preset===pp[0]?' active':'')+
           '" onclick="setDatePreset(\''+pp[0]+'\');render()">'+pp[1]+'</button>';
       }).join('')+'</div>' +
@@ -20148,82 +20254,141 @@ function bill6Card(s,extraActions){
    date picker sheet mein — select date ka credit, naam date ke
    hisaab se. Strip hamesha asal aaj ka, Delivered date se alag. */
 var todayCreditDate='';
-function todayCreditList(d){
-  return visibleSales().filter(function(x){return (x.date||'')===d&&num(x.balanceDue)>0.005;})
-    .sort(function(a,b){return (b.no||0)-(a.no||0);});
+function todayCreditList(from,to){
+  if(!to) to=from;
+  return visibleSales().filter(function(x){
+      return inRange(x.date||'',from,to)&&num(x.balanceDue)>0.005;})
+    .sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(b.no||0)-(a.no||0);});
 }
-function setTodayCreditDate(d){ todayCreditDate=d||todayStr(); showTodayCredit(); }
-function shiftTodayCreditDate(n){ setTodayCreditDate(addDays(todayCreditDate||todayStr(),n)); }
+function setTodayCreditDate(d){ setSheetPeriodDate('todayCredit',d); }
+function shiftTodayCreditDate(n){ shiftSheetPeriodDate('todayCredit',n); }
+function todayCreditPdf(mode){
+  var r=sheetPeriodRange('todayCredit'), list=todayCreditList(r.from,r.to);
+  var total=sumBy(list,function(x){return num(x.balanceDue);});
+  deliverPdf({title:'Credit Given',subtitle:r.label,
+    meta:[['Period',r.label],['From',fmtDate(r.from)],['To',fmtDate(r.to)],
+      ['Credit Bills',String(list.length)],['Credit',money(total)]],
+    head:['Customer','Area','Date','Bottles','Bill','Credit'],
+    widths:[2.2,1.2,1.1,0.8,1,1],align:['left','left','left','right','right','right'],
+    rows:list.length?list.map(function(x){var c=custById(x.customerId)||{};
+      return [c.name||'',c.area||'-',fmtDate(x.date),num(x.qty),money(x.total),money(x.balanceDue)];})
+      :[['No credit given','','','','','']],
+    totals:[['Total Credit',money(total)]]},
+    'NahrAlFirdous-CreditGiven-'+r.from+(r.from===r.to?'':'-'+r.to)+'.pdf',mode);
+}
 function showTodayCredit(resetDate){
-  if(resetDate||!todayCreditDate) todayCreditDate=todayStr();
-  var d=todayCreditDate, isToday=(d===todayStr());
-  var name=isToday?'Today Credit':fmtDate(d)+' Credit';
-  var list=todayCreditList(d);
+  if(resetDate){ sheetPeriods.todayCredit.preset='today'; sheetPeriods.todayCredit.date=todayStr(); }
+  var r=sheetPeriodRange('todayCredit'), list=todayCreditList(r.from,r.to);
   var total=sumBy(list,function(x){return num(x.balanceDue);});
   var bottles=sumBy(list,function(x){return num(x.qty);});
   var cust={}; list.forEach(function(x){cust[x.customerId]=1;});
   var customers=Object.keys(cust).length;
-  openSheet('<h2>'+name+'</h2><div class="sub">Credit given '+(isToday?'today':'on '+fmtDate(d))+' \u00b7 '+fmtDate(d)+'</div>' +
-    '<div class="chips" style="margin:4px 0 2px">' +
-    '<button type="button" class="chip'+(isToday?' active':'')+'" onclick="setTodayCreditDate(todayStr())">Today</button></div>' +
-    '<div class="vb-date" style="width:100%;margin:8px 0 2px">' +
-    '<button type="button" onclick="shiftTodayCreditDate(-1)" aria-label="Previous day">\u2039</button>' +
-    '<input type="date" value="'+esc(d)+'" max="'+todayStr()+'" onchange="setTodayCreditDate(this.value)" aria-label="Date" />' +
-    '<button type="button" onclick="shiftTodayCreditDate(1)" aria-label="Next day">\u203a</button></div>' +
+  openSheet('<h2>Credit Given</h2><div class="sub">'+esc(r.label)+' · '+money(total)+' credit</div>' +
+    sheetPeriodBar('todayCredit') +
     '<div class="dgrp-sum four">' +
-    '<div class="c"><span class="v">'+moneyShort(total)+'</span><span class="k">'+(isToday?'Today Credit':'Credit')+'</span></div>' +
+    '<div class="c"><span class="v">'+moneyShort(total)+'</span><span class="k">Credit</span></div>' +
     '<div class="c"><span class="v">'+customers+'</span><span class="k">Customers</span></div>' +
     '<div class="c"><span class="v">'+bottles+'</span><span class="k">Bottles</span></div>' +
     '<div class="c"><span class="v">'+list.length+'</span><span class="k">Credit Bills</span></div></div>' +
-    '<div class="cu-note">'+name+' Bills \u00b7 '+list.length+' bill'+(list.length===1?'':'s')+' \u00b7 Total '+money(total)+'</div>' +
+    '<div class="cu-note">Credit Bills · '+list.length+' bill'+(list.length===1?'':'s')+' · Total '+money(total)+'</div>' +
     (list.length?list.map(function(x){return bill6Card(x);}).join('')
-      :'<div class="empty"><div class="big">No credit given '+(isToday?'today':'on '+fmtDate(d))+'</div>No credit bills '+(isToday?'today':'on this date')+'.</div>') +
-    '<button class="btn magenta block" onclick="closeSheet();go(\'credit\')">Credit List</button>' +
+      :'<div class="empty"><div class="big">No credit given</div>No credit bills in this period.</div>') +
+    '<button class="btn magenta block" onclick="todayCreditPdf(\'download\')">PDF</button>' +
+    '<button class="btn ghost block" onclick="closeSheet();go(\'credit\')">Credit List</button>' +
     '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
 }
-
-var emptyNotReturnedDate='';
-function emptyNotReturnedList(d){var m={};visibleSales().filter(function(x){return (x.date||'')===d;}).forEach(function(x){var a=m[x.customerId]||(m[x.customerId]={id:x.id,customerId:x.customerId,date:d,qty:0,emptyReturned:0,no:x.no,rate:num(x.rate),payMode:x.payMode,total:0,balanceDue:0,paid:0,couponUsed:0,advanceUsed:0});a.qty+=num(x.qty);a.emptyReturned+=num(x.emptyReturned);a.total+=num(x.total);a.balanceDue+=num(x.balanceDue);a.paid+=num(x.paid);a.couponUsed+=num(x.couponUsed);a.advanceUsed+=num(x.advanceUsed);});
- (S.bottleTx||[]).filter(function(x){return x.date===d&&x.type==='return';}).forEach(function(x){var a=m[x.customerId];if(a)a.emptyReturned+=num(x.qty);});
- return Object.keys(m).map(function(k){return m[k];}).filter(function(x){return x.qty>x.emptyReturned;});}
-function setEmptyNotReturnedDate(d){emptyNotReturnedDate=d||todayStr();showEmptyNotReturned();}
-function shiftEmptyNotReturnedDate(n){setEmptyNotReturnedDate(addDays(emptyNotReturnedDate||todayStr(),n));}
-function emptyNotReturnedPdf(mode){var d=emptyNotReturnedDate||todayStr(),list=emptyNotReturnedList(d);var tot=sumBy(list,function(x){return num(x.qty)-num(x.emptyReturned);});
- deliverPdf({title:'Today Empty Not Returned',subtitle:fmtDate(d),meta:[['Date',fmtDate(d)],['Customers',String(list.length)],['Empty Not Returned',String(tot)]],
- head:['Customer','Area','Delivered','Empty Back','Not Returned'],widths:[2.4,1.4,1,1,1.2],align:['left','left','right','right','right'],
- rows:list.length?list.map(function(x){var c=custById(x.customerId)||{};return [c.name||'',c.area||'-',num(x.qty),num(x.emptyReturned),num(x.qty)-num(x.emptyReturned)];}):[['No empty pending','','','','']],
- totals:[['Total Empty Not Returned',String(tot)]]},'NahrAlFirdous-EmptyNotReturned-'+d+'.pdf',mode);}
-function showEmptyNotReturned(resetDate){if(resetDate||!emptyNotReturnedDate)emptyNotReturnedDate=todayStr();var d=emptyNotReturnedDate,isToday=d===todayStr(),list=emptyNotReturnedList(d);
- var tot=sumBy(list,function(x){return num(x.qty)-num(x.emptyReturned);});
- openSheet('<h2>Today Empty Not Returned</h2><div class="sub">'+fmtDate(d)+' · '+tot+' empty not returned</div>'+
- '<div class="chips" style="margin:4px 0 2px"><button type="button" class="chip'+(isToday?' active':'')+'" onclick="setEmptyNotReturnedDate(todayStr())">Today</button></div>'+
- '<div class="vb-date" style="width:100%;margin:8px 0 2px"><button type="button" onclick="shiftEmptyNotReturnedDate(-1)">‹</button><input type="date" value="'+esc(d)+'" max="'+todayStr()+'" onchange="setEmptyNotReturnedDate(this.value)" /><button type="button" onclick="shiftEmptyNotReturnedDate(1)">›</button></div>'+
- '<div class="dgrp-sum four"><div class="c"><span class="v">'+tot+'</span><span class="k">Not Returned</span></div><div class="c"><span class="v">'+list.length+'</span><span class="k">Customers</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.qty);})+'</span><span class="k">Delivered</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.emptyReturned);})+'</span><span class="k">Empty Back</span></div></div>'+
- (list.length?list.map(function(x){return bill6Card(x);}).join(''):'<div class="empty"><div class="big">All empty returned</div>No empty pending on this date.</div>')+
- '<button class="btn magenta block" onclick="emptyNotReturnedPdf(\'download\')">PDF</button><button class="btn ghost block" onclick="closeSheet()">Close</button>');}
-
+var emptyNotReturnedDate=''; /* purana naam, period state sheetPeriods.emptyNot */
+function emptyNotReturnedList(from,to){
+  if(!to) to=from;
+  var m={};
+  visibleSales().filter(function(x){return inRange(x.date||'',from,to);}).forEach(function(x){
+    var a=m[x.customerId]||(m[x.customerId]={id:x.id,customerId:x.customerId,date:x.date,qty:0,emptyReturned:0,no:x.no,rate:num(x.rate),payMode:x.payMode,total:0,balanceDue:0,paid:0,couponUsed:0,advanceUsed:0,bills:0});
+    a.qty+=num(x.qty);a.emptyReturned+=num(x.emptyReturned);a.total+=num(x.total);
+    a.balanceDue+=num(x.balanceDue);a.paid+=num(x.paid);a.couponUsed+=num(x.couponUsed);
+    a.advanceUsed+=num(x.advanceUsed);a.bills++;
+    if(x.date>a.date){a.date=x.date;a.id=x.id;a.no=x.no;a.rate=num(x.rate);a.payMode=x.payMode;}
+  });
+  (S.bottleTx||[]).filter(function(x){return inRange(x.date||'',from,to)&&x.type==='return';})
+    .forEach(function(x){var a=m[x.customerId];if(a)a.emptyReturned+=num(x.qty);});
+  return Object.keys(m).map(function(k){return m[k];})
+    .filter(function(x){return x.qty>x.emptyReturned;})
+    .sort(function(a,b){return (b.qty-b.emptyReturned)-(a.qty-a.emptyReturned);});
+}
+function setEmptyNotReturnedDate(d){ setSheetPeriodDate('emptyNot',d); }
+function shiftEmptyNotReturnedDate(n){ shiftSheetPeriodDate('emptyNot',n); }
+function emptyNotReturnedPdf(mode){
+  var r=sheetPeriodRange('emptyNot'), list=emptyNotReturnedList(r.from,r.to);
+  var tot=sumBy(list,function(x){return num(x.qty)-num(x.emptyReturned);});
+  deliverPdf({title:'Empty Not Returned',subtitle:r.label,
+    meta:[['Period',r.label],['From',fmtDate(r.from)],['To',fmtDate(r.to)],
+      ['Customers',String(list.length)],['Empty Not Returned',String(tot)]],
+    head:['Customer','Area','Delivered','Empty Back','Not Returned'],
+    widths:[2.4,1.4,1,1,1.2],align:['left','left','right','right','right'],
+    rows:list.length?list.map(function(x){var c=custById(x.customerId)||{};
+      return [c.name||'',c.area||'-',num(x.qty),num(x.emptyReturned),num(x.qty)-num(x.emptyReturned)];})
+      :[['No empty pending','','','','']],
+    totals:[['Total Empty Not Returned',String(tot)]]},
+    'NahrAlFirdous-EmptyNotReturned-'+r.from+(r.from===r.to?'':'-'+r.to)+'.pdf',mode);
+}
+function showEmptyNotReturned(resetDate){
+  if(resetDate){ sheetPeriods.emptyNot.preset='today'; sheetPeriods.emptyNot.date=todayStr(); }
+  var r=sheetPeriodRange('emptyNot'), list=emptyNotReturnedList(r.from,r.to);
+  var tot=sumBy(list,function(x){return num(x.qty)-num(x.emptyReturned);});
+  openSheet('<h2>Empty Not Returned</h2><div class="sub">'+esc(r.label)+' · '+tot+' empty not returned</div>'+
+    sheetPeriodBar('emptyNot')+
+    '<div class="dgrp-sum four"><div class="c"><span class="v">'+tot+'</span><span class="k">Not Returned</span></div><div class="c"><span class="v">'+list.length+'</span><span class="k">Customers</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.qty);})+'</span><span class="k">Delivered</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.emptyReturned);})+'</span><span class="k">Empty Back</span></div></div>'+
+    (list.length?list.map(function(x){return bill6Card(x);}).join(''):'<div class="empty"><div class="big">All empty returned</div>No empty pending in this period.</div>')+
+    '<button class="btn magenta block" onclick="emptyNotReturnedPdf(\'download\')">PDF</button><button class="btn ghost block" onclick="closeSheet()">Close</button>');
+}
 var issueReturnDate='',issueReturnKind='';
-function issueReturnList(kind,d){
- if(kind==='dispenserIssue')return (S.dispensers||[]).filter(function(x){return x.issueDate===d;}).map(function(x){return {id:x.id,customerId:x.customerId,date:x.issueDate,qty:1};});
- if(kind==='dispenserReturn')return (S.dispensers||[]).filter(function(x){return x.returnDate===d;}).map(function(x){return {id:x.id,customerId:x.customerId,date:x.returnDate,qty:1};});
- var t=kind==='bottleIssue'?'issue':'return';
- return (S.bottleTx||[]).filter(function(x){return x.date===d&&x.type===t;});
+function issueReturnList(kind,from,to){
+  if(!to) to=from;
+  if(kind==='dispenserIssue')return (S.dispensers||[])
+    .filter(function(x){return inRange(x.issueDate||'',from,to);})
+    .map(function(x){return {id:x.id,customerId:x.customerId,date:x.issueDate,qty:1};});
+  if(kind==='dispenserReturn')return (S.dispensers||[])
+    .filter(function(x){return inRange(x.returnDate||'',from,to);})
+    .map(function(x){return {id:x.id,customerId:x.customerId,date:x.returnDate,qty:1};});
+  var t=kind==='bottleIssue'?'issue':'return';
+  return (S.bottleTx||[]).filter(function(x){
+    return inRange(x.date||'',from,to)&&x.type===t;})
+    .sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0;});
 }
 function issueReturnTitle(k){return {dispenserIssue:'Dispenser Issue',dispenserReturn:'Dispenser Return',bottleIssue:'Bottle Issue',bottleReturn:'Bottle Return'}[k];}
-function setIssueReturnDate(d){issueReturnDate=d||todayStr();showIssueReturn(issueReturnKind);}
-function shiftIssueReturnDate(n){setIssueReturnDate(addDays(issueReturnDate||todayStr(),n));}
-function issueReturnPdf(mode){var d=issueReturnDate||todayStr(),list=issueReturnList(issueReturnKind,d),tot=sumBy(list,function(x){return num(x.qty)||1;});
- deliverPdf({title:issueReturnTitle(issueReturnKind),subtitle:fmtDate(d),meta:[['Date',fmtDate(d)],['Total',String(tot)]],
- head:['Customer','Area','Qty','Date'],widths:[2.4,1.4,1,1.2],align:['left','left','right','left'],
- rows:list.length?list.map(function(x){var c=custById(x.customerId)||{};return [c.name||'',c.area||'-',num(x.qty)||1,fmtDate(x.date)];}):[['No record','','','']],
- totals:[['Total',String(tot)]]},'NahrAlFirdous-'+issueReturnTitle(issueReturnKind).replace(/\s/g,'')+'-'+d+'.pdf',mode);}
-function showIssueReturn(kind,resetDate){issueReturnKind=kind;if(resetDate||!issueReturnDate)issueReturnDate=todayStr();var d=issueReturnDate,list=issueReturnList(kind,d),tot=sumBy(list,function(x){return num(x.qty)||1;}),green=kind.indexOf('Issue')>-1;
- openSheet('<h2 style="color:'+(green?'#0E7A3E':'#D63A2F')+'">'+issueReturnTitle(kind)+'</h2><div class="sub">'+fmtDate(d)+' · '+tot+' total</div>'+
- '<div class="vb-date" style="width:100%;margin:8px 0 2px"><button type="button" onclick="shiftIssueReturnDate(-1)">‹</button><input type="date" value="'+esc(d)+'" max="'+todayStr()+'" onchange="setIssueReturnDate(this.value)" /><button type="button" onclick="shiftIssueReturnDate(1)">›</button></div>'+
- (list.length?list.map(function(x){var c=custById(x.customerId)||{};return '<div class="bill6"><div class="bill6-main"><div style="min-width:0"><div class="t">'+esc(c.name||'')+'</div><div class="m">'+fmtDate(x.date)+' · '+esc(c.area||'')+'</div><div class="bill6-fe"><span class="'+(green?'fe-full':'fe-empty')+'">'+issueReturnTitle(kind)+' <b>'+(num(x.qty)||1)+'</b></span></div></div><div class="bill6-amt"><div class="k">QTY</div><div class="v" style="color:'+(green?'#0E7A3E':'#D63A2F')+'">'+(num(x.qty)||1)+'</div></div></div><div class="bill6-band '+(green?'paid':'due')+'"><span class="st">'+issueReturnTitle(kind)+'</span>'+
- '<button type="button" class="bill6-edit" aria-label="Edit '+issueReturnTitle(kind)+' entry for '+esc(c.name||'customer')+'" onclick="event.stopPropagation();'+
- (kind.indexOf('dispenser')===0?'dispenserEditForm':'bottleTxEditForm')+'(\''+x.id+'\')">\u270e Edit</button></div></div>';}).join(''):'<div class="empty"><div class="big">No record</div>Nothing on this date.</div>')+
- '<button class="btn magenta block" onclick="issueReturnPdf(\'download\')">PDF</button><button class="btn ghost block" onclick="showMoreReports()">Back to More Reports</button>');}
+function setIssueReturnDate(d){ setSheetPeriodDate('issueReturn',d); }
+function shiftIssueReturnDate(n){ shiftSheetPeriodDate('issueReturn',n); }
+function issueReturnPdf(mode){
+  var r=sheetPeriodRange('issueReturn');
+  var list=issueReturnList(issueReturnKind,r.from,r.to);
+  var tot=sumBy(list,function(x){return num(x.qty)||1;});
+  deliverPdf({title:issueReturnTitle(issueReturnKind),subtitle:r.label,
+    meta:[['Period',r.label],['From',fmtDate(r.from)],['To',fmtDate(r.to)],['Total',String(tot)]],
+    head:['Customer','Area','Qty','Date'],widths:[2.4,1.4,1,1.2],
+    align:['left','left','right','left'],
+    rows:list.length?list.map(function(x){var c=custById(x.customerId)||{};
+      return [c.name||'',c.area||'-',num(x.qty)||1,fmtDate(x.date)];}):[['No record','','','']],
+    totals:[['Total',String(tot)]]},
+    'NahrAlFirdous-'+issueReturnTitle(issueReturnKind).replace(/\s/g,'')+'-'+r.from+
+    (r.from===r.to?'':'-'+r.to)+'.pdf',mode);
+}
+function showIssueReturn(kind,resetDate){
+  issueReturnKind=kind;
+  if(resetDate){ sheetPeriods.issueReturn.preset='today'; sheetPeriods.issueReturn.date=todayStr(); }
+  var r=sheetPeriodRange('issueReturn');
+  var list=issueReturnList(kind,r.from,r.to);
+  var tot=sumBy(list,function(x){return num(x.qty)||1;});
+  var green=kind.indexOf('Issue')>-1;
+  openSheet('<h2 style="color:'+(green?'#0E7A3E':'#D63A2F')+'">'+issueReturnTitle(kind)+'</h2>' +
+    '<div class="sub">'+esc(r.label)+' · '+tot+' total · '+list.length+' record'+(list.length===1?'':'s')+'</div>' +
+    sheetPeriodBar('issueReturn') +
+    (list.length?list.map(function(x){var c=custById(x.customerId)||{};
+      return '<div class="bill6"><div class="bill6-main"><div style="min-width:0"><div class="t">'+esc(c.name||'')+'</div><div class="m">'+fmtDate(x.date)+' · '+esc(c.area||'')+'</div><div class="bill6-fe"><span class="'+(green?'fe-full':'fe-empty')+'">'+issueReturnTitle(kind)+' <b>'+(num(x.qty)||1)+'</b></span></div></div><div class="bill6-amt"><div class="k">QTY</div><div class="v" style="color:'+(green?'#0E7A3E':'#D63A2F')+'">'+(num(x.qty)||1)+'</div></div></div><div class="bill6-band '+(green?'paid':'due')+'"><span class="st">'+issueReturnTitle(kind)+'</span>' +
+      '<button type="button" class="bill6-edit" aria-label="Edit '+issueReturnTitle(kind)+' entry for '+esc(c.name||'customer')+'" onclick="event.stopPropagation();' +
+      (kind.indexOf('dispenser')===0?'dispenserEditForm':'bottleTxEditForm')+'(\''+x.id+'\')\">\u270e Edit</button></div></div>';
+    }).join(''):'<div class="empty"><div class="big">No record</div>Nothing in this period.</div>') +
+    '<button class="btn magenta block" onclick="issueReturnPdf(\'download\')">PDF</button>' +
+    '<button class="btn ghost block" onclick="showMoreReports()">Back to More Reports</button>');
+}
 function saleRow(s){
   var c=custById(s.customerId);
   var actions='<div class="bill6-actions">' +
@@ -20290,8 +20455,8 @@ function deliveredSummaryText(list){
 function deliveredPeriodLabel(period,forDelivered){
   if(forDelivered&&period==='today'&&deliveredDate&&deliveredDate!==todayStr())
     return fmtDate(deliveredDate);
-  return period==='week'?'This Week':period==='month'?'This Month':
-    period==='year'?'This Year':period==='range'?'From \u2013 To':
+  return period==='week'?'Weekly':period==='month'?'Monthly':
+    period==='year'?'Yearly':period==='range'?'From \u2013 To':
     period==='all'?'All Time':'Today';
 }
 function deliveredSummaryHtml(list){
@@ -20611,7 +20776,7 @@ function showCollectionsSheet(period,resetSearch){
     if(!collectionsRange.from) collectionsRange.from=todayStr().slice(0,7)+'-01';
     if(!collectionsRange.to) collectionsRange.to=todayStr();
   }
-  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']].map(function(c){
+  var chips=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From\u2013To'],['all','All']].map(function(c){
     return '<button type="button" class="chip'+(collectionsPeriod===c[0]?' active':'')+
       '" onclick="'+(c[0]==='today'?'collectionsDate=todayStr();':'')+
       'showCollectionsSheet(\''+c[0]+'\')">'+c[1]+'</button>';
@@ -20690,7 +20855,7 @@ var moreReportsRangeDates={from:'',to:''}; /* 21dec3 */
 var moreReportsSearch='';
 function moreReportsRange(period){
   var t=todayStr();
-  if(period==='week') return {from:addDays(t,-6),to:t,short:'Week'};
+  if(period==='week') return {from:addDays(t,-6),to:t,short:'Weekly'};
   if(period==='month') return {from:t.slice(0,7)+'-01',to:t,short:monthLabel(t.slice(0,7))};
   if(period==='year') return {from:t.slice(0,4)+'-01-01',to:t,short:t.slice(0,4)};
   if(period==='range'){ var rf3=moreReportsRangeDates.from||t.slice(0,7)+'-01',
@@ -20894,7 +21059,7 @@ function showMoreReports(period){
     if(!moreReportsRangeDates.from) moreReportsRangeDates.from=todayStr().slice(0,7)+'-01';
     if(!moreReportsRangeDates.to) moreReportsRangeDates.to=todayStr();
   }
-  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']]
+  var chips=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From\u2013To'],['all','All']]
     .map(function(c){
       return '<button type="button" class="chip'+(moreReportsPeriod===c[0]?' active':'')+
         '" onclick="showMoreReports(\''+c[0]+'\')">'+c[1]+'</button>';
@@ -20980,7 +21145,7 @@ function showFocHistory(period){
     return x.payMode==='FOC'&&inRange(x.date||'',r.from,r.to);
   }).sort(function(a,b){ return a.date<b.date?1:a.date>b.date?-1:(b.no||0)-(a.no||0); });
   var bottles=sumBy(list,function(x){return num(x.qty);});
-  var focChips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']]
+  var focChips=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From\u2013To'],['all','All']]
     .map(function(c){
       return '<button type="button" class="chip'+(moreReportsPeriod===c[0]?' active':'')+
         '" onclick="showFocHistory(\''+c[0]+'\')">'+c[1]+'</button>';
@@ -21011,7 +21176,7 @@ function showDeliveredOrders(period,resetSearch){
     if(!deliveredRange.from) deliveredRange.from=todayStr().slice(0,7)+'-01';
     if(!deliveredRange.to) deliveredRange.to=todayStr();
   }
-  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']].map(function(c){
+  var chips=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From\u2013To'],['all','All']].map(function(c){
     return '<button type="button" class="chip'+(deliveredPeriod===c[0]?' active':'')+
       '" onclick="'+(c[0]==='today'?'deliveredDate=todayStr();':'')+
       'showDeliveredOrders(\''+c[0]+'\')">'+c[1]+'</button>';
@@ -21469,7 +21634,7 @@ function inactivePdf(mode){
    Har customer ki last delivery (sale / delivered order) kab hui,
    kitne din ho gaye. Oldest first, Never sab se upar.
    Date = as-of date: us date tak ki last delivery, days usi se. */
-var lastDel={q:'',date:''};
+var lastDel={q:'',date:''}; /* period: sheetPeriods.lastDel, All default */
 function lastDelAsOf(){ return lastDel.date||todayStr(); }
 function setLastDelDate(d){
   if(d&&d>todayStr()) d=todayStr();
@@ -21501,7 +21666,12 @@ function lastDeliveryRows(asOfArg){
   });
 }
 function lastDeliveryFiltered(){
-  return lastDeliveryRows().filter(function(r){ return custMatches(r.c,lastDel.q); });
+  var pr=sheetPeriodRange('lastDel');
+  return lastDeliveryRows().filter(function(r){
+    if(!custMatches(r.c,lastDel.q)) return false;
+    if(pr.isAll) return true;
+    return !!r.last&&inRange(r.last,pr.from,pr.to);
+  });
 }
 function lastDelDaysLabel(r){
   if(r.days===null) return 'Never';
@@ -21510,7 +21680,7 @@ function lastDelDaysLabel(r){
   return r.days+' days ago';
 }
 function lastDeliveryHtml(){
-  var asOf=lastDelAsOf(), all=lastDeliveryRows(), rows=lastDeliveryFiltered();
+  var asOf=lastDelAsOf(), rows=lastDeliveryFiltered(), all=rows;
   var never=all.filter(function(r){return r.days===null;}).length;
   var old7=all.filter(function(r){return r.days!==null&&r.days>=7;}).length;
   var rowsHtml=rows.map(function(r){
@@ -21533,18 +21703,13 @@ function lastDeliveryHtml(){
     '<div class="inc-hero"><div class="inc-kick">CUSTOMERS · LAST DELIVERY</div>' +
     '<div class="inc-title">Last Delivery</div>' +
     '<div class="inc-sub">Last delivery date · days ago</div>' +
-    '<div class="inc-sub">Oldest first · up to '+fmtDate(asOf)+'</div>' +
+    '<div class="inc-sub">Oldest first · '+esc(sheetPeriodRange('lastDel').label)+'</div>' +
     '<div class="inc-circles">' +
       '<span class="inc-circ"><b>'+all.length+'</b><small>CUSTOMERS</small></span>' +
       '<span class="inc-circ amber"><b>'+old7+'</b><small>7+ DAYS</small></span>' +
       '<span class="inc-circ red"><b>'+never+'</b><small>NEVER</small></span>' +
     '</div></div>' +
-    '<div class="ldel-date"><div class="vb-date-head"><span class="lbl">Date</span>' +
-    '<button type="button" class="vb-today'+(!lastDel.date?' on':'')+'" onclick="setLastDelDate(\'\')">Today</button></div>' +
-    '<div class="vb-date vb-sheet-date" style="width:100%">' +
-    '<button type="button" onclick="shiftLastDelDate(-1)" aria-label="Previous day">‹</button>' +
-    '<input type="date" value="'+esc(asOf)+'" max="'+todayStr()+'" onchange="setLastDelDate(this.value)" aria-label="Date" />' +
-    '<button type="button" onclick="shiftLastDelDate(1)" aria-label="Next day">›</button></div></div>' +
+    sheetPeriodBar('lastDel',{all:true}) +
     '<div class="cl2-search ldel-search">'+icon('search')+
     '<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(lastDel.q)+'" oninput="lastDel.q=this.value;scheduleSearchRender(this.value)" />' +
     (lastDel.q?'<button type="button" class="cl2-clear" onclick="lastDel.q=\'\';render()">Clear</button>':'') +
@@ -21552,7 +21717,7 @@ function lastDeliveryHtml(){
     '<div class="inc-head">Last Delivery · oldest first · '+rows.length+' customers</div>' +
     (rows.length?rowsHtml
       :'<div class="empty"><div class="big">No customer found</div>' +
-       '<div class="small muted" style="margin-top:6px">Search another name.</div></div>') +
+       '<div class="small muted" style="margin-top:6px">No last delivery in this period. Try All.</div></div>') +
     '<div class="actions" style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:11px">' +
     '<button type="button" class="btn magenta" onclick="lastDeliveryPdf(\'download\')">PDF</button></div>' +
     '</div>';
@@ -21568,8 +21733,8 @@ function lastDeliveryPdf(mode){
     [2,1.1,1.3,0.8,1,1,1.3],['left','left','left','right','right','right','left'],pdfRows,
     [['Customers',String(rows.length)],
      ['Never',String(rows.filter(function(r){return r.days===null;}).length)]],
-    'NahrAlFirdous-LastDelivery-'+asOf+'.pdf',mode,
-    [['Date',fmtDate(asOf)],['Customers',String(rows.length)],
+    'NahrAlFirdous-LastDelivery-'+sheetPeriodRange('lastDel').from+'-'+sheetPeriodRange('lastDel').to+'.pdf',mode,
+    [['Period',sheetPeriodRange('lastDel').label],['Date',fmtDate(asOf)],['Customers',String(rows.length)],
      ['Search',lastDel.q||'All']]);
 }
 /* 28dec-delivery-alert: 5+ days se pani nahi liya.
@@ -21577,7 +21742,7 @@ function lastDeliveryPdf(mode){
    28dec-delivery-alert-area: Sharjah Sun/Tue/Thu,
    Sajja Mon/Wed/Sat, Friday koi alert nahi. Selected
    Date ka weekday area decide karta hai. */
-var delAlert={q:'',date:''};
+var delAlert={q:'',date:''}; /* period: sheetPeriods.delAlert, Today default */
 function delAlertAsOf(){ return delAlert.date||todayStr(); }
 function setDelAlertDate(d){
   if(d&&d>todayStr()) d=todayStr();
@@ -21596,21 +21761,42 @@ function deliveryAlertDayLabel(asOf){
   return weekdayFull(d)+(area?' \u00b7 '+area:' \u00b7 No Alert');
 }
 function deliveryAlertRows(asOf){
-  var d=asOf||delAlertAsOf(), area=deliveryAlertArea(d);
-  if(!area) return [];
-  return lastDeliveryRows(d).filter(function(r){
+  if(asOf){
+    var area0=deliveryAlertArea(asOf);
+    if(!area0) return [];
+    return lastDeliveryRows(asOf).filter(function(r){
+      var a=String(r.c.area||'').trim().toLowerCase();
+      var created=String(r.c.created||r.c.createdAt||'').slice(0,10);
+      var isNewNever=r.days===null&&created&&daysBetween(created,asOf)<5;
+      return a.indexOf(area0.toLowerCase())>=0 && !isNewNever &&
+        (r.days===null||r.days>=5);
+    });
+  }
+  /* Period: alert period ke LAST din (To) par ginay jata hai,
+     area range ke dinon se aata hai. Today = sirf aaj ka area
+     (purana behaviour). Weekly / Monthly / Yearly mein Sajja
+     aur Sharjah dono aa sakte hain. Sirf Friday wala range =
+     koi alert nahi. Days To se ginay jate hain. */
+  var pr=sheetPeriodRange('delAlert');
+  var areas={};
+  for(var d=pr.from,guard=0;d<=pr.to&&guard<400;d=addDays(d,1),guard++){
+    var ar=deliveryAlertArea(d);
+    if(ar) areas[ar.toLowerCase()]=1;
+  }
+  if(!Object.keys(areas).length) return [];
+  return lastDeliveryRows(pr.to).filter(function(r){
     var a=String(r.c.area||'').trim().toLowerCase();
     var created=String(r.c.created||r.c.createdAt||'').slice(0,10);
-    var isNewNever=r.days===null&&created&&daysBetween(created,d)<5;
-    return a.indexOf(area.toLowerCase())>=0 && !isNewNever &&
-      (r.days===null||r.days>=5);
+    var isNewNever=r.days===null&&created&&daysBetween(created,pr.to)<5;
+    var areaOk=Object.keys(areas).some(function(k){return a.indexOf(k)>=0;});
+    return areaOk && !isNewNever && (r.days===null||r.days>=5);
   });
 }
 function deliveryAlertFiltered(){
   return deliveryAlertRows().filter(function(r){ return custMatches(r.c,delAlert.q); });
 }
 function deliveryAlertHtml(){
-  var asOf=delAlertAsOf(), all=deliveryAlertRows(), rows=deliveryAlertFiltered();
+  var asOf=sheetPeriodRange('delAlert').to, all=deliveryAlertRows(), rows=deliveryAlertFiltered();
   var area=deliveryAlertArea(asOf);
   var never=all.filter(function(r){return r.days===null;}).length;
   var rowsHtml=rows.map(function(r){
@@ -21635,23 +21821,18 @@ function deliveryAlertHtml(){
     '<div class="inc-title">Delivery Alert</div>' +
     '<div class="inc-sub">'+esc(deliveryAlertDayLabel(asOf))+' · no water for 5+ days</div>' +
     '<div class="inc-sub">Sharjah Sun Tue Thu · Sajja Mon Wed Sat · Friday off</div>' +
-    '<div class="inc-sub">Oldest first · up to '+fmtDate(asOf)+'</div>' +
+    '<div class="inc-sub">Oldest first · '+esc(sheetPeriodRange('delAlert').label)+'</div>' +
     '<div class="inc-circles">' +
       '<span class="inc-circ red"><b>'+all.length+'</b><small>ALERT</small></span>' +
       '<span class="inc-circ amber"><b>'+(all.length-never)+'</b><small>5+ DAYS</small></span>' +
       '<span class="inc-circ red"><b>'+never+'</b><small>NEVER</small></span>' +
     '</div></div>' +
-    '<div class="ldel-date"><div class="vb-date-head"><span class="lbl">Date</span>' +
-    '<button type="button" class="vb-today'+(!delAlert.date?' on':'')+'" onclick="setDelAlertDate(\'\')">Today</button></div>' +
-    '<div class="vb-date vb-sheet-date" style="width:100%">' +
-    '<button type="button" onclick="shiftDelAlertDate(-1)" aria-label="Previous day">‹</button>' +
-    '<input type="date" value="'+esc(asOf)+'" max="'+todayStr()+'" onchange="setDelAlertDate(this.value)" aria-label="Date" />' +
-    '<button type="button" onclick="shiftDelAlertDate(1)" aria-label="Next day">›</button></div></div>' +
+    sheetPeriodBar('delAlert') +
     '<div class="cl2-search ldel-search">'+icon('search') +
     '<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(delAlert.q)+'" oninput="delAlert.q=this.value;scheduleSearchRender(this.value)" />' +
     (delAlert.q?'<button type="button" class="cl2-clear" onclick="delAlert.q=\'\';render()">Clear</button>':'') +
     '</div>' +
-    '<div class="inc-head">Delivery Alert · '+esc(deliveryAlertDayLabel(asOf))+' · oldest first · '+rows.length+' customers</div>' +
+    '<div class="inc-head">Delivery Alert · '+esc(sheetPeriods.delAlert.preset==='today'?deliveryAlertDayLabel(asOf):sheetPeriodRange('delAlert').label)+' · oldest first · '+rows.length+' customers</div>' +
     (rows.length?rowsHtml
       :'<div class="empty"><div class="big">No delivery alert</div>' +
        '<div class="small muted" style="margin-top:6px">'+(area?'All '+esc(area)+' customers received water within 5 days.':'There is no delivery alert on Friday.')+'</div></div>') +
@@ -21660,7 +21841,7 @@ function deliveryAlertHtml(){
     '</div>';
 }
 function deliveryAlertPdf(mode){
-  var asOf=delAlertAsOf(), rows=deliveryAlertFiltered(), area=deliveryAlertArea(asOf);
+  var asOf=sheetPeriodRange('delAlert').to, rows=deliveryAlertFiltered(), area=deliveryAlertArea(asOf);
   var pdfRows=rows.map(function(r){
     return [r.c.name,r.c.area||'',r.last?fmtDate(r.last):'Never',
       r.qty?String(r.qty):'',lastDelDaysLabel(r),String(r.c.bottlesHeld||0),r.c.phone||''];
@@ -21670,8 +21851,8 @@ function deliveryAlertPdf(mode){
     [2,1.1,1.3,0.8,1,1,1.3],['left','left','left','right','right','right','left'],pdfRows,
     [['Alert Customers',String(rows.length)],
      ['Never',String(rows.filter(function(r){return r.days===null;}).length)]],
-    'NahrAlFirdous-DeliveryAlert-'+(area||'Friday')+'-'+asOf+'.pdf',mode,
-    [['Date',fmtDate(asOf)],['Day',weekdayFull(asOf)],
+    'NahrAlFirdous-DeliveryAlert-'+sheetPeriodRange('delAlert').from+'-'+asOf+'.pdf',mode,
+    [['Period',sheetPeriodRange('delAlert').label],['Date',fmtDate(asOf)],['Day',weekdayFull(asOf)],
      ['Area',area||'No Alert (Friday)'],['Alert','5+ Days / Never'],['Alert Customers',String(rows.length)],
      ['Search',delAlert.q||'All']]);
 }
@@ -21868,16 +22049,24 @@ function bottleCheckPdf(mode){
    Record only: stock / cash / customer balance change nahi
    hota (stock damaged aur Damaged Bottle charge pehle se
    alag hain, double count nahi). */
-var damagedPeriod='month';
+var damagedPeriod='month'; /* state sheetPeriods.damaged */
 function damagedAll(){ return Array.isArray(S.damagedBottles)?S.damagedBottles:[]; }
 function damagedRange(){
-  var t=todayStr();
-  if(damagedPeriod==='today') return {from:t,to:t,label:'Today · '+fmtDate(t)};
-  if(damagedPeriod==='week'){ var wf=addDays(t,-6);
-    return {from:wf,to:t,label:'Week · '+fmtDate(wf)+' to '+fmtDate(t)}; }
-  if(damagedPeriod==='year') return {from:t.slice(0,4)+'-01-01',to:t,label:t.slice(0,4)};
-  if(damagedPeriod==='all') return {from:'',to:t,label:'All Time'};
-  return {from:t.slice(0,7)+'-01',to:t,label:monthLabel(t.slice(0,7))};
+  damagedPeriod=sheetPeriods.damaged.preset;
+  var r=sheetPeriodRange('damaged');
+  return {from:r.from,to:r.to,label:r.label,short:r.short};
+}
+function setDamagedPeriod(p){ damagedPeriod=p; setSheetPeriod('damaged',p); }
+function damagedPdf(mode){
+  var r=damagedRange(), rows=damagedList(), tot=damagedTotals(rows);
+  genericPdf('Damaged Bottles',
+    ['Customer','Area','Reason','Date','Bottles','Loss'],
+    [2,1.1,1.5,1.1,0.8,1],['left','left','left','left','right','right'],
+    rows.length?rows.map(function(x){return [damagedName(x),x.area||'-',x.reason||'Damaged',
+      fmtDate(x.date),String(num(x.qty)),money(x.loss)];}):[['No damaged bottles','','','','','']],
+    [['Total Bottles',String(tot.qty)],['Total Loss',money(tot.loss)]],
+    'NahrAlFirdous-DamagedBottles-'+(r.from||'all')+'-'+r.to+'.pdf',mode,
+    [['Period',r.label],['Records',String(tot.records)]]);
 }
 function damagedList(){
   var r=damagedRange();
@@ -21899,10 +22088,7 @@ function damagedName(x){
 }
 function damagedHtml(){
   var rows=damagedList(), tot=damagedTotals(rows), r=damagedRange();
-  var chips=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['all','All']].map(function(p){
-    return '<button type="button" class="inc-chip'+(damagedPeriod===p[0]?' active':'')+
-      '" onclick="damagedPeriod=\''+p[0]+'\';render()">'+p[1]+'</button>';
-  }).join('');
+  var chips=sheetPeriodBar('damaged',{all:true});
   var rowsHtml=rows.map(function(x){
     var name=damagedName(x), qty=num(x.qty);
     var tone=qty>=3?'red':(qty===2?'amber':'');
@@ -21927,13 +22113,15 @@ function damagedHtml(){
       '<span class="inc-circ amber"><b>'+num(tot.loss).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><small>LOSS AED</small></span>' +
       '<span class="inc-circ"><b>'+tot.records+'</b><small>RECORDS</small></span>' +
     '</div></div>' +
-    '<div class="inc-chips dmg-chips">'+chips+'</div>' +
+    chips +
     '<button type="button" class="dmg-add" onclick="damagedForm()">+ Add Damaged Bottle</button>' +
     '<div class="inc-head">'+esc(r.label)+' · newest first</div>' +
     (rows.length?rowsHtml+
       '<div class="dmg-total"><span>TOTAL LOSS · '+tot.qty+(tot.qty===1?' bottle':' bottles')+'</span><b>'+money(tot.loss)+'</b></div>'
       :'<div class="empty"><div class="big">No damaged bottles</div>'+
        '</div>') +
+    '<div class="actions" style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:11px">' +
+    '<button type="button" class="btn magenta" onclick="damagedPdf(\'download\')">PDF</button></div>' +
     '</div>';
 }
 function damagedForm(id){
@@ -22740,21 +22928,25 @@ function customerHistoryEntries(custId){
   });
   return out;
 }
+function custHistInPeriod(date){
+  var r=sheetPeriodRange('custHist');
+  return r.isAll||inRange(date||'',r.from,r.to);
+}
 function custHistFiltered(){
   return customerHistoryEntries(custHist.customerId).filter(function(e){
-    if(custHist.date&&e.date!==custHist.date) return false;
+    if(!custHistInPeriod(e.date)) return false;
     if(custHist.filter!=='all'&&e.cats.indexOf(custHist.filter)<0) return false;
     return true;
   });
 }
 function setCustHistDate(d){
-  if(d&&d>todayStr()) d=todayStr();
-  custHist.date=d||'';
-  render();
+  if(!d){ setSheetPeriod('custHist','all'); return; }
+  setSheetPeriodDate('custHist',d);
 }
-function shiftCustHistDate(n){ setCustHistDate(addDays(custHist.date||todayStr(),n)); }
+function shiftCustHistDate(n){ shiftSheetPeriodDate('custHist',n); }
 function openCustomerHistory(id){
   custHist.customerId=id; custHist.filter='all'; custHist.date='';
+  sheetPeriods.custHist.preset='all';
   render();
 }
 function custHistHeroHtml(sub){
@@ -22792,9 +22984,9 @@ function customerHistoryHtml(){
   var all=customerHistoryEntries(c.id);
   var rows=custHistFiltered();
   var saleTot=sumBy(rows,function(e){return e.saleTotal||0;});
-  var period=custHist.date?fmtDate(custHist.date):'All Dates';
+  var period=sheetPeriodRange('custHist').label;
   function countCat(cat){ return all.filter(function(e){
-    return (!custHist.date||e.date===custHist.date)&&(cat==='all'||e.cats.indexOf(cat)>=0);
+    return custHistInPeriod(e.date)&&(cat==='all'||e.cats.indexOf(cat)>=0);
   }).length; }
   var filters=[['all','All'],['sale','Sale'],['credit','Credit'],['coupon','Coupon'],['bottle','Bottle']];
   var adv=advanceOf(c);
@@ -22808,13 +23000,7 @@ function customerHistoryHtml(){
     '<div class="chist-kpi"><span class="k">COUPON</span><span class="v">'+num(c.couponsRemaining)+'</span></div>' +
     '<div class="chist-kpi"><span class="k">BOTTLES</span><span class="v">'+num(c.bottlesHeld)+'</span></div>' +
     '<div class="chist-kpi"><span class="k">DISPENSER</span><span class="v">'+st.dispensersOut.length+'</span></div></div>' +
-    '<div class="vb-date-head"><span class="lbl">Date</span>' +
-    '<button type="button" class="vb-today'+(!custHist.date?' on':'')+'" onclick="setCustHistDate(\'\')">All</button>' +
-    '<button type="button" class="vb-today'+(custHist.date===todayStr()?' on':'')+'" onclick="setCustHistDate(todayStr())">Today</button></div>' +
-    '<div class="vb-date vb-sheet-date" style="width:100%">' +
-    '<button type="button" onclick="shiftCustHistDate(-1)" aria-label="Previous day">\u2039</button>' +
-    '<input type="date" value="'+esc(custHist.date||todayStr())+'" max="'+todayStr()+'" onchange="setCustHistDate(this.value)" aria-label="Date" />' +
-    '<button type="button" onclick="shiftCustHistDate(1)" aria-label="Next day">\u203a</button></div>' +
+    sheetPeriodBar('custHist',{all:true}) +
     '<div class="chist-chips">' + filters.map(function(f){
       return '<button type="button" class="'+(custHist.filter===f[0]?'on':'')+'" onclick="custHist.filter=\''+f[0]+'\';render()">'+f[1]+' '+countCat(f[0])+'</button>';
     }).join('') + '</div>' +
@@ -22840,7 +23026,7 @@ function customerHistoryPdf(mode){
   var c=custHist.customerId?custById(custHist.customerId):null;
   if(!c){ toast('Select a customer first'); return; }
   var st=customerStats(c), rows=custHistFiltered();
-  var period=custHist.date?fmtDate(custHist.date):'All Dates';
+  var period=sheetPeriodRange('custHist').label;
   var filterLabel={all:'All',sale:'Sale',credit:'Credit',coupon:'Coupon',bottle:'Bottle'}[custHist.filter]||'All';
   var saleTot=sumBy(rows,function(e){return e.saleTotal||0;});
   deliverPdf({title:'Customer History',subtitle:c.name+' \u00b7 '+period,
@@ -22856,7 +23042,7 @@ function customerHistoryPdf(mode){
     }):[['','No history in this filter','']],
     totals:[['Entries',String(rows.length)],['Sale Total',money(saleTot)]]},
     'NahrAlFirdous-CustomerHistory-'+String(c.name||'customer').replace(/[^A-Za-z0-9]+/g,'-')+
-    '-'+(custHist.date||todayStr())+'.pdf',mode);
+    '-'+sheetPeriodRange('custHist').from+'-'+sheetPeriodRange('custHist').to+'.pdf',mode);
 }
 
 function customerDetail(id){
@@ -23984,7 +24170,7 @@ function couponBookRange(){
   var t=todayStr(), p=couponBookFilter.preset;
   if(p==='today') return {from:t,to:t,label:'Today \u00b7 '+fmtDate(t),short:'Today'};
   if(p==='week'){ var wf=addDays(t,-6);
-    return {from:wf,to:t,label:'Week \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),short:'Week'}; }
+    return {from:wf,to:t,label:'Weekly \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),short:'Weekly'}; }
   if(p==='month'){ var mf=t.slice(0,7)+'-01';
     return {from:mf,to:t,label:monthLabel(t.slice(0,7))+' \u00b7 '+fmtDate(mf)+' to '+fmtDate(t),short:'Month'}; }
   if(p==='year'){ var yf=t.slice(0,4)+'-01-01';
@@ -24007,7 +24193,7 @@ function setCouponBookPreset(p){
 }
 function couponBookDateBar(){
   var r=couponBookRange();
-  var presets=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All Time']];
+  var presets=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From\u2013To'],['all','All Time']];
   return '<div class="cbook-date" role="group" aria-label="Coupon Book date">' +
     '<div class="cbook-date-top"><b>'+icon('calendar')+' '+esc(r.label)+'</b>' +
     '<span>Issued &amp; Used in period<br>Remaining '+(couponBookFilter.preset==='all'?'now':'at period end')+'</span></div>' +
@@ -24164,7 +24350,7 @@ function couponsHtml(){
     if(a.date!==b.date) return a.date<b.date?1:-1;
     return String(b.createdAt||'')<String(a.createdAt||'')?-1:1;
   }).slice(0,5);
-  var presets=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From–To'],['all','All Time']];
+  var presets=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From–To'],['all','All Time']];
   return '<div class="cpn2-hero" aria-label="Coupons: remaining '+fmtCount(remaining)+
     ', issued '+fmtCount(issued)+', used '+fmtCount(totalUsed)+'">' +
     '<div class="cpn2-biz">'+esc(S.settings.business)+'</div>' +
@@ -24989,7 +25175,7 @@ function creditSelection(){
   if(creditPeriod.mode==='today')
     return {mode:'today',isAll:false,from:t,to:t,label:'Today \u00b7 '+fmtDate(t),short:'Today'};
   if(creditPeriod.mode==='week'){ var wf=addDays(t,-6);
-    return {mode:'week',isAll:false,from:wf,to:t,label:'Week \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),short:'Week'}; }
+    return {mode:'week',isAll:false,from:wf,to:t,label:'Weekly \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),short:'Weekly'}; }
   if(creditPeriod.mode==='year'){ var yf=t.slice(0,4)+'-01-01';
     return {mode:'year',isAll:false,from:yf,to:t,label:t.slice(0,4)+' \u00b7 '+fmtDate(yf)+' to '+fmtDate(t),short:t.slice(0,4)}; }
   if(creditPeriod.mode==='range'){
@@ -25358,7 +25544,7 @@ function ownPeriodRange(p){
   var t=todayStr();
   if(!p||p.preset==='all') return {from:'',to:'9999-12-31',label:'All Time',short:'All Time',isAll:true};
   if(p.preset==='week'){ var wf=addDays(t,-6);
-    return {from:wf,to:t,label:'Week \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),short:'Week'}; }
+    return {from:wf,to:t,label:'Weekly \u00b7 '+fmtDate(wf)+' to '+fmtDate(t),short:'Weekly'}; }
   if(p.preset==='month'){ var mf=t.slice(0,7)+'-01';
     return {from:mf,to:t,label:monthLabel(t.slice(0,7))+' \u00b7 '+fmtDate(mf)+' to '+fmtDate(t),short:monthLabel(t.slice(0,7))}; }
   if(p.preset==='year'){ var yf=t.slice(0,4)+'-01-01';
@@ -25374,7 +25560,7 @@ function ownPeriodBar(p,setter,label){
     if(!p.to) p.to=todayStr();
   }
   var r=ownPeriodRange(p);
-  var presets=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']];
+  var presets=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From\u2013To'],['all','All']];
   return '<div class="date-filter" role="group" aria-label="'+esc(label||'Select date')+'">' +
     '<div class="df-row"><div class="df-showing"><b>Date \u00b7 '+esc(r.label)+'</b></div>' +
     '<div class="df-chips">'+presets.map(function(x){
@@ -27922,7 +28108,7 @@ function reportsHtml(){
   var heroAmount=esc(heroMoney[0])+(heroMoney[1]?'<small>.'+esc(heroMoney[1])+'</small>':'');
   var compareLabel=dateFilter.preset==='today'?'vs Yesterday':dateFilter.preset==='all'?'All Time':'vs previous period';
   var datePill=(dateFilter.preset==='range'||dateFilter.preset==='all')?r.label:r.short+' \u00b7 '+fmtDate(r.to);
-  var tabs=[['today','Today'],['week','Week'],['month','Month'],['year','Year'],['range','From\u2013To'],['all','All']];
+  var tabs=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From\u2013To'],['all','All']];
   var kpis=[
     {type:'collections',cls:'',icon:'collection',label:'Money Received',
      value:moneyShort(st.collectionsTotal),
@@ -30805,7 +30991,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='28dec-bottleedit'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='28dec-periods'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -33175,7 +33361,7 @@ function refillSelection(){
   if(refillPeriod.mode==='today')
     return {mode:'today',isAll:false,from:t,to:t,label:'Today \u00b7 '+fmtDate(t)};
   if(refillPeriod.mode==='week'){ var wf2=addDays(t,-6);
-    return {mode:'week',isAll:false,from:wf2,to:t,label:'Week \u00b7 '+fmtDate(wf2)+' to '+fmtDate(t)}; }
+    return {mode:'week',isAll:false,from:wf2,to:t,label:'Weekly \u00b7 '+fmtDate(wf2)+' to '+fmtDate(t)}; }
   if(refillPeriod.mode==='year'){ var yf2=t.slice(0,4)+'-01-01';
     return {mode:'year',isAll:false,from:yf2,to:t,label:t.slice(0,4)+' \u00b7 '+fmtDate(yf2)+' to '+fmtDate(t)}; }
   if(refillPeriod.mode==='range'){
