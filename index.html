@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#0B1E3A" />
-<meta name="app-version" content="29dec-nocircle" />
+<meta name="app-version" content="29dec-cardstyle" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12137,6 +12137,164 @@ main :is(.step-num,.db-ring span,.help-hint .hh-ic,.qce-part .tick,.qce-due .tic
 main :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar) :is(img,svg),
 .sheet :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar) :is(img,svg){
  border:0!important;border-radius:12px!important;box-shadow:none!important;outline:none!important}
+
+/* 29dec-cardstyle: DAY/LIGHT mode poori app readable. Wajah: glass-dark
+   translucent tha, light bg par washed blue ban kar white/gold text
+   ghayab kar raha tha; pale glass bhi zyada transparent tha.
+   Fix sirf light mode: glass opaque, dark panels solid midnight,
+   pale cards par dark text, pills/nav/inputs clear. Dark mode,
+   Header1, glass look, no-circle sab same. */
+@media screen{
+html:not([data-theme="dark"]){color-scheme:light;
+ --bg:#E9EFF6;--card:#FFFFFF;--ink:#0B1E3A;--muted:#43536A;--line:#B9C9DE;
+ --gold:#9A741F;--navy:#0B1E3A;--emerald:#14315E;
+ --glass-bg:linear-gradient(115deg,rgba(255,255,255,.97),rgba(232,242,252,.95) 42%,rgba(255,255,255,.94) 68%,rgba(222,238,252,.96));
+ --glass-brd:rgba(90,140,195,.55);
+ --glass-shadow:0 8px 20px rgba(11,30,58,.12),inset 0 1px 0 #fff,inset 0 -1px 0 rgba(90,140,195,.22);
+ --glass-dark:linear-gradient(120deg,#173968 0%,#0B2450 42%,#12325F 68%,#041A38 100%)}
+html:not([data-theme="dark"]) body{background:linear-gradient(180deg,#F2F6FB,#E3ECF6 55%,#DCE8F4);color:#0B1E3A}
+html:not([data-theme="dark"]) main{color:#0B1E3A}
+html:not([data-theme="dark"]) :is(h1,h2,h3,h4){color:#0B1E3A}
+html:not([data-theme="dark"]) :is(.muted,.sub,.meta,.note,.hint,.small-note,.empty-note){color:#43536A}
+html:not([data-theme="dark"]) a{color:#0A3A75}
+/* pale glass surfaces: opaque + dark text */
+html:not([data-theme="dark"]) :is(.card:not(.magenta):not(.blue):not(.green):not(.red):not(.gold):not(.orange):not(.teal):not(.purple):not(.pink),.list-row,.tile,.menu-item,.menu3d-item,.report-card,.stat,.summary-box,.calc-box,.note-box,.date-filter,.db8-tile,.sup8-tile,.cl2-tile,.cl3-item,.credit-row,.entry-row,.detail-row,.qce-card,.bottle-card:not(.delivered),.vb-card,.cpn2-card,.cbook-card,.mprof-card:not(.gold),.pdet-card,.cl2-card,.advw-card,.db-watch-card,.route-card,.asale-card,.aprof-card,.pprof-card,.rcard-std,.mrep-card,.both-areas-card,.mr-tile,.h3-tile,.dc-btile,.cl3-tile,.sup2-card,.table-wrap,.searchbar,.sheet,.section-title,.mdash-sec-head,.mrep-sec-head,.db-premium-head,.pr-period-head,.mprof-details-head){
+ background:var(--glass-bg)!important;color:#0B1E3A!important;border-color:var(--glass-brd)!important}
+html:not([data-theme="dark"]) :is(.card,.list-row,.tile,.menu-item,.report-card,.stat,.summary-box,.calc-box,.note-box,.date-filter,.db8-tile,.sup8-tile,.credit-row,.entry-row,.detail-row,.qce-card,.sheet,.section-title) :is(.k,.t,.nm,.name,.title,.lbl,.label,.kick,.head,.val,.v,.value,.num,.amt,.amount,.total,.big):not(.red):not(.green):not(.gold):not(.amber):not(.neg):not(.pos):not(.credit):not(.cash):not(.coupon){color:#0B1E3A!important}
+html:not([data-theme="dark"]) :is(.card,.list-row,.tile,.menu-item,.report-card,.stat,.summary-box,.date-filter,.sheet) :is(.s,.sub,.meta,.note,.hint,.desc,.small):not(.red):not(.green):not(.gold){color:#43536A!important}
+html:not([data-theme="dark"]) :is(.card:not(.blue):not(.magenta):not(.green):not(.red):not(.gold),.tile,.stat,.section-title,.mdash-sec-head,.mrep-sec-head) :is(.kick,.label,.lbl){color:#7A5A10!important}
+/* dark hero/section panels: solid midnight, white/gold text clear */
+html:not([data-theme="dark"]) :is(.hero,.total-banner,.closing-card,.next-card,.trip-card,.dbtop-card,.earea-card,.mend-card,.db-morereports,.rd2 .rd2-wave,.rd2 .rd2-kpis,[class*="-hero"]:not(.rcard-hero),.d-strip,.d-group,.bottle-card.delivered,.gg-card){
+ background:var(--glass-dark)!important;color:#fff!important;border-color:rgba(201,164,74,.65)!important}
+html:not([data-theme="dark"]) :is(.hero,.total-banner,.closing-card,.next-card,.trip-card,.dbtop-card,.earea-card,.mend-card,.db-morereports,.rd2 .rd2-wave,[class*="-hero"]:not(.rcard-hero)) :is(h1,h2,h3,.t,.nm,.name,.title,.val,.v,.value,.num,.amt,.amount,.total,.big,.chev):not(.red):not(.green):not(.gold){color:#fff!important}
+html:not([data-theme="dark"]) :is(.hero,.total-banner,.closing-card,.next-card,.trip-card,.dbtop-card,.earea-card,.mend-card,.rd2 .rd2-wave,[class*="-hero"]:not(.rcard-hero)) :is(.k,.lbl,.label,.kick,.s,.sub,.meta,.note,.hint){color:#F2D98C!important}
+html:not([data-theme="dark"]) :is(.hero,.closing-card,.next-card,.trip-card,.rd2 .rd2-wave,[class*="-hero"]:not(.rcard-hero)) :is(.sub,.meta,.s){color:#DCE9F8!important}
+/* Reports stat strip: strong tints, values clear, no circle */
+html:not([data-theme="dark"]) .rd2 .rd2-kpi{background:linear-gradient(120deg,rgba(70,130,200,.55),rgba(16,55,110,.78))!important;color:#fff!important}
+html:not([data-theme="dark"]) .rd2 .rd2-kpi:nth-child(2),html:not([data-theme="dark"]) .rd2 .rd2-kpi.green{background:linear-gradient(120deg,rgba(45,170,90,.6),rgba(12,95,48,.85))!important}
+html:not([data-theme="dark"]) .rd2 .rd2-kpi.red{background:linear-gradient(120deg,rgba(225,80,65,.62),rgba(145,28,22,.88))!important}
+html:not([data-theme="dark"]) .rd2 .rd2-kpi.gold{background:linear-gradient(120deg,rgba(220,175,75,.68),rgba(140,102,22,.9))!important}
+html:not([data-theme="dark"]) .rd2-kpi .v{color:#fff!important}
+html:not([data-theme="dark"]) .rd2-kpi:nth-child(2) .v,html:not([data-theme="dark"]) .rd2-kpi.green .v{color:#C9F5D6!important}
+html:not([data-theme="dark"]) .rd2-kpi.red .v{color:#FFD2CC!important}
+html:not([data-theme="dark"]) .rd2-kpi.gold .v{color:#FFF0C4!important}
+html:not([data-theme="dark"]) .rd2-kpi .k{color:#fff!important}
+html:not([data-theme="dark"]) .rd2-kpi .s{color:#EAF2FC!important}
+/* chips/tabs/pills: inactive clear, active midnight; inside dark panel white */
+html:not([data-theme="dark"]) :is(.chip,.df-chip,.day-chip,.per-chip,.mrep-tab,.cl2-chip,.cl3-chip,.inc-chip,.cpn2-chip,.btlz-chip,.cbook-date-chip,.smb-chip,.seg button,.qc-modes button,.pill){
+ background:linear-gradient(180deg,#FFFFFF,#E7F0FA)!important;color:#0B1E3A!important;border:1px solid #9FB8D4!important}
+html:not([data-theme="dark"]) :is(.chip.active,.df-chip.active,.day-chip.active,.per-chip.active,.mrep-tab.active,.cl2-chip.active,.cl3-chip.active,.inc-chip.active,.cpn2-chip.active,.btlz-chip.active,.cbook-date-chip.active,.seg button.active,.qc-modes button.active){
+ background:linear-gradient(135deg,#173968,#041A38)!important;color:#fff!important;border-color:#C9A44A!important}
+html:not([data-theme="dark"]) :is(.rd2 .rd2-wave,[class*="-hero"]:not(.rcard-hero),.hero,.closing-card,.next-card) :is(.chip,.df-chip,.mrep-tab,.pill,.share){
+ background:rgba(255,255,255,.16)!important;color:#fff!important;border:1px solid rgba(232,201,122,.75)!important}
+html:not([data-theme="dark"]) :is(.rd2 .rd2-wave,[class*="-hero"]:not(.rcard-hero),.hero) :is(.chip.active,.df-chip.active,.mrep-tab.active){
+ background:linear-gradient(180deg,#FFFFFF,#F2D98C)!important;color:#041A38!important;border-color:#E8C97A!important}
+/* date bars */
+html:not([data-theme="dark"]) .vb-date :is(button,input){background:#fff!important;color:#0B1E3A!important;border:1px solid #9FB8D4!important;color-scheme:light}
+html:not([data-theme="dark"]) :is(.rd2 .rd2-wave,[class*="-hero"]:not(.rcard-hero)) .vb-date :is(button,input){
+ background:rgba(255,255,255,.16)!important;color:#fff!important;border-color:rgba(232,201,122,.75)!important;color-scheme:dark}
+/* inputs/forms/search */
+html:not([data-theme="dark"]) :is(input,select,textarea,.searchbar input){background:#fff!important;color:#0B1E3A!important;border:1.5px solid #8FA9C4!important;color-scheme:light}
+html:not([data-theme="dark"]) :is(input,textarea)::placeholder{color:#5B6B82!important;opacity:1}
+html:not([data-theme="dark"]) :is(.field label,.easy-label,label){color:#2A3E5A}
+html:not([data-theme="dark"]) :is(input,select,textarea):disabled{background:#E7EEF6!important;color:#5B6B82!important}
+/* buttons/badges */
+html:not([data-theme="dark"]) :is(.btn.ghost,.ghost,.back-btn){background:#fff!important;color:#0B1E3A!important;border:1.5px solid #9FB8D4!important}
+html:not([data-theme="dark"]) :is(.badge,.mbadge,.tile .badge,.d-act .badge){background:#E8C97A!important;color:#041A38!important}
+html:not([data-theme="dark"]) :is(.btn.sale,.btn.wa,.btn.skip,.btn.danger,.btn.blue,.btn.magenta,.btn.collect,.qa-btn.primary,.qc-confirm){color:#fff!important}
+/* bottom nav: opaque, inactive readable, active midnight/gold */
+html:not([data-theme="dark"]) nav.bottom{background:linear-gradient(180deg,rgba(255,255,255,.98),rgba(231,240,250,.97))!important;border:1px solid #9FB8D4!important;box-shadow:0 10px 24px rgba(11,30,58,.18)!important}
+html:not([data-theme="dark"]) nav.bottom button{color:#43536A!important;background:transparent!important}
+html:not([data-theme="dark"]) nav.bottom button.active{background:linear-gradient(135deg,#173968,#041A38)!important;color:#F2D98C!important;border:1px solid #C9A44A!important}
+/* Sale Mix cards + pills not cut */
+html:not([data-theme="dark"]) .rd2-mixrow{background:linear-gradient(160deg,#FFFFFF,#EAF2FB)!important;color:#0B1E3A!important;overflow:visible!important}
+html:not([data-theme="dark"]) .rd2-mixrow :is(.nm,.val,.sub):not(.red){color:#0B1E3A!important}
+html:not([data-theme="dark"]) .rd2-mixrow .sub{color:#43536A!important}
+html:not([data-theme="dark"]) .rd2-mixrow .val.red{color:#B42318!important}
+html:not([data-theme="dark"]) .rd2-mixrow .pill{max-width:none!important;overflow:visible!important;text-overflow:clip!important;white-space:nowrap;background:#FFF3D6!important;color:#7A5A10!important;border:1px solid #C9A44A!important;padding:2px 5px!important}
+html:not([data-theme="dark"]) :is(.pill,.status-badge,[class*="badge"]){overflow:visible;text-overflow:clip}
+/* tables/charts/progress */
+html:not([data-theme="dark"]) :is(table th){background:#DCE8F5!important;color:#0B1E3A!important}
+html:not([data-theme="dark"]) :is(table td){color:#0B1E3A!important;border-color:#C4D3E6!important}
+html:not([data-theme="dark"]) :is(.chart .day,.chart .val,.axis,.grid-label){color:#43536A!important}
+html:not([data-theme="dark"]) :is(.progress,.bar-track,.track){background:#D7E3F0!important}
+/* semantic text on light stays strong */
+html:not([data-theme="dark"]) :focus-visible{outline:3px solid #9A741F;outline-offset:2px}
+}
+
+/* 29dec-cardstyle: cards har jagah image jaisa design — bahar glass
+   strip, andar rounded coloured glass cards (blue/green/red/gold),
+   value upar, label darmiyan, sub neeche, circle bilkul nahi.
+   Sirf CSS; layout/handlers/data same. Day+dark dono readable. */
+@media screen{
+/* outer glass strip containers */
+:is(.rd2-kpis,.csx-kpis,.gg-kpis,.mprof-kpis,.h3-kpis,.h3-tiles,.cl2-stats,.cl2-tiles,.cl2-tiles6,.drem-stats,.srep-kpis,.vpet-kpis,.asale-kpis,.mend-kpis,.chist-kpis,.clh-kpis,.dexp-hero-stats,.qce-cards,.rd2-mix,.mbill-boxes){
+ background:linear-gradient(115deg,rgba(140,180,225,.55),rgba(70,120,185,.38) 45%,rgba(170,205,240,.5))!important;
+ border:1px solid rgba(150,195,240,.75)!important;border-radius:22px!important;
+ padding:8px!important;gap:8px!important;
+ box-shadow:0 10px 24px rgba(11,30,58,.18),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -1px 0 rgba(90,140,195,.35)!important;
+ backdrop-filter:blur(10px) saturate(1.25);-webkit-backdrop-filter:blur(10px) saturate(1.25)}
+html[data-theme="dark"] :is(.rd2-kpis,.csx-kpis,.gg-kpis,.mprof-kpis,.h3-kpis,.h3-tiles,.cl2-stats,.cl2-tiles,.cl2-tiles6,.drem-stats,.srep-kpis,.vpet-kpis,.asale-kpis,.mend-kpis,.chist-kpis,.clh-kpis,.dexp-hero-stats,.qce-cards,.rd2-mix,.mbill-boxes){
+ background:linear-gradient(115deg,rgba(55,105,175,.42),rgba(16,45,95,.55) 45%,rgba(80,135,200,.38))!important;
+ border-color:rgba(130,180,235,.55)!important}
+/* inner stat/kpi/tile cards: same shape, coloured glass cycle */
+:is(.rd2-kpi,.mend-kpi,.clh-kpi,.chist-kpi,.asale-kpi,.csx-kpi,.mprof-kpi,.srep-kpi,.vpet-kpi,.gg-kpi,.h3-kpi,.dexp-hero-stat,.cl2-stat,.drem-stat,.stat,.db8-tile,.h3-tile,.cl2-tile,.sup8-tile,.mr-tile,.dc-btile,.cl3-tile,.rd2-mixrow){
+ border-radius:18px!important;text-align:center!important;color:#fff!important;
+ border:1px solid rgba(255,255,255,.45)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -12px 22px rgba(0,0,0,.16),0 6px 14px rgba(11,30,58,.18)!important;
+ backdrop-filter:blur(8px) saturate(1.3);-webkit-backdrop-filter:blur(8px) saturate(1.3)}
+:is(.rd2-kpis,.csx-kpis,.gg-kpis,.mprof-kpis,.h3-kpis,.h3-tiles,.cl2-stats,.cl2-tiles,.cl2-tiles6,.drem-stats,.srep-kpis,.vpet-kpis,.asale-kpis,.mend-kpis,.chist-kpis,.clh-kpis,.dexp-hero-stats,.rd2-mix)>:nth-child(4n+1),
+:is(.rd2-kpi,.stat,.db8-tile,.h3-tile,.cl2-tile):nth-child(4n+1){
+ background:linear-gradient(150deg,rgba(85,150,225,.92),rgba(18,70,150,.96) 55%,rgba(10,45,105,.98))!important}
+:is(.rd2-kpis,.csx-kpis,.gg-kpis,.mprof-kpis,.h3-kpis,.h3-tiles,.cl2-stats,.cl2-tiles,.cl2-tiles6,.drem-stats,.srep-kpis,.vpet-kpis,.asale-kpis,.mend-kpis,.chist-kpis,.clh-kpis,.dexp-hero-stats,.rd2-mix)>:nth-child(4n+2),
+:is(.rd2-kpi,.stat,.db8-tile,.h3-tile,.cl2-tile):nth-child(4n+2){
+ background:linear-gradient(150deg,rgba(45,175,105,.9),rgba(10,105,62,.96) 55%,rgba(6,70,42,.98))!important}
+:is(.rd2-kpis,.csx-kpis,.gg-kpis,.mprof-kpis,.h3-kpis,.h3-tiles,.cl2-stats,.cl2-tiles,.cl2-tiles6,.drem-stats,.srep-kpis,.vpet-kpis,.asale-kpis,.mend-kpis,.chist-kpis,.clh-kpis,.dexp-hero-stats,.rd2-mix)>:nth-child(4n+3),
+:is(.rd2-kpi,.stat,.db8-tile,.h3-tile,.cl2-tile):nth-child(4n+3){
+ background:linear-gradient(150deg,rgba(235,110,95,.88),rgba(175,45,38,.95) 55%,rgba(120,25,22,.98))!important}
+:is(.rd2-kpis,.csx-kpis,.gg-kpis,.mprof-kpis,.h3-kpis,.h3-tiles,.cl2-stats,.cl2-tiles,.cl2-tiles6,.drem-stats,.srep-kpis,.vpet-kpis,.asale-kpis,.mend-kpis,.chist-kpis,.clh-kpis,.dexp-hero-stats,.rd2-mix)>:nth-child(4n+4),
+:is(.rd2-kpi,.stat,.db8-tile,.h3-tile,.cl2-tile):nth-child(4n+4){
+ background:linear-gradient(150deg,rgba(150,125,70,.92),rgba(95,78,38,.96) 55%,rgba(62,50,22,.98))!important}
+/* meaning colours hamesha apne rang mein */
+:is(.rd2-kpi,.mend-kpi,.clh-kpi,.chist-kpi,.asale-kpi,.csx-kpi,.mprof-kpi,.srep-kpi,.vpet-kpi,.gg-kpi,.h3-kpi,.stat,.db8-tile,.h3-tile,.cl2-tile,.rd2-mixrow):is(.green,.cash,.pos,.ok){
+ background:linear-gradient(150deg,rgba(45,175,105,.9),rgba(10,105,62,.96) 55%,rgba(6,70,42,.98))!important}
+:is(.rd2-kpi,.mend-kpi,.clh-kpi,.chist-kpi,.asale-kpi,.csx-kpi,.mprof-kpi,.srep-kpi,.vpet-kpi,.gg-kpi,.h3-kpi,.stat,.db8-tile,.h3-tile,.cl2-tile,.rd2-mixrow):is(.red,.credit,.neg,.danger){
+ background:linear-gradient(150deg,rgba(235,110,95,.88),rgba(175,45,38,.95) 55%,rgba(120,25,22,.98))!important}
+:is(.rd2-kpi,.mend-kpi,.clh-kpi,.chist-kpi,.asale-kpi,.csx-kpi,.mprof-kpi,.srep-kpi,.vpet-kpi,.gg-kpi,.h3-kpi,.stat,.db8-tile,.h3-tile,.cl2-tile,.rd2-mixrow):is(.gold,.coupon,.amber){
+ background:linear-gradient(150deg,rgba(170,140,70,.94),rgba(110,88,35,.97) 55%,rgba(70,55,20,.99))!important}
+:is(.rd2-kpi,.stat,.db8-tile,.h3-tile,.cl2-tile,.rd2-mixrow):is(.blue){
+ background:linear-gradient(150deg,rgba(85,150,225,.92),rgba(18,70,150,.96) 55%,rgba(10,45,105,.98))!important}
+/* value upar bada, label, sub neeche — sab clear */
+:is(.rd2-kpi,.mend-kpi,.clh-kpi,.chist-kpi,.asale-kpi,.csx-kpi,.mprof-kpi,.srep-kpi,.vpet-kpi,.gg-kpi,.h3-kpi,.dexp-hero-stat,.cl2-stat,.drem-stat,.stat,.db8-tile,.h3-tile,.cl2-tile,.sup8-tile,.mr-tile,.dc-btile,.cl3-tile,.rd2-mixrow) :is(.v,.val,.value,.num,.amt,.amount,.big){
+ color:#fff!important;font-weight:800!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+:is(.rd2-kpi,.mend-kpi,.clh-kpi,.chist-kpi,.asale-kpi,.csx-kpi,.mprof-kpi,.srep-kpi,.vpet-kpi,.gg-kpi,.h3-kpi,.dexp-hero-stat,.cl2-stat,.drem-stat,.stat,.db8-tile,.h3-tile,.cl2-tile,.rd2-mixrow):is(.green,.cash) :is(.v,.val,.value,.num){color:#B9F4CD!important}
+:is(.rd2-kpi,.mend-kpi,.clh-kpi,.chist-kpi,.asale-kpi,.csx-kpi,.mprof-kpi,.srep-kpi,.vpet-kpi,.gg-kpi,.h3-kpi,.dexp-hero-stat,.cl2-stat,.drem-stat,.stat,.db8-tile,.h3-tile,.cl2-tile,.rd2-mixrow):is(.red,.credit) :is(.v,.val,.value,.num){color:#FFC9C0!important}
+:is(.rd2-kpi,.mend-kpi,.clh-kpi,.chist-kpi,.asale-kpi,.csx-kpi,.mprof-kpi,.srep-kpi,.vpet-kpi,.gg-kpi,.h3-kpi,.dexp-hero-stat,.cl2-stat,.drem-stat,.stat,.db8-tile,.h3-tile,.cl2-tile,.rd2-mixrow):is(.gold,.coupon,.amber) :is(.v,.val,.value,.num){color:#FFE9A8!important}
+:is(.rd2-kpi,.mend-kpi,.clh-kpi,.chist-kpi,.asale-kpi,.csx-kpi,.mprof-kpi,.srep-kpi,.vpet-kpi,.gg-kpi,.h3-kpi,.dexp-hero-stat,.cl2-stat,.drem-stat,.stat,.db8-tile,.h3-tile,.cl2-tile,.sup8-tile,.mr-tile,.dc-btile,.cl3-tile,.rd2-mixrow) :is(.k,.lbl,.label,.nm,.name,.t,.title){color:#fff!important;font-weight:700!important}
+:is(.rd2-kpi,.mend-kpi,.clh-kpi,.chist-kpi,.asale-kpi,.csx-kpi,.mprof-kpi,.srep-kpi,.vpet-kpi,.gg-kpi,.h3-kpi,.dexp-hero-stat,.cl2-stat,.drem-stat,.stat,.db8-tile,.h3-tile,.cl2-tile,.sup8-tile,.mr-tile,.dc-btile,.cl3-tile,.rd2-mixrow) :is(.s,.sub,.meta,.note,.hint,.desc){color:rgba(255,255,255,.88)!important}
+/* baqi tamam cards: wahi rounded glass shape */
+:is(.card,.qce-card,.vb-card,.cpn2-card,.bottle-card,.closing-card,.summary-box,.calc-box,.note-box,.report-card,.menu3d-tile,.tile,.list-row,.credit-row,.entry-row,.detail-row,.mprof-card,.pdet-card,.cl2-card,.advw-card,.db-watch-card,.route-card,.asale-card,.aprof-card,.pprof-card,.mrep-card,.both-areas-card,.cbook-card,.sup2-card,.gg-card,.gg-daily-card,.mprof-x-card,.rcard-area-card,.asale-area-card,.earea-card,.mend-card,.dbtop-card,.db-cashcard){
+ border-radius:18px!important;border:1px solid rgba(150,195,240,.65)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 6px 16px rgba(11,30,58,.14)!important;
+ backdrop-filter:blur(8px) saturate(1.25);-webkit-backdrop-filter:blur(8px) saturate(1.25)}
+html:not([data-theme="dark"]) :is(.card,.qce-card,.vb-card,.cpn2-card,.summary-box,.calc-box,.note-box,.report-card,.tile,.list-row,.credit-row,.entry-row,.detail-row,.mprof-card:not(.gold),.pdet-card,.cl2-card,.advw-card,.db-watch-card,.route-card,.asale-card,.aprof-card,.pprof-card,.mrep-card,.both-areas-card,.cbook-card,.sup2-card){
+ background:linear-gradient(140deg,rgba(255,255,255,.96),rgba(222,238,252,.92) 55%,rgba(240,248,255,.95))!important;color:#0B1E3A!important}
+html[data-theme="dark"] :is(.card,.qce-card,.vb-card,.cpn2-card,.summary-box,.calc-box,.note-box,.report-card,.tile,.list-row,.credit-row,.entry-row,.detail-row,.mprof-card:not(.gold),.pdet-card,.cl2-card,.advw-card,.db-watch-card,.route-card,.asale-card,.aprof-card,.pprof-card,.mrep-card,.both-areas-card,.cbook-card,.sup2-card){
+ background:linear-gradient(140deg,rgba(35,75,140,.55),rgba(11,30,58,.72) 55%,rgba(25,60,115,.6))!important;color:#EEF5FF!important;border-color:rgba(130,180,235,.5)!important}
+/* coloured generic cards apne rang glass */
+:is(.card,.tile,.summary-box,.calc-box):is(.green,.cash){background:linear-gradient(150deg,rgba(45,175,105,.9),rgba(8,90,52,.97))!important;color:#fff!important}
+:is(.card,.tile,.summary-box,.calc-box):is(.red,.credit,.danger){background:linear-gradient(150deg,rgba(235,110,95,.88),rgba(150,32,26,.97))!important;color:#fff!important}
+:is(.card,.tile,.summary-box,.calc-box):is(.gold,.coupon,.amber){background:linear-gradient(150deg,rgba(170,140,70,.94),rgba(95,75,30,.98))!important;color:#fff!important}
+:is(.card,.tile,.summary-box,.calc-box):is(.blue,.magenta,.teal,.purple,.pink,.orange){background:linear-gradient(150deg,rgba(85,150,225,.92),rgba(14,55,120,.97))!important;color:#fff!important}
+/* circle kisi card/option par nahi */
+main :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar,.dot),
+.sheet :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar,.dot){
+ border-radius:12px!important;border:0!important;box-shadow:none!important;outline:none!important}
+main :is(.circ,[class*="-circ"],[class*="-circle"])::before,
+main :is(.circ,[class*="-circ"],[class*="-circle"])::after,
+.sheet :is(.circ,[class*="-circ"],[class*="-circle"])::before,
+.sheet :is(.circ,[class*="-circ"],[class*="-circle"])::after{content:none!important;display:none!important}
+}
 </style>
 </head>
 <body>
@@ -31522,7 +31680,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-nocircle'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-cardstyle'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
