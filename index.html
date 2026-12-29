@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="29dec-emeraldback" />
+<meta name="app-version" content="29dec-whitegold" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12389,6 +12389,20 @@ html[data-theme="dark"] .sheet{background:#085337!important;color:#FBF9F2!import
 .overlay{background:rgba(3,39,26,.55)!important}
 img,svg{opacity:1!important;visibility:visible!important}
 }
+
+/* 29dec-whitegold: white surfaces -> gold, color only */
+:root{--card:#E8C97A;--bg:#EFD9A0;--line:#C9A44A}
+html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) main{background:#EFD9A0!important}
+.card,.tile,.menu-item,.list-row,.entry-row,.credit-row,.detail-row,.summary-box,.calc-box,.note-box,.sheet,.searchbar,.date-filter,.section-title,.bottom-nav,nav.bottom,input,select,textarea,.chip,.pill,.tab,.btn-ghost,.ghost{
+ background:linear-gradient(135deg,#F0D48A,#E8C97A 55%,#D9B45C)!important;color:#043D2B!important;border-color:#B98F2E!important}
+.card *,.tile *,.sheet *,.list-row *,.entry-row *,.credit-row *{color:#043D2B}
+.card .sub,.tile .sub,.sheet .sub,.muted{color:#5C4A12!important}
+input::placeholder,textarea::placeholder{color:#6B5518!important}
+.chip.active,.pill.active,.tab.active{background:linear-gradient(135deg,#C9A44A,#A9822B)!important;color:#043D2B!important}
+html[data-theme="dark"] .card,html[data-theme="dark"] .tile,html[data-theme="dark"] .sheet,html[data-theme="dark"] input,html[data-theme="dark"] select,html[data-theme="dark"] textarea{
+ background:linear-gradient(135deg,#D9B45C,#C9A44A)!important;color:#043D2B!important}
+html[data-theme="dark"] .card *,html[data-theme="dark"] .tile *,html[data-theme="dark"] .sheet *{color:#043D2B}
+.amt.red,.red{color:#B71C1C!important}.amt.green,.green{color:#14662E!important}
 </style>
 </head>
 <body>
@@ -31774,7 +31788,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-emeraldback'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-whitegold'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
