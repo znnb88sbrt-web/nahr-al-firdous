@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="29dec-contrast" />
+<meta name="app-version" content="29dec-goldwhite" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12477,6 +12477,72 @@ html body :is(main,.sheet) :is(.hero,[class*="-hero"],[class*="-wave"],.pin-card
 html body :is(main,.sheet) :is(.hero,[class*="-hero"],[class*="-wave"]) :is(input,select,textarea,.chip:not(.active),.pill:not(.active)) *{color:#111111!important}
 /* bottom nav: gold bg dark writing, active emerald white */
 html body :is(nav.bottom,.bottom-nav){background:linear-gradient(135deg,#F0D48A,#D9B45C)!important;color:#111111!important}
+html body :is(nav.bottom,.bottom-nav) *{color:#111111!important}
+html body :is(nav.bottom,.bottom-nav) :is(.active,[aria-current="page"]){background:#043D2B!important;color:#ffffff!important}
+html body :is(nav.bottom,.bottom-nav) :is(.active,[aria-current="page"]) *{color:#ffffff!important}
+/* no circles except header logo */
+html body :is(main,.sheet,nav.bottom) :is(.ic,.icon,.icon-btn,.avatar,.circ,[class*="-ic"],[class*="-circ"],[class*="-circle"]){
+ border:0!important;box-shadow:none!important;outline:none!important;border-radius:12px!important}
+html body :is(main,.sheet,nav.bottom) :is(.ic,.icon,.icon-btn,.avatar,.circ,[class*="-ic"],[class*="-circ"],[class*="-circle"])::before,
+html body :is(main,.sheet,nav.bottom) :is(.ic,.icon,.icon-btn,.avatar,.circ,[class*="-ic"],[class*="-circ"],[class*="-circle"])::after{content:none!important;display:none!important}
+html body :is(main,.sheet) svg{color:inherit!important}
+}
+
+/* 29dec-goldwhite: gold surfaces -> white, black writing; dark panels white writing.
+   Gold sirf accents/logo/border. Color only. */
+@media screen{
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+:root{--card:#FFFFFF;--bg:#FCFAF4;--line:#C9A44A}
+html body{background:#FCFAF4!important;color:#111111!important}
+html[data-theme="dark"] body{background:#032E20!important;color:#ffffff!important}
+html:not([data-theme="dark"]) :is(main,.sheet){color:#111111!important}
+html[data-theme="dark"] main{color:#ffffff!important}
+html body .sheet{background:#FFFFFF!important;color:#111111!important}
+html[data-theme="dark"] .sheet{background:#FFFFFF!important;color:#111111!important}
+/* LAYER 1: light surfaces = white bg, black writing, gold border accent */
+html body :is(main,.sheet,nav.bottom,.bottom-nav) :is(.card,.tile,.stat,.row,.item,.summary-box,.calc-box,.note-box,.list-row,.credit-row,.entry-row,.detail-row,.menu-item,.searchbar,.date-filter,.section-title,.rd2-mixrow,.sheet-head,td,[class*="-card"]:not(.pin-card):not(.auth-card),[class*="-tile"],[class*="-kpi"],[class*="-stat"],[class*="-row"],[class*="-item"],[class*="-box"]){
+ background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html body :is(main,.sheet,nav.bottom,.bottom-nav) :is(.card,.tile,.stat,.row,.item,.summary-box,.calc-box,.note-box,.list-row,.credit-row,.entry-row,.detail-row,.menu-item,.searchbar,.date-filter,.section-title,.rd2-mixrow,.sheet-head,td,[class*="-card"]:not(.pin-card):not(.auth-card),[class*="-tile"],[class*="-kpi"],[class*="-stat"],[class*="-row"],[class*="-item"],[class*="-box"]) *{color:#111111!important}
+html body :is(main,.sheet) :is(input,select,textarea){background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html body :is(main,.sheet) :is(input,textarea)::placeholder{color:#555555!important;opacity:1!important}
+html body :is(main,.sheet) :is(.chip,.pill,.tab,.btn-ghost,.ghost,.filter-chip,.day-chip){background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html body :is(main,.sheet) :is(.chip,.pill,.tab,.btn-ghost,.ghost) *{color:#111111!important}
+html body :is(main,.sheet) table{background:#FFFFFF!important;color:#111111!important}
+html body :is(main,.sheet) :is(.sub,.meta,.note,.hint,.desc,.muted,.small,small){color:#333333!important}
+html body :is(main,.sheet) :is(.card,.tile,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-stat"],td) :is(.red,.danger,.amt-red,.credit-amt){color:#8B0000!important}
+html body :is(main,.sheet) :is(.card,.tile,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-stat"],td) :is(.green,.amt-green,.cash-amt){color:#0B4D1F!important}
+/* LAYER 2: dark surfaces = emerald bg, white writing, gold border accent */
+html body :is(main,.sheet) :is(.hero,[class*="-hero"],[class*="-wave"],.total-banner,.credit-banner,.dbtop-card,.db-premium,.db-target,.closing-card,.asale-net-profit,.d-strip,.pin-card,.auth-card,.toast){
+ background:linear-gradient(135deg,#085E3F,#043D2B 60%,#032E20)!important;color:#ffffff!important;border-color:#C9A44A!important}
+html body :is(main,.sheet) :is(.hero,[class*="-hero"],[class*="-wave"],.total-banner,.credit-banner,.dbtop-card,.db-premium,.db-target,.closing-card,.asale-net-profit,.d-strip,.pin-card,.auth-card,.toast) *{color:#ffffff!important}
+html body :is(main,.sheet) th{background:#043D2B!important;color:#ffffff!important}
+html body :is(main,.sheet) th *{color:#ffffff!important}
+html body :is(main,.sheet,nav.bottom) :is(.btn-primary,.btn-cash,.btn-credit,.btn-danger,.btn-whatsapp,.badge,.tag,.status-pill,.chip.active,.pill.active,.tab.active,button.primary,button.cash,button.credit,button.danger,[class*="btn-emerald"]){
+ background:#043D2B!important;color:#ffffff!important}
+html body :is(main,.sheet,nav.bottom) :is(.btn-primary,.btn-cash,.btn-credit,.btn-danger,.btn-whatsapp,.badge,.tag,.status-pill,.chip.active,.pill.active,.tab.active,button.primary,button.cash,button.credit,button.danger) *{color:#ffffff!important}
+html body :is(main,.sheet) :is(button.cash,.cash-btn){background:#14662E!important;color:#ffffff!important}
+html body :is(main,.sheet) :is(button.credit,.credit-btn){background:#B71C1C!important;color:#ffffff!important}
+/* coupon/gold button = gold accent, dark writing */
+html body :is(main,.sheet) :is(button.coupon,.coupon-btn,.btn-gold,button.gold){background:linear-gradient(135deg,#F0D48A,#D9B45C)!important;color:#111111!important}
+html body :is(main,.sheet) :is(button.coupon,.coupon-btn,.btn-gold,button.gold) *{color:#111111!important}
+/* LAYER 3: light card inside dark hero = white bg + black writing */
+html body :is(main,.sheet) :is(.hero,[class*="-hero"],[class*="-wave"]) :is(.card,.tile,.stat,[class*="-card"]:not(.closing-card):not(.dbtop-card),[class*="-tile"],[class*="-kpi"],[class*="-stat"],[class*="-row"],[class*="-box"]){
+ background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html body :is(main,.sheet) :is(.hero,[class*="-hero"],[class*="-wave"]) :is(.card,.tile,.stat,[class*="-card"]:not(.closing-card):not(.dbtop-card),[class*="-tile"],[class*="-kpi"],[class*="-stat"],[class*="-row"],[class*="-box"]) *{color:#111111!important}
+html body :is(main,.sheet) :is(.hero,[class*="-hero"],[class*="-wave"]) :is(.card,.tile,[class*="-card"],[class*="-kpi"],[class*="-stat"]) :is(.red,.danger,.amt-red){color:#8B0000!important}
+html body :is(main,.sheet) :is(.hero,[class*="-hero"],[class*="-wave"]) :is(.card,.tile,[class*="-card"],[class*="-kpi"],[class*="-stat"]) :is(.green,.amt-green){color:#0B4D1F!important}
+/* LAYER 4: dark button/badge/active inside light card = white writing */
+html body :is(main,.sheet) :is(.card,.tile,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-stat"]) :is(.btn-primary,.badge,.tag,.status-pill,.chip.active,.pill.active,.tab.active,button.primary,button.cash,button.credit,button.danger){
+ background:#043D2B!important;color:#ffffff!important}
+html body :is(main,.sheet) :is(.card,.tile,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-stat"]) :is(.btn-primary,.badge,.tag,.status-pill,.chip.active,.pill.active,.tab.active,button.primary,button.cash,button.credit,button.danger) *{color:#ffffff!important}
+html body :is(main,.sheet) :is(.card,.tile,[class*="-card"],[class*="-tile"]) button:not([class*="cash"]):not([class*="credit"]):not([class*="coupon"]):not(.green):not(.red):not(.gold):not(.btn-ghost):not(.ghost){background:#043D2B!important;color:#ffffff!important}
+html body :is(main,.sheet) :is(.card,.tile,[class*="-card"],[class*="-tile"]) button:not([class*="cash"]):not([class*="credit"]):not([class*="coupon"]):not(.green):not(.red):not(.gold):not(.btn-ghost):not(.ghost) *{color:#ffffff!important}
+/* LAYER 5: light input/chip inside dark hero = white bg dark writing */
+html body :is(main,.sheet) :is(.hero,[class*="-hero"],[class*="-wave"],.pin-card,.auth-card) :is(input,select,textarea,.chip:not(.active),.pill:not(.active),.tab:not(.active)){
+ background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html body :is(main,.sheet) :is(.hero,[class*="-hero"],[class*="-wave"]) :is(input,select,textarea,.chip:not(.active),.pill:not(.active)) *{color:#111111!important}
+/* bottom nav: white bg black writing, active emerald white, gold top border */
+html body :is(nav.bottom,.bottom-nav){background:#FFFFFF!important;color:#111111!important;border-top:1px solid #C9A44A!important}
 html body :is(nav.bottom,.bottom-nav) *{color:#111111!important}
 html body :is(nav.bottom,.bottom-nav) :is(.active,[aria-current="page"]){background:#043D2B!important;color:#ffffff!important}
 html body :is(nav.bottom,.bottom-nav) :is(.active,[aria-current="page"]) *{color:#ffffff!important}
@@ -31872,7 +31938,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-contrast'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-goldwhite'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
