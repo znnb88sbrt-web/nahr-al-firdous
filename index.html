@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="29dec-dailyroute" />
+<meta name="app-version" content="29dec-mixcards" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -5499,6 +5499,47 @@ html[data-theme="dark"] .pdet-card.ppb .s{color:#CFE8D2}
 .rd2-mixrow .val{flex:none;font-size:11px;letter-spacing:-.01em;font-weight:800;color:#04382E;
   font-variant-numeric:tabular-nums;white-space:nowrap}
 .rd2-mixrow .val.red{color:#D63A2F}
+
+/* Sale Mix bottom 8 cards preview design (Jawad approved 29dec-mixcards):
+   cream card, gold border, emerald icon circle, big value, label + sub */
+.rd2-mix{gap:7px;padding-top:8px}
+.rd2-mixrow{align-items:stretch;text-align:left;gap:2px;
+  background:linear-gradient(160deg,#FFFDF6,#FFF3D9);border:1.5px solid #E3C565;
+  border-bottom:3px solid #C9A227;border-radius:14px;padding:7px 7px 8px;
+  box-shadow:0 3px 8px rgba(4,56,46,.10);min-width:0;overflow:hidden}
+.rd2-mixrow .top{display:flex;align-items:flex-start;justify-content:space-between;gap:3px}
+.rd2-mixrow .ic{flex:none;width:30px;height:30px;border-radius:50%;
+  background:radial-gradient(circle at 35% 30%,#0E7A5A,#04382E);
+  border:1.5px solid #C9A227;color:#E3C565;display:flex;align-items:center;justify-content:center}
+.rd2-mixrow .ic svg{width:16px;height:16px}
+.rd2-mixrow .ic.alt{background:#FFF9EA;color:#0A5C46}
+.rd2-mixrow .ic.red{background:#D63A2F;color:#FFF3D9}
+.rd2-mixrow .ic.gold{background:#C9A227;color:#04382E}
+.rd2-mixrow .pill{flex:none;font-size:8.5px;font-weight:800;color:#0E7A3E;
+  background:#DDF2E3;border-radius:99px;padding:2px 5px;line-height:1.2;white-space:nowrap}
+.rd2-mixrow .pill.red{color:#D63A2F;background:#FDE3E0}
+.rd2-mixrow .val{font-size:14px;line-height:1.15;color:#04382E;margin-top:3px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd2-mixrow .val small{font-size:8px;font-weight:800;color:#A98200}
+.rd2-mixrow .val.red{color:#D63A2F}
+.rd2-mixrow .nm{flex:none;font-size:10.5px;font-weight:800;color:#17352E;line-height:1.2;
+  white-space:normal;overflow:visible;text-overflow:clip}
+.rd2-mixrow .sb{font-size:9px;font-weight:600;color:#5F7064;line-height:1.2;
+  white-space:normal;overflow-wrap:anywhere}
+html[data-theme="dark"] .rd2-mixrow{background:linear-gradient(160deg,#FFFDF6,#FFF3D9);border-color:#C9A227}
+html[data-theme="dark"] .rd2-mixrow .nm{color:#17352E}
+html[data-theme="dark"] .rd2-mixrow .val{color:#04382E}
+html[data-theme="dark"] .rd2-mixrow .val.red{color:#D63A2F}
+@media(max-width:380px){
+  .rd2-mix{gap:5px}
+  .rd2-mixrow{padding:6px 5px 7px;border-radius:12px}
+  .rd2-mixrow .ic{width:26px;height:26px}
+  .rd2-mixrow .ic svg{width:14px;height:14px}
+  .rd2-mixrow .pill{font-size:7.5px;padding:2px 4px}
+  .rd2-mixrow .val{font-size:12px}
+  .rd2-mixrow .nm{font-size:9.5px}
+  .rd2-mixrow .sb{font-size:8.5px}
+}
 .rd2-closing{display:grid;gap:7px;margin-bottom:4px}
 .rd2-close-row{display:flex;align-items:center;gap:7px;background:#FDFBF4;
   border:1.5px solid #E7DCCF;border-radius:14px;box-shadow:var(--shadow);
@@ -28652,12 +28693,21 @@ function reportsHtml(){
           ? 'Peak '+esc(trend.peak.peakLabel)+' \u00b7 '+esc(money(trend.peak.total))+
             ''
           : 'No sales in this period')+'</div>' +
-      '<div class="rd2-mix">'+mixRows.map(function(m){
+      '<div class="rd2-mix">'+mixBoxes.map(function(m){
+        var mixIcon={cash:'cash',coupon:'tag',credit:'wallet',expenses:'expense',
+          supplier:'supplier',collected:'wallet',sold:'receipt',customers:'staff'}[m.cls]||'cash';
+        var mixIcCls=(m.cls==='coupon'||m.cls==='collected'||m.cls==='customers')?' alt'
+          :(m.cls==='credit'||m.cls==='expenses')?' red'
+          :(m.cls==='supplier'||m.cls==='sold')?' gold':'';
+        var mixPill=m.sub.indexOf('% of sale')>-1?m.sub.replace(' of sale','')
+          :(m.cls==='supplier'?m.sub:(m.aed?'AED':''));
         return '<button type="button" class="rd2-mixrow" aria-label="'+esc(m.aria)+'" ' +
           'onclick="selectReport(\''+m.type+'\')">' +
-          '<span class="dot '+m.dot+'" aria-hidden="true"></span>' +
+          '<span class="top"><span class="ic'+mixIcCls+'" aria-hidden="true">'+icon(mixIcon)+'</span>' +
+          (mixPill?'<span class="pill'+(m.red?' red':'')+'">'+esc(mixPill)+'</span>':'')+'</span>' +
+          '<span class="val'+(m.red?' red':'')+'">'+(m.aed?'<small>AED </small>':'')+esc(m.value)+'</span>' +
           '<span class="nm">'+esc(m.label)+'</span>' +
-          '<span class="val'+(m.red?' red':'')+'">'+esc(m.val)+'</span></button>';
+          '<span class="sb">'+esc(m.sub)+'</span></button>';
       }).join('')+'</div>' +
     '</div>' +
     '<div class="rd2-closing">' +
@@ -31339,7 +31389,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-dailyroute'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-mixcards'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
