@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="29dec-datepicker" />
+<meta name="app-version" content="29dec-dailyroute" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11129,6 +11129,25 @@ html[data-theme="dark"] .ldel-last{color:#F6D98B}
 .da-wa{background:#E7F8EC;color:#128A43;border:1px solid #A9DFBB}
 .db-deliveryalert{width:100%;text-align:left}
 @media(max-width:370px){.da-actions{gap:4px}.da-call,.da-wa{padding:4px 6px;font-size:10.5px}}
+/* 29dec-daily-route: Delivered Orders bill6 card design hi */
+.droute-add{width:100%;border:1.5px solid var(--gold);border-radius:14px;padding:12px;background:linear-gradient(135deg,#0B6B5E,#043D2B);color:#fff;font-size:15.5px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(4,61,43,.18);margin:0 0 10px}
+.droute-num{flex:none;width:34px;height:34px;border-radius:50%;background:#064E38;border:2px solid var(--gold);color:#F6D98B;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800}
+.droute-main{display:flex;gap:10px;align-items:flex-start;padding:10px 12px 9px}
+.droute-actions{display:flex;gap:5px;flex-wrap:wrap;padding:8px 10px;background:var(--card)}
+.droute-btn{flex:1 1 auto;min-height:34px;border-radius:10px;border:1.5px solid var(--gold-light);background:#FFFDF7;color:#064E38;font-size:12px;font-weight:800;padding:5px 7px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+.droute-btn.sell{background:#064E38;border-color:var(--gold);color:#fff}
+.droute-btn.done{background:#1E9E4A;border-color:#157A38;color:#fff}
+.droute-btn.undo{background:#FFF3D6;color:#8A5A00}
+.droute-btn.remove{background:#FDECEA;border-color:#F2B8B2;color:#C0392B}
+.droute-btn:disabled{opacity:.38;cursor:default}
+html[data-theme="dark"] .droute-actions{background:#0E2A26}
+html[data-theme="dark"] .droute-btn{background:#14382B;color:#EFF7EE}
+html[data-theme="dark"] .droute-btn.sell{background:#064E38;color:#fff}
+html[data-theme="dark"] .droute-btn.done{background:#1E9E4A;color:#fff}
+.droute-pick{display:flex;gap:10px;align-items:center;background:linear-gradient(180deg,#FFFDF7,#FBF3DF);border:1.5px solid var(--gold-light);border-radius:14px;padding:9px 12px;margin:0 0 8px;cursor:pointer}
+.droute-pick input{width:22px;height:22px;flex:none;accent-color:#0B6B5E}
+.droute-pick.added{opacity:.55}
+html[data-theme="dark"] .droute-pick{background:linear-gradient(180deg,#14382B,#0E2C21)}
 /* 21dec51-damaged: Damaged Bottles damaged-design.png wave jewel */
 .dmg-add{width:100%;border:1.5px solid var(--gold);border-radius:16px;padding:13px;background:linear-gradient(135deg,#F6C453,#E8A81C);color:#043D2B;font-size:16px;font-weight:800;cursor:pointer;box-shadow:0 6px 16px rgba(4,61,43,.18);margin:0 0 12px}
 .dmg-loss{font-size:15px;font-weight:800;color:#C0392B;white-space:nowrap}
@@ -11879,7 +11898,7 @@ function defaultState(){
     customers:[], sales:[], couponSales:[], collections:[], bottleTx:[], dispensers:[],
     stockMoves:[], stock:{full:0, empty:0, damaged:0}, cashMoves:[], trips:[], skips:[],
     orders:[], products:[], staff:[], routes:[], vehicleRecords:[], suppliers:[], purchases:[], supplierPayments:[],
-    expenses:[], serviceRequests:[], dispenserServices:[], auditLog:[], reconciliations:[],
+    expenses:[], serviceRequests:[], dispenserServices:[], auditLog:[], reconciliations:[], dailyRoutes:[], /* 29dec-daily-route */
     stockLoads:[], partnerTaken:[], deposits:[], charges:[], invoices:[], smallPurchases:[], smallSales:[], damagedBottles:[], /* 21dec51-damaged */
     counters:{customer:0, invoice:0, order:0, doc:0}
   };
@@ -11913,7 +11932,7 @@ var _saveQueued=false,_saveDirty=false; var _dataGen=0; /* 28dec-perf3 alerts ca
    ke record jaan-boojh kar delete hua tha, warna merge use wapas la
    sakta hai. Har save par pichle ids se diff karke deleted ids
    settings.deletedRecordIds me likh dete hain (data ke sath sync). */
-var MERGE_KEYS=['customers','sales','couponSales','collections','bottleTx','dispensers','stockMoves','cashMoves','trips','skips','orders','products','staff','routes','vehicleRecords','suppliers','purchases','expenses','serviceRequests','dispenserServices','auditLog','reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments','damagedBottles'];
+var MERGE_KEYS=['customers','sales','couponSales','collections','bottleTx','dispensers','stockMoves','cashMoves','trips','skips','orders','products','staff','routes','vehicleRecords','suppliers','purchases','expenses','serviceRequests','dispenserServices','auditLog','reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments','damagedBottles','dailyRoutes']; /* 29dec-daily-route: route sync merge */
 function collectRecordIds(st){ var out={}; MERGE_KEYS.forEach(function(k){ out[k]={}; (st[k]||[]).forEach(function(r){ if(r&&r.id) out[k][r.id]=1; }); }); return out; }
 var _idBaseline=collectRecordIds(S);
 function resetIdBaseline(){ _idBaseline=collectRecordIds(S); }
@@ -13400,6 +13419,7 @@ function render(){
   else if(view==='inactive') body = inactiveHtml(); /* 21dec50-inactive */
   else if(view==='lastDelivery') body = lastDeliveryHtml(); /* 27dec-last-delivery */
   else if(view==='deliveryAlert') body = deliveryAlertHtml(); /* 28dec-delivery-alert */
+  else if(view==='dailyRoute') body = dailyRouteHtml(); /* 29dec-daily-route */
   else if(view==='bottleCheck') body = bottleCheckHtml(); /* 28dec-bottle-check */
   else if(view==='damaged') body = damagedHtml(); /* 21dec51-damaged */
   else if(view==='delivery') body = deliveryHtml();
@@ -13464,7 +13484,7 @@ function render(){
   }
 }
 function navBtn(v,label,ic){
-  var active = (view===v) || (v==='home' && ['customers','customersList','customerHistory','inactive','lastDelivery','deliveryAlert','bottleCheck','damaged','delivery','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','areaProfit','rateCard','service','products','accounts','vehicleBottles'].indexOf(view)>=0);
+  var active = (view===v) || (v==='home' && ['customers','customersList','customerHistory','inactive','lastDelivery','deliveryAlert','dailyRoute','bottleCheck','damaged','delivery','reminder','collections','credit','advance','smallBottles','coupons','bottlesOut','dispensersOut','cash','settings','pending','orders','alerts','setup','export','audit','staff','beats','suppliers','expenses','petrol','areaSale','areaProfit','rateCard','service','products','accounts','vehicleBottles'].indexOf(view)>=0);
   return '<button class="'+(active?'active':'')+'" onclick="go(\''+v+'\')">'+icon(ic)+'<span>'+label+'</span></button>';
 }
 /* 20dec9-back-vehicle: proper Back har screen/sheet par.
@@ -13630,6 +13650,7 @@ function topPdfForView(){
     inactive:["inactivePdf('download')",'Inactive Customers PDF'], /* 21dec50-inactive */
     lastDelivery:["lastDeliveryPdf('download')",'Last Delivery PDF'], /* 27dec-last-delivery */
     deliveryAlert:["deliveryAlertPdf('download')",'Delivery Alert PDF'], /* 28dec-delivery-alert */
+    dailyRoute:["dailyRoutePdf('download')",'Daily Route PDF'], /* 29dec-daily-route */
     bottleCheck:["bottleCheckPdf('download')",'Bottle Check PDF'], /* 28dec-bottle-check */
     damaged:["damagedPdf('download')",'Damaged Bottles PDF'], /* 21dec51-damaged */
     delivery:["deliveryPdf('download')",'Delivery PDF'],
@@ -13713,7 +13734,7 @@ function customerAdvanceEntriesPdf(customerId,mode){
 function flowBarHtml(){
   /* Back + search in ONE row, no hint block: content starts right away,
      less scrolling on every screen. */
-  var ownSearch=['customers','customersList','customerHistory','inactive','lastDelivery','deliveryAlert','bottleCheck','damaged','delivery','reminder','orders','audit','areaSale','rateCard','vehicleBottles'].indexOf(view)>=0;
+  var ownSearch=['customers','customersList','customerHistory','inactive','lastDelivery','deliveryAlert','dailyRoute','bottleCheck','damaged','delivery','reminder','orders','audit','areaSale','rateCard','vehicleBottles'].indexOf(view)>=0;
   var topPdf=topPdfForView();
   return '<div class="flow-bar">' +
     '<button type="button" class="btn ghost" onclick="goBack()">\u2190 Back</button>' +
@@ -15100,6 +15121,7 @@ function menuGlyph(label,forceSvg){ if(!forceSvg&&MENU_ICON_IMG[label]) return '
   'Customers List':'<rect x="12" y="6" width="24" height="36" rx="3.5" fill="#fff"/><rect x="12" y="6" width="24" height="8" rx="3.5" fill="#DCEEE6"/><path d="M17 21h14M17 27h14M17 33h9" stroke="#0A5C3F" stroke-width="2.8" stroke-linecap="round"/>',
   'Last Delivery':mgPerson(18,27,1.0,'#0E7C86')+'<circle cx="36" cy="15" r="9" fill="#fff" stroke="#C9A227" stroke-width="2.4"/><path d="M36 10v5l3.5 2.5" fill="none" stroke="#0E7C86" stroke-width="2.4" stroke-linecap="round"/>', /* 27dec-last-delivery */
   'Delivery Alert':mgPerson(18,27,1.0,'#C0392B')+'<circle cx="36" cy="15" r="10" fill="#C0392B" stroke="#fff" stroke-width="2.4"/><path d="M36 9v7" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="36" cy="20" r="1.8" fill="#fff"/>', /* 28dec-delivery-alert */
+  'Daily Route':'<path d="M12 40c10-2 4-12 12-15s6-8 11-12" fill="none" stroke="#FFD34D" stroke-width="4" stroke-linecap="round" stroke-dasharray="0.1 7"/><circle cx="11" cy="41" r="4.6" fill="#F6D98B"/><path d="M36 22s-8-7-8-12.5a8 8 0 0 1 16 0C44 15 36 22 36 22z" fill="#E5483F" transform="translate(-1 -3)"/><circle cx="35" cy="6.5" r="3" fill="#fff"/>', /* 29dec-daily-route */
   'Customer History':mgPerson(16,27,1.0,'#0A5C46')+'<circle cx="35" cy="34" r="9.5" fill="#fff" stroke="#C9A227" stroke-width="2.4"/><path d="M35 29v5l3.5 2.5" fill="none" stroke="#0A5C46" stroke-width="2.4" stroke-linecap="round"/>',
   'Cash Statement':'<rect x="5" y="14" width="38" height="21" rx="3.5" fill="#2FA84F" stroke="#D9F2DF" stroke-width="1.6"/><rect x="9" y="18" width="30" height="13" rx="2" fill="none" stroke="#D9F2DF" stroke-width="1.6"/><circle cx="24" cy="24.5" r="5" fill="#F6D98B"/><text x="24" y="28.5" font-size="9" font-weight="800" text-anchor="middle" fill="#7A5A06">$</text>',
   'Profit Report':'<rect x="8" y="8" width="32" height="32" rx="4" fill="#fff"/><path d="M13 33 21 24l5 4 9-11" fill="none" stroke="#F08A24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 17h7v7" fill="none" stroke="#E5483F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>',
@@ -15140,7 +15162,7 @@ function menuGlyph(label,forceSvg){ if(!forceSvg&&MENU_ICON_IMG[label]) return '
   return '<svg xmlns="http://www.w3.org/2000/svg" width="38" height="38" viewBox="0 0 48 48" aria-hidden="true" focusable="false">'+(G[label]||G['Reports'])+'</svg>';
 }
 var MENU3D_TILE={
-  'Daily Closing':'g-emerald','Monthly Sale Account':'g-teal','All Customers':'g-gold','Customers List':'g-emerald','Customer History':'g-emerald','Last Delivery':'g-teal','Delivery Alert':'g-red','Inactive Customers':'g-red',
+  'Daily Closing':'g-emerald','Monthly Sale Account':'g-teal','All Customers':'g-gold','Customers List':'g-emerald','Customer History':'g-emerald','Last Delivery':'g-teal','Delivery Alert':'g-red','Daily Route':'g-teal','Inactive Customers':'g-red',
   'Cash Statement':'g-emerald','Profit Report':'g-teal','Partner Profit':'g-gold','Area Sale Report':'g-blue','Area Profit':'g-teal','Customer Rate Card':'g-gold',
   'Credit List':'g-red','Customer Monthly Bill':'g-emerald','Advance List':'g-teal','Money Taken & Cash':'g-gold',
   'Coupons':'g-gold','Daily Expenses':'g-red','Company Payable':'g-orange','Give Bottles':'g-blue',
@@ -15155,7 +15177,7 @@ var MENU3D_TILE={
 function showMenu(){
   var u=currentUser(), admin=!isSalesman();
   var alerts=computeAlerts().length;
-  var SHORT={'Daily Closing':'Daily report','Monthly Sale Account':'Month account','All Customers':'Manage list','Customers List':'Phone & credit','Customer History':'Sale, credit, coupon','Last Delivery':'Last delivery date','Delivery Alert':'No water for 5+ days','Inactive Customers':'No order 7+ days','Cash Statement':'Daily report','Profit Report':'Sales & summary','Partner Profit':'50 / 50 share','Area Sale Report':'Sajja / Sharjah','Area Profit':'Per bottle','Customer Rate Card':'Rate per customer','Credit List':'To collect','Customer Monthly Bill':'PDF / WhatsApp','Advance List':'Advance held','Money Taken & Cash':'Credit & dues','Coupons':'Offers & sales','Daily Expenses':'Today expense','Company Payable':'To pay company','Give Bottles':'Issue bottles','Bottle Return':'Take back','Bottles with Customers':'Bottles out','Bottle Check':'Current vs correct','Give Dispenser':'Issue dispenser','Dispenser Return':'Take back','Dispensers with Customers':'Dispensers out','Damaged Bottles':'Damage & loss','Complaints & Service':'Open requests','Dispenser Service':'Cleaning & repair','Small Bottles':'Stock & profit','Products & Prices':'All products','Salesmen':'Team & routes','Areas & Vehicles':'Areas & vehicles','Suppliers & Refill Bills':'Refill bills','First Setup':'Business setup','Save / Restore Copy':'Backup copy','History':'Changes log','Reports':'Sales & summary','Settings':'App preferences','Install App':'Home Screen','Logout':'Sign out'};
+  var SHORT={'Daily Closing':'Daily report','Monthly Sale Account':'Month account','All Customers':'Manage list','Customers List':'Phone & credit','Customer History':'Sale, credit, coupon','Last Delivery':'Last delivery date','Delivery Alert':'No water for 5+ days','Daily Route':'Route order by day','Inactive Customers':'No order 7+ days','Cash Statement':'Daily report','Profit Report':'Sales & summary','Partner Profit':'50 / 50 share','Area Sale Report':'Sajja / Sharjah','Area Profit':'Per bottle','Customer Rate Card':'Rate per customer','Credit List':'To collect','Customer Monthly Bill':'PDF / WhatsApp','Advance List':'Advance held','Money Taken & Cash':'Credit & dues','Coupons':'Offers & sales','Daily Expenses':'Today expense','Company Payable':'To pay company','Give Bottles':'Issue bottles','Bottle Return':'Take back','Bottles with Customers':'Bottles out','Bottle Check':'Current vs correct','Give Dispenser':'Issue dispenser','Dispenser Return':'Take back','Dispensers with Customers':'Dispensers out','Damaged Bottles':'Damage & loss','Complaints & Service':'Open requests','Dispenser Service':'Cleaning & repair','Small Bottles':'Stock & profit','Products & Prices':'All products','Salesmen':'Team & routes','Areas & Vehicles':'Areas & vehicles','Suppliers & Refill Bills':'Refill bills','First Setup':'Business setup','Save / Restore Copy':'Backup copy','History':'Changes log','Reports':'Sales & summary','Settings':'App preferences','Install App':'Home Screen','Logout':'Sign out'};
   function item(group,iconName,cls,label,sub,action,badge,adminOnly){
     if(adminOnly&&!admin) return '';
     var b=String(badge==null?'':badge);
@@ -15172,6 +15194,7 @@ function showMenu(){
     item('Daily work','history','green','Customer History','Full history \u00b7 sale, credit, coupon, bottle',"custHist.customerId='';custHist.filter='all';custHist.date='';sheetPeriods.custHist.preset='all';go('customerHistory')"), /* 27dec-customer-history */
     item('Daily work','history','teal','Last Delivery','Last delivery date \u00b7 days ago',"lastDel.q='';lastDel.date='';sheetPeriods.lastDel.preset='all';go('lastDelivery')"), /* 27dec-last-delivery */
     item('Daily work','history','red','Delivery Alert',deliveryAlertDayLabel(todayStr())+' \u00b7 '+deliveryAlertRows(todayStr()).length+' customers \u00b7 no water for 5+ days',"delAlert.q='';delAlert.date='';sheetPeriods.delAlert.preset='today';sheetPeriods.delAlert.date=todayStr();go('deliveryAlert')",deliveryAlertRows(todayStr()).length||''), /* 28dec-delivery-alert */
+    item('Daily work','history','teal','Daily Route',dailyRouteDayLabel(todayStr())+' \u00b7 '+dailyRouteRows(todayStr()).length+' customers',"droute.date=todayStr();go('dailyRoute')",dailyRouteRows(todayStr()).length||''), /* 29dec-daily-route */
     item('Daily work','customers','red','Inactive Customers',inactiveList(7).length+' customers \u00b7 no order 7+ days',"go('inactive')",inactiveList(7).length||''), /* 21dec50-inactive */
     item('Money','wallet','green','Cash Statement',money(dailyClosingStats().statementCashInHand)+' cash in hand \u00b7 '+dateRange().short,"go('cash')",'',true),
     item('Money','profit','green','Profit Report',money(profitReportStats().netProfit)+' net profit \u00b7 '+dateRange().short,'showProfitReport()','',true),
@@ -21922,6 +21945,214 @@ function deliveryAlertPdf(mode){
     [['Period',sheetPeriodRange('delAlert').label],['Date',fmtDate(asOf)],['Day',weekdayFull(asOf)],
      ['Area',area||'No Alert (Friday)'],['Alert','5+ Days / Never'],['Alert Customers',String(rows.length)],
      ['Search',delAlert.q||'All']]);
+}
+
+/* 29dec-daily-route: Daily Route - har weekday ka alag route
+   order, Delivered Orders (bill6) card design hi.
+   Sharjah Sun/Tue/Thu, Sajja Mon/Wed/Sat, Friday off.
+   Route S.dailyRoutes records me save hota hai (weekday wise,
+   customerIds order me) taake sync merge me bhi rahe.
+   Done usi date ke liye hai (done[date] = customerIds). */
+var droute={date:''};
+var droutePick={q:'',sel:{}};
+function drouteDate(){ return droute.date||todayStr(); }
+function setDrouteDate(d){ droute.date=d||todayStr(); render(); }
+function shiftDrouteDate(n){ setDrouteDate(addDays(drouteDate(),n)); }
+function dailyRouteArea(dateStr){ return deliveryAlertArea(dateStr||drouteDate()); }
+function dailyRouteDayLabel(dateStr){
+  var d=dateStr||drouteDate(), area=dailyRouteArea(d);
+  return weekdayFull(d)+(area?' · '+area:' · Friday Off');
+}
+function dailyRouteRecord(dateStr,create){
+  if(!Array.isArray(S.dailyRoutes)) S.dailyRoutes=[];
+  var code=weekdayCode(dateStr||drouteDate());
+  var rec=S.dailyRoutes.find(function(r){ return r&&r.weekday===code; });
+  if(!rec&&create){
+    rec={id:'daily-route-'+code.toLowerCase(),weekday:code,customerIds:[],done:{},date:todayStr()};
+    S.dailyRoutes.push(rec);
+  }
+  if(rec){
+    if(!Array.isArray(rec.customerIds)) rec.customerIds=[];
+    if(!rec.done||typeof rec.done!=='object'||Array.isArray(rec.done)) rec.done={};
+  }
+  return rec||null;
+}
+function drouteSave(rec){
+  if(!rec) return;
+  /* purane Done saaf rakho (60 din se purane) - data halka rahe */
+  var cutoff=addDays(todayStr(),-60);
+  Object.keys(rec.done||{}).forEach(function(d){ if(d<cutoff) delete rec.done[d]; });
+  rec.date=todayStr(); /* sync merge recent record samjhe */
+  rec.updatedAt=new Date().toISOString();
+  save();
+}
+function dailyRouteRows(dateStr){
+  var d=dateStr||drouteDate();
+  if(!dailyRouteArea(d)) return []; /* Friday off */
+  var rec=dailyRouteRecord(d,false);
+  if(!rec) return [];
+  var seen={}, rows=[], vis={};
+  visibleCustomers().forEach(function(c){ vis[c.id]=1; });
+  rec.customerIds.forEach(function(id){
+    if(seen[id]||!vis[id]) return; seen[id]=1;
+    var c=custById(id);
+    if(c&&!c.deleted&&c.active!==false) rows.push(c);
+  });
+  return rows;
+}
+function drouteIsDone(dateStr,customerId){
+  var rec=dailyRouteRecord(dateStr,false);
+  return !!(rec&&Array.isArray(rec.done[dateStr])&&rec.done[dateStr].indexOf(customerId)>=0);
+}
+function drouteDeliveredOn(dateStr,customerId){
+  return (S.sales||[]).some(function(x){ return x.customerId===customerId&&x.date===dateStr; });
+}
+function drouteToggleDone(customerId){
+  var d=drouteDate(), rec=dailyRouteRecord(d,true);
+  if(!Array.isArray(rec.done[d])) rec.done[d]=[];
+  var i=rec.done[d].indexOf(customerId);
+  if(i>=0) rec.done[d].splice(i,1); else rec.done[d].push(customerId);
+  drouteSave(rec); render();
+}
+function drouteMove(customerId,dir){
+  var rec=dailyRouteRecord(drouteDate(),false); if(!rec) return;
+  var ids=rec.customerIds, i=ids.indexOf(customerId), j=i+dir;
+  if(i<0||j<0||j>=ids.length) return;
+  var t=ids[i]; ids[i]=ids[j]; ids[j]=t;
+  drouteSave(rec); render();
+}
+function drouteRemove(customerId){
+  var rec=dailyRouteRecord(drouteDate(),false); if(!rec) return;
+  var c=custById(customerId);
+  rec.customerIds=rec.customerIds.filter(function(id){ return id!==customerId; });
+  drouteSave(rec); render();
+  toast((c?c.name:'Customer')+' removed from '+weekdayFull(drouteDate())+' route');
+}
+function drouteOpenPicker(){
+  var d=drouteDate(), area=dailyRouteArea(d);
+  if(!area){ toast('Friday off — no route'); return; }
+  droutePick={q:'',sel:{}};
+  var inRoute={};
+  dailyRouteRows(d).forEach(function(c){ inRoute[c.id]=1; });
+  var list=visibleCustomers().filter(function(c){ return !c.deleted; }).slice().sort(function(a,b){
+    var aa=String(a.area||'').toLowerCase().indexOf(area.toLowerCase())>=0?0:1;
+    var bb=String(b.area||'').toLowerCase().indexOf(area.toLowerCase())>=0?0:1;
+    if(aa!==bb) return aa-bb;
+    return String(a.name||'').localeCompare(String(b.name||''));
+  });
+  var rows=list.map(function(c){
+    var added=!!inRoute[c.id];
+    return '<label class="droute-pick'+(added?' added':'')+'" data-search="'+esc((c.name+' '+(c.area||'')+' '+(c.phone||'')+' '+(c.whatsapp||'')).toLowerCase())+'">' +
+      '<input type="checkbox" '+(added?'disabled':'')+' onchange="droutePickToggle(\''+c.id+'\',this.checked)" aria-label="Add '+esc(c.name)+' to route" />' +
+      '<span style="flex:1;min-width:0"><span class="inc-name" style="display:block">'+esc(c.name)+'</span>' +
+      '<span class="inc-meta" style="display:block">'+esc(c.area||'No area')+' · Bottles '+(c.bottlesHeld||0)+
+      (dueOf(c)>0?' · Credit '+money(dueOf(c)):'')+'</span></span>' +
+      (added?'<span class="inc-pill">Added</span>':'') + '</label>';
+  }).join('');
+  openSheet('<h2>Add Customer</h2>' +
+    '<div class="sub">'+esc(dailyRouteDayLabel(d))+' · '+esc(fmtDate(d))+' route</div>' +
+    '<div class="cl2-search ldel-search">'+icon('search') +
+    '<input type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." oninput="droutePickFilter(this.value)" /></div>' +
+    (list.length?rows:'<div class="empty"><div class="big">No customer found</div></div>') +
+    '<div class="actions" style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:11px">' +
+    '<button type="button" class="btn magenta" id="droute-add-btn" onclick="drouteAddPicked()">Add to Route</button>' +
+    '<button type="button" class="btn ghost" onclick="closeSheet()">Close</button></div>');
+}
+function droutePickFilter(q){
+  droutePick.q=String(q||'').trim().toLowerCase();
+  var words=droutePick.q.split(/\s+/).filter(Boolean);
+  document.querySelectorAll('.droute-pick').forEach(function(el){
+    var hay=el.getAttribute('data-search')||'';
+    var show=words.every(function(w){ return hay.indexOf(w)>=0; });
+    el.style.display=show?'':'none';
+  });
+}
+function droutePickToggle(id,on){
+  if(on) droutePick.sel[id]=1; else delete droutePick.sel[id];
+  var n=Object.keys(droutePick.sel).length;
+  var btn=document.getElementById('droute-add-btn');
+  if(btn) btn.textContent=n?('Add '+n+' Customer'+(n===1?'':'s')+' to Route'):'Add to Route';
+}
+function drouteAddPicked(){
+  var ids=Object.keys(droutePick.sel);
+  if(!ids.length){ toast('Select a customer first'); return; }
+  var rec=dailyRouteRecord(drouteDate(),true);
+  var added=0;
+  ids.forEach(function(id){
+    if(rec.customerIds.indexOf(id)<0){ rec.customerIds.push(id); added++; }
+  });
+  drouteSave(rec);
+  closeSheet(); render();
+  toast(added+' customer'+(added===1?'':'s')+' added to '+weekdayFull(drouteDate())+' route');
+}
+function dailyRouteHtml(){
+  var d=drouteDate(), area=dailyRouteArea(d), rows=dailyRouteRows(d);
+  var doneCount=rows.filter(function(c){ return drouteIsDone(d,c.id); }).length;
+  var rowsHtml=rows.map(function(c,i){
+    var phone=custWhatsApp(c), mapUrl=custLocationUrl(c);
+    var done=drouteIsDone(d,c.id), delivered=drouteDeliveredOn(d,c.id);
+    var credit=dueOf(c), advance=(typeof advanceOf==='function')?advanceOf(c):0;
+    var moneyLine=credit>0?('Credit '+money(credit)):(advance>0?('Advance '+money(advance)):'No credit');
+    return '<div class="bill6"><div class="droute-main">' +
+      '<span class="droute-num" aria-hidden="true">'+(i+1)+'</span>' +
+      '<div style="flex:1;min-width:0">' +
+      '<div class="t" style="font-weight:800;font-size:15px;line-height:1.25;overflow-wrap:anywhere">'+esc(c.name)+'</div>' +
+      '<div class="m" style="font-size:12px;font-weight:600;margin-top:2px;line-height:1.45">'+esc(c.area||'No area')+' · Bottles '+(c.bottlesHeld||0)+' · '+esc(moneyLine)+
+      (delivered?' · Delivered':'')+'</div></div>' +
+      '<div class="bill6-amt"><div class="k">BOTTLES</div><div class="v">'+(c.bottlesHeld||0)+'</div></div></div>' +
+      '<div class="bill6-band '+(done?'paid':'part')+'"><span class="st">'+(done?'DONE':'PENDING')+'</span>' +
+      '<button type="button" class="bill6-edit" onclick="customerDetail(\''+c.id+'\')" aria-label="Open '+esc(c.name)+'">Open</button></div>' +
+      '<div class="droute-actions">' +
+      (phone?'<a class="droute-btn" href="tel:'+esc(String(phone).replace(/[^+0-9]/g,''))+'" aria-label="Call '+esc(c.name)+'">Call</a>':'') +
+      (mapUrl?'<a class="droute-btn" target="_blank" rel="noopener" href="'+esc(mapUrl)+'" aria-label="Map '+esc(c.name)+'">Map</a>':'') +
+      '<button type="button" class="droute-btn sell" onclick="saleForm(\''+c.id+'\')">Sell</button>' +
+      '<button type="button" class="droute-btn '+(done?'undo':'done')+'" onclick="drouteToggleDone(\''+c.id+'\')">'+(done?'Undo Done':'Done')+'</button>' +
+      '<button type="button" class="droute-btn" '+(i===0?'disabled':'')+' onclick="drouteMove(\''+c.id+'\',-1)" aria-label="Move '+esc(c.name)+' up">↑ Up</button>' +
+      '<button type="button" class="droute-btn" '+(i===rows.length-1?'disabled':'')+' onclick="drouteMove(\''+c.id+'\',1)" aria-label="Move '+esc(c.name)+' down">↓ Down</button>' +
+      '<button type="button" class="droute-btn remove" onclick="drouteRemove(\''+c.id+'\')" aria-label="Remove '+esc(c.name)+' from route">Remove</button>' +
+      '</div></div>';
+  }).join('');
+  return '<div class="inc-wrap">' +
+    '<div class="inc-hero"><div class="inc-kick">DAILY WORK · DAILY ROUTE</div>' +
+    '<div class="inc-title">Daily Route</div>' +
+    '<div class="inc-sub">'+esc(dailyRouteDayLabel(d))+' · '+esc(fmtDate(d))+'</div>' +
+    '<div class="inc-sub">Sharjah Sun Tue Thu · Sajja Mon Wed Sat · Friday off</div>' +
+    '<div class="inc-circles">' +
+      '<span class="inc-circ"><b>'+rows.length+'</b><small>CUSTOMERS</small></span>' +
+      '<span class="inc-circ"><b>'+doneCount+'</b><small>DONE</small></span>' +
+      '<span class="inc-circ amber"><b>'+(rows.length-doneCount)+'</b><small>PENDING</small></span>' +
+    '</div></div>' +
+    vbDateHtml(d,'setDrouteDate(this.value)','shiftDrouteDate(-1)','shiftDrouteDate(1)',{noMax:true}) +
+    '<div style="height:9px"></div>' +
+    (area
+      ? '<button type="button" class="droute-add" onclick="drouteOpenPicker()">+ Add Customer</button>' +
+        '<div class="inc-head">Daily Route · '+esc(dailyRouteDayLabel(d))+' · '+rows.length+' customers</div>' +
+        (rows.length?rowsHtml
+          :'<div class="empty"><div class="big">No customer in route</div>' +
+           '<div class="small muted" style="margin-top:6px">Tap Add Customer and select '+esc(area)+' customers in route order.</div></div>')
+      : '<div class="empty"><div class="big">Friday off</div>' +
+        '<div class="small muted" style="margin-top:6px">There is no daily route on Friday.</div></div>') +
+    '<div class="actions" style="display:grid;grid-template-columns:1fr;gap:8px;margin-top:11px">' +
+    '<button type="button" class="btn magenta" onclick="dailyRoutePdf(\'download\')">PDF</button></div>' +
+    '</div>';
+}
+function dailyRoutePdf(mode){
+  var d=drouteDate(), area=dailyRouteArea(d), rows=dailyRouteRows(d);
+  var doneCount=rows.filter(function(c){ return drouteIsDone(d,c.id); }).length;
+  var pdfRows=rows.map(function(c,i){
+    return [String(i+1),c.name,c.area||'',String(c.bottlesHeld||0),
+      dueOf(c)>0?money(dueOf(c)):'-',c.phone||c.whatsapp||'',
+      drouteIsDone(d,c.id)?'Done':'Pending'];
+  });
+  genericPdf('Daily Route - '+dailyRouteDayLabel(d)+' - '+fmtDate(d),
+    ['No','Customer','Area','Bottles','Credit','Phone','Status'],
+    [0.5,2,1.1,0.8,1,1.3,0.9],['right','left','left','right','right','left','left'],pdfRows,
+    [['Customers',String(rows.length)],['Done',String(doneCount)],
+     ['Pending',String(rows.length-doneCount)]],
+    'NahrAlFirdous-DailyRoute-'+d+'.pdf',mode,
+    [['Date',fmtDate(d)],['Day',weekdayFull(d)],['Area',area||'Friday Off'],
+     ['Customers',String(rows.length)],['Done',String(doneCount)],
+     ['Pending',String(rows.length-doneCount)]]);
 }
 
 /* 28dec-bottle-check + 28dec-bottlefix + 28dec-bottleedit:
@@ -31108,7 +31339,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-datepicker'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-dailyroute'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -31313,7 +31544,7 @@ function normalizeState(st){
   if(!st.stock||typeof st.stock!=='object'||Array.isArray(st.stock)) st.stock=base.stock;
   ['customers','sales','couponSales','collections','bottleTx','dispensers','stockMoves','cashMoves','trips','skips',
    'orders','products','staff','routes','vehicleRecords','suppliers','purchases','expenses','serviceRequests',
-   'dispenserServices','auditLog','reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments','damagedBottles'].forEach(function(a){
+   'dispenserServices','auditLog','reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments','damagedBottles','dailyRoutes'].forEach(function(a){
     if(!Array.isArray(st[a])) st[a]=[];
   });
   /* Credit refill bill jiska paid blank chhoda gaya tha purane form me
