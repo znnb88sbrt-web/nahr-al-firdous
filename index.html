@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="29dec-sellcenter" />
+<meta name="app-version" content="29dec-sellold2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -8729,34 +8729,6 @@ html[data-theme="dark"] .qce-modes button.coupon{background:#0B5C40}
 html[data-theme="dark"] .qce-modes button.credit{background:#A51F1F;color:#fff}
 html[data-theme="dark"] .qce-modes button.foc{background:#8A5A10;color:#fff}
 html[data-theme="dark"] .qce-modes button small,html[data-theme="dark"] .qce-modes button.credit small{color:#fff}
-
-/* 29dec-sellcenter: picked preview — small centered Step 1 cards */
-.qce-step1c{margin-top:9px;background:linear-gradient(180deg,#FFFDF6,#FFF6DE);border:1px solid var(--gold-light);border-radius:16px;padding:8px 10px 7px;box-shadow:0 2px 8px rgba(4,61,43,.08);text-align:center}
-.qce-step1c .s1-head{display:flex;align-items:center;justify-content:center;gap:6px}
-.qce-step1c .s1-badge{flex:none;width:19px;height:19px;border-radius:50%;background:#043D2B;color:#F3D98B;font-size:11px;font-weight:900;line-height:19px;text-align:center}
-.qce-step1c .s1-step{font-size:10px;font-weight:900;letter-spacing:.09em;text-transform:uppercase;color:#9A7B1E}
-.qce-step1c .s1-title{font-size:16px;font-weight:900;color:#043D2B;line-height:1.1}
-.qce-step1c .qce-chips{width:88%;margin:7px auto 0;gap:5px}
-.qce-step1c .qce-chips button{min-height:34px;font-size:16px;border-radius:10px;border:1px solid #E3D6A8;background:#FFFDF8;color:#043D2B;padding:2px 0}
-.qce-step1c .qce-chips button.active{background:linear-gradient(135deg,#F0D27A,#D9B84A);border-color:#C9A227;color:#fff;box-shadow:0 2px 6px rgba(201,162,39,.35)}
-.qce-step1c .qce-custom{margin-top:6px;border:none;background:transparent;border-radius:0;padding:0}
-.qce-step1c .qce-custom .grid{width:98%;margin:0 auto;gap:5px}
-.qce-step1c .qce-custom label{background:#FFFDF8;border:1px solid #EDE0B4;border-radius:11px;padding:4px 1px 5px;font-size:9.5px;line-height:1.15;color:var(--muted);white-space:nowrap;overflow:hidden}
-.qce-step1c .qce-custom label.amt-card{background:linear-gradient(180deg,#FBEFC4,#F3D98B);border-color:#D9B84A}
-.qce-step1c .s1-ic{display:flex;align-items:center;justify-content:center;width:18px;height:18px;margin:0 auto 2px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#0E7A55,#043D2B);font-size:9px;line-height:1}
-.qce-step1c .qce-custom input{margin-top:1px;border:none;background:transparent;border-radius:0;min-height:23px;font-size:15px;color:#043D2B;padding:0}
-.qce-step1c .qce-custom input.amt{background:transparent;border:none;color:#043D2B}
-.qce-step1c .qce-auto{margin-top:5px;font-size:10.5px}
-html[data-theme="dark"] .qce-step1c{background:#12312A;border-color:#6B5322}
-html[data-theme="dark"] .qce-step1c .s1-title{color:#F3D98B}
-html[data-theme="dark"] .qce-step1c .qce-chips button{background:#16332C;border-color:var(--line);color:var(--ink)}
-html[data-theme="dark"] .qce-step1c .qce-chips button.active{background:linear-gradient(135deg,#F0D27A,#D9B84A);border-color:#C9A227;color:#043D2B}
-html[data-theme="dark"] .qce-step1c .qce-custom{background:transparent}
-html[data-theme="dark"] .qce-step1c .qce-custom label{background:#16332C;border-color:var(--line)}
-html[data-theme="dark"] .qce-step1c .qce-custom label.amt-card{background:linear-gradient(180deg,#FBEFC4,#F3D98B)}
-html[data-theme="dark"] .qce-step1c .qce-custom input{background:transparent;color:#F3D98B}
-html[data-theme="dark"] .qce-step1c .qce-custom input.amt{background:transparent;color:#043D2B}
-@media(max-width:370px){.qce-step1c{padding:7px 7px 6px}.qce-step1c .qce-chips{width:94%}.qce-step1c .qce-custom label{font-size:8.8px}.qce-step1c .qce-custom input{font-size:14px}}
 /* Dashboard Sell Bottles: same design, ~40% smaller */
 .mdash-sell{padding:9px 10px;margin-bottom:8px;border-radius:15px}
 .mdash-sell-head{gap:7px}.mdash-sell-head .ic{width:28px;height:28px;border-radius:9px}
@@ -14027,7 +13999,7 @@ function enhanceEasyForms(root,inSheet){
           sel.dispatchEvent(new Event('change',{bubbles:true})); break; }
       }
     }
-    /* 29dec-sellold: Jawad ne chips hata diye — har form select
+    /* 29dec-sellold2: Jawad ne chips hata diye — har form select
        compact dropdown rahega (Select vehicle / Expense Category jaisa),
        Recent Customer name chips bhi nahi. Sirf search box bachta hai
        lambi list ke liye. */
@@ -14068,7 +14040,7 @@ function enhanceEasyForms(root,inSheet){
   Array.prototype.forEach.call(root.querySelectorAll('input[type="number"]'),function(inp){
     if(!inp.dataset.easyFocus){ inp.dataset.easyFocus='1';
       inp.addEventListener('focus',function(){ try{ inp.select(); }catch(e){} }); }
-    /* 29dec-sellold: quantity preset chips har jagah band —
+    /* 29dec-sellold2: quantity preset chips har jagah band —
        number type karo, form chota rahega. Sell Step 1 old
        design, uske qty choices alag hain, wo rehte hain. */
   });
@@ -19397,20 +19369,20 @@ function qcSellHtml(){
       '<div class="qce-card wide due"><span class="ic">\uD83D\uDC5B</span><span class="k">Balance</span><span class="v">'+money(dueAmt)+'</span></div>' +
       '<div class="qce-card wide adv"><span class="ic">\u23F0</span><span class="k">Advance</span><span class="v">'+money(advAmt)+'</span></div>' +
       '<div class="qce-card wide"><span class="ic">\uD83C\uDF9F\uFE0F</span><span class="k">Coupons Left</span><span class="v">'+(c.couponsRemaining||0)+'</span></div></div>' +
-    '<div class="qce-step1c"><div class="s1-head"><span class="s1-badge">1</span><span class="s1-step">Step 1</span><span class="s1-title">Bottles</span></div>' +
+    '<div class="qce-label">Step 1 \u00b7 Bottles</div>' +
     '<div class="qce-chips" role="group" aria-label="Quick bottle quantity">' +
       [1,2,3,5,10].map(function(n){
         return '<button type="button" data-qc-chip="'+n+'" class="'+(st.qty===n?'active':'')+'" aria-pressed="'+(st.qty===n?'true':'false')+
           '" aria-label="Set '+n+' bottles" onclick="qcSellSet('+n+')">'+n+'</button>';
       }).join('') + '</div>' +
-    '<div class="qce-custom">' +
+    '<div class="qce-custom"><div class="ct">\u270e Custom Entry \u2014 type your own</div>' +
       '<div class="grid">' +
-      '<label><span class="s1-ic">\uD83C\uDF7E</span>Bottles<input id="qc-custom-qty" data-easy-chips="1" class="no-step" type="number" inputmode="numeric" min="1" max="999" step="1" value="'+st.qty+'" onfocus="this.select()" oninput="qcCustom(\'qty\',this.value)" onchange="qcCustomDone()" /></label>' +
-      '<label><span class="s1-ic">\uD83C\uDFF7\uFE0F</span>Rate AED<input id="qc-custom-rate" data-easy-chips="1" class="no-step" type="number" inputmode="decimal" min="0" step="0.0001" value="'+(Math.round(st.rate*10000)/10000)+'" onfocus="this.select()" oninput="qcCustom(\'rate\',this.value)" onchange="qcCustomDone()" /></label>' +
-      '<label><span class="s1-ic">\u267B\uFE0F</span>Empty Back<input id="qc-custom-empty" data-easy-chips="1" class="no-step" type="number" inputmode="numeric" min="0" max="999" step="1" value="'+st.empty+'" onfocus="this.select()" oninput="qcCustom(\'empty\',this.value)" onchange="qcCustomDone()" /></label>' +
-      '<label class="amt-card"><span class="s1-ic">\uD83D\uDCB0</span>Amount AED<input id="qc-custom-amount" data-easy-chips="1" class="no-step amt" type="number" inputmode="decimal" min="0" step="0.01" value="'+amt.toFixed(2)+'" onfocus="this.select()" oninput="qcCustom(\'amount\',this.value)" onchange="qcCustomDone()" /></label>' +
+      '<label>Bottles<input id="qc-custom-qty" data-easy-chips="1" class="no-step" type="number" inputmode="numeric" min="1" max="999" step="1" value="'+st.qty+'" onfocus="this.select()" oninput="qcCustom(\'qty\',this.value)" onchange="qcCustomDone()" /></label>' +
+      '<label>Rate AED<input id="qc-custom-rate" data-easy-chips="1" class="no-step" type="number" inputmode="decimal" min="0" step="0.0001" value="'+(Math.round(st.rate*10000)/10000)+'" onfocus="this.select()" oninput="qcCustom(\'rate\',this.value)" onchange="qcCustomDone()" /></label>' +
+      '<label>Empty Back<input id="qc-custom-empty" data-easy-chips="1" class="no-step" type="number" inputmode="numeric" min="0" max="999" step="1" value="'+st.empty+'" onfocus="this.select()" oninput="qcCustom(\'empty\',this.value)" onchange="qcCustomDone()" /></label>' +
+      '<label>Amount AED<input id="qc-custom-amount" data-easy-chips="1" class="no-step amt" type="number" inputmode="decimal" min="0" step="0.01" value="'+amt.toFixed(2)+'" onfocus="this.select()" oninput="qcCustom(\'amount\',this.value)" onchange="qcCustomDone()" /></label>' +
       '</div></div>' +
-    '<div class="qce-auto">Empty back automatic \u00b7 change above if needed</div></div>' +
+    '<div class="qce-auto">Empty back automatic \u00b7 change above if needed</div>' +
     '<div id="qc-sell-rest">'+qcSellRestHtml()+'</div>';
 }
 /* Payment area only. Re-rendered alone while typing custom entry,
@@ -31327,7 +31299,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-sellcenter'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-sellold2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
