@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="29dec-mixcards" />
+<meta name="app-version" content="29dec-chipsout" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -8702,6 +8702,25 @@ html[data-theme="dark"] .qce-due{background:#3A2E1B;border-color:#6B5322;color:v
 .qce-custom input.amt{background:#043D2B;border-color:#043D2B;color:var(--gold-light)}
 .qce-custom input::-webkit-outer-spin-button,.qce-custom input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .qce-auto{font-size:12px;font-weight:600;color:var(--muted);text-align:center;margin-top:8px}
+/* Sell Step 1 Design 9 (Jawad picked 29dec-step1small): compact
+   left quantity column + right 2x2 custom fields, same handlers. */
+.qce-step1-head{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin:5px 0 3px}
+.qce-step1-head .qce-step1-label{margin:0;font-size:10.5px;line-height:1.1;white-space:nowrap}
+.qce-step1-hint{font-size:9.5px;line-height:1.1;font-weight:600;color:var(--muted);text-align:right;white-space:nowrap}
+.qce-step1{display:grid;grid-template-columns:50px minmax(0,1fr);box-sizing:border-box;overflow:hidden;background:#FFF9E8;border:1.5px solid var(--gold-light);border-radius:12px;box-shadow:0 1px 5px rgba(4,61,43,.08)}
+.qce-step1 .qce-step1-chips{display:grid;grid-template-columns:1fr;grid-template-rows:repeat(5,1fr);gap:3px;margin:0;padding:4px;background:linear-gradient(180deg,#0A5C3F,#043D2B)}
+.qce-step1 .qce-step1-chips button{min-height:24px;padding:0;border:1.5px solid #E8D9A8;border-radius:7px;background:#FFFDF6;color:#043D2B;font-size:14px;font-weight:900;line-height:1}
+.qce-step1 .qce-step1-chips button.active{background:linear-gradient(135deg,#F6DE9C,#E9C766);border-color:#E9C766;color:#043D2B;box-shadow:0 1px 4px rgba(0,0,0,.22)}
+.qce-step1 .qce-step1-fields{margin:0;padding:5px 6px 4px;border:none;border-left:1.5px dashed var(--gold);border-radius:0;background:#FFF9E8;min-width:0}
+.qce-step1 .qce-step1-fields .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}
+.qce-step1 .qce-step1-fields label{font-size:10px;line-height:1.1;min-width:0}
+.qce-step1 .qce-step1-fields input{min-height:31px;margin-top:1px;border-radius:8px;font-size:14.5px;padding:2px}
+.qce-step1 .qce-step1-fields input.amt{background:#FFF3C4;border-color:var(--gold-light);color:#043D2B}
+.qce-step1 .qce-auto{margin-top:3px;font-size:9.5px;line-height:1.15;text-align:left}
+html[data-theme="dark"] .qce-step1{background:#2A2413;border-color:#6B5322}
+html[data-theme="dark"] .qce-step1 .qce-step1-fields{background:#2A2413;border-left-color:#6B5322}
+html[data-theme="dark"] .qce-step1 .qce-step1-fields input.amt{background:#3A2E1B;border-color:#6B5322;color:var(--gold-light)}
+@media(max-width:370px){.qce-step1{grid-template-columns:46px minmax(0,1fr)}.qce-step1 .qce-step1-chips{padding:3px;gap:2px}.qce-step1 .qce-step1-chips button{min-height:23px;font-size:13.5px}.qce-step1 .qce-step1-fields{padding:4px 5px}.qce-step1 .qce-step1-fields .grid{gap:3px 5px}.qce-step1 .qce-step1-fields label{font-size:9.5px}.qce-step1 .qce-step1-fields input{min-height:30px;font-size:14px}.qce-step1-hint{font-size:9px}}
 .qce-modes{grid-template-columns:repeat(4,minmax(0,1fr))}
 .qce-modes button{border:none;color:#fff;min-height:66px;font-size:17px;border-radius:14px;min-width:0}
 .qce-modes button small{font-size:12px;white-space:normal;line-height:1.15;overflow-wrap:anywhere}
@@ -13999,60 +14018,16 @@ function enhanceEasyForms(root,inSheet){
           sel.dispatchEvent(new Event('change',{bubbles:true})); break; }
       }
     }
+    /* 29dec-chipsout: Jawad ne chips hata diye — har form select
+       compact dropdown rahega (Select vehicle / Expense Category jaisa),
+       Recent Customer name chips bhi nahi. Sirf search box bachta hai
+       lambi list ke liye. */
     var isCustomer=(name==='customerId'||/customer/.test(sel.id||''))&&sel.id!=='sale-customer';
     if(isCustomer){
-      if(!sel.value&&typeof recentCustomers==='function'){
-        var recent=recentCustomers(6); /* 21dec51-damaged: recent undefined bug fix - Add form customer select par throw hota tha */
-        if(recent.length){
-          var wrap=document.createElement('div');
-          wrap.innerHTML='<div class="easy-label">Recent - tap a name</div>';
-          var row=document.createElement('div'); row.className='easy-chips';
-          recent.forEach(function(c){
-            var b=document.createElement('button'); b.type='button';
-            b.className='chip cust-chip'; b.textContent=c.name;
-            b.addEventListener('click',function(){
-              sel.value=c.id;
-              Array.prototype.forEach.call(row.children,function(x){x.classList.remove('active');});
-              b.classList.add('active');
-              sel.dispatchEvent(new Event('change',{bubbles:true}));
-            });
-            row.appendChild(b);
-          });
-          wrap.appendChild(row);
-          sel.parentNode.insertBefore(wrap,sel);
-        }
-      }
       if(sel.options.length>6) addSelectSearch(sel,'Search customer name or phone');
       return;
     }
-    var opts=Array.prototype.slice.call(sel.options).filter(function(o){return o.value!=='';});
-    var labelLen=opts.reduce(function(a,o){return a+o.textContent.length;},0);
-    var chipNames=['category','method','mode','payMode','slot','returnType','condition',
-      'type','status','frequency','role','area','beat','vehicle','salesman','driver',
-      'collectedBy','productName','kind'];
-    if(opts.length>=2&&opts.length<=10&&(chipNames.indexOf(name)>=0||labelLen<80)){
-      var row2=document.createElement('div'); row2.className='easy-chips';
-      function syncChips(){
-        Array.prototype.forEach.call(row2.children,function(b){
-          b.classList.toggle('active',b.dataset.value===sel.value);
-        });
-      }
-      opts.forEach(function(o){
-        var b=document.createElement('button'); b.type='button'; b.className='chip';
-        b.textContent=o.textContent; b.dataset.value=o.value;
-        b.addEventListener('click',function(){
-          sel.value=o.value; syncChips();
-          sel.dispatchEvent(new Event('change',{bubbles:true}));
-        });
-        row2.appendChild(b);
-      });
-      sel.parentNode.insertBefore(row2,sel);
-      sel.style.display='none';
-      sel.addEventListener('change',syncChips);
-      syncChips();
-    }else if(sel.options.length>8){
-      addSelectSearch(sel,'Search to choose faster');
-    }
+    if(sel.options.length>8) addSelectSearch(sel,'Search to choose faster');
   });
   function addSelectSearch(sel,ph){
     var inp=document.createElement('input');
@@ -14079,50 +14054,14 @@ function enhanceEasyForms(root,inSheet){
     if(inp.dataset.easyDone) return; inp.dataset.easyDone='1';
     if(!inp.value&&lu[inp.name]&&['paidTo','bank','fromName','toName','area'].indexOf(inp.name)>=0)
       inp.value=lu[inp.name];
-    if(inp.name==='days'&&!inp.dataset.dayChips){
-      inp.dataset.dayChips='1';
-      var row=document.createElement('div'); row.className='easy-chips';
-      ['Every Day','Mon, Wed, Fri','Tue, Thu, Sat','Mon, Tue, Wed, Thu, Fri'].forEach(function(v){
-        var b=document.createElement('button'); b.type='button'; b.className='chip'; b.textContent=v;
-        b.addEventListener('click',function(){ inp.value=v;
-          inp.dispatchEvent(new Event('input',{bubbles:true})); });
-        row.appendChild(b);
-      });
-      inp.parentNode.appendChild(row);
-    }
   });
   if(!inSheet&&view==='settings') return;
   Array.prototype.forEach.call(root.querySelectorAll('input[type="number"]'),function(inp){
     if(!inp.dataset.easyFocus){ inp.dataset.easyFocus='1';
       inp.addEventListener('focus',function(){ try{ inp.select(); }catch(e){} }); }
-    if(inp.dataset.easyChips||inp.readOnly||inp.disabled) return;
-    var name=inp.name||'';
-    if(/rate|vat|meter|serial|target|threshold|inactive|dueDays|lowStock|creditLimit|balance|opening|round/i.test(name)) return;
-    var form=inp.closest('form');
-    if(form&&form.querySelector('.quick-amounts')) return;
-    /* 27dec-noamtchips: AED amount preset chips (AED 5/10/20/50/100/200)
-       har jagah se remove — Jawad amount apni marzi se type karega,
-       space bachega. Sirf quantity chips rehte hain. */
-    var values=null;
-    if(/emptyReturned|couponUsed|usualQty|bottlesHeld|couponsRemaining/.test(name)) values=[0,1,2,3,5,10];
-    else if(/paidQty|freeQty|leaflet/i.test(name)) values=[0,10,20,25,50];
-    else if(/fullQty|emptyQty|damagedQty|otherQty|^full$|^empty$|^damaged$/.test(name)) values=[0,10,20,50,100];
-    else if(/qty/i.test(name)) values=[1,2,3,5,10,20];
-    if(!values) return;
-    inp.dataset.easyChips='1';
-    var row=document.createElement('div'); row.className='easy-chips';
-    values.forEach(function(v){
-      var b=document.createElement('button'); b.type='button'; b.className='chip';
-      b.textContent=String(v);
-      b.addEventListener('click',function(){
-        inp.value=v;
-        inp.dispatchEvent(new Event('input',{bubbles:true}));
-        inp.dispatchEvent(new Event('change',{bubbles:true}));
-      });
-      row.appendChild(b);
-    });
-    var anchor=(inp.parentNode&&inp.parentNode.classList.contains('stepper'))?inp.parentNode:inp;
-    anchor.parentNode.insertBefore(row,anchor.nextSibling);
+    /* 29dec-chipsout: quantity preset chips har jagah band —
+       number type karo, form chota rahega. Sell Step 1 Design 9
+       ke vertical qty chips alag hain, wo rehte hain. */
   });
 }
 
@@ -19449,20 +19388,22 @@ function qcSellHtml(){
       '<div class="qce-card wide due"><span class="ic">\uD83D\uDC5B</span><span class="k">Balance</span><span class="v">'+money(dueAmt)+'</span></div>' +
       '<div class="qce-card wide adv"><span class="ic">\u23F0</span><span class="k">Advance</span><span class="v">'+money(advAmt)+'</span></div>' +
       '<div class="qce-card wide"><span class="ic">\uD83C\uDF9F\uFE0F</span><span class="k">Coupons Left</span><span class="v">'+(c.couponsRemaining||0)+'</span></div></div>' +
-    '<div class="qce-label">Step 1 \u00b7 Bottles</div>' +
-    '<div class="qce-chips" role="group" aria-label="Quick bottle quantity">' +
+    '<div class="qce-step1-head"><div class="qce-label qce-step1-label">Step 1 \u00b7 Bottles</div>' +
+    '<div class="qce-step1-hint">Tap quantity or edit below</div></div>' +
+    '<div class="qce-step1">' +
+    '<div class="qce-chips qce-step1-chips" role="group" aria-label="Quick bottle quantity">' +
       [1,2,3,5,10].map(function(n){
         return '<button type="button" data-qc-chip="'+n+'" class="'+(st.qty===n?'active':'')+'" aria-pressed="'+(st.qty===n?'true':'false')+
           '" aria-label="Set '+n+' bottles" onclick="qcSellSet('+n+')">'+n+'</button>';
       }).join('') + '</div>' +
-    '<div class="qce-custom"><div class="ct">\u270e Custom Entry \u2014 type your own</div>' +
+    '<div class="qce-custom qce-step1-fields" role="group" aria-label="Custom Entry \u2014 type your own">' +
       '<div class="grid">' +
       '<label>Bottles<input id="qc-custom-qty" data-easy-chips="1" class="no-step" type="number" inputmode="numeric" min="1" max="999" step="1" value="'+st.qty+'" onfocus="this.select()" oninput="qcCustom(\'qty\',this.value)" onchange="qcCustomDone()" /></label>' +
       '<label>Rate AED<input id="qc-custom-rate" data-easy-chips="1" class="no-step" type="number" inputmode="decimal" min="0" step="0.0001" value="'+(Math.round(st.rate*10000)/10000)+'" onfocus="this.select()" oninput="qcCustom(\'rate\',this.value)" onchange="qcCustomDone()" /></label>' +
       '<label>Empty Back<input id="qc-custom-empty" data-easy-chips="1" class="no-step" type="number" inputmode="numeric" min="0" max="999" step="1" value="'+st.empty+'" onfocus="this.select()" oninput="qcCustom(\'empty\',this.value)" onchange="qcCustomDone()" /></label>' +
       '<label>Amount AED<input id="qc-custom-amount" data-easy-chips="1" class="no-step amt" type="number" inputmode="decimal" min="0" step="0.01" value="'+amt.toFixed(2)+'" onfocus="this.select()" oninput="qcCustom(\'amount\',this.value)" onchange="qcCustomDone()" /></label>' +
-      '</div></div>' +
-    '<div class="qce-auto">Empty back automatic \u00b7 change above if needed</div>' +
+      '</div>' +
+      '<div class="qce-auto">\u24d8 Empty back automatic \u00b7 change above if needed</div></div></div>' +
     '<div id="qc-sell-rest">'+qcSellRestHtml()+'</div>';
 }
 /* Payment area only. Re-rendered alone while typing custom entry,
@@ -23940,11 +23881,6 @@ function saleFormFull(customerId,orderId){
     '<p class="wiz-title">Bottles, pay &amp; save</p>' +
     '<div class="selected-note" id="sale-cust-selected-2" style="display:none"></div>' +
     field('Full bottles given *','<input name="qty" id="sale-qty" type="number" inputmode="numeric" step="1" min="0" max="999" value="'+startQty+'" required />') +
-    '<div class="qc-qty-quick in-form" id="sale-qty-quick" role="group" aria-label="Quick bottle quantity">' +
-      [2,3,5,7,10].map(function(n){
-        return '<button type="button" data-qty="'+n+'" class="'+(startQty===n?'active':'')+'" aria-pressed="'+(startQty===n?'true':'false')+
-          '" aria-label="Set '+n+' bottles">'+n+'</button>';
-      }).join('') + '</div>' +
     /* Advance always shown below the quantity (filled by refresh) */
     '<div class="qc-advance none" id="sale-advance-note" role="status"></div>' +
     field('Empty bottles taken back','<input name="emptyReturned" id="sale-empty" type="number" inputmode="numeric" step="1" min="0" max="999" value="'+startQty+'" />','') +
@@ -26451,11 +26387,6 @@ function smallBottleForm(kind,customerId){
       '</div></div>':'') +
     '<div class="big-input">' +
     field('Quantity (cartons / bottles) *','<input name="qty" id="smb-qty" type="number" inputmode="numeric" step="1" min="0" value="'+esc(draft?draft.qty:(last.qty||''))+'" placeholder="e.g. 100" required />') +
-    '</div>' +
-    '<div class="smb-qty-quick" aria-label="Quick quantity">' +
-      [10,20,50,100].map(function(n){
-        return '<button type="button" onclick="smbSetQty('+n+')" aria-label="Quantity '+n+'">'+n+'</button>';
-      }).join('') +
     '</div>' +
     field((isPur?'Purchase price':'Sale price')+' per bottle (AED) *','<input name="rate" id="smb-rate" type="number" inputmode="decimal" step="0.01" min="0" value="'+rate+'" placeholder="e.g. 1.50" required />') +
     (isPur?'':field('Payment','<input type="hidden" name="payMode" id="smb-paymode" value="'+payMode+'" />' +
@@ -31389,7 +31320,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-mixcards'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-chipsout'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -35499,7 +35430,7 @@ function expenseForm(id,presetCat,presetArea){
     (presetCat&&!e?esc(presetCat):'')+'</div><form id="expense-form">' +
     expenseAreaFieldHtml(e?expenseArea(e):(presetArea||'Both')) +
     '<div class="field-row">' +
-      field('Category','<select name="category">'+cats.map(function(c){return '<option'+(((e&&e.category===c)||(!e&&def.category===c))?' selected':'')+'>'+c+'</option>';}).join('')+'</select>') +
+      field('Category','<select name="category" data-no-chips="1">'+cats.map(function(c){return '<option'+(((e&&e.category===c)||(!e&&def.category===c))?' selected':'')+'>'+c+'</option>';}).join('')+'</select>') +
       field('Amount (AED) *','<input name="amount" id="exp-amount" type="number" step="0.01" min="0" inputmode="decimal" required value="'+(e?e.amount:(def.amount||''))+'" placeholder="e.g. 120" />') +
     '</div><div class="field-row">' +
       field('Date','<input name="date" type="date" value="'+(e?e.date:todayStr())+'" />') +
