@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#0B1E3A" />
-<meta name="app-version" content="29dec-header1" />
+<meta name="app-version" content="29dec-glass2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -1585,7 +1585,7 @@ main{max-width:920px;padding:12px 12px calc(84px + max(env(safe-area-inset-botto
 .empty .big{color:var(--navy)}
 
 /* dark summary panels */
-.hero,.total-banner,.trip-card,.closing-card,.next-card{
+.hero,.total-banner,.closing-card,.next-card{
   background:linear-gradient(135deg,#0B2C5C,#0B1E3A);border:1px solid #0B1E3A;border-bottom:3px solid var(--gold);
   border-radius:14px;box-shadow:0 8px 20px rgba(11,30,58,.22);color:#fff;padding:15px;margin-bottom:10px}
 .hero .label,.total-banner .label,.trip-card .label,.closing-top .lbl{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gold-light)}
@@ -2192,7 +2192,7 @@ html[data-theme="dark"] .mbt-row input{background:#0B192E;color:#fff;border-colo
 .card,.list-row,.stat,.pill,.tile,.menu-item,.report-card,.report-row,.alert-row,.step-row,
 .empty,.picker-btn,.cust-pick,.recent-btn,.qa-btn,.more-btn,.month-day,.date-filter,
 .table-wrap,.detail-list,.summary-box,.calc-box,.note-box,.schedule-note,.day-summary,
-.selected-note,.help-hint,.cust-fact,.d-chart,.d-sales,.next-card,.coupon-today,
+.selected-note,.help-hint,.cust-fact,.d-chart,.d-sales,.coupon-today,
 details.more-fields,.empty .btn{
   border-radius:16px 16px 16px 5px}
 .card,.list-row,.menu-item,.report-row,.alert-row,.step-row,.picker-btn,.cust-pick,
@@ -8939,7 +8939,7 @@ html[data-theme="dark"] .rcard-acts .btn.ghost{color:#EBC48C}
 .aprof-net .v{font-size:20px;font-weight:900}
 .aprof-ppb{text-align:center;font-weight:900;color:#8A6508;background:#E3EAF2;border-radius:11px;padding:7px;margin-top:7px;font-size:13px}
 .aprof-win{background:#C9A44A;color:#0B1E3A;border-radius:99px;padding:2px 8px;font-size:10.5px;font-weight:900}
-html[data-theme="dark"] .earea-card,html[data-theme="dark"] .earea-add,html[data-theme="dark"] .aprof-card{background:var(--card)}
+html[data-theme="dark"] html[data-theme="dark"] .earea-add,html[data-theme="dark"] .aprof-card{background:var(--card)}
 html[data-theme="dark"] .earea-body .amt,html[data-theme="dark"] .aprof-bottles{color:#7ED6A5}
 html[data-theme="dark"] .earea-mini .mv.red,html[data-theme="dark"] .aprof-row b{color:#FF9A8A}
 @media(max-width:360px){.earea-body .amt{font-size:19px}.earea-total .amt{font-size:20px}.aprof-bottles{font-size:25px}}
@@ -11954,6 +11954,74 @@ img{max-width:100%}main,main *{min-width:0}
 .mdash-greet.dash-simple .mdash-duty{margin-top:26px;padding:7px 14px;font-size:13.5px}
 html[data-theme="dark"] .mdash-greet.dash-simple h1{color:#EFF3F7}
 @media(max-width:370px){.mdash-greet.dash-simple h1{font-size:25px}.mdash-greet.dash-simple .hello{font-size:13px}.mdash-greet.dash-simple .meta{font-size:11.5px}.mdash-greet.dash-simple .mdash-duty{padding:6px 11px;font-size:12.5px}}
+/* 29dec-glass2: Design 02 Modern Glass — main Header1 ke neeche saare
+   section headers/cards/panels glass. Light=pale glass+dark text,
+   Dark=midnight glass+light text. Layout/handlers/data same. */
+:root{--glass-bg:linear-gradient(115deg,rgba(255,255,255,.78),rgba(219,234,250,.52) 38%,rgba(255,255,255,.34) 62%,rgba(205,226,248,.58));
+ --glass-brd:rgba(116,166,222,.62);--glass-shadow:0 10px 24px rgba(11,30,58,.13),inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(116,166,222,.25);
+ --glass-dark:linear-gradient(115deg,rgba(38,86,150,.62),rgba(10,36,80,.72) 42%,rgba(70,130,195,.34) 64%,rgba(6,28,64,.82))}
+html[data-theme="dark"]{--glass-bg:linear-gradient(115deg,rgba(52,104,168,.34),rgba(13,42,84,.58) 40%,rgba(96,156,220,.18) 63%,rgba(8,30,66,.72));
+ --glass-brd:rgba(140,190,240,.5);--glass-shadow:0 12px 26px rgba(0,0,0,.38),inset 0 1px 0 rgba(190,220,255,.45),inset 0 -1px 0 rgba(120,175,235,.2)}
+.card:not(.magenta):not(.blue):not(.green):not(.red):not(.gold),.list-row,.tile,.menu-item,.menu3d-item,
+.report-card,.stat,.summary-box,.calc-box,.note-box,.date-filter,.db8-tile,.sup8-tile,.cl2-tile,.cl3-item,
+.credit-row,.entry-row,.detail-row,.qce-card,.bottle-card,.vb-card,.cpn2-card,.cbook-card,.mprof-card,
+.pdet-card,.cl2-card,.advw-card,.next-card,.db-watch-card,.trip-card,.route-card,.asale-card,
+.aprof-card,.pprof-card,.rcard-std,.mrep-card,.earea-card,.both-areas-card,.rd2-combo,
+.mr-tile,.h3-tile,.dc-btile,.cl3-tile,.sup2-card,.closing-card,.table-wrap,.searchbar,nav.bottom{
+ background:var(--glass-bg)!important;border:1px solid var(--glass-brd)!important;
+ box-shadow:var(--glass-shadow)!important;backdrop-filter:blur(14px) saturate(1.35);-webkit-backdrop-filter:blur(14px) saturate(1.35)}
+.sheet{background:var(--glass-bg)!important;backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3)}
+/* section headers = glass bar */
+.section-title,.mdash-sec-head,.mrep-sec-head,.db-premium-head,.pr-period-head,.mprof-details-head{
+ background:var(--glass-bg);border:1px solid var(--glass-brd);border-radius:14px;
+ box-shadow:var(--glass-shadow);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+ padding:8px 11px;color:var(--ink)}
+/* dark hero/section panels = midnight glass, light text stays */
+.hero,.d-hero,.mrep-hero,.cs-hero,.clh-hero,.chist-hero,.dexp-hero,.cpn2-hero,.cbook-hero,.mend-hero,
+.sup8-hero,.vb-hero,.route-hero,.smb-hero,.drem-hero,.h3-hero,.db-morereports,.rd2 .rd2-wave,
+.next-card,.trip-card,.dbtop-card,.earea-card,.mend-card,.closing-card:not(.gg-card){
+ background:var(--glass-dark)!important;border:1px solid rgba(150,200,250,.55)!important;
+ box-shadow:0 14px 30px rgba(4,20,46,.35),inset 0 1px 0 rgba(200,228,255,.55)!important;
+ backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4);color:#fff}
+/* inputs inside glass stay readable */
+.card input,.card select,.card textarea,.date-filter input,.sheet input,.sheet select,.sheet textarea,
+.searchbar input{background:rgba(255,255,255,.72);color:#0E223F;border-color:rgba(116,166,222,.6)}
+html[data-theme="dark"] .card input,html[data-theme="dark"] .card select,html[data-theme="dark"] .card textarea,
+html[data-theme="dark"] .date-filter input,html[data-theme="dark"] .sheet input,html[data-theme="dark"] .sheet select,
+html[data-theme="dark"] .sheet textarea,html[data-theme="dark"] .searchbar input{background:rgba(255,255,255,.1);color:#EEF2F7;border-color:rgba(140,190,240,.45)}
+/* dark: hardcoded dark text inside light-now-glass cards -> light (semantic colours kept) */
+html[data-theme="dark"] :is(.card,.list-row,.tile,.menu-item,.menu3d-item,.report-card,.stat,.summary-box,.calc-box,.note-box,.date-filter,.db8-tile,.sup8-tile,.cl2-tile,.cl3-item,.credit-row,.entry-row,.detail-row,.qce-card,.bottle-card,.vb-card,.cpn2-card,.cbook-card,.mprof-card,.pdet-card,.cl2-card,.mend-card,.advw-card,.next-card,.db-watch-card,.trip-card,.route-card,.asale-card,.aprof-card,.pprof-card,.rcard-std,.mrep-card,.rd2-combo) :is(.k,.v,.t,.nm,.title,.sub,.meta,.s,.amt,.bal,.name,.lbl,.label,.small,.muted,.kick):not(.red):not(.green):not(.gold):not(.neg){color:#EAF1FA!important}
+html[data-theme="dark"] .rd2 .rd2-mixrow{background:var(--glass-bg)!important;border:1px solid var(--glass-brd)!important;color:#EAF1FA!important}
+html[data-theme="dark"] .rd2 .rd2-mixrow :is(.nm,.val,.sub):not(.red){color:#EAF1FA!important}
+/* period pills: one compact row */
+.mrep-tabs,.df-chips,.chips{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+.mrep-tabs::-webkit-scrollbar,.df-chips::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.rd2 .rd2-wave .mrep-tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:10px 0}
+.rd2 .rd2-wave .mrep-tab{min-height:32px;padding:5px 1px;font-size:10.5px;white-space:nowrap;background:rgba(120,175,235,.2);border-color:rgba(170,210,250,.55);backdrop-filter:blur(8px)}
+.rd2 .rd2-wave .mrep-tab.active{background:linear-gradient(180deg,#fff,#DCEAF8);color:#041A38;border-color:#E8C97A}
+.df-chip,.chip{background:var(--glass-bg);border:1px solid var(--glass-brd);backdrop-filter:blur(8px)}
+/* glass date bar */
+.vb-date{display:flex;gap:6px;align-items:stretch}
+.vb-date button,.vb-date input{background:rgba(120,175,235,.18)!important;border:1px solid rgba(170,210,250,.55)!important;
+ color:inherit;border-radius:12px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);min-height:38px}
+.vb-date input{flex:1;text-align:center;font-weight:800;color-scheme:dark}
+html:not([data-theme="dark"]) .date-filter .vb-date input,html:not([data-theme="dark"]) .card .vb-date input{color:#0E223F;color-scheme:light}
+/* Reports Design02: wave panel + 4 stats one glass strip with dividers */
+.rd2 .rd2-wave{border-radius:20px;padding:12px 12px 13px}
+.rd2 .rd2-wave:before{display:none}
+.rd2 .rd2-kpis{margin:8px 0 10px;gap:0;padding:10px 2px;border-radius:18px;background:var(--glass-dark);
+ border:1px solid rgba(150,200,250,.55);box-shadow:0 14px 30px rgba(4,20,46,.32),inset 0 1px 0 rgba(200,228,255,.5);
+ backdrop-filter:blur(16px) saturate(1.4);-webkit-backdrop-filter:blur(16px) saturate(1.4)}
+.rd2 .rd2-kpi{padding:2px 3px;color:#fff}
+.rd2 .rd2-kpi+.rd2-kpi{border-left:1px solid rgba(170,210,250,.35)}
+.rd2-kpi .circ{width:auto;height:auto;border:0;background:transparent;box-shadow:none;overflow:visible;flex-direction:column;gap:3px}
+.rd2-kpi .circ:before{content:"";width:26px;height:26px;border-radius:50%;border:1.5px solid currentColor;background:rgba(255,255,255,.1)}
+.rd2-kpi .circ.teal{color:#7FB2E8}.rd2-kpi .circ.green{color:#4CC46A}.rd2-kpi .circ.red{color:#FF8577}.rd2-kpi .circ.gold{color:#E8C97A}
+.rd2-kpi .inner{width:auto;height:auto}
+.rd2-kpi .v{color:#fff!important;font-size:16px}
+.rd2-kpi.red .v{color:#FF9A8F!important}.rd2-kpi.gold .v{color:#E8C97A!important}
+.rd2-kpi .k{color:#DCE9F8!important;text-transform:uppercase;letter-spacing:.05em}
+.rd2-kpi .s{color:#B9CBE2!important}
 </style>
 </head>
 <body>
@@ -31339,7 +31407,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-header1'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-glass2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
