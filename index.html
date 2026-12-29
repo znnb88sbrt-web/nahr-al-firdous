@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="29dec-whitegold" />
+<meta name="app-version" content="29dec-goldtext" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12390,7 +12390,7 @@ html[data-theme="dark"] .sheet{background:#085337!important;color:#FBF9F2!import
 img,svg{opacity:1!important;visibility:visible!important}
 }
 
-/* 29dec-whitegold: white surfaces -> gold, color only */
+/* 29dec-goldtext: white surfaces -> gold, color only */
 :root{--card:#E8C97A;--bg:#EFD9A0;--line:#C9A44A}
 html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) main{background:#EFD9A0!important}
 .card,.tile,.menu-item,.list-row,.entry-row,.credit-row,.detail-row,.summary-box,.calc-box,.note-box,.sheet,.searchbar,.date-filter,.section-title,.bottom-nav,nav.bottom,input,select,textarea,.chip,.pill,.tab,.btn-ghost,.ghost{
@@ -12403,6 +12403,27 @@ html[data-theme="dark"] .card,html[data-theme="dark"] .tile,html[data-theme="dar
  background:linear-gradient(135deg,#D9B45C,#C9A44A)!important;color:#043D2B!important}
 html[data-theme="dark"] .card *,html[data-theme="dark"] .tile *,html[data-theme="dark"] .sheet *{color:#043D2B}
 .amt.red,.red{color:#B71C1C!important}.amt.green,.green{color:#14662E!important}
+
+/* 29dec-goldtext: gold/cream/light cards par dark emerald text, color only */
+@media screen{
+:is(main,.sheet,nav.bottom,.bottom-nav) :is(.card,.tile,.stat,.summary-box,.calc-box,.note-box,.list-row,.credit-row,.entry-row,.detail-row,.menu-item,.searchbar,.date-filter,.section-title,.rd2-mixrow,[class*="-card"]:not(.pin-card):not(.auth-card),[class*="-tile"],[class*="-kpi"],[class*="-stat"]){
+ background:linear-gradient(135deg,#F0D48A,#E8C97A 55%,#D9B45C)!important;color:#043D2B!important;border-color:#B98F2E!important}
+:is(main,.sheet,nav.bottom,.bottom-nav) :is(.card,.tile,.stat,.summary-box,.calc-box,.note-box,.list-row,.credit-row,.entry-row,.detail-row,.menu-item,.searchbar,.date-filter,.section-title,.rd2-mixrow,[class*="-card"]:not(.pin-card):not(.auth-card),[class*="-tile"],[class*="-kpi"],[class*="-stat"]) :is(h1,h2,h3,h4,p,span,div,b,strong,small,label,a,.v,.val,.value,.amt,.amount,.num,.k,.lbl,.label,.nm,.name,.t,.title,.db8-title,.db8-amt,.chev){
+ color:#043D2B!important}
+:is(main,.sheet) :is(.card,.tile,.stat,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-stat"]) :is(.s,.sub,.meta,.note,.hint,.desc,.muted,.db8-sub,.small){
+ color:#5C4A12!important}
+:is(main,.sheet) :is(.card,.tile,.stat,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-stat"]) :is(.red,.danger,.amt-red,.credit-amt){color:#B71C1C!important}
+:is(main,.sheet) :is(.card,.tile,.stat,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-stat"]) :is(.green,.amt-green,.cash-amt){color:#14662E!important}
+:is(main,.sheet) :is(.ic,.icon,.icon-btn,.avatar,.circ,[class*="-ic"],[class*="-circ"],[class*="-circle"]){
+ border:0!important;box-shadow:none!important;outline:none!important;border-radius:12px!important;background:transparent!important}
+:is(main,.sheet) :is(.ic,.icon,.icon-btn,.avatar,.circ,[class*="-ic"],[class*="-circ"],[class*="-circle"])::before,
+:is(main,.sheet) :is(.ic,.icon,.icon-btn,.avatar,.circ,[class*="-ic"],[class*="-circ"],[class*="-circle"])::after{content:none!important;display:none!important}
+}
+
+/* goldtext badge/button contrast inside gold cards */
+:is(main,.sheet) :is(.card,.tile,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-stat"]) :is(.badge,.tag,.status-pill){background:#043D2B!important;color:#F0D48A!important}
+:is(main,.sheet) :is(.card,.tile,[class*="-card"],[class*="-tile"]) button:not([class*="cash"]):not([class*="credit"]):not([class*="coupon"]):not(.green):not(.red):not(.gold):not(.btn-ghost):not(.ghost){background:#043D2B!important;color:#F0D48A!important}
+:is(main,.sheet) :is(.card,.tile,[class*="-card"],[class*="-tile"]) button:not([class*="cash"]):not([class*="credit"]):not([class*="coupon"]):not(.green):not(.red):not(.gold):not(.btn-ghost):not(.ghost) *{color:#F0D48A!important}
 </style>
 </head>
 <body>
@@ -31788,7 +31809,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-whitegold'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-goldtext'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
