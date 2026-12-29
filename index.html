@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-sellformglass" />
+<meta name="app-version" content="30dec-selltext" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12150,6 +12150,89 @@ header.topbar .refresh-pill{position:absolute;right:10px;bottom:3px;z-index:3;ba
 .sellformglass .qce-note{color:rgba(255,255,255,.85)!important}
 .sellformglass .qce-links button{color:rgba(255,255,255,.85)!important}
 .sellformglass .qce-links button:last-child{color:#F3D98B!important}
+
+/* 30dec-selltext: Sell Bottles sheet readable day+night.
+   Light surface = black writing, dark surface = white writing.
+   Cash green, Coupon yellow (dark text), Credit red. No backdrop blur. */
+.sheet:has(#sale-form),.sheet:has(#edit-sale-form){color:#111111}
+html[data-theme="dark"] .sheet:has(#sale-form),html[data-theme="dark"] .sheet:has(#edit-sale-form){color:#FFFFFF}
+.sheet:has(#sale-form) h2,.sheet:has(#edit-sale-form) h2,
+.sheet:has(#sale-form) .wiz-title,.sheet:has(#edit-sale-form) .wiz-title,
+.sheet:has(#sale-form) .field label,.sheet:has(#edit-sale-form) .field label,
+.sheet:has(#sale-form) .check-line,.sheet:has(#edit-sale-form) .check-line{color:#111111!important}
+html[data-theme="dark"] .sheet:has(#sale-form) h2,html[data-theme="dark"] .sheet:has(#edit-sale-form) h2,
+html[data-theme="dark"] .sheet:has(#sale-form) .wiz-title,html[data-theme="dark"] .sheet:has(#edit-sale-form) .wiz-title,
+html[data-theme="dark"] .sheet:has(#sale-form) .field label,html[data-theme="dark"] .sheet:has(#edit-sale-form) .field label,
+html[data-theme="dark"] .sheet:has(#sale-form) .check-line,html[data-theme="dark"] .sheet:has(#edit-sale-form) .check-line{color:#FFFFFF!important}
+/* Step pills: inactive/done stay light in both modes, so black writing always */
+.sheet:has(#sale-form) .wiz-dot{background:linear-gradient(150deg,#FFFDF7,#FFF3D6)!important;color:#111111!important;border:1px solid #C9A44A}
+.sheet:has(#sale-form) .wiz-dot b{color:#111111!important}
+.sheet:has(#sale-form) .wiz-dot.done{background:linear-gradient(150deg,#E2F4E7,#CDEBD6)!important;color:#0B3D2E!important}
+.sheet:has(#sale-form) .wiz-dot.done b{color:#0B3D2E!important}
+.sheet:has(#sale-form) .wiz-dot.active{background:linear-gradient(140deg,#0B5C40,#043D2B)!important;color:#FFFFFF!important;border-color:#E8C97A}
+.sheet:has(#sale-form) .wiz-dot.active b{color:#F3D98B!important}
+/* Customer bar + advance: light cards, black writing day+night */
+.sheet:has(#sale-form) .selected-note,.sheet:has(#edit-sale-form) .selected-note{
+ background:linear-gradient(150deg,#FFFDF7,#FFF3D6)!important;color:#111111!important;border:1.5px solid #C9A44A!important}
+.sheet:has(#sale-form) .selected-note *,.sheet:has(#edit-sale-form) .selected-note *{color:#111111!important}
+.sheet:has(#sale-form) .qc-advance.none{background:linear-gradient(150deg,#FFFDF7,#FFF6DE)!important;color:#111111!important;border:1.5px solid #C9A44A!important}
+.sheet:has(#sale-form) .qc-advance.has{background:linear-gradient(150deg,#E2F4E7,#CDEBD6)!important;color:#0B3D2E!important;border:1.5px solid #128A4C!important}
+.sheet:has(#sale-form) .qc-advance *{color:inherit!important}
+.sheet:has(#sale-form) .qc-advance.none .tick{background:#E8C97A!important;color:#111111!important}
+.sheet:has(#sale-form) .qc-advance.has .tick{background:#128A4C!important;color:#FFFFFF!important}
+/* Customer pick rows + search: light in day, dark in night */
+.sheet:has(#sale-form) .cust-pick{background:#FFFFFF!important;color:#111111!important;border:1px solid #D8C99A!important}
+.sheet:has(#sale-form) .cust-pick .cp-name{color:#111111!important}
+.sheet:has(#sale-form) .cust-pick .cp-sub{color:#333333!important}
+.sheet:has(#sale-form) .cust-pick.active{background:#E2F4E7!important}
+html[data-theme="dark"] .sheet:has(#sale-form) .cust-pick{background:linear-gradient(150deg,#123C2E,#0B2D20)!important;color:#FFFFFF!important;border-color:rgba(232,201,122,.55)!important}
+html[data-theme="dark"] .sheet:has(#sale-form) .cust-pick .cp-name{color:#FFFFFF!important}
+html[data-theme="dark"] .sheet:has(#sale-form) .cust-pick .cp-sub{color:#D7E8DC!important}
+html[data-theme="dark"] .sheet:has(#sale-form) .cust-pick.active{background:linear-gradient(150deg,#14532D,#0B3D2E)!important}
+.sheet:has(#sale-form) .muted{color:#333333!important}
+html[data-theme="dark"] .sheet:has(#sale-form) .muted{color:#D7E8DC!important}
+/* Inputs/selects/steppers */
+.sheet:has(#sale-form) input,.sheet:has(#sale-form) select,.sheet:has(#sale-form) textarea,
+.sheet:has(#edit-sale-form) input,.sheet:has(#edit-sale-form) select,.sheet:has(#edit-sale-form) textarea{
+ background:#FFFFFF!important;color:#111111!important;-webkit-text-fill-color:#111111;border-color:#C9A44A!important}
+.sheet:has(#sale-form) input::placeholder{color:#555555!important;-webkit-text-fill-color:#555555}
+html[data-theme="dark"] .sheet:has(#sale-form) input,html[data-theme="dark"] .sheet:has(#sale-form) select,
+html[data-theme="dark"] .sheet:has(#edit-sale-form) input,html[data-theme="dark"] .sheet:has(#edit-sale-form) select{
+ background:linear-gradient(150deg,#123C2E,#0B2D20)!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF;border-color:#C9A44A!important}
+html[data-theme="dark"] .sheet:has(#sale-form) input::placeholder{color:#C9D8CE!important;-webkit-text-fill-color:#C9D8CE}
+.sheet:has(#sale-form) .stepper button{background:linear-gradient(150deg,#12805A,#043D2B)!important;color:#FFFFFF!important;border:1px solid #C9A44A!important}
+/* Calc / summary / more-fields boxes */
+.sheet:has(#sale-form) .calc-box,.sheet:has(#sale-form) .summary-box,.sheet:has(#sale-form) details.more-fields,
+.sheet:has(#edit-sale-form) .calc-box,.sheet:has(#edit-sale-form) .summary-box,.sheet:has(#edit-sale-form) details.more-fields{
+ background:linear-gradient(150deg,#FFFDF7,#FFF6DE)!important;color:#111111!important;border-color:#C9A44A!important}
+.sheet:has(#sale-form) .summary-box .row-between,.sheet:has(#edit-sale-form) .summary-box .row-between,
+.sheet:has(#sale-form) details.more-fields>summary,.sheet:has(#edit-sale-form) details.more-fields>summary{color:#111111!important}
+html[data-theme="dark"] .sheet:has(#sale-form) .calc-box,html[data-theme="dark"] .sheet:has(#sale-form) .summary-box,
+html[data-theme="dark"] .sheet:has(#sale-form) details.more-fields,
+html[data-theme="dark"] .sheet:has(#edit-sale-form) .calc-box,html[data-theme="dark"] .sheet:has(#edit-sale-form) .summary-box,
+html[data-theme="dark"] .sheet:has(#edit-sale-form) details.more-fields{
+ background:linear-gradient(150deg,#123C2E,#0B2D20)!important;color:#FFFFFF!important;border-color:rgba(201,164,74,.8)!important}
+html[data-theme="dark"] .sheet:has(#sale-form) .summary-box .row-between,
+html[data-theme="dark"] .sheet:has(#edit-sale-form) .summary-box .row-between,
+html[data-theme="dark"] .sheet:has(#sale-form) details.more-fields>summary,
+html[data-theme="dark"] .sheet:has(#edit-sale-form) details.more-fields>summary{color:#FFFFFF!important}
+/* Payment: Cash green, Coupon yellow dark text, Credit red, FOC orange - always */
+#sale-payseg button,#edit-sale-payseg button{border:1.5px solid rgba(255,255,255,.65)!important;color:#FFFFFF!important}
+#sale-payseg button small,#edit-sale-payseg button small{color:rgba(255,255,255,.94)!important}
+#sale-payseg button[data-mode="Cash"],#edit-sale-payseg button[data-mode="Cash"]{background:linear-gradient(150deg,#2FBF71,#128A4C)!important}
+#sale-payseg button[data-mode="Coupon"],#edit-sale-payseg button[data-mode="Coupon"]{
+ background:linear-gradient(150deg,#FFE082,#F9C846 55%,#E8A90C)!important;border-color:#FFF3C4!important;color:#3D2E00!important}
+#sale-payseg button[data-mode="Coupon"] small,#edit-sale-payseg button[data-mode="Coupon"] small{color:#5C4A12!important}
+#sale-payseg button[data-mode="Credit"],#edit-sale-payseg button[data-mode="Credit"]{background:linear-gradient(150deg,#E5484D,#B71C1C)!important}
+#sale-payseg button[data-mode="FOC"],#edit-sale-payseg button[data-mode="FOC"]{background:linear-gradient(150deg,#E8A33D,#B96F14)!important}
+#sale-payseg button.active,#edit-sale-payseg button.active{outline:3px solid #F3D98B;outline-offset:1px;box-shadow:0 6px 16px rgba(0,0,0,.25)!important}
+/* Nav buttons */
+.sheet:has(#sale-form) .wiz-nav .btn.ghost,.sheet:has(#sale-form) .btn.ghost.block{
+ background:#FFFFFF!important;color:#111111!important;border:1.5px solid #C9A44A!important}
+html[data-theme="dark"] .sheet:has(#sale-form) .wiz-nav .btn.ghost,
+html[data-theme="dark"] .sheet:has(#sale-form) .btn.ghost.block{
+ background:linear-gradient(150deg,#123C2E,#0B2D20)!important;color:#FFFFFF!important}
+.sheet:has(#sale-form) .wiz-nav .btn.magenta{background:linear-gradient(150deg,#12805A,#043D2B)!important;color:#FFFFFF!important}
 </style>
 </head>
 <body>
@@ -31536,7 +31619,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-sellformglass'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-selltext'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
