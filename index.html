@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-mixtext" />
+<meta name="app-version" content="30dec-header2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11914,7 +11914,7 @@ img{max-width:100%}main,main *{min-width:0}
 html[data-theme="dark"] .mdash-greet.dash-simple h1{color:#FFF8E7}
 @media(max-width:370px){.mdash-greet.dash-simple h1{font-size:25px}.mdash-greet.dash-simple .hello{font-size:13px}.mdash-greet.dash-simple .meta{font-size:11.5px}.mdash-greet.dash-simple .mdash-duty{padding:6px 11px;font-size:12.5px}}
 
-/* 30dec-mixtext: ONLY page background glass; cards/header/buttons unchanged.
+/* 30dec-header2: ONLY page background glass; cards/header/buttons unchanged.
    No backdrop-filter (iPhone Safari blank-screen issue) — gradients/shine only. */
 html{background:#FAF6EA}
 body{
@@ -11940,7 +11940,7 @@ html[data-theme="dark"] body{
 }
 @media print{html,body,html[data-theme="dark"],html[data-theme="dark"] body{background:#fff}}
 
-/* 30dec-mixtext: ONLY text colour. Light/cream cards = black writing day+night,
+/* 30dec-header2: ONLY text colour. Light/cream cards = black writing day+night,
    dark panels = white writing. Glass background above unchanged. */
 /* Sale Mix cream cards stay cream in dark mode, so text must stay black
    (later generic dark rule painted .nm/.val near-white = invisible). */
@@ -11989,6 +11989,58 @@ html[data-theme="dark"] .rd2-combo .rd2-mixrow .nm,
 html[data-theme="dark"] .rd2-combo .rd2-mixrow .val{color:#111111}
 html[data-theme="dark"] .rd2-combo .rd2-mixrow .val.red{color:#B71C1C}
 html[data-theme="dark"] .rd2-combo .rd2-mixrow .sb{color:#333333}
+
+/* 30dec-header2: Header Option 2 Solid Emerald everywhere a header is.
+   Solid emerald bar, gold border + gold wave, logo left, serif white name,
+   gold DRINKING WATER, cream synced pill, bell/menu circles.
+   Glass page background kept; NO backdrop-filter (iPhone blank issue). */
+header.topbar{position:sticky;top:0;z-index:40;overflow:hidden;
+ background:linear-gradient(100deg,#043D2B 0%,#065F46 55%,#043D2B 100%)!important;
+ border:1.5px solid #C9A44A;border-top:none;border-radius:0 0 18px 18px;
+ box-shadow:0 8px 22px rgba(4,61,43,.35);
+ padding:calc(env(safe-area-inset-top,0px) + 9px) 10px 20px;gap:6px}
+header.topbar::after{content:"";position:absolute;left:-5%;right:-5%;bottom:-14px;height:26px;pointer-events:none;
+ background:radial-gradient(60% 100% at 70% 0,transparent 62%,rgba(201,164,74,.85) 63%,transparent 66%),
+ radial-gradient(55% 100% at 88% 0,transparent 60%,rgba(232,201,122,.55) 61%,transparent 65%)}
+header.topbar .logo{width:44px;height:44px;border-radius:50%;border:2px solid #C9A44A;object-fit:cover;flex:none;background:#043D2B}
+header.topbar .brand{flex:1;min-width:0}
+header.topbar .brand .name{font-family:Georgia,'Times New Roman',serif;color:#FFFFFF!important;
+ font-size:15px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.topbar .brand .sub{color:#E8C97A!important;font-size:9px;font-weight:700;letter-spacing:.28em;white-space:nowrap;margin-top:3px;
+ border-top:1px solid rgba(201,164,74,.65);padding-top:3px}
+header.topbar .sync-pill{background:#FFF6DE!important;color:#043D2B!important;border:1px solid #C9A44A;
+ border-radius:99px;padding:6px 9px;font-size:10.5px;font-weight:800;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+header.topbar .icon-btn{width:38px;height:38px;border-radius:50%!important;flex:none;
+ background:rgba(4,61,43,.55)!important;color:#FFFFFF!important;border:1.5px solid #C9A44A!important}
+header.topbar .icon-btn svg{width:19px;height:19px}
+header.topbar .refresh-pill{background:#FFF6DE!important;color:#043D2B!important;border:1px solid #C9A44A;bottom:4px;right:10px;z-index:3}
+/* Section headers / view titles: same Solid Emerald bar + gold border/wave */
+.section-title,.view-title,.tile-group,.dc-sec-title,.gg-sec-head,.dgrp-sheet-head{
+ background:linear-gradient(100deg,#043D2B,#065F46 60%,#043D2B)!important;color:#FFFFFF!important;
+ border:1.5px solid #C9A44A;border-radius:14px;padding:9px 13px;
+ font-family:Georgia,'Times New Roman',serif;letter-spacing:.03em;
+ box-shadow:inset 0 -8px 14px -10px rgba(232,201,122,.9),0 5px 14px rgba(4,61,43,.25)}
+.view-title{font-size:19px}
+.section-title{font-size:15.5px}
+/* Hero / wave header panels: same solid emerald + gold */
+[class*="-hero"],[class*="-wave"],.hero,.closing-card,.dbtop-card,.premium-card{
+ background:linear-gradient(110deg,#043D2B,#065F46 60%,#043D2B)!important;color:#FFFFFF;
+ border:1.5px solid #C9A44A!important;
+ box-shadow:inset 0 -10px 18px -12px rgba(232,201,122,.9),0 6px 16px rgba(4,61,43,.28)}
+@media(max-width:430px){
+ header.topbar{gap:5px;padding-left:8px;padding-right:8px}
+ header.topbar .logo{width:38px;height:38px}
+ header.topbar .brand .name{font-size:12.5px}
+ header.topbar .brand .sub{font-size:7.5px;letter-spacing:.2em}
+ header.topbar .sync-pill{padding:5px 6px;font-size:9.5px}
+ header.topbar .icon-btn{width:33px;height:33px}
+ header.topbar .icon-btn svg{width:16px;height:16px}
+}
+@media(max-width:360px){
+ header.topbar .brand .name{font-size:11px}
+ header.topbar .sync-pill{font-size:8.5px;padding:4px 5px}
+ header.topbar .icon-btn{width:30px;height:30px}
+}
 </style>
 </head>
 <body>
@@ -31374,7 +31426,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-mixtext'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-header2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
