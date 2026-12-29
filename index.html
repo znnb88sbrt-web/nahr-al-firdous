@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#0B1E3A" />
-<meta name="app-version" content="29dec-glasscards" />
+<meta name="app-version" content="29dec-nocircle" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12023,7 +12023,7 @@ html:not([data-theme="dark"]) .date-filter .vb-date input,html:not([data-theme="
 .rd2-kpi .k{color:#DCE9F8!important;text-transform:uppercase;letter-spacing:.05em}
 .rd2-kpi .s{color:#B9CBE2!important}
 
-/* 29dec-glasscards: stat cards ke upar empty circle khatam; poori app
+/* 29dec-nocircle: stat cards ke upar empty circle khatam; poori app
    har coloured card/panel/button apne hi rang mein glass (translucent
    tint + light border + diagonal shine), light/dark dono readable.
    Header1/layout/handlers/data same. */
@@ -12091,6 +12091,52 @@ main :is(.ic.red,.ic.credit2,.alert-ic.high){background:linear-gradient(135deg,r
 main :is(.ic.amber,.ic.coupon2,.alert-ic.medium){background:linear-gradient(135deg,rgba(255,248,220,.85),rgba(235,200,110,.6))!important;border:1px solid rgba(245,220,150,.8);color:#8A5A00!important}
 main :is(.ic.blue,.ic.teal,.ic.profit){background:linear-gradient(135deg,rgba(220,240,255,.85),rgba(110,175,240,.55))!important;border:1px solid rgba(170,210,250,.75);color:#0A3A75!important}
 main :is(.ic.gold){background:linear-gradient(135deg,rgba(255,248,220,.9),rgba(220,180,85,.65))!important;border:1px solid rgba(245,220,150,.85);color:#6B4E05!important}
+
+/* 29dec-nocircle: kisi bhi option/card par value/icon ke gird circle ya
+   oval ring nahi. Header logo circle same rehta hai (scope main/sheet/nav).
+   Glass colours barkarar; gol discs ab soft rounded-square glass hain. */
+main :is(.circ,[class*="-circ"],[class*="-circle"],.cl3-circle,.advw-circle,
+ .prdw-circles .c,.smbw-circles .c,.slmw-circles .c,.btw-circles .c,
+ .ar35-circles span,.dbtop-circle .ic,.h3-act .circ .inner,
+ .ic,.sup-ic,.ei,.alert-ic,.icon-btn,.avatar,.qce-avatar,.btw-ini,[class*="-ini"],
+ .dot,.rd2-mixrow .dot),
+.sheet :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar,.dot),
+nav.bottom :is(.circ,[class*="-circ"],.ic,.icon-btn){
+ border:0!important;border-radius:14px!important;box-shadow:none!important;
+ outline:none!important}
+main :is(.circ,[class*="-circ"],[class*="-circle"],.cl3-circle,.advw-circle,
+ .prdw-circles .c,.smbw-circles .c,.slmw-circles .c,.btw-circles .c)::before,
+main :is(.circ,[class*="-circ"],[class*="-circle"],.cl3-circle,.advw-circle,
+ .prdw-circles .c,.smbw-circles .c,.slmw-circles .c,.btw-circles .c)::after,
+.sheet :is(.circ,[class*="-circ"],[class*="-circle"])::before,
+.sheet :is(.circ,[class*="-circ"],[class*="-circle"])::after{
+ display:none!important;content:none!important;border:0!important;box-shadow:none!important}
+/* Reports stat value: wrapper bilkul transparent, active oval ring bhi gaya */
+.rd2-kpi .circ,.rd2-kpi .inner,.rd2 .rd2-kpi.active .circ,
+.rd2 .rd2-kpi:active .circ,.rd2 .rd2-kpi:focus-visible .circ{
+ width:auto!important;height:auto!important;background:transparent!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ outline:none!important;overflow:visible!important;transform:none!important}
+.rd2-kpi .circ::before,.rd2-kpi .circ::after,
+.rd2-kpi .inner::before,.rd2-kpi .inner::after{
+ display:none!important;content:none!important}
+/* value text par bhi koi oval pill/ring nahi */
+main :is(.circ,[class*="-circ"],[class*="-circle"],.cl3-circle,
+ .prdw-circles .c,.smbw-circles .c,.slmw-circles .c,.btw-circles .c)
+ :is(.v,.val,.num,b,strong),
+.sheet :is(.circ,[class*="-circ"],[class*="-circle"]) :is(.v,.val,.num,b,strong){
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+ outline:none!important;background:transparent!important}
+/* active/pressed/focus option par ring shadow nahi */
+main :is(.active,:active,:focus-visible) :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar,.dot),
+.sheet :is(.active,:active,:focus-visible) :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar,.dot){
+ border:0!important;box-shadow:none!important;outline:none!important}
+main :is(.step-num,.db-ring span,.help-hint .hh-ic,.qce-part .tick,.qce-due .tick),
+.sheet :is(.step-num,.db-ring span,.help-hint .hh-ic){
+ border:0!important;border-radius:12px!important;box-shadow:none!important;outline:none!important}
+main :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar) :is(img,svg),
+.sheet :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar) :is(img,svg){
+ border:0!important;border-radius:12px!important;box-shadow:none!important;outline:none!important}
 </style>
 </head>
 <body>
@@ -31476,7 +31522,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-glasscards'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-nocircle'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
