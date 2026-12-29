@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-audittext" />
+<meta name="app-version" content="30dec-restorecolor" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12151,7 +12151,7 @@ header.topbar .refresh-pill{position:absolute;right:10px;bottom:3px;z-index:3;ba
 .sellformglass .qce-links button{color:rgba(255,255,255,.85)!important}
 .sellformglass .qce-links button:last-child{color:#F3D98B!important}
 
-/* 30dec-audittext: Sell Bottles sheet readable day+night.
+/* 30dec-restorecolor: Sell Bottles sheet readable day+night.
    Light surface = black writing, dark surface = white writing.
    Cash green, Coupon yellow (dark text), Credit red. No backdrop blur. */
 .sheet:has(#sale-form),.sheet:has(#edit-sale-form){color:#111111}
@@ -12234,7 +12234,7 @@ html[data-theme="dark"] .sheet:has(#sale-form) .btn.ghost.block{
  background:linear-gradient(150deg,#123C2E,#0B2D20)!important;color:#FFFFFF!important}
 .sheet:has(#sale-form) .wiz-nav .btn.magenta{background:linear-gradient(150deg,#12805A,#043D2B)!important;color:#FFFFFF!important}
 
-/* 30dec-audittext: Whole app readable day+night.
+/* 30dec-restorecolor: Whole app readable day+night.
    Light surface = black writing, dark surface = white writing.
    Cash green, Credit red, Coupon yellow. No backdrop blur. */
 /* Base text */
@@ -12457,7 +12457,7 @@ nav.bottom button.active{background:linear-gradient(150deg,#12805A,#043D2B)!impo
 .toast .toast-next{background:linear-gradient(150deg,#2FBF71,#128A4C)!important;color:#FFFFFF!important}
 @media print{body,.sheet,.card,.tile,.list-row{background:#FFFFFF!important;color:#111111!important}}
 
-/* 30dec-audittext: Customer Detail Bottles/Dispenser + whole-app audit.
+/* 30dec-restorecolor: Customer Detail Bottles/Dispenser + whole-app audit.
    Fixed light surfaces always black writing; dark surfaces white. */
 .cust-key .ck-bottles{background:linear-gradient(150deg,#EFF9EE,#DFEEDD)!important;color:#111111!important;border-color:#8FC79B!important}
 .cust-key .ck-disp{background:linear-gradient(150deg,#FFF6DE,#F6EBCB)!important;color:#111111!important;border-color:#C9A44A!important}
@@ -12503,7 +12503,7 @@ th{background:#E7F0ED!important;color:#111111!important}
 .earea-head .share{background:#FFFFFF!important;color:#043D2B!important}
 @media print{.cust-key .ck-bottles,.cust-key .ck-disp{background:#FFFFFF!important;color:#111111!important}}
 
-/* 30dec-audittext: Day cream bg + black writing, Night dark + white writing,
+/* 30dec-restorecolor: Day cream bg + black writing, Night dark + white writing,
    whole app. Fixes Customers dark panel in Day, SAJJA invisible, Home
    black-on-emerald. Brand top header + Sell glass sheets keep picked look.
    No backdrop blur. */
@@ -12619,7 +12619,7 @@ html nav.bottom button.active *,html nav.bottom button.active svg{color:#FFFFFF!
 @media print{body,main{background:#FFFFFF!important;color:#111111!important}}
 </style>
 <style>
-/* 30dec-audittext: FULL AUDIT invisible text, Day+Night.
+/* 30dec-restorecolor: FULL AUDIT invisible text, Day+Night.
    Root cause: --ink/--navy flip light in dark mode while many surfaces
    stay fixed light (and vice versa in day). Final layer: every generic
    surface follows mode, text inherits surface colour, semantic colours
@@ -12716,7 +12716,100 @@ html[data-theme="dark"] nav.bottom button:not(.active){color:#D7E8DC!important}
 html nav.bottom button.active{background:linear-gradient(150deg,#12805A,#043D2B)!important;color:#FFFFFF!important}
 html nav.bottom button.active *{color:#FFFFFF!important}
 @media print{body,main,.table-wrap,table,tr td{background:#FFFFFF!important;color:#111111!important}}
-</style></head>
+</style>
+<style>
+/* 30dec-restorecolor: reference emerald/cream/gold restored.
+   Day cream + white cards + black text; Night dark emerald + white text.
+   No brown/black/aqua surfaces, no backdrop blur. Final layer only. */
+html{color-scheme:light;--bg:#FFF9EC;--card:#FFFFFF;--ink:#111111;--muted:#333333;--navy:#043D2B;--emerald:#0A5C3F;--magenta:#0A5C3F;--magenta-dark:#043D2B;--blue:#064E38;--blue-light:#12805A;--gold:#C9A227;--gold-light:#E8C97A;--line:#D8C99A}
+html[data-theme="dark"]{color-scheme:dark;--bg:#032E20;--card:#0B2D20;--ink:#FFFFFF;--muted:#D7E8DC;--navy:#FFFFFF;--emerald:#12805A;--magenta:#12805A;--magenta-dark:#043D2B;--blue:#12805A;--blue-light:#7BE495;--gold:#C9A227;--gold-light:#E8C97A;--line:rgba(201,164,74,.7)}
+html:not([data-theme="dark"]),html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) main{background:#FFF9EC!important;color:#111111!important}
+html[data-theme="dark"],html[data-theme="dark"] body,html[data-theme="dark"] main{background:#032E20!important;color:#FFFFFF!important}
+body,main{opacity:1!important;filter:none!important}
+/* Header always emerald + white, both modes */
+html header.topbar{background:linear-gradient(105deg,#032E20,#0B5C3F 55%,#043D2B)!important;color:#FFFFFF!important;border-color:#C9A227!important;opacity:1!important;filter:none!important}
+html header.topbar::before{display:none!important}
+html header.topbar::after{background:linear-gradient(180deg,rgba(201,162,39,0),rgba(201,162,39,.25))!important}
+html header.topbar .brand .name,html header.topbar .brand-center,html header.topbar button,html header.topbar .icon-btn,html header.topbar .menu-left{color:#FFFFFF!important;opacity:1!important}
+html header.topbar .brand .sub{color:#E8C97A!important;opacity:1!important}
+html header.topbar .sync-pill,html header.topbar .refresh-pill{background:rgba(255,255,255,.14)!important;color:#FFFFFF!important;border:1px solid rgba(232,201,122,.85)!important;opacity:1!important}
+html header.topbar .icon-btn{background:rgba(255,255,255,.10)!important;border:1px solid rgba(232,201,122,.85)!important}
+html header.topbar .menu-left,html header.topbar .icon-btn:not(.theme-toggle):not(.blue):not(.menu-left){background:transparent!important;border:none!important;border-left:1px solid rgba(232,201,122,.55)!important}
+html header.topbar svg{color:#FFFFFF!important;opacity:1!important}
+/* Generic surfaces */
+html:not([data-theme="dark"]) main :is([class*="-card"],[class*="-row"],[class*="-box"],[class*="-panel"],[class*="-tile"],[class*="-item"],.card,.tile,.stat,.list-row,.menu-item,.menu3d-item,.report-card,.report-row,.alert-row,.step-row,.cust-pick,.picker-btn,.qa-btn,.more-btn,.empty,.summary-box,.note-box,.cust-fact,.detail-list,.date-filter,.searchbar,.dbtop-card,.mdash-sell,.db-todaycredit,.db8-tile,.mdash-option,.mdash-summary,.cl3-wavecard),
+html:not([data-theme="dark"]) .sheet:not(.sellglass):not(.sellformglass),
+html:not([data-theme="dark"]) .sheet:not(.sellglass):not(.sellformglass) :is([class*="-card"],[class*="-row"],[class*="-box"],[class*="-panel"],.summary-box,.note-box,.cust-fact,.detail-list,.empty){
+ background:#FFFFFF!important;color:#111111!important;border-color:#C9A227!important;opacity:1!important;filter:none!important}
+html[data-theme="dark"] main :is([class*="-card"],[class*="-row"],[class*="-box"],[class*="-panel"],[class*="-tile"],[class*="-item"],.card,.tile,.stat,.list-row,.menu-item,.menu3d-item,.report-card,.report-row,.alert-row,.step-row,.cust-pick,.picker-btn,.qa-btn,.more-btn,.empty,.summary-box,.note-box,.cust-fact,.detail-list,.date-filter,.searchbar,.dbtop-card,.mdash-sell,.db-todaycredit,.db8-tile,.mdash-option,.mdash-summary,.cl3-wavecard),
+html[data-theme="dark"] .sheet:not(.sellglass):not(.sellformglass),
+html[data-theme="dark"] .sheet:not(.sellglass):not(.sellformglass) :is([class*="-card"],[class*="-row"],[class*="-box"],[class*="-panel"],.summary-box,.note-box,.cust-fact,.detail-list,.empty){
+ background:#0B2D20!important;color:#FFFFFF!important;border-color:rgba(201,164,74,.75)!important;opacity:1!important;filter:none!important}
+/* Kill coloured wave/glass pseudo overlays that made brown/aqua/black */
+main :is(.cv-wave,.db-todaycredit,.db8-tile,.mdash-sell,.dbtop-card,.cl3-wavecard)::before,
+main :is(.cv-wave,.db-todaycredit,.db8-tile,.mdash-sell,.dbtop-card,.cl3-wavecard)::after{display:none!important;background:none!important}
+/* Section/hero headers: emerald in night, cream in day */
+html:not([data-theme="dark"]) main :is(.section-title,.view-title,.tile-group,.dc-sec-title,.gg-sec-head,.dgrp-sheet-head,[class*="-hero"],.hero,.closing-card,.premium-card){
+ background:#FFF6DE!important;color:#111111!important;border-color:#C9A227!important}
+html[data-theme="dark"] main :is(.section-title,.view-title,.tile-group,.dc-sec-title,.gg-sec-head,.dgrp-sheet-head,[class*="-hero"],.hero,.closing-card,.premium-card){
+ background:#043D2B!important;color:#FFFFFF!important;border-color:#C9A227!important}
+/* Text follows mode, fully opaque, no grey titles */
+html:not([data-theme="dark"]) main,html:not([data-theme="dark"]) main :is(p,span,b,strong,small,h1,h2,h3,h4,label,li,td,th,a,button),
+html:not([data-theme="dark"]) .sheet:not(.sellglass):not(.sellformglass) :is(p,span,b,strong,small,h1,h2,h3,h4,label,li,td,th,a,button){color:#111111!important;opacity:1!important;text-shadow:none!important}
+html[data-theme="dark"] main,html[data-theme="dark"] main :is(p,span,b,strong,small,h1,h2,h3,h4,label,li,td,th,a,button),
+html[data-theme="dark"] .sheet:not(.sellglass):not(.sellformglass) :is(p,span,b,strong,small,h1,h2,h3,h4,label,li,td,th,a,button){color:#FFFFFF!important;opacity:1!important;text-shadow:none!important}
+html:not([data-theme="dark"]) main :is(.muted,.hint,.sub,.sb,.qa-s,.db8-sub,.db8-note,.mdash-sell-head .s,.mdash-option .sb,.cl3-sub){color:#333333!important}
+html[data-theme="dark"] main :is(.muted,.hint,.sub,.sb,.qa-s,.db8-sub,.db8-note,.mdash-sell-head .s,.mdash-option .sb,.cl3-sub){color:#D7E8DC!important}
+html:not([data-theme="dark"]) main :is(.kick,.cv-kick,.tc-kick,.mdash-sel-label,.dbtop-title){color:#7A5A00!important}
+html[data-theme="dark"] main :is(.kick,.cv-kick,.tc-kick,.mdash-sel-label,.dbtop-title){color:#E8C97A!important}
+/* Dashboard circles/rings */
+html:not([data-theme="dark"]) main :is(.cv-circ,.tc-circ,.db8-ring,.cl3-circle,.dbtop-circle .ic){background:#FFF6DE!important;color:#111111!important;border-color:#C9A227!important}
+html[data-theme="dark"] main :is(.cv-circ,.tc-circ,.db8-ring,.cl3-circle,.dbtop-circle .ic){background:#123B2C!important;color:#FFFFFF!important;border-color:#C9A227!important}
+html main :is(.cv-circ,.tc-circ,.db8-ring,.cl3-circle) *{opacity:1!important;text-shadow:none!important}
+html:not([data-theme="dark"]) main :is(.cv-circ,.tc-circ,.db8-ring,.cl3-circle) *{color:#111111!important}
+html[data-theme="dark"] main :is(.cv-circ,.tc-circ,.db8-ring,.cl3-circle) *{color:#FFFFFF!important}
+html main :is(.tc-circ.red .v,.tc-circ.red .k,.tc-circ.red .u){color:#B71C1C!important}
+html[data-theme="dark"] main :is(.tc-circ.red .v,.tc-circ.red .k,.tc-circ.red .u){color:#FF9D94!important}
+/* Chips, inputs, tables */
+html:not([data-theme="dark"]) :is(main,.sheet) :is(.chip,.df-chip,.cl3-chip,.dbtop-chip,.seg button,.pill):not(.active),
+html:not([data-theme="dark"]) :is(main,.sheet) :is(input,select,textarea){background:#FFFFFF!important;color:#111111!important;-webkit-text-fill-color:#111111!important;border-color:#C9A227!important;opacity:1!important}
+html[data-theme="dark"] :is(main,.sheet) :is(.chip,.df-chip,.cl3-chip,.dbtop-chip,.seg button,.pill):not(.active),
+html[data-theme="dark"] :is(main,.sheet) :is(input,select,textarea){background:#0B2D20!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;border-color:rgba(201,164,74,.75)!important;opacity:1!important}
+html :is(.chip,.df-chip,.cl3-chip,.dbtop-chip,.seg button,.pill).active{background:#0A5C3F!important;color:#FFFFFF!important;border-color:#C9A227!important}
+html :is(.chip,.df-chip,.cl3-chip,.dbtop-chip,.seg button,.pill).active *{color:#FFFFFF!important}
+html:not([data-theme="dark"]) :is(.table-wrap,table,tr td){background:#FFFFFF!important;color:#111111!important}
+html:not([data-theme="dark"]) tr:nth-child(even) td{background:#FFF6DE!important;color:#111111!important}
+html[data-theme="dark"] :is(.table-wrap,table,tr td){background:#0B2D20!important;color:#FFFFFF!important}
+html[data-theme="dark"] tr:nth-child(even) td{background:#123B2C!important;color:#FFFFFF!important}
+html:not([data-theme="dark"]) th{background:#FFF6DE!important;color:#111111!important}
+html[data-theme="dark"] th{background:#043D2B!important;color:#E8C97A!important}
+/* Buttons / semantic */
+html main :is(.btn.primary,.qa-btn.primary,.mdash-sell-now,.btn.magenta){background:#0A5C3F!important;color:#FFFFFF!important;border-color:#C9A227!important}
+html main :is(.btn.primary,.qa-btn.primary,.mdash-sell-now,.btn.magenta) *{color:#FFFFFF!important}
+html:not([data-theme="dark"]) main :is(.btn.ghost,.btn.secondary,.mdash-add){background:#FFF6DE!important;color:#111111!important;border-color:#C9A227!important}
+html[data-theme="dark"] main :is(.btn.ghost,.btn.secondary,.mdash-add){background:#0B2D20!important;color:#FFFFFF!important;border-color:#C9A227!important}
+html .btn.danger{background:#FDE7E7!important;color:#B71C1C!important}
+html .btn.danger *{color:#B71C1C!important}
+html .btn.wa{background:#128C4B!important;color:#FFFFFF!important}
+html :is(.qce-modes button.cash,.pay-seg button.cash,#sale-payseg button[data-mode="Cash"],#edit-sale-payseg button[data-mode="Cash"]){background:#128A4C!important;color:#FFFFFF!important}
+html :is(.qce-modes button.coupon,.pay-seg button.coupon,#sale-payseg button[data-mode="Coupon"],#edit-sale-payseg button[data-mode="Coupon"]){background:#F9C846!important;color:#111111!important}
+html :is(.qce-modes button.credit,.pay-seg button.credit,#sale-payseg button[data-mode="Credit"],#edit-sale-payseg button[data-mode="Credit"]){background:#B71C1C!important;color:#FFFFFF!important}
+html:not([data-theme="dark"]) main :is(.red,.credit,.due,.neg){color:#B71C1C!important}
+html[data-theme="dark"] main :is(.red,.credit,.due,.neg){color:#FF9D94!important}
+html:not([data-theme="dark"]) main :is(.green,.cash,.pos){color:#0E7A3E!important}
+html[data-theme="dark"] main :is(.green,.cash,.pos){color:#7BE495!important}
+/* Bottom nav */
+html:not([data-theme="dark"]) nav.bottom{background:#FFFFFF!important;color:#111111!important;border-color:#C9A227!important}
+html[data-theme="dark"] nav.bottom{background:#0B2D20!important;color:#FFFFFF!important;border-color:#C9A227!important}
+html:not([data-theme="dark"]) nav.bottom button:not(.active){color:#111111!important;opacity:1!important}
+html[data-theme="dark"] nav.bottom button:not(.active){color:#FFFFFF!important;opacity:1!important}
+html nav.bottom button.active{background:#0A5C3F!important;color:#FFFFFF!important}
+html nav.bottom button.active *{color:#FFFFFF!important}
+html .toast{background:#043D2B!important;color:#FFFFFF!important}
+html .toast *{color:#FFFFFF!important}
+@media print{html,body,main{background:#FFFFFF!important;color:#111111!important}}
+</style>
+</head>
 <body>
 <div id="app"></div>
 <div id="sheet-root"></div>
@@ -32101,7 +32194,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-audittext'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-restorecolor'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
