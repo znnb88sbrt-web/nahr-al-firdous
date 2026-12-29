@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-alltext" />
+<meta name="app-version" content="30dec-detailtext" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12151,7 +12151,7 @@ header.topbar .refresh-pill{position:absolute;right:10px;bottom:3px;z-index:3;ba
 .sellformglass .qce-links button{color:rgba(255,255,255,.85)!important}
 .sellformglass .qce-links button:last-child{color:#F3D98B!important}
 
-/* 30dec-alltext: Sell Bottles sheet readable day+night.
+/* 30dec-detailtext: Sell Bottles sheet readable day+night.
    Light surface = black writing, dark surface = white writing.
    Cash green, Coupon yellow (dark text), Credit red. No backdrop blur. */
 .sheet:has(#sale-form),.sheet:has(#edit-sale-form){color:#111111}
@@ -12234,7 +12234,7 @@ html[data-theme="dark"] .sheet:has(#sale-form) .btn.ghost.block{
  background:linear-gradient(150deg,#123C2E,#0B2D20)!important;color:#FFFFFF!important}
 .sheet:has(#sale-form) .wiz-nav .btn.magenta{background:linear-gradient(150deg,#12805A,#043D2B)!important;color:#FFFFFF!important}
 
-/* 30dec-alltext: Whole app readable day+night.
+/* 30dec-detailtext: Whole app readable day+night.
    Light surface = black writing, dark surface = white writing.
    Cash green, Credit red, Coupon yellow. No backdrop blur. */
 /* Base text */
@@ -12456,6 +12456,52 @@ nav.bottom button.active{background:linear-gradient(150deg,#12805A,#043D2B)!impo
 .toast .toast-undo{background:#FFFFFF!important;color:#111111!important}
 .toast .toast-next{background:linear-gradient(150deg,#2FBF71,#128A4C)!important;color:#FFFFFF!important}
 @media print{body,.sheet,.card,.tile,.list-row{background:#FFFFFF!important;color:#111111!important}}
+
+/* 30dec-detailtext: Customer Detail Bottles/Dispenser + whole-app audit.
+   Fixed light surfaces always black writing; dark surfaces white. */
+.cust-key .ck-bottles{background:linear-gradient(150deg,#EFF9EE,#DFEEDD)!important;color:#111111!important;border-color:#8FC79B!important}
+.cust-key .ck-disp{background:linear-gradient(150deg,#FFF6DE,#F6EBCB)!important;color:#111111!important;border-color:#C9A44A!important}
+.cust-key .ck-bottles .v,.cust-key .ck-disp .v{color:#111111!important}
+.cust-key .ck-bottles .k{color:#0B5C3E!important}
+.cust-key .ck-disp .k{color:#7A5A00!important}
+.cust-key .ck-bottles .s,.cust-key .ck-disp .s{color:#333333!important}
+.cust-key .ck-rate{color:#FFFFFF!important}
+.cust-key .ck-rate .v{color:#FFFFFF!important}
+.cust-key .ck-rate .k{color:#E8C97A!important}
+.cust-key .ck-rate .s{color:#D7E8DC!important}
+/* Other fixed-light cells/cards found in audit: black day+night */
+.cl-cell.bottles,.cl-cell.disp,.cl-cell.credit,.cl-cell.coupons,.cl-cell.last,
+.day-summary,.day-badge,.schedule-note,.help-hint,.qc-step .qty,.qc-empty,.qc-info,
+.qc-amt button,.qc-due,.detail-link,.df-chip:not(.active),.cl3-chip:not(.active),
+.month-day.today,.bottle-card.returned,.report-card.active,.cust-pick.active,
+.pin-key,.search-add,.db-tank-btn.empty,.st-cancelled,.d-group,th,
+.earea-card,.aprof-card,.mprof-card,.mprof-x-card,.pprof-card,.qce-info span,
+.sup2-co.selected,.smb-act.buy,.report-actions .ra-pdf,.d-sale .ava{
+ color:#111111!important}
+.cl-cell.bottles *,.cl-cell.disp *,.cl-cell.credit *,.cl-cell.coupons *,.cl-cell.last *,
+.day-summary *,.day-badge *,.schedule-note *,.help-hint *,.qc-step .qty *,
+.qc-empty *,.qc-info *,.qc-amt button *,.qc-due *,.detail-link *,
+.month-day.today *,.bottle-card.returned *,.report-card.active *,.cust-pick.active *,
+.earea-card *,.aprof-card *,.mprof-card *,.mprof-x-card *,.pprof-card *,
+.qce-info span *,.sup2-co.selected *,.smb-act.buy *{color:#111111!important}
+.cl-cell .s,.cl-cell small,.month-day.today .s,.earea-card .s,.aprof-card .s,
+.mprof-card .s,.pprof-card .s{color:#333333!important}
+.cl-cell.credit .v,.cl-cell.coupons .v{color:#B71C1C!important}
+.ic.profit,.ic.truck{background:#DFEEDD!important;color:#0B5C3E!important}
+.ic.emptyb,.ic.cust{background:#F6EBCB!important;color:#7A5A00!important}
+.cs-op.open{background:#DFEEDD!important;color:#0B5C3E!important}
+.cs-driver .pill{background:#F2F7F6!important;color:#333333!important}
+/* Customer detail contact table: readable both modes, no white frame */
+html:not([data-theme="dark"]) .detail-table,html:not([data-theme="dark"]) table{
+ background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html[data-theme="dark"] .detail-table,html[data-theme="dark"] table{
+ background:#0B2D20!important;color:#FFFFFF!important;border-color:rgba(201,164,74,.7)!important}
+html:not([data-theme="dark"]) td{color:#111111!important}
+html[data-theme="dark"] td{color:#FFFFFF!important}
+th{background:#E7F0ED!important;color:#111111!important}
+.earea-head,.earea-head span:first-child{color:#FFFFFF!important}
+.earea-head .share{background:#FFFFFF!important;color:#043D2B!important}
+@media print{.cust-key .ck-bottles,.cust-key .ck-disp{background:#FFFFFF!important;color:#111111!important}}
 </style>
 </head>
 <body>
@@ -31842,7 +31888,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-alltext'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-detailtext'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
