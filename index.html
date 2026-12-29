@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-restorecolor" />
+<meta name="app-version" content="30dec-clearboth" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12151,7 +12151,7 @@ header.topbar .refresh-pill{position:absolute;right:10px;bottom:3px;z-index:3;ba
 .sellformglass .qce-links button{color:rgba(255,255,255,.85)!important}
 .sellformglass .qce-links button:last-child{color:#F3D98B!important}
 
-/* 30dec-restorecolor: Sell Bottles sheet readable day+night.
+/* 30dec-clearboth: Sell Bottles sheet readable day+night.
    Light surface = black writing, dark surface = white writing.
    Cash green, Coupon yellow (dark text), Credit red. No backdrop blur. */
 .sheet:has(#sale-form),.sheet:has(#edit-sale-form){color:#111111}
@@ -12234,7 +12234,7 @@ html[data-theme="dark"] .sheet:has(#sale-form) .btn.ghost.block{
  background:linear-gradient(150deg,#123C2E,#0B2D20)!important;color:#FFFFFF!important}
 .sheet:has(#sale-form) .wiz-nav .btn.magenta{background:linear-gradient(150deg,#12805A,#043D2B)!important;color:#FFFFFF!important}
 
-/* 30dec-restorecolor: Whole app readable day+night.
+/* 30dec-clearboth: Whole app readable day+night.
    Light surface = black writing, dark surface = white writing.
    Cash green, Credit red, Coupon yellow. No backdrop blur. */
 /* Base text */
@@ -12457,7 +12457,7 @@ nav.bottom button.active{background:linear-gradient(150deg,#12805A,#043D2B)!impo
 .toast .toast-next{background:linear-gradient(150deg,#2FBF71,#128A4C)!important;color:#FFFFFF!important}
 @media print{body,.sheet,.card,.tile,.list-row{background:#FFFFFF!important;color:#111111!important}}
 
-/* 30dec-restorecolor: Customer Detail Bottles/Dispenser + whole-app audit.
+/* 30dec-clearboth: Customer Detail Bottles/Dispenser + whole-app audit.
    Fixed light surfaces always black writing; dark surfaces white. */
 .cust-key .ck-bottles{background:linear-gradient(150deg,#EFF9EE,#DFEEDD)!important;color:#111111!important;border-color:#8FC79B!important}
 .cust-key .ck-disp{background:linear-gradient(150deg,#FFF6DE,#F6EBCB)!important;color:#111111!important;border-color:#C9A44A!important}
@@ -12503,7 +12503,7 @@ th{background:#E7F0ED!important;color:#111111!important}
 .earea-head .share{background:#FFFFFF!important;color:#043D2B!important}
 @media print{.cust-key .ck-bottles,.cust-key .ck-disp{background:#FFFFFF!important;color:#111111!important}}
 
-/* 30dec-restorecolor: Day cream bg + black writing, Night dark + white writing,
+/* 30dec-clearboth: Day cream bg + black writing, Night dark + white writing,
    whole app. Fixes Customers dark panel in Day, SAJJA invisible, Home
    black-on-emerald. Brand top header + Sell glass sheets keep picked look.
    No backdrop blur. */
@@ -12619,7 +12619,7 @@ html nav.bottom button.active *,html nav.bottom button.active svg{color:#FFFFFF!
 @media print{body,main{background:#FFFFFF!important;color:#111111!important}}
 </style>
 <style>
-/* 30dec-restorecolor: FULL AUDIT invisible text, Day+Night.
+/* 30dec-clearboth: FULL AUDIT invisible text, Day+Night.
    Root cause: --ink/--navy flip light in dark mode while many surfaces
    stay fixed light (and vice versa in day). Final layer: every generic
    surface follows mode, text inherits surface colour, semantic colours
@@ -12718,7 +12718,7 @@ html nav.bottom button.active *{color:#FFFFFF!important}
 @media print{body,main,.table-wrap,table,tr td{background:#FFFFFF!important;color:#111111!important}}
 </style>
 <style>
-/* 30dec-restorecolor: reference emerald/cream/gold restored.
+/* 30dec-clearboth: reference emerald/cream/gold restored.
    Day cream + white cards + black text; Night dark emerald + white text.
    No brown/black/aqua surfaces, no backdrop blur. Final layer only. */
 html{color-scheme:light;--bg:#FFF9EC;--card:#FFFFFF;--ink:#111111;--muted:#333333;--navy:#043D2B;--emerald:#0A5C3F;--magenta:#0A5C3F;--magenta-dark:#043D2B;--blue:#064E38;--blue-light:#12805A;--gold:#C9A227;--gold-light:#E8C97A;--line:#D8C99A}
@@ -12808,6 +12808,128 @@ html nav.bottom button.active *{color:#FFFFFF!important}
 html .toast{background:#043D2B!important;color:#FFFFFF!important}
 html .toast *{color:#FFFFFF!important}
 @media print{html,body,main{background:#FFFFFF!important;color:#111111!important}}
+</style>
+
+<style>
+/* 30dec-clearboth: render-audit fix (phone 390px, day+night screenshots).
+   Previous blanket main-text rules broke dark surfaces in Day and
+   fixed-light surfaces in Night. This layer re-asserts per surface:
+   dark emerald = white writing, cream/white/gold = black writing,
+   both modes. CSS only, no backdrop blur. */
+/* A. Dark emerald surfaces: white writing Day+Night */
+html body :is(#app,#sheet-root) :is(.top-pdf-btn,.btn.primary,.btn.magenta,.btn.collect,.btn.blue,.btn.sale,.cl3-act.sell,.cl3-chev,.df-chip.active,.chip.active,.seg button.active,.dbtop-chip.active,.pill.active,.srep-kpi,.srep-band,.rd2-closing .pdf,.qce-part,.gg-sec-head,.earea-head,.section-title,.view-title){
+ background:linear-gradient(150deg,#0E6B45,#043D2B)!important;color:#FFFFFF!important;border-color:#C9A227!important}
+html body :is(#app,#sheet-root) :is(.top-pdf-btn,.btn.primary,.btn.magenta,.btn.collect,.btn.blue,.btn.sale,.cl3-act.sell,.df-chip.active,.chip.active,.seg button.active,.dbtop-chip.active,.pill.active,.srep-kpi,.srep-band,.rd2-closing .pdf,.qce-part,.gg-sec-head,.earea-head,.section-title,.view-title) *{color:#FFFFFF!important;opacity:1!important}
+html body :is(#app,#sheet-root) .badge{background:#C62828!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root) :is(.btn.wa,a.wa,.wa){background:#0E7A3E!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root) :is(.btn.wa,a.wa) *{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .qce-modes button.foc{background:linear-gradient(150deg,#B25F06,#8A4700)!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .qce-modes button.foc *{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) :is(.qce-modes button.cash,.qce-modes button.credit) *{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .qce-modes button.coupon *{color:#111111!important}
+/* B. Gold/cream buttons & pills: black writing Day+Night */
+html body :is(#app,#sheet-root) :is(.cl3-act.take,.mdash-new,.pb-right,.mrep-tab.active,.qce-part .save,.btn.danger){
+ color:#111111!important}
+html body :is(#app,#sheet-root) .btn.danger{background:#FDE7E7!important;color:#B71C1C!important}
+html body :is(#app,#sheet-root) .btn.danger *{color:#B71C1C!important}
+html body :is(#app,#sheet-root) .cl3-ava{color:#B71C1C!important}
+html body :is(#app,#sheet-root) .tick{background:#0E7A3E!important;color:#FFFFFF!important}
+/* C. Dashboard wave cards (Cash Statement / Vehicle): mode surface */
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) .qa-btn.cv-wave{background:#FFFFFF!important;color:#111111!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) .qa-btn.cv-wave :is(.qa-t,.qa-k){color:#111111!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) .qa-btn.cv-wave .qa-s{color:#333333!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) .qa-btn.cv-wave{background:linear-gradient(150deg,#0E6B45,#043D2B)!important;color:#FFFFFF!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) .qa-btn.cv-wave :is(.qa-t,.qa-s){color:#FFFFFF!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) :is(.cv-circ,.tc-circ,.dc-circ){background:#FFF6DE!important;color:#111111!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) :is(.cv-circ,.tc-circ,.dc-circ) *{color:#111111!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) :is(.cv-circ,.tc-circ,.dc-circ){background:#123B2C!important;color:#FFFFFF!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) :is(.cv-circ,.tc-circ,.dc-circ) *{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) :is(.cv-circ.cv-gold .v,.tc-circ.red .v,.tc-circ.red .k,.tc-circ.red .u){color:#B71C1C!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) :is(.cv-circ.cv-gold .v,.tc-circ.red .v,.tc-circ.red .k,.tc-circ.red .u){color:#FF9D94!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) .db-num{color:#111111!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) .db-num{color:#FFFFFF!important}
+/* D. Target / Monthly / Watch cards follow mode */
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) :is(.db-target,.db-month,.db-watch-card,.mdash-summary,.mdash-option){
+ background:#FFF6DE!important;color:#111111!important;border-color:#C9A227!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) :is(.db-target,.db-month,.db-watch-card,.mdash-summary,.mdash-option) *{color:#111111!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) :is(.db-target,.db-month,.db-watch-card){
+ background:#0B2D20!important;color:#FFFFFF!important;border-color:rgba(201,164,74,.75)!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) :is(.db-target,.db-month,.db-watch-card) *{color:#FFFFFF!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) :is(.mdash-summary,.mdash-option){background:#FFF6DE!important;color:#111111!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) :is(.mdash-summary,.mdash-option) *{color:#111111!important}
+html body :is(#app,#sheet-root) .mdash-total{background:#043D2B!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .mdash-total *{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .mdash-stepper :is(button,.qv){background:#FFF6DE!important;color:#111111!important}
+html body :is(#app,#sheet-root) .mdash-stepper :is(button,.qv) *{color:#111111!important}
+html body :is(#app,#sheet-root) .pct{background:#E8C97A!important;color:#111111!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) :is(.left,.of,.db-target-sub){color:#333333!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) :is(.left,.of,.db-target-sub){color:#D7E8DC!important}
+/* E. Heroes: emerald both modes, white/gold writing (no aqua) */
+html body :is(#app,#sheet-root) :is(.ar35-head,.mend-card,.h3-mid-wave,.h3-hero,.h3-mend-wave){
+ background:linear-gradient(150deg,#0E6B45,#043D2B)!important;color:#FFFFFF!important;border-color:#C9A227!important}
+html body :is(#app,#sheet-root) :is(.ar35-head,.mend-card,.h3-mid-wave,.h3-hero,.h3-mend-wave) *{color:#FFFFFF!important;opacity:1!important}
+html body :is(#app,#sheet-root) :is(.ar35-kick,.h3-mid-wave .s){color:#E8C97A!important}
+html body :is(#app,#sheet-root) .ar35-circles span{background:#FFF6DE!important;color:#111111!important}
+html body :is(#app,#sheet-root) .ar35-circles span *{color:#111111!important}
+/* F. Reports circles / mix rows */
+html body :is(#app,#sheet-root) .rd2-kpi .circ{background:#FFF6DE!important;color:#111111!important}
+html body :is(#app,#sheet-root) .rd2-kpi .circ *{color:#111111!important}
+html body :is(#app,#sheet-root) .rd2-mixrow{background:#FFF6DE!important;color:#111111!important}
+html body :is(#app,#sheet-root) .rd2-mixrow *{color:#111111!important}
+html body :is(#app,#sheet-root) .rd2-mixrow :is(.red,.credit){color:#B71C1C!important}
+/* G. Sell glass sheets: emerald glass both modes (picked design) */
+html body :is(#app,#sheet-root) .sheet:has(.sellglass),html body :is(#app,#sheet-root) .sheet:has(.sellformglass){
+ background:linear-gradient(160deg,#0B3D2E,#032E20)!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .sheet:has(.sellglass) :is(h2,.sub),html body :is(#app,#sheet-root) .sheet:has(.sellformglass) :is(h2,.sub){color:#FFFFFF!important;opacity:1!important}
+html body :is(#app,#sheet-root) .sheet:has(.sellglass) .sheet-top .btn,html body :is(#app,#sheet-root) .sheet:has(.sellformglass) .sheet-top .btn{
+ background:rgba(255,255,255,.12)!important;color:#FFFFFF!important;border-color:rgba(232,201,122,.8)!important}
+html body :is(#app,#sheet-root) .sellglass .picker-btn{background:rgba(255,255,255,.10)!important;color:#FFFFFF!important;border-color:rgba(232,201,122,.7)!important}
+html body :is(#app,#sheet-root) .sellglass .picker-btn :is(.pb-name,.pb-sub){color:#FFFFFF!important;opacity:1!important}
+html body :is(#app,#sheet-root) .sellglass .pb-right{background:#E8C97A!important;color:#111111!important}
+html body :is(#app,#sheet-root) .sellglass .searchbar input{background:#FFFFFF!important;color:#111111!important;-webkit-text-fill-color:#111111!important}
+html body :is(#app,#sheet-root) .sellformglass{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-name-card{background:rgba(255,255,255,.08)!important;color:#FFFFFF!important;border-color:rgba(232,201,122,.8)!important}
+html body :is(#app,#sheet-root) .sellformglass :is(.qce-name,.qce-note){color:#FFFFFF!important;opacity:1!important}
+html body :is(#app,#sheet-root) .sellformglass :is(.qce-sell-tag,.qce-customer-tag,.qce-label,.qce-avatar,.qce-brand){color:#E8C97A!important;opacity:1!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-card{background:#FFFFFF!important;color:#111111!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-card *{color:#111111!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-custom{background:rgba(255,255,255,.08)!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-custom .ct{color:#E8C97A!important;opacity:1!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-custom label{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-chips button{background:#FFF6DE!important;color:#111111!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-chips button.active{background:#0E6B45!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-due.on{background:#FFF6DE!important;color:#111111!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-due.on span{color:#111111!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-due.on .tick{background:#0E7A3E!important;color:#FFFFFF!important}
+/* H. Small washed text */
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) .chart .day{color:#7A5A00!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) .chart .day{color:#E8C97A!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) main :is(.green,.cash,.pos){color:#0B6B34!important}
+html body :is(#app,#sheet-root) :is(.muted,.hint){opacity:1!important}
+
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) .mdash-add{background:#FFF6DE!important;color:#111111!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) .mdash-add *{color:#111111!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) .mdash-add{background:#0B2D20!important;color:#FFFFFF!important}
+html[data-theme="dark"] body :is(#app,#sheet-root) .mdash-add *{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) :is(.ar35-kick,.cv-kick,.tc-kick){color:#FFE9A8!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root) :is(.cv-kick,.tc-kick){color:#7A5A00!important}
+
+html body :is(#app,#sheet-root) .mdash-summary .mdash-total{background:#043D2B!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .mdash-summary .mdash-total *{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-part button.save{background:linear-gradient(150deg,#F6DE9C,#E8C97A)!important;color:#111111!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-links button{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-brand small{color:#FFE9A8!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-avatar{background:#043D2B!important;color:#FFE9A8!important}
+html body :is(#app,#sheet-root) .sellformglass .qce-card .ic{color:#FFFFFF!important}
+html body :is(#app,#sheet-root) .qce-modes button.cash{background:linear-gradient(150deg,#0E7A3E,#0A5C3F)!important}
+html body :is(#app,#sheet-root) .ar35-head .ar35-kick,html body :is(#app,#sheet-root) .h3-mid-wave .s{color:#FFE9A8!important}
+html body :is(#app,#sheet-root) .h3-hero .h3-hero-grid span{background:#FFF6DE!important;color:#111111!important}
+html body :is(#app,#sheet-root) .h3-hero .h3-hero-grid span *{color:#111111!important}
+html body :is(#app,#sheet-root) .rd2-mixrow .pill{background:#FFF6DE!important;color:#111111!important}
+html body :is(#app,#sheet-root) .rd2-mixrow .pill.red{background:#FDE7E7!important;color:#B71C1C!important}
+
+html body :is(#app,#sheet-root) .sellglass .picker-btn .pb-right{background:#E8C97A!important;color:#111111!important}
+html body :is(#app,#sheet-root) .sellformglass #qc-custom-amount{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
 </style>
 </head>
 <body>
@@ -32194,7 +32316,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-restorecolor'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-clearboth'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
