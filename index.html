@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="29dec-reference" />
+<meta name="app-version" content="30dec-glassbg" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11913,6 +11913,32 @@ img{max-width:100%}main,main *{min-width:0}
 .mdash-greet.dash-simple .mdash-duty{margin-top:26px;padding:7px 14px;font-size:13.5px}
 html[data-theme="dark"] .mdash-greet.dash-simple h1{color:#FFF8E7}
 @media(max-width:370px){.mdash-greet.dash-simple h1{font-size:25px}.mdash-greet.dash-simple .hello{font-size:13px}.mdash-greet.dash-simple .meta{font-size:11.5px}.mdash-greet.dash-simple .mdash-duty{padding:6px 11px;font-size:12.5px}}
+
+/* 30dec-glassbg: ONLY page background glass; cards/header/buttons unchanged.
+   No backdrop-filter (iPhone Safari blank-screen issue) — gradients/shine only. */
+html{background:#FAF6EA}
+body{
+  background:
+    linear-gradient(118deg,rgba(255,255,255,.72) 0%,rgba(255,255,255,.16) 24%,rgba(255,255,255,0) 43%,rgba(232,201,122,.20) 72%,rgba(255,255,255,.38) 100%),
+    radial-gradient(620px 420px at 112% -6%,rgba(10,92,63,.24),rgba(10,92,63,0) 68%),
+    radial-gradient(540px 460px at -18% 22%,rgba(232,201,122,.34),rgba(232,201,122,0) 70%),
+    radial-gradient(680px 520px at 88% 78%,rgba(20,140,105,.17),rgba(20,140,105,0) 72%),
+    radial-gradient(460px 380px at 8% 104%,rgba(201,162,39,.20),rgba(201,162,39,0) 70%),
+    linear-gradient(180deg,#FFFDF7 0%,#FAF6EA 42%,#F3EBD8 100%);
+  background-attachment:fixed;
+}
+html[data-theme="dark"]{background:#071F16}
+html[data-theme="dark"] body{
+  background:
+    linear-gradient(118deg,rgba(255,248,231,.13) 0%,rgba(255,248,231,.035) 25%,rgba(255,248,231,0) 45%,rgba(232,201,122,.09) 74%,rgba(255,248,231,.07) 100%),
+    radial-gradient(620px 420px at 112% -6%,rgba(20,140,105,.34),rgba(20,140,105,0) 68%),
+    radial-gradient(540px 460px at -18% 22%,rgba(201,162,39,.18),rgba(201,162,39,0) 70%),
+    radial-gradient(680px 520px at 88% 78%,rgba(10,92,63,.42),rgba(10,92,63,0) 72%),
+    radial-gradient(460px 380px at 8% 104%,rgba(232,201,122,.11),rgba(232,201,122,0) 70%),
+    linear-gradient(180deg,#0B2D20 0%,#071F16 48%,#04170F 100%);
+  background-attachment:fixed;
+}
+@media print{html,body,html[data-theme="dark"],html[data-theme="dark"] body{background:#fff}}
 </style>
 </head>
 <body>
@@ -31298,7 +31324,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-reference'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-glassbg'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
