@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-detailtext" />
+<meta name="app-version" content="30dec-dayfix2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12151,7 +12151,7 @@ header.topbar .refresh-pill{position:absolute;right:10px;bottom:3px;z-index:3;ba
 .sellformglass .qce-links button{color:rgba(255,255,255,.85)!important}
 .sellformglass .qce-links button:last-child{color:#F3D98B!important}
 
-/* 30dec-detailtext: Sell Bottles sheet readable day+night.
+/* 30dec-dayfix2: Sell Bottles sheet readable day+night.
    Light surface = black writing, dark surface = white writing.
    Cash green, Coupon yellow (dark text), Credit red. No backdrop blur. */
 .sheet:has(#sale-form),.sheet:has(#edit-sale-form){color:#111111}
@@ -12234,7 +12234,7 @@ html[data-theme="dark"] .sheet:has(#sale-form) .btn.ghost.block{
  background:linear-gradient(150deg,#123C2E,#0B2D20)!important;color:#FFFFFF!important}
 .sheet:has(#sale-form) .wiz-nav .btn.magenta{background:linear-gradient(150deg,#12805A,#043D2B)!important;color:#FFFFFF!important}
 
-/* 30dec-detailtext: Whole app readable day+night.
+/* 30dec-dayfix2: Whole app readable day+night.
    Light surface = black writing, dark surface = white writing.
    Cash green, Credit red, Coupon yellow. No backdrop blur. */
 /* Base text */
@@ -12457,7 +12457,7 @@ nav.bottom button.active{background:linear-gradient(150deg,#12805A,#043D2B)!impo
 .toast .toast-next{background:linear-gradient(150deg,#2FBF71,#128A4C)!important;color:#FFFFFF!important}
 @media print{body,.sheet,.card,.tile,.list-row{background:#FFFFFF!important;color:#111111!important}}
 
-/* 30dec-detailtext: Customer Detail Bottles/Dispenser + whole-app audit.
+/* 30dec-dayfix2: Customer Detail Bottles/Dispenser + whole-app audit.
    Fixed light surfaces always black writing; dark surfaces white. */
 .cust-key .ck-bottles{background:linear-gradient(150deg,#EFF9EE,#DFEEDD)!important;color:#111111!important;border-color:#8FC79B!important}
 .cust-key .ck-disp{background:linear-gradient(150deg,#FFF6DE,#F6EBCB)!important;color:#111111!important;border-color:#C9A44A!important}
@@ -12502,6 +12502,121 @@ th{background:#E7F0ED!important;color:#111111!important}
 .earea-head,.earea-head span:first-child{color:#FFFFFF!important}
 .earea-head .share{background:#FFFFFF!important;color:#043D2B!important}
 @media print{.cust-key .ck-bottles,.cust-key .ck-disp{background:#FFFFFF!important;color:#111111!important}}
+
+/* 30dec-dayfix2: Day cream bg + black writing, Night dark + white writing,
+   whole app. Fixes Customers dark panel in Day, SAJJA invisible, Home
+   black-on-emerald. Brand top header + Sell glass sheets keep picked look.
+   No backdrop blur. */
+html:not([data-theme="dark"]) body,html:not([data-theme="dark"]) main{
+ background:radial-gradient(420px 220px at 90% -60px,rgba(232,201,122,.35),rgba(232,201,122,0) 65%),linear-gradient(165deg,#FFF9EC,#FCFAF4 55%,#F7EFDB)!important;color:#111111!important}
+html[data-theme="dark"] body,html[data-theme="dark"] main{
+ background:radial-gradient(420px 220px at 90% -60px,rgba(232,201,122,.16),rgba(232,201,122,0) 65%),linear-gradient(165deg,#0B3D2E,#032E20 60%,#021F16)!important;color:#FFFFFF!important}
+/* Hero / wave / section panels follow mode */
+html:not([data-theme="dark"]) [class*="-hero"],html:not([data-theme="dark"]) [class*="-wave"],
+html:not([data-theme="dark"]) .hero,html:not([data-theme="dark"]) .closing-card,
+html:not([data-theme="dark"]) .dbtop-card,html:not([data-theme="dark"]) .premium-card,
+html:not([data-theme="dark"]) .section-title,html:not([data-theme="dark"]) .view-title,
+html:not([data-theme="dark"]) .tile-group,html:not([data-theme="dark"]) .dc-sec-title,
+html:not([data-theme="dark"]) .gg-sec-head{
+ background:linear-gradient(150deg,#FFFDF7,#FFF6DE)!important;color:#111111!important;
+ border-color:#C9A44A!important;box-shadow:0 6px 16px rgba(4,61,43,.10)!important}
+html[data-theme="dark"] [class*="-hero"],html[data-theme="dark"] [class*="-wave"],
+html[data-theme="dark"] .hero,html[data-theme="dark"] .closing-card,
+html[data-theme="dark"] .dbtop-card,html[data-theme="dark"] .premium-card,
+html[data-theme="dark"] .section-title,html[data-theme="dark"] .view-title,
+html[data-theme="dark"] .tile-group,html[data-theme="dark"] .dc-sec-title,
+html[data-theme="dark"] .gg-sec-head{
+ background:linear-gradient(150deg,#0B3D2E,#032E20)!important;color:#FFFFFF!important;
+ border-color:#C9A44A!important}
+html:not([data-theme="dark"]) main h1,html:not([data-theme="dark"]) main h2,
+html:not([data-theme="dark"]) main h3,html:not([data-theme="dark"]) main label{color:#111111!important}
+html[data-theme="dark"] main h1,html[data-theme="dark"] main h2,
+html[data-theme="dark"] main h3,html[data-theme="dark"] main label{color:#FFFFFF!important}
+/* Customers (screenshot): container transparent, wavecard follows mode */
+.cl3.cl3-wave{background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important}
+html:not([data-theme="dark"]) .cl3-wavecard{
+ background:linear-gradient(150deg,#FFFDF7,#FFF3D6)!important;color:#111111!important;border-color:#C9A44A!important}
+html[data-theme="dark"] .cl3-wavecard{
+ background:linear-gradient(150deg,#0B3D2E,#032E20)!important;color:#FFFFFF!important;border-color:#C9A44A!important}
+html:not([data-theme="dark"]) .cl3-wavecard .kick{color:#7A5A00!important}
+html[data-theme="dark"] .cl3-wavecard .kick{color:#E8C97A!important}
+html:not([data-theme="dark"]) .cl3-wave .cl3-top h1{color:#111111!important}
+html[data-theme="dark"] .cl3-wave .cl3-top h1{color:#FFFFFF!important}
+html:not([data-theme="dark"]) .cl3-wavecard .sub{color:#333333!important}
+html[data-theme="dark"] .cl3-wavecard .sub{color:#D7E8DC!important}
+html:not([data-theme="dark"]) .cl3-wave .cl3-active{background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html[data-theme="dark"] .cl3-wave .cl3-active{background:rgba(255,255,255,.14)!important;color:#FFFFFF!important;border-color:#E8C97A!important}
+.cl3-wave .cl3-add{background:linear-gradient(150deg,#F0D48A,#C8A24A)!important;color:#111111!important}
+html:not([data-theme="dark"]) .cl3-circle{background:#FFFFFF!important;color:#111111!important}
+html[data-theme="dark"] .cl3-circle{background:#0B3D2E!important;color:#FFFFFF!important}
+html:not([data-theme="dark"]) .cl3-circle small{color:#111111!important}
+html:not([data-theme="dark"]) .cl3-circle span{color:#333333!important}
+html[data-theme="dark"] .cl3-circle b,html[data-theme="dark"] .cl3-circle.out b,
+html[data-theme="dark"] .cl3-circle.btl b{color:#E8C97A!important}
+html[data-theme="dark"] .cl3-circle small{color:#FFFFFF!important}
+html[data-theme="dark"] .cl3-circle span{color:#D7E8DC!important}
+/* SAJJA / area group heads + showing line */
+.cl3-grouphead{background:transparent!important}
+html:not([data-theme="dark"]) .cl3-grouphead .g,
+html:not([data-theme="dark"]) .cl3-grouphead.on .g{color:#111111!important}
+html[data-theme="dark"] .cl3-grouphead .g,
+html[data-theme="dark"] .cl3-grouphead.on .g{color:#FFFFFF!important}
+.cl3-grouphead .n{background:#E8C97A!important;color:#111111!important}
+html:not([data-theme="dark"]) .cl3-grouphead .line{border-top-color:#C9A44A!important}
+html[data-theme="dark"] .cl3-grouphead .line{border-top-color:rgba(232,201,122,.6)!important}
+html:not([data-theme="dark"]) .cl3-wave .cl3-showing{color:#333333!important}
+html[data-theme="dark"] .cl3-wave .cl3-showing{color:#D7E8DC!important}
+/* Cards / rows / tiles / sheets follow mode */
+html:not([data-theme="dark"]) .card,html:not([data-theme="dark"]) .tile,
+html:not([data-theme="dark"]) .stat,html:not([data-theme="dark"]) .list-row,
+html:not([data-theme="dark"]) .menu3d-item,html:not([data-theme="dark"]) .cl3-wave .cl3-item,
+html:not([data-theme="dark"]) .cl3-wave .cl3-rows>.cl3-row,
+html:not([data-theme="dark"]) .date-filter,html:not([data-theme="dark"]) .sheet{
+ background:#FFFDF7!important;color:#111111!important;border-color:#C9A44A!important}
+html[data-theme="dark"] .card,html[data-theme="dark"] .tile,
+html[data-theme="dark"] .stat,html[data-theme="dark"] .list-row,
+html[data-theme="dark"] .menu3d-item,html[data-theme="dark"] .cl3-wave .cl3-item,
+html[data-theme="dark"] .cl3-wave .cl3-rows>.cl3-row,
+html[data-theme="dark"] .date-filter,html[data-theme="dark"] .sheet{
+ background:#0B2D20!important;color:#FFFFFF!important;border-color:rgba(201,164,74,.7)!important}
+html:not([data-theme="dark"]) .cl3-wave .cl3-name{color:#111111!important}
+html:not([data-theme="dark"]) .cl3-wave .cl3-sub{color:#333333!important}
+html[data-theme="dark"] .cl3-wave .cl3-name{color:#FFFFFF!important}
+html[data-theme="dark"] .cl3-wave .cl3-sub{color:#D7E8DC!important}
+html[data-theme="dark"] .cl3-wave .cl3-actrow{background:transparent!important}
+html[data-theme="dark"] .cl3-wave .cl3-item .cl3-row{background:transparent!important}
+html[data-theme="dark"] .menu3d-label{color:#FFFFFF!important}
+html[data-theme="dark"] .menu3d-sub{color:#D7E8DC!important}
+html:not([data-theme="dark"]) .menu3d-label{color:#111111!important}
+html:not([data-theme="dark"]) .menu3d-sub{color:#333333!important}
+/* Search / chips / inputs follow mode */
+html:not([data-theme="dark"]) .cl3-wave .cl2-search,
+html:not([data-theme="dark"]) .searchbar input,html:not([data-theme="dark"]) .field input,
+html:not([data-theme="dark"]) .field select,html:not([data-theme="dark"]) .field textarea{
+ background:#FFFFFF!important;color:#111111!important;-webkit-text-fill-color:#111111;border-color:#C9A44A!important}
+html[data-theme="dark"] .cl3-wave .cl2-search,
+html[data-theme="dark"] .searchbar input,html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,html[data-theme="dark"] .field textarea{
+ background:#0B2D20!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF;border-color:rgba(201,164,74,.7)!important}
+html[data-theme="dark"] .cl3-wave .cl2-search input{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF;background:transparent!important}
+html:not([data-theme="dark"]) .cl3-wave .df-chip:not(.active),
+html:not([data-theme="dark"]) .cl3-wave .cl3-chip:not(.active){
+ background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html[data-theme="dark"] .cl3-wave .df-chip:not(.active),
+html[data-theme="dark"] .cl3-wave .cl3-chip:not(.active){
+ background:#0B2D20!important;color:#FFFFFF!important;border-color:rgba(201,164,74,.7)!important}
+.cl3-wave .df-chip.active,.cl3-wave .cl3-chip.active{
+ background:linear-gradient(150deg,#12805A,#043D2B)!important;color:#FFFFFF!important}
+/* Bottom nav: active emerald + WHITE (Home fix), inactive follows mode */
+html:not([data-theme="dark"]) nav.bottom{background:#FFFDF7!important;border-color:#C9A44A!important}
+html[data-theme="dark"] nav.bottom{background:#0B2D20!important;border-color:#C9A44A!important}
+html:not([data-theme="dark"]) nav.bottom button:not(.active){color:#111111!important}
+html[data-theme="dark"] nav.bottom button:not(.active){color:#D7E8DC!important}
+html nav.bottom button.active,html:not([data-theme="dark"]) nav.bottom button.active,
+html[data-theme="dark"] nav.bottom button.active{
+ background:linear-gradient(150deg,#12805A,#043D2B)!important;color:#FFFFFF!important}
+html nav.bottom button.active *,html nav.bottom button.active svg{color:#FFFFFF!important}
+@media print{body,main{background:#FFFFFF!important;color:#111111!important}}
 </style>
 </head>
 <body>
@@ -31888,7 +32003,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-detailtext'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-dayfix2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
