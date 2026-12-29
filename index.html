@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#0B1E3A" />
-<meta name="app-version" content="29dec-homeicon" />
+<meta name="app-version" content="29dec-glasscards" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12022,6 +12022,75 @@ html:not([data-theme="dark"]) .date-filter .vb-date input,html:not([data-theme="
 .rd2-kpi.red .v{color:#FF9A8F!important}.rd2-kpi.gold .v{color:#E8C97A!important}
 .rd2-kpi .k{color:#DCE9F8!important;text-transform:uppercase;letter-spacing:.05em}
 .rd2-kpi .s{color:#B9CBE2!important}
+
+/* 29dec-glasscards: stat cards ke upar empty circle khatam; poori app
+   har coloured card/panel/button apne hi rang mein glass (translucent
+   tint + light border + diagonal shine), light/dark dono readable.
+   Header1/layout/handlers/data same. */
+/* --- circled 4 stat cards: ring gone, value/label/sub glass strip --- */
+.rd2-kpi .circ:before{display:none!important;content:none!important}
+.rd2-kpi .circ{gap:0!important}
+.rd2 .rd2-kpis{padding:8px 6px;gap:6px}
+.rd2 .rd2-kpi{border:1px solid rgba(170,210,250,.4)!important;border-radius:14px;padding:9px 3px 8px;
+ background:linear-gradient(115deg,rgba(255,255,255,.22),rgba(80,150,225,.18) 40%,rgba(20,70,140,.28));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.12);
+ backdrop-filter:blur(12px) saturate(1.4);-webkit-backdrop-filter:blur(12px) saturate(1.4)}
+.rd2 .rd2-kpi+.rd2-kpi{border-left:1px solid rgba(170,210,250,.4)!important}
+.rd2 .rd2-kpi:nth-child(2){background:linear-gradient(115deg,rgba(255,255,255,.2),rgba(46,180,90,.24) 42%,rgba(16,110,55,.34));border-color:rgba(120,230,160,.5)!important}
+.rd2 .rd2-kpi:nth-child(2) .v{color:#9BE8B4!important}
+.rd2 .rd2-kpi.green{background:linear-gradient(115deg,rgba(255,255,255,.2),rgba(46,180,90,.24) 42%,rgba(16,110,55,.34));border-color:rgba(120,230,160,.5)!important}
+.rd2 .rd2-kpi.red{background:linear-gradient(115deg,rgba(255,255,255,.2),rgba(230,70,55,.26) 42%,rgba(150,30,25,.36));border-color:rgba(255,150,140,.55)!important}
+.rd2 .rd2-kpi.gold{background:linear-gradient(115deg,rgba(255,255,255,.24),rgba(220,175,70,.28) 42%,rgba(150,110,25,.36));border-color:rgba(240,210,130,.6)!important}
+.rd2-kpi .v{margin-top:0!important}
+/* --- app-wide glass finish on surfaces below Header1 --- */
+main :is(.card,.tile,.stat,.pill,.list-row,.menu-item,.menu3d-item,.report-card,.summary-box,.calc-box,.note-box,.alert-row,.coupon-today,.credit-today,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-panel"],[class*="-box"],[class*="-strip"],[class*="-banner"]),
+.sheet :is(.card,.tile,.stat,.pill,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-panel"],[class*="-box"]),
+nav.bottom{backdrop-filter:blur(14px) saturate(1.45);-webkit-backdrop-filter:blur(14px) saturate(1.45);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.14),0 10px 24px rgba(4,20,46,.16)}
+main :is(button,.btn,[class*="-btn"],.chip,[class*="-chip"],[class*="-pill"],.status-badge,[class*="badge"],[class*="-tab"],[class*="-act"]),
+.sheet :is(button,.btn,[class*="-btn"],.chip,[class*="-chip"],[class*="-pill"],.status-badge,[class*="badge"]){
+ backdrop-filter:blur(10px) saturate(1.45);-webkit-backdrop-filter:blur(10px) saturate(1.45);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.5),inset 0 -1px 0 rgba(255,255,255,.14),0 6px 16px rgba(4,20,46,.16)}
+/* navy/blue coloured surfaces -> blue glass, white text */
+main :is(.btn.magenta,.btn.blue,.btn.collect,.card.blue,.card.magenta,.calc-box.blue,.qa-btn.primary,.qc-confirm.navy,.chip.active,.df-chip.active,.cl2-chip.active,.cl3-chip.active,.day-chip.active,.per-chip.active,.inc-chip.active,.cpn2-chip.active,.btlz-chip.active,.cbook-date-chip.active,.smb-chip.active,.nc-rate.active,.nc-day.active,.mdash-option.active,.cust-pick.active,.rd2-rep.active,.report-card.active,.icon-btn.blue,.sup2-act.dark,.sup8-act.dark,.sup9-act.dark,.asale-kpi.dark,.cbook-kpi.dark,.cl-total:not(.credit),.coupon-today .ic),
+.sheet :is(.btn.magenta,.btn.blue,.btn.collect,.card.blue,.card.magenta,.chip.active,.df-chip.active){
+ background:linear-gradient(115deg,rgba(190,220,255,.42),rgba(35,95,180,.72) 38%,rgba(10,45,105,.86) 68%,rgba(6,30,75,.9))!important;
+ border:1px solid rgba(170,210,250,.65)!important;color:#fff!important}
+/* green coloured surfaces -> green glass */
+main :is(.btn.sale,.btn.wa,.card.green,.cl-pay.cash,.cl-cell.credit.advance,.db-watch-card.credit .db-watch-head .ic),
+.sheet :is(.btn.sale,.btn.wa,.card.green){
+ background:linear-gradient(115deg,rgba(200,255,220,.4),rgba(35,165,80,.72) 38%,rgba(18,120,58,.88) 70%,rgba(10,85,42,.92))!important;
+ border:1px solid rgba(140,235,175,.65)!important;color:#fff!important}
+/* red coloured surfaces -> red glass */
+main :is(.btn.skip,.btn.danger,.card.red,.credit-today,.cl-pay.credit,.cl-cell.credit.due,.credit-today .ic),
+.sheet :is(.btn.skip,.btn.danger,.card.red){
+ background:linear-gradient(115deg,rgba(255,215,210,.42),rgba(220,65,50,.72) 38%,rgba(175,35,28,.88) 70%,rgba(130,22,18,.92))!important;
+ border:1px solid rgba(255,165,155,.65)!important;color:#fff!important}
+main .credit-today :is(.lbl,.num,.chev,.sub2){color:#fff!important}
+/* gold/yellow/coupon surfaces -> gold glass, dark text readable */
+main :is(.card.gold,.cl-pay.coupon,.cl-cell.coupons,.mprof-card.gold,.mprof-all-cell.gold,.earea-card.gold,.rcard-area-card.gold,.mend-kpi.gold,.sup9-act.gold,.coupon-today),
+.sheet :is(.card.gold){
+ background:linear-gradient(115deg,rgba(255,250,225,.72),rgba(232,201,122,.66) 38%,rgba(201,164,74,.78) 70%,rgba(165,128,45,.85))!important;
+ border:1px solid rgba(245,220,150,.8)!important;color:#2A1E05!important}
+main .coupon-today :is(.lbl,.num,.chev,.sub2){color:#2A1E05!important}
+main .coupon-today .ic{color:#E8C97A!important}
+/* orange/FOC + teal/cyan + purple/pink tints keep own colour */
+main :is(.card.orange,.sg.orange){background:linear-gradient(115deg,rgba(255,230,200,.45),rgba(235,135,35,.72) 40%,rgba(190,95,15,.9))!important;border:1px solid rgba(255,195,130,.65)!important;color:#fff!important}
+main :is(.card.teal,.card.cyan){background:linear-gradient(115deg,rgba(205,250,245,.45),rgba(25,165,165,.7) 40%,rgba(10,110,125,.9))!important;border:1px solid rgba(140,235,225,.65)!important;color:#fff!important}
+main :is(.card.purple,.card.pink){background:linear-gradient(115deg,rgba(245,220,255,.45),rgba(150,85,210,.7) 40%,rgba(100,45,160,.9))!important;border:1px solid rgba(215,175,255,.65)!important;color:#fff!important}
+/* light/ghost surfaces -> pale glass; dark mode light text */
+main :is(.btn.ghost,.pill,.stat),.sheet :is(.btn.ghost,.pill,.stat){
+ background:linear-gradient(115deg,rgba(255,255,255,.82),rgba(220,235,250,.55) 42%,rgba(255,255,255,.4) 68%,rgba(205,226,248,.62))!important;
+ border:1px solid rgba(140,185,235,.6)!important}
+html[data-theme="dark"] main :is(.btn.ghost,.pill,.stat),html[data-theme="dark"] .sheet :is(.btn.ghost,.pill,.stat){
+ background:linear-gradient(115deg,rgba(90,150,220,.34),rgba(18,50,100,.6) 45%,rgba(110,170,235,.2) 70%,rgba(10,36,80,.74))!important;color:#EAF1FA!important}
+html[data-theme="dark"] main :is(.pill,.stat) :is(.k,.v,.t,.nm,.sub,.meta,.s,.amt,.lbl,.label):not(.red):not(.green):not(.gold):not(.neg){color:#EAF1FA!important}
+/* coloured icon discs -> same-colour glass (icons stay visible) */
+main :is(.ic.green,.ic.cash,.ic.money,.alert-ic.low){background:linear-gradient(135deg,rgba(210,255,225,.75),rgba(70,200,115,.55))!important;border:1px solid rgba(140,235,175,.7);color:#0E6B32!important}
+main :is(.ic.red,.ic.credit2,.alert-ic.high){background:linear-gradient(135deg,rgba(255,225,220,.8),rgba(240,110,95,.55))!important;border:1px solid rgba(255,165,155,.7);color:#B42318!important}
+main :is(.ic.amber,.ic.coupon2,.alert-ic.medium){background:linear-gradient(135deg,rgba(255,248,220,.85),rgba(235,200,110,.6))!important;border:1px solid rgba(245,220,150,.8);color:#8A5A00!important}
+main :is(.ic.blue,.ic.teal,.ic.profit){background:linear-gradient(135deg,rgba(220,240,255,.85),rgba(110,175,240,.55))!important;border:1px solid rgba(170,210,250,.75);color:#0A3A75!important}
+main :is(.ic.gold){background:linear-gradient(135deg,rgba(255,248,220,.9),rgba(220,180,85,.65))!important;border:1px solid rgba(245,220,150,.85);color:#6B4E05!important}
 </style>
 </head>
 <body>
@@ -31407,7 +31476,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-homeicon'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-glasscards'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
