@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-header2" />
+<meta name="app-version" content="30dec-header5" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11914,7 +11914,7 @@ img{max-width:100%}main,main *{min-width:0}
 html[data-theme="dark"] .mdash-greet.dash-simple h1{color:#FFF8E7}
 @media(max-width:370px){.mdash-greet.dash-simple h1{font-size:25px}.mdash-greet.dash-simple .hello{font-size:13px}.mdash-greet.dash-simple .meta{font-size:11.5px}.mdash-greet.dash-simple .mdash-duty{padding:6px 11px;font-size:12.5px}}
 
-/* 30dec-header2: ONLY page background glass; cards/header/buttons unchanged.
+/* 30dec-header5: ONLY page background glass; cards/header/buttons unchanged.
    No backdrop-filter (iPhone Safari blank-screen issue) — gradients/shine only. */
 html{background:#FAF6EA}
 body{
@@ -11940,7 +11940,7 @@ html[data-theme="dark"] body{
 }
 @media print{html,body,html[data-theme="dark"],html[data-theme="dark"] body{background:#fff}}
 
-/* 30dec-header2: ONLY text colour. Light/cream cards = black writing day+night,
+/* 30dec-header5: ONLY text colour. Light/cream cards = black writing day+night,
    dark panels = white writing. Glass background above unchanged. */
 /* Sale Mix cream cards stay cream in dark mode, so text must stay black
    (later generic dark rule painted .nm/.val near-white = invisible). */
@@ -11990,7 +11990,7 @@ html[data-theme="dark"] .rd2-combo .rd2-mixrow .val{color:#111111}
 html[data-theme="dark"] .rd2-combo .rd2-mixrow .val.red{color:#B71C1C}
 html[data-theme="dark"] .rd2-combo .rd2-mixrow .sb{color:#333333}
 
-/* 30dec-header2: Header Option 2 Solid Emerald everywhere a header is.
+/* 30dec-header5: Header Option 2 Solid Emerald everywhere a header is.
    Solid emerald bar, gold border + gold wave, logo left, serif white name,
    gold DRINKING WATER, cream synced pill, bell/menu circles.
    Glass page background kept; NO backdrop-filter (iPhone blank issue). */
@@ -12040,6 +12040,66 @@ header.topbar .refresh-pill{background:#FFF6DE!important;color:#043D2B!important
  header.topbar .brand .name{font-size:11px}
  header.topbar .sync-pill{font-size:8.5px;padding:4px 5px}
  header.topbar .icon-btn{width:30px;height:30px}
+}
+
+/* 30dec-header5: Header Option 05 Centered Logo same-to-same everywhere.
+   Deep emerald glass bar, gold border, Synced left, menu, centered oval
+   palm/wave logo + serif cream name + RIVER OF PARADISE gold, bell+menu
+   right. NO backdrop-filter (iPhone blank issue) - gradients/shine only. */
+header.topbar{position:sticky;top:0;z-index:40;overflow:hidden;display:flex!important;align-items:center;
+ background:radial-gradient(320px 120px at 50% -40%,rgba(232,201,122,.28),rgba(232,201,122,0) 65%),linear-gradient(105deg,#032E20 0%,#0B3D2E 45%,#06402B 70%,#032E20 100%)!important;
+ border:1.5px solid #C6A15B;border-top:none;border-radius:0 0 20px 20px;
+ box-shadow:inset 0 1px 0 rgba(247,241,227,.25),inset 0 -14px 22px -16px rgba(198,161,91,.9),0 8px 22px rgba(3,46,32,.4);
+ padding:calc(env(safe-area-inset-top,0px) + 10px) 10px 22px;gap:7px}
+header.topbar::before{display:none!important}
+header.topbar::after{content:"";position:absolute;left:0;right:0;bottom:0;height:18px;pointer-events:none;
+ background:linear-gradient(180deg,rgba(198,161,91,0),rgba(198,161,91,.22));border-bottom:1px solid rgba(232,201,122,.55)}
+header.topbar .sync-pill{order:1;flex:none;background:linear-gradient(180deg,rgba(247,241,227,.18),rgba(247,241,227,.06))!important;
+ color:#F7F1E3!important;border:1px solid rgba(198,161,91,.85);border-radius:99px;padding:7px 10px;
+ font-size:11px;font-weight:700;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 3px 10px rgba(0,0,0,.3);white-space:nowrap}
+header.topbar .menu-left{order:2;flex:none;width:30px;height:38px;border:none!important;background:transparent!important;
+ color:#F7F1E3!important;border-left:1px solid rgba(198,161,91,.55)!important;border-radius:0!important;padding-left:7px;box-shadow:none!important}
+header.topbar .brand-center{order:3;flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px}
+header.topbar .logo{width:36px;height:50px;border-radius:50%;border:1.5px solid #C6A15B;object-fit:cover;flex:none;background:#0B3D2E;grid-row:auto}
+header.topbar .brand{flex:none;min-width:0;text-align:left}
+header.topbar .brand .name{font-family:Georgia,'Times New Roman',serif;color:#F7F1E3!important;
+ font-size:19px;font-weight:500;letter-spacing:.01em;text-transform:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.1}
+header.topbar .brand .sub{color:#E8C97A!important;font-size:8.5px;font-weight:700;letter-spacing:.34em;white-space:nowrap;
+ margin-top:4px;border-top:none;padding-top:0}
+header.topbar .theme-toggle{order:4}
+header.topbar .icon-btn{width:38px;height:38px;border-radius:50%!important;flex:none;grid-row:auto;
+ background:rgba(3,46,32,.45)!important;color:#F7F1E3!important;border:1.5px solid #C6A15B!important;box-shadow:none}
+header.topbar .icon-btn.blue{order:6}
+header.topbar .icon-btn:not(.theme-toggle):not(.blue):not(.menu-left){order:5;border:none!important;background:transparent!important;
+ border-left:1px solid rgba(198,161,91,.55)!important;border-radius:0!important;width:34px}
+header.topbar .icon-btn svg{width:19px;height:19px}
+header.topbar .refresh-pill{position:absolute;right:10px;bottom:3px;z-index:3;background:rgba(3,46,32,.65)!important;
+ color:#F7F1E3!important;border:1px solid rgba(198,161,91,.8);padding:2px 9px;min-height:20px;font-size:9.5px}
+/* Section / hero headers: same deep emerald glass + gold border */
+.section-title,.view-title,.tile-group,.dc-sec-title,.gg-sec-head,.dgrp-sheet-head,
+[class*="-hero"],[class*="-wave"],.hero,.closing-card,.dbtop-card,.premium-card{
+ background:radial-gradient(300px 110px at 50% -40%,rgba(232,201,122,.22),rgba(232,201,122,0) 65%),linear-gradient(105deg,#032E20,#0B3D2E 55%,#032E20)!important;
+ color:#F7F1E3!important;border:1.5px solid #C6A15B!important;
+ box-shadow:inset 0 1px 0 rgba(247,241,227,.2),inset 0 -12px 18px -14px rgba(198,161,91,.9),0 6px 16px rgba(3,46,32,.3)}
+@media(max-width:430px){
+ header.topbar{gap:3px;padding-left:7px;padding-right:7px}
+ header.topbar .sync-pill{padding:6px 6px;font-size:9.5px}
+ header.topbar .menu-left{width:24px;padding-left:5px}
+ header.topbar .brand-center{gap:6px}
+ header.topbar .logo{width:29px;height:42px}
+ header.topbar .brand .name{font-size:14.5px}
+ header.topbar .brand .sub{font-size:7px;letter-spacing:.24em}
+ header.topbar .icon-btn{width:30px;height:30px}
+ header.topbar .icon-btn:not(.theme-toggle):not(.blue):not(.menu-left){width:27px}
+ header.topbar .icon-btn svg{width:16px;height:16px}
+}
+@media(max-width:360px){
+ header.topbar .sync-pill{font-size:9px;padding:5px 6px}
+ header.topbar .menu-left{display:none}
+ header.topbar .logo{width:27px;height:39px}
+ header.topbar .brand .name{font-size:13.5px}
+ header.topbar .brand .sub{font-size:6.5px;letter-spacing:.18em}
+ header.topbar .icon-btn{width:29px;height:29px}
 }
 </style>
 </head>
@@ -13624,10 +13684,11 @@ function render(){
   else body = topPdfRowHtml() + body;
   app.innerHTML =
     '<header class="topbar">' +
-      '<img class="logo" decoding="async" src="'+window.__NAHR_ICON_PNG+'" alt="Nahr Al Firdous logo" />' +
-      '<div class="brand"><div class="name">'+esc(S.settings.business)+'</div>' +
-      '<div class="sub">DRINKING WATER</div></div>' +
       '<button id="sync-pill" class="sync-pill" onclick="showSyncSheet()" aria-label="Sync status">'+syncPillHtml(true)+'</button>' +
+      '<button class="icon-btn menu-left" onclick="showMenu()" aria-label="Menu">'+icon('menu')+'</button>' +
+      '<div class="brand-center"><img class="logo" decoding="async" src="data:image/webp;base64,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" alt="Nahr Al Firdous logo" />' +
+      '<div class="brand"><div class="name">'+esc(S.settings.business)+'</div>' +
+      '<div class="sub">RIVER OF PARADISE</div></div></div>' +
       '<button id="refresh-btn" class="refresh-pill" onclick="refreshApp()" aria-label="Refresh app" title="Refresh app"><span class="refresh-ico">\u21bb</span> Refresh</button>' +
       '<button class="icon-btn theme-toggle" data-theme-toggle onclick="toggleTheme()" aria-label="'+(currentTheme()==='dark'?'Light Mode':'Dark Mode')+'" title="'+(currentTheme()==='dark'?'Light Mode':'Dark Mode')+'">'+icon(currentTheme()==='dark'?'sun':'moon')+'</button>' +
       '<button class="icon-btn" style="position:relative" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+(_alertCount?'<span class="badge" style="position:absolute;top:-4px;right:-4px;background:var(--red);color:#fff;font-size:10.5px;font-weight:700;min-width:18px;height:18px;border-radius:99px;display:flex;align-items:center;justify-content:center;padding:0 4px">'+_alertCount+'</span>':'')+'</button>' +
@@ -31426,7 +31487,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-header2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-header5'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
