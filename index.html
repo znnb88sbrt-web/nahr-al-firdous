@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#0B1E3A" />
-<meta name="app-version" content="29dec-cardstyle" />
+<meta name="app-version" content="29dec-visible" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11630,7 +11630,7 @@ html[data-theme="dark"] .mdash .db-target.dc-wave .done-num,html[data-theme="dar
 .mdash .db-target.dc-wave .db-target-bar{background:#CDD6E0!important}
 html[data-theme="dark"] .mdash .dc-wave{background:#E9EEF4!important}
 @media(max-width:360px){.mdash .dc-circ{width:56px;height:56px}.mdash .dc-circ .v{font-size:11.5px}
- .mdash .dc-title{font-size:14px}.mdash .dc-coupon-cell .nm{font-size:11px}}}
+ .mdash .dc-title{font-size:14px}.mdash .dc-coupon-cell .nm{font-size:11px}}
 
 
 /* 26dec-counter: picked Quick Sale Counter design, handlers same */
@@ -12138,7 +12138,7 @@ main :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar) :is(im
 .sheet :is(.circ,[class*="-circ"],[class*="-circle"],.ic,.icon-btn,.avatar) :is(img,svg){
  border:0!important;border-radius:12px!important;box-shadow:none!important;outline:none!important}
 
-/* 29dec-cardstyle: DAY/LIGHT mode poori app readable. Wajah: glass-dark
+/* 29dec-visible: DAY/LIGHT mode poori app readable. Wajah: glass-dark
    translucent tha, light bg par washed blue ban kar white/gold text
    ghayab kar raha tha; pale glass bhi zyada transparent tha.
    Fix sirf light mode: glass opaque, dark panels solid midnight,
@@ -12222,7 +12222,7 @@ html:not([data-theme="dark"]) :is(.progress,.bar-track,.track){background:#D7E3F
 html:not([data-theme="dark"]) :focus-visible{outline:3px solid #9A741F;outline-offset:2px}
 }
 
-/* 29dec-cardstyle: cards har jagah image jaisa design — bahar glass
+/* 29dec-visible: cards har jagah image jaisa design — bahar glass
    strip, andar rounded coloured glass cards (blue/green/red/gold),
    value upar, label darmiyan, sub neeche, circle bilkul nahi.
    Sirf CSS; layout/handlers/data same. Day+dark dono readable. */
@@ -12294,6 +12294,25 @@ main :is(.circ,[class*="-circ"],[class*="-circle"])::before,
 main :is(.circ,[class*="-circ"],[class*="-circle"])::after,
 .sheet :is(.circ,[class*="-circ"],[class*="-circle"])::before,
 .sheet :is(.circ,[class*="-circ"],[class*="-circle"])::after{content:none!important;display:none!important}
+}
+
+/* 29dec-visible: iPhone Safari blank fix — backdrop-filter har card/
+   button par tha, nested blur se poori screen render nahi hoti thi.
+   Glass look opaque gradients se same, blur band. Text contrast pakka. */
+@media screen{
+*{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.list-row,.cpn2-book,.cl3-item,.dexp-row,.alert-row{content-visibility:visible!important;contain:none!important}
+html,body,#app,main{opacity:1!important;visibility:visible!important}
+body{background:#E9EFF6!important;color:#0B1E3A!important}
+html[data-theme="dark"] body{background:#041A38!important;color:#EEF5FF!important}
+#app,main{display:block!important;color:inherit}
+main :is(h1,h2,h3,h4,p,span,div,button,a,label){visibility:visible}
+html:not([data-theme="dark"]) main{color:#0B1E3A}
+html[data-theme="dark"] main{color:#EEF5FF}
+.sheet{background:#FFFFFF!important;color:#0B1E3A!important;opacity:1!important}
+html[data-theme="dark"] .sheet{background:#0B2450!important;color:#EEF5FF!important}
+.overlay{background:rgba(4,19,38,.55)!important}
+img,svg{opacity:1!important;visibility:visible!important}
 }
 </style>
 </head>
@@ -31680,7 +31699,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-cardstyle'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-visible'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
