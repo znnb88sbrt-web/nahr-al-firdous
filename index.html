@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-header5" />
+<meta name="app-version" content="30dec-sellglass" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11914,7 +11914,7 @@ img{max-width:100%}main,main *{min-width:0}
 html[data-theme="dark"] .mdash-greet.dash-simple h1{color:#FFF8E7}
 @media(max-width:370px){.mdash-greet.dash-simple h1{font-size:25px}.mdash-greet.dash-simple .hello{font-size:13px}.mdash-greet.dash-simple .meta{font-size:11.5px}.mdash-greet.dash-simple .mdash-duty{padding:6px 11px;font-size:12.5px}}
 
-/* 30dec-header5: ONLY page background glass; cards/header/buttons unchanged.
+/* 30dec-sellglass: ONLY page background glass; cards/header/buttons unchanged.
    No backdrop-filter (iPhone Safari blank-screen issue) — gradients/shine only. */
 html{background:#FAF6EA}
 body{
@@ -11940,7 +11940,7 @@ html[data-theme="dark"] body{
 }
 @media print{html,body,html[data-theme="dark"],html[data-theme="dark"] body{background:#fff}}
 
-/* 30dec-header5: ONLY text colour. Light/cream cards = black writing day+night,
+/* 30dec-sellglass: ONLY text colour. Light/cream cards = black writing day+night,
    dark panels = white writing. Glass background above unchanged. */
 /* Sale Mix cream cards stay cream in dark mode, so text must stay black
    (later generic dark rule painted .nm/.val near-white = invisible). */
@@ -11990,7 +11990,7 @@ html[data-theme="dark"] .rd2-combo .rd2-mixrow .val{color:#111111}
 html[data-theme="dark"] .rd2-combo .rd2-mixrow .val.red{color:#B71C1C}
 html[data-theme="dark"] .rd2-combo .rd2-mixrow .sb{color:#333333}
 
-/* 30dec-header5: Header Option 2 Solid Emerald everywhere a header is.
+/* 30dec-sellglass: Header Option 2 Solid Emerald everywhere a header is.
    Solid emerald bar, gold border + gold wave, logo left, serif white name,
    gold DRINKING WATER, cream synced pill, bell/menu circles.
    Glass page background kept; NO backdrop-filter (iPhone blank issue). */
@@ -12042,7 +12042,7 @@ header.topbar .refresh-pill{background:#FFF6DE!important;color:#043D2B!important
  header.topbar .icon-btn{width:30px;height:30px}
 }
 
-/* 30dec-header5: Header Option 05 Centered Logo same-to-same everywhere.
+/* 30dec-sellglass: Header Option 05 Centered Logo same-to-same everywhere.
    Deep emerald glass bar, gold border, Synced left, menu, centered oval
    palm/wave logo + serif cream name + RIVER OF PARADISE gold, bell+menu
    right. NO backdrop-filter (iPhone blank issue) - gradients/shine only. */
@@ -12101,6 +12101,21 @@ header.topbar .refresh-pill{position:absolute;right:10px;bottom:3px;z-index:3;ba
  header.topbar .brand .sub{font-size:6.5px;letter-spacing:.18em}
  header.topbar .icon-btn{width:29px;height:29px}
 }
+
+/* 30dec-sellglass: Sell Now Design 3 GLASS only. No backdrop blur. */
+.sheet:has(.sellglass){background:radial-gradient(circle at 88% 8%,rgba(232,201,122,.55),transparent 34%),radial-gradient(circle at 8% 42%,rgba(20,128,90,.65),transparent 42%),linear-gradient(160deg,#0B5C3E,#043D2B 55%,#032E20)!important;color:#fff!important;border:1px solid rgba(232,201,122,.65)!important}
+.sheet:has(.sellglass) .sheet-top .btn{background:rgba(255,255,255,.14)!important;color:#fff!important;border:1px solid rgba(255,255,255,.45)!important}
+.sellglass h2{color:#fff!important;font-family:Georgia,serif}
+.sellglass .sub{color:rgba(255,255,255,.82)!important}
+.sellglass .searchbar input{background:linear-gradient(135deg,rgba(255,255,255,.28),rgba(255,255,255,.12))!important;color:#fff!important;border:1px solid rgba(255,255,255,.55)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.5)}
+.sellglass .searchbar input::placeholder{color:rgba(255,255,255,.75)!important}
+.sellglass .btn.magenta{background:linear-gradient(135deg,#F0D48A,#C8A24A)!important;color:#043D2B!important;border:1px solid #E8C97A!important;font-weight:800}
+.sellglass .picker-btn{background:linear-gradient(135deg,rgba(255,255,255,.24),rgba(255,255,255,.08))!important;color:#fff!important;border:1px solid rgba(255,255,255,.42)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),0 6px 18px rgba(0,0,0,.18)!important;border-radius:18px!important}
+.sellglass .pb-name{color:#fff!important;font-weight:800}
+.sellglass .pb-sub{color:rgba(255,255,255,.82)!important}
+.sellglass .pb-right{background:linear-gradient(135deg,#F0D48A,#C8A24A)!important;color:#043D2B!important;border-radius:999px;padding:7px 12px;font-weight:900;white-space:nowrap}
+.sellglass .easy-nomatch,.sellglass .actions .btn{color:#fff!important}
+.sellglass .actions .btn{background:rgba(255,255,255,.14)!important;border:1px solid rgba(255,255,255,.4)!important}
 </style>
 </head>
 <body>
@@ -19330,7 +19345,7 @@ function customerPicker(mode,fromSellNow){
     pickerQuery='';
     return;
   }
-  openSheet('<h2>'+title+'</h2><div class="sub">'+esc(sub)+'</div>' +
+  openSheet((sellMode?'<div class="sellglass">':'')+'<h2>'+title+'</h2><div class="sub">'+esc(sub)+'</div>' +
     '<div class="searchbar"><input type="search" id="picker-search" aria-label="Search customer" placeholder="Search name, phone, area" autocomplete="off" oninput="filterPicker(this.value)" /></div>' +
     (sellMode
       ? '<button type="button" class="btn magenta block" style="margin:0 0 10px;min-height:54px;font-size:16px" onclick="pickerAddNew()">+ Add New Customer</button>'
@@ -19347,7 +19362,7 @@ function customerPicker(mode,fromSellNow){
     (sellMode?'':'<button type="button" class="btn ghost" onclick="customerForm()">+ New Customer</button>') +
     (mode==='sell'?'<button type="button" class="btn ghost" onclick="saleFormFull()">Full Sale Form</button>':'') +
     (mode==='small-sale'?'<button type="button" class="btn ghost" onclick="pickerPick(\'small-sale\',\'\')">No Customer (Cash only)</button>':'') +
-    '</div>');
+    '</div>'+(sellMode?'</div>':''));
   pickerQuery='';
   /* 28dec-searchfix: inline oninput ke sath direct listener bhi —
      iPhone par kisi wajah se inline na chale to bhi live filter ho. */
@@ -31487,7 +31502,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-header5'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-sellglass'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
