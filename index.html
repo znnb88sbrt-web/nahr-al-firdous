@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-glassbg" />
+<meta name="app-version" content="30dec-mixtext" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11914,7 +11914,7 @@ img{max-width:100%}main,main *{min-width:0}
 html[data-theme="dark"] .mdash-greet.dash-simple h1{color:#FFF8E7}
 @media(max-width:370px){.mdash-greet.dash-simple h1{font-size:25px}.mdash-greet.dash-simple .hello{font-size:13px}.mdash-greet.dash-simple .meta{font-size:11.5px}.mdash-greet.dash-simple .mdash-duty{padding:6px 11px;font-size:12.5px}}
 
-/* 30dec-glassbg: ONLY page background glass; cards/header/buttons unchanged.
+/* 30dec-mixtext: ONLY page background glass; cards/header/buttons unchanged.
    No backdrop-filter (iPhone Safari blank-screen issue) — gradients/shine only. */
 html{background:#FAF6EA}
 body{
@@ -11939,6 +11939,56 @@ html[data-theme="dark"] body{
   background-attachment:fixed;
 }
 @media print{html,body,html[data-theme="dark"],html[data-theme="dark"] body{background:#fff}}
+
+/* 30dec-mixtext: ONLY text colour. Light/cream cards = black writing day+night,
+   dark panels = white writing. Glass background above unchanged. */
+/* Sale Mix cream cards stay cream in dark mode, so text must stay black
+   (later generic dark rule painted .nm/.val near-white = invisible). */
+.rd2-mixrow,html[data-theme="dark"] .rd2-mixrow{color:#111111}
+html .rd2-mixrow .nm,html .rd2-mixrow .val,
+html[data-theme="dark"] .rd2-mixrow .nm,html[data-theme="dark"] .rd2-mixrow .val{color:#111111}
+html .rd2-mixrow .val.red,html[data-theme="dark"] .rd2-mixrow .val.red{color:#B71C1C}
+html .rd2-mixrow .val small,html[data-theme="dark"] .rd2-mixrow .val small{color:#7A5A00}
+html .rd2-mixrow .sb,html[data-theme="dark"] .rd2-mixrow .sb{color:#333333}
+html .rd2-mixrow .pill,html[data-theme="dark"] .rd2-mixrow .pill{background:#DDF2E3;color:#0B4D1F}
+html .rd2-mixrow .pill.red,html[data-theme="dark"] .rd2-mixrow .pill.red{background:#FDE3E0;color:#B71C1C}
+/* Other surfaces that stay light/cream in both modes: black writing. */
+.cs-wrap .cs-ledger,.earea-grid+.both-areas-card,.qce-card,.qce-info span,
+html[data-theme="dark"] .cs-wrap .cs-ledger,
+html[data-theme="dark"] .earea-grid+.both-areas-card{color:#111111}
+.cs-wrap .cs-ledger .nm,.cs-wrap .cs-ledger .val,.cs-wrap .cs-ledger .v,
+.cs-wrap .cs-ledger .t,.cs-wrap .cs-ledger .lb,.cs-wrap .cs-ledger .amt,
+.both-areas-card .nm,.both-areas-card .val,.both-areas-card .v,.both-areas-card .t,
+.qce-card .nm,.qce-card .val,.qce-card .v,.qce-card .t,.qce-card .lb,
+html[data-theme="dark"] .cs-wrap .cs-ledger .nm,html[data-theme="dark"] .cs-wrap .cs-ledger .val,
+html[data-theme="dark"] .cs-wrap .cs-ledger .v,html[data-theme="dark"] .cs-wrap .cs-ledger .t,
+html[data-theme="dark"] .cs-wrap .cs-ledger .lb,html[data-theme="dark"] .cs-wrap .cs-ledger .amt,
+html[data-theme="dark"] .both-areas-card .nm,html[data-theme="dark"] .both-areas-card .val,
+html[data-theme="dark"] .both-areas-card .v,html[data-theme="dark"] .both-areas-card .t,
+html[data-theme="dark"] .qce-card .nm,html[data-theme="dark"] .qce-card .val,
+html[data-theme="dark"] .qce-card .v,html[data-theme="dark"] .qce-card .t,
+html[data-theme="dark"] .qce-card .lb{color:#111111}
+/* Day mode: light cards/rows black writing (dark hero/closing panels excluded). */
+html:not([data-theme="dark"]) .card:not([class*="hero"]):not(.closing-card),
+html:not([data-theme="dark"]) .tile,html:not([data-theme="dark"]) .entry-row,
+html:not([data-theme="dark"]) .credit-row,html:not([data-theme="dark"]) .detail-row,
+html:not([data-theme="dark"]) .list-row,html:not([data-theme="dark"]) .sheet{color:#111111}
+/* Dark panels: white writing, both modes. Nested light cards above keep black
+   because their selectors are more specific / later in cascade order for .rd2-mixrow. */
+[class*="-hero"],[class*="-wave"],.closing-card,.dbtop-card,.premium-card,
+html[data-theme="dark"] .rd2-combo,html[data-theme="dark"] .rd2-kpi,
+html[data-theme="dark"] .rd2-close-row,html[data-theme="dark"] .rd2-rep{color:#FFFFFF}
+html[data-theme="dark"] .rd2-combo-head .t,html[data-theme="dark"] .rd2-kpi .v,
+html[data-theme="dark"] .rd2-close-main .t,html[data-theme="dark"] .rd2-close-right .amt,
+html[data-theme="dark"] .rd2-rep-main .lb,html[data-theme="dark"] .rd2-rep-main .val{color:#FFFFFF}
+html[data-theme="dark"] .rd2-kpi .k,html[data-theme="dark"] .rd2-kpi .s,
+html[data-theme="dark"] .rd2-close-main .s,html[data-theme="dark"] .rd2-rep-main .sb{color:#D7E8DC}
+html[data-theme="dark"] .rd2-kpi.red .v,html[data-theme="dark"] .rd2-rep-main .val.red{color:#FFB3A7}
+/* Re-assert Sale Mix black after dark-panel rule (it sits inside .rd2-combo). */
+html[data-theme="dark"] .rd2-combo .rd2-mixrow .nm,
+html[data-theme="dark"] .rd2-combo .rd2-mixrow .val{color:#111111}
+html[data-theme="dark"] .rd2-combo .rd2-mixrow .val.red{color:#B71C1C}
+html[data-theme="dark"] .rd2-combo .rd2-mixrow .sb{color:#333333}
 </style>
 </head>
 <body>
@@ -31324,7 +31374,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-glassbg'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-mixtext'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
