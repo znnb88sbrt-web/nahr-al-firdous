@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="29dec-goldwhite" />
+<meta name="app-version" content="29dec-bgwhite" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12488,7 +12488,7 @@ html body :is(main,.sheet,nav.bottom) :is(.ic,.icon,.icon-btn,.avatar,.circ,[cla
 html body :is(main,.sheet) svg{color:inherit!important}
 }
 
-/* 29dec-goldwhite: gold surfaces -> white, black writing; dark panels white writing.
+/* 29dec-bgwhite: gold surfaces -> white, black writing; dark panels white writing.
    Gold sirf accents/logo/border. Color only. */
 @media screen{
 *{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
@@ -12553,6 +12553,32 @@ html body :is(main,.sheet,nav.bottom) :is(.ic,.icon,.icon-btn,.avatar,.circ,[cla
 html body :is(main,.sheet,nav.bottom) :is(.ic,.icon,.icon-btn,.avatar,.circ,[class*="-ic"],[class*="-circ"],[class*="-circle"])::after{content:none!important;display:none!important}
 html body :is(main,.sheet) svg{color:inherit!important}
 }
+
+/* 29dec-bgwhite: page bg white/cream day, dark emerald night; no gold/brown/black bg */
+html{background:#FCFAF4!important}
+html[data-theme="dark"]{background:#032E20!important}
+html body,html body main,html body #app{background:#FCFAF4!important;color:#111111!important}
+html[data-theme="dark"] body,html[data-theme="dark"] body main,html[data-theme="dark"] body #app{background:#032E20!important;color:#ffffff!important}
+html body main :is(.mdash,.dbtop-wrap,.wrap,.container,.page,.mdash-greet,.dash-simple){background:transparent!important}
+html:not([data-theme="dark"]) body main .mdash-greet,html:not([data-theme="dark"]) body main .mdash-greet :is(.hello,h1,.meta,.meta span){color:#111111!important}
+html[data-theme="dark"] body main .mdash-greet,html[data-theme="dark"] body main .mdash-greet :is(.hello,h1,.meta,.meta span){color:#ffffff!important}
+html body main .mdash-duty{background:#043D2B!important;color:#ffffff!important;border-color:#C9A44A!important}
+html body main .mdash-duty *{color:#ffffff!important}
+/* panels emerald, never black */
+html body main :is(.dbtop-card,.hero,[class*="-hero"],[class*="-wave"],.total-banner,.credit-banner,.db-premium,.db-target,.closing-card,.view-title,.dash-head,.mdash-sec-head,.mrep-sec-head){background:linear-gradient(135deg,#085E3F,#043D2B 60%,#032E20)!important;color:#ffffff!important;border-color:#C9A44A!important}
+html body main :is(.dbtop-card,.hero,[class*="-hero"],[class*="-wave"],.total-banner,.credit-banner,.db-premium,.db-target,.closing-card,.view-title,.dash-head) :is(.dbtop-title,.hello,h1,h2,h3,.title,.k,.v,.num,.sub,.meta,span,div){color:#ffffff!important}
+html body main :is(.dbtop-card,.hero,[class*="-hero"],[class*="-wave"]) :is(.dbtop-chip,.chip,.pill,.tab){background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html body main :is(.dbtop-card,.hero,[class*="-hero"],[class*="-wave"]) :is(.dbtop-chip.active,.chip.active,.pill.active,.tab.active){background:linear-gradient(135deg,#F0D48A,#D9B45C)!important;color:#111111!important}
+html body main :is(.dbtop-card,.hero,[class*="-hero"],[class*="-wave"]) :is(.dbtop-half,.card,.tile,.stat,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-stat"]){background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html body main :is(.dbtop-card,.hero,[class*="-hero"],[class*="-wave"]) :is(.dbtop-half,.card,.tile,.stat,[class*="-card"],[class*="-tile"],[class*="-kpi"],[class*="-stat"]) *{color:#111111!important}
+/* cards white + black writing, both modes */
+html body :is(main,.sheet) :is(.card,.tile,.stat,.row,.item,.summary-box,.calc-box,.note-box,.list-row,.credit-row,.entry-row,.detail-row,.menu-item,.searchbar,.date-filter,.rd2-mixrow,td,[class*="-card"]:not(.dbtop-card):not(.closing-card):not(.pin-card):not(.auth-card),[class*="-tile"],[class*="-kpi"],[class*="-stat"],[class*="-row"],[class*="-item"],[class*="-box"]){background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html body :is(main,.sheet) :is(.card,.tile,.stat,.summary-box,.calc-box,.note-box,.list-row,.credit-row,.entry-row,.detail-row,.menu-item,td,[class*="-card"]:not(.dbtop-card):not(.closing-card),[class*="-tile"],[class*="-kpi"],[class*="-stat"]) *{color:#111111!important}
+html body :is(main,.sheet) :is(input,select,textarea){background:#FFFFFF!important;color:#111111!important;border-color:#C9A44A!important}
+html body :is(nav.bottom,.bottom-nav){background:#FFFFFF!important;color:#111111!important;border-top:1px solid #C9A44A!important}
+html body :is(nav.bottom,.bottom-nav) *{color:#111111!important}
+html body :is(nav.bottom,.bottom-nav) :is(.active,[aria-current="page"]){background:#043D2B!important;color:#ffffff!important}
+html body :is(nav.bottom,.bottom-nav) :is(.active,[aria-current="page"]) *{color:#ffffff!important}
 </style>
 </head>
 <body>
@@ -31938,7 +31964,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='29dec-goldwhite'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='29dec-bgwhite'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
