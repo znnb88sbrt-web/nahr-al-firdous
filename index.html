@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-closingfit" />
+<meta name="app-version" content="31dec-targettop" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -2112,6 +2112,13 @@ html[data-theme="dark"] .mbt-row input{background:#0B2E23;color:#fff;border-colo
 .mbt-ring .c b{color:#F3D98B;font-size:16px}
 .mbt-ring .c small{color:#C9DCD2;font-size:8.5px}
 @media(max-width:380px){.mbt-head .ttl{font-size:16.5px}.mbt-head .line{font-size:12px}.mbt-ring,.mbt-ring svg{width:54px;height:54px}}
+/* 31dec-targettop: Change Target + PDF top row, hero ke neeche, period tabs se pehle */
+.mbt-top-actions{display:flex;align-items:stretch;gap:8px;margin:0 0 10px}
+.mbt-top-actions .mbt-change{flex:1 1 auto;min-width:0;min-height:42px!important;padding:9px 12px!important;border-radius:12px!important;background:linear-gradient(150deg,#0B5C40,#043D2B)!important;color:#FFFFFF!important;border:1.5px solid #C9A227!important;font-size:14.5px!important;font-weight:800;white-space:nowrap;box-shadow:none!important}
+.mbt-top-actions .mbt-pdf{flex:0 0 auto;min-height:42px!important;padding:9px 14px!important;border-radius:12px!important;background:#FFF3D6!important;color:#043D2B!important;border:1.5px solid #C9A227!important;font-size:13.5px!important;font-weight:800;white-space:nowrap;box-shadow:none!important}
+.mbt-top-actions .mbt-pdf svg{width:16px;height:16px;flex:none}
+html[data-theme="dark"] .mbt-top-actions .mbt-change{background:linear-gradient(150deg,#0E6B45,#043D2B)!important;color:#FFFFFF!important}
+html[data-theme="dark"] .mbt-top-actions .mbt-pdf{background:#FFF3D6!important;color:#043D2B!important}
 
 @media(max-width:380px){.db-target-main .done-num{font-size:26px}.db-target-main .left{font-size:13.5px}}
 
@@ -18304,6 +18311,10 @@ function showMonthlyBottleTargetDetail(){
     '<div class="mbt-ring" aria-hidden="true"><svg viewBox="0 0 62 62"><circle class="bg" cx="31" cy="31" r="26"/>' +
     '<circle class="fg" cx="31" cy="31" r="26" stroke-dasharray="'+ringC+'" stroke-dashoffset="'+ringOff+'"/></svg>' +
     '<span class="c"><b>'+(t.target?t.pct+'%':'-')+'</b><small>'+(t.target?'of target':'no target')+'</small></span></div></div>' +
+    '<div class="mbt-top-actions">' +
+      '<button type="button" class="btn mbt-change" onclick="setMonthlyBottleTarget()">' +
+        (t.target?'Change Target':'Set Target')+'</button>' +
+      '<button type="button" class="btn pdf mbt-pdf" onclick="mbtPdf()">'+icon('pdf')+'PDF</button></div>' +
     '<div class="mbt-ctl"><div class="chips">'+chip('today','Today')+chip('week','Weekly')+chip('month','Monthly')+chip('year','Yearly')+'</div>' +
     (mbtDetail.preset==='today'
       ? vbDateHtml(mbtDetail.date||todayStr(),'mbtSetDate(this.value)',
@@ -18324,11 +18335,7 @@ function showMonthlyBottleTargetDetail(){
         ' bottles</b></span>' +
       '<span class="mbt-avg">Average Rate Per Bottle<b>'+
         money(d.bottles?d.sale/d.bottles:0)+'</b></span></div>' +
-    rows +
-    '<div style="display:flex;gap:8px;margin-top:10px">' +
-      '<button type="button" class="btn magenta pdf" style="flex:1" onclick="mbtPdf()">'+icon('pdf')+'PDF</button>' +
-      '<button type="button" class="btn ghost" style="flex:1" onclick="setMonthlyBottleTarget()">'+
-        (t.target?'Change Target':'Set Target')+'</button></div>');
+    rows);
 }
 function setMonthlyBottleTarget(){
   var t=monthlyBottleTargetStats();
@@ -31717,7 +31724,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-closingfit'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-targettop'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
