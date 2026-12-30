@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-advance1" />
+<meta name="app-version" content="30dec-advname" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12182,6 +12182,14 @@ html:not([data-theme="dark"]) .advw .section-title{color:#043D2B!important}
  .rd2 .reports2 .rd2-wave-head .pill{font-size:11px;padding:8px}
  .advw .advw-row .actions .btn{font-size:10.5px}
 }
+</style>
+<style>
+/* 30dec-advname: Advance rows only. Dark purani html[data-theme] rule specificity se
+   naam/meta dark kar rahi thi; emerald row par white naam, light meta Day+Night. */
+html .advw .list-row.advw-row>.head .title,
+html[data-theme="dark"] .advw .list-row.advw-row>.head .title{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF;opacity:1!important}
+html .advw .list-row.advw-row>.head .meta,
+html[data-theme="dark"] .advw .list-row.advw-row>.head .meta{color:#D9F0E4!important;-webkit-text-fill-color:#D9F0E4;opacity:1!important}
 </style>
 </head>
 
@@ -31569,7 +31577,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-advance1'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-advname'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
