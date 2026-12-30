@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-removecash" />
+<meta name="app-version" content="30dec-avgday" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -2080,9 +2080,12 @@ nav.bottom button:focus-visible,.chip:focus-visible,.d-act:focus-visible,.d-row:
 .mbt-row label{font-size:11px;font-weight:800;color:#8A6D1F;text-transform:uppercase;letter-spacing:.04em;flex:none}
 .mbt-row input{flex:1;min-width:0;padding:8px 6px;border:1.5px solid #E7D9AE;border-radius:10px;background:#fff;color:#043D2B;font-weight:700;font-size:13.5px}
 .mbt-row .btn{flex:none;padding:8px 11px;min-height:38px}
-.mbt-sum{display:flex;gap:7px;margin:0 0 10px}
+.mbt-sum{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 10px}
 .mbt-sum span{flex:1;background:#043D2B;color:#fff;border-radius:12px;padding:8px 6px;text-align:center;font-size:11px;font-weight:700}
 .mbt-sum b{display:block;font-size:16px;color:#F3D98B;white-space:nowrap}
+/* 30dec-avgday: Average Sale Per Day = Total Bottles / Days, full-width clear card */
+.mbt-sum .mbt-avg{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;border:1.5px solid #C9A227;padding:9px 12px;text-align:left;font-size:12.5px}
+.mbt-sum .mbt-avg b{display:inline;font-size:18px}
 .mbt-day{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #E9E2CC;border-radius:12px;padding:9px 11px;margin:0 0 7px}
 .mbt-day .d{flex:1;min-width:0;font-weight:800;color:#043D2B;font-size:13.5px}
 .mbt-day .d small{display:block;font-weight:600;color:#7A857E;font-size:11.5px}
@@ -18239,7 +18242,10 @@ function showMonthlyBottleTargetDetail(){
     '<div class="sub" style="margin:0 0 8px"><b>'+esc(r.label)+'</b></div>' +
     '<div class="mbt-sum"><span>Total Bottles<b>'+fmtCount(d.bottles)+'</b></span>' +
       '<span>Total Sale<b>'+money(d.sale)+'</b></span>' +
-      '<span>Days<b>'+d.rows.length+'</b></span></div>' +
+      '<span>Days<b>'+d.rows.length+'</b></span>' +
+      '<span class="mbt-avg">Average Sale Per Day<b>'+
+        (d.rows.length?fmtCount(Math.round(d.bottles/d.rows.length*10)/10):'0')+
+        ' bottles</b></span></div>' +
     rows +
     '<div style="display:flex;gap:8px;margin-top:10px">' +
       '<button type="button" class="btn magenta pdf" style="flex:1" onclick="mbtPdf()">'+icon('pdf')+'PDF</button>' +
@@ -31638,7 +31644,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-removecash'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-avgday'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
