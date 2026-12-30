@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-removesubs" />
+<meta name="app-version" content="31dec-avgrate" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -18257,7 +18257,9 @@ function showMonthlyBottleTargetDetail(){
       '<span>Days<b>'+d.rows.length+'</b></span>' +
       '<span class="mbt-avg">Average Sale Per Day<b>'+
         (d.rows.length?fmtCount(Math.round(d.bottles/d.rows.length*10)/10):'0')+
-        ' bottles</b></span></div>' +
+        ' bottles</b></span>' +
+      '<span class="mbt-avg">Average Rate Per Bottle<b>'+
+        money(d.bottles?d.sale/d.bottles:0)+'</b></span></div>' +
     rows +
     '<div style="display:flex;gap:8px;margin-top:10px">' +
       '<button type="button" class="btn magenta pdf" style="flex:1" onclick="mbtPdf()">'+icon('pdf')+'PDF</button>' +
@@ -31651,7 +31653,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-removesubs'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-avgrate'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
