@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-withcust" />
+<meta name="app-version" content="30dec-targetrows" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12262,6 +12262,18 @@ html[data-theme="dark"] .sup6 .sup-more-card .sup9-s{color:#5F7064!important}
 /* 30dec-alsotoday: Month-End cream wave par Also Today dark clear Day+Night.
    Purani dark rule isay white kar rahi thi cream par. Sirf ye heading. */
 .h3-mend-wave .h3-h.also,html[data-theme="dark"] .h3-mend-wave .h3-h.also{color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;opacity:1!important}
+
+/* 30dec-targetrows: Monthly Target date rows text clear Day+Night.
+   Night row dark emerald thi lekin bottles/AED/weekday purane dark/grey
+   rangon mein thay, is liye ghayab/dull thay. Sirf .mbt-day rows. */
+.mbt-day .d{color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;opacity:1!important}
+.mbt-day .d small{color:#43584D!important;-webkit-text-fill-color:#43584D!important;opacity:1!important}
+.mbt-day .b{color:#075C38!important;-webkit-text-fill-color:#075C38!important;opacity:1!important}
+.mbt-day .a{color:#7A4A00!important;-webkit-text-fill-color:#7A4A00!important;opacity:1!important}
+html[data-theme="dark"] .mbt-day .d{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important}
+html[data-theme="dark"] .mbt-day .d small{color:#D9F0E4!important;-webkit-text-fill-color:#D9F0E4!important;opacity:1!important}
+html[data-theme="dark"] .mbt-day .b{color:#8FE3B0!important;-webkit-text-fill-color:#8FE3B0!important;opacity:1!important}
+html[data-theme="dark"] .mbt-day .a{color:#F3D98B!important;-webkit-text-fill-color:#F3D98B!important;opacity:1!important}
 </style>
 </head>
 
@@ -31644,7 +31656,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-withcust'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-targetrows'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
