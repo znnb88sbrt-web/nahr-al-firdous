@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-clearboth" />
+<meta name="app-version" content="30dec-allclear" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12151,7 +12151,7 @@ header.topbar .refresh-pill{position:absolute;right:10px;bottom:3px;z-index:3;ba
 .sellformglass .qce-links button{color:rgba(255,255,255,.85)!important}
 .sellformglass .qce-links button:last-child{color:#F3D98B!important}
 
-/* 30dec-clearboth: Sell Bottles sheet readable day+night.
+/* 30dec-allclear: Sell Bottles sheet readable day+night.
    Light surface = black writing, dark surface = white writing.
    Cash green, Coupon yellow (dark text), Credit red. No backdrop blur. */
 .sheet:has(#sale-form),.sheet:has(#edit-sale-form){color:#111111}
@@ -12234,7 +12234,7 @@ html[data-theme="dark"] .sheet:has(#sale-form) .btn.ghost.block{
  background:linear-gradient(150deg,#123C2E,#0B2D20)!important;color:#FFFFFF!important}
 .sheet:has(#sale-form) .wiz-nav .btn.magenta{background:linear-gradient(150deg,#12805A,#043D2B)!important;color:#FFFFFF!important}
 
-/* 30dec-clearboth: Whole app readable day+night.
+/* 30dec-allclear: Whole app readable day+night.
    Light surface = black writing, dark surface = white writing.
    Cash green, Credit red, Coupon yellow. No backdrop blur. */
 /* Base text */
@@ -12457,7 +12457,7 @@ nav.bottom button.active{background:linear-gradient(150deg,#12805A,#043D2B)!impo
 .toast .toast-next{background:linear-gradient(150deg,#2FBF71,#128A4C)!important;color:#FFFFFF!important}
 @media print{body,.sheet,.card,.tile,.list-row{background:#FFFFFF!important;color:#111111!important}}
 
-/* 30dec-clearboth: Customer Detail Bottles/Dispenser + whole-app audit.
+/* 30dec-allclear: Customer Detail Bottles/Dispenser + whole-app audit.
    Fixed light surfaces always black writing; dark surfaces white. */
 .cust-key .ck-bottles{background:linear-gradient(150deg,#EFF9EE,#DFEEDD)!important;color:#111111!important;border-color:#8FC79B!important}
 .cust-key .ck-disp{background:linear-gradient(150deg,#FFF6DE,#F6EBCB)!important;color:#111111!important;border-color:#C9A44A!important}
@@ -12503,7 +12503,7 @@ th{background:#E7F0ED!important;color:#111111!important}
 .earea-head .share{background:#FFFFFF!important;color:#043D2B!important}
 @media print{.cust-key .ck-bottles,.cust-key .ck-disp{background:#FFFFFF!important;color:#111111!important}}
 
-/* 30dec-clearboth: Day cream bg + black writing, Night dark + white writing,
+/* 30dec-allclear: Day cream bg + black writing, Night dark + white writing,
    whole app. Fixes Customers dark panel in Day, SAJJA invisible, Home
    black-on-emerald. Brand top header + Sell glass sheets keep picked look.
    No backdrop blur. */
@@ -12619,7 +12619,7 @@ html nav.bottom button.active *,html nav.bottom button.active svg{color:#FFFFFF!
 @media print{body,main{background:#FFFFFF!important;color:#111111!important}}
 </style>
 <style>
-/* 30dec-clearboth: FULL AUDIT invisible text, Day+Night.
+/* 30dec-allclear: FULL AUDIT invisible text, Day+Night.
    Root cause: --ink/--navy flip light in dark mode while many surfaces
    stay fixed light (and vice versa in day). Final layer: every generic
    surface follows mode, text inherits surface colour, semantic colours
@@ -12718,7 +12718,7 @@ html nav.bottom button.active *{color:#FFFFFF!important}
 @media print{body,main,.table-wrap,table,tr td{background:#FFFFFF!important;color:#111111!important}}
 </style>
 <style>
-/* 30dec-clearboth: reference emerald/cream/gold restored.
+/* 30dec-allclear: reference emerald/cream/gold restored.
    Day cream + white cards + black text; Night dark emerald + white text.
    No brown/black/aqua surfaces, no backdrop blur. Final layer only. */
 html{color-scheme:light;--bg:#FFF9EC;--card:#FFFFFF;--ink:#111111;--muted:#333333;--navy:#043D2B;--emerald:#0A5C3F;--magenta:#0A5C3F;--magenta-dark:#043D2B;--blue:#064E38;--blue-light:#12805A;--gold:#C9A227;--gold-light:#E8C97A;--line:#D8C99A}
@@ -12811,7 +12811,7 @@ html .toast *{color:#FFFFFF!important}
 </style>
 
 <style>
-/* 30dec-clearboth: render-audit fix (phone 390px, day+night screenshots).
+/* 30dec-allclear: render-audit fix (phone 390px, day+night screenshots).
    Previous blanket main-text rules broke dark surfaces in Day and
    fixed-light surfaces in Night. This layer re-asserts per surface:
    dark emerald = white writing, cream/white/gold = black writing,
@@ -12931,6 +12931,79 @@ html body :is(#app,#sheet-root) .rd2-mixrow .pill.red{background:#FDE7E7!importa
 html body :is(#app,#sheet-root) .sellglass .picker-btn .pb-right{background:#E8C97A!important;color:#111111!important}
 html body :is(#app,#sheet-root) .sellformglass #qc-custom-amount{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
 </style>
+<style>
+/* 30dec-allclear: FULL render audit every view/sheet day+night.
+   Solid surfaces only (gradients killed): Day cream/white + black
+   writing, Night dark emerald + white writing, emerald panels +
+   white, cream/gold + black, Cash green / Coupon yellow / Credit
+   red. Text inherits its surface colour; opacity washed text off. */
+html:not([data-theme="dark"]) body{background:#FFF9EC!important;color:#111111!important}
+html[data-theme="dark"] body{background:#032E20!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root){color:inherit}
+html:not([data-theme="dark"]) body :is(#app,main,.sheet){background:#FFF9EC!important;color:#111111!important}
+html[data-theme="dark"] body :is(#app,main,.sheet){background:#032E20!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) *,html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) *::before,html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) *::after{background-image:none!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) *{color:inherit!important;text-shadow:none!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(div,span,b,strong,small,p,h1,h2,h3,h4,label,button,a,td,th,li,summary){opacity:1!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) svg{color:inherit!important}
+/* generic surfaces follow mode */
+html:not([data-theme="dark"]) body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(div,span,button,a,label,summary,details,section,article,li,td,input,select,textarea)[class],html:not([data-theme="dark"]) body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(button,input,select,textarea,table,td,li,div,span,b,strong,small,p,h1,h2,h3,h4,label,summary,details){
+ background-color:#FFFFFF!important;color:#111111!important;border-color:#D9C58F!important}
+html[data-theme="dark"] body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(div,span,button,a,label,summary,details,section,article,li,td,input,select,textarea)[class],html[data-theme="dark"] body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(button,input,select,textarea,table,td,li,div,span,b,strong,small,p,h1,h2,h3,h4,label,summary,details){
+ background-color:#0B3D2E!important;color:#FFFFFF!important;border-color:rgba(201,164,74,.65)!important}
+/* dark emerald surfaces: white writing both modes */
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(header.topbar,[class*="hero"],[class*="wave"],.section-title,.view-title,.gg-sec-head,.earea-head,.d3-head,.top-pdf-btn,.btn.magenta,.btn.primary,.btn.collect,.btn.sale,.btn.blue,.btn.gg-pdf,button[type="submit"],.chip.active,.pill.active,.seg button.active,.per-chip.active,.df-chip.active,.dbtop-chip.active,.auth-card,.pin-card,.toast,.srep-kpi,.srep-band,.mdash-total,.qce-part,.cl3-chev,.cl3-act.sell){
+ background-color:#043D2B!important;color:#FFFFFF!important;border-color:#C9A227!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(header.topbar,[class*="hero"],[class*="wave"],.section-title,.view-title,.auth-card,.pin-card) :is(div){background-color:transparent!important}
+/* fixed light surfaces inside dark: cream + black both modes */
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is([class*="circ"],[class*="circle"],.rd2-mixrow,.mdash-summary,.mdash-option,.mdash-stepper button,.mdash-stepper .qv,.stepper .step-btn,.stepper input,.pin-key,.pct,.badge-gold,[class*="rank"],[class*="ava"],.cl3-act.take,.mdash-new,.qce-part .save,.inc-circ,.aw-circ,.ar35-circles span,.h3-circ,.dbtop-circle,.sell-logo-wrap){
+ background-color:#FFF6DE!important;color:#111111!important;border-color:#C9A227!important}
+/* header controls on emerald */
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) header.topbar :is(.sync-pill,.refresh-pill,.icon-btn){background-color:#0B3D2E!important;color:#FFFFFF!important;border-color:#C9A227!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) .badge{background-color:#C62828!important;color:#FFFFFF!important}
+/* bottom nav */
+html:not([data-theme="dark"]) body nav.bottom{background-color:#FFFFFF!important;color:#111111!important}
+html[data-theme="dark"] body nav.bottom{background-color:#0B3D2E!important;color:#FFFFFF!important}
+html body nav.bottom button{background-color:transparent!important;color:inherit!important}
+html body nav.bottom button.active{background-color:#043D2B!important;color:#FFFFFF!important}
+/* inputs + placeholder */
+html:not([data-theme="dark"]) body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(input,select,textarea)::placeholder{color:#444444!important;opacity:1!important}
+html[data-theme="dark"] body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(input,select,textarea)::placeholder{color:#D7E8DC!important;opacity:1!important}
+/* tables */
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) th{background-color:#043D2B!important;color:#FFFFFF!important;border-color:#C9A227!important}
+html:not([data-theme="dark"]) body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) tr:nth-child(even) td{background-color:#F7EFDA!important;color:#111111!important}
+html[data-theme="dark"] body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) tr:nth-child(even) td{background-color:#123B2C!important;color:#FFFFFF!important}
+/* semantic payment / status */
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(.qce-modes button.cash,[class*="pay-cash"],.btn.wa,a.wa,.tick,.cl3-act.sell){background-color:#0E7A3E!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(.qce-modes button.coupon,[class*="pay-coupon"],.coupon-btn){background-color:#FFD54F!important;color:#111111!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(.qce-modes button.credit,[class*="pay-credit"]){background-color:#C62828!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) .qce-modes button.foc{background-color:#8A4700!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(.btn.danger,[class*="delete"],.del-btn){background-color:#FDE7E7!important;color:#8E1414!important;border-color:#C62828!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(.btn.skip,.skip-btn){background-color:#FFF6DE!important;color:#111111!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(button:disabled,.disabled){background-color:#E8DCC3!important;color:#111111!important}
+html[data-theme="dark"] body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(button:disabled,.disabled){background-color:#1B4038!important;color:#FFFFFF!important}
+/* gold accents readable: kickers on emerald gold-light, on light dark-gold via inherit fallback */
+/* progress fills */
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is([class*="fill"],[class*="prog"] i,[class*="bar"] i){background-color:#0E7A3E!important}
+/* lock screen */
+html body .auth-card{background-color:#043D2B!important;color:#FFFFFF!important}
+html body .pin-key{background-color:#FFF6DE!important;color:#111111!important;border-color:#C9A227!important}
+html body #app .auth-card .pin-key{background-color:#FFF6DE!important;color:#111111!important}
+html body #app .auth-card .pin-key small{color:#5C4A00!important}
+@media print{html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) *{background-color:#FFFFFF!important;color:#111111!important}}
+
+
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(input,select,textarea){-webkit-text-fill-color:currentColor!important}
+
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) header.topbar.topbar :is(div,span,a)[class],html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) header.topbar.topbar :is(div,span,a){background-color:transparent!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) header.topbar :is(.sync-pill,.refresh-pill,.icon-btn){background-color:#0B3D2E!important;color:#FFFFFF!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) :is(a[class*="wa"],.inc-wa,.da-wa){background-color:#0E7A3E!important;color:#FFFFFF!important}
+
+html[data-theme="dark"] body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) .stepper input::placeholder{color:#444444!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) label:has(>input[type="radio"])>input{opacity:0!important;position:absolute!important;pointer-events:none!important}
+html body :is(#app,#sheet-root):is(#app,#sheet-root):is(#app,#sheet-root) label:has(>input[type="radio"]:checked)>span{background-color:#043D2B!important;color:#FFFFFF!important}
+</style>
+
 </head>
 <body>
 <div id="app"></div>
@@ -32316,7 +32389,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-clearboth'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-allclear'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
