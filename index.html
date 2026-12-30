@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-morecards" />
+<meta name="app-version" content="30dec-removecash" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11754,7 +11754,7 @@ html[data-theme="dark"] .rd2 .reports2-kpis .k{color:#17352E}
 html[data-theme="dark"] .rd2 .reports2-kpis .s{color:#5F7064}
 @media(max-width:380px){.rd2 .rd2-wave.reports2{padding:12px 11px 80px}.rd2 .rd2-kpis.reports2-kpis{margin:-70px 5px 10px;gap:5px}.rd2 .reports2-kpis .rd2-kpi{grid-template-columns:24px minmax(0,1fr);gap:4px;padding:6px 5px}.reports2-kpis .ic{width:24px;height:24px}.reports2-kpis .ic svg{width:14px;height:14px}.rd2 .reports2-kpis .v{font-size:13.5px}.rd2 .reports2-kpis .k{font-size:8.5px}.reports2 .rd2-wave-head .kick{letter-spacing:.11em}}
 
-/* 30dec-morecards: Customers/Coupons/Reports/Settings/Bottles-Dispensers More cards */
+/* 30dec-removecash: Customers/Coupons/Reports/Settings/Bottles-Dispensers More cards */
 .more-card-wrap{margin:0 0 10px}
 .more-card-head{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;background:linear-gradient(150deg,#FFFDF4,#FFF3D6)!important;border:1.5px solid rgba(201,162,39,.75)!important;border-radius:18px;padding:12px;box-shadow:0 8px 18px rgba(4,61,43,.16);color:#043D2B!important}
 .more-card-ic{flex:none;width:46px;height:46px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:linear-gradient(150deg,#0B6B52,#043D2B);color:#FFF3D6}
@@ -20391,16 +20391,14 @@ function dashboardHtml(){
     '<button type="button" class="qa-btn db-cashcard cv-wave cards8" onclick="showCashStatementSheet()" ' +
       'aria-label="Cash Statement, '+esc(r.short)+', Total Sale '+money(st.statementTotalSaleValue)+', Cash in Hand '+money(st.statementCashInHand)+'. Tap to see full cash statement">' +
       '<span class="qa-ic" aria-hidden="true">'+home3dIcon('wallet',36)+'</span>' +
-      '<span class="cs-body"><span class="cv-kick">Cash Statement</span><span class="qa-t">Cash Statement</span>' +
-      '<span class="qa-s">AED \u00b7 '+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles \u00b7 Tap for full \u203a</span></span>' +
+      '<span class="cs-body"><span class="qa-t">Cash Statement</span></span>' +
       '<span class="cs-vals cv-circles">' +
       '<span class="cv-circ cv-teal"><span class="v">'+money(st.statementTotalSaleValue).replace('AED ','')+'</span><span class="k">Total Sale</span></span>' +
       '<span class="cv-circ cv-gold"><span class="v cash">'+money(st.statementCashInHand).replace('AED ','')+'</span><span class="k">Cash in Hand</span></span></span></button>' +
     '<button type="button" class="qa-btn db-vehicle-thin cv-wave cards8" onclick="go(\'vehicleBottles\')" ' +
       'aria-label="Vehicle Bottles. Full Left '+f.prevFull+', New Loading '+(f.loaded+f.movesNet)+', Total Full '+f.totalFull+', Sold Today '+f.sold+', Full Left Now '+f.remainingFull+', Empty in Vehicle '+f.emptyInVehicle+'">' +
       '<span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',36)+'</span>' +
-      '<span class="cs-body"><span class="cv-kick">Vehicle Bottles</span><span class="qa-t">Vehicle Bottles</span>' +
-      '<span class="qa-s">Full '+f.prevFull+' + Load '+(f.loaded+f.movesNet)+' = '+f.totalFull+' \u00b7 Sold '+f.sold+'</span></span>' +
+      '<span class="cs-body"><span class="qa-t">Vehicle Bottles</span></span>' +
       '<span class="db8-rings">' +
       '<span class="db8-ring ring-full"><span class="n">'+Math.max(0,f.remainingFull)+'</span><span class="k">FULL</span></span>' +
       '<span class="db8-ring ring-empty"><span class="n">'+Math.max(0,f.emptyInVehicle)+'</span><span class="k">EMPTY</span></span>' +
@@ -20416,7 +20414,7 @@ function dashboardHtml(){
       return '<button type="button" class="db-todaycredit cards8" onclick="showTodayCredit(true)" ' +
         'aria-label="Today Credit, '+money(tcTotal)+', '+tcCustomers+' customers, '+tcBottles+' bottles, '+tcList.length+' credit bills today. Tap to see today credit bills">' +
         '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('card',40)+'</span>' +
-        '<span><span class="tc-kick">Today Credit</span><span class="tc-title">Today Credit</span>' +
+        '<span><span class="tc-title">Today Credit</span>' +
         '</span></span>' +
         '<span class="tc-circles">' +
         '<span class="tc-circ red"><span class="v">'+money(tcTotal).replace('AED ','')+'</span><span class="k">Today Credit</span><span class="u">AED</span></span>' +
@@ -20426,12 +20424,12 @@ function dashboardHtml(){
     })() +
     (function(){var el=emptyNotReturnedList(todayStr());var et=sumBy(el,function(x){return num(x.qty)-num(x.emptyReturned);});
       return '<button type="button" class="db-todaycredit cards8" onclick="showEmptyNotReturned(true)" aria-label="Today Empty Not Returned '+et+' bottles, '+el.length+' customers. Tap to see list">'+
-      '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',40)+'</span><span><span class="tc-kick">Today Empty Not Returned</span><span class="tc-title">Empty Not Returned</span></span></span>'+
+      '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',40)+'</span><span><span class="tc-title">Empty Not Returned</span></span></span>'+
       '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+et+'</span><span class="k">Not Returned</span><span class="u">empty</span></span>'+
       '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span></span></button>';})() +
     (function(){var da=deliveryAlertRows(todayStr());var never=da.filter(function(r){return r.days===null;}).length;var daArea=deliveryAlertArea(todayStr());
       return '<button type="button" class="db-todaycredit db-deliveryalert cards8" onclick="delAlert.q=\'\';delAlert.date=\'\';go(\'deliveryAlert\')" aria-label="Delivery Alert '+esc(deliveryAlertDayLabel(todayStr()))+', '+da.length+' customers, no water for 5+ days. Tap to see list">'+
-      '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('truck',40)+'</span><span><span class="tc-kick">Delivery Alert \u00b7 '+esc(weekdayFull(todayStr()))+'</span><span class="tc-title">'+(daArea?esc(daArea)+' \u00b7 No Water for 5+ Days':'Friday \u00b7 No Alert')+'</span></span></span>'+
+      '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('truck',40)+'</span><span><span class="tc-title">'+(daArea?esc(daArea)+' \u00b7 No Water for 5+ Days':'Friday \u00b7 No Alert')+'</span></span></span>'+
       '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+da.length+'</span><span class="k">Alert</span><span class="u">customers</span></span>'+
       '<span class="tc-circ gold"><span class="v">'+never+'</span><span class="k">Never</span><span class="u">delivery</span></span></span></button>';})() + /* 28dec-delivery-alert */
     '<div class="db8-grid">' +
@@ -20443,9 +20441,8 @@ function dashboardHtml(){
         'aria-label="Delivered Orders today, '+todayList.length+' bills, '+tb+' bottles, '+money(tt)+'. Tap to see and edit bills">' +
         '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('truck',30)+'</span>' +
         '<span class="db8-title">Delivered Orders</span><span class="chev">\u203a</span></span>' +
-        '<span class="db8-sub">'+todayList.length+' bill'+(todayList.length===1?'':'s')+' \u00b7 '+tb+' bottles</span>' +
         '<span class="db8-amt">'+money(tt)+'</span>' +
-        '<span class="db8-note">Today delivered</span></button>';
+        '</button>';
     })() +
     (function(){
       var t=todayStr();
@@ -20456,9 +20453,8 @@ function dashboardHtml(){
         'aria-label="Collections. Today '+money(cToday)+', this month '+money(cMonth)+', total '+money(cTotal)+'. Tap to see collection history">' +
         '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('cash',30)+'</span>' +
         '<span class="db8-title">Collections</span><span class="chev">\u203a</span></span>' +
-        '<span class="db8-sub">Today collection</span>' +
         '<span class="db8-amt">'+money(cToday)+'</span>' +
-        '<span class="db8-note">Month '+moneyShort(cMonth).replace('AED ','')+' \u00b7 Total '+moneyShort(cTotal).replace('AED ','')+'</span></button>';
+        '</button>';
     })() +
     '<button type="button" class="db8-tile db8-more" onclick="showMoreReports()" ' +
       'aria-label="More Reports and History. Sale, Profit, Bottles, Credit and everything. Tap to see history">' +
@@ -20470,15 +20466,13 @@ function dashboardHtml(){
     '<button type="button" class="db8-tile db8-credit" onclick="go(\'credit\')" aria-label="Credit List, '+money(totalCredit())+' to collect">' +
       '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('card',30)+'</span>' +
       '<span class="db8-title">Credit List</span><span class="chev">\u203a</span></span>' +
-      '<span class="db8-sub">'+S.customers.filter(function(c){return !c.deleted&&(c.balance||0)>0;}).length+' customers</span>' +
       '<span class="db8-amt">'+money(totalCredit())+'</span>' +
-      '<span class="db8-note">to collect</span></button>' +
+      '</button>' +
     '<button type="button" class="db8-tile db8-advance" onclick="go(\'advance\')" aria-label="Advance List, '+money(totalAdvance())+' advance held">' +
       '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('cash',30)+'</span>' +
       '<span class="db8-title">Advance List</span><span class="chev">\u203a</span></span>' +
-      '<span class="db8-sub">'+advanceCustomers().length+' customer'+(advanceCustomers().length===1?'':'s')+' \u00b7 held</span>' +
       '<span class="db8-amt">'+money(totalAdvance())+'</span>' +
-      '<span class="db8-note">auto-used next sale</span></button>' +
+      '</button>' +
     (!isSalesman()
       ? '<button type="button" class="db8-tile db8-company" onclick="'+(st.supplierPayableNow>0.005?'payCompanyForm()':'go(\'suppliers\')')+'" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
         '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('building',30)+'</span>' +
@@ -31644,7 +31638,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-morecards'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-removecash'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
