@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-targetrows" />
+<meta name="app-version" content="31dec-collectcredit" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -20478,9 +20478,8 @@ function dashboardHtml(){
       'aria-label="More Reports and History. Sale, Profit, Bottles, Credit and everything. Tap to see history">' +
       '<span class="db8-head"><span class="db8-ic" aria-hidden="true"><span class="menu3d-tile g-emerald">' + menuGlyph('Reports') + '</span></span>' +
       '<span class="db8-title">More Reports / History</span><span class="chev">\u203a</span></span>' +
-      '<span class="db8-sub">Sale \u00b7 Profit \u00b7 Credit</span>' +
       '<span class="db8-amt">History \u203a</span>' +
-      '<span class="db8-note">Today \u00b7 Month \u00b7 Year</span></button>' +
+      '</button>' +
     '<button type="button" class="db8-tile db8-credit" onclick="go(\'credit\')" aria-label="Credit List, '+money(totalCredit())+' to collect">' +
       '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('card',30)+'</span>' +
       '<span class="db8-title">Credit List</span><span class="chev">\u203a</span></span>' +
@@ -20495,9 +20494,8 @@ function dashboardHtml(){
       ? '<button type="button" class="db8-tile db8-company" onclick="'+(st.supplierPayableNow>0.005?'payCompanyForm()':'go(\'suppliers\')')+'" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
         '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('building',30)+'</span>' +
         '<span class="db8-title">Company Payable</span><span class="chev">\u203a</span></span>' +
-        '<span class="db8-sub">'+(st.supplierPayableNow>0.005?'Pay Company \u203a':'Clear \u2713 \u00b7 refill bills')+'</span>' +
         '<span class="db8-amt">'+money(st.supplierPayableNow)+'</span>' +
-        '<span class="db8-note">remaining</span></button>'
+        '</button>'
       : '') +
     '</div>' +
     /* 21dec17-dispenser6: Option 1 ek Wave card do hisse, Company Payable nahi, wave neeche circles se lagi */
@@ -20516,7 +20514,7 @@ function dashboardHtml(){
       '<div class="db-work-stack">' +
         workRow('customers','cust','All Customers',"go('customersList')",'',visibleCustomers().filter(function(c){return !c.deleted;}).length+' customers') +
         workRow('supplier','truck','New Refill','purchaseForm()','','add loading') +
-        workRow('collection','money','Take Money','takeMoneyCreditList()','','collect credit') +
+        workRow('collection','money','Collect Credit','takeMoneyCreditList()','','') +
       '</div>' +
     '</div>' +
     dashboardWatchHtml() +
@@ -31656,7 +31654,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-targetrows'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-collectcredit'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
