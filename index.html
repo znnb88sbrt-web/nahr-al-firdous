@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-reports2" />
+<meta name="app-version" content="30dec-advance1" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12074,6 +12074,114 @@ html[data-theme="dark"] .qa-btn.cv-wave.cards8,html[data-theme="dark"] .db-today
 .cards8 .cv-circles,.cards8 .db8-rings,.cards8 .tc-circles{background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 42%,rgba(0,0,0,.34))!important;border:1px solid rgba(232,201,122,.95)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -10px 18px rgba(0,0,0,.30)}
 .cards8.db-deliveryalert .tc-circ.red{background:linear-gradient(150deg,rgba(214,58,47,.42),rgba(120,20,20,.38))!important}
 html[data-theme="dark"] .qa-btn.cv-wave.cards8,html[data-theme="dark"] .db-todaycredit.cards8{background:linear-gradient(112deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 28%,rgba(255,255,255,0) 46%),radial-gradient(300px 170px at 92% -30%,rgba(94,224,184,.26),rgba(94,224,184,0) 62%),radial-gradient(240px 150px at -10% 115%,rgba(232,201,122,.20),rgba(232,201,122,0) 60%),linear-gradient(150deg,#075E46,#032E20 58%,#021F16)!important;border-color:rgba(232,201,122,.95)!important}
+</style>
+<style>
+/* 30dec-advance1: sirf Reports KPI values + date pill. Night ki pale .v rule cream card par
+   values ghayab kar rahi thi; icon ke sath text column tang thi is liye value/sub cut thay;
+   date pill max-width:46% + nowrap se cut thi. Baqi Reports/app unchanged, no blur. */
+.rd2 .reports2 .rd2-wave-head{gap:6px}
+.rd2 .reports2 .rd2-wave-head .kick{flex:0 0 auto;font-size:9px;letter-spacing:.09em}
+.rd2 .reports2 .rd2-wave-head .pill{flex:1 1 auto;min-width:0;max-width:none;white-space:normal;overflow:visible;text-overflow:clip;justify-content:center;text-align:center;line-height:1.3;padding:5px 8px;font-size:9.5px;letter-spacing:.01em;overflow-wrap:anywhere}
+.rd2 .reports2 .rd2-wave-head .share{flex:none}
+.rd2 .reports2-kpis .rd2-kpi{grid-template-columns:minmax(0,1fr);gap:4px;min-height:96px;padding:7px 6px}
+.rd2 .reports2-kpis .ic{width:22px;height:22px;border-radius:7px}
+.rd2 .reports2-kpis .ic svg{width:14px;height:14px}
+.rd2 .reports2-kpis .tx{width:100%;min-width:0}
+.rd2 .reports2-kpis .v{font-size:15px;letter-spacing:-.03em;overflow:visible;text-overflow:clip}
+.rd2 .reports2-kpis .v.lg{font-size:13px}
+.rd2 .reports2-kpis .v.xl{font-size:11.5px}
+.rd2 .reports2-kpis .v.xxl{font-size:10px}
+.rd2 .reports2-kpis .v.teal{color:#045A75!important}
+.rd2 .reports2-kpis .v.green{color:#0A5C2E!important}
+.rd2 .reports2-kpis .v.red{color:#B71C1C!important}
+.rd2 .reports2-kpis .v.gold{color:#8A5200!important}
+.rd2 .reports2-kpis .k{color:#17352E!important;overflow-wrap:normal;word-break:normal}
+.rd2 .reports2-kpis .s{color:#4C5F52!important;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+@media(max-width:380px){
+.rd2 .reports2 .rd2-wave-head .kick{font-size:8.5px;letter-spacing:.07em}
+.rd2 .reports2 .rd2-wave-head .pill{padding:5px 6px;font-size:9px}
+.rd2 .reports2-kpis .rd2-kpi{grid-template-columns:minmax(0,1fr);gap:4px;min-height:92px;padding:6px 5px}
+.rd2 .reports2-kpis .ic{width:20px;height:20px}
+.rd2 .reports2-kpis .ic svg{width:13px;height:13px}
+.rd2 .reports2-kpis .v{font-size:14px}
+.rd2 .reports2-kpis .v.lg{font-size:12.5px}
+.rd2 .reports2-kpis .v.xl{font-size:11px}
+.rd2 .reports2-kpis .v.xxl{font-size:9.5px}
+}
+</style>
+
+<style>
+/* 30dec-advance1: Reports date pill full + KPI cards thode bare; Advance List Design 1 Emerald Glass.
+   Sirf ye do jaghen, handlers/values/calculations unchanged, no backdrop blur, no circles. */
+/* Reports: date pill apni full-width line par, cut/wrap-anywhere nahi */
+.rd2 .reports2 .rd2-wave-head{flex-wrap:wrap;gap:7px}
+.rd2 .reports2 .rd2-wave-head .kick{order:1;flex:0 0 auto;font-size:10px;letter-spacing:.14em}
+.rd2 .reports2 .rd2-wave-head .share{order:2;margin-left:auto}
+.rd2 .reports2 .rd2-wave-head .pill{order:3;flex:1 1 100%;width:100%;min-height:38px;max-width:none;
+ white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;word-break:normal;
+ justify-content:center;text-align:center;font-size:11.5px;font-weight:900;letter-spacing:.01em;
+ line-height:1.3;padding:8px 10px;border-radius:12px}
+/* Reports KPI cards thode bare, values full */
+.rd2 .rd2-wave.reports2{padding-bottom:100px}
+.rd2 .rd2-kpis.reports2-kpis{margin:-86px 6px 12px;gap:7px}
+.rd2 .reports2-kpis .rd2-kpi{min-height:120px;padding:9px 7px;border-radius:14px;gap:5px}
+.rd2 .reports2-kpis .ic{width:27px;height:27px;border-radius:8px}
+.rd2 .reports2-kpis .ic svg{width:16px;height:16px}
+.rd2 .reports2-kpis .v{font-size:16.5px;letter-spacing:-.03em;white-space:nowrap;overflow:visible;text-overflow:clip}
+.rd2 .reports2-kpis .v.lg{font-size:14.5px}
+.rd2 .reports2-kpis .v.xl{font-size:12.5px}
+.rd2 .reports2-kpis .v.xxl{font-size:10.5px}
+.rd2 .reports2-kpis .k{font-size:10px;min-height:24px;margin-top:3px}
+.rd2 .reports2-kpis .s{font-size:9.5px;margin-top:3px;padding-top:4px}
+/* Advance Design 1 Emerald Glass: deep emerald glass hero + rows, white naam, gold code/amount */
+.advw .advw-card{padding:16px 16px 18px;border:1.5px solid #C9A227;border-radius:20px;color:#fff;
+ background:linear-gradient(112deg,rgba(255,255,255,.20),rgba(255,255,255,0) 42%),radial-gradient(260px 180px at 100% 0%,rgba(94,224,184,.32),rgba(94,224,184,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#032E28 92%)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 12px 26px rgba(4,61,43,.30)}
+.advw .advw-card:before{display:none}
+.advw .advw-card .kick{color:#F2D98C!important;font-size:10px;letter-spacing:.16em}
+.advw .advw-title{color:#FFFFFF!important;font-size:24px;margin:2px 0 4px}
+.advw .advw-amt{color:#FFFFFF!important;font-size:min(34px,8.4vw)}
+.advw .advw-sub{color:#D9F0E4!important;font-size:12px}
+.advw .advw-circles{gap:10px;margin:12px 0 10px}
+.advw .advw-circle{min-height:48px;border-radius:14px;padding:10px 12px;font-size:13px;font-weight:900;
+ color:#FFFFFF!important;background:linear-gradient(150deg,#0E7A55,#043D2B)!important;
+ border:1.5px solid #C9A227!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 6px 14px rgba(4,61,43,.25)}
+.advw .advw-circle.gold{color:#043D2B!important;background:linear-gradient(150deg,#F6B73C,#D98A12)!important}
+.advw .pdf-bar{margin:0 0 12px}
+.advw .pdf-bar .btn{min-height:48px;border-radius:14px;font-size:13.5px;font-weight:900;color:#063F31!important;
+ background:linear-gradient(150deg,#FFFFFF,#FFF3D6)!important;border:1.5px solid #D8BE7A!important;
+ box-shadow:inset 0 1px 0 #fff,0 5px 12px rgba(4,61,43,.14)}
+.advw .section-title{color:#F5EEDC!important;font-size:16px;margin:10px 0 8px}
+html:not([data-theme="dark"]) .advw .section-title{color:#043D2B!important}
+.advw .advw-row{padding:12px 12px 10px;margin-bottom:10px;border:1.2px solid rgba(201,162,39,.65);border-radius:16px;
+ background:linear-gradient(112deg,rgba(255,255,255,.14),rgba(255,255,255,0) 44%),linear-gradient(155deg,#0A5C4E,#043D33 72%,#032E28)!important;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 8px 18px rgba(4,61,43,.24);color:#FFFFFF!important}
+.advw .advw-row>.head{background:transparent!important}
+.advw .advw-row .code{color:#F2D98C!important;font-size:11px;font-weight:900;letter-spacing:.06em}
+.advw .advw-row>.head .title{color:#FFFFFF!important;font-size:16px;font-weight:900;line-height:1.25;overflow-wrap:anywhere}
+.advw .advw-row>.head .meta{color:#CDE8DA!important;font-size:11.5px;line-height:1.4}
+.advw .advw-row>.head .bal.ok{color:#F6C453!important;font-size:16.5px;font-weight:900;white-space:nowrap}
+.advw .advw-row>.head .bal .small{color:#F2D98C!important;font-size:10.5px;font-weight:800}
+.advw .advw-row .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:10px;padding-top:10px;
+ border-top:1px dashed rgba(242,217,140,.45)}
+.advw .advw-row .actions .btn{min-height:42px;padding:6px 3px;font-size:11px;font-weight:850;border-radius:11px}
+.advw .advw-row .actions .btn.sale{background:linear-gradient(150deg,#0E7A55,#043D2B)!important;color:#FFFFFF!important;border:1.2px solid #2E9E6B!important}
+.advw .advw-row .actions .btn.collect{background:rgba(255,255,255,.08)!important;color:#7BE8D8!important;border:1.2px solid rgba(123,232,216,.65)!important}
+.advw .advw-row .actions .btn.danger{background:rgba(255,255,255,.06)!important;color:#FF9D94!important;border:1.2px solid rgba(255,157,148,.45)!important}
+.advw .advw-row .actions .btn.hist{background:rgba(255,255,255,.06)!important;color:#F2D98C!important;border:1.2px solid rgba(201,162,39,.65)!important}
+.advw .empty{background:linear-gradient(155deg,#0A5C4E,#032E28)!important;border:1.2px solid rgba(201,162,39,.65);border-radius:16px;color:#D9F0E4!important}
+.advw .empty .big{color:#FFFFFF!important}
+@media(max-width:380px){
+ .rd2 .rd2-wave.reports2{padding-bottom:96px}
+ .rd2 .rd2-kpis.reports2-kpis{margin:-82px 5px 12px;gap:5px}
+ .rd2 .reports2-kpis .rd2-kpi{min-height:114px;padding:8px 6px}
+ .rd2 .reports2-kpis .v{font-size:15.5px}
+ .rd2 .reports2-kpis .v.lg{font-size:13.5px}
+ .rd2 .reports2-kpis .v.xl{font-size:11.5px}
+ .rd2 .reports2-kpis .v.xxl{font-size:10px}
+ .rd2 .reports2 .rd2-wave-head .pill{font-size:11px;padding:8px}
+ .advw .advw-row .actions .btn{font-size:10.5px}
+}
 </style>
 </head>
 
@@ -31461,7 +31569,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-reports2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-advance1'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
