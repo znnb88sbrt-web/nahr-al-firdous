@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-closingfix" />
+<meta name="app-version" content="31dec-closingfit" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12275,17 +12275,21 @@ html[data-theme="dark"] .mbt-day .d small{color:#D9F0E4!important;-webkit-text-f
 html[data-theme="dark"] .mbt-day .b{color:#8FE3B0!important;-webkit-text-fill-color:#8FE3B0!important;opacity:1!important}
 html[data-theme="dark"] .mbt-day .a{color:#F3D98B!important;-webkit-text-fill-color:#F3D98B!important;opacity:1!important}
 
-/* 31dec-closingfix: Daily+Monthly Closing report tables only.
-   Global dark nth-child rule even rows ko black kar rahi thi dark
-   green par; total rows bhi black thay. Table px min-width se right
-   columns (RATE/EMPTY RET./Amount) phone par cut hotay thay.
-   Ab columns % mein, sab fit, numbers full (zaroorat par wrap). */
+/* 31dec-closingfit: Daily+Monthly Closing tables only.
+   Numbers kabhi mid-number wrap nahi hongay: numeric cells nowrap,
+   word-break kahin nahi. Headers chhotay (EMPTY/BEF/USED/REM...),
+   column widths px-target % mein (350px par hisaab), Edit sirf
+   pencil. Customer/Area sirf word par wrap (Sharjah ek word). */
 .gg-report.gg-daily .gg-twrap{overflow-x:hidden!important}
 .gg-report.gg-daily table{width:100%!important;min-width:0!important;table-layout:fixed!important}
-.gg-report.gg-daily th{font-size:9.5px!important;letter-spacing:.02em!important;padding:4px 3px 3px!important;white-space:normal!important;overflow-wrap:anywhere}
-.gg-report.gg-daily td{font-size:11.5px!important;padding:3.5px 3px!important;white-space:normal!important;overflow-wrap:anywhere}
-.gg-report.gg-daily td:first-child{font-size:12px!important}
-.gg-report.gg-daily .gg-edit-btn{min-width:0!important;min-height:34px;padding:5px 4px!important;font-size:11px!important;white-space:normal}
+.gg-report.gg-daily th{font-size:8.5px!important;letter-spacing:0!important;padding:4px 1.5px 3px!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important}
+.gg-report.gg-daily td{font-size:10.5px!important;padding:3.5px 2px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important;hyphens:none!important}
+.gg-report.gg-daily td.gg-txt{white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+.gg-report.gg-daily td:first-child{font-size:11px!important;white-space:normal!important;overflow-wrap:normal!important;word-break:normal!important}
+.gg-report.gg-daily tr.gg-total td{white-space:nowrap!important}
+.gg-report.gg-daily tr.gg-total td:first-child{white-space:normal!important}
+.gg-report.gg-daily td .gg-aed{display:block;font-size:8px;font-weight:800;letter-spacing:.08em;line-height:1.15}
+.gg-report.gg-daily .gg-edit-btn{min-width:0!important;min-height:32px;padding:5px 2px!important;font-size:13px!important;white-space:nowrap!important;overflow-wrap:normal!important;word-break:normal!important}
 html:not([data-theme="dark"]) .gg-report.gg-daily th{color:#7A5C00!important;-webkit-text-fill-color:#7A5C00!important;opacity:1!important}
 html:not([data-theme="dark"]) .gg-report.gg-daily table tbody tr td{color:#12312A!important;-webkit-text-fill-color:#12312A!important;opacity:1!important}
 html:not([data-theme="dark"]) .gg-report.gg-daily table tbody tr td b,html:not([data-theme="dark"]) .gg-report.gg-daily table tbody tr td .b{color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;opacity:1!important}
@@ -17329,7 +17333,53 @@ function ggSectionHtml(sec){
       '</tbody></table></div></div>';
   }
   var hasEdit=sec.editRows&&sec.editRows.some(function(r){return r&&r.entries&&r.entries.length;});
-  var head='<tr>'+sec.head.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+
+  /* 31dec-closingfit: screen par chhotay headers + px-target widths
+     (350px inner par hisaab). sec.head/widths original rehte hain,
+     is liye PDF bilkul unchanged. Numbers nowrap, kabhi tootenge nahi. */
+  function ggShortHead(h){
+    if(/^Used /.test(h)) return 'USED';
+    if(/^Credit (Today|This Month|Period)$/.test(h)) return 'TODAY';
+    var map={'Customer Name':'CUSTOMER','Customer':'CUSTOMER','Area':'AREA','Del.':'DEL',
+      'Empty Ret.':'EMPTY','Empty':'EMPTY','Before':'BEF','Remain.':'REM','Rate':'RATE',
+      'Remain. Value':'REM VAL','Value Used':'USED VAL','Bottles Del.':'DEL',
+      'Previous Credit':'PREV CR.','Total Now':'TOTAL','Amount':'AMOUNT','Date / Bill':'DATE/BILL',
+      'Bottles':'QTY','Date':'DATE','Product':'PRODUCT','Cartons/Qty':'QTY','Paid':'PAID',
+      'Credit':'CREDIT','Expense':'EXPENSE','Method':'METHOD','Supplier':'SUPPLIER',
+      'New Bill':'NEW BILL','Balance':'BALANCE','Owed Before':'BEFORE','Collected':'COLL.',
+      'Still Owed':'STILL','Coupons':'CPN','Received':'RECVD','Sales Type':'TYPE',
+      'Received From':'FROM','Paid For':'FOR'};
+    return map[h]||h.toUpperCase();
+  }
+  var shortHead=sec.head.map(ggShortHead);
+  var sig=shortHead.join('|');
+  var widthMap={
+    'CUSTOMER|DEL|EMPTY|RATE|AMOUNT':[104,34,40,42,62],
+    'CUSTOMER|AREA|DEL|EMPTY|BEF|USED|REM|RATE|REM VAL|USED VAL':[44,44,22,30,24,24,24,28,40,40],
+    'CUSTOMER|AREA|DEL|EMPTY|RATE|PREV CR.|TODAY|TOTAL':[48,42,22,30,28,52,44,52],
+    'CUSTOMER|AREA|DATE/BILL|QTY|EMPTY|AMOUNT':[62,42,52,26,34,48],
+    'CUSTOMER|DATE|PRODUCT|QTY|AMOUNT|PAID|CREDIT':[56,44,48,28,44,44,44],
+    'EXPENSE|METHOD|AMOUNT':[150,72,72],
+    'SUPPLIER|BEFORE|NEW BILL|PAID|BALANCE':[84,54,54,54,58],
+    'CUSTOMER|BEFORE|COLL.|STILL':[94,60,60,60],
+    'CUSTOMER|CPN|RATE|RECVD':[108,56,44,66],
+    'TYPE|QTY|AMOUNT':[168,72,84],
+    'FROM|AMOUNT':[238,84],
+    'FOR|AMOUNT':[238,84]
+  };
+  var colUnits=(widthMap[sig]||sec.widths.map(function(w){return w*36;})).slice();
+  if(hasEdit) colUnits.push(sec.head.length>=9?22:sec.head.length>=7?24:28);
+  var unitTotal=colUnits.reduce(function(a,b){return a+b;},0)||1;
+  var cols='<colgroup>'+colUnits.map(function(w){
+    return '<col style="width:'+(w/unitTotal*100).toFixed(2)+'%" />';
+  }).join('')+'</colgroup>';
+  var textCols={'AREA':1,'PRODUCT':1,'DATE':1,'DATE/BILL':1,'METHOD':1};
+  function ggCellHtml(cell,isTotal){
+    var t=String(cell==null?'':cell);
+    if(/^AED /.test(t)) return '<span class="gg-aed">AED</span>'+esc(t.slice(4));
+    if(/^FREE · /.test(t)) return '<span class="gg-aed">FREE</span>'+esc(t.slice(7));
+    return esc(t);
+  }
+  var head='<tr>'+shortHead.map(function(h){return '<th>'+esc(h)+'</th>';}).join('')+
     (hasEdit?'<th></th>':'')+'</tr>';
   var body=sec.rows.map(function(row,i){
     var editCell='';
@@ -17338,25 +17388,18 @@ function ggSectionHtml(sec){
       if(er&&er.entries&&er.entries.length){
         var idx=ggEntryStore.length;
         ggEntryStore.push(er);
-        editCell='<td><button type="button" class="gg-edit-btn" onclick="ggShowEntries('+idx+')" '+
-          'aria-label="Edit or delete entries for '+esc(er.label)+'">✎ Edit</button></td>';
+        editCell='<td><button type="button" class="gg-edit-btn" onclick="ggShowEntries('+idx+')" title="Edit" '+
+          'aria-label="Edit or delete entries for '+esc(er.label)+'">✎</button></td>';
       }else editCell='<td></td>';
     }
     return '<tr'+(i%2===0?' class="alt"':'')+'>'+row.map(function(cell,ci){
-      return '<td>'+(ci===0?'<b>'+esc(cell)+'</b>':esc(cell))+'</td>';
+      var cls=(ci>0&&textCols[shortHead[ci]])?' class="gg-txt"':'';
+      return '<td'+cls+'>'+(ci===0?'<b>'+esc(cell)+'</b>':ggCellHtml(cell))+'</td>';
     }).join('')+editCell+'</tr>';
   }).join('');
   var total=sec.total?'<tr class="gg-total">'+sec.total.map(function(cell,ci){
-    return '<td'+(ci===sec.total.length-1?' class="gg-total-amt"':'')+'>'+esc(cell)+'</td>';
+    return '<td'+(ci===sec.total.length-1?' class="gg-total-amt"':'')+'>'+ggCellHtml(cell,true)+'</td>';
   }).join('')+(hasEdit?'<td></td>':'')+'</tr>':'';
-  /* % column widths (31dec-closingfix): poori table phone width mein
-     fit, right columns cut nahi hotay; numbers wrap ho kar full dikhte hain. */
-  var colUnits=sec.widths.slice();
-  if(hasEdit) colUnits.push(0.95);
-  var unitTotal=colUnits.reduce(function(a,b){return a+b;},0)||1;
-  var cols='<colgroup>'+colUnits.map(function(w){
-    return '<col style="width:'+(w/unitTotal*100).toFixed(2)+'%" />';
-  }).join('')+'</colgroup>';
   return '<div class="gg-sec">'+ggSecHeadHtml(sec)+
     '<div class="gg-twrap"><table style="width:100%">'+cols+
     '<thead>'+head+'</thead><tbody>'+body+total+'</tbody></table></div></div>';
@@ -31674,7 +31717,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-closingfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-closingfit'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
