@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-collectcredit" />
+<meta name="app-version" content="31dec-removesubs" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -20512,8 +20512,8 @@ function dashboardHtml(){
     /* ---- daily work tiles (Sell Bottles card removed from Dashboard) ---- */
     '<div class="db-work">' +
       '<div class="db-work-stack">' +
-        workRow('customers','cust','All Customers',"go('customersList')",'',visibleCustomers().filter(function(c){return !c.deleted;}).length+' customers') +
-        workRow('supplier','truck','New Refill','purchaseForm()','','add loading') +
+        workRow('customers','cust','All Customers',"go('customersList')",'','') +
+        workRow('supplier','truck','New Refill','purchaseForm()','','') +
         workRow('collection','money','Collect Credit','takeMoneyCreditList()','','') +
       '</div>' +
     '</div>' +
@@ -26936,9 +26936,6 @@ function bottlesOutHtml(){
       '<button class="btn" onclick="bottlesOutPdf(\'download\')">'+icon('pdf')+'Bottles Out PDF</button>' +
       '<button class="btn" onclick="bottleHistoryPdf(\'download\')">'+icon('pdf')+'Issue / Return PDF</button>' +
     '</div>') +
-    '<div class="dgrp-actline">Bottle Activity \u00b7 '+esc(r.label)+' \u00b7 Issued '+issued+
-      ' \u00b7 Returned '+returned+' \u00b7 Delivered on bills '+delivered+
-      ' \u00b7 Empty returned on bills '+empties+'</div>' +
     '<div class="section-title">'+(bottlesCustFilter==='zero'
       ? 'Zero Bottles \u00b7 '+list.length+' customers'
       : bottlesCustFilter==='all'
@@ -31654,7 +31651,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-collectcredit'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-removesubs'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
