@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-supplier1" />
+<meta name="app-version" content="30dec-supmore" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12220,6 +12220,19 @@ html[data-theme="dark"] .sup6 .sup9-t{color:#043D2B!important}
 html[data-theme="dark"] .sup6 .sup9-s{color:#5F7064!important}
 .sup6 .sup9-refillhead .t{color:inherit}
 @media(max-width:380px){.sup6 .sup8-hero .amt{font-size:27px!important}.sup6 .sup9-act{min-height:94px!important;font-size:12.5px!important}.sup6 .sup9-t{font-size:13.5px!important}}
+
+/* 30dec-supmore: Supplier More card, 5 cards andar expand/collapse */
+.sup6 .sup-more-card{display:flex;align-items:center;gap:12px;width:100%;text-align:left;cursor:pointer;font:inherit;background:linear-gradient(150deg,#FFFDF4,#FFF3D6)!important;border:1.5px solid rgba(201,162,39,.75)!important;border-radius:18px;padding:12px;margin:0 0 8px;box-shadow:0 8px 18px rgba(4,61,43,.16)}
+.sup6 .sup-more-card .sup9-t{font-size:19px!important;color:#043D2B!important}
+.sup6 .sup-more-card .sup9-s{font-size:12px!important;color:#5F7064!important;white-space:normal}
+.sup6 .sup-more-pill{flex:none;background:linear-gradient(150deg,#FFF8E7,#F2D98C);color:#8A5200;border:1.2px solid rgba(201,162,39,.8);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:900;white-space:nowrap}
+.sup6 .sup-more-panel{background:linear-gradient(155deg,#0B6B52,#043D2B 65%,#032E20);border:1.5px solid rgba(232,201,122,.85);border-radius:18px;padding:8px;margin:0 0 10px;box-shadow:0 10px 22px rgba(4,61,43,.25)}
+.sup6 .sup-more-panel[hidden]{display:none!important}
+.sup6 .sup-more-panel .sup9-rows{margin-bottom:0!important}
+html[data-theme="dark"] .sup6 .sup-more-card{background:linear-gradient(150deg,#FFFDF4,#FFF3D6)!important}
+html[data-theme="dark"] .sup6 .sup-more-card .sup9-t{color:#043D2B!important}
+html[data-theme="dark"] .sup6 .sup-more-card .sup9-s{color:#5F7064!important}
+@media(max-width:380px){.sup6 .sup-more-card{gap:9px;padding:10px}.sup6 .sup-more-card .sup9-t{font-size:17px!important}.sup6 .sup-more-pill{padding:7px 11px;font-size:13px}}
 </style>
 </head>
 
@@ -31607,7 +31620,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-supplier1'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-supmore'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -34017,6 +34030,17 @@ function supScrollTo(id){
   var el=document.getElementById(id);
   if(el) el.scrollIntoView({behavior:'smooth',block:'start'});
 }
+var supMoreOpen=false;
+function toggleSupplierMore(btn){
+  supMoreOpen=!supMoreOpen;
+  var p=document.getElementById('sup-more-panel');
+  if(p) p.hidden=!supMoreOpen;
+  if(btn){
+    btn.setAttribute('aria-expanded',supMoreOpen?'true':'false');
+    var pill=btn.querySelector('.sup-more-pill');
+    if(pill) pill.textContent=supMoreOpen?'Less \u2304':'More \u203a';
+  }
+}
 function supPayPreview(){
   var amt=supPayAmt===null?supPayDue:num(supPayAmt);
   Array.prototype.forEach.call(document.querySelectorAll('.sup2-chip'),function(ch){
@@ -34652,6 +34676,14 @@ function suppliersHtml(){
       '<button type="button" class="sup9-act gold" onclick="purchaseForm()" ' +
         'aria-label="New Refill">'+home3dIcon('jugGreen',30)+'<span>+ New Refill</span></button>' +
     '</div>' +
+    '<button type="button" class="sup-more-card" onclick="toggleSupplierMore(this)" ' +
+      'aria-expanded="'+(supMoreOpen?'true':'false')+'" aria-controls="sup-more-panel" ' +
+      'aria-label="Supplier More, Wallet Statement Stock Balance Transactions">' +
+      '<span class="sup9-ic em" aria-hidden="true">'+home3dIcon('building',26)+'</span>' +
+      '<span class="sup9-body"><span class="sup9-t">Supplier</span>' +
+      '<span class="sup9-s">Wallet \u00b7 Statement \u00b7 Stock \u00b7 Balance \u00b7 Transactions</span></span>' +
+      '<span class="sup-more-pill">'+(supMoreOpen?'Less \u2304':'More \u203a')+'</span></button>' +
+    '<div class="sup-more-panel" id="sup-more-panel"'+(supMoreOpen?'':' hidden')+'>' +
     '<div class="sup9-rows">' +
       '<div class="sup9-row"><span class="sup9-ic" aria-hidden="true">'+home3dIcon('wallet',23)+'</span>' +
         '<span class="sup9-body"><span class="sup9-t">Supplier Wallet</span>' +
@@ -34686,7 +34718,7 @@ function suppliersHtml(){
             'aria-label="Suppliers Company Payable PDF">PDF</button>' +
           '<button type="button" class="sup9-rowbtn" onclick="supScrollTo(\'sup-refill-data\')">All \u203a</button>' +
         '</span></div>' +
-    '</div>' +
+    '</div></div>' +
     '<div class="sup9-refillhead"><span class="t">Refill Data</span>' +
       '<button type="button" class="sup9-rowbtn" onclick="refillDateWisePdf(\'download\')" ' +
         'aria-label="Refill PDF, '+esc(sel.label)+'">Refill PDF \u203a</button></div>';
