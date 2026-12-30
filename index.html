@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-supmore" />
+<meta name="app-version" content="30dec-alsotoday" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12233,6 +12233,10 @@ html[data-theme="dark"] .sup6 .sup-more-card{background:linear-gradient(150deg,#
 html[data-theme="dark"] .sup6 .sup-more-card .sup9-t{color:#043D2B!important}
 html[data-theme="dark"] .sup6 .sup-more-card .sup9-s{color:#5F7064!important}
 @media(max-width:380px){.sup6 .sup-more-card{gap:9px;padding:10px}.sup6 .sup-more-card .sup9-t{font-size:17px!important}.sup6 .sup-more-pill{padding:7px 11px;font-size:13px}}
+
+/* 30dec-alsotoday: Month-End cream wave par Also Today dark clear Day+Night.
+   Purani dark rule isay white kar rahi thi cream par. Sirf ye heading. */
+.h3-mend-wave .h3-h.also,html[data-theme="dark"] .h3-mend-wave .h3-h.also{color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;opacity:1!important}
 </style>
 </head>
 
@@ -31620,7 +31624,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-supmore'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-alsotoday'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
