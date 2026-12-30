@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-vehiclefix" />
+<meta name="app-version" content="30dec-cardsglass2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11708,7 +11708,7 @@ html[data-theme="dark"] .mdash .dc-wave{background:#FFF6DE!important}
 html[data-theme="dark"] .cust-loc-btn{background:#123B2E;color:#7BE495;border-color:#1E5B47}
 html[data-theme="dark"] .cust-loc-btn.saved{background:linear-gradient(150deg,#12708C,#0B556E);color:#fff}
 
-/* 30dec-vehiclefix: only Vehicle Bottles right panel — old cv-wave ring rule
+/* 30dec-cardsglass2: only Vehicle Bottles right panel — old cv-wave ring rule
    (.qa-btn.db-vehicle-thin.cv-wave .db8-ring, higher specificity) painted cells
    white while cards8 made numbers white, so Full 12 was invisible. Dark panel,
    white Full / gold Empty, Day+Night same. Nothing else changes. */
@@ -11944,7 +11944,7 @@ html:not([data-theme="dark"]) nav.bottom button:not(.active){color:#043D2B!impor
 .qce-modes button.credit{background:linear-gradient(150deg,#D63A2F,#B71C1C)!important;color:#FFFFFF!important}
 </style>
 <style>
-/* 30dec-vehiclefix: Sell Design 3 Glass ONLY sell picker+form.
+/* 30dec-cardsglass2: Sell Design 3 Glass ONLY sell picker+form.
    Frosted emerald gradients/shine, NO blur (iPhone blank).
    Rest reference design unchanged. Day+Night same dark glass = white writing;
    cream/gold surfaces = black writing. */
@@ -12006,7 +12006,7 @@ html:not([data-theme="dark"]) nav.bottom button:not(.active){color:#043D2B!impor
 .sell3glass .qc-advance{background:#FFF9EC!important;color:#111111!important}
 .sell3glass .step-btn{background:#FFF9EC!important;color:#111111!important}
 
-/* 30dec-vehiclefix: Design 8 Compact B, only Cash/Vehicle/Today Credit/Empty Not Returned/Delivery Alert */
+/* 30dec-cardsglass2: Design 8 Compact B, only Cash/Vehicle/Today Credit/Empty Not Returned/Delivery Alert */
 .qa-btn.cv-wave.cards8,.db-todaycredit.cards8{height:88px;min-height:88px;padding:10px 12px;gap:10px;border:1px solid #C9A227;border-radius:16px;color:#fff!important;background:radial-gradient(260px 150px at 90% -20%,rgba(232,201,122,.22),rgba(232,201,122,0) 60%),linear-gradient(150deg,#075E46,#043D2B 58%,#032E20)!important;box-shadow:0 8px 20px rgba(3,46,32,.28)}
 .qa-btn.cv-wave.cards8:before,.db-todaycredit.cards8:before{background:linear-gradient(115deg,rgba(255,255,255,.14),rgba(255,255,255,0) 42%)}
 .qa-btn.cv-wave.cards8:after,.db-todaycredit.cards8:after{left:-8%;right:-8%;bottom:-42px;height:46px;background:transparent!important;border-top:1.5px solid rgba(232,201,122,.65);border-radius:50%}
@@ -12031,6 +12031,14 @@ html:not([data-theme="dark"]) nav.bottom button:not(.active){color:#043D2B!impor
 .cards8.db-deliveryalert .tc-circ.gold .v{color:#E8C97A!important}
 html[data-theme="dark"] .qa-btn.cv-wave.cards8,html[data-theme="dark"] .db-todaycredit.cards8{background:radial-gradient(260px 150px at 90% -20%,rgba(232,201,122,.20),rgba(232,201,122,0) 60%),linear-gradient(150deg,#064E3B,#032E20 62%,#022419)!important;border-color:#C9A227;color:#fff!important}
 @media(max-width:380px){.qa-btn.cv-wave.cards8,.db-todaycredit.cards8{padding:9px 10px;gap:8px}.cards8 .qa-ic{width:38px!important;height:48px!important}.cards8 .qa-t,.cards8 .tc-title{font-size:15.5px}.cards8 .cv-circ,.cards8 .db8-ring,.cards8 .tc-circ{min-width:46px;padding:5px 4px}.cards8 .cv-circ .v,.cards8 .db8-ring .n,.cards8 .tc-circ .v{font-size:18px}.cards8 .qa-s{font-size:8.5px}}
+
+/* 30dec-cardsglass2: Glass Design 2 Deep Emerald Glass, only 5 cards, no backdrop blur */
+.qa-btn.cv-wave.cards8,.db-todaycredit.cards8{border:1px solid rgba(232,201,122,.95)!important;background:linear-gradient(112deg,rgba(255,255,255,.20) 0%,rgba(255,255,255,.05) 28%,rgba(255,255,255,0) 46%),radial-gradient(300px 170px at 92% -30%,rgba(94,224,184,.30),rgba(94,224,184,0) 62%),radial-gradient(240px 150px at -10% 115%,rgba(232,201,122,.24),rgba(232,201,122,0) 60%),linear-gradient(150deg,#0A6B4F,#043D2B 55%,#022A1D)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -14px 24px rgba(0,0,0,.28),0 10px 24px rgba(3,46,32,.34)}
+.qa-btn.cv-wave.cards8:before,.db-todaycredit.cards8:before{background:linear-gradient(108deg,rgba(255,255,255,.22),rgba(255,255,255,.04) 38%,rgba(255,255,255,0) 55%)!important}
+.cards8 .qa-ic{background:linear-gradient(150deg,rgba(255,255,255,.24),rgba(255,255,255,.06) 55%,rgba(0,0,0,.16))!important;border:1px solid rgba(232,201,122,.65)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,0,.22),0 4px 10px rgba(0,0,0,.22)}
+.cards8 .cv-circles,.cards8 .db8-rings,.cards8 .tc-circles{background:linear-gradient(150deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 42%,rgba(0,0,0,.34))!important;border:1px solid rgba(232,201,122,.95)!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -10px 18px rgba(0,0,0,.30)}
+.cards8.db-deliveryalert .tc-circ.red{background:linear-gradient(150deg,rgba(214,58,47,.42),rgba(120,20,20,.38))!important}
+html[data-theme="dark"] .qa-btn.cv-wave.cards8,html[data-theme="dark"] .db-todaycredit.cards8{background:linear-gradient(112deg,rgba(255,255,255,.16) 0%,rgba(255,255,255,.04) 28%,rgba(255,255,255,0) 46%),radial-gradient(300px 170px at 92% -30%,rgba(94,224,184,.26),rgba(94,224,184,0) 62%),radial-gradient(240px 150px at -10% 115%,rgba(232,201,122,.20),rgba(232,201,122,0) 60%),linear-gradient(150deg,#075E46,#032E20 58%,#021F16)!important;border-color:rgba(232,201,122,.95)!important}
 </style>
 </head>
 
@@ -31417,7 +31425,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-vehiclefix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-cardsglass2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
