@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="30dec-khanref" />
+<meta name="app-version" content="30dec-sell3glass" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11932,7 +11932,71 @@ html:not([data-theme="dark"]) nav.bottom button:not(.active){color:#043D2B!impor
 .qce-modes button.cash{background:linear-gradient(150deg,#12805A,#0E7A3E)!important;color:#FFFFFF!important}
 .qce-modes button.credit{background:linear-gradient(150deg,#D63A2F,#B71C1C)!important;color:#FFFFFF!important}
 </style>
+<style>
+/* 30dec-sell3glass: Sell Design 3 Glass ONLY sell picker+form.
+   Frosted emerald gradients/shine, NO blur (iPhone blank).
+   Rest reference design unchanged. Day+Night same dark glass = white writing;
+   cream/gold surfaces = black writing. */
+.sheet:has(.sell3glass){background:radial-gradient(70% 34% at 100% 0%,rgba(232,201,122,.38),rgba(232,201,122,0) 70%),radial-gradient(65% 30% at 0% 18%,rgba(20,128,90,.55),rgba(20,128,90,0) 72%),linear-gradient(165deg,#0B5C3E 0%,#06402B 48%,#032E20 100%)!important;color:#FFFFFF!important;border-top:2px solid #C8A24A!important}
+.sheet:has(.sell3glass) .grab{background:rgba(255,255,255,.65)!important}
+.sheet:has(.sell3glass) .sheet-top .btn{background:rgba(255,255,255,.14)!important;color:#FFFFFF!important;border:1px solid rgba(232,201,122,.65)!important}
+.sell3glass{color:#FFFFFF}
+.sell3glass h2{color:#FFFFFF!important;font-family:Georgia,'Times New Roman',serif}
+.sell3glass .sub,.sell3glass .muted{color:#DDEEE3!important}
+.sell3glass .searchbar{background:rgba(255,255,255,.14)!important;border:1px solid rgba(232,201,122,.55)!important;border-radius:14px}
+.sell3glass input,.sell3glass select,.sell3glass textarea{background:#FFF9EC!important;color:#111111!important;-webkit-text-fill-color:#111111;border-color:#C8A24A!important}
+.sell3glass .searchbar input{background:rgba(3,46,32,.35)!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF;border:none!important}
+.sell3glass input::placeholder{color:#5B6B62!important;-webkit-text-fill-color:#5B6B62;opacity:1}
+.sell3glass .searchbar input::placeholder{color:#CDE8D8!important;-webkit-text-fill-color:#CDE8D8}
+.sell3glass .btn.magenta{background:linear-gradient(150deg,#F0D488,#C8A24A)!important;color:#111111!important;border:1px solid #E8C97A!important}
+.sell3glass .btn.ghost{background:rgba(255,255,255,.14)!important;color:#FFFFFF!important;border:1px solid rgba(232,201,122,.65)!important}
+.sell3glass .picker-btn,.sell3glass .cust-pick{background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.08))!important;border:1px solid rgba(232,201,122,.55)!important;color:#FFFFFF!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}
+.sell3glass .picker-btn .pb-name,.sell3glass .cust-pick .cp-name{color:#FFFFFF!important}
+.sell3glass .picker-btn .pb-sub,.sell3glass .cust-pick .cp-sub{color:#DDEEE3!important}
+.sell3glass .picker-btn .pb-right{background:linear-gradient(150deg,#F0D488,#C8A24A);color:#111111!important;border-radius:99px;padding:6px 12px}
+.sell3glass .cust-pick .cp-go{color:#E8C97A!important}
+.sell3glass .cust-pick.active{border-color:#E8C97A!important;background:linear-gradient(135deg,rgba(232,201,122,.35),rgba(255,255,255,.12))!important}
+.sell3glass .easy-nomatch{color:#FFFFFF!important}
+.sell3glass .qce-name-card{background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.07))!important;border:1px solid rgba(232,201,122,.7)!important}
+.sell3glass .qce-name{color:#FFFFFF!important}
+.sell3glass .qce-card{background:linear-gradient(180deg,#FFFDF6,#FFF3D6)!important;border-color:#E8C97A!important;color:#111111!important}
+.sell3glass .qce-card .k{color:#6B5322!important}
+.sell3glass .qce-card .v{color:#111111!important}
+.sell3glass .qce-label{color:#F0D488!important}
+.sell3glass .qce-chips button{background:rgba(255,249,236,.94)!important;color:#111111!important;border-color:#E8C97A!important}
+.sell3glass .qce-chips button.active{background:linear-gradient(150deg,#F0D488,#C8A24A)!important;color:#111111!important;border-color:#E8C97A!important}
+.sell3glass .qce-custom{background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.07))!important;border:1.5px dashed rgba(232,201,122,.8)!important;color:#FFFFFF!important}
+.sell3glass .qce-custom .ct,.sell3glass .qce-custom label{color:#FFFFFF!important}
+.sell3glass .qce-custom input{background:#FFF9EC!important;color:#111111!important;-webkit-text-fill-color:#111111}
+.sell3glass .qce-custom input.amt{background:#06402B!important;color:#F0D488!important;-webkit-text-fill-color:#F0D488}
+.sell3glass .qce-modes button.cash{background:linear-gradient(150deg,#15965F,#0E7A3E)!important;color:#FFFFFF!important;border-color:#7ED6A5!important}
+.sell3glass .qce-modes button.coupon{background:linear-gradient(150deg,#FFE082,#E8A90C)!important;color:#3D2E00!important;border-color:#FFE082!important}
+.sell3glass .qce-modes button.credit{background:linear-gradient(150deg,#E04438,#B71C1C)!important;color:#FFFFFF!important;border-color:#FFB3A7!important}
+.sell3glass .qce-modes button.foc{background:linear-gradient(150deg,#F59E0B,#D97706)!important;color:#FFFFFF!important;border-color:#FCD34D!important}
+.sell3glass .qce-modes button small{color:inherit!important}
+.sell3glass .qce-modes button.active{outline:2px solid #FFFFFF;outline-offset:1px}
+.sell3glass .qce-part{background:linear-gradient(135deg,rgba(6,95,70,.92),rgba(3,46,32,.95))!important;border-color:#C8A24A!important}
+.sell3glass .qce-warn{background:#FFF3D6!important;color:#7A1408!important;border-color:#E8C97A!important}
+.sell3glass .qce-note,.sell3glass .qce-links button{color:#DDEEE3!important}
+.sell3glass .qce-due{background:rgba(255,255,255,.14)!important;color:#FFFFFF!important;border-color:rgba(232,201,122,.65)!important}
+.sell3glass .wiz-dot{background:rgba(255,255,255,.14)!important;color:#FFFFFF!important;border-color:rgba(232,201,122,.55)!important}
+.sell3glass .wiz-dot.active{background:linear-gradient(150deg,#F0D488,#C8A24A)!important;color:#111111!important}
+.sell3glass .wiz-title,.sell3glass .field label,.sell3glass label{color:#FFFFFF!important}
+.sell3glass .selected-note{background:#FFF3D6!important;color:#111111!important;border-color:#E8C97A!important}
+.sell3glass .calc-box,.sell3glass .summary-box,.sell3glass .more-fields{background:linear-gradient(135deg,rgba(255,255,255,.18),rgba(255,255,255,.08))!important;color:#FFFFFF!important;border-color:rgba(232,201,122,.55)!important}
+.sell3glass .more-fields summary{color:#F0D488!important}
+.sell3glass .seg.pay-seg button[data-mode="Cash"]{background:linear-gradient(150deg,#15965F,#0E7A3E)!important;color:#FFFFFF!important}
+.sell3glass .seg.pay-seg button[data-mode="Coupon"]{background:linear-gradient(150deg,#FFE082,#E8A90C)!important;color:#3D2E00!important}
+.sell3glass .seg.pay-seg button[data-mode="Credit"]{background:linear-gradient(150deg,#E04438,#B71C1C)!important;color:#FFFFFF!important}
+.sell3glass .seg.pay-seg button[data-mode="FOC"]{background:linear-gradient(150deg,#F59E0B,#D97706)!important;color:#FFFFFF!important}
+.sell3glass .seg.pay-seg button small{color:inherit!important}
+.sell3glass .seg.pay-seg button.active{outline:2px solid #FFFFFF;outline-offset:1px}
+.sell3glass .wiz-save{background:linear-gradient(150deg,#15965F,#0E7A3E)!important;color:#FFFFFF!important}
+.sell3glass .qc-advance{background:#FFF9EC!important;color:#111111!important}
+.sell3glass .step-btn{background:#FFF9EC!important;color:#111111!important}
+</style>
 </head>
+
 <body>
 <div id="app"></div>
 <div id="sheet-root"></div>
@@ -19154,12 +19218,12 @@ function customerPicker(mode,fromSellNow){
       (sellNowIntent?' \u00b7 '+sellNowIntent.label+' \u00d7 '+sellNowIntent.qty:'')
     : t[1];
   if(!list.length){
-    openSheet('<h2>'+title+'</h2><div class="sub">No customers yet.</div>'+
-      '<button class="btn magenta block" style="min-height:54px;font-size:16px" onclick="pickerAddNew()">+ Add New Customer</button>');
+    openSheet((sellMode?'<div class="sell3glass">':'')+'<h2>'+title+'</h2><div class="sub">No customers yet.</div>'+
+      '<button class="btn magenta block" style="min-height:54px;font-size:16px" onclick="pickerAddNew()">+ Add New Customer</button>'+(sellMode?'</div>':''));
     pickerQuery='';
     return;
   }
-  openSheet('<h2>'+title+'</h2><div class="sub">'+esc(sub)+'</div>' +
+  openSheet((sellMode?'<div class="sell3glass">':'')+'<h2>'+title+'</h2><div class="sub">'+esc(sub)+'</div>' +
     '<div class="searchbar"><input type="search" id="picker-search" aria-label="Search customer" placeholder="Search name, phone, area" autocomplete="off" oninput="filterPicker(this.value)" /></div>' +
     (sellMode
       ? '<button type="button" class="btn magenta block" style="margin:0 0 10px;min-height:54px;font-size:16px" onclick="pickerAddNew()">+ Add New Customer</button>'
@@ -19176,7 +19240,7 @@ function customerPicker(mode,fromSellNow){
     (sellMode?'':'<button type="button" class="btn ghost" onclick="customerForm()">+ New Customer</button>') +
     (mode==='sell'?'<button type="button" class="btn ghost" onclick="saleFormFull()">Full Sale Form</button>':'') +
     (mode==='small-sale'?'<button type="button" class="btn ghost" onclick="pickerPick(\'small-sale\',\'\')">No Customer (Cash only)</button>':'') +
-    '</div>');
+    '</div>'+(sellMode?'</div>':''));
   pickerQuery='';
   /* 28dec-searchfix: inline oninput ke sath direct listener bhi —
      iPhone par kisi wajah se inline na chale to bhi live filter ho. */
@@ -19376,7 +19440,7 @@ function qcSellHtml(){
   var st=qcSale, c=custById(st.id), dueAmt=dueOf(c), advAmt=advanceOf(c);
   var amt=Math.round(st.qty*st.rate*100)/100;
   var dispHeld=(S.dispensers||[]).filter(function(d){return d.customerId===c.id&&d.status==='out';}).length;
-  return '<div class="qce-name-card"><div class="qce-avatar">'+esc((c.name||'?').trim().charAt(0).toUpperCase()||'?')+'</div>' +
+  return '<div class="sell3glass"><div class="qce-name-card"><div class="qce-avatar">'+esc((c.name||'?').trim().charAt(0).toUpperCase()||'?')+'</div>' +
     '<div class="qce-name-wrap"><div class="qce-sell-tag">Sell</div><div class="qce-name">'+esc(c.name)+'</div><div class="qce-customer-tag">Customer Account</div></div>' +
     '<div class="qce-brand" aria-hidden="true">\uD83D\uDCA7<small>NAHR AL FIRDOUS</small></div></div>' +
     '<div class="qce-cards">' +
@@ -19400,7 +19464,7 @@ function qcSellHtml(){
       '<label>Empty Back<input id="qc-custom-empty" data-easy-chips="1" class="no-step" type="number" inputmode="numeric" min="0" max="999" step="1" value="'+st.empty+'" onfocus="this.select()" oninput="qcCustom(\'empty\',this.value)" onchange="qcCustomDone()" /></label>' +
       '<label>Amount AED<input id="qc-custom-amount" data-easy-chips="1" class="no-step amt" type="number" inputmode="decimal" min="0" step="0.01" value="'+amt.toFixed(2)+'" onfocus="this.select()" oninput="qcCustom(\'amount\',this.value)" onchange="qcCustomDone()" /></label>' +
       '</div></div>' +
-    '<div id="qc-sell-rest">'+qcSellRestHtml()+'</div>';
+    '<div id="qc-sell-rest">'+qcSellRestHtml()+'</div></div>';
 }
 /* Payment area only. Re-rendered alone while typing custom entry,
    so the custom inputs keep focus and the keyboard stays open. */
@@ -23834,7 +23898,7 @@ function skipFormFull(customerId){
 function saleFormFull(customerId,orderId){
   var linkedOrder=orderId?S.orders.find(function(x){return x.id===orderId;}):null;
   if(!S.customers.length){
-    openSheet('<h2>Sell Bottles</h2><div class="sub">Add a customer first.</div><button class="btn magenta block" onclick="customerForm()">+ Add Customer</button>');
+    openSheet('<div class="sell3glass"><h2>Sell Bottles</h2><div class="sub">Add a customer first.</div><button class="btn magenta block" onclick="customerForm()">+ Add Customer</button></div>');
     return;
   }
   var c = customerId?custById(customerId):null;
@@ -23843,7 +23907,7 @@ function saleFormFull(customerId,orderId){
   var startMode=c&&advanceOf(c)>0.005?'Cash':(c?c.payMode:'Cash');
   var pickList=sortRecentCustomers(visibleCustomers().filter(function(x){return x.active!==false&&!x.deleted;}));
   if(c&&!pickList.some(function(x){return x.id===c.id;})) pickList=[c].concat(pickList);
-  openSheet('<h2>Sell Bottles'+(linkedOrder?' · Order #'+linkedOrder.no:'')+'</h2>' +
+  openSheet('<div class="sell3glass"><h2>Sell Bottles'+(linkedOrder?' · Order #'+linkedOrder.no:'')+'</h2>' +
   
   '<div class="wiz-steps" aria-label="Sale steps">' +
     '<span class="wiz-dot" id="wiz-dot-1"><b>1</b>Customer</span>' +
@@ -23913,7 +23977,7 @@ function saleFormFull(customerId,orderId){
     '<button type="button" class="btn ghost" id="wiz-back">\u2190 Back</button>' +
     '<button type="button" class="btn magenta" id="wiz-next">Next \u2192</button>' +
     '<button class="btn magenta wiz-save" type="submit" name="action" value="save" id="wiz-save" style="display:none">SAVE BILL</button>' +
-  '</div></form>');
+  '</div></form></div>');
   var emptyDirty=false, qtyDirty=false;
   var qtyEl=document.getElementById('sale-qty'), emptyEl=document.getElementById('sale-empty'),
       rateEl=document.getElementById('sale-rate'), custEl=document.getElementById('sale-customer'),
@@ -31316,7 +31380,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='30dec-khanref'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='30dec-sell3glass'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
