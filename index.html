@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-dashfix" />
+<meta name="app-version" content="31dec-cashfix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12547,6 +12547,27 @@ html[data-theme="dark"] .cs2-row .t .s{color:#5F7064!important}
 .cc2-row .a{font-size:15px}
 @media(max-width:380px){.cc2-logo{width:38px;height:38px}.cc2-right .cs2-stat b{font-size:16.5px}.cc2-row .a{font-size:13.5px}}
 
+/* 31dec-cashfix: Cash Statement right side overlap fix.
+   Pehle .cs2-right 2-column (stat + 88/104px button) tha, stat
+   ~60px mein squeeze, Average/Bottles values buttons ke peeche
+   cut. Ab right column sirf Average+Bottles pure width rows,
+   PDF/WhatsApp cs2-top ke neeche full-width acts row mein. */
+.cs2-right{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cs2-right .cs2-stat{flex:1;min-width:0;padding:8px 9px;gap:7px}
+.cs2-right .cs2-stat .ic{width:30px;height:30px;border-radius:9px}
+.cs2-right .cs2-stat .ic svg{width:18px;height:18px}
+.cs2-right .cs2-stat>span:last-child{display:flex;align-items:baseline;gap:5px;flex-wrap:wrap;min-width:0}
+.cs2-right .cs2-stat b{font-size:17px}
+.cs2-right .cs2-stat .lab{display:inline;letter-spacing:.03em}
+.cc2-right .cs2-stat .lab{letter-spacing:.03em}
+.cs2-right .cs2-stat .sb{display:inline}
+.cs2-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.cs2-acts .cs2-act{min-height:42px;min-width:0}
+.cc2-right .cs2-stat{padding:8px 9px;gap:7px}
+.cc2-right .cs2-stat .ic{width:30px;height:30px;border-radius:9px}
+.cc2-right .cs2-stat .ic svg{width:18px;height:18px}
+@media(max-width:380px){.cs2-right .cs2-stat b{font-size:15.5px}.cs2-acts .cs2-act{font-size:12px}}
+
 /* 31dec-delivered6: Delivered Orders top card Design 6, WhatsApp hata */
 .do6-wrap{padding:12px;margin:2px 0 10px;border-radius:22px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #E3C565!important;box-shadow:0 8px 20px rgba(4,61,43,.12)!important}
 .do6-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:9px;align-items:stretch}
@@ -22261,11 +22282,13 @@ function showCashStatementSheet(){
     '<div class="cs2-right">' +
       '<div class="cs2-stat avg"><span class="ic" aria-hidden="true">'+icon('profit')+'</span>' +
         '<span><b>'+amt(st.averageRate)+'</b><span class="lab">AVERAGE</span><span class="sb">per bottle</span></span></div>' +
-      '<button type="button" class="cs2-act pdf" onclick="dailyClosingPdf(\'download\')" aria-label="Cash Statement PDF, '+esc(r.short)+'">'+icon('pdf')+'PDF</button>' +
       '<div class="cs2-stat btl"><span class="ic" aria-hidden="true">'+icon('bottle')+'</span>' +
         '<span><b>'+st.bottlesDelivered+'</b><span class="lab">BOTTLES</span><span class="sb">delivered</span></span></div>' +
-      '<a class="cs2-act wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'" aria-label="Cash Statement on WhatsApp">'+icon('whatsapp')+'WhatsApp</a>' +
     '</div></div>' +
+    '<div class="cs2-acts">' +
+      '<button type="button" class="cs2-act pdf" onclick="dailyClosingPdf(\'download\')" aria-label="Cash Statement PDF, '+esc(r.short)+'">'+icon('pdf')+'PDF</button>' +
+      '<a class="cs2-act wa" target="_blank" rel="noopener" href="'+esc(dailyClosingWhatsAppHref())+'" aria-label="Cash Statement on WhatsApp">'+icon('whatsapp')+'WhatsApp</a>' +
+    '</div>' +
     '<div class="cs2-rows">' +
       row('\u2212','Used Coupon',st.couponUsedCount+' coupons',amt(st.couponUsedValue),'out','coupon') +
       row('\u2212','Credit','',amt(st.creditBottle),'out','credit') +
@@ -32887,7 +32910,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-dashfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-cashfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
