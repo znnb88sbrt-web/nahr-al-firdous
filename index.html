@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-creditgiven2" />
+<meta name="app-version" content="31dec-deliveredremove" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -21913,14 +21913,14 @@ function deliveredSummaryHtml(list){
   return '<div class="do6-wrap"><div class="do6-grid">' +
     '<div class="do6-main"><span class="k">'+icon('bottle')+esc(lbl)+' \u00b7 Bottles Delivered</span>' +
       '<span class="v'+vcls(bottles)+'">'+bottles+'</span><span class="rule"></span>' +
-      '<span class="s">'+list.length+' bill'+(list.length===1?'':'s')+' \u00b7 '+money(total)+'</span></div>' +
+      '</div>' +
     '<div class="do6-right">' +
-      '<div class="do6-tile empty"><span class="k">'+esc(lbl)+' \u00b7 Empty Back'+icon('bottle')+'</span>' +
+      '<div class="do6-tile empty"><span class="k">Empty Back'+icon('bottle')+'</span>' +
         '<span class="v'+vcls(empty)+'">'+empty+'</span>' +
         '<span class="s">empty bottles returned</span></div>' +
       '<div class="do6-tile total"><span class="k">Total Value'+icon('cash')+'</span>' +
         '<span class="v'+vcls(money(total))+'">'+money(total)+'</span>' +
-        '<span class="s">'+list.length+' bill'+(list.length===1?'':'s')+'</span></div>' +
+        '</div>' +
     '</div></div>' +
     (function(){ var sp=deliveredCreditCouponBottles(list);
       return '<div class="do6-split">' +
@@ -21933,8 +21933,7 @@ function deliveredSummaryHtml(list){
     '<div class="do6-actions">' +
       '<button type="button" class="do6-pdf" onclick="deliveredOrdersPdf(\'download\')" aria-label="Delivered Orders PDF">'+icon('pdf')+'PDF</button>' +
       '<div class="do6-bills"><span class="ic" aria-hidden="true">'+icon('receipt')+'</span>' +
-        '<span><span class="k">BILLS</span><b>'+list.length+'</b>' +
-        '<span class="s">bills \u00b7 '+esc(lbl)+'</span></span></div>' +
+        '<span><span class="k">BILLS</span><b>'+list.length+'</b></span></div>' +
     '</div></div>';
 }
 function deliveredListHtml(list){
@@ -22747,7 +22746,6 @@ function showDeliveredOrders(period,resetSearch){
       : '');
   openSheet('<h2>Delivered Orders</h2>' +
     '<div id="delivered-summary-box">'+deliveredSummaryHtml(list)+'</div>' +
-    '<div class="sub" id="delivered-summary">'+esc(deliveredSummaryText(list))+'</div>' +
     '<div class="searchbar delivered-search"><input id="delivered-search" type="search" ' +
       'aria-label="Search delivered orders" placeholder="Search name, bill #, area, phone" ' +
       'autocomplete="off" value="'+esc(deliveredSearch)+'" oninput="deliveredSearchLive(this.value)" />' +
@@ -32960,7 +32958,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-creditgiven2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-deliveredremove'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
