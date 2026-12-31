@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-alertdesign2" />
+<meta name="app-version" content="31dec-alertday" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11168,6 +11168,7 @@ html[data-theme="dark"] .inc-meta{color:#B9CFC6}
 .da2-left{min-width:0;display:flex;flex-direction:column}
 .da2-kick{font-size:8.5px;font-weight:800;letter-spacing:.09em;color:#9A7418!important;line-height:1.3}
 .da2-title{font-size:21px;font-weight:800;line-height:1.08;color:#045A3C!important;margin-top:3px}
+.da2-day{font-size:12.5px;font-weight:800;line-height:1.25;color:#B71F1F!important;margin-top:4px}
 .da2-alert{margin-top:auto;padding-top:10px}
 .da2-alert-in{border-radius:14px;padding:10px 8px 9px;text-align:center;background:linear-gradient(150deg,#E04434,#B71F1F)!important;color:#fff!important;box-shadow:0 6px 14px rgba(183,31,31,.28)}
 .da2-alert-in b{display:block;font-size:34px;line-height:1;color:#fff!important}
@@ -11187,6 +11188,7 @@ html[data-theme="dark"] .inc-meta{color:#B9CFC6}
 .da2-row.never .da2-chev{color:#E08A7E!important}
 html[data-theme="dark"] .da2-hero{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
 html[data-theme="dark"] .da2-title,html[data-theme="dark"] .da2-row b{color:#045A3C!important}
+html[data-theme="dark"] .da2-day{color:#B71F1F!important}
 html[data-theme="dark"] .da2-row{background:#FFFDF7!important}
 @media(max-width:380px){.da2-title{font-size:19px}.da2-row b{font-size:21px}.da2-ic{width:30px;height:30px}.da2-kick{font-size:8px}.da2-lab{font-size:10.5px}}
 /* 27dec-last-delivery: Last Delivery alag menu option, inc- design hi */
@@ -22328,6 +22330,7 @@ function deliveryAlertHtml(){
     '<div class="inc-hero da2-hero"><div class="da2-grid">' +
       '<div class="da2-left"><div class="da2-kick">CUSTOMERS · DELIVERY ALERT</div>' +
       '<div class="da2-title">Delivery Alert</div>' +
+      '<div class="da2-day">'+esc(deliveryAlertDayLabel(asOf))+'</div>' +
       '<div class="da2-alert"><div class="da2-alert-in"><b>'+all.length+'</b><small>⚠ ALERT</small><span>Needs attention today</span></div></div></div>' +
       '<div class="da2-right">' +
         '<div class="da2-row"><span class="da2-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><b>'+(all.length-never)+'</b><span class="da2-lab">5+<br>DAYS</span><span class="da2-chev">›</span></div>' +
@@ -31747,7 +31750,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-alertdesign2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-alertday'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
