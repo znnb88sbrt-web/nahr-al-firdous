@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-cards14" />
+<meta name="app-version" content="31dec-quick14" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13600,6 +13600,34 @@ header.topbar .refresh-pill{right:12px;bottom:5px;z-index:2;background:linear-gr
 .mdash .db-cashstmt>button.fc1 .cv-circ,.mdash .db-cashstmt>button.fc1 .db8-ring,.mdash .db-cashstmt>button.fc1 .tc-circ{background:linear-gradient(160deg,rgba(6,61,49,.94),rgba(2,32,26,.97))!important;border:1.5px solid #C9A227!important;box-shadow:inset 0 0 0 1px rgba(242,217,140,.35),inset 0 1px 0 rgba(242,217,140,.4)!important}
 .mdash .db-cashstmt>button.fc1.db-deliveryalert .tc-circ.red{background:linear-gradient(160deg,rgba(110,28,20,.96),rgba(52,14,12,.98))!important;border-color:#E0654F!important;box-shadow:inset 0 0 0 1px rgba(255,170,150,.35)!important}
 .mdash .db-cashstmt>button.fc1 .tc-circ .u{color:#CDE6D8!important}
+
+
+/* 31dec-quick14: Quick Sale Counter Design 14 style — dark emerald luxury
+   gold frame, andar gold wave/leaf design right/bottom, simple plain dark
+   nahi. Layout/handlers/values/centre-swap bilkul wahi. */
+.mdash .mdash-sell.qs3,html[data-theme="dark"] .mdash .mdash-sell.qs3{position:relative!important;
+ background:
+  radial-gradient(220px 150px at 108% -8%,rgba(227,197,101,.40),rgba(227,197,101,0) 62%),
+  radial-gradient(280px 190px at 112% 112%,rgba(201,162,39,.36),rgba(201,162,39,0) 60%),
+  radial-gradient(240px 190px at 50% 40%,rgba(31,138,107,.42),rgba(31,138,107,0) 68%),
+  repeating-linear-gradient(115deg,rgba(227,197,101,.045) 0 2px,transparent 2px 26px),
+  linear-gradient(155deg,#0B4A38,#04382E 55%,#021F19)!important;
+ border:1.5px solid #C9A227!important;color:#FFFFFF!important;
+ box-shadow:inset 0 0 0 1px rgba(242,217,140,.28),inset 0 1px 0 rgba(242,217,140,.35),0 12px 26px rgba(2,31,25,.42)!important}
+.mdash .qs3:before{content:""!important;display:block!important;position:absolute;right:-52px;bottom:-92px;width:250px;height:170px;border-radius:50%;border-top:3px solid rgba(227,197,101,.8);background:radial-gradient(closest-side,transparent 60%,rgba(201,162,39,.24) 76%,transparent 92%);pointer-events:none;z-index:0}
+.mdash .qs3:after{content:""!important;display:block!important;position:absolute;right:-30px;top:-78px;width:190px;height:140px;border-radius:50%;border-bottom:2px solid rgba(227,197,101,.55);background:radial-gradient(closest-side,transparent 62%,rgba(201,162,39,.18) 78%,transparent 94%);pointer-events:none;z-index:0}
+.mdash .qs3 .mdash-sell-head,.mdash .qs3 .mdash-sell-grid,.mdash .qs3 .mdash-sell-actions{position:relative;z-index:1}
+.mdash .qs3 .mdash-sell-head .ring{border:2px solid #E3C565!important;box-shadow:inset 0 0 0 1px rgba(4,56,46,.65),0 0 0 2px rgba(201,162,39,.35),0 6px 14px rgba(0,0,0,.35)!important}
+.mdash .qs3 .mdash-sell-head .kick,.mdash .qs3 .mdash-sel-label,.mdash .qs3 .mdash-sum-head{color:#F2D98C!important;-webkit-text-fill-color:#F2D98C!important}
+.mdash .qs3 .mdash-sell-head .s,.mdash .qs3 .mdash-option .sb{color:#CFE6DA!important;-webkit-text-fill-color:#CFE6DA!important}
+.mdash .qs3 .mdash-option,html[data-theme="dark"] .mdash .qs3 .mdash-option{background:linear-gradient(165deg,rgba(6,61,49,.94),rgba(2,32,26,.97))!important;border:1.5px solid #C9A227!important;box-shadow:inset 0 0 0 1px rgba(242,217,140,.32),inset 0 1px 0 rgba(242,217,140,.38),0 6px 14px rgba(0,0,0,.28)!important}
+.mdash .qs3 .mdash-option.active,html[data-theme="dark"] .mdash .qs3 .mdash-option.active{background:radial-gradient(125px 155px at 50% 62%,rgba(242,217,140,.34),rgba(242,217,140,0) 72%)!important;border:1.5px solid #E3C565!important;box-shadow:inset 0 0 0 1px rgba(242,217,140,.45),0 0 18px rgba(227,197,101,.38),0 8px 18px rgba(0,0,0,.3)!important}
+.mdash .qs3 .mdash-option.active .qs3-tag{background:rgba(2,32,26,.94)!important;border:1.5px solid #E3C565!important;box-shadow:inset 0 0 0 1px rgba(242,217,140,.3),0 6px 14px rgba(0,0,0,.35)!important}
+.mdash .qs3 .mdash-summary,html[data-theme="dark"] .mdash .qs3 .mdash-summary{background:linear-gradient(165deg,rgba(6,61,49,.94),rgba(2,32,26,.97))!important;border:1.5px solid #C9A227!important;box-shadow:inset 0 0 0 1px rgba(242,217,140,.32),inset 0 1px 0 rgba(242,217,140,.38),0 6px 14px rgba(0,0,0,.26)!important}
+.mdash .qs3 .mdash-stepper,html[data-theme="dark"] .mdash .qs3 .mdash-stepper{background:rgba(2,32,26,.78)!important;border:1.5px solid rgba(201,162,39,.75)!important;box-shadow:inset 0 0 0 1px rgba(242,217,140,.22)!important}
+.mdash .qs3 .mdash-stepper .qv small,.mdash .qs3 .mdash-total .k{color:#BFD8CC!important;-webkit-text-fill-color:#BFD8CC!important}
+.mdash .qs3 .mdash-sell-now{background:linear-gradient(150deg,#0E7A5E,#04382E)!important;border:1.5px solid #E3C565!important;box-shadow:inset 0 0 0 1px rgba(242,217,140,.3),0 8px 18px rgba(0,0,0,.3)!important}
+.mdash .qs3 .mdash-add,html[data-theme="dark"] .mdash .qs3 .mdash-add{background:linear-gradient(160deg,rgba(6,61,49,.94),rgba(2,32,26,.97))!important;border:1.5px solid #C9A227!important;box-shadow:inset 0 0 0 1px rgba(242,217,140,.3)!important}
 
 </style>
 </head>
@@ -33378,7 +33406,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-cards14'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-quick14'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
