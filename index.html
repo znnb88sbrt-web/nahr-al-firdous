@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-notreturned5" />
+<meta name="app-version" content="31dec-refill1" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14048,6 +14048,41 @@ html[data-theme="dark"] .nr5{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!
 html[data-theme="dark"] .nr5 .vb-flow-row.nr5-row .nm{color:#043D2B!important}
 html[data-theme="dark"] .nr5 .vb-flow-row.nr5-row .mt{color:#5F7064!important}
 @media(max-width:360px){.nr5{padding:0 9px 8px}.nr5-head{margin:0 -9px 9px}.nr5 .nr5-ic{width:36px;height:36px}.nr5 .vb-flow-row.nr5-row .qt{min-width:56px;padding:5px 7px}}
+
+/* 31dec-refill1: Jawad picked New Refill Design 1, lekin Credit red,
+   Paid green. Cream/emerald/gold form, selected state full colour +
+   gold ring + tick, unselected halka tint. Save green.
+   Day+Night cream locked, no backdrop-filter. */
+.rf1{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid rgba(201,162,39,.7);border-radius:18px;padding:12px 12px 10px;box-shadow:inset 0 3px 0 #0B6B52}
+.rf1 h2{color:#043D2B!important}
+.rf1 .field label{color:#064E38!important}
+.rf1 .field input,.rf1 .field select,.rf1 .field textarea{background:#FFFFFF!important;border:1.5px solid rgba(201,162,39,.75)!important;border-radius:12px!important;color:#043D2B!important}
+.rf1 .field input:focus,.rf1 .field select:focus,.rf1 .field textarea:focus{border-color:#0B6B52!important;box-shadow:0 0 0 3px rgba(11,107,82,.16)!important;outline:none}
+.rf1 .big-input input{color:#043D2B!important}
+.rf1 .pay-toggle{gap:9px}
+.rf1 .pay-toggle button{position:relative;min-height:58px;border-radius:14px;font-weight:800}
+.rf1 #pur-tog-credit{background:#FDECEC!important;border:2px solid rgba(180,35,24,.45)!important;color:#B42318!important}
+.rf1 #pur-tog-credit small{color:#B42318!important;opacity:.85}
+.rf1 #pur-tog-paid{background:#E4F5E9!important;border:2px solid rgba(11,122,62,.45)!important;color:#0B7A3E!important}
+.rf1 #pur-tog-paid small{color:#0B7A3E!important;opacity:.85}
+.rf1 #pur-tog-credit.active{background:linear-gradient(155deg,#D64545,#B42318)!important;border-color:#B42318!important;color:#fff!important;box-shadow:0 0 0 2px #FFF6DE,0 0 0 4px #C9A227,0 8px 18px rgba(180,35,24,.28)}
+.rf1 #pur-tog-paid.active{background:linear-gradient(155deg,#1DB954,#0B7A3E)!important;border-color:#0B7A3E!important;color:#fff!important;box-shadow:0 0 0 2px #FFF6DE,0 0 0 4px #C9A227,0 8px 18px rgba(11,122,62,.28)}
+.rf1 #pur-tog-credit.active small,.rf1 #pur-tog-paid.active small{color:#fff!important;opacity:.92}
+.rf1 .pay-toggle button.active::after{content:'\2713';position:absolute;top:6px;right:9px;font-size:14px;font-weight:900;color:#FFF3D6}
+.rf1 .calc-box{background:linear-gradient(160deg,#FFFFFF,#FFF3D6)!important;border:1.5px solid rgba(201,162,39,.8)!important;border-radius:14px!important;color:#043D2B!important}
+.rf1 .sup-more{background:#FFFFFF!important;border:1.5px solid rgba(201,162,39,.6);border-radius:14px}
+.rf1 .sup-more>summary{color:#043D2B!important}
+.rf1 .sticky-save{background:linear-gradient(180deg,#FFFDF7,#FFF6DE)!important;border-top:1.5px solid rgba(201,162,39,.6)}
+.rf1 .sticky-save .btn.ghost{background:#FFF6DE!important;color:#043D2B!important;border:1.5px solid rgba(201,162,39,.75)!important;border-radius:99px}
+.rf1 #pur-save{background:linear-gradient(155deg,#1DB954,#0B7A3E)!important;color:#fff!important;border:1.5px solid #0B7A3E!important;border-radius:99px;white-space:normal;line-height:1.2}
+html[data-theme="dark"] .rf1{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important}
+html[data-theme="dark"] .rf1 h2,html[data-theme="dark"] .rf1 .field label{color:#043D2B!important}
+html[data-theme="dark"] .rf1 .field input,html[data-theme="dark"] .rf1 .field select,html[data-theme="dark"] .rf1 .field textarea{background:#FFFFFF!important;color:#043D2B!important}
+html[data-theme="dark"] .rf1 .calc-box{color:#043D2B!important}
+html[data-theme="dark"] .rf1 .sup-more{background:#FFFFFF!important}
+html[data-theme="dark"] .rf1 .sup-more>summary{color:#043D2B!important}
+html[data-theme="dark"] .rf1 .sticky-save{background:linear-gradient(180deg,#FFFDF7,#FFF6DE)!important}
+@media(max-width:360px){.rf1{padding:10px 9px 8px}.rf1 .pay-toggle{gap:7px}.rf1 .pay-toggle button{min-height:54px;font-size:14.5px}}
 
 </style>
 </head>
@@ -33885,7 +33920,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-notreturned5'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-refill1'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -37104,7 +37139,7 @@ function purchaseForm(supplierId){
   /* EASY refill: bottles + rate, phir Credit ya Paid Now. Baki More me. */
   var lastPur=S.purchases.slice(-1)[0]||{};
   var supOpts=S.suppliers.filter(function(s){return s.active!==false;});
-  openSheet('<h2>New Refill</h2>' +
+  openSheet('<div class="rf1"><h2>New Refill</h2>' +
     '<form id="purchase-form">' +
     '<input type="hidden" name="method" id="pur-method" value="Credit" />' +
     (supOpts.length
@@ -37133,7 +37168,7 @@ function purchaseForm(supplierId){
     field('Note','<input name="note" placeholder="Optional" />') +
     '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
-    '<button class="btn sale" id="pur-save" type="submit">SAVE REFILL</button></div></form>');
+    '<button class="btn sale" id="pur-save" type="submit">SAVE REFILL</button></div></form></div>');
   var qtyEl=document.getElementById('pur-qty'), costEl=document.getElementById('pur-cost'),
       freeEl=document.getElementById('pur-free'),
       paidEl=document.getElementById('pur-paid'), methodEl=document.getElementById('pur-method');
