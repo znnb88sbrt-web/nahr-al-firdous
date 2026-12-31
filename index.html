@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-custdetailarea" />
+<meta name="app-version" content="31dec-historycards" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11505,6 +11505,27 @@ html[data-theme="dark"] .cd2-area-val{color:#17352E!important}
 .cd2-acts .btn.ghost{background:#FFFDF7!important;color:#045A3C!important;border:1.5px solid #C9A227}
 html[data-theme="dark"] .cd2-acts .btn.ghost{background:#FFFDF7!important;color:#045A3C!important}
 @media(max-width:380px){.cd2-area{gap:7px;padding:8px}.cd2-area-ic{width:30px;height:30px}.cd2-area-val{font-size:17px}.cd2-hero .bd2-ic{width:27px;height:27px}.cd2-hero .bd2-row b{font-size:15.5px}.cd2-acts{gap:6px}.cd2-acts .btn,.cd2-acts .cust-loc-btn{font-size:12px;min-height:42px}}
+/* 31dec-historycards: History Area/Rate/Payment alag cards */
+.hc2-cards{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.hc2-card{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;min-width:0;box-shadow:0 4px 10px rgba(0,0,0,.18)}
+.hc2-card.area{background:linear-gradient(155deg,#F3C969,#D99A16)!important;border:1.5px solid #B97A06;color:#17352E!important}
+.hc2-card.rate{background:#FFFDF7!important;border:1.5px solid #E8C97A;color:#17352E!important}
+.hc2-card.pay{background:linear-gradient(155deg,#1DB954,#0B7A3E)!important;border:1.5px solid #0B7A3E;color:#fff!important}
+.hc2-card.pay.credit{background:linear-gradient(155deg,#D64545,#A51F1F)!important;border-color:#A51F1F}
+.hc2-card.pay.coupon{background:linear-gradient(155deg,#F6D743,#E3B505)!important;border-color:#B97A06;color:#17352E!important}
+.hc2-ic{flex:none;width:27px;height:27px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:rgba(23,53,46,.14)!important;color:inherit!important}
+.hc2-card.pay .hc2-ic{background:rgba(255,255,255,.2)!important}
+.hc2-card.pay.coupon .hc2-ic{background:rgba(23,53,46,.14)!important}
+.hc2-ic svg{width:16px;height:16px}
+.hc2-mid{min-width:0}
+.hc2-lab{display:block;font-size:7.5px;font-weight:800;letter-spacing:.14em;line-height:1.2;text-transform:uppercase;opacity:.75;color:inherit!important}
+.hc2-val{display:block;font-size:14.5px;font-weight:800;line-height:1.15;overflow-wrap:anywhere;color:inherit!important}
+.hc2-adv{font-size:10px;font-weight:700;color:#B9F0CC!important;margin-top:6px;overflow-wrap:anywhere}
+html[data-theme="dark"] .hc2-card.area{background:linear-gradient(155deg,#F3C969,#D99A16)!important;color:#17352E!important}
+html[data-theme="dark"] .hc2-card.rate{background:#FFFDF7!important;color:#17352E!important}
+html[data-theme="dark"] .hc2-card.pay{color:#fff!important}
+html[data-theme="dark"] .hc2-card.pay.coupon{color:#17352E!important}
+@media(max-width:380px){.hc2-card{gap:6px;padding:5px 7px}.hc2-ic{width:24px;height:24px}.hc2-val{font-size:13px}}
 
 /* 27dec-last-delivery: Last Delivery alag menu option, inc- design hi */
 .ldel-date{margin:0 0 9px}
@@ -24039,8 +24060,12 @@ function customerHistoryHtml(){
     '<div class="bd2-title">Customer History</div>' +
     '<div class="bd2-kick" style="margin-top:3px">NAHR AL FIRDOUS</div><span class="bd2-line"></span>' +
     '<div class="fh2-cust">'+esc(c.name)+'</div>' +
-    '<div class="fh2-custsub">'+esc(c.area||'-')+' \u00b7 Rate '+rateMoney(c.rate)+' \u00b7 '+esc(c.payMode||'Cash')+
-    (adv>0.005?' \u00b7 Advance '+money(adv):'')+'</div></div>' +
+    '<div class="hc2-cards">' +
+    '<div class="hc2-card area"><span class="hc2-ic">'+icon('pin')+'</span><span class="hc2-mid"><span class="hc2-lab">Area</span><span class="hc2-val">'+esc(c.area||'No area')+'</span></span></div>' +
+    '<div class="hc2-card rate"><span class="hc2-ic">'+icon('tag')+'</span><span class="hc2-mid"><span class="hc2-lab">Rate</span><span class="hc2-val">'+rateMoney(c.rate)+'</span></span></div>' +
+    '<div class="hc2-card pay'+(/credit/i.test(c.payMode||'')?' credit':/coupon/i.test(c.payMode||'')?' coupon':'')+'"><span class="hc2-ic">'+icon('credit')+'</span><span class="hc2-mid"><span class="hc2-lab">Payment</span><span class="hc2-val">'+esc(c.payMode||'Cash')+'</span></span></div>' +
+    '</div>' +
+    (adv>0.005?'<div class="hc2-adv">Advance '+money(adv)+'</div>':'')+'</div>' +
     '<div class="bd2-right">' +
     '<div class="bd2-row '+(adv>0.005?'today':'mis')+'"><span class="bd2-ic">'+icon('credit')+'</span>' +
     '<span class="bd2-mid"><b class="'+(creditStr.length>13?'xxl':creditStr.length>11?'xl':creditStr.length>9?'lg':'')+'">'+creditStr+'</b><span class="bd2-lab">'+(adv>0.005?'Advance':'Credit')+'</span></span></div>' +
@@ -32190,7 +32215,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-custdetailarea'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-historycards'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
