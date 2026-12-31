@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-detailpay" />
+<meta name="app-version" content="31dec-historyname" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11528,6 +11528,22 @@ html[data-theme="dark"] .hc2-card.pay.coupon{color:#17352E!important}
 @media(max-width:380px){.hc2-card{gap:6px;padding:5px 7px}.hc2-ic{width:24px;height:24px}.hc2-val{font-size:13px}}
 /* 31dec-detailpay: Customer Detail sirf Payment card, History style reuse */
 .cd2-pay{margin-top:6px}
+/* 31dec-historyname: History oper logo+title, customer name card */
+.hn2-top{display:flex;align-items:center;gap:8px;min-width:0}
+.hn2-top .fh2-logo{flex:none;width:40px;height:40px}
+.hn2-topmid{min-width:0}
+.hn2-title{display:block;font-size:15px;font-weight:800;line-height:1.15;color:#fff!important;overflow-wrap:anywhere}
+.hn2-kick{display:block;font-size:7.5px;font-weight:800;letter-spacing:.14em;line-height:1.35;color:#F3D98B!important;margin-top:2px;overflow-wrap:anywhere}
+.hn2-line{display:block;width:30px;height:3px;border-radius:2px;background:#C9A227;margin-top:5px}
+.hn2-name{margin-top:10px;padding:9px 10px;border-radius:14px;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #C9A227;color:#045A3C!important;box-shadow:0 5px 12px rgba(0,0,0,.2);min-width:0}
+.hn2-name-lab{display:block;font-size:7.5px;font-weight:800;letter-spacing:.16em;line-height:1.2;text-transform:uppercase;color:#0A6B4F!important}
+.hn2-name-val{display:block;font-size:19px;font-weight:800;line-height:1.18;color:#045A3C!important;margin-top:3px;overflow-wrap:anywhere}
+html[data-theme="dark"] .hn2-title{color:#fff!important}
+html[data-theme="dark"] .hn2-kick{color:#F3D98B!important}
+html[data-theme="dark"] .hn2-name{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#045A3C!important}
+html[data-theme="dark"] .hn2-name-lab{color:#0A6B4F!important}
+html[data-theme="dark"] .hn2-name-val{color:#045A3C!important}
+@media(max-width:380px){.hn2-top{gap:6px}.hn2-top .fh2-logo{width:36px;height:36px}.hn2-title{font-size:14px}.hn2-name{padding:8px}.hn2-name-val{font-size:17px}}
 
 /* 27dec-last-delivery: Last Delivery alag menu option, inc- design hi */
 .ldel-date{margin:0 0 9px}
@@ -24058,10 +24074,8 @@ function customerHistoryHtml(){
   var creditStr=money(adv>0.005?adv:dueOf(c));
   return '<button type="button" class="btn ghost" style="margin-bottom:10px" onclick="custHist.customerId=\'\';render()">\u2039 All Customers</button>' +
     '<div class="bd2-hero"><div class="bd2-grid"><div class="bd2-left">' +
-    '<img class="fh2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
-    '<div class="bd2-title">Customer History</div>' +
-    '<div class="bd2-kick" style="margin-top:3px">NAHR AL FIRDOUS</div><span class="bd2-line"></span>' +
-    '<div class="fh2-cust">'+esc(c.name)+'</div>' +
+    '<div class="hn2-top"><img class="fh2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" /><span class="hn2-topmid"><span class="hn2-title">Customer History</span><span class="hn2-kick">NAHR AL FIRDOUS</span><span class="hn2-line"></span></span></div>' +
+    '<div class="hn2-name"><span class="hn2-name-lab">Customer Name</span><span class="hn2-name-val">'+esc(c.name)+'</span></div>' +
     '<div class="hc2-cards">' +
     '<div class="hc2-card area"><span class="hc2-ic">'+icon('pin')+'</span><span class="hc2-mid"><span class="hc2-lab">Area</span><span class="hc2-val">'+esc(c.area||'No area')+'</span></span></div>' +
     '<div class="hc2-card rate"><span class="hc2-ic">'+icon('tag')+'</span><span class="hc2-mid"><span class="hc2-lab">Rate</span><span class="hc2-val">'+rateMoney(c.rate)+'</span></span></div>' +
@@ -32218,7 +32232,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-detailpay'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-historyname'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
