@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-creditremove" />
+<meta name="app-version" content="31dec-creditgiven2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12637,6 +12637,37 @@ html[data-theme="dark"] .do6-wrap{background:linear-gradient(160deg,#FFFDF7,#FBF
 html[data-theme="dark"] .col2-wrap{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
 @media(max-width:380px){.col2-wrap{padding:9px;gap:8px}.col2-left{padding:11px}.col2-logo{width:36px;height:36px}.col2-title{font-size:22px}.col2-total-in b{font-size:19px}.col2-btn{font-size:13.5px;min-height:46px}.col2-nav button{font-size:11.5px}}
 
+/* 31dec-creditgiven2: Credit Given Design 2 cream split, red panel.
+   390px hisaab: sheet content 366, wrap padding10+border => inner
+   ~343, grid 1.02fr/1fr gap8 => left ~170 right ~165. Left inner
+   ~146 (logo36+kicker fit, cream panel inner ~126, AED value vcls
+   se shrink). Right row inner ~145: icon32+gap8+label+value fit,
+   kuch squeeze/overlap nahi. */
+.cg2-h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.cg2-wrap{display:grid;grid-template-columns:1.02fr 1fr;gap:8px;padding:10px;margin:2px 0 10px;border-radius:22px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #E3C565!important;box-shadow:0 8px 20px rgba(4,61,43,.12)!important}
+.cg2-left{display:flex;flex-direction:column;min-width:0;border-radius:18px;padding:12px;background:linear-gradient(155deg,#D63A2F,#8F1D14)!important;color:#fff!important;box-shadow:0 6px 14px rgba(143,29,20,.28)}
+.cg2-top{display:flex;align-items:center;gap:8px;min-width:0}
+.cg2-logo{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #F3D98B;object-fit:cover}
+.cg2-kick{font-size:9px;font-weight:800;letter-spacing:.14em;color:#F3D98B!important;white-space:nowrap}
+.cg2-title{display:block;font-size:22px;font-weight:800;line-height:1.15;color:#fff!important;margin-top:10px}
+.cg2-total{margin-top:auto;padding-top:12px}
+.cg2-total-in{border-radius:14px;padding:10px;border:1.5px solid rgba(243,217,139,.55);background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important;min-width:0}
+.cg2-total-in .lab{display:block;font-size:9px;font-weight:800;letter-spacing:.12em;color:#B97A06!important}
+.cg2-total-in b{display:block;font-size:20px;font-weight:900;line-height:1.15;color:#17352E!important;white-space:nowrap;margin-top:3px;font-variant-numeric:tabular-nums}
+.cg2-total-in b.lg{font-size:17px}.cg2-total-in b.xl{font-size:15px}.cg2-total-in b.xxl{font-size:13px}
+.cg2-right{display:flex;flex-direction:column;gap:8px;min-width:0}
+.cg2-row{flex:1;display:flex;align-items:center;gap:8px;min-width:0;border-radius:14px;padding:9px 10px;background:#FFFDF7!important;border:1.5px solid #EFE3C2;color:#17352E!important}
+.cg2-row .ic{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.cg2-row .ic svg{width:19px;height:19px}
+.cg2-row .ic.cust{background:#DDF2DF!important;color:#0B6B34!important}
+.cg2-row .ic.btl{background:#FBE7B8!important;color:#B96F14!important}
+.cg2-row .ic.bill{background:#FDE3DE!important;color:#D63A2F!important}
+.cg2-row .t{flex:1;min-width:0;font-size:12.5px;font-weight:700;line-height:1.25;color:#17352E!important}
+.cg2-row b{flex:none;font-size:19px;font-weight:900;line-height:1.1;color:#17352E!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .cg2-wrap{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
+html[data-theme="dark"] .cg2-row{background:#FFFDF7!important;color:#17352E!important}
+@media(max-width:380px){.cg2-wrap{padding:8px;gap:7px}.cg2-left{padding:10px}.cg2-logo{width:32px;height:32px}.cg2-title{font-size:20px}.cg2-total-in{padding:8px}.cg2-total-in b{font-size:17px}.cg2-total-in b.lg{font-size:15px}.cg2-total-in b.xl{font-size:13.5px}.cg2-total-in b.xxl{font-size:12px}.cg2-row{padding:8px;gap:7px}.cg2-row .ic{width:29px;height:29px}.cg2-row .t{font-size:11.5px}.cg2-row b{font-size:17px}}
+
 /* 31dec-deliveredbottles: Credit/Coupon Bottles cards */
 .do6-split{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
 .do6-split-card{display:flex;align-items:center;gap:11px;min-width:0;border-radius:16px;padding:11px 13px;color:#17352E!important}
@@ -19223,8 +19254,7 @@ function showMonthlyBottleTargetDetail(){
         '<span>'+(t.target?fmtCount(t.left)+' left':'')+'</span></div></div>' +
     '<div class="tgt6-right">' +
       '<div class="tgt6-tile"><span class="k">'+icon('cash')+'Total Sale</span>' +
-        '<span class="v'+(money(d.sale).length>11?' xl':money(d.sale).length>9?' lg':'')+'">'+money(d.sale)+'</span>' +
-        '<span class="s">'+fmtCount(d.bottles)+' bottles \u00b7 '+esc(r.label)+'</span></div>' +
+        '<span class="v'+(money(d.sale).length>11?' xl':money(d.sale).length>9?' lg':'')+'">'+money(d.sale)+'</span></div>' +
       '<div class="tgt6-tile"><span class="k">'+icon('calendar')+'Days</span>' +
         '<span class="v">'+d.rows.length+'</span>' +
         '<span class="s">in '+esc(r.label)+'</span></div>' +
@@ -21663,13 +21693,28 @@ function showTodayCredit(resetDate){
   var bottles=sumBy(list,function(x){return num(x.qty);});
   var cust={}; list.forEach(function(x){cust[x.customerId]=1;});
   var customers=Object.keys(cust).length;
-  openSheet('<h2>Credit Given</h2>' +
+  /* 31dec-creditgiven2: Design 2 cream split red panel top card.
+     Numbers wahi period total/customers/bottles/bills, Back/Close
+     sheet-top mein wese hi, period/date aur list neeche unchanged. */
+  function cgVcls(t){ t=String(t); return t.length>13?' xxl':t.length>11?' xl':t.length>9?' lg':''; }
+  openSheet('<h2 class="cg2-h2">Credit Given</h2>' +
+    '<div class="cg2-wrap"><div class="cg2-left">' +
+      '<div class="cg2-top"><img class="cg2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
+        '<span class="cg2-kick">CREDIT GIVEN</span></div>' +
+      '<span class="cg2-title">Credit Given</span>' +
+      '<div class="cg2-total"><div class="cg2-total-in">' +
+        '<span class="lab">CREDIT</span>' +
+        '<b class="'+cgVcls(moneyShort(total)).trim()+'">'+moneyShort(total)+'</b>' +
+      '</div></div></div>' +
+    '<div class="cg2-right">' +
+      '<div class="cg2-row"><span class="ic cust" aria-hidden="true">'+icon('customers')+'</span>' +
+        '<span class="t">Customers</span><b>'+customers+'</b></div>' +
+      '<div class="cg2-row"><span class="ic btl" aria-hidden="true">'+icon('bottle')+'</span>' +
+        '<span class="t">Bottles</span><b>'+bottles+'</b></div>' +
+      '<div class="cg2-row"><span class="ic bill" aria-hidden="true">'+icon('receipt')+'</span>' +
+        '<span class="t">Credit Bills</span><b>'+list.length+'</b></div>' +
+    '</div></div>' +
     sheetPeriodBar('todayCredit') +
-    '<div class="dgrp-sum four">' +
-    '<div class="c"><span class="v">'+moneyShort(total)+'</span><span class="k">Credit</span></div>' +
-    '<div class="c"><span class="v">'+customers+'</span><span class="k">Customers</span></div>' +
-    '<div class="c"><span class="v">'+bottles+'</span><span class="k">Bottles</span></div>' +
-    '<div class="c"><span class="v">'+list.length+'</span><span class="k">Credit Bills</span></div></div>' +
     (list.length?list.map(function(x){return bill6Card(x);}).join('')
       :'<div class="empty"><div class="big">No credit given</div>No credit bills in this period.</div>') +
     '<button class="btn magenta block" onclick="todayCreditPdf(\'download\')">PDF</button>' +
@@ -22083,8 +22128,7 @@ function collectionsSummaryHtml(list){
     '<span class="col2-date">'+icon('calendar')+esc(lbl)+'</span>' +
     '<div class="col2-total"><div class="col2-total-in">' +
       '<span class="lab">TOTAL COLLECTION</span>' +
-      '<span class="row"><b class="'+vcls(money(periodTotal)).trim()+'">'+money(periodTotal)+'</b>' +
-      '<span class="ent">'+list.length+' entr'+(list.length===1?'y':'ies')+'</span></span>' +
+      '<span class="row"><b class="'+vcls(money(periodTotal)).trim()+'">'+money(periodTotal)+'</b></span>' +
     '</div></div></div>' +
     '<div class="col2-right">' +
       '<div class="col2-nav">' +
@@ -32916,7 +32960,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-creditremove'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-creditgiven2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
