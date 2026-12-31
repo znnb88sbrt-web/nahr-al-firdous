@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-removeleftnext" />
+<meta name="app-version" content="31dec-undo5" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14186,6 +14186,20 @@ html[data-theme="dark"] .rf1 .sup-more>summary{color:#043D2B!important}
 html[data-theme="dark"] .rf1 .sticky-save{background:linear-gradient(180deg,#FFFDF7,#FFF6DE)!important}
 @media(max-width:360px){.rf1{padding:10px 9px 8px}.rf1 .pay-toggle{gap:7px}.rf1 .pay-toggle button{min-height:54px;font-size:14.5px}}
 
+/* 31dec-undo5: Jawad picked Undo toast Design 5 cream light.
+   Cream card, emerald check top, dark writing, outline Undo pill.
+   Sirf sale-saved toast (.undo5), message/handler/timing same,
+   left/Next nahi. Day+Night cream locked. */
+.toast.undo5{flex-direction:column;flex-wrap:nowrap;justify-content:center;gap:9px;width:min(330px,calc(100vw - 36px));max-width:calc(100vw - 36px);box-sizing:border-box;padding:30px 20px 18px;border-radius:26px;background:linear-gradient(165deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid rgba(201,162,39,.8)!important;color:#043D2B!important;text-align:center;box-shadow:0 18px 42px rgba(4,61,43,.32)}
+.toast.undo5 .toast-ic{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:46px;height:46px;font-size:23px;background:linear-gradient(155deg,#0B8A5F,#065F46)!important;color:#fff!important;border:3px solid #FFF6DE;box-shadow:0 0 0 1.5px rgba(201,162,39,.85),0 8px 18px rgba(4,61,43,.30)}
+.toast.undo5 .undo5-msg{display:block;max-width:100%;color:#043D2B!important;font-size:16px;font-weight:800;line-height:1.4;overflow-wrap:anywhere}
+.toast.undo5 .undo5-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:9px}
+.toast.undo5 .toast-undo{background:#FFFFFF!important;color:#065F46!important;border:2px solid #0B6B52!important;border-radius:99px;padding:9px 24px;font-size:15px;font-weight:800;min-height:44px;box-shadow:0 4px 12px rgba(4,61,43,.14)}
+.toast.undo5 .toast-undo.toast-next{background:#FFF6DE!important;color:#065F46!important;border-color:rgba(201,162,39,.9)!important;font-size:15px;min-height:44px;padding:9px 20px}
+html[data-theme="dark"] .toast.undo5{background:linear-gradient(165deg,#FFFFFF,#FFF6DE)!important;color:#043D2B!important;border-color:rgba(201,162,39,.8)!important}
+html[data-theme="dark"] .toast.undo5 .undo5-msg{color:#043D2B!important}
+@media(max-width:360px){.toast.undo5{width:calc(100vw - 28px);max-width:calc(100vw - 28px);padding:28px 14px 15px}.toast.undo5 .undo5-msg{font-size:15px}.toast.undo5 .toast-undo{padding:8px 18px}}
+
 </style>
 </head>
 
@@ -21644,13 +21658,14 @@ function removeSmallSaleForBill(sale){
   S.smallSales=S.smallSales.filter(function(x){
     return x.saleId!==sale.id&&(!sale.smallSaleId||x.id!==sale.smallSaleId); });
 }
-function toastActions(msg,actions){
+function toastActions(msg,actions,cls){
   lastUndo=null;
   var r=document.getElementById('toast-root'); if(!r){ toast(msg); return; }
-  r.innerHTML='<div class="toast ok" role="status"><span class="toast-ic">\u2713</span><span>'+esc(msg)+'</span>' +
-    actions.map(function(a){
+  var btns=actions.map(function(a){
       return '<button type="button" class="toast-undo'+(a[2]?' toast-next':'')+'" onclick="'+a[1]+'">'+esc(a[0])+'</button>';
-    }).join('') + '</div>';
+    }).join('');
+  r.innerHTML='<div class="toast ok'+(cls?' '+cls:'')+'" role="status"><span class="toast-ic">\u2713</span><span'+(cls?' class="undo5-msg"':'')+'>'+esc(msg)+'</span>' +
+    (cls?'<span class="undo5-actions">'+btns+'</span>':btns) + '</div>';
   clearTimeout(_toastTimer); _toastTimer=setTimeout(function(){r.innerHTML='';},10000);
 }
 function toastAction(msg,label,action){ toastActions(msg,[[label,action]]); }
@@ -21660,11 +21675,11 @@ function nextPending(excludeId){
   var pend=pendingCustomers().filter(function(c){return c.id!==excludeId;});
   return pend.length?pend[0]:null;
 }
-function doneToast(msg,undoAction,excludeId,fallback){
+function doneToast(msg,undoAction,excludeId,fallback,cls){
   var actions=[];
   if(undoAction) actions.push(['Undo',undoAction]);
   if(fallback) actions.push(fallback);
-  if(actions.length) toastActions(msg,actions);
+  if(actions.length) toastActions(msg,actions,cls);
   else toast(msg);
 }
 /* Old due collected together with a sale (one CONFIRM does both jobs).
@@ -22036,7 +22051,7 @@ function qcConfirmSale(){
     (dueTaken?' \u00b7 old due '+money(dueTaken)+' taken':'')+
     (advTaken?' \u00b7 Advance received '+money(advTaken):''),
     "undoSale('"+sale.id+"')",cust.id,
-    ['Invoice',"showInvoice('"+sale.id+"')",true]);
+    ['Invoice',"showInvoice('"+sale.id+"')",true],'undo5');
 }
 /* ---- Skip: 1 tap, with Undo ---- */
 function skipForm(customerId){
@@ -34021,7 +34036,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-removeleftnext'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-undo5'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
