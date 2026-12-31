@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-bottledispcheck2" />
+<meta name="app-version" content="31dec-fiveheroes2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11469,6 +11469,15 @@ html[data-theme="dark"] .bd2-lab{color:#045A3C!important}
 html[data-theme="dark"] .bd2-row.mis .bd2-lab{color:#C0392B!important}
 html[data-theme="dark"] .bd2-note{color:#6B7A70!important}
 @media(max-width:380px){.bd2-hero{padding:10px}.bd2-grid{gap:8px}.bd2-left{padding:10px}.bd2-title{font-size:19px}.bd2-sub{font-size:10px}.bd2-kick{font-size:7.5px}.bd2-ic{width:30px;height:30px}.bd2-row{padding:7px 6px;gap:6px}.bd2-row b{font-size:18px}.bd2-note{max-width:60px;font-size:8.5px}.bd2-btn{font-size:12px;padding:10px 4px}}
+/* 31dec-fiveheroes2: Products/Small/Beats/Damaged/History Design 2 extras */
+.fh2-add{display:flex;align-items:center;justify-content:center;width:100%;border-radius:13px;padding:10px 6px;font-size:13px;font-weight:800;line-height:1.2;text-align:center;cursor:pointer;font-family:inherit;background:linear-gradient(155deg,#F3C969,#D99A16)!important;color:#17352E!important;border:1.5px solid #B97A06}
+.fh2-pill{align-self:flex-start;margin-top:8px;border-radius:999px;padding:4px 10px;font-size:9px;font-weight:800;letter-spacing:.12em;background:#F3C969!important;color:#17352E!important}
+.fh2-logo{width:42px;height:42px;border-radius:12px;border:1.5px solid #F3D98B;object-fit:cover;background:#FBF3DF}
+.fh2-cust{margin-top:auto;padding-top:8px;font-size:15px;font-weight:800;line-height:1.25;color:#fff!important;overflow-wrap:anywhere}
+.fh2-custsub{font-size:10.5px;font-weight:600;color:#EAF6EF!important;line-height:1.45;overflow-wrap:anywhere;margin-top:3px}
+.bd2-row b.neg{color:#C0392B!important}
+.bd2-row.purp{border-color:#C4B5E8}.bd2-row.purp .bd2-ic{background:#6D4AC8!important}.bd2-row.purp b{color:#6D4AC8!important}
+@media(max-width:380px){.fh2-add{font-size:12px;padding:9px 4px}.fh2-logo{width:36px;height:36px}.fh2-cust{font-size:14px}}
 
 /* 27dec-last-delivery: Last Delivery alag menu option, inc- design hi */
 .ldel-date{margin:0 0 9px}
@@ -23108,14 +23117,18 @@ function damagedHtml(){
       '</div></div>';
   }).join('');
   return '<div class="inc-wrap">' +
-    '<div class="inc-hero"><div class="inc-kick">BOTTLES · STOCK LOSS</div>' +
-    '<div class="inc-title">Damaged Bottles</div>' +
-    '<div class="inc-sub">Broken, cracked or leaking bottles</div>' +
-    '<div class="inc-circles">' +
-      '<span class="inc-circ red"><b>'+tot.qty+'</b><small>DAMAGED</small></span>' +
-      '<span class="inc-circ amber"><b>'+num(tot.loss).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><small>LOSS AED</small></span>' +
-      '<span class="inc-circ"><b>'+tot.records+'</b><small>RECORDS</small></span>' +
-    '</div></div>' +
+    '<div class="bd2-hero"><div class="bd2-grid"><div class="bd2-left">' +
+    '<div class="bd2-kick">BOTTLES · STOCK LOSS</div>' +
+    '<div class="bd2-title">Damaged Bottles</div><span class="bd2-line"></span>' +
+    '<div class="bd2-sub">Broken, cracked or leaking bottles</div></div>' +
+    '<div class="bd2-right">' +
+      '<div class="bd2-row mis"><span class="bd2-ic">'+icon('warn')+'</span>' +
+      '<span class="bd2-mid"><b>'+tot.qty+'</b><span class="bd2-lab">Damaged</span></span></div>' +
+      '<div class="bd2-row dep"><span class="bd2-ic">'+icon('wallet')+'</span>' +
+      '<span class="bd2-mid"><b class="'+(num(tot.loss).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).length>9?'lg':'')+'">'+num(tot.loss).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><span class="bd2-lab">Loss AED</span></span></div>' +
+      '<div class="bd2-row today"><span class="bd2-ic">'+icon('receipt')+'</span>' +
+      '<span class="bd2-mid"><b>'+tot.records+'</b><span class="bd2-lab">Records</span></span></div>' +
+    '</div></div></div>' +
     chips +
     '<button type="button" class="dmg-add" onclick="damagedForm()">+ Add Damaged Bottle</button>' +
     '<div class="inc-head">'+esc(r.label)+' · newest first</div>' +
@@ -23992,16 +24005,25 @@ function customerHistoryHtml(){
   }).length; }
   var filters=[['all','All'],['sale','Sale'],['credit','Credit'],['coupon','Coupon'],['bottle','Bottle']];
   var adv=advanceOf(c);
-  return custHistHeroHtml('') +
-    '<button type="button" class="btn ghost" style="margin-bottom:10px" onclick="custHist.customerId=\'\';render()">\u2039 All Customers</button>' +
-    '<div class="chist-cust"><div class="nm">'+esc(c.name)+'</div>' +
-    '<div class="mt">'+esc(c.area||'-')+' \u00b7 Rate '+rateMoney(c.rate)+' \u00b7 '+esc(c.payMode||'Cash')+
+  var creditStr=money(adv>0.005?adv:dueOf(c));
+  return '<button type="button" class="btn ghost" style="margin-bottom:10px" onclick="custHist.customerId=\'\';render()">\u2039 All Customers</button>' +
+    '<div class="bd2-hero"><div class="bd2-grid"><div class="bd2-left">' +
+    '<img class="fh2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
+    '<div class="bd2-title">Customer History</div>' +
+    '<div class="bd2-kick" style="margin-top:3px">NAHR AL FIRDOUS</div><span class="bd2-line"></span>' +
+    '<div class="fh2-cust">'+esc(c.name)+'</div>' +
+    '<div class="fh2-custsub">'+esc(c.area||'-')+' \u00b7 Rate '+rateMoney(c.rate)+' \u00b7 '+esc(c.payMode||'Cash')+
     (adv>0.005?' \u00b7 Advance '+money(adv):'')+'</div></div>' +
-    '<div class="chist-kpis">' +
-    '<div class="chist-kpi"><span class="k">'+(adv>0.005?'ADVANCE':'CREDIT')+'</span><span class="v '+(adv>0.005?'green':(dueOf(c)>0.005?'red':''))+'">'+money(adv>0.005?adv:dueOf(c))+'</span></div>' +
-    '<div class="chist-kpi"><span class="k">COUPON</span><span class="v">'+num(c.couponsRemaining)+'</span></div>' +
-    '<div class="chist-kpi"><span class="k">BOTTLES</span><span class="v">'+num(c.bottlesHeld)+'</span></div>' +
-    '<div class="chist-kpi"><span class="k">DISPENSER</span><span class="v">'+st.dispensersOut.length+'</span></div></div>' +
+    '<div class="bd2-right">' +
+    '<div class="bd2-row '+(adv>0.005?'today':'mis')+'"><span class="bd2-ic">'+icon('credit')+'</span>' +
+    '<span class="bd2-mid"><b class="'+(creditStr.length>13?'xxl':creditStr.length>11?'xl':creditStr.length>9?'lg':'')+'">'+creditStr+'</b><span class="bd2-lab">'+(adv>0.005?'Advance':'Credit')+'</span></span></div>' +
+    '<div class="bd2-row dep"><span class="bd2-ic">'+icon('coupon')+'</span>' +
+    '<span class="bd2-mid"><b>'+num(c.couponsRemaining)+'</b><span class="bd2-lab">Coupon</span></span></div>' +
+    '<div class="bd2-row main"><span class="bd2-ic">'+icon('bottle')+'</span>' +
+    '<span class="bd2-mid"><b>'+num(c.bottlesHeld)+'</b><span class="bd2-lab">Bottles</span></span></div>' +
+    '<div class="bd2-row purp"><span class="bd2-ic">'+icon('dispenser')+'</span>' +
+    '<span class="bd2-mid"><b>'+st.dispensersOut.length+'</b><span class="bd2-lab">Dispenser</span></span></div>' +
+    '</div></div></div>' +
     sheetPeriodBar('custHist',{all:true}) +
     '<div class="chist-chips">' + filters.map(function(f){
       return '<button type="button" class="'+(custHist.filter===f[0]?'on':'')+'" onclick="custHist.filter=\''+f[0]+'\';render()">'+f[1]+' '+countCat(f[0])+'</button>';
@@ -26884,20 +26906,23 @@ function smallBottlesHtml(){
       (hasLegacy&&prods.length?chip('','bottle','Small Bottle','Old entries',smbFilter===''):'') +
       chip('','plus','Add Product','Name · Buy · Sell price',false,'add') +
     '</div>' : '') +
-    '<div class="total-banner sup-topay smb-hero smbw-hero"><!-- 21dec38-small-wave -->' +
-      '<div class="smbw-top"><span><span class="smbw-kick">Small Bottles · Separate Account</span>' +
-      '<span class="smbw-title" style="display:block">'+esc(sel?sel.name:'Small Bottles')+'</span>' +
-      '<span class="smbw-sub" style="display:block">'+esc(r.short)+
-      (st.avgCost?' · avg buy '+money(st.avgCost):'')+' · not in Total / Cash</span></span>' +
-      '<span class="smbw-sep">SEPARATE</span></div>' +
-      '<div class="smbw-circles">' +
-      '<span class="c"><span class="v'+(st.stock<0?' neg':'')+(String(st.stock).length>6?' xl':String(st.stock).length>4?' lg':'')+'">'+st.stock+'</span>' +
-      '<span class="k">Stock Left</span><span class="s2">bottles</span></span>' +
-      '<span class="c"><span class="v'+(money(st.stockValue).length>13?' xxl':money(st.stockValue).length>11?' xl':money(st.stockValue).length>9?' lg':'')+'">'+money(st.stockValue)+'</span>' +
-      '<span class="k">Stock Value</span><span class="s2">at avg buy</span></span>' +
-      '<span class="c"><span class="v'+(st.profit<0?' neg':'')+(money(st.profit).length>13?' xxl':money(st.profit).length>11?' xl':money(st.profit).length>9?' lg':'')+'">'+money(st.profit)+'</span>' +
-      '<span class="k">Profit</span><span class="s2">'+esc(r.short)+'</span></span>' +
-      '</div></div>' +
+    '<div class="bd2-hero"><div class="bd2-grid"><div class="bd2-left">' +
+      '<div class="bd2-kick">Small Bottles · Separate Account</div>' +
+      '<div class="bd2-title">'+esc(sel?sel.name:'Small Bottles')+'</div>' +
+      '<span class="fh2-pill">SEPARATE</span><span class="bd2-line"></span>' +
+      '<div class="bd2-sub">'+esc(r.short)+
+      (st.avgCost?' · avg buy '+money(st.avgCost):'')+' · not in Total / Cash</div></div>' +
+      '<div class="bd2-right">' +
+      '<div class="bd2-row main"><span class="bd2-ic">'+icon('bottle')+'</span>' +
+      '<span class="bd2-mid"><b class="'+(st.stock<0?'neg ':'')+(String(st.stock).length>6?'xl':String(st.stock).length>4?'lg':'')+'">'+st.stock+'</b><span class="bd2-lab">Stock Left</span></span>' +
+      '<span class="bd2-note">bottles</span></div>' +
+      '<div class="bd2-row dep"><span class="bd2-ic">'+icon('wallet')+'</span>' +
+      '<span class="bd2-mid"><b class="'+(money(st.stockValue).length>13?'xxl':money(st.stockValue).length>11?'xl':money(st.stockValue).length>9?'lg':'')+'">'+money(st.stockValue)+'</b><span class="bd2-lab">Stock Value</span></span>' +
+      '<span class="bd2-note">at avg buy</span></div>' +
+      '<div class="bd2-row today"><span class="bd2-ic">'+icon('profit')+'</span>' +
+      '<span class="bd2-mid"><b class="'+(st.profit<0?'neg ':'')+(money(st.profit).length>13?'xxl':money(st.profit).length>11?'xl':money(st.profit).length>9?'lg':'')+'">'+money(st.profit)+'</b><span class="bd2-lab">Profit</span></span>' +
+      '<span class="bd2-note">'+esc(r.short)+'</span></div>' +
+      '</div></div></div>' +
     '<div class="sup-big smbw-act">' +
     '<button class="btn pay-co" onclick="smallBottleForm(\'purchase\')" ' +
       'aria-label="Purchase, stock add'+(sel?', buy '+money(sel.costPrice||0)+' each':'')+'">' +
@@ -32123,7 +32148,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-bottledispcheck2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-fiveheroes2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -34383,14 +34408,17 @@ function staffPdf(mode){
 function beatsHtml(){
   /* 21dec41-beats-wave: same wave jewel design, handlers/counts wahi */
   var beatCustomers=S.routes.reduce(function(t,r){return t+S.customers.filter(function(c){return c.area===r.name;}).length;},0);
-  function circ(v,k){var t=String(v),cls=t.length>9?' xxl':t.length>7?' xl':t.length>5?' lg':'';
-    return '<div class="c"><span class="v'+cls+'">'+esc(t)+'</span><span class="k">'+k+'</span></div>';}
-  return '<div class="btw-hero"><!-- 21dec41-beats-wave -->' +
-    '<div class="btw-top"><div><div class="btw-kick">Routes \u00b7 Areas \u00b7 Vehicles</div>' +
-    '<div class="btw-title">Beats &amp; Vehicles</div>' +
-    '<div class="btw-sub">'+S.routes.length+' beats \u00b7 '+S.vehicleRecords.length+' vehicles</div></div>' +
-    '<button class="btw-add" onclick="routeForm()">+ Add Beat</button></div>' +
-    '<div class="btw-circles">'+circ(S.routes.length,'Beats')+circ(S.vehicleRecords.length,'Vehicles')+circ(beatCustomers,'Customers in Beats')+'</div></div>' +
+  function circ(v,k,cls,ic){var t=String(v),sz=t.length>9?'xxl':t.length>7?'xl':t.length>5?'lg':'';
+    return '<div class="bd2-row '+cls+'"><span class="bd2-ic">'+icon(ic)+'</span>' +
+      '<span class="bd2-mid"><b class="'+sz+'">'+esc(t)+'</b><span class="bd2-lab">'+k+'</span></span></div>';}
+  return '<div class="bd2-hero"><div class="bd2-grid"><div class="bd2-left">' +
+    '<div class="bd2-kick">Routes \u00b7 Areas \u00b7 Vehicles</div>' +
+    '<div class="bd2-title">Beats &amp; Vehicles</div><span class="bd2-line"></span>' +
+    '<div class="bd2-sub">'+S.routes.length+' beats \u00b7 '+S.vehicleRecords.length+' vehicles</div></div>' +
+    '<div class="bd2-right">' +
+    '<button type="button" class="fh2-add" onclick="routeForm()">+ Add Beat</button>' +
+    circ(S.routes.length,'Beats','main','route')+circ(S.vehicleRecords.length,'Vehicles','dep','load')+circ(beatCustomers,'Customers in Beats','today','customers')+
+    '</div></div></div>' +
     '<div class="btw-pdf">'+pdfButtons("beatsPdf(",'Beats & Vehicles PDF')+'</div>' +
     '<div class="btw-sec"><div class="section-title">Beats / Routes</div>' +
     '<button class="btw-add" onclick="routeForm()">+ Add Beat</button></div>' +
@@ -37507,16 +37535,19 @@ function productsHtml(){
   /* 21dec37-products-wave: same wave jewel design, handlers/prices wahi */
   function prdwCls(t){ return t.length>12?' xxl':(t.length>10?' xl':(t.length>8?' lg':'')); }
   var bp=rateMoney(S.settings.bottlePrice), dep=money(S.settings.bottleDeposit), cr=rateMoney(S.settings.couponRate);
-  return '<div class="prdw-hero"><!-- 21dec37-products-wave -->' +
-    '<div class="prdw-top"><div><div class="prdw-kick">Bottle \u00b7 Pack \u00b7 Accessory</div>' +
-    '<div class="prdw-title">Products &amp; Prices</div>' +
-    '<div class="prdw-sub">'+S.products.length+' products \u00b7 prices exact as entered</div></div>' +
-    '<button class="prdw-add" onclick="productForm()">+ Add Product</button></div>' +
-    '<div class="prdw-circles">' +
-      '<div class="c"><span class="v'+prdwCls(bp)+'">'+bp+'</span><span class="k">Bottle Price</span></div>' +
-      '<div class="c"><span class="v'+prdwCls(dep)+'">'+dep+'</span><span class="k">Deposit</span></div>' +
-      '<div class="c"><span class="v'+prdwCls(cr)+'">'+cr+'</span><span class="k">Coupon Rate</span></div>' +
-    '</div></div>' +
+  return '<div class="bd2-hero"><div class="bd2-grid"><div class="bd2-left">' +
+    '<div class="bd2-kick">Bottle \u00b7 Pack \u00b7 Accessory</div>' +
+    '<div class="bd2-title">Products &amp; Prices</div><span class="bd2-line"></span>' +
+    '<div class="bd2-sub">'+S.products.length+' products \u00b7 prices exact as entered</div></div>' +
+    '<div class="bd2-right">' +
+      '<button type="button" class="fh2-add" onclick="productForm()">+ Add Product</button>' +
+      '<div class="bd2-row main"><span class="bd2-ic">'+icon('bottle')+'</span>' +
+      '<span class="bd2-mid"><b class="'+prdwCls(bp).trim()+'">'+bp+'</b><span class="bd2-lab">Bottle Price</span></span></div>' +
+      '<div class="bd2-row dep"><span class="bd2-ic">'+icon('wallet')+'</span>' +
+      '<span class="bd2-mid"><b class="'+prdwCls(dep).trim()+'">'+dep+'</b><span class="bd2-lab">Deposit</span></span></div>' +
+      '<div class="bd2-row today"><span class="bd2-ic">'+icon('coupon')+'</span>' +
+      '<span class="bd2-mid"><b class="'+prdwCls(cr).trim()+'">'+cr+'</b><span class="bd2-lab">Coupon Rate</span></span></div>' +
+    '</div></div></div>' +
     '<div class="prdw-pdf">' + pdfButtons("productsPdf(",'Products PDF') + '</div>' +
     (S.products.length?S.products.map(function(p){
       return '<div class="list-row prdw-row"><div class="head"><div><div class="title">'+esc(p.name)+(p.sizeLabel?' <span class="small muted">'+esc(p.sizeLabel)+'</span>':'')+(p.active===false?' <span class="status-badge st-cancelled">Archived</span>':'')+'</div>' +
