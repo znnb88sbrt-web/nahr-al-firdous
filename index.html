@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-damageempty" />
+<meta name="app-version" content="1jan-vehicle15" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14138,6 +14138,51 @@ html[data-theme="dark"] .vb4 .vb-card.now .vb-lbl,html[data-theme="dark"] .vb4 .
 .vb4 .vb-hist .row .acts{display:flex;gap:6px;flex:none}
 .vb4 .vb-hist .row .meta{display:block;font-size:11.5px;font-weight:700;color:#5F7064!important;margin-top:2px}
 html[data-theme="dark"] .vb4 .vb-empty-edit{background:#0B6B52;color:#FFF8E7!important}
+/* 1jan-vehicle15: Jawad picked Vehicle cards Design 15 premium dark
+   emerald — sirf Total card ke neechay walay cards. Values/handlers
+   unchanged, Total card oper waisa hi. Day+Night locked. */
+.vb15 .vb-eq{background:linear-gradient(160deg,#FFFDF4,#FFF3D6)!important;border-color:#C9A227!important;border-radius:18px;box-shadow:0 8px 20px rgba(4,61,43,.16)}
+.vb15 .vb-eq .cell{padding:11px 4px 9px}
+.vb15 .vb-eq .ic{height:40px;margin-bottom:2px}
+.vb15 .vb-eq .ic .d3svg{width:44px;height:44px}
+.vb15 .vb-eq .vb-circ{min-width:62px;height:44px;border-radius:12px;border-color:#C9A227!important;box-shadow:inset 0 0 0 1.5px #FFF3D6,0 4px 10px rgba(120,90,20,.16)}
+.vb15 .vb-eq .op{color:#B48A12!important;padding-bottom:20px}
+.vb15 .vb-eq .cell.totalcell{background:linear-gradient(155deg,#0B6B52,#032E20)!important}
+.vb15 .vb-eq .cell.totalcell .vb-circ{min-width:0;height:auto;padding:2px 4px 0;background:transparent!important;border:0!important;box-shadow:none;font-size:min(38px,10cqw);line-height:1.05}
+.vb15 .vb-eq .cell.totalcell .vb-circ.lg{font-size:min(30px,8cqw)}
+.vb15 .vb-eq .cell.totalcell .vb-circ.xl{font-size:min(24px,6.4cqw)}
+.vb15 .vb-grid2{grid-template-columns:1fr 1fr;gap:9px}
+.vb15 .vb-grid2 .vb-card{display:grid;grid-template-columns:58px minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:12px 10px;border-radius:16px;overflow:hidden}
+.vb15 .vb-grid2 .vb-card .ic{grid-row:1/3;width:58px;height:58px;margin:0;border-radius:16px;background:#FFF8E7;border:1.5px solid rgba(201,162,39,.55);align-items:center}
+.vb15 .vb-grid2 .vb-card .ic .d3svg{width:46px;height:46px}
+.vb15 .vb-grid2 .vb-card .vb-circ{grid-column:2;justify-self:start;min-width:0;height:auto;padding:0;background:transparent!important;border:0!important;box-shadow:none;font-size:min(34px,9cqw);line-height:1.05}
+.vb15 .vb-grid2 .vb-card .vb-circ.lg{font-size:min(27px,7.2cqw)}
+.vb15 .vb-grid2 .vb-card .vb-circ.xl{font-size:min(21px,5.8cqw)}
+.vb15 .vb-grid2 .vb-card .vb-lbl{grid-column:2;margin-top:2px;text-align:left;font-size:11.5px}
+.vb15 .vb-grid2 .vb-card.sold{background:linear-gradient(135deg,#FFFFFF 55%,#DDF0E4)!important}
+.vb15 .vb-grid2 .vb-card.now{background:linear-gradient(155deg,#0B6B52,#032E20)!important;padding-bottom:12px}
+.vb15 .vb-grid2 .vb-card.now .vb-circ{background:transparent!important;color:#fff!important}
+.vb15 .vb-grid2 .vb-card.now .vb-circ.neg{color:#FFB4A8!important}
+.vb15 .vb-grid3{gap:8px}
+.vb15 .vb-grid3 .vb-card{padding:9px 3px 8px;border-radius:15px}
+.vb15 .vb-grid3 .vb-card .ic{height:34px;margin-bottom:3px}
+.vb15 .vb-grid3 .vb-card .ic .d3svg{width:36px;height:36px}
+.vb15 .vb-grid3 .vb-card .vb-circ{min-width:58px;max-width:96%;height:36px;border-radius:11px;font-size:min(21px,5.8cqw)}
+.vb15 .vb-grid3 .vb-card .vb-circ.lg{font-size:min(18px,5cqw)}
+.vb15 .vb-grid3 .vb-card .vb-circ.xl{font-size:min(15px,4.2cqw)}
+.vb15 .vb-grid3 .vb-lbl{margin-top:5px;font-size:10.5px}
+.vb15 .vb-extra{position:relative;overflow:hidden;padding:11px 12px 10px;border-radius:16px;background:linear-gradient(155deg,#0B6B52,#032E20)!important;border-color:#C9A227!important;box-shadow:0 8px 20px rgba(4,61,43,.20)}
+.vb15 .vb-extra:after{content:"";position:absolute;left:-12%;right:-12%;bottom:-34px;height:48px;border-top:1.5px solid rgba(232,201,122,.75);border-radius:50%;pointer-events:none}
+.vb15 .vb-extra>*{position:relative;z-index:1}
+.vb15 .vb-extra-title{font-size:13.5px;color:#fff!important}
+.vb15 .vb-extra .vb-circ{width:min(62%,240px);min-width:72px;height:38px;margin:7px auto 6px;border-radius:999px;background:#FFF3D6!important;border-color:#E8C97A!important;box-shadow:none;font-size:min(24px,6.6cqw)}
+.vb15 .vb-extra .vb-circ.lg{font-size:min(20px,5.6cqw)}
+.vb15 .vb-extra .vb-circ.xl{font-size:min(17px,4.8cqw)}
+.vb15 .vb-extra-sub{font-size:11.5px;color:#FFF3D6!important}
+html[data-theme="dark"] .vb15 .vb-eq,html[data-theme="dark"] .vb15 .vb-grid2 .vb-card.sold,html[data-theme="dark"] .vb15 .vb-grid3 .vb-card{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important}
+html[data-theme="dark"] .vb15 .vb-grid2 .vb-card.now,html[data-theme="dark"] .vb15 .vb-extra{background:linear-gradient(155deg,#0B6B52,#032E20)!important}
+html[data-theme="dark"] .vb15 .vb-grid2 .vb-card.now .vb-lbl{color:#FFF3D6!important}
+@media(max-width:360px){.vb15 .vb-grid2 .vb-card{grid-template-columns:50px minmax(0,1fr);padding:10px 7px}.vb15 .vb-grid2 .vb-card .ic{width:50px;height:50px}.vb15 .vb-grid2 .vb-card .ic .d3svg{width:40px;height:40px}.vb15 .vb-grid3 .vb-card .vb-circ{min-width:50px}}
 /* 31dec-total2: Jawad picked Total Bottles Design 2 icon grid —
    emerald header, total right, Full/Empty/Returned/Sold boxes.
    Hisaab Full Left Now + Empty in Vehicle. Day+Night locked. */
@@ -18331,7 +18376,7 @@ function vehicleBottlesHtml(){
       '<label><span>To</span><input type="date" value="'+esc(vehiclePeriod.to)+'" max="'+todayStr()+
       '" onchange="vehiclePeriod.to=this.value;render()" aria-label="To date" /></label></div>';
   }
-  return '<div class="vb-wrap vb4">' +
+  return '<div class="vb-wrap vb4 vb15">' +
     '<div class="vb-hero"><span class="vb-pill">'+home3dIcon('truck',18)+'VEHICLE</span>' +
     '<div class="vb-title">Vehicle<br><span>Bottles</span></div>' +
     '<span class="vb-truck">'+home3dIcon('truck',220)+'</span></div>' +
@@ -34455,7 +34500,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-damageempty'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-vehicle15'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
