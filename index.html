@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-graphlabels" />
+<meta name="app-version" content="31dec-sellform2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12744,6 +12744,62 @@ html[data-theme="dark"] .sn2 .picker-btn .pb-name{color:#EFF7EE!important}
 html[data-theme="dark"] .sn2 .picker-btn .pb-sub{color:#AEC9B4!important}
 @media(max-width:380px){.sn2-wrap{padding:8px;gap:7px}.sn2-left{padding:10px}.sn2-logo{width:32px;height:32px}.sn2-title{font-size:21px}.sn2-pill{padding:5px 9px;font-size:10px}.sn2-navbtn{font-size:12px}.sn2-add{font-size:13.5px}.sn2 .picker-btn{padding:11px 12px}.sn2 .picker-btn .pb-right{padding:6px 12px}}
 
+/* 31dec-sellform2: Sell form oper Design 2 cream split (Jawad).
+   Balance red, Advance green, Coupons Left yellow. Neeche Step1/2 wese hi. */
+.sheet:has(.sf2-wrap) .sheet-top{display:none!important}
+.sf2-wrap{padding:10px;margin:2px 0 4px;border-radius:22px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #E3C565!important;box-shadow:0 8px 20px rgba(4,61,43,.12)!important}
+.sf2-main{display:grid;grid-template-columns:.92fr 1.08fr;gap:8px;align-items:stretch}
+.sf2-left{display:flex;flex-direction:column;min-width:0;border-radius:18px;padding:12px;background:linear-gradient(155deg,#0A6B4F,#043D2B)!important;color:#fff!important;box-shadow:0 6px 14px rgba(4,61,43,.28)}
+.sf2-top{display:flex;align-items:center;gap:8px;min-width:0}
+.sf2-logo{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #F3D98B;object-fit:cover}
+.sf2-brand{min-width:0;font-size:8.5px;font-weight:800;letter-spacing:.1em;line-height:1.45;color:#F3D98B!important;overflow-wrap:anywhere}
+.sf2-brand small{display:block;font-size:7.5px;letter-spacing:.16em;color:#DDEEE3!important}
+.sf2-pill{display:inline-flex;align-self:flex-start;margin-top:12px;padding:4px 11px;border-radius:99px;background:linear-gradient(150deg,#F0D488,#C8A24A)!important;color:#17352E!important;font-size:9.5px;font-weight:900;letter-spacing:.16em}
+.sf2-name{display:block;margin-top:7px;font-size:21px;font-weight:800;line-height:1.15;color:#fff!important;overflow-wrap:anywhere}
+.sf2-sub{display:block;margin-top:3px;font-size:11.5px;font-weight:600;color:#DDEEE3!important}
+.sf2-nav{display:flex;gap:7px;margin-top:auto;padding-top:14px}
+.sf2-navbtn{flex:1;min-width:0;height:37px;padding:0 4px;border-radius:99px;font-size:12.5px;font-weight:800;white-space:nowrap}
+.sf2-navbtn.back{border:1.5px solid rgba(243,217,139,.75);background:transparent!important;color:#fff!important}
+.sf2-navbtn.close{border:1.5px solid #FFFDF7;background:#FFFDF7!important;color:#06402B!important}
+.sf2-right{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sf2-row{flex:1;display:flex;align-items:center;gap:6px;min-width:0;border-radius:14px;padding:8px;background:#FFFDF7!important;border:1.5px solid #EFE3C2;color:#17352E!important}
+.sf2-row .ic{flex:none;width:28px;height:28px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.sf2-row .ic svg{width:18px;height:18px}
+.sf2-row .ic.loc{background:#FDE3DE!important;color:#D63A2F!important}
+.sf2-row .ic.rate{background:#FBE7B8!important;color:#B96F14!important}
+.sf2-row .ic.btl{background:#DDF2DF!important;color:#0B6B34!important}
+.sf2-row .t{flex:1;min-width:0;font-size:11.5px;font-weight:700;line-height:1.25;color:#17352E!important}
+.sf2-row b{flex:none;font-size:14px;font-weight:900;line-height:1.15;text-align:right;color:#17352E!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sf2-row b.lg{font-size:12px}.sf2-row b.xl{font-size:10.5px}
+.sf2-row b.wrap{white-space:normal;overflow-wrap:anywhere;max-width:46%}
+.sf2-row.bal{background:linear-gradient(160deg,#FDECEA,#FBDCD8)!important;border-color:#F0B8B2!important}
+.sf2-row.bal .ic{background:#D63A2F!important;color:#fff!important}
+.sf2-row.bal .t{color:#B71C1C!important}
+.sf2-row.bal b{color:#B71C1C!important}
+.sf2-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
+.sf2-mini{min-width:0;border-radius:14px;padding:9px 10px;background:#FFFDF7!important;border:1.5px solid #EFE3C2;color:#17352E!important}
+.sf2-mini .hd{display:flex;align-items:center;gap:6px;min-width:0}
+.sf2-mini .ic{flex:none;width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;background:#DDF2DF!important;color:#0B6B34!important}
+.sf2-mini .ic svg{width:16px;height:16px}
+.sf2-mini .k{min-width:0;font-size:8.5px;font-weight:800;letter-spacing:.05em;line-height:1.3;text-transform:uppercase;color:#5B6B62!important;overflow-wrap:anywhere}
+.sf2-mini b{display:block;margin-top:5px;font-size:16px;font-weight:900;line-height:1.15;color:#17352E!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+.sf2-mini b.lg{font-size:13.5px}.sf2-mini b.xl{font-size:12px}
+.sf2-mini.adv{background:linear-gradient(160deg,#E4F6E9,#CDEED6)!important;border-color:#9AD3AC!important}
+.sf2-mini.adv .ic{background:#15965F!important;color:#fff!important}
+.sf2-mini.adv .k{color:#0B6B34!important}
+.sf2-mini.adv b{color:#0B6B34!important}
+.sf2-mini.cpn{background:linear-gradient(155deg,#F6D743,#E3B505)!important;border-color:#B97A06!important;color:#17352E!important}
+.sf2-mini.cpn .ic{background:rgba(23,53,46,.14)!important;color:#17352E!important}
+.sf2-mini.cpn .k{color:#17352E!important}
+.sf2-mini.cpn b{color:#17352E!important}
+html[data-theme="dark"] .sf2-wrap{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
+html[data-theme="dark"] .sf2-row{background:#FFFDF7!important;color:#17352E!important}
+html[data-theme="dark"] .sf2-row.bal{background:linear-gradient(160deg,#FDECEA,#FBDCD8)!important}
+html[data-theme="dark"] .sf2-mini{background:#FFFDF7!important;color:#17352E!important}
+html[data-theme="dark"] .sf2-mini.adv{background:linear-gradient(160deg,#E4F6E9,#CDEED6)!important}
+html[data-theme="dark"] .sf2-mini.cpn{background:linear-gradient(155deg,#F6D743,#E3B505)!important}
+@media(max-width:380px){.sf2-wrap{padding:8px}.sf2-main{gap:7px}.sf2-left{padding:10px}.sf2-logo{width:32px;height:32px}.sf2-name{font-size:19px}.sf2-navbtn{font-size:11.5px;height:35px}.sf2-row{padding:7px 8px;gap:7px}.sf2-row .ic{width:27px;height:27px}.sf2-row .t{font-size:11px}.sf2-row b{font-size:13.5px}.sf2-row b.lg{font-size:12px}.sf2-row b.xl{font-size:10.5px}.sf2-bottom{gap:7px}.sf2-mini{padding:8px}.sf2-mini b{font-size:14.5px}.sf2-mini b.lg{font-size:12.5px}.sf2-mini b.xl{font-size:11px}}
+
 /* 31dec-deliveredbottles: Credit/Coupon Bottles cards */
 .do6-split{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
 .do6-split-card{display:flex;align-items:center;gap:11px;min-width:0;border-radius:16px;padding:11px 13px;color:#17352E!important}
@@ -20841,17 +20897,31 @@ function qcSellHtml(){
   var st=qcSale, c=custById(st.id), dueAmt=dueOf(c), advAmt=advanceOf(c);
   var amt=Math.round(st.qty*st.rate*100)/100;
   var dispHeld=(S.dispensers||[]).filter(function(d){return d.customerId===c.id&&d.status==='out';}).length;
-  return '<div class="sell3glass"><div class="qce-name-card"><div class="qce-avatar">'+esc((c.name||'?').trim().charAt(0).toUpperCase()||'?')+'</div>' +
-    '<div class="qce-name-wrap"><div class="qce-sell-tag">Sell</div><div class="qce-name">'+esc(c.name)+'</div><div class="qce-customer-tag">Customer Account</div></div>' +
-    '<div class="qce-brand" aria-hidden="true">\uD83D\uDCA7<small>NAHR AL FIRDOUS</small></div></div>' +
-    '<div class="qce-cards">' +
-      '<div class="qce-card"><span class="ic">\uD83D\uDCCD</span><span class="k">Location</span><span class="v">'+esc(c.area||'No area')+'</span></div>' +
-      '<div class="qce-card"><span class="ic">\uD83C\uDFF7\uFE0F</span><span class="k">Rate</span><span class="v">'+rateMoney(c.rate)+'</span></div>' +
-      '<div class="qce-card"><span class="ic">\uD83D\uDEB0</span><span class="k">Dispensers</span><span class="v">'+dispHeld+'</span></div>' +
-      '<div class="qce-card"><span class="ic">\uD83C\uDF7E</span><span class="k">Bottles</span><span class="v">'+(c.bottlesHeld||0)+'</span></div>' +
-      '<div class="qce-card wide due"><span class="ic">\uD83D\uDC5B</span><span class="k">Balance</span><span class="v">'+money(dueAmt)+'</span></div>' +
-      '<div class="qce-card wide adv"><span class="ic">\u23F0</span><span class="k">Advance</span><span class="v">'+money(advAmt)+'</span></div>' +
-      '<div class="qce-card wide"><span class="ic">\uD83C\uDF9F\uFE0F</span><span class="k">Coupons Left</span><span class="v">'+(c.couponsRemaining||0)+'</span></div></div>' +
+  /* 31dec-sellform2: oper Design 2 cream split. Balance red,
+     Advance green, Coupons Left yellow (Jawad). Neeche sab wesa hi. */
+  var sf2Bal=money(dueAmt), sf2Adv=money(advAmt), sf2Rate=rateMoney(c.rate);
+  var sf2Cls=function(s){ return s.length>11?' xl':(s.length>9?' lg':''); };
+  return '<div class="sell3glass"><div class="sf2-wrap"><div class="sf2-main">' +
+    '<div class="sf2-left">' +
+      '<div class="sf2-top"><img class="sf2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
+        '<span class="sf2-brand">NAHR AL FIRDOUS<small>DRINKING WATER</small></span></div>' +
+      '<span class="sf2-pill">SELL</span>' +
+      '<span class="sf2-name">'+esc(c.name)+'</span>' +
+      '<span class="sf2-sub">Customer Account</span>' +
+      '<div class="sf2-nav">' +
+        '<button type="button" class="sf2-navbtn back" onclick="sheetBack()" aria-label="Back to previous screen">\u2190 Back</button>' +
+        '<button type="button" class="sf2-navbtn close" onclick="closeAllSheets()" aria-label="Close">\u2715 Close</button></div>' +
+    '</div><div class="sf2-right">' +
+      '<div class="sf2-row"><span class="ic loc">'+icon('pin')+'</span><span class="t">Location</span><b class="wrap">'+esc(c.area||'No area')+'</b></div>' +
+      '<div class="sf2-row"><span class="ic rate">'+icon('tag')+'</span><span class="t">Rate</span><b class="'+sf2Cls(sf2Rate).trim()+'">'+sf2Rate+'</b></div>' +
+      '<div class="sf2-row"><span class="ic btl">'+icon('bottle')+'</span><span class="t">Bottles</span><b>'+(c.bottlesHeld||0)+'</b></div>' +
+      '<div class="sf2-row bal"><span class="ic">'+icon('wallet')+'</span><span class="t">Balance</span><b class="'+sf2Cls(sf2Bal).trim()+'">'+sf2Bal+'</b></div>' +
+    '</div></div>' +
+    '<div class="sf2-bottom">' +
+      '<div class="sf2-mini"><span class="hd"><span class="ic">'+icon('dispenser')+'</span><span class="k">Dispensers</span></span><b>'+dispHeld+'</b></div>' +
+      '<div class="sf2-mini adv"><span class="hd"><span class="ic">'+icon('clock')+'</span><span class="k">Advance</span></span><b class="'+sf2Cls(sf2Adv).trim()+'">'+sf2Adv+'</b></div>' +
+      '<div class="sf2-mini cpn"><span class="hd"><span class="ic">'+icon('coupon')+'</span><span class="k">Coupons Left</span></span><b>'+(c.couponsRemaining||0)+'</b></div>' +
+    '</div></div>' +
     '<div class="qce-label">Step 1 \u00b7 Bottles</div>' +
     '<div class="qce-chips" role="group" aria-label="Quick bottle quantity">' +
       [1,2,3,5,10].map(function(n){
@@ -33073,7 +33143,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-graphlabels'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-sellform2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
