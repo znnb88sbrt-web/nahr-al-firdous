@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-arearemove" />
+<meta name="app-version" content="31dec-menufix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14328,6 +14328,40 @@ html[data-theme="dark"] .exp5{background:linear-gradient(165deg,#FFFDF4,#FFF6DE)
 html[data-theme="dark"] .exp5 .dexp-list{background:#FFFDF8!important;color:#043D2B!important}
 @media(max-width:360px){.exp5{padding:0 8px 10px}.exp5 .dexp-sec.exp5-catsec{margin:0 -8px;padding:12px 11px 42px}.exp5 .dexp-sec.exp5-catsec .t{font-size:19px}.exp5 .dexp-sec.exp5-catsec .small{font-size:10.5px;padding:4px 8px}.exp5 .dexp-cats{gap:6px!important}.exp5 .dexp-cat{padding:10px 4px 8px!important}.exp5 .dexp-cat .nm{font-size:13px!important}.exp5 .dexp-cat .amt{font-size:12.5px!important}.exp5 .actions.exp5-actions .btn{font-size:12.5px;padding:8px 5px}}
 
+
+/* 31dec-menufix: Jawad screenshot - menu grid cards toot gaye,
+   sirf icons reh gaye, naam/cards gayab, Refresh par bhi.
+   Wajah: har menu icon svg par translateZ(0) layer + tile shine
+   ::before/::after + bare shadows; lambi scrolling sheet mein
+   iPhone paint layers drop kar deta hai, sirf svg/badge bachta hai.
+   Fix sirf menu scope: layers flatten, card/tile/label/sub/badge
+   colours Day+Night locked. Design/handlers/values same. */
+.sheet:has(.menu3d){background:#FCF8EE!important;color:#043D2B!important}
+html[data-theme="dark"] .sheet:has(.menu3d){background:#0B241A!important;color:#EFF7EE!important}
+.menu3d,.menu3d-group,.menu3d-grid,.menu3d-item{content-visibility:visible!important;opacity:1!important;visibility:visible!important}
+.menu3d-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important}
+.menu3d-gh{color:#043D2B!important;opacity:1!important}
+html[data-theme="dark"] .menu3d-gh{color:#E8C97A!important}
+.menu3d-item{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-height:116px!important;padding:14px 6px 11px!important;gap:3px!important;box-sizing:border-box!important;background:#FFFDF7!important;border:1px solid rgba(201,162,39,.45)!important;border-radius:16px!important;box-shadow:none!important;color:#043D2B!important;transform:none!important;transition:none!important}
+html[data-theme="dark"] .menu3d-item{background:#14382B!important;border-color:#8A6D2F!important;color:#EFF7EE!important}
+.menu3d-item:active,.menu3d-item:active .menu3d-tile{transform:none!important}
+.menu3d .menu3d-tile{display:flex!important;align-items:center!important;justify-content:center!important;width:52px!important;height:52px!important;flex:none!important;border-radius:50%!important;overflow:hidden!important;box-shadow:none!important;transform:none!important;transition:none!important;opacity:1!important}
+.menu3d .menu3d-tile::before,.menu3d .menu3d-tile::after{display:none!important;content:none!important}
+.menu3d .menu3d-tile.g-emerald{background:#0A5C3F!important}
+.menu3d .menu3d-tile.g-teal{background:#0E7C86!important}
+.menu3d .menu3d-tile.g-gold{background:#D9A93B!important}
+.menu3d .menu3d-tile.g-blue{background:#1E88D6!important}
+.menu3d .menu3d-tile.g-red{background:#E5483F!important}
+.menu3d .menu3d-tile.g-orange{background:#F08A24!important}
+.menu3d .menu3d-tile.g-slate{background:#6E8598!important}
+.menu3d .menu3d-tile svg{display:block!important;width:32px!important;height:32px!important;flex:none!important;position:static!important;z-index:auto!important;-webkit-transform:none!important;transform:none!important;opacity:1!important;visibility:visible!important}
+.menu3d-label{display:block!important;font-size:13px!important;font-weight:800!important;line-height:1.2!important;text-align:center!important;max-width:100%!important;color:#043D2B!important;opacity:1!important;visibility:visible!important}
+html[data-theme="dark"] .menu3d-label{color:#EFF7EE!important}
+.menu3d-sub{display:block!important;font-size:10.5px!important;font-weight:600!important;line-height:1.2!important;text-align:center!important;color:#5F7064!important;opacity:1!important;visibility:visible!important}
+html[data-theme="dark"] .menu3d-sub{color:#A9BFAE!important}
+.menu3d-badge{top:6px!important;right:6px!important;z-index:3!important;background:#C9A227!important;color:#3D2E04!important;box-shadow:none!important;opacity:1!important;visibility:visible!important}
+.menu3d-badge.wide{right:6px!important}
+@media(max-width:360px){.menu3d-grid{gap:8px!important}.menu3d-item{min-height:108px!important;padding:12px 4px 9px!important}.menu3d .menu3d-tile{width:46px!important;height:46px!important}.menu3d-label{font-size:12px!important}}
 </style>
 </head>
 
@@ -34164,7 +34198,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-arearemove'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-menufix'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
