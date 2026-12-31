@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-fitvalues" />
+<meta name="app-version" content="31dec-lower14" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13677,6 +13677,54 @@ header.topbar .refresh-pill{right:12px;bottom:5px;z-index:2;background:linear-gr
 .mdash .db-cashstmt>button.fc1 .cv-circ .v,.mdash .db-cashstmt>button.fc1 .db8-ring .n,.mdash .db-cashstmt>button.fc1 .tc-circ .v{max-width:100%!important;white-space:nowrap!important;letter-spacing:-.04em!important;font-size:min(20px,max(8px,calc(158cqw/var(--fvlen,4))))!important}
 .mdash .db-cashstmt>button.fc1-3 .tc-circ .v{font-size:min(19px,max(8px,calc(158cqw/var(--fvlen,4))))!important}
 
+/* 31dec-lower14: Dashboard lower 6 cards + wide card + round buttons
+   Design 14 style — dark emerald luxury gold frame, andar gold wave
+   design, simple plain nahi. Credit red, Advance/Company orange pehchan
+   rakhi. Layout/handlers/values wahi, values digit barhne par fit. */
+.mdash .db8-grid .db8-tile,html[data-theme="dark"] .mdash .db8-grid .db8-tile{position:relative!important;overflow:hidden!important;container-type:inline-size;
+ background:
+  radial-gradient(120px 80px at 112% -18%,rgba(227,197,101,.42),rgba(227,197,101,0) 62%),
+  radial-gradient(140px 95px at 112% 122%,rgba(201,162,39,.34),rgba(201,162,39,0) 60%),
+  repeating-linear-gradient(115deg,rgba(227,197,101,.05) 0 2px,transparent 2px 22px),
+  linear-gradient(155deg,#0B4A38,#04382E 55%,#021F19)!important;
+ border:1.5px solid #C9A227!important;color:#FFFFFF!important;
+ box-shadow:inset 0 0 0 1px rgba(242,217,140,.28),inset 0 1px 0 rgba(242,217,140,.35),0 8px 18px rgba(2,31,25,.38)!important}
+.mdash .db8-grid .db8-delivered,html[data-theme="dark"] .mdash .db8-grid .db8-delivered{background:radial-gradient(120px 80px at 112% -18%,rgba(227,197,101,.40),rgba(227,197,101,0) 62%),radial-gradient(140px 95px at 112% 122%,rgba(45,180,175,.34),rgba(45,180,175,0) 60%),repeating-linear-gradient(115deg,rgba(227,197,101,.05) 0 2px,transparent 2px 22px),linear-gradient(155deg,#075E63,#043F46 55%,#021F24)!important}
+.mdash .db8-grid .db8-collections,html[data-theme="dark"] .mdash .db8-grid .db8-collections{background:radial-gradient(120px 80px at 112% -18%,rgba(227,197,101,.42),rgba(227,197,101,0) 62%),radial-gradient(140px 95px at 112% 122%,rgba(61,190,122,.32),rgba(61,190,122,0) 60%),repeating-linear-gradient(115deg,rgba(227,197,101,.05) 0 2px,transparent 2px 22px),linear-gradient(155deg,#0B5C38,#04382E 55%,#021F19)!important}
+.mdash .db8-grid .db8-credit,html[data-theme="dark"] .mdash .db8-grid .db8-credit{background:radial-gradient(120px 80px at 112% -18%,rgba(255,190,150,.40),rgba(255,190,150,0) 62%),radial-gradient(140px 95px at 112% 122%,rgba(227,197,101,.30),rgba(227,197,101,0) 60%),repeating-linear-gradient(115deg,rgba(255,210,170,.05) 0 2px,transparent 2px 22px),linear-gradient(155deg,#8E1F18,#5C100C 55%,#2E0705)!important;border-color:#E3A565!important}
+.mdash .db8-grid .db8-advance,html[data-theme="dark"] .mdash .db8-grid .db8-advance{background:radial-gradient(120px 80px at 112% -18%,rgba(255,230,160,.44),rgba(255,230,160,0) 62%),radial-gradient(140px 95px at 112% 122%,rgba(246,183,60,.34),rgba(246,183,60,0) 60%),repeating-linear-gradient(115deg,rgba(255,230,160,.06) 0 2px,transparent 2px 22px),linear-gradient(155deg,#8A5A06,#5C3D04 55%,#2E1E02)!important}
+.mdash .db8-grid .db8-company,html[data-theme="dark"] .mdash .db8-grid .db8-company{background:radial-gradient(120px 80px at 112% -18%,rgba(255,210,150,.42),rgba(255,210,150,0) 62%),radial-gradient(140px 95px at 112% 122%,rgba(246,139,46,.34),rgba(246,139,46,0) 60%),repeating-linear-gradient(115deg,rgba(255,210,150,.06) 0 2px,transparent 2px 22px),linear-gradient(155deg,#8A4408,#5C2C04 55%,#2E1602)!important}
+.mdash .db8-grid .db8-tile:before{content:""!important;display:block!important;position:absolute;right:-30px;bottom:-42px;width:120px;height:78px;border-radius:50%;border-top:2.5px solid rgba(227,197,101,.75);background:radial-gradient(closest-side,transparent 60%,rgba(201,162,39,.22) 78%,transparent 92%);pointer-events:none;z-index:0}
+.mdash .db8-grid .db8-tile:after{content:""!important;display:block!important;position:absolute;right:-18px;top:-38px;left:auto;width:92px;height:64px;border-radius:50%;border-bottom:2px solid rgba(227,197,101,.5);background:radial-gradient(closest-side,transparent 62%,rgba(201,162,39,.16) 80%,transparent 94%);transform:none;pointer-events:none;z-index:0}
+.mdash .db8-grid .db8-head,.mdash .db8-grid .db8-amt,.mdash .db8-grid .db8-sub,.mdash .db8-grid .db8-note{position:relative;z-index:1}
+.mdash .db8-grid .db8-ic{background:linear-gradient(150deg,rgba(227,197,101,.30),rgba(2,32,26,.92))!important;border:1.5px solid #E3C565!important;box-shadow:inset 0 0 0 1px rgba(2,32,26,.65),0 2px 8px rgba(0,0,0,.35)!important}
+.mdash .db8-grid .db8-title,html[data-theme="dark"] .mdash .db8-grid .db8-title{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.mdash .db8-grid .db8-amt,html[data-theme="dark"] .mdash .db8-grid .db8-amt{color:#FFF0C2!important;-webkit-text-fill-color:#FFF0C2!important;text-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap!important;letter-spacing:-.03em!important;max-width:100%!important;font-size:min(15px,max(8px,calc(145cqw/var(--fvlen,8))))!important}
+.mdash .db8-grid .db8-sub,.mdash .db8-grid .db8-note{color:#E6F2EA!important;-webkit-text-fill-color:#E6F2EA!important}
+.mdash .db8-dispenser.wd4,html[data-theme="dark"] .mdash .db8-dispenser.wd4{position:relative!important;overflow:hidden!important;
+ background:
+  radial-gradient(220px 150px at 104% -12%,rgba(255,240,190,.45),rgba(255,240,190,0) 62%),
+  radial-gradient(260px 180px at -6% 118%,rgba(31,138,107,.45),rgba(31,138,107,0) 65%),
+  repeating-linear-gradient(115deg,rgba(227,197,101,.05) 0 2px,transparent 2px 26px),
+  linear-gradient(103deg,#0B4A38 0%,#04382E 50%,#C98A12 50.4%,#8A5A06 100%)!important;
+ border:1.5px solid #C9A227!important;color:#FFFFFF!important;
+ box-shadow:inset 0 0 0 1px rgba(242,217,140,.30),inset 0 1px 0 rgba(242,217,140,.38),0 12px 26px rgba(2,31,25,.42)!important}
+.mdash .db8-dispenser.wd4:before{content:""!important;display:block!important;position:absolute;right:-44px;bottom:-66px;width:230px;height:150px;border-radius:50%;border-top:3px solid rgba(255,240,190,.8);background:radial-gradient(closest-side,transparent 60%,rgba(255,230,160,.24) 78%,transparent 92%);pointer-events:none;z-index:0}
+.mdash .db8-dispenser.wd4:after{content:""!important;display:block!important;position:absolute;left:-30px;top:-58px;width:190px;height:120px;border-radius:50%;border-bottom:2px solid rgba(227,197,101,.55);background:radial-gradient(closest-side,transparent 62%,rgba(201,162,39,.18) 80%,transparent 94%);transform:none;pointer-events:none;z-index:0}
+.mdash .wd4 .half{position:relative;z-index:1;container-type:inline-size}
+.mdash .wd4 .k{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.5)}
+.mdash .wd4 .half+.half .k{color:#FFF8E2!important;-webkit-text-fill-color:#FFF8E2!important}
+.mdash .wd4 .num .v{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;text-shadow:0 2px 5px rgba(0,0,0,.45);white-space:nowrap!important;letter-spacing:-.03em!important;max-width:100%!important;font-size:min(40px,max(14px,calc(150cqw/var(--fvlen,4))))!important}
+.mdash .wd4 .half+.half .num .v{color:#FFF3C4!important;-webkit-text-fill-color:#FFF3C4!important}
+.mdash .db-work-row .ic{border:2px solid #E3C565!important;box-shadow:inset 0 0 0 1px rgba(242,217,140,.35),inset 0 1px 0 rgba(242,217,140,.45),0 8px 18px rgba(2,31,25,.38)!important}
+.mdash .db-work-row .ic.cust,html[data-theme="dark"] .mdash .db-work-row .ic.cust{background:radial-gradient(70px 50px at 82% 8%,rgba(227,197,101,.45),rgba(227,197,101,0) 62%),repeating-linear-gradient(115deg,rgba(227,197,101,.06) 0 2px,transparent 2px 18px),linear-gradient(155deg,#0B5C50,#04382E 60%,#021F19)!important}
+.mdash .db-work-row .ic.truck,html[data-theme="dark"] .mdash .db-work-row .ic.truck{background:radial-gradient(70px 50px at 82% 8%,rgba(227,197,101,.45),rgba(227,197,101,0) 62%),repeating-linear-gradient(115deg,rgba(227,197,101,.06) 0 2px,transparent 2px 18px),linear-gradient(155deg,#0B6B38,#04382E 60%,#021F19)!important}
+.mdash .db-work-row .ic.money,html[data-theme="dark"] .mdash .db-work-row .ic.money{background:radial-gradient(70px 50px at 82% 8%,rgba(255,230,160,.5),rgba(255,230,160,0) 62%),repeating-linear-gradient(115deg,rgba(255,230,160,.07) 0 2px,transparent 2px 18px),linear-gradient(155deg,#9A5208,#5C2C04 60%,#2E1602)!important}
+.mdash .db-work-row .ic:after{background:radial-gradient(closest-side,transparent 58%,rgba(227,197,101,.28) 80%,transparent 94%)!important;transform:none!important;top:auto!important;left:auto!important;right:-18px;bottom:-24px;width:64px;height:44px;border-radius:50%;border-top:2px solid rgba(227,197,101,.75)}
+.mdash .db-work-row .t{text-shadow:none}
+html[data-theme="dark"] .mdash .db-work-row .t{color:#FFF3D6!important;-webkit-text-fill-color:#FFF3D6!important}
+@media(max-width:380px){.mdash .db8-grid .db8-amt{font-size:min(14px,max(8px,calc(145cqw/var(--fvlen,8))))!important}}
+
 </style>
 </head>
 
@@ -14547,6 +14595,12 @@ function moneyShort(x){ return money(x); } /* 21dec9-exact-graph: amount exact, 
 function fcFitVal(x,cls,three){ var t=String(x),len=Math.max(1,t.length);
   var px=three?Math.min(19,102/len):Math.min(20,133/len);
   return '<span class="'+cls+'" style="--fvlen:'+len+';font-size:'+px.toFixed(1)+'px">'+esc(t)+'</span>'; }
+/* 31dec-lower14: lower/wide values digit barhne par khud chhote — pora
+   number ek line mein, CSS cqw asal box width par aur theek karta hai */
+function lowFitVal(x,cls,maxPx,k){ var t=String(x),len=Math.max(1,t.length);
+  var px=Math.min(maxPx,k/len);
+  return '<span class="'+cls+'" style="--fvlen:'+len+';font-size:'+px.toFixed(1)+'px">'+esc(t)+'</span>'; }
+
 /* 21dec10-exact-all: entered rate exact (4 decimal tak), qty exact,
    percent 1 decimal — koi round/truncate/average entry par nahi */
 function rateMoney(x){ var v=Math.round(num(x)*10000)/10000; return 'AED ' + (_fmtRate?_fmtRate.format(v):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})); }
@@ -21969,7 +22023,7 @@ function dashboardHtml(){
         'aria-label="Delivered Orders today, '+todayList.length+' bills, '+tb+' bottles, '+money(tt)+'. Tap to see and edit bills">' +
         '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('truck',30)+'</span>' +
         '<span class="db8-title">Delivered Orders</span><span class="chev">\u203a</span></span>' +
-        '<span class="db8-amt">'+money(tt)+'</span>' +
+        lowFitVal(money(tt),'db8-amt',15,168) +
         '</button>';
     })() +
     (function(){
@@ -21981,7 +22035,7 @@ function dashboardHtml(){
         'aria-label="Collections. Today '+money(cToday)+', this month '+money(cMonth)+', total '+money(cTotal)+'. Tap to see collection history">' +
         '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('cash',30)+'</span>' +
         '<span class="db8-title">Collections</span><span class="chev">\u203a</span></span>' +
-        '<span class="db8-amt">'+money(cToday)+'</span>' +
+        lowFitVal(money(cToday),'db8-amt',15,168) +
         '</button>';
     })() +
     '<button type="button" class="db8-tile db8-more" onclick="showMoreReports()" ' +
@@ -21993,18 +22047,18 @@ function dashboardHtml(){
     '<button type="button" class="db8-tile db8-credit" onclick="go(\'credit\')" aria-label="Credit List, '+money(totalCredit())+' to collect">' +
       '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('card',30)+'</span>' +
       '<span class="db8-title">Credit List</span><span class="chev">\u203a</span></span>' +
-      '<span class="db8-amt">'+money(totalCredit())+'</span>' +
+      lowFitVal(money(totalCredit()),'db8-amt',15,168) +
       '</button>' +
     '<button type="button" class="db8-tile db8-advance" onclick="go(\'advance\')" aria-label="Advance List, '+money(totalAdvance())+' advance held">' +
       '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('cash',30)+'</span>' +
       '<span class="db8-title">Advance List</span><span class="chev">\u203a</span></span>' +
-      '<span class="db8-amt">'+money(totalAdvance())+'</span>' +
+      lowFitVal(money(totalAdvance()),'db8-amt',15,168) +
       '</button>' +
     (!isSalesman()
       ? '<button type="button" class="db8-tile db8-company" onclick="'+(st.supplierPayableNow>0.005?'payCompanyForm()':'go(\'suppliers\')')+'" aria-label="Company Payable, '+money(st.supplierPayableNow)+' remaining to pay company. Tap to Pay Company">' +
         '<span class="db8-head"><span class="db8-ic" aria-hidden="true">'+home3dIcon('building',30)+'</span>' +
         '<span class="db8-title">Company Payable</span><span class="chev">\u203a</span></span>' +
-        '<span class="db8-amt">'+money(st.supplierPayableNow)+'</span>' +
+        lowFitVal(money(st.supplierPayableNow),'db8-amt',15,168) +
         '</button>'
       : '') +
     '</div>' +
@@ -22012,11 +22066,11 @@ function dashboardHtml(){
     '<div class="db8-dispenser db8-wave2 wd4">' +
       '<button type="button" class="half" onclick="go(\'dispensersOut\')" aria-label="Dispenser With Customers '+dispensersOutList().length+'">' +
       '<span class="k">'+icon('dispenser')+'<span>Dispenser With Customers</span></span>' +
-      '<span class="num"><span class="v db-num">'+dispensersOutList().length+'</span></span>' +
+      '<span class="num">'+lowFitVal(dispensersOutList().length,'v db-num',40,240)+'</span>' +
       '</button>' +
       '<button type="button" class="half" onclick="go(\'bottlesOut\')" aria-label="Bottles With Customers '+bottlesOutTotal()+'">' +
       '<span class="k">'+icon('bottle')+'<span>Bottles With Customers</span></span>' +
-      '<span class="num"><span class="v db-num">'+bottlesOutTotal()+'</span></span>' +
+      '<span class="num">'+lowFitVal(bottlesOutTotal(),'v db-num',40,240)+'</span>' +
       '</button></div>' +
     '</div>' +
     /* ---- daily work tiles (Sell Bottles card removed from Dashboard) ---- */
@@ -33459,7 +33513,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-fitvalues'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-lower14'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
