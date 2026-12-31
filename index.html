@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-sellform2" />
+<meta name="app-version" content="31dec-sellswap" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12744,8 +12744,8 @@ html[data-theme="dark"] .sn2 .picker-btn .pb-name{color:#EFF7EE!important}
 html[data-theme="dark"] .sn2 .picker-btn .pb-sub{color:#AEC9B4!important}
 @media(max-width:380px){.sn2-wrap{padding:8px;gap:7px}.sn2-left{padding:10px}.sn2-logo{width:32px;height:32px}.sn2-title{font-size:21px}.sn2-pill{padding:5px 9px;font-size:10px}.sn2-navbtn{font-size:12px}.sn2-add{font-size:13.5px}.sn2 .picker-btn{padding:11px 12px}.sn2 .picker-btn .pb-right{padding:6px 12px}}
 
-/* 31dec-sellform2: Sell form oper Design 2 cream split (Jawad).
-   Balance red, Advance green, Coupons Left yellow. Neeche Step1/2 wese hi. */
+/* 31dec-sellswap: Sell form Design 2, Balance neeche Dispensers ki jaga (red),
+   Dispensers oper Balance ki jaga. Advance green, Coupons Left yellow. */
 .sheet:has(.sf2-wrap) .sheet-top{display:none!important}
 .sf2-wrap{padding:10px;margin:2px 0 4px;border-radius:22px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #E3C565!important;box-shadow:0 8px 20px rgba(4,61,43,.12)!important}
 .sf2-main{display:grid;grid-template-columns:.92fr 1.08fr;gap:8px;align-items:stretch}
@@ -12772,10 +12772,7 @@ html[data-theme="dark"] .sn2 .picker-btn .pb-sub{color:#AEC9B4!important}
 .sf2-row b{flex:none;font-size:14px;font-weight:900;line-height:1.15;text-align:right;color:#17352E!important;white-space:nowrap;font-variant-numeric:tabular-nums}
 .sf2-row b.lg{font-size:12px}.sf2-row b.xl{font-size:10.5px}
 .sf2-row b.wrap{white-space:normal;overflow-wrap:anywhere;max-width:46%}
-.sf2-row.bal{background:linear-gradient(160deg,#FDECEA,#FBDCD8)!important;border-color:#F0B8B2!important}
-.sf2-row.bal .ic{background:#D63A2F!important;color:#fff!important}
-.sf2-row.bal .t{color:#B71C1C!important}
-.sf2-row.bal b{color:#B71C1C!important}
+.sf2-row .ic.dsp{background:#DDF2DF!important;color:#0B6B34!important}
 .sf2-bottom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px}
 .sf2-mini{min-width:0;border-radius:14px;padding:9px 10px;background:#FFFDF7!important;border:1.5px solid #EFE3C2;color:#17352E!important}
 .sf2-mini .hd{display:flex;align-items:center;gap:6px;min-width:0}
@@ -12783,7 +12780,11 @@ html[data-theme="dark"] .sn2 .picker-btn .pb-sub{color:#AEC9B4!important}
 .sf2-mini .ic svg{width:16px;height:16px}
 .sf2-mini .k{min-width:0;font-size:8.5px;font-weight:800;letter-spacing:.05em;line-height:1.3;text-transform:uppercase;color:#5B6B62!important;overflow-wrap:anywhere}
 .sf2-mini b{display:block;margin-top:5px;font-size:16px;font-weight:900;line-height:1.15;color:#17352E!important;white-space:nowrap;font-variant-numeric:tabular-nums}
-.sf2-mini b.lg{font-size:13.5px}.sf2-mini b.xl{font-size:12px}
+.sf2-mini b.lg{font-size:13.5px}.sf2-mini b.xl{font-size:11px}
+.sf2-mini.bal{background:linear-gradient(160deg,#FDECEA,#FBDCD8)!important;border-color:#F0B8B2!important}
+.sf2-mini.bal .ic{background:#D63A2F!important;color:#fff!important}
+.sf2-mini.bal .k{color:#B71C1C!important}
+.sf2-mini.bal b{color:#B71C1C!important}
 .sf2-mini.adv{background:linear-gradient(160deg,#E4F6E9,#CDEED6)!important;border-color:#9AD3AC!important}
 .sf2-mini.adv .ic{background:#15965F!important;color:#fff!important}
 .sf2-mini.adv .k{color:#0B6B34!important}
@@ -12794,7 +12795,7 @@ html[data-theme="dark"] .sn2 .picker-btn .pb-sub{color:#AEC9B4!important}
 .sf2-mini.cpn b{color:#17352E!important}
 html[data-theme="dark"] .sf2-wrap{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
 html[data-theme="dark"] .sf2-row{background:#FFFDF7!important;color:#17352E!important}
-html[data-theme="dark"] .sf2-row.bal{background:linear-gradient(160deg,#FDECEA,#FBDCD8)!important}
+html[data-theme="dark"] .sf2-mini.bal{background:linear-gradient(160deg,#FDECEA,#FBDCD8)!important}
 html[data-theme="dark"] .sf2-mini{background:#FFFDF7!important;color:#17352E!important}
 html[data-theme="dark"] .sf2-mini.adv{background:linear-gradient(160deg,#E4F6E9,#CDEED6)!important}
 html[data-theme="dark"] .sf2-mini.cpn{background:linear-gradient(155deg,#F6D743,#E3B505)!important}
@@ -20897,8 +20898,8 @@ function qcSellHtml(){
   var st=qcSale, c=custById(st.id), dueAmt=dueOf(c), advAmt=advanceOf(c);
   var amt=Math.round(st.qty*st.rate*100)/100;
   var dispHeld=(S.dispensers||[]).filter(function(d){return d.customerId===c.id&&d.status==='out';}).length;
-  /* 31dec-sellform2: oper Design 2 cream split. Balance red,
-     Advance green, Coupons Left yellow (Jawad). Neeche sab wesa hi. */
+  /* 31dec-sellswap: Design 2 cream split. Dispensers oper row mein,
+     Balance neeche red card mein (Jawad). Neeche sab wesa hi. */
   var sf2Bal=money(dueAmt), sf2Adv=money(advAmt), sf2Rate=rateMoney(c.rate);
   var sf2Cls=function(s){ return s.length>11?' xl':(s.length>9?' lg':''); };
   return '<div class="sell3glass"><div class="sf2-wrap"><div class="sf2-main">' +
@@ -20915,10 +20916,10 @@ function qcSellHtml(){
       '<div class="sf2-row"><span class="ic loc">'+icon('pin')+'</span><span class="t">Location</span><b class="wrap">'+esc(c.area||'No area')+'</b></div>' +
       '<div class="sf2-row"><span class="ic rate">'+icon('tag')+'</span><span class="t">Rate</span><b class="'+sf2Cls(sf2Rate).trim()+'">'+sf2Rate+'</b></div>' +
       '<div class="sf2-row"><span class="ic btl">'+icon('bottle')+'</span><span class="t">Bottles</span><b>'+(c.bottlesHeld||0)+'</b></div>' +
-      '<div class="sf2-row bal"><span class="ic">'+icon('wallet')+'</span><span class="t">Balance</span><b class="'+sf2Cls(sf2Bal).trim()+'">'+sf2Bal+'</b></div>' +
+      '<div class="sf2-row"><span class="ic dsp">'+icon('dispenser')+'</span><span class="t">Dispensers</span><b>'+dispHeld+'</b></div>' +
     '</div></div>' +
     '<div class="sf2-bottom">' +
-      '<div class="sf2-mini"><span class="hd"><span class="ic">'+icon('dispenser')+'</span><span class="k">Dispensers</span></span><b>'+dispHeld+'</b></div>' +
+      '<div class="sf2-mini bal"><span class="hd"><span class="ic">'+icon('wallet')+'</span><span class="k">Balance</span></span><b class="'+sf2Cls(sf2Bal).trim()+'">'+sf2Bal+'</b></div>' +
       '<div class="sf2-mini adv"><span class="hd"><span class="ic">'+icon('clock')+'</span><span class="k">Advance</span></span><b class="'+sf2Cls(sf2Adv).trim()+'">'+sf2Adv+'</b></div>' +
       '<div class="sf2-mini cpn"><span class="hd"><span class="ic">'+icon('coupon')+'</span><span class="k">Coupons Left</span></span><b>'+(c.couponsRemaining||0)+'</b></div>' +
     '</div></div>' +
@@ -33143,7 +33144,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-sellform2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-sellswap'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
