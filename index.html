@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-damage" />
+<meta name="app-version" content="31dec-damageempty" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -17976,22 +17976,32 @@ function bottleFlowStats(from,to){
       +oldUnloadedIn(beforeP(S.stockLoads||[]),beforeP(S.stockMoves||[]));
     var adjustBefore=sumBy(beforeP(S.emptyVehicleEntries||[]),
       function(x){return num(x.delta);});
-    prevEmpty=returnedBefore-givenBefore+adjustBefore;
+    /* 31dec-damageempty: period se pehle ki Damage bhi opening
+       Empty se minus, warna agle din bottle wapas aa jayegi. */
+    var damageBefore=sumBy(beforeP(S.damagedBottles||[]).filter(function(x){
+        return x.vehicleMinus; }),
+      function(x){return num(x.qty);});
+    prevEmpty=returnedBefore-givenBefore+adjustBefore-damageBefore;
   }
-  var emptyInVehicle=prevEmpty+emptyReturnedTotal-unloaded+emptyAdjust;
-  /* 31dec-damage: nayi Damage entry (vehicleMinus) Total Bottles
-     se minus. Purani record-only entries minus nahi — woh ginti
-     pehle se Full/Empty me shamil nahi ya Empty entry me set hai,
-     double minus rokna hai. Customer return Damaged/Lost bhi
-     minus nahi, woh vehicle count me aaya hi nahi tha.
-     Damage period ke end tak ka kul hai, taaki agle din bhi
-     bottle Total me wapas na aaye. Edit/Delete par khud reverse. */
+  /* 31dec-damageempty: nayi Damage entry (vehicleMinus) Empty in
+     Vehicle se minus hoti hai, Total se alag minus NAHI —
+     Total = Full + Empty, double minus nahi. Masalan Full 150,
+     Empty 76, Damage 4: Empty 72, Total 222.
+     Purani record-only entries minus nahi — woh ginti pehle se
+     Full/Empty me shamil nahi ya Empty entry me set hai, double
+     minus rokna hai. Customer return Damaged/Lost bhi minus nahi,
+     woh vehicle count me aaya hi nahi tha.
+     Period ki Damage period me minus, pehle ki Damage opening
+     Empty (prevEmpty) me minus — agle din bhi bottle wapas nahi
+     aati. damaged = period ke end tak ka kul (Damage box ke liye).
+     Edit/Delete par hisaab khud reverse ho jata hai. */
   var damagedTotal=sumBy((S.damagedBottles||[]).filter(function(x){
       return x.vehicleMinus&&(!t||(x.date||'')<=t); }),
     function(x){return num(x.qty);});
   var damagedPeriod=sumBy(inP(S.damagedBottles||[]).filter(function(x){
       return x.vehicleMinus; }),
     function(x){return num(x.qty);});
+  var emptyInVehicle=prevEmpty+emptyReturnedTotal-unloaded+emptyAdjust-damagedPeriod;
   return {range:hasRange?{from:f,to:t,label:fmtDate(f),short:fmtDate(f)}:r,
     bills:periodSales.length, loaded:loaded, refillLoaded:loaded, pendingLoaded:pendingLoaded,
     unloaded:unloaded, emptyGiven:emptyGiven, oldUnloaded:oldUnloaded,
@@ -18010,6 +18020,7 @@ function bottleFlowCards(){
   var fullSub='Full Left '+st.prevFull+' + Loading '+(st.loaded+st.movesNet)+' = '+st.totalFull+' \u00b7 Sold '+st.sold;
   var emptySub=st.prevEmpty+' + '+st.emptyReturnedTotal+' \u2212 '+st.unloaded+
     (st.emptyAdjust?' '+(st.emptyAdjust>0?'+':'\u2212')+' '+Math.abs(st.emptyAdjust):'')+
+    (st.damagedPeriod?' \u2212 Damage '+st.damagedPeriod:'')+
     ' = '+st.emptyInVehicle+
     (st.pendingUnloaded>0?' \u00b7 '+st.pendingUnloaded+' pending':'');
   return '<div class="bottle-head"><span class="ic">'+icon('bottle')+'</span>' +
@@ -18025,7 +18036,7 @@ function bottleFlowCards(){
       '<span class="sub">'+esc(r.short)+' \u00b7 '+esc(fullSub)+'</span></button>' +
     '<button type="button" class="bottle-card returned" onclick="go(\'bottlesOut\')" ' +
       'aria-label="Empty bottles in vehicle, '+esc(r.label)+': '+st.emptyInVehicle+
-      ' (previous '+st.prevEmpty+', empty returned '+st.emptyReturnedTotal+', empty given '+st.unloaded+')">' +
+      ' (previous '+st.prevEmpty+', empty returned '+st.emptyReturnedTotal+', empty given '+st.unloaded+', damage minus '+st.damagedPeriod+')">' +
       '<span class="top"><span class="lbl">Empty in Vehicle</span>' +
       '<span class="bic">'+icon('bottleReturn')+'</span></span>' +
       '<span class="num">'+st.emptyInVehicle+' <small>empty</small></span>' +
@@ -18282,7 +18293,7 @@ function vehicleBottlesHtml(){
   var st=bottleFlowStats(r.from,r.to);
   var flow=customerBottleFlow(r.from,r.to);
   var newLoad=st.loaded+st.movesNet;
-  var totalBottles=st.remainingFull+st.emptyInVehicle-st.damaged; /* 31dec-damage */
+  var totalBottles=st.remainingFull+st.emptyInVehicle; /* 31dec-damageempty: Damage Empty se minus, Total se alag minus nahi */
   var lblFull=single?'Full Left':'Opening Full';
   var lblLoad=single?'New Loading':'Total Loading';
   var lblSold=(single&&r.from===todayStr())?'Sold Today':'Sold';
@@ -18302,7 +18313,7 @@ function vehicleBottlesHtml(){
       (pill?'<span class="pill '+(pcls||'')+'">'+pill+'</span>':'')+'</span>'; }
   function dmgBox(v){ var n=String(v).length;
     return '<button type="button" class="tb2-box tap dmg" onclick="go(\'damaged\')" ' +
-      'aria-label="Damage '+v+' bottles. Total Bottles se minus. Tap to open Damaged Bottles">' +
+      'aria-label="Damage '+v+' bottles. Empty in Vehicle se minus. Tap to open Damaged Bottles">' +
       '<span class="ic">'+home3dIcon('damage',36)+'</span>' +
       '<span class="v red'+(n>=5?' xl':n===4?' lg':'')+'">'+v+'</span>' +
       '<span class="k">Damage</span><span class="pill red">Minus</span></button>'; }
@@ -18326,7 +18337,7 @@ function vehicleBottlesHtml(){
     '<span class="vb-truck">'+home3dIcon('truck',220)+'</span></div>' +
     '<div class="vb-chips">'+chips+'</div>' + picker +
     '<div class="vb-reshead"><span class="t">Results</span><span class="d">'+esc(r.label)+'</span></div>' +
-    '<div class="vb-totalbottles tb2" aria-label="Total Bottles in Vehicle '+totalBottles+'. Full '+st.remainingFull+', Empty '+st.emptyInVehicle+', Damage minus '+st.damaged+', Empty Returned '+st.emptyReturnedTotal+', '+lblSold+' '+st.sold+'">' +
+    '<div class="vb-totalbottles tb2" aria-label="Total Bottles in Vehicle '+totalBottles+'. Full '+st.remainingFull+', Empty '+st.emptyInVehicle+', Damage '+st.damaged+' Empty se minus, Empty Returned '+st.emptyReturnedTotal+', '+lblSold+' '+st.sold+'">' +
       '<div class="tb2-head"><span class="tb-ic">'+home3dIcon('truck',40)+'</span>' +
       '<span class="tb-main"><span class="tb-title">Total Bottles in Vehicle</span>' +
       '<span class="tb-sub">Vehicle Bottles</span></span>' +
@@ -18336,7 +18347,7 @@ function vehicleBottlesHtml(){
         dmgBox(st.damaged)+
         tbBox('bottle',st.emptyReturnedTotal,'Empty Returned')+
         tbBox('cash',st.sold,lblSold)+'</div>' +
-      '<div class="tb2-foot"><span class="dot">\u25cf</span> Full '+st.remainingFull+' + Empty '+st.emptyInVehicle+' \u2212 Damage '+st.damaged+' = Total '+totalBottles+' \u00b7 '+lblSold+' '+st.sold+' \u00b7 Empty Returned '+st.emptyReturnedTotal+'</div></div>' +
+      '<div class="tb2-foot"><span class="dot">\u25cf</span> Full '+st.remainingFull+' + Empty '+st.emptyInVehicle+' = Total '+totalBottles+' \u00b7 Damage '+st.damaged+' Empty se minus \u00b7 '+lblSold+' '+st.sold+' \u00b7 Empty Returned '+st.emptyReturnedTotal+'</div></div>' +
     '<div class="vb-eq">'+cell('gal5',st.prevFull,lblFull)+'<span class="op">+</span>'+
       cell('truck',newLoad,lblLoad)+'<span class="op">=</span>'+
       cell('',st.totalFull,'Total Full','total','gold','totalcell')+'</div>' +
@@ -18403,14 +18414,14 @@ function vehicleBottlesPdf(mode){
   deliverPdf({title:'Vehicle Bottles',subtitle:r.label,
     meta:[['Period',r.label],[lblFull,String(st.prevFull)],[lblLoad,String(newLoad)],
           ['Total Full',String(st.totalFull)],[lblSold,String(st.sold)],
-          ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Damage',String(st.damaged)],['Total Bottles',String(st.remainingFull+st.emptyInVehicle-st.damaged)],['Empty Returned',String(st.emptyReturnedTotal)],['Extra Empty Returned',String(flow.extraTotal)],['Empty Not Returned',String(flow.notReturnedTotal)]],
+          ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Damage',String(st.damaged)],['Total Bottles',String(st.remainingFull+st.emptyInVehicle)],['Empty Returned',String(st.emptyReturnedTotal)],['Extra Empty Returned',String(flow.extraTotal)],['Empty Not Returned',String(flow.notReturnedTotal)]],
     head:['Date','Loading','Bottles'],widths:[1.4,2,1],
     align:['left','left','right'],
     rows:pdfRowsOrEmpty(rows.map(function(x){
       return [fmtDate(x.date),x.label,(x.qty>0?'+':'')+x.qty]; }),3,'No Loading'),
     totals:[[lblFull,String(st.prevFull)],[lblLoad,String(newLoad)],
             ['Total Full',String(st.totalFull)],[lblSold,String(st.sold)],
-            ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Damage',String(st.damaged)],['Total Bottles',String(st.remainingFull+st.emptyInVehicle-st.damaged)],['Empty Returned',String(st.emptyReturnedTotal)],['Extra Empty Returned',String(flow.extraTotal)],['Empty Not Returned',String(flow.notReturnedTotal)]]},
+            ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Damage',String(st.damaged)],['Total Bottles',String(st.remainingFull+st.emptyInVehicle)],['Empty Returned',String(st.emptyReturnedTotal)],['Extra Empty Returned',String(flow.extraTotal)],['Empty Not Returned',String(flow.notReturnedTotal)]]},
     'NahrAlFirdous-VehicleBottles-'+r.from+(single?'':'-'+r.to)+'.pdf',mode);
 }
 /* One day's vehicle load note - for the Route / Delivery screen */
@@ -22865,7 +22876,7 @@ function dashboardHtml(){
         '<button type="button" class="db-tank-btn empty" onclick="go(\'bottlesOut\')" aria-label="Empty in Vehicle '+f.emptyInVehicle+'">' +
         '<span class="k">'+icon('bottleEmpty')+'Empty in Vehicle</span>' +
         '<span class="db-tank-num">'+f.emptyInVehicle+' <small>empty</small></span>' +
-        '<span class="s">Previous '+f.prevEmpty+' + Returned '+f.emptyReturnedTotal+' − Given '+f.unloaded+'</span></button>' +
+        '<span class="s">Previous '+f.prevEmpty+' + Returned '+f.emptyReturnedTotal+' − Given '+f.unloaded+(f.damagedPeriod?' − Damage '+f.damagedPeriod:'')+'</span></button>' +
       '</div>' +
       '<button type="button" class="db-tank-foot" onclick="go(\'dispensersOut\')">' +
         '<span class="ic disp2">'+home3dIcon('dispenser',29)+'</span>' +
@@ -25408,7 +25419,7 @@ function damagedForm(id){
     return '<option'+(x&&x.reason===v?' selected':'')+'>'+esc(v)+'</option>';
   }).join('');
   openSheet('<h2>'+(x?'Edit Damaged Bottle':'Add Damaged Bottle')+'</h2>' +
-    ((!x||x.vehicleMinus)?'<div class="sub">Save karne par ye bottles Vehicle Total Bottles se minus ho jayengi.</div>':'') +
+    ((!x||x.vehicleMinus)?'<div class="sub">Save karne par ye bottles Empty in Vehicle se minus ho jayengi, Total Bottles bhi utna kam ho jayega.</div>':'') +
     '<form id="damaged-form">' +
     field('Customer (optional)','<select name="customerId">'+customerOptions(x?x.customerId:'')+'</select>') +
     '<div class="field-row">' +
@@ -30442,7 +30453,7 @@ function stockHtml(){
     '<div class="card" style="padding:10px 12px"><div class="bold">Vehicle Load \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px"><b>'+bottleFlowStats().loaded+'</b> \u2212 <b>'+bottleFlowStats().sold+'</b> = ' +
     '<b style="color:'+(bottleFlowStats().remainingFull<0?'var(--red)':'var(--green)')+'">'+bottleFlowStats().remainingFull+' full</b>' +
-    ' \u00b7 '+bottleFlowStats().prevEmpty+' + '+bottleFlowStats().emptyReturnedTotal+' \u2212 '+bottleFlowStats().unloaded+' = <b>'+bottleFlowStats().emptyInVehicle+' empty</b>' +
+    ' \u00b7 '+bottleFlowStats().prevEmpty+' + '+bottleFlowStats().emptyReturnedTotal+' \u2212 '+bottleFlowStats().unloaded+(bottleFlowStats().emptyAdjust?' '+(bottleFlowStats().emptyAdjust>0?'+':'\u2212')+' '+Math.abs(bottleFlowStats().emptyAdjust):'')+(bottleFlowStats().damagedPeriod?' \u2212 Damage '+bottleFlowStats().damagedPeriod:'')+' = <b>'+bottleFlowStats().emptyInVehicle+' empty</b>' +
     '</div></div>' +
     '<div class="card" style="padding:10px 12px"><div class="bold">Stock Activity \u00b7 '+esc(r.label)+'</div>' +
     '<div class="small muted" style="margin-top:3px">Documents '+loads.length+' \u00b7 Movements '+moves.length+
@@ -32959,7 +32970,7 @@ function stockPdf(mode){
     rows:moves.length?moves.map(function(m){return [fmtDate(m.date),m.type,m.vehicle||'-',m.full,m.empty,m.damaged];})
                       :[['-','No stock movements in this period','','','','']],
     totals:[['Full Left + Loading - Sold = Full Left Now ('+r.short+')',bottleFlowStats().prevFull+' + '+bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
-            ['Empty in Vehicle (Previous + Returned - Given + Entry) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
+            ['Empty in Vehicle (Previous + Returned - Given + Entry - Damage) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Full Stock',String(S.stock.full)],['Empty Stock',String(S.stock.empty)],['Damaged Stock',String(S.stock.damaged)]]},
     'NahrAlFirdous-StockReport-'+todayStr()+'.pdf',mode);
 }
@@ -33005,7 +33016,7 @@ function dashboardPdf(mode){
     head:['Date / Month','Bills','Bottles','Sales'],widths:[2,1,1,1.4],align:['left','right','right','right'],
     rows:rows,
     totals:cashStatementRows(dailyClosingStats()).concat([            ['Full Left + Loading - Sold = Full Left Now ('+r.short+')',bottleFlowStats().prevFull+' + '+bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
-            ['Empty in Vehicle (Previous + Returned - Given + Entry) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
+            ['Empty in Vehicle (Previous + Returned - Given + Entry - Damage) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Credit Given ('+r.short+')',money(creditGivenStats().total)+' ('+creditGivenStats().bills+' bills, '+creditGivenStats().customers+' customers)'],
             ['Coupons Used ('+r.short+')',String(couponUsedStats().period.count)+' ('+money(couponUsedStats().period.value)+')'],
             ['Coupons Used Today',String(couponUsedStats().today.count)],
@@ -33026,7 +33037,7 @@ function homePdf(mode){
           ['Sale ('+r.short+')',money(sumBy(dfFilter(visibleSales()),function(x){return x.total;}))],
           ['Bills ('+r.short+')',dfFilter(visibleSales()).length],
           ['Full Left + Loading - Sold = Full Left Now ('+r.short+')',bottleFlowStats().prevFull+' + '+bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
-          ['Empty in vehicle (previous + returned - given) ('+r.short+')',bottleFlowStats().emptyInVehicle],
+          ['Empty in vehicle (previous + returned - given + entry - damage) ('+r.short+')',bottleFlowStats().emptyInVehicle],
           ['Cash received ('+r.short+')',money(sumBy(dfFilter(S.cashMoves).filter(function(m){return m.dir==='in';}),function(m){return m.amount;}))],
           ['Collections ('+r.short+')',money(sumBy(dfFilter(S.collections),function(c){return c.amount;}))],
           ['Credit given ('+r.short+')',money(creditGivenStats().total)+' ('+creditGivenStats().bills+' bills, '+creditGivenStats().customers+' customers)'],
@@ -34444,7 +34455,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-damage'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-damageempty'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
