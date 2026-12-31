@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-removelines" />
+<meta name="app-version" content="1jan-removesubs2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -22815,15 +22815,15 @@ function dashboardPremiumHtml(r,st){
       '<button type="button" class="dc9-btn" onclick="customerForm()" ' +
         'aria-label="Add customer">' +
         '<span class="ic teal" aria-hidden="true">'+home3dIcon('person',23)+'<span class="clay-plus">+</span></span>' +
-        '<span class="t">Add Customer</span><span class="sub">New Customer</span></button>' +
+        '<span class="t">Add Customer</span></button>' +
       '<button type="button" class="dc9-btn" onclick="go(\'customersList\')" ' +
         'aria-label="All customers: '+allCustCount+'">' +
         '<span class="ic green" aria-hidden="true">'+home3dIcon('people',23)+'</span>' +
-        '<span class="t">All Customers</span><span class="sub">'+fmtCount(allCustCount)+' · Total</span></button>' +
+        '<span class="t">All Customers</span></button>' +
       '<button type="button" class="dc9-btn" onclick="go(\'coupons\')" ' +
         'aria-label="Coupons">' +
         '<span class="ic clay-coupon" aria-hidden="true">'+home3dIcon('coupon',23)+'</span>' +
-        '<span class="t">Coupon</span><span class="sub">Coupons</span></button>' +
+        '<span class="t">Coupon</span></button>' +
       '</div></div></div>' +
     '<div class="mdash-sell qs3"><!-- 31dec-quick3 --><div class="mdash-sell-head">' +
       '<span class="ring"><img class="sell-logo" alt="" /></span>' +
@@ -24398,7 +24398,7 @@ function homeHtml(){
     '</div>' +
     homeSearchHtml() + dateFilterBar() +
     '<div class="h3-mid-wave ov"><div class="h3-mid-head"><span class="t">'+esc(r.short)+' Overview</span>' +
-      '<span class="s">Vehicle \u00b7 Empty \u00b7 Credit \u00b7 Coupons</span></div><div class="h3-kpis">' +
+      '</div><div class="h3-kpis">' +
       kpi('truck','Vehicle',flow.remainingFull+' full',flow.remainingFull<0?'red':'teal',
         "go('vehicleBottles')") +
       kpi('jug','Empty Back',String(flow.emptyInVehicle),'orange',"go('bottlesOut')") +
@@ -24406,7 +24406,7 @@ function homeHtml(){
       kpi('coupon','Coupons',coup.period.count+' used','gold','showCouponsUsedToday()') +
     '</div></div>' +
     '<div class="h3-mid-wave rep"><div class="h3-mid-head"><span class="t">Reports</span>' +
-      '<span class="s">Daily \u00b7 Vehicle \u00b7 Credit \u00b7 Coupons \u00b7 Company</span></div><div class="h3-rows">' +
+      '</div><div class="h3-rows">' +
       row('moon','Daily Closing','Cash in Hand · PDF + WhatsApp',
         money(st.statementCashInHand),'','', 'showDailyClosing()') +
       row('truck','Vehicle Load','Refill '+flow.loaded+' − Sold '+flow.sold,
@@ -34500,7 +34500,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-removelines'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-removesubs2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
