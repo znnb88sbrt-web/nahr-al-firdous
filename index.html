@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-cash11" />
+<meta name="app-version" content="1jan-month2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -9899,6 +9899,33 @@ html[data-theme="dark"] .rd2 .rd2-kpi .s{color:#B9CDB9}
 .h3-mend-wave .h3-tile b{margin-top:7px;font-size:12.5px;color:#043D2B}
 html[data-theme="dark"] .h3-mend-wave .h3-tile b{color:#F5EEDC}
 @media(max-width:360px){.h3-mend-wave .h3-tile .circ{width:64px;height:64px}.h3-mend-wave .mend-card .t{font-size:17px}}
+/* 1jan-month2: Month-End + Also Today Design 2 — left emerald panel, right cream inset */
+.h3-mend-wave.month2{margin:12px 0 14px;padding:10px;background:linear-gradient(160deg,#FFFDF7,#FBF3DF);color:#17352E;overflow:hidden;box-shadow:0 8px 20px rgba(4,61,43,.14)}
+.h3-mend-wave.month2:before,.h3-mend-wave.month2:after{display:none}
+.month2-grid{display:grid;grid-template-columns:1.12fr .88fr;gap:10px;align-items:stretch}
+.month2-left{container-type:inline-size;min-width:0;border-radius:18px;padding:12px;background:radial-gradient(150px 150px at 108% 18%,rgba(95,195,242,.28),rgba(95,195,242,0) 66%),linear-gradient(155deg,#0A6B4F,#043D2B 82%);color:#fff}
+.h3-mend-wave.month2 .mend-card .kick{font-size:9px;letter-spacing:.16em;margin-bottom:7px}
+.h3-mend-wave.month2 .mend-card .top{display:block}
+.h3-mend-wave.month2 .mend-card .t{display:block;font-size:17px;line-height:1.18;white-space:normal;color:#fff}
+.h3-mend-wave.month2 .mend-card .auto{display:none}
+.h3-mend-wave.month2 .mend-card .sub{display:inline-block;margin-top:9px;padding:4px 9px;border:1.2px solid rgba(243,217,139,.75);border-radius:99px;font-size:9.5px;font-weight:900;letter-spacing:.07em;color:#FFF3D6;background:rgba(255,255,255,.08)}
+.h3-mend-wave.month2 .mend-card .nums{gap:5px;margin-top:12px}
+.h3-mend-wave.month2 .mend-card .nums span{padding:7px 3px;border-radius:10px;background:rgba(255,255,255,.12);border-color:rgba(243,217,139,.45)}
+.h3-mend-wave.month2 .mend-card .nums small{font-size:6.5px;letter-spacing:.03em;line-height:1.2;white-space:normal;min-height:16px;color:#F3D98B}
+.h3-mend-wave.month2 .mend-card .nums b{font-size:min(14px,6cqw);letter-spacing:-.03em;color:#fff}
+.h3-mend-wave.month2 .h3-send.corner{justify-content:flex-start;margin:12px 0 0}
+.h3-mend-wave.month2 .h3-send.corner .btn{min-width:0;min-height:36px;padding:6px 14px;border-radius:99px;background:rgba(255,255,255,.06);border:1.2px solid rgba(243,217,139,.8);color:#FFF3D6;box-shadow:none}
+.month2-right{min-width:0;border-radius:18px;padding:12px 10px;background:#FFFDF7;border:1.5px solid #E8C97A;color:#17352E}
+.month2-head{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.h3-mend-wave.month2 .h3-h.also{margin:0;font-size:16px;color:#043D2B}
+.month2-auto{flex:none;background:#0A5C46;color:#fff;border-radius:99px;padding:4px 8px;font-size:9px;font-weight:900;letter-spacing:.05em}
+.h3-mend-wave.month2 .h3-tiles.also{grid-template-columns:1fr 1fr;gap:14px 6px;margin:16px 0 0;padding:0}
+.h3-mend-wave.month2 .h3-tile .circ{width:54px;height:54px}
+.h3-mend-wave.month2 .h3-tile .h3-ic svg{width:26px;height:26px}
+.h3-mend-wave.month2 .h3-tile b,html[data-theme="dark"] .h3-mend-wave.month2 .h3-tile b{margin-top:5px;font-size:11px;color:#043D2B}
+html[data-theme="dark"] .h3-mend-wave.month2{background:linear-gradient(160deg,#FFFDF7,#FBF3DF);color:#17352E}
+html[data-theme="dark"] .month2-right{background:#FFFDF7;color:#17352E}
+@media(max-width:380px){.h3-mend-wave.month2{padding:8px}.month2-grid{grid-template-columns:1.15fr .85fr;gap:8px}.month2-left{padding:10px}.month2-right{padding:10px 7px}.h3-mend-wave.month2 .mend-card .t{font-size:16px}.h3-mend-wave.month2 .h3-tile .circ{width:48px;height:48px}.h3-mend-wave.month2 .h3-h.also{font-size:14.5px}}
 /* 21dec24-reports-mend: Reports Month-End bhi Home jaisa wave card, handler/numbers same */
 .h3-mend-wave.rep-mend{margin:0 0 12px;padding-bottom:40px;overflow:hidden}
 .h3-mend-wave.rep-mend:before{height:46px}
@@ -24458,16 +24485,16 @@ function homeHtml(){
       row('cash','Company Payable','Supplier pending',
         moneyShort(st.supplierPayableNow),'','orange',"go('suppliers')") +
     '</div></div>' +
-    '<div class="h3-mend-wave">' + monthEndCardHtml(true) +
+    '<div class="h3-mend-wave month2"><div class="month2-grid"><div class="month2-left">' + monthEndCardHtml(true) +
     '<div class="h3-send corner">' + /* 21dec20-home-bottom: WhatsApp button removed, Daily PDF chota box corner */
       '<button type="button" class="btn magenta pdf" onclick="dailyClosingPdf(\'download\')">'+icon('pdf')+'Daily PDF</button>' +
-    '</div>' +
-    '<div class="h3-h also">Also Today</div><div class="h3-tiles also">' +
+    '</div></div><div class="month2-right">' +
+    '<div class="month2-head"><div class="h3-h also">Also Today</div><span class="month2-auto">AUTO ✓</span></div><div class="h3-tiles also">' +
       tile('coupon','Coupons',"go('coupons')",'gold') +
       tile('people','Customers',"go('customers')",'orange') +
       tile('list','Cust. List',"go('customersList')",'blue') +
       tile('more','More','showMenu()','teal') +
-    '</div></div>' +
+    '</div></div></div></div>' +
     '<details class="more-fields"><summary>More</summary>' +
     '<div class="grid3" style="margin-bottom:14px">' +
       '<div class="stat"><span class="label">Sale · '+esc(r.short)+'</span><span class="value magenta" style="display:block;font-size:16px">'+moneyShort(saleTotal)+'</span></div>' +
@@ -34539,7 +34566,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-cash11'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-month2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
