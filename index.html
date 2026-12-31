@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-dash14" />
+<meta name="app-version" content="31dec-fitvalues" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13669,6 +13669,14 @@ header.topbar .refresh-pill{right:12px;bottom:5px;z-index:2;background:linear-gr
 .mdash .dc9-btn .t{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
 .mdash .dc9-btn .sub{color:#FFE9A8!important;-webkit-text-fill-color:#FFE9A8!important}
 
+/* 31dec-fitvalues: 5 cards stat values digit barhne par khud chhote —
+   pora number hamesha ek line mein box ke andar, cut/overlap nahi.
+   --fvlen = value ke characters; cqw = box ki asal width (har screen
+   par fit), purane browser ke liye inline font-size fallback hai. */
+.mdash .db-cashstmt>button.fc1 .cv-circ,.mdash .db-cashstmt>button.fc1 .db8-ring,.mdash .db-cashstmt>button.fc1 .tc-circ{container-type:inline-size;padding-left:2px!important;padding-right:2px!important}
+.mdash .db-cashstmt>button.fc1 .cv-circ .v,.mdash .db-cashstmt>button.fc1 .db8-ring .n,.mdash .db-cashstmt>button.fc1 .tc-circ .v{max-width:100%!important;white-space:nowrap!important;letter-spacing:-.04em!important;font-size:min(20px,max(8px,calc(158cqw/var(--fvlen,4))))!important}
+.mdash .db-cashstmt>button.fc1-3 .tc-circ .v{font-size:min(19px,max(8px,calc(158cqw/var(--fvlen,4))))!important}
+
 </style>
 </head>
 
@@ -14534,6 +14542,11 @@ try{ _fmtMoney=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFra
   _fmtQty=new Intl.NumberFormat('en-US',{maximumFractionDigits:4}); }catch(e){}
 function money(x){ return 'AED ' + (_fmtMoney?_fmtMoney.format(num(x)):num(x).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})); }
 function moneyShort(x){ return money(x); } /* 21dec9-exact-graph: amount exact, no round */
+/* 31dec-fitvalues: 5 cards value span — lambai par font chhota (fallback
+   px 390px screen hisaab, CSS cqw asal box width par aur theek karta hai) */
+function fcFitVal(x,cls,three){ var t=String(x),len=Math.max(1,t.length);
+  var px=three?Math.min(19,102/len):Math.min(20,133/len);
+  return '<span class="'+cls+'" style="--fvlen:'+len+';font-size:'+px.toFixed(1)+'px">'+esc(t)+'</span>'; }
 /* 21dec10-exact-all: entered rate exact (4 decimal tak), qty exact,
    percent 1 decimal — koi round/truncate/average entry par nahi */
 function rateMoney(x){ var v=Math.round(num(x)*10000)/10000; return 'AED ' + (_fmtRate?_fmtRate.format(v):v.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:4})); }
@@ -21908,15 +21921,15 @@ function dashboardHtml(){
       '<span class="fc1-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('wallet',36)+'</span>' +
       '<span class="cs-body"><span class="qa-t">Cash Statement</span></span></span>' +
       '<span class="cs-vals cv-circles">' +
-      '<span class="cv-circ cv-teal"><span class="v">'+money(st.statementTotalSaleValue).replace('AED ','')+'</span><span class="k">Total Sale</span></span>' +
-      '<span class="cv-circ cv-gold"><span class="v cash">'+money(st.statementCashInHand).replace('AED ','')+'</span><span class="k">Cash in Hand</span></span></span></button>' +
+      '<span class="cv-circ cv-teal">'+fcFitVal(money(st.statementTotalSaleValue).replace('AED ',''),'v')+'<span class="k">Total Sale</span></span>' +
+      '<span class="cv-circ cv-gold">'+fcFitVal(money(st.statementCashInHand).replace('AED ',''),'v cash')+'<span class="k">Cash in Hand</span></span></span></button>' +
     '<button type="button" class="qa-btn db-vehicle-thin cv-wave cards8 fc1" onclick="go(\'vehicleBottles\')" ' +
       'aria-label="Vehicle Bottles. Full Left '+f.prevFull+', New Loading '+(f.loaded+f.movesNet)+', Total Full '+f.totalFull+', Sold Today '+f.sold+', Full Left Now '+f.remainingFull+', Empty in Vehicle '+f.emptyInVehicle+'">' +
       '<span class="fc1-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',36)+'</span>' +
       '<span class="cs-body"><span class="qa-t">Vehicle Bottles</span></span></span>' +
       '<span class="db8-rings">' +
-      '<span class="db8-ring ring-full"><span class="n">'+Math.max(0,f.remainingFull)+'</span><span class="k">FULL</span></span>' +
-      '<span class="db8-ring ring-empty"><span class="n">'+Math.max(0,f.emptyInVehicle)+'</span><span class="k">EMPTY</span></span>' +
+      '<span class="db8-ring ring-full">'+fcFitVal(Math.max(0,f.remainingFull),'n')+'<span class="k">FULL</span></span>' +
+      '<span class="db8-ring ring-empty">'+fcFitVal(Math.max(0,f.emptyInVehicle),'n')+'<span class="k">EMPTY</span></span>' +
       '</span></button>' +
     /* 21dec53-todaycredit: Today Credit card Vehicle ke neeche,
        aaj ke credit bills (balanceDue) real data, tap = bills sheet */
@@ -21932,21 +21945,21 @@ function dashboardHtml(){
         '<span><span class="tc-title">Today Credit</span>' +
         '</span></span>' +
         '<span class="tc-circles">' +
-        '<span class="tc-circ red"><span class="v">'+money(tcTotal).replace('AED ','')+'</span><span class="k">Today Credit</span><span class="u">AED</span></span>' +
-        '<span class="tc-circ gold"><span class="v">'+tcCustomers+'</span><span class="k">Customers</span><span class="u">today</span></span>' +
-        '<span class="tc-circ teal"><span class="v">'+tcBottles+'</span><span class="k">Bottles</span><span class="u">credit</span></span>' +
+        '<span class="tc-circ red">'+fcFitVal(money(tcTotal).replace('AED ',''),'v',1)+'<span class="k">Today Credit</span><span class="u">AED</span></span>' +
+        '<span class="tc-circ gold">'+fcFitVal(tcCustomers,'v',1)+'<span class="k">Customers</span><span class="u">today</span></span>' +
+        '<span class="tc-circ teal">'+fcFitVal(tcBottles,'v',1)+'<span class="k">Bottles</span><span class="u">credit</span></span>' +
         '</span></button>';
     })() +
     (function(){var el=emptyNotReturnedList(todayStr());var et=sumBy(el,function(x){return num(x.qty)-num(x.emptyReturned);});
       return '<button type="button" class="db-todaycredit cards8 fc1" onclick="showEmptyNotReturned(true)" aria-label="Today Empty Not Returned '+et+' bottles, '+el.length+' customers. Tap to see list">'+
       '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',40)+'</span><span><span class="tc-title">Empty Not Returned</span></span></span>'+
-      '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+et+'</span><span class="k">Not Returned</span><span class="u">empty</span></span>'+
-      '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span></span></button>';})() +
+      '<span class="tc-circles"><span class="tc-circ red">'+fcFitVal(et,'v')+'<span class="k">Not Returned</span><span class="u">empty</span></span>'+
+      '<span class="tc-circ gold">'+fcFitVal(el.length,'v')+'<span class="k">Customers</span><span class="u">today</span></span></span></button>';})() +
     (function(){var daDate=r.to;var da=deliveryAlertRows(daDate);var never=da.filter(function(r){return r.days===null;}).length;var daArea=deliveryAlertArea(daDate);
       return '<button type="button" class="db-todaycredit db-deliveryalert cards8 fc1" onclick="delAlert.q=\'\';delAlert.date=\'\';sheetPeriods.delAlert.preset=\'today\';sheetPeriods.delAlert.date=\''+daDate+'\';go(\'deliveryAlert\')" aria-label="Delivery Alert '+esc(deliveryAlertDayLabel(daDate))+', '+da.length+' customers, no delivery from 5 days. Tap to see list">'+
       '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('truck',40)+'</span><span><span class="tc-title">'+(daArea?esc(weekdayFull(daDate))+' \u00b7 '+esc(daArea)+'<br>No Delivery From 5 Days':esc(weekdayFull(daDate))+'<br>No Alert')+'</span></span></span>'+
-      '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+da.length+'</span><span class="k">Alert</span><span class="u">customers</span></span>'+
-      '<span class="tc-circ gold"><span class="v">'+never+'</span><span class="k">Never</span><span class="u">delivery</span></span></span></button>';})() + /* 28dec-delivery-alert */
+      '<span class="tc-circles"><span class="tc-circ red">'+fcFitVal(da.length,'v')+'<span class="k">Alert</span><span class="u">customers</span></span>'+
+      '<span class="tc-circ gold">'+fcFitVal(never,'v')+'<span class="k">Never</span><span class="u">delivery</span></span></span></button>';})() + /* 28dec-delivery-alert */
     '<div class="db8-grid">' +
     (function(){
       var todayList=deliveredOrdersSales('today');
@@ -33446,7 +33459,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-dash14'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-fitvalues'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
