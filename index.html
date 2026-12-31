@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-sellnow2" />
+<meta name="app-version" content="31dec-graphlabels" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12291,6 +12291,10 @@ html[data-theme="dark"] .more-card-t{color:#043D2B!important}html[data-theme="da
 .rp2-peak b{display:block;font-size:17px;line-height:1.15;color:#7A5A00!important;white-space:nowrap;margin-top:2px;font-variant-numeric:tabular-nums}
 .rp2-peak .line{display:block;width:34px;height:3px;border-radius:2px;background:#C9A227;margin-top:6px}
 .rp2-combo .mrep-trend-info{background:#EFF6EE!important;color:#0A5C46!important}
+/* 31dec-graphlabels: cream card locked Day+Night, graph labels hamesha dark */
+.rp2-combo .mrep-trend .bar-val{fill:#04382E!important}
+.rp2-combo .mrep-trend .bar-val-aed{fill:#6E5A2E!important}
+.rp2-combo .mrep-trend .peak-val{fill:#04382E!important}
 .rp2-mix .rd2-mixrow{background:#FFFDF7!important;border:1.5px solid #E3C565;border-bottom:3px solid #C9A227;overflow:hidden;min-width:0}
 .rp2-mix .rd2-mixrow .top{display:flex;align-items:flex-start;justify-content:space-between;gap:3px;min-width:0}
 .rp2-mix .rd2-mixrow .ic{flex:none;width:25px;height:25px;border-radius:9px!important}
@@ -33069,7 +33073,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-sellnow2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-graphlabels'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
