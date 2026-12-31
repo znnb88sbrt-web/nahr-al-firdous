@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-total2" />
+<meta name="app-version" content="31dec-damage" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14166,6 +14166,17 @@ html[data-theme="dark"] .vb4 .vb-empty-edit{background:#0B6B52;color:#FFF8E7!imp
 .vb4 .tb2-box .pill{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;background:#0B6B52!important;color:#fff!important;font-size:9.5px;font-weight:900;line-height:1.3;white-space:nowrap}
 .vb4 .tb2-box .pill.gold{background:#E8A00C!important;color:#3D2A00!important}
 .vb4 .tb2-foot{padding:7px 12px 10px;font-size:11.5px;font-weight:800;line-height:1.4;color:#043D2B!important;text-align:center}
+/* 31dec-damage: Damage box Total card me, red, tap = Damaged screen */
+.vb4 .tb2-grid.five{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.vb4 .tb2-grid.five .tb2-box .v{font-size:min(21px,5.8cqw)}
+.vb4 .tb2-grid.five .tb2-box .v.lg{font-size:min(17px,4.8cqw)}
+.vb4 .tb2-grid.five .tb2-box .v.xl{font-size:min(14px,4cqw)}
+.vb4 .tb2-box.tap{font:inherit;cursor:pointer;width:100%}
+.vb4 .tb2-box.dmg{border-color:rgba(198,40,40,.55)!important;background:linear-gradient(160deg,#FFFFFF,#FDECEA)!important}
+.vb4 .tb2-box .v.red{color:#C62828!important}
+.vb4 .tb2-box .pill.red{background:#C62828!important;color:#fff!important}
+html[data-theme="dark"] .vb4 .tb2-box.dmg{background:linear-gradient(160deg,#FFFFFF,#FDECEA)!important}
+@media(max-width:360px){.vb4 .tb2-grid.five{gap:4px}.vb4 .tb2-grid.five .tb2-box .k{font-size:8.5px}}
 .vb4 .tb2-foot .dot{color:#0B6B52!important}
 html[data-theme="dark"] .vb4 .vb-totalbottles{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important}
 html[data-theme="dark"] .vb4 .tb2-head{background:linear-gradient(155deg,#0B6B52,#043D2B)!important}
@@ -17968,6 +17979,19 @@ function bottleFlowStats(from,to){
     prevEmpty=returnedBefore-givenBefore+adjustBefore;
   }
   var emptyInVehicle=prevEmpty+emptyReturnedTotal-unloaded+emptyAdjust;
+  /* 31dec-damage: nayi Damage entry (vehicleMinus) Total Bottles
+     se minus. Purani record-only entries minus nahi — woh ginti
+     pehle se Full/Empty me shamil nahi ya Empty entry me set hai,
+     double minus rokna hai. Customer return Damaged/Lost bhi
+     minus nahi, woh vehicle count me aaya hi nahi tha.
+     Damage period ke end tak ka kul hai, taaki agle din bhi
+     bottle Total me wapas na aaye. Edit/Delete par khud reverse. */
+  var damagedTotal=sumBy((S.damagedBottles||[]).filter(function(x){
+      return x.vehicleMinus&&(!t||(x.date||'')<=t); }),
+    function(x){return num(x.qty);});
+  var damagedPeriod=sumBy(inP(S.damagedBottles||[]).filter(function(x){
+      return x.vehicleMinus; }),
+    function(x){return num(x.qty);});
   return {range:hasRange?{from:f,to:t,label:fmtDate(f),short:fmtDate(f)}:r,
     bills:periodSales.length, loaded:loaded, refillLoaded:loaded, pendingLoaded:pendingLoaded,
     unloaded:unloaded, emptyGiven:emptyGiven, oldUnloaded:oldUnloaded,
@@ -17976,6 +18000,7 @@ function bottleFlowStats(from,to){
     remainingFull:totalFull-sold, fullLeftNow:totalFull-sold,
     delivered:sold, billsDelivered:billsDelivered, issued:issued,
     emptyReturnedTotal:emptyReturnedTotal, emptyInVehicle:emptyInVehicle,
+    damaged:damagedTotal, damagedPeriod:damagedPeriod,
     returned:emptyReturnedTotal, billsEmpty:billsEmpty,
     extraEmpty:issueEmpties+returnedTx};
 }
@@ -18257,7 +18282,7 @@ function vehicleBottlesHtml(){
   var st=bottleFlowStats(r.from,r.to);
   var flow=customerBottleFlow(r.from,r.to);
   var newLoad=st.loaded+st.movesNet;
-  var totalBottles=st.remainingFull+st.emptyInVehicle;
+  var totalBottles=st.remainingFull+st.emptyInVehicle-st.damaged; /* 31dec-damage */
   var lblFull=single?'Full Left':'Opening Full';
   var lblLoad=single?'New Loading':'Total Loading';
   var lblSold=(single&&r.from===todayStr())?'Sold Today':'Sold';
@@ -18275,6 +18300,12 @@ function vehicleBottlesHtml(){
       '<span class="v'+(v<0?' neg':'')+(n>=5?' xl':n===4?' lg':'')+'">'+v+'</span>' +
       '<span class="k">'+lbl+'</span>' +
       (pill?'<span class="pill '+(pcls||'')+'">'+pill+'</span>':'')+'</span>'; }
+  function dmgBox(v){ var n=String(v).length;
+    return '<button type="button" class="tb2-box tap dmg" onclick="go(\'damaged\')" ' +
+      'aria-label="Damage '+v+' bottles. Total Bottles se minus. Tap to open Damaged Bottles">' +
+      '<span class="ic">'+home3dIcon('damage',36)+'</span>' +
+      '<span class="v red'+(n>=5?' xl':n===4?' lg':'')+'">'+v+'</span>' +
+      '<span class="k">Damage</span><span class="pill red">Minus</span></button>'; }
   var chips=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From–To']]
     .map(function(c){ return '<button type="button" class="'+(vehiclePeriod.preset===c[0]?'on':'')+
       '" onclick="setVehiclePeriod(\''+c[0]+'\')">'+c[1]+'</button>'; }).join('');
@@ -18295,16 +18326,17 @@ function vehicleBottlesHtml(){
     '<span class="vb-truck">'+home3dIcon('truck',220)+'</span></div>' +
     '<div class="vb-chips">'+chips+'</div>' + picker +
     '<div class="vb-reshead"><span class="t">Results</span><span class="d">'+esc(r.label)+'</span></div>' +
-    '<div class="vb-totalbottles tb2" aria-label="Total Bottles in Vehicle '+totalBottles+'. Full '+st.remainingFull+', Empty '+st.emptyInVehicle+', Empty Returned '+st.emptyReturnedTotal+', '+lblSold+' '+st.sold+'">' +
+    '<div class="vb-totalbottles tb2" aria-label="Total Bottles in Vehicle '+totalBottles+'. Full '+st.remainingFull+', Empty '+st.emptyInVehicle+', Damage minus '+st.damaged+', Empty Returned '+st.emptyReturnedTotal+', '+lblSold+' '+st.sold+'">' +
       '<div class="tb2-head"><span class="tb-ic">'+home3dIcon('truck',40)+'</span>' +
       '<span class="tb-main"><span class="tb-title">Total Bottles in Vehicle</span>' +
       '<span class="tb-sub">Vehicle Bottles</span></span>' +
       '<span class="tb-num'+(totalBottles<0?' neg':'')+(String(totalBottles).length>=5?' xl':String(totalBottles).length===4?' lg':'')+'"><span class="n">'+totalBottles+'</span><small>TOTAL BOTTLES</small></span></div>' +
-      '<div class="tb2-grid">'+tbBox('gal5',st.remainingFull,'Full','In Vehicle')+
+      '<div class="tb2-grid five">'+tbBox('gal5',st.remainingFull,'Full','In Vehicle')+
         tbBox('jug',st.emptyInVehicle,'Empty','In Vehicle','gold')+
+        dmgBox(st.damaged)+
         tbBox('bottle',st.emptyReturnedTotal,'Empty Returned')+
         tbBox('cash',st.sold,lblSold)+'</div>' +
-      '<div class="tb2-foot"><span class="dot">\u25cf</span> Full '+st.remainingFull+' \u00b7 Empty '+st.emptyInVehicle+' \u00b7 '+lblSold+' '+st.sold+' \u00b7 Empty Returned '+st.emptyReturnedTotal+'</div></div>' +
+      '<div class="tb2-foot"><span class="dot">\u25cf</span> Full '+st.remainingFull+' + Empty '+st.emptyInVehicle+' \u2212 Damage '+st.damaged+' = Total '+totalBottles+' \u00b7 '+lblSold+' '+st.sold+' \u00b7 Empty Returned '+st.emptyReturnedTotal+'</div></div>' +
     '<div class="vb-eq">'+cell('gal5',st.prevFull,lblFull)+'<span class="op">+</span>'+
       cell('truck',newLoad,lblLoad)+'<span class="op">=</span>'+
       cell('',st.totalFull,'Total Full','total','gold','totalcell')+'</div>' +
@@ -18371,14 +18403,14 @@ function vehicleBottlesPdf(mode){
   deliverPdf({title:'Vehicle Bottles',subtitle:r.label,
     meta:[['Period',r.label],[lblFull,String(st.prevFull)],[lblLoad,String(newLoad)],
           ['Total Full',String(st.totalFull)],[lblSold,String(st.sold)],
-          ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Empty Returned',String(st.emptyReturnedTotal)],['Extra Empty Returned',String(flow.extraTotal)],['Empty Not Returned',String(flow.notReturnedTotal)]],
+          ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Damage',String(st.damaged)],['Total Bottles',String(st.remainingFull+st.emptyInVehicle-st.damaged)],['Empty Returned',String(st.emptyReturnedTotal)],['Extra Empty Returned',String(flow.extraTotal)],['Empty Not Returned',String(flow.notReturnedTotal)]],
     head:['Date','Loading','Bottles'],widths:[1.4,2,1],
     align:['left','left','right'],
     rows:pdfRowsOrEmpty(rows.map(function(x){
       return [fmtDate(x.date),x.label,(x.qty>0?'+':'')+x.qty]; }),3,'No Loading'),
     totals:[[lblFull,String(st.prevFull)],[lblLoad,String(newLoad)],
             ['Total Full',String(st.totalFull)],[lblSold,String(st.sold)],
-            ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Empty Returned',String(st.emptyReturnedTotal)],['Extra Empty Returned',String(flow.extraTotal)],['Empty Not Returned',String(flow.notReturnedTotal)]]},
+            ['Full Left Now',String(st.remainingFull)],['Empty in Vehicle',String(st.emptyInVehicle)],['Damage',String(st.damaged)],['Total Bottles',String(st.remainingFull+st.emptyInVehicle-st.damaged)],['Empty Returned',String(st.emptyReturnedTotal)],['Extra Empty Returned',String(flow.extraTotal)],['Empty Not Returned',String(flow.notReturnedTotal)]]},
     'NahrAlFirdous-VehicleBottles-'+r.from+(single?'':'-'+r.to)+'.pdf',mode);
 }
 /* One day's vehicle load note - for the Route / Delivery screen */
@@ -24226,6 +24258,7 @@ function home3dIcon(kind,size){
   '<circle cx="40" cy="39.5" r="3.4" fill="#fff" stroke="#33475A" stroke-width="2.2"/>',
   person:mgPerson(24,25,1.18,'#F08A24'),
   jug:mgBottle(0,1,.96,false),
+  damage:mgBottle(-4,1,.96,false)+'<path d="M31 12l5 7-6 3 6 6" fill="none" stroke="#E5483F" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M35 33l7 7M42 33l-7 7" stroke="#C62828" stroke-width="3.2" stroke-linecap="round"/>',
   gal5:'<defs><linearGradient id="g5b" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#D8F1FD"/><stop offset=".28" stop-color="#8FD3F7"/><stop offset=".55" stop-color="#4FADE8"/><stop offset=".82" stop-color="#1E88D6"/><stop offset="1" stop-color="#0B6FA8"/></linearGradient><linearGradient id="g5c" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3E9BE0"/><stop offset=".5" stop-color="#0B5FA5"/><stop offset="1" stop-color="#073E6E"/></linearGradient></defs>' +
   '<ellipse cx="24" cy="45.6" rx="15" ry="2" fill="#0A5C3F" opacity=".22"/>' +
   '<path d="M19.5 7.5h9l1.2 2.6c5.8 1.8 10.3 5.4 10.3 11.2v19.2a4.5 4.5 0 0 1-4.5 4.5h-23A4.5 4.5 0 0 1 8 40.5V21.3c0-5.8 4.5-9.4 10.3-11.2z" fill="url(#g5b)" stroke="#0B5FA5" stroke-width="1.5" stroke-linejoin="round"/>' +
@@ -25375,6 +25408,7 @@ function damagedForm(id){
     return '<option'+(x&&x.reason===v?' selected':'')+'>'+esc(v)+'</option>';
   }).join('');
   openSheet('<h2>'+(x?'Edit Damaged Bottle':'Add Damaged Bottle')+'</h2>' +
+    ((!x||x.vehicleMinus)?'<div class="sub">Save karne par ye bottles Vehicle Total Bottles se minus ho jayengi.</div>':'') +
     '<form id="damaged-form">' +
     field('Customer (optional)','<select name="customerId">'+customerOptions(x?x.customerId:'')+'</select>') +
     '<div class="field-row">' +
@@ -25400,7 +25434,7 @@ function damagedForm(id){
       reason:d.reason||'Other',area:(d.area||'').trim()||(cust?cust.area||'':''),
       qty:qty,loss:loss,date:d.date||todayStr(),note:(d.note||'').trim()};
     if(x){ Object.assign(x,rec); }
-    else{ rec.id=uid(); rec.createdAt=new Date().toISOString(); S.damagedBottles.push(rec); x=rec; }
+    else{ rec.id=uid(); rec.createdAt=new Date().toISOString(); rec.vehicleMinus=true; /* 31dec-damage */ S.damagedBottles.push(rec); x=rec; }
     logAudit(id?'Edited':'Created','Damaged Bottle',
       damagedName(x)+' · '+x.reason+' · '+x.qty+' bottle(s) · '+money(x.loss));
     save(); closeSheet(); render(); toast('Damaged bottle saved');
@@ -34410,7 +34444,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-total2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-damage'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
