@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-fivecards8" />
+<meta name="app-version" content="31dec-fivecards1" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13418,28 +13418,29 @@ html[data-theme="dark"] .gg-report.gg-daily tr.alt td{background:#1B3D36!importa
 html[data-theme="dark"] .gg-report.gg-daily tr.gg-total td{background:#04282A!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;opacity:1!important}
 html[data-theme="dark"] .gg-report.gg-daily tr.gg-total td.gg-total-amt{color:#F3D98B!important;-webkit-text-fill-color:#F3D98B!important;opacity:1!important}
 
-/* 31dec-fivecards8: 5 dashboard cards Design 8 gold header,
-   cream body, asal labels/values/handlers wahi. Day+Night locked. */
-.mdash .fc8,html[data-theme="dark"] .mdash .fc8{display:flex!important;flex-direction:column!important;align-items:stretch!important;height:auto!important;min-height:0!important;padding:0!important;gap:0!important;background:#FFF9EA!important;border:1.5px solid #C9A227!important;border-radius:16px!important;overflow:hidden!important;color:#17352E!important;box-shadow:0 6px 16px rgba(3,46,32,.16)!important;box-sizing:border-box;text-align:left}
-.mdash .fc8:before,.mdash .fc8:after{display:none!important;content:none!important}
-.mdash .fc8 .fc8-head,.mdash .fc8 .tc-head{display:flex!important;align-items:center;gap:10px;width:100%;box-sizing:border-box;background:linear-gradient(90deg,#EFD27A,#D9A92E)!important;padding:7px 12px;flex:none}
-.mdash .fc8 .qa-ic{width:36px!important;height:36px!important;flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#FFF6DC!important;border:1px solid rgba(138,100,8,.45)!important;box-shadow:none!important;box-sizing:border-box}
-.mdash .fc8 .qa-ic img,.mdash .fc8 .qa-ic svg{max-width:28px;max-height:28px}
-.mdash .fc8 .cs-body,.mdash .fc8 .tc-head>span:last-child{flex:1;min-width:0;text-align:left}
-.mdash .fc8 .qa-t,.mdash .fc8 .tc-title{display:block;font-size:16px;font-weight:850;color:#17352E!important;line-height:1.2;white-space:normal;text-shadow:none}
-.mdash .fc8 .cv-circles,.mdash .fc8 .db8-rings,.mdash .fc8 .tc-circles{display:flex!important;width:100%;height:auto!important;flex:none;margin:0;background:#FFFDF4!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:hidden;box-sizing:border-box}
-.mdash .fc8 .cv-circ,.mdash .fc8 .db8-ring,.mdash .fc8 .tc-circ{flex:1 1 0;min-width:0!important;width:auto;height:auto!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:8px 4px 9px;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-align:center;box-sizing:border-box}
-.mdash .fc8 .cv-circ+.cv-circ,.mdash .fc8 .db8-ring+.db8-ring,.mdash .fc8 .tc-circ+.tc-circ{border-left:1px solid #E7D9AE!important}
-.mdash .fc8 .cv-circ .v,.mdash .fc8 .db8-ring .n,.mdash .fc8 .tc-circ .v{display:block;font-size:clamp(16px,5.4vw,23px);font-weight:900;letter-spacing:-.02em;line-height:1.15;color:#04382E!important;font-variant-numeric:tabular-nums;white-space:nowrap}
-.mdash .fc8 .cv-circ.cv-gold .v.cash,.mdash .fc8 .db8-ring.ring-empty .n,.mdash .fc8.db-deliveryalert .tc-circ.gold .v{color:#8A6408!important}
-.mdash .fc8.db-deliveryalert .tc-circ.red{background:#FDECEA!important}
-.mdash .fc8.db-deliveryalert .tc-circ.red .v{color:#C0392B!important}
-.mdash .fc8 .cv-circ .k,.mdash .fc8 .db8-ring .k,.mdash .fc8 .tc-circ .k{display:block;font-size:8px;font-weight:900;letter-spacing:.05em;text-transform:uppercase;line-height:1.3;white-space:nowrap}
-.mdash .fc8 .tc-circ .u{display:block;font-size:8px;font-weight:700;color:#5A6B5E!important;line-height:1.25}
-.mdash .fc8 .cv-teal .k,.mdash .fc8 .ring-full .k,.mdash .fc8 .tc-circ.teal .k{color:#0B7A5C!important}
-.mdash .fc8 .cv-gold .k,.mdash .fc8 .ring-empty .k,.mdash .fc8 .tc-circ.gold .k{color:#8A6408!important}
-.mdash .fc8 .tc-circ.red .k{color:#C0392B!important}
-@media (max-width:380px){.mdash .fc8 .qa-t,.mdash .fc8 .tc-title{font-size:15px}.mdash .fc8 .cv-circ .k,.mdash .fc8 .db8-ring .k,.mdash .fc8 .tc-circ .k{font-size:7.5px}}
+/* 31dec-fivecards1: 5 dashboard cards Design 1 deep emerald glass,
+   left icon+title, right stat boxes. Values/handlers wahi. Day+Night locked. */
+.mdash .fc1,html[data-theme="dark"] .mdash .fc1{display:flex!important;flex-direction:row!important;align-items:center!important;height:auto!important;min-height:0!important;padding:9px 10px!important;gap:8px!important;background:linear-gradient(135deg,#0A5C4A,#04382E 62%,#032A22)!important;border:1.5px solid #C9A227!important;border-radius:16px!important;overflow:hidden!important;color:#FFFFFF!important;box-shadow:0 6px 16px rgba(3,46,32,.22)!important;box-sizing:border-box;text-align:left;}
+.mdash .fc1:before,.mdash .fc1:after{display:none!important;content:none!important}
+.mdash .fc1 .fc1-head,.mdash .fc1 .tc-head{display:flex!important;align-items:center;gap:8px;flex:1 1 auto;min-width:0;box-sizing:border-box;background:transparent!important;padding:0}
+.mdash .fc1 .qa-ic{width:36px!important;height:36px!important;flex:none;display:flex;align-items:center;justify-content:center;border-radius:10px!important;background:rgba(255,246,220,.12)!important;border:1px solid rgba(243,217,139,.55)!important;box-shadow:none!important;box-sizing:border-box}
+.mdash .fc1 .qa-ic img,.mdash .fc1 .qa-ic svg{max-width:28px;max-height:28px;border-radius:6px}
+.mdash .fc1 .cs-body,.mdash .fc1 .tc-head>span:last-child{flex:1;min-width:0;text-align:left}
+.mdash .fc1 .qa-t,.mdash .fc1 .tc-title{display:block;font-size:14.5px;font-weight:850;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;line-height:1.2;white-space:normal;overflow-wrap:break-word;text-shadow:none}
+.mdash .fc1 .cv-circles,.mdash .fc1 .db8-rings,.mdash .fc1 .tc-circles{display:flex!important;flex:0 1 50%;min-width:0;width:auto;height:auto!important;gap:6px;margin:0;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;overflow:visible;box-sizing:border-box}
+.mdash .fc1 .cv-circ,.mdash .fc1 .db8-ring,.mdash .fc1 .tc-circ{flex:1 1 0;min-width:0!important;width:auto;height:auto!important;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 3px;background:linear-gradient(160deg,rgba(6,61,49,.92),rgba(2,32,26,.95))!important;border:1px solid rgba(201,162,39,.55)!important;border-radius:10px!important;box-shadow:none!important;text-align:center;box-sizing:border-box}
+.mdash .fc1 .cv-circ .v,.mdash .fc1 .db8-ring .n,.mdash .fc1 .tc-circ .v{display:block;font-size:clamp(14px,4.6vw,20px);font-weight:900;letter-spacing:-.03em;line-height:1.15;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mdash .fc1 .tc-circ .v{font-size:clamp(13px,4.2vw,19px)}
+.mdash .fc1 .cv-circ.cv-gold .v.cash,.mdash .fc1 .db8-ring.ring-empty .n,.mdash .fc1.db-deliveryalert .tc-circ.gold .v{color:#F3D98B!important;-webkit-text-fill-color:#F3D98B!important}
+.mdash .fc1.db-deliveryalert .tc-circ.red{background:linear-gradient(160deg,rgba(92,26,20,.92),rgba(46,14,12,.95))!important;border-color:rgba(255,122,107,.5)!important}
+.mdash .fc1.db-deliveryalert .tc-circ.red .v{color:#FF8A7A!important;-webkit-text-fill-color:#FF8A7A!important}
+.mdash .fc1 .cv-circ .k,.mdash .fc1 .db8-ring .k,.mdash .fc1 .tc-circ .k{display:block;font-size:8px;font-weight:900;letter-spacing:.04em;text-transform:uppercase;line-height:1.3;white-space:nowrap}
+.mdash .fc1 .tc-circ .u{display:block;font-size:8px;font-weight:700;color:#BFD8CC!important;line-height:1.25}
+.mdash .fc1 .cv-teal .k,.mdash .fc1 .ring-full .k,.mdash .fc1 .tc-circ.teal .k{color:#5FD3B3!important}
+.mdash .fc1 .cv-gold .k,.mdash .fc1 .ring-empty .k,.mdash .fc1 .tc-circ.gold .k{color:#E8C86A!important}
+.mdash .fc1 .tc-circ.red .k{color:#FF8A7A!important}
+.mdash .fc1-3 .tc-circles{flex-basis:60%}.mdash .fc1-3 .tc-title{font-size:13.5px}
+@media (max-width:380px){.mdash .fc1{gap:6px!important;padding:8px!important}.mdash .fc1 .qa-t,.mdash .fc1 .tc-title{font-size:13.5px}.mdash .fc1 .qa-ic{width:32px!important;height:32px!important}.mdash .fc1 .cv-circ .k,.mdash .fc1 .db8-ring .k,.mdash .fc1 .tc-circ .k,.mdash .fc1 .tc-circ .u{font-size:7.5px}}
 </style>
 </head>
 
@@ -21670,16 +21671,16 @@ function dashboardHtml(){
     /* 21dec44-cashvehicle-wave: Cash Statement + Vehicle Bottles
        cash-vehicle.png wave design, SIZE PORA pehle jaisa
        full-width height (Cash 70.5px, Vehicle 74px), handlers same */
-    '<button type="button" class="qa-btn db-cashcard cv-wave cards8 fc8" onclick="showCashStatementSheet()" ' +
+    '<button type="button" class="qa-btn db-cashcard cv-wave cards8 fc1" onclick="showCashStatementSheet()" ' +
       'aria-label="Cash Statement, '+esc(r.short)+', Total Sale '+money(st.statementTotalSaleValue)+', Cash in Hand '+money(st.statementCashInHand)+'. Tap to see full cash statement">' +
-      '<span class="fc8-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('wallet',36)+'</span>' +
+      '<span class="fc1-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('wallet',36)+'</span>' +
       '<span class="cs-body"><span class="qa-t">Cash Statement</span></span></span>' +
       '<span class="cs-vals cv-circles">' +
       '<span class="cv-circ cv-teal"><span class="v">'+money(st.statementTotalSaleValue).replace('AED ','')+'</span><span class="k">Total Sale</span></span>' +
       '<span class="cv-circ cv-gold"><span class="v cash">'+money(st.statementCashInHand).replace('AED ','')+'</span><span class="k">Cash in Hand</span></span></span></button>' +
-    '<button type="button" class="qa-btn db-vehicle-thin cv-wave cards8 fc8" onclick="go(\'vehicleBottles\')" ' +
+    '<button type="button" class="qa-btn db-vehicle-thin cv-wave cards8 fc1" onclick="go(\'vehicleBottles\')" ' +
       'aria-label="Vehicle Bottles. Full Left '+f.prevFull+', New Loading '+(f.loaded+f.movesNet)+', Total Full '+f.totalFull+', Sold Today '+f.sold+', Full Left Now '+f.remainingFull+', Empty in Vehicle '+f.emptyInVehicle+'">' +
-      '<span class="fc8-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',36)+'</span>' +
+      '<span class="fc1-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',36)+'</span>' +
       '<span class="cs-body"><span class="qa-t">Vehicle Bottles</span></span></span>' +
       '<span class="db8-rings">' +
       '<span class="db8-ring ring-full"><span class="n">'+Math.max(0,f.remainingFull)+'</span><span class="k">FULL</span></span>' +
@@ -21693,7 +21694,7 @@ function dashboardHtml(){
       var tcBottles=sumBy(tcList,function(x){return num(x.qty);});
       var tcCust={}; tcList.forEach(function(x){tcCust[x.customerId]=1;});
       var tcCustomers=Object.keys(tcCust).length;
-      return '<button type="button" class="db-todaycredit cards8 fc8" onclick="showTodayCredit(true)" ' +
+      return '<button type="button" class="db-todaycredit cards8 fc1 fc1-3" onclick="showTodayCredit(true)" ' +
         'aria-label="Today Credit, '+money(tcTotal)+', '+tcCustomers+' customers, '+tcBottles+' bottles, '+tcList.length+' credit bills today. Tap to see today credit bills">' +
         '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('card',40)+'</span>' +
         '<span><span class="tc-title">Today Credit</span>' +
@@ -21705,12 +21706,12 @@ function dashboardHtml(){
         '</span></button>';
     })() +
     (function(){var el=emptyNotReturnedList(todayStr());var et=sumBy(el,function(x){return num(x.qty)-num(x.emptyReturned);});
-      return '<button type="button" class="db-todaycredit cards8 fc8" onclick="showEmptyNotReturned(true)" aria-label="Today Empty Not Returned '+et+' bottles, '+el.length+' customers. Tap to see list">'+
+      return '<button type="button" class="db-todaycredit cards8 fc1" onclick="showEmptyNotReturned(true)" aria-label="Today Empty Not Returned '+et+' bottles, '+el.length+' customers. Tap to see list">'+
       '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('jug',40)+'</span><span><span class="tc-title">Empty Not Returned</span></span></span>'+
       '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+et+'</span><span class="k">Not Returned</span><span class="u">empty</span></span>'+
       '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span></span></button>';})() +
     (function(){var daDate=r.to;var da=deliveryAlertRows(daDate);var never=da.filter(function(r){return r.days===null;}).length;var daArea=deliveryAlertArea(daDate);
-      return '<button type="button" class="db-todaycredit db-deliveryalert cards8 fc8" onclick="delAlert.q=\'\';delAlert.date=\'\';sheetPeriods.delAlert.preset=\'today\';sheetPeriods.delAlert.date=\''+daDate+'\';go(\'deliveryAlert\')" aria-label="Delivery Alert '+esc(deliveryAlertDayLabel(daDate))+', '+da.length+' customers, no delivery from 5 days. Tap to see list">'+
+      return '<button type="button" class="db-todaycredit db-deliveryalert cards8 fc1" onclick="delAlert.q=\'\';delAlert.date=\'\';sheetPeriods.delAlert.preset=\'today\';sheetPeriods.delAlert.date=\''+daDate+'\';go(\'deliveryAlert\')" aria-label="Delivery Alert '+esc(deliveryAlertDayLabel(daDate))+', '+da.length+' customers, no delivery from 5 days. Tap to see list">'+
       '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('truck',40)+'</span><span><span class="tc-title">'+(daArea?esc(weekdayFull(daDate))+' \u00b7 '+esc(daArea)+'<br>No Delivery From 5 Days':esc(weekdayFull(daDate))+'<br>No Alert')+'</span></span></span>'+
       '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+da.length+'</span><span class="k">Alert</span><span class="u">customers</span></span>'+
       '<span class="tc-circ gold"><span class="v">'+never+'</span><span class="k">Never</span><span class="u">delivery</span></span></span></button>';})() + /* 28dec-delivery-alert */
@@ -33213,7 +33214,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-fivecards8'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-fivecards1'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
