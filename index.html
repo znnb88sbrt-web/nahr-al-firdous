@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-empty2" />
+<meta name="app-version" content="31dec-sellnow2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12699,6 +12699,47 @@ html[data-theme="dark"] .en2-wrap{background:linear-gradient(160deg,#FFFDF7,#FBF
 html[data-theme="dark"] .en2-row{background:#FFFDF7!important;color:#17352E!important}
 @media(max-width:380px){.en2-wrap{padding:8px;gap:7px}.en2-left{padding:10px}.en2-logo{width:32px;height:32px}.en2-title{font-size:20px}.en2-total-in{padding:8px;gap:8px}.en2-total-in b{font-size:32px}.en2-total-in b.lg{font-size:26px}.en2-total-in b.xl{font-size:21px}.en2-total-in b.xxl{font-size:18px}.en2-row{padding:8px;gap:7px}.en2-row .ic{width:29px;height:29px}.en2-row .t{font-size:11.5px}.en2-row b{font-size:17px}}
 
+/* 31dec-sellnow2: Sell Now All Customers Design 2 cream split +
+   cream list rows (Day) / dark rows (Night). Sirf Sell Now picker;
+   Sell sheet/form Design 3 Glass aur baqi picker modes unchanged.
+   390px hisaab: sheet content ~362, wrap padding10+border => inner
+   ~339, grid 1fr/1.12fr gap8 => left ~156 right ~175. Left inner
+   ~132: logo36+kicker, title 23px "Customers", gold pill count,
+   tap line wrap. Right: Back/Close flex1 each ~84, search/add full
+   175. Rows: naam/sub min-width0 wrap, Sell pill flex none.
+   Kuch squeeze/overlap nahi. */
+.sn2-h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.sheet:has(.sn2-wrap) .sheet-top{display:none!important}
+.sn2-wrap{display:grid;grid-template-columns:1fr 1.12fr;gap:8px;padding:10px;margin:2px 0 10px;border-radius:22px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #E3C565!important;box-shadow:0 8px 20px rgba(4,61,43,.12)!important}
+.sn2-left{display:flex;flex-direction:column;min-width:0;border-radius:18px;padding:12px;background:linear-gradient(155deg,#0A6B4F,#043D2B)!important;color:#fff!important;box-shadow:0 6px 14px rgba(4,61,43,.28)}
+.sn2-top{display:flex;align-items:center;gap:8px;min-width:0}
+.sn2-logo{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #F3D98B;object-fit:cover}
+.sn2-kick{font-size:9.5px;font-weight:800;letter-spacing:.16em;line-height:1.4;color:#F3D98B!important;white-space:nowrap}
+.sn2-title{display:block;font-family:Georgia,'Times New Roman',serif;font-size:23px;font-weight:800;line-height:1.12;color:#fff!important;margin-top:10px}
+.sn2-pill{display:inline-flex;align-items:center;gap:6px;align-self:flex-start;margin-top:auto;padding:6px 11px;border-radius:99px;background:linear-gradient(150deg,#F0D488,#C8A24A)!important;color:#17352E!important;font-size:11px;font-weight:800;letter-spacing:.05em;white-space:nowrap}
+.sn2-pill svg{width:15px;height:15px;flex:none}
+.sn2-pill b{font-size:12.5px;font-weight:900;font-variant-numeric:tabular-nums}
+.sn2-tap{display:block;margin-top:8px;font-size:11.5px;font-weight:600;line-height:1.35;color:#DDEEE3!important}
+.sn2-right{display:flex;flex-direction:column;gap:8px;min-width:0}
+.sn2-nav{display:flex;gap:7px}
+.sn2-navbtn{flex:1;min-width:0;height:38px;padding:0 6px;border-radius:99px;border:1.5px solid #0A6B4F;background:#FFFDF7!important;color:#06402B!important;font-size:13px;font-weight:700;white-space:nowrap}
+.sn2-search{margin:auto 0 0}
+.sn2-search input{width:100%;min-width:0;min-height:46px;padding:11px 13px;font-size:14px;font-weight:600;border:1.5px solid #E3C565!important;border-radius:14px;background:#FFFDF7!important;color:#17352E!important;-webkit-text-fill-color:#17352E;outline:none}
+.sn2-search input::placeholder{color:#7A8A7E!important;-webkit-text-fill-color:#7A8A7E;opacity:1}
+.sn2-search input:focus{border-color:#0A6B4F!important;box-shadow:0 0 0 3px rgba(10,107,79,.15)}
+.sn2-add{min-height:48px;padding:10px 8px;border-radius:14px;border:1.5px solid #043D2B;background:linear-gradient(155deg,#0A6B4F,#043D2B)!important;color:#fff!important;font-size:14.5px;font-weight:800;white-space:nowrap}
+.sn2 .picker-btn{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #EFE3C2!important;border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:0 4px 12px rgba(4,61,43,.07);color:#17352E!important}
+.sn2 .picker-btn .pb-name{color:#17352E!important}
+.sn2 .picker-btn .pb-sub{color:#5B6B62!important}
+.sn2 .picker-btn .pb-right{flex:none;background:linear-gradient(150deg,#F0D488,#C8A24A);color:#111111!important;border-radius:99px;padding:7px 14px;font-size:14px;white-space:nowrap}
+.sn2 .easy-nomatch{background:var(--card)!important;color:var(--ink)!important}
+.sn2-none{margin:2px 2px 10px}
+html[data-theme="dark"] .sn2-wrap{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
+html[data-theme="dark"] .sn2 .picker-btn{background:linear-gradient(160deg,#14382B,#0B241A)!important;border-color:#264B3A!important;color:#EFF7EE!important;box-shadow:none}
+html[data-theme="dark"] .sn2 .picker-btn .pb-name{color:#EFF7EE!important}
+html[data-theme="dark"] .sn2 .picker-btn .pb-sub{color:#AEC9B4!important}
+@media(max-width:380px){.sn2-wrap{padding:8px;gap:7px}.sn2-left{padding:10px}.sn2-logo{width:32px;height:32px}.sn2-title{font-size:21px}.sn2-pill{padding:5px 9px;font-size:10px}.sn2-navbtn{font-size:12px}.sn2-add{font-size:13.5px}.sn2 .picker-btn{padding:11px 12px}.sn2 .picker-btn .pb-right{padding:6px 12px}}
+
 /* 31dec-deliveredbottles: Credit/Coupon Bottles cards */
 .do6-split{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
 .do6-split-card{display:flex;align-items:center;gap:11px;min-width:0;border-radius:16px;padding:11px 13px;color:#17352E!important}
@@ -20552,19 +20593,40 @@ function customerPicker(mode,fromSellNow){
     ? list.length+' customer'+(list.length===1?'':'s')+' \u00b7 tap a name to sell'+
       (sellNowIntent?' \u00b7 '+sellNowIntent.label+' \u00d7 '+sellNowIntent.qty:'')
     : t[1];
+  /* 31dec-sellnow2: sirf Sell Now (sellNowIntent) Design 2 card+list.
+     Baqi sell/coupon/small picker aur Sell form glass wese hi. */
+  var sn2=!!sellNowIntent;
+  var sn2Head=function(withSearch){
+    return '<h2 class="sn2-h2">Sell Now \u2014 All Customers</h2>' +
+    '<div class="sn2-wrap"><div class="sn2-left">' +
+      '<div class="sn2-top"><img class="sn2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
+        '<span class="sn2-kick">SELL NOW</span></div>' +
+      '<span class="sn2-title">All<br/>Customers</span>' +
+      '<span class="sn2-pill">'+icon('customers')+'<b>'+list.length+'</b> CUSTOMER'+(list.length===1?'':'S')+'</span>' +
+      '<span class="sn2-tap">Tap a name to sell'+(sellNowIntent?' \u00b7 '+esc(sellNowIntent.label)+' \u00d7 '+sellNowIntent.qty:'')+'</span>' +
+    '</div><div class="sn2-right">' +
+      '<div class="sn2-nav">' +
+        '<button type="button" class="sn2-navbtn" onclick="sheetBack()" aria-label="Back to previous screen">\u2190 Back</button>' +
+        '<button type="button" class="sn2-navbtn" onclick="closeAllSheets()" aria-label="Close">\u2715 Close</button></div>' +
+      (withSearch?'<div class="searchbar sn2-search"><input type="search" id="picker-search" aria-label="Search customer" placeholder="Search name, phone, area" autocomplete="off" oninput="filterPicker(this.value)" /></div>':'') +
+      '<button type="button" class="sn2-add" onclick="pickerAddNew()">+ Add New Customer</button>' +
+    '</div></div>';
+  };
   if(!list.length){
-    openSheet((sellMode?'<div class="sell3glass">':'')+'<h2>'+title+'</h2><div class="sub">No customers yet.</div>'+
+    if(sn2) openSheet('<div class="sn2">'+sn2Head(false)+'<div class="sub sn2-none">No customers yet.</div></div>');
+    else openSheet((sellMode?'<div class="sell3glass">':'')+'<h2>'+title+'</h2><div class="sub">No customers yet.</div>'+
       '<button class="btn magenta block" style="min-height:54px;font-size:16px" onclick="pickerAddNew()">+ Add New Customer</button>'+(sellMode?'</div>':''));
     pickerQuery='';
     return;
   }
-  openSheet((sellMode?'<div class="sell3glass">':'')+'<h2>'+title+'</h2><div class="sub">'+esc(sub)+'</div>' +
+  openSheet((sn2?'<div class="sn2">'+sn2Head(true)
+      :(sellMode?'<div class="sell3glass">':'')+'<h2>'+title+'</h2><div class="sub">'+esc(sub)+'</div>' +
     '<div class="searchbar"><input type="search" id="picker-search" aria-label="Search customer" placeholder="Search name, phone, area" autocomplete="off" oninput="filterPicker(this.value)" /></div>' +
     (sellMode
       ? '<button type="button" class="btn magenta block" style="margin:0 0 10px;min-height:54px;font-size:16px" onclick="pickerAddNew()">+ Add New Customer</button>'
-      : '') +
-    '<div id="picker-list">' + list.map(function(c){
-      return '<button type="button" class="picker-btn" data-cust="'+c.id+'" data-search="'+esc(custHaystack(c))+'" onclick="pickerPick(\''+mode+'\',\''+c.id+'\')">' +
+      : '')) +
+    '<div id="picker-list"'+(sn2?' class="sn2-list"':'')+'>' + list.map(function(c){
+      return '<button type="button" class="picker-btn'+(sn2?' sn2-row':'')+'" data-cust="'+c.id+'" data-search="'+esc(custHaystack(c))+'" onclick="pickerPick(\''+mode+'\',\''+c.id+'\')">' +
         '<span style="min-width:0"><span class="pb-name" style="display:block">'+esc(c.name)+'</span>' +
         '<span class="pb-sub">'+esc(pickerSub(c,mode))+'</span></span>' +
         '<span class="pb-right">'+(sellMode?'Sell \u203a':'\u203a')+'</span></button>';
@@ -20575,7 +20637,7 @@ function customerPicker(mode,fromSellNow){
     (sellMode?'':'<button type="button" class="btn ghost" onclick="customerForm()">+ New Customer</button>') +
     (mode==='sell'?'<button type="button" class="btn ghost" onclick="saleFormFull()">Full Sale Form</button>':'') +
     (mode==='small-sale'?'<button type="button" class="btn ghost" onclick="pickerPick(\'small-sale\',\'\')">No Customer (Cash only)</button>':'') +
-    '</div>'+(sellMode?'</div>':''));
+    '</div>'+((sellMode||sn2)?'</div>':''));
   pickerQuery='';
   /* 28dec-searchfix: inline oninput ke sath direct listener bhi —
      iPhone par kisi wajah se inline na chale to bhi live filter ho. */
@@ -33007,7 +33069,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-empty2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-sellnow2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
