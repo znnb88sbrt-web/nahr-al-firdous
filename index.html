@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-quick3" />
+<meta name="app-version" content="31dec-wide4" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11770,6 +11770,18 @@ tr td{border-bottom:1px solid var(--gold-light)}
 .mdash .db8-dispenser{background:radial-gradient(240px 170px at 92% -10%,rgba(232,201,122,.35),rgba(232,201,122,0) 62%),linear-gradient(155deg,#0E6B5E,#04504A 58%,#033832 90%)!important;box-shadow:0 10px 22px rgba(4,61,43,.28)}
 .mdash .db8-dispenser .s,.mdash .db8-wave2 .tap{color:#FFF3D6}
 .mdash .db-work-row .ic.cust{background:linear-gradient(155deg,#1FA37A,#04504A 82%)!important}
+/* 31dec-wide4: Dispenser/Bottles wide card Design 4 emerald/gold diagonal split */
+.mdash .db8-dispenser.wd4{background:linear-gradient(103deg,#0A6B57 0%,#04504A 50%,#F5B93F 50.4%,#E8890C 100%)!important;border:1.5px solid #C9A227!important;border-radius:22px!important;padding:16px 16px 46px!important;box-shadow:0 10px 22px rgba(4,61,43,.28)!important}
+.mdash .wd4 .half{color:#fff!important}
+.mdash .wd4 .half+.half{border-left:0!important;padding-left:26px!important;margin-left:0!important;color:#043D2B!important}
+.mdash .wd4 .k{display:flex!important;align-items:flex-start;gap:7px;font-size:15px!important;font-weight:800!important;line-height:1.25!important;color:#fff!important}
+.mdash .wd4 .half+.half .k{color:#043D2B!important}
+.mdash .wd4 .k svg{width:22px!important;height:22px!important;flex:none;margin-top:1px}
+.mdash .wd4 .num{margin-top:6px!important}
+.mdash .wd4 .num .v{font-size:clamp(28px,9vw,40px)!important;font-weight:900!important;color:#fff!important;letter-spacing:-.02em;white-space:nowrap}
+.mdash .wd4 .half+.half .num .v{color:#043D2B!important}
+.mdash>.db-work{margin-top:-34px!important}
+@media(max-width:380px){.mdash .wd4 .k{font-size:13.5px!important}.mdash .wd4 .half+.half{padding-left:20px!important}.mdash .db8-dispenser.wd4{padding:14px 13px 42px!important}}
 /* 21dec44-cashvehicle-wave: Cash Statement strip + Vehicle Bottles
    cash-vehicle.png same wave jewel design. SIZE PORA pehle jaisa:
    full-width, Cash height 70.5px, Vehicle height 74px (390px par
@@ -21849,13 +21861,13 @@ function dashboardHtml(){
       : '') +
     '</div>' +
     /* 21dec17-dispenser6: Option 1 ek Wave card do hisse, Company Payable nahi, wave neeche circles se lagi */
-    '<div class="db8-dispenser db8-wave2">' +
+    '<div class="db8-dispenser db8-wave2 wd4">' +
       '<button type="button" class="half" onclick="go(\'dispensersOut\')" aria-label="Dispenser With Customers '+dispensersOutList().length+'">' +
-      '<span class="k">Dispenser With Customers</span>' +
+      '<span class="k">'+icon('dispenser')+'<span>Dispenser With Customers</span></span>' +
       '<span class="num"><span class="v db-num">'+dispensersOutList().length+'</span></span>' +
       '</button>' +
       '<button type="button" class="half" onclick="go(\'bottlesOut\')" aria-label="Bottles With Customers '+bottlesOutTotal()+'">' +
-      '<span class="k">Bottles With Customers</span>' +
+      '<span class="k">'+icon('bottle')+'<span>Bottles With Customers</span></span>' +
       '<span class="num"><span class="v db-num">'+bottlesOutTotal()+'</span></span>' +
       '</button></div>' +
     '</div>' +
@@ -33299,7 +33311,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-quick3'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-wide4'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
