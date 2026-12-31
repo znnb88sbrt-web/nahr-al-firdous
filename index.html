@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-target6" />
+<meta name="app-version" content="31dec-dashfix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12373,6 +12373,39 @@ html[data-theme="dark"] .d6-target .db-target-sub{color:#5F7064!important}
 html[data-theme="dark"] .d6-target .db-target-sub b{color:#17352E!important}
 @media(max-width:380px){.d6-top{gap:6px}.d6-card{padding:6px}.d6-coupon{grid-template-columns:62px minmax(0,1fr);gap:5px}.d6-red b{font-size:25px}.d6-coupon-title{font-size:11.5px}.d6-emerald{padding:8px}.d6-emerald .t{font-size:13px}.d6-emerald .sale{font-size:13.5px}.d6-tile{padding:6px}.d6-tile .v{font-size:12.5px}.d6-target-left b{font-size:25px}}
 
+/* 31dec-dashfix: Coupons Finishing + Monthly Summary har card FULL WIDTH
+   apni row mein. Pehle .d6-top 1fr 1fr aur andar .db-watch bhi 1fr 1fr
+   tha, is liye coupon card quarter width mein squeeze ho kar naam ek ek
+   letter vertical aa rahe thay aur dono card lambay ho gaye thay. */
+.d6-top{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;margin-bottom:8px}
+.d6-top .db-watch{display:block;height:auto;margin:0!important;padding:0}
+.d6-top .d6-card{height:auto;width:100%}
+.d6-coupon{display:grid;grid-template-columns:118px minmax(0,1fr);gap:8px;height:auto;align-items:stretch}
+.d6-red{padding:12px 8px}
+.d6-red b{font-size:36px}
+.d6-red span{font-size:9.5px}
+.d6-red small{font-size:8.5px}
+.d6-coupon-right{justify-content:center;gap:6px}
+.d6-coupon-title{font-size:14px;padding:0 2px}
+.d6-coupon-row{padding:8px 9px;gap:7px;border-radius:11px}
+.d6-coupon-row .dot{width:8px;height:8px;border-radius:3px}
+.d6-coupon-row .nm{font-size:12.5px;line-height:1.3;overflow-wrap:normal;word-break:normal;white-space:normal}
+.d6-coupon-row .vl{font-size:11px}
+.d6-more{border-radius:9px;padding:4px 10px;font-size:11px}
+.d6-month{height:auto}
+.d6-month-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,.95fr);gap:8px;height:auto;align-items:stretch}
+.d6-emerald{padding:13px 14px;justify-content:center}
+.d6-emerald small{font-size:9px;overflow-wrap:normal}
+.d6-emerald .t{font-size:17px}
+.d6-emerald .line{margin:9px 0}
+.d6-emerald .sale-lab{font-size:9.5px}
+.d6-emerald .sale{margin-top:3px;font-size:21px}
+.d6-month-right{gap:8px}
+.d6-month .d6-tile{flex:1;justify-content:center;padding:10px 12px}
+.d6-month .d6-tile .k{font-size:9.5px}
+.d6-month .d6-tile .v{font-size:16px}
+@media(max-width:380px){.d6-coupon{grid-template-columns:104px minmax(0,1fr);gap:6px}.d6-red b{font-size:31px}.d6-coupon-title{font-size:13px}.d6-coupon-row{padding:7px 8px}.d6-coupon-row .nm{font-size:12px}.d6-emerald{padding:11px 12px}.d6-emerald .t{font-size:15.5px}.d6-emerald .sale{font-size:18px}.d6-month .d6-tile{padding:8px 10px}.d6-month .d6-tile .v{font-size:14.5px}}
+
 /* 31dec-allreports6: All Reports Design 6 Value First */
 .ar6-headwrap{display:grid;grid-template-columns:minmax(0,1fr) 86px;gap:8px;margin:2px 0 9px;align-items:stretch}
 .ar6-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;border:1.5px solid #C9A227;border-radius:18px;padding:13px 14px;color:#fff!important;background:linear-gradient(155deg,#0A6B4F,#043D2B)!important;box-shadow:0 8px 20px rgba(4,61,43,.18)}
@@ -19053,7 +19086,7 @@ function monthlyBottleTargetStats(){
 }
 function monthlyBottleTargetCard(){
   var t=monthlyBottleTargetStats(), done=t.target>0&&t.left===0;
-  var left='<span class="d6-target-left">'+icon('target') +
+  var left='<span class="d6-target-left">'+icon('bottle') +
     '<b>'+(t.target?t.pct+'%':fmtCount(t.done))+'</b>' +
     '<span class="lab">MONTHLY BOTTLE TARGET</span>' +
     '<small>'+esc(t.label)+'</small></span>';
@@ -32854,7 +32887,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-target6'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-dashfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
