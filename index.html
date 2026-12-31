@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-reports4" />
+<meta name="app-version" content="1jan-closing11" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -9954,6 +9954,28 @@ html[data-theme="dark"] .h3-mid-wave.rep.rep4 .h3-row{background:#FFFDF7;color:#
 html[data-theme="dark"] .h3-mid-wave.rep.rep4 .h3-row .t{color:#043D2B}
 html[data-theme="dark"] .h3-mid-wave.rep.rep4 .h3-row .s,html[data-theme="dark"] .h3-mid-wave.rep.rep4 .h3-row .amt small{color:#6B7D74}
 @media(max-width:380px){.h3-mid-wave.rep.rep4{padding:8px}.h3-mid-wave.rep.rep4 .h3-mid-head.rep4-head{padding:10px}.rep4-logo{width:38px;height:38px}.h3-mid-wave.rep.rep4 .h3-mid-head .t{font-size:23px}.rep4-pill{max-width:96px;font-size:8.5px;padding:4px 8px}.h3-mid-wave.rep.rep4 .h3-row{padding:7px 10px 7px 8px}.h3-mid-wave.rep.rep4 .h3-row .circ{width:40px;height:40px}.h3-mid-wave.rep.rep4 .h3-row .amt b{font-size:14px}}
+
+
+/* 1jan-closing11: Daily Closing + Monthly Sale Design 11 — left emerald curved panel, cream rows, gold border. Values/handlers PDF WhatsApp unchanged. */
+.rd2-closing.cl11{container-type:inline-size;gap:0;margin-bottom:10px;background:linear-gradient(160deg,#FFFDF7,#FBF6E8);border:1.5px solid #D9B84A;border-radius:18px;overflow:hidden;box-shadow:0 8px 20px rgba(4,61,43,.14);color:#17352E}
+.rd2-closing.cl11 .rd2-close-row{position:relative;gap:9px;padding:11px 11px 11px 72px;background:transparent;border:0;border-radius:0;box-shadow:none;color:#17352E}
+.rd2-closing.cl11 .rd2-close-row:first-child{border-bottom:1px solid #E7DCCF}
+.rd2-closing.cl11 .rd2-close-row:before{content:"";position:absolute;left:0;top:0;bottom:0;width:62px;background:radial-gradient(90px 80px at 110% 0%,rgba(95,195,242,.28),rgba(95,195,242,0) 68%),linear-gradient(160deg,#0A6B4F,#043D2B);border-right:1.5px solid #C9A227;border-radius:0 50% 50% 0/0 18% 18% 0}
+.rd2-closing.cl11 .rd2-close-row .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:40px;height:40px;border:1.2px solid rgba(227,197,101,.9);border-radius:12px;background:rgba(255,255,255,.08);color:#E3C565;box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}
+.rd2-closing.cl11 .rd2-close-row .ic svg{width:22px;height:22px}
+.rd2-closing.cl11 .rd2-close-main .t{font-size:clamp(11.5px,3.55cqw,14px);color:#043D2B;white-space:normal}
+.rd2-closing.cl11 .rd2-close-main .s{font-size:clamp(9.5px,2.8cqw,11px);color:#5F7064}
+.rd2-closing.cl11 .rd2-close-right{gap:5px}
+.rd2-closing.cl11 .rd2-close-right .amt{font-size:clamp(15px,4.6cqw,18px);color:#043D2B}
+.rd2-closing.cl11 .rd2-close-actions{gap:5px}
+.rd2-closing.cl11 .rd2-close-actions button,.rd2-closing.cl11 .rd2-close-actions a{padding:5px 9px;border-radius:99px;font-size:10.5px}
+.rd2-closing.cl11 .rd2-close-actions .pdf{background:linear-gradient(150deg,#0A5C46,#04382E);color:#FFF8E7}
+.rd2-closing.cl11 .rd2-close-actions .wa{background:linear-gradient(150deg,#28C65F,#159947);color:#fff}
+html[data-theme="dark"] .rd2-closing.cl11{background:linear-gradient(160deg,#FFFDF7,#FBF6E8);color:#17352E}
+html[data-theme="dark"] .rd2-closing.cl11 .rd2-close-row{background:transparent;border-color:#E7DCCF;color:#17352E}
+html[data-theme="dark"] .rd2-closing.cl11 .rd2-close-main .t,html[data-theme="dark"] .rd2-closing.cl11 .rd2-close-right .amt{color:#043D2B}
+html[data-theme="dark"] .rd2-closing.cl11 .rd2-close-main .s{color:#5F7064}
+@media(max-width:380px){.rd2-closing.cl11 .rd2-close-row{gap:7px;padding:10px 8px 10px 62px}.rd2-closing.cl11 .rd2-close-row:before{width:53px}.rd2-closing.cl11 .rd2-close-row .ic{left:8px;width:36px;height:36px}.rd2-closing.cl11 .rd2-close-actions button,.rd2-closing.cl11 .rd2-close-actions a{padding:4px 7px;font-size:10px}}
 
 /* 21dec24-reports-mend: Reports Month-End bhi Home jaisa wave card, handler/numbers same */
 .h3-mend-wave.rep-mend{margin:0 0 12px;padding-bottom:40px;overflow:hidden}
@@ -31908,7 +31930,7 @@ function reportsHtml(){
           '<span class="sb">'+esc(m.sub)+'</span></button>';
       }).join('')+'</div>' +
     '</div>' +
-    '<div class="rd2-closing">' +
+    '<div class="rd2-closing cl11">' +
       rd2CloseRow('moon','Daily Closing \u00b7 Night Summary',
         r.short+' \u00b7 '+fmtCount(st.bottlesDelivered)+' bottles \u00b7 '+
           st.bills+' bill'+(st.bills===1?'':'s'),
@@ -34600,7 +34622,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-reports4'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-closing11'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
