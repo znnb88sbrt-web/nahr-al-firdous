@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-coupon2" />
+<meta name="app-version" content="31dec-advanceexpense2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11377,6 +11377,55 @@ html[data-theme="dark"] .cp2-lab{color:#045A3C!important}
 html[data-theme="dark"] .cp2-note{color:#6B7A70!important}
 @media(max-width:380px){.cp2-hero{padding:10px}.cp2-grid{gap:8px}.cp2-left{padding:10px}.cp2-title{font-size:20px}.cp2-sub{font-size:10px}.cp2-kick{font-size:7.5px}.cp2-ic{width:30px;height:30px}.cp2-row{padding:7px 6px;gap:6px}.cp2-row b{font-size:18px}.cp2-note{max-width:64px;font-size:8.5px}.cp2-sold{font-size:9px}}
 
+
+
+/* 31dec-advanceexpense2: Advance List + Expense Design 2 cream split */
+.ae2-hero{overflow:hidden;padding:12px;margin:0 0 10px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #C9A227;border-radius:22px;box-shadow:0 8px 20px rgba(4,61,43,.14)}
+.ae2-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:10px;align-items:stretch}
+.ae2-left{min-width:0;display:flex;flex-direction:column;border-radius:18px;padding:12px;background:linear-gradient(155deg,#0A6B4F,#043D2B)!important;color:#fff!important;box-shadow:0 6px 14px rgba(4,61,43,.25)}
+.ae2-kick{font-size:8px;font-weight:800;letter-spacing:.14em;color:#F3D98B!important;line-height:1.4;text-transform:uppercase;overflow-wrap:anywhere}
+.ae2-title{font-size:23px;font-weight:800;line-height:1.1;color:#fff!important;margin:5px 0 0}
+.ae2-line{display:block;width:34px;height:3px;border-radius:2px;background:#C9A227;margin:8px 0}
+.ae2-sub{font-size:10.5px;font-weight:600;color:#EAF6EF!important;line-height:1.45;overflow-wrap:anywhere;margin-top:auto}
+.ae2-right{min-width:0;display:flex;flex-direction:column;gap:8px;justify-content:center}
+.ae2-rkick{font-size:8px;font-weight:800;letter-spacing:.12em;color:#A87408!important;text-transform:uppercase;line-height:1.35}
+.ae2-amt{font-size:24px;font-weight:800;line-height:1.1;color:#045A3C!important;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.ae2-amt.light{color:#fff!important;margin-top:6px}
+.ae2-amt small{font-size:12px;font-weight:800}
+.ae2-pill{align-self:flex-start;font-size:9.5px;font-weight:700;color:#045A3C!important;background:#E4F2E8!important;border:1px solid #9CC8A8;border-radius:999px;padding:4px 9px;line-height:1.3}
+.ae2-btn{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;border-radius:13px;padding:10px 8px;font-size:12.5px;font-weight:800;line-height:1.25;text-align:center;cursor:pointer;font-family:inherit}
+.ae2-btn svg{width:16px;height:16px;flex:none}
+.ae2-btn.take{background:linear-gradient(155deg,#0A6B4F,#043D2B)!important;color:#fff!important;border:1.5px solid #043D2B}
+.ae2-btn.credit{background:linear-gradient(155deg,#F3D98B,#D9A82E)!important;color:#17352E!important;border:1.5px solid #C9A227}
+.ae2-btn.pdfb{background:#FFF8E7!important;color:#045A3C!important;border:1.5px solid #E8C97A}
+.ae2-ic-lg{width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;background:rgba(255,248,231,.16)!important;border:1.5px solid #C9A227;color:#F3D98B!important;margin-bottom:8px}
+.ae2-ic-lg svg{width:20px;height:20px}
+.ae2-left .dexp-vs{display:inline-block;align-self:flex-start;margin-top:8px;font-size:9.5px;font-weight:700;color:#BFE8CD!important;border:1px solid rgba(191,232,205,.55);border-radius:999px;padding:4px 9px;line-height:1.35}
+.ae2-left .dexp-vs.bad{color:#FFC9C9!important;border-color:rgba(255,201,201,.55)}
+.ae2-entries{margin-top:auto;padding-top:10px;display:flex;align-items:baseline;gap:6px;justify-content:flex-end;color:#EAF6EF!important}
+.ae2-entries b{font-size:24px;line-height:1;color:#fff!important;font-variant-numeric:tabular-nums}
+.ae2-entries span{font-size:10px;font-weight:700;color:#EAF6EF!important}
+.ae2-entries .b{font-size:9px;color:#F3D98B!important}
+.ae2-row{flex:1;display:flex;align-items:center;gap:7px;border-radius:14px;padding:8px;background:#FFFDF7!important;border:1.5px solid #E8C97A;min-width:0;width:100%;text-align:left;font-family:inherit;color:#17352E!important}
+button.ae2-row{cursor:pointer}
+.ae2-row.bud{border-color:#A9C6D8}
+.ae2-row.rem{border-color:#9CC8A8}
+.ae2-ic{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff!important;background:#D99A16!important}
+.ae2-row.bud .ae2-ic{background:#0E5E8C!important}
+.ae2-row.rem .ae2-ic{background:#159947!important}
+.ae2-ic svg{width:20px;height:20px}
+.ae2-lab{flex:1;min-width:0;font-size:8.5px;font-weight:800;letter-spacing:.05em;color:#045A3C!important;line-height:1.25;text-transform:uppercase;overflow-wrap:anywhere}
+.ae2-val{flex:none;font-size:18px;font-weight:800;line-height:1.05;color:#B97A06!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ae2-row.bud .ae2-val{color:#0E5E8C!important}
+.ae2-row.rem .ae2-val{color:#0B7A3E!important}
+.ae2-val.lg{font-size:15px}.ae2-val.xl{font-size:13px}.ae2-val.xxl{font-size:11.5px}
+.ae2-val.neg{color:#C0392B!important}
+.ae2-chev{flex:none;font-size:15px;font-weight:800;color:#C9A227!important}
+html[data-theme="dark"] .ae2-hero{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
+html[data-theme="dark"] .ae2-title,html[data-theme="dark"] .ae2-amt.light{color:#fff!important}
+html[data-theme="dark"] .ae2-row{background:#FFFDF7!important;color:#17352E!important}
+html[data-theme="dark"] .ae2-lab{color:#045A3C!important}
+@media(max-width:380px){.ae2-hero{padding:10px}.ae2-grid{gap:8px}.ae2-left{padding:10px}.ae2-title{font-size:20px}.ae2-amt{font-size:20px}.ae2-kick,.ae2-rkick{font-size:7.5px}.ae2-ic{width:30px;height:30px}.ae2-row{padding:7px 6px;gap:6px}.ae2-val{font-size:16px}.ae2-btn{font-size:11.5px;padding:9px 6px}}
 
 /* 27dec-last-delivery: Last Delivery alag menu option, inc- design hi */
 .ldel-date{margin:0 0 9px}
@@ -26542,19 +26591,21 @@ function advanceHtml(){
   taken=Math.round(taken*100)/100; used=Math.round(used*100)/100;
   return '<div class="advw"><div class="advw-date-top">' +
     ownPeriodBar(advancePeriod,'setAdvancePeriod','Advance date') + '</div>' +
-    '<div class="advw-card">' + /* 21dec29-advance-wave */
-    '<span class="kick">TOTAL ADVANCE HELD (NOW)</span>' +
-    '<h1 class="view-title advw-title">Advance List</h1>' +
-    '<div class="advw-amt">'+money(total)+'</div>' +
-    '<div class="advw-sub">'+allList.length+' customer'+(allList.length===1?'':'s')+
+    '<div class="ae2-hero"><div class="ae2-grid">' +
+    '<div class="ae2-left"><span class="ae2-kick">TOTAL ADVANCE HELD (NOW)</span>' +
+    '<h1 class="ae2-title">Advance List</h1><span class="ae2-line"></span>' +
+    '<div class="ae2-sub">'+allList.length+' customer'+(allList.length===1?'':'s')+
     ' with advance'+
     (r.isAll?'':'<br>'+esc(r.short)+' \u00b7 Taken '+money(taken)+' \u00b7 Used '+money(used)+
       ' \u00b7 '+list.length+' customer'+(list.length===1?'':'s')+' in period')+
     '</div></div>' +
-    '<div class="advw-circles">' +
-      '<button type="button" class="advw-circle" onclick="advanceMoneyPicker()">+ Take Advance Money</button>' +
-      '<button type="button" class="advw-circle gold" onclick="go(\'credit\')">Credit List</button></div>' +
-    pdfButtons("advancePdf(",'Advance List PDF \u00b7 '+esc(r.short)) +
+    '<div class="ae2-right"><span class="ae2-rkick">TOTAL ADVANCE HELD (NOW)</span>' +
+    '<div class="ae2-amt">'+money(total)+'</div>' +
+    '<span class="ae2-pill">'+allList.length+' customer'+(allList.length===1?'':'s')+' with advance</span>' +
+    '<button type="button" class="ae2-btn take" onclick="advanceMoneyPicker()">+ Take Advance Money</button>' +
+    '<button type="button" class="ae2-btn credit" onclick="go(\'credit\')">Credit List</button>' +
+    '<button type="button" class="ae2-btn pdfb" onclick="advancePdf(\'download\')">'+icon('pdf')+'Advance List PDF \u00b7 '+esc(r.short)+'</button>' +
+    '</div></div></div>' +
     '<div class="section-title">Customers With Advance</div>' +
     (list.length?list.map(function(c){
       var wa=custWhatsApp(c);
@@ -31941,7 +31992,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-coupon2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-advanceexpense2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -35975,31 +36026,34 @@ function expensesHtml(){
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Daily Expenses</h1>' +
     '<button class="btn magenta" onclick="expenseForm()">+ Add</button></div>' +
     dateFilterBar() +
-    '<div class="dexp-hero dexp-wave"><div class="dexp-hero-top">' +
-      '<div class="dexp-hero-main"><span class="lbl">'+heroLabel+' '+icon('wallet')+'</span>' +
-      '<div class="amt"><small>AED</small> '+money(periodTotal).replace('AED ','')+'</div>' +
-      vsHtml + '</div>' +
-      '<div class="dexp-entries" role="img" aria-label="'+allList.length+
+    '<div class="ae2-hero"><div class="ae2-grid">' +
+      '<div class="ae2-left"><span class="ae2-ic-lg">'+icon('wallet')+'</span>' +
+      '<span class="ae2-kick">'+heroLabel+'</span>' +
+      '<div class="ae2-amt light"><small>AED</small> '+money(periodTotal).replace('AED ','')+'</div>' +
+      vsHtml +
+      '<div class="ae2-entries" role="img" aria-label="'+allList.length+
         (allList.length===1?' expense entry':' expense entries')+(budgetPeriod>0
         ? ', '+pct+' percent of '+money(budgetPeriod)+' budget used'
         : ', no budget set')+'">' +
-        '<span class="n">'+allList.length+'</span>' +
-        '<span class="t">'+(allList.length===1?'entry':'entries')+'</span>' +
+        '<b>'+allList.length+'</b><span>'+(allList.length===1?'entry':'entries')+'</span>' +
         (budgetPeriod>0?'<span class="b">'+pct+'% of budget</span>':'') +
-        '</div>' + /* 21dec33-expenses-wave */
-    '</div>' +
-    '<div class="dexp-hero-stats">' +
-      '<span class="dexp-hero-stat"><span class="k">Transactions</span>' +
-        '<span class="v">'+allList.length+'</span><span class="lb">Transactions</span></span>' +
-      '<button type="button" class="dexp-hero-stat" onclick="setDailyExpenseBudget()" ' +
+      '</div></div>' +
+      '<div class="ae2-right">' +
+      '<span class="ae2-row"><span class="ae2-ic">'+icon('receipt')+'</span>' +
+        '<span class="ae2-lab">Transactions</span><span class="ae2-val">'+allList.length+'</span>' +
+        '<span class="ae2-chev">\u203a</span></span>' +
+      '<button type="button" class="ae2-row bud" onclick="setDailyExpenseBudget()" ' +
         'aria-label="Daily expense budget, '+(budgetDaily>0?money(budgetDaily)+' per day':'not set')+
         '. Tap to set">' +
-        '<span class="k">Budget'+(days>1?' \u00b7 '+days+' days':'')+'</span>' +
-        '<span class="v'+fitCls(budgetTxt)+'">'+budgetTxt+'</span><span class="lb">Budget</span></button>' +
-      '<span class="dexp-hero-stat"><span class="k">Remaining</span>' +
-        '<span class="v'+fitCls(remainTxt)+(budgetPeriod>0?(budgetLeft<0?' neg':' gold'):'')+'">'+
-        remainTxt+'</span><span class="lb">Remaining</span></span>' +
-    '</div></div>' +
+        '<span class="ae2-ic">'+icon('target')+'</span>' +
+        '<span class="ae2-lab">Budget'+(days>1?' \u00b7 '+days+' days':'')+'</span>' +
+        '<span class="ae2-val'+fitCls(budgetTxt)+'">'+budgetTxt+'</span>' +
+        '<span class="ae2-chev">\u203a</span></button>' +
+      '<span class="ae2-row rem"><span class="ae2-ic">'+icon('cash')+'</span>' +
+        '<span class="ae2-lab">Remaining</span>' +
+        '<span class="ae2-val'+fitCls(remainTxt)+(budgetLeft<0&&budgetPeriod>0?' neg':'')+'">'+remainTxt+'</span>' +
+        '<span class="ae2-chev">\u203a</span></span>' +
+      '</div></div></div>' +
     expenseAreaCardsHtml(allList) +
     '<button type="button" class="btn ghost block" style="margin:2px 0 9px" onclick="go(\'areaProfit\')">Area Profit · Sajja vs Sharjah ›</button>' +
     '<div class="dexp-sec"><span class="t">Categories'+(expenseAreaFilter?' · '+esc(expenseAreaFilter):'')+'</span>' +
