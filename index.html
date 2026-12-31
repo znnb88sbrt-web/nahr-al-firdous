@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-dash33" />
+<meta name="app-version" content="31dec-removegreet" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -21510,15 +21510,11 @@ function dashboardPremiumHtml(r,st){
   var greeting=hour<12?'Good Morning':(hour<17?'Good Afternoon':'Good Evening');
   var user=currentUser();
   var name=user.name&&user.name!=='Admin'?user.name:'Jawad';
-  var vehicle=(S.settings.vehicles||[])[0]||'';
-  var meta=fmtDateDay(todayStr())+(vehicle?' \u00b7 '+vehicle:'')+
-    (user.beat?' \u00b7 '+user.beat:'');
   var allCustCount=visibleCustomers().filter(function(c){return !c.deleted;}).length;
   var options=dashSellOptions(), sel=dashSellSelected(options);
+  /* 31dec-removegreet: Admin pill, pin aur date/Pickup line removed (Jawad red highlight) */
   return '<div class="mdash-greet dash-simple"><div>' +
-      '<div class="hello">'+greeting+',</div><h1>'+esc(name)+'</h1>' +
-      '<div class="meta">'+icon('pin')+'<span>'+esc(meta)+'</span></div></div>' +
-      '<span class="mdash-duty"><i></i>'+(isSalesman()?'On Duty':'Admin')+'</span></div>' +
+      '<div class="hello">'+greeting+',</div><h1>'+esc(name)+'</h1></div></div>' +
     /* 31dec-dash33: Dashboard date card Design 33 dark centre bottle, same-to-same, handlers/values same */
     '<div class="dbtop-wrap"><div class="dc33-card">' +
       '<div class="dc33-kick">SELECTED DATE</div>' +
@@ -33226,7 +33222,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-dash33'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-removegreet'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
