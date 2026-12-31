@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-areafix" />
+<meta name="app-version" content="31dec-arearemove" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -34164,7 +34164,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-areafix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-arearemove'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -37967,7 +37967,6 @@ function expenseAreaCardsHtml(list){
       '<span class="ac1-share">'+share.toFixed(1).replace(/\.0$/,'')+'%</span>'+
       '<span class="k">TOTAL EXPENSE</span>'+
       '<span class="amt'+amtCls+'">'+amtTxt+'</span>'+
-      '<span class="ent">'+g.count+' entr'+(g.count===1?'y':'ies')+'</span>'+
       '<span class="ac1-bar"><i style="width:'+share+'%"></i></span></span>'+
       '<span class="ac1-right">'+row('Petrol','fuel',g.petrol)+row('Other','bag',g.other)+
       (expenseAreaFilter===name?'<span class="ac1-tap">Showing entries</span>':'')+
@@ -37975,14 +37974,11 @@ function expenseAreaCardsHtml(list){
   }
   var both=st.byArea.Both;
   return '<div class="earea-grid ac1">'+card('Sajja','')+card('Sharjah','gold')+'</div>'+
-    bothAreasCardHtml(areaProfitStats(),{button:true,cls:'ac1-both',
+    bothAreasCardHtml(areaProfitStats(),{button:true,cls:'ac1-both',noSub:true,
       active:expenseAreaFilter==='Both',
       onclick:"setExpenseAreaFilter('Both')",
       tap:expenseAreaFilter==='Both'?'Showing Both entries':''})+
-    '<div class="earea-total ac1-total"><div><div class="k">TOTAL EXPENSE</div>'+
-    '<div class="sub">Sajja '+moneyShort(st.byArea.Sajja.amount).replace('AED ','')+
-    ' + Sharjah '+moneyShort(st.byArea.Sharjah.amount).replace('AED ','')+
-    ' + Both '+moneyShort(both.amount).replace('AED ','')+'</div></div>'+
+    '<div class="earea-total ac1-total"><div><div class="k">TOTAL EXPENSE</div></div>'+
     '<div class="amt">'+money(total)+'</div></div>'+
     '<div class="earea-add"><div class="t">Add Expense · Select Area</div>'+
     '<div class="exp-area-chips">'+EXPENSE_AREAS.map(function(a){
@@ -38101,8 +38097,8 @@ function bothAreasCardHtml(ap,opts){
       '<span class="b">'+fmtCount(g.bottles||0)+' bottles</span></span>';
   }
   var inner='<span class="both-areas-head">'+(opts.cls?'<span class="ac1-both-ic">'+icon('staff')+'</span>':'')+'<span><span class="t">Both Areas · Shared Expenses</span>'+
-    '<span class="s">'+both.count+' entr'+(both.count===1?'y':'ies')+
-    ' · Petrol '+money(both.petrol||0)+' · Other '+money(both.other||0)+'</span></span>'+
+    (opts.noSub?'':'<span class="s">'+both.count+' entr'+(both.count===1?'y':'ies')+
+    ' · Petrol '+money(both.petrol||0)+' · Other '+money(both.other||0)+'</span>')+'</span>'+
     '<span class="both-areas-total"><small>Both Total</small><b>'+
     money(both.amount)+'</b></span></span>'+
     '<span class="both-areas-split">'+share(sajja)+share(sharjah)+'</span>'+
