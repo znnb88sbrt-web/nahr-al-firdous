@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-overview9" />
+<meta name="app-version" content="1jan-month3" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -10011,6 +10011,30 @@ html[data-theme="dark"] .h3-mid-wave.ov.ov9 .h3-kpi b.gold{color:#B8860B}
 /* 21dec24-reports-mend: Reports Month-End bhi Home jaisa wave card, handler/numbers same */
 .h3-mend-wave.rep-mend{margin:0 0 12px;padding-bottom:40px;overflow:hidden}
 .h3-mend-wave.rep-mend:before{height:46px}
+
+/* 1jan-month3: Reports Month-End Design 3 — left curved emerald panel, right cream rows. Home month2 unchanged, values/handlers unchanged. */
+.h3-mend-wave.rep-mend{container-type:inline-size;margin:0 0 12px;padding:10px;background:linear-gradient(160deg,#FFFDF7,#FBF3DF);color:#17352E;overflow:hidden;box-shadow:0 8px 20px rgba(4,61,43,.14)}
+.h3-mend-wave.rep-mend:before,.h3-mend-wave.rep-mend:after{display:none}
+.h3-mend-wave.rep-mend .mend-card{position:relative;display:grid;grid-template-columns:.86fr 1.14fr;grid-template-rows:auto auto auto 1fr;column-gap:12px;padding:14px 4px 14px 14px;color:#fff}
+.h3-mend-wave.rep-mend .mend-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:45%;border-radius:18px 72px 72px 18px/18px 50% 50% 18px;background:radial-gradient(150px 150px at 112% 12%,rgba(95,195,242,.26),rgba(95,195,242,0) 66%),linear-gradient(160deg,#0A6B4F,#043D2B 84%);pointer-events:none}
+.h3-mend-wave.rep-mend .mend-card>*{position:relative;z-index:1}
+.h3-mend-wave.rep-mend .mend-card .kick{grid-column:1;grid-row:1;font-size:9px;letter-spacing:.16em;color:#F3D98B;margin:0 0 8px}
+.h3-mend-wave.rep-mend .mend-card .top{display:contents}
+.h3-mend-wave.rep-mend .mend-card .t{grid-column:1;grid-row:2;display:block;font-size:clamp(17px,5cqw,21px);line-height:1.18;font-weight:900;color:#fff;white-space:normal}
+.h3-mend-wave.rep-mend .mend-card .sub{grid-column:1;grid-row:3;display:block;margin-top:9px;font-size:10px;font-weight:800;letter-spacing:.06em;color:#D9F0E4}
+.h3-mend-wave.rep-mend .mend-card .sub:before{content:"\25A6  ";color:#F3D98B}
+.h3-mend-wave.rep-mend .mend-card .auto{grid-column:1;grid-row:4;align-self:end;justify-self:start;margin-top:20px;background:rgba(255,255,255,.06);border:1.2px solid rgba(243,217,139,.85);color:#FFF3D6;padding:5px 13px;font-size:10.5px}
+.h3-mend-wave.rep-mend .mend-card .nums{grid-column:2;grid-row:1/span 4;display:flex;flex-direction:column;gap:8px;margin:0;min-width:0}
+.h3-mend-wave.rep-mend .mend-card .nums span{flex:1;display:flex;align-items:center;gap:8px;padding:8px 11px 8px 8px;border:1.2px solid #E8C97A;border-radius:14px;background:#FFFDF7;box-shadow:0 3px 8px rgba(4,61,43,.08);text-align:left;min-width:0}
+.h3-mend-wave.rep-mend .mend-card .nums span:before{flex:none;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;background:linear-gradient(155deg,#0A6B4F,#043D2B);color:#F3D98B;content:"\2197"}
+.h3-mend-wave.rep-mend .mend-card .nums span:nth-child(2):before{content:"\2605";background:linear-gradient(155deg,#F3D98B,#D9A406);color:#043D2B}
+.h3-mend-wave.rep-mend .mend-card .nums span:nth-child(3):before{content:"\25A3"}
+.h3-mend-wave.rep-mend .mend-card .nums small{flex:1;min-width:0;font-size:8.5px;letter-spacing:.07em;line-height:1.25;color:#8A6508;white-space:normal;overflow:visible;text-overflow:clip}
+.h3-mend-wave.rep-mend .mend-card .nums b{flex:none;font-size:clamp(15px,4.7cqw,20px);line-height:1.15;color:#043D2B;white-space:nowrap;font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .h3-mend-wave.rep-mend{background:linear-gradient(160deg,#FFFDF7,#FBF3DF);color:#17352E}
+html[data-theme="dark"] .h3-mend-wave.rep-mend .mend-card .nums span{background:#FFFDF7}
+html[data-theme="dark"] .h3-mend-wave.rep-mend .mend-card .nums b{color:#043D2B}
+@media(max-width:380px){.h3-mend-wave.rep-mend{padding:8px}.h3-mend-wave.rep-mend .mend-card{column-gap:9px;padding:12px 2px 12px 11px}.h3-mend-wave.rep-mend .mend-card .nums{gap:7px}.h3-mend-wave.rep-mend .mend-card .nums span{gap:6px;padding:7px 8px 7px 6px}.h3-mend-wave.rep-mend .mend-card .nums span:before{width:32px;height:32px;font-size:15px}}
 
 /* 21dec22-home-middle: Today Overview + Reports wave cards, circles wave touch, 3D icons (home-middle.png) */
 .h3-mid-wave{position:relative;border:1.5px solid #C9A227;border-radius:22px;color:#fff;overflow:hidden;
@@ -34655,7 +34679,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-overview9'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-month3'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
