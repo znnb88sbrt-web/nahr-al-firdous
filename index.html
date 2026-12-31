@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-lastinactive2" />
+<meta name="app-version" content="31dec-areacards" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11339,6 +11339,31 @@ html[data-theme="dark"] .as2-chip{background:#FFFDF7!important}
 html[data-theme="dark"] .as2-chip.active{background:linear-gradient(150deg,#0A6B4F,#043D2B)!important;color:#fff!important}
 @media(max-width:380px){.as2-hero{padding:10px}.as2-grid{gap:8px}.as2-left{padding:11px 16px 11px 11px}.as2-title{font-size:20px}.as2-drop{width:33px;height:33px}.as2-kick{font-size:7.5px}.as2-sub{font-size:10px}.as2-sel-head .t{font-size:13.5px}.as2-chip{font-size:11px;min-height:38px}.as2-pdf{padding:8px 12px;font-size:13px}}
 @media(max-width:380px){.cu2-row.disp b,.cl2-row.disp b{font-size:18px}.cu2-row,.cl2-row{padding:6px 7px}}
+/* 31dec-areacards: Customers List + Our Customers title chhota, Sajja/Sharjah/All Areas cards */
+.cl2-title{font-size:17px;margin-top:7px}
+.cl2-our{margin-top:8px;padding-top:7px}
+.cl2-areas{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.cl2-area{display:flex;align-items:center;gap:6px;border-radius:11px;padding:5px 7px;min-width:0;color:#17352E!important}
+.cl2-area.sajja{background:linear-gradient(150deg,#F0C75E,#D9A82E)!important}
+.cl2-area.sharjah{background:#FFFDF7!important;border:1.5px solid #E8C97A}
+.cl2-area.all{background:linear-gradient(150deg,#E7F2E9,#D5EAD9)!important;border:1.5px solid #9CC8A8}
+.cl2-area-ic{flex:none;width:24px;height:24px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#045A3C!important;background:rgba(255,255,255,.55)!important}
+.cl2-area.sharjah .cl2-area-ic{background:#E3EFEA!important}
+.cl2-area.all .cl2-area-ic{background:#FFFDF7!important}
+.cl2-area-ic svg{width:14px;height:14px}
+.cl2-area-mid{min-width:0;flex:1}
+.cl2-area-mid small{display:block;font-size:7.5px;font-weight:800;letter-spacing:.07em;color:#5B6B62!important;line-height:1.2;white-space:nowrap}
+.cl2-area.sajja .cl2-area-mid small{color:#6B5510!important}
+.cl2-area-mid b{display:block;font-size:13.5px;font-weight:800;line-height:1.15;color:#045A3C!important;white-space:nowrap}
+.cl2-area-num{flex:none;text-align:right}
+.cl2-area-num b{display:block;font-size:15px;font-weight:800;line-height:1.1;color:#045A3C!important;white-space:nowrap}
+.cl2-area-num span{display:block;font-size:8px;font-weight:600;color:#5B6B62!important;line-height:1.2;white-space:nowrap}
+.cl2-area.sajja .cl2-area-num span{color:#6B5510!important}
+html[data-theme="dark"] .cl2-area.sajja{background:linear-gradient(150deg,#F0C75E,#D9A82E)!important}
+html[data-theme="dark"] .cl2-area.sharjah{background:#FFFDF7!important}
+html[data-theme="dark"] .cl2-area.all{background:linear-gradient(150deg,#E7F2E9,#D5EAD9)!important}
+html[data-theme="dark"] .cl2-area-mid b,html[data-theme="dark"] .cl2-area-num b{color:#045A3C!important}
+@media(max-width:380px){.cl2-title{font-size:16px}.cl2-area{padding:4px 6px;gap:5px}.cl2-area-ic{width:22px;height:22px}.cl2-area-mid b{font-size:12.5px}.cl2-area-num b{font-size:14px}}
 /* 31dec-credit2: Credit List Design 2 cream split */
 .cr2-hero{overflow:hidden;padding:12px;margin:0 0 12px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #C9A227;border-radius:22px;box-shadow:0 8px 20px rgba(4,61,43,.14)}
 .cr2-grid{display:grid;grid-template-columns:.95fr 1.05fr;gap:10px;align-items:stretch}
@@ -22405,6 +22430,30 @@ function custTilesHtml(c,disp,credit,coupons,lastLabel){
 
 /* 21dec28-customers-wave: wave top + gol KPI circles (patli single-line
    ring, andar safed, bara digit pora fit). Dono customer screens. */
+/* 31dec-areacards: Sajja/Sharjah/All Areas cards, counts active customers se
+   dynamic (visibleCustomers = active + salesman beat, deleted bahar).
+   All Areas = kul active total; area khali/alag wala bhi isi mein shamil,
+   is liye All, Sajja+Sharjah se zyada ho sakta hai. Cards sirf display. */
+function custAreaCardsHtml(){
+  var sajja=0,sharjah=0,all=0;
+  visibleCustomers().forEach(function(c){
+    if(c.deleted) return;
+    all++;
+    var a=(c.area||'').trim().toLowerCase();
+    if(a==='sajja') sajja++;
+    else if(a==='sharjah') sharjah++;
+  });
+  function card(cls,label,name,n){
+    return '<div class="cl2-area '+cls+'"><span class="cl2-area-ic">'+icon('pin')+'</span>' +
+      '<div class="cl2-area-mid"><small>'+label+'</small><b>'+name+'</b></div>' +
+      '<div class="cl2-area-num"><b>'+n+'</b><span>customers</span></div></div>';
+  }
+  return '<div class="cl2-areas">' +
+    card('sajja','AREA','Sajja',sajja) +
+    card('sharjah','AREA','Sharjah',sharjah) +
+    card('all','ALL AREAS','All Areas',all) +
+  '</div>';
+}
 function custWaveTopHtml(activeCount,totalCount,outAmt,dueCount,bottlesTotal,dispTotal){
   /* 31dec-ourcustlist: Our Customers hero = Customers List Design 2 card jaisa,
      sirf title Our Customers. Values/handlers wahi. */
@@ -22415,8 +22464,8 @@ function custWaveTopHtml(activeCount,totalCount,outAmt,dueCount,bottlesTotal,dis
       '<span class="cl2-kick">NAHR AL FIRDOUS</span>' +
       '<button type="button" class="cl2-bell" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+'</button></div>' +
       '<div class="cl2-title">Our Customers</div>' +
-      '<div class="cl2-sub">'+icon('pin')+'<span>Sajja \u00b7 Sharjah \u00b7 All areas</span></div>' +
       '<div class="cl2-our"><span>OUR CUSTOMERS</span><span class="cl2-active">'+activeCount+' active</span></div>' +
+      custAreaCardsHtml() +
       '<div class="cl2-total"><div class="cl2-total-in"><span class="cl2-ic teal">'+icon('customers')+'</span><b>'+totalCount+'</b><div><small>TOTAL</small><span>customers</span></div></div></div></div>' +
     '<div class="cl2-right">' +
       '<button type="button" class="cl2-add" onclick="customerForm()">+ Add Customer</button>' +
@@ -22435,8 +22484,8 @@ function custListHeaderHtml(activeCount,totalCount,outAmt,dueCount,bottlesTotal,
       '<span class="cl2-kick">NAHR AL FIRDOUS</span>' +
       '<button type="button" class="cl2-bell" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+'</button></div>' +
       '<div class="cl2-title">Customers List</div>' +
-      '<div class="cl2-sub">'+icon('pin')+'<span>Sajja \u00b7 Sharjah \u00b7 All areas</span></div>' +
       '<div class="cl2-our"><span>OUR CUSTOMERS</span><span class="cl2-active">'+activeCount+' active</span></div>' +
+      custAreaCardsHtml() +
       '<div class="cl2-total"><div class="cl2-total-in"><span class="cl2-ic teal">'+icon('customers')+'</span><b>'+totalCount+'</b><div><small>TOTAL</small><span>customers</span></div></div></div></div>' +
     '<div class="cl2-right">' +
       '<button type="button" class="cl2-add" onclick="customerForm()">+ Add Customer</button>' +
@@ -32269,7 +32318,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-lastinactive2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-areacards'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
