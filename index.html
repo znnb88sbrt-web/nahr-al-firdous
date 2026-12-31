@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-vehicle15" />
+<meta name="app-version" content="1jan-removelines" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -18392,7 +18392,7 @@ function vehicleBottlesHtml(){
         dmgBox(st.damaged)+
         tbBox('bottle',st.emptyReturnedTotal,'Empty Returned')+
         tbBox('cash',st.sold,lblSold)+'</div>' +
-      '<div class="tb2-foot"><span class="dot">\u25cf</span> Full '+st.remainingFull+' + Empty '+st.emptyInVehicle+' = Total '+totalBottles+' \u00b7 Damage '+st.damaged+' Empty se minus \u00b7 '+lblSold+' '+st.sold+' \u00b7 Empty Returned '+st.emptyReturnedTotal+'</div></div>' +
+      '</div>' +
     '<div class="vb-eq">'+cell('gal5',st.prevFull,lblFull)+'<span class="op">+</span>'+
       cell('truck',newLoad,lblLoad)+'<span class="op">=</span>'+
       cell('',st.totalFull,'Total Full','total','gold','totalcell')+'</div>' +
@@ -18409,7 +18409,7 @@ function vehicleBottlesHtml(){
     '<button type="button" class="vb-extra" onclick="showVehicleEmptyList(\'extra\')" '+
       'aria-label="Extra Empty Returned '+flow.extraTotal+'. Tap to see list">'+
       '<span class="vb-extra-title">Extra Empty Returned</span>'+circ(flow.extraTotal)+
-      '<span class="vb-extra-sub">Sold '+st.sold+' \u2022 Returned '+st.emptyReturnedTotal+'</span></button>' +
+      '</button>' +
     emptyVehicleHistoryHtml() +
     vehicleLoadingHistoryHtml(r.from,r.to) +
     pdfButtons("vehicleBottlesPdf(",'Vehicle Bottles PDF') +
@@ -34500,7 +34500,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-vehicle15'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-removelines'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
