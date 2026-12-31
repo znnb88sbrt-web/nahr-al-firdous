@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-header12" />
+<meta name="app-version" content="31dec-cards14" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13580,6 +13580,26 @@ header.topbar .sync-pill,html[data-theme="dark"] header.topbar .sync-pill{backgr
 header.topbar .refresh-pill{right:12px;bottom:5px;z-index:2;background:linear-gradient(180deg,#0E6B5E,#043D2B)!important;border:1.5px solid #C9A227!important;color:#FFF3D6!important}
 @media(max-width:380px){header.topbar,html[data-theme="dark"] header.topbar{background:linear-gradient(90deg,transparent calc(100% - 146px),rgba(201,162,39,.55) calc(100% - 146px),rgba(201,162,39,.55) calc(100% - 145px),transparent calc(100% - 145px)),radial-gradient(200px 150px at 96% 0%,rgba(95,195,160,.35),rgba(95,195,160,0) 62%),linear-gradient(155deg,#0B5C40,#043D2B 58%,#02291D)!important}
  header.topbar .hdr12-art{width:108px;height:108px;right:-14px;bottom:-18px}}
+
+/* 31dec-cards14: 5 cards Design 14 dark emerald luxury gold frame — andar
+   gold wave/pattern design, simple plain dark nahi. Values/handlers same. */
+.mdash .db-cashstmt>button.fc1,html[data-theme="dark"] .mdash .db-cashstmt>button.fc1{position:relative!important;
+ background:
+  radial-gradient(190px 120px at 108% -30%,rgba(227,197,101,.42),rgba(227,197,101,0) 62%),
+  radial-gradient(240px 150px at 112% 128%,rgba(201,162,39,.34),rgba(201,162,39,0) 60%),
+  radial-gradient(150px 110px at -8% 118%,rgba(31,138,107,.5),rgba(31,138,107,0) 65%),
+  repeating-linear-gradient(115deg,rgba(227,197,101,.045) 0 2px,transparent 2px 26px),
+  linear-gradient(135deg,#0B4A38,#04382E 55%,#021F19)!important;
+ border:1.5px solid #C9A227!important;color:#FFFFFF!important;
+ box-shadow:inset 0 0 0 1px rgba(242,217,140,.28),inset 0 1px 0 rgba(242,217,140,.35),0 6px 16px rgba(2,31,25,.35)!important}
+.mdash .db-cashstmt>button.fc1:before{content:""!important;display:block!important;position:absolute;right:-34px;bottom:-58px;width:190px;height:110px;border-radius:50%;border-top:3px solid rgba(227,197,101,.75);background:radial-gradient(closest-side,transparent 62%,rgba(201,162,39,.22) 78%,transparent 92%);pointer-events:none;z-index:0}
+.mdash .db-cashstmt>button.fc1:after{content:""!important;display:block!important;position:absolute;right:6px;top:-46px;width:150px;height:96px;border-radius:50%;border-bottom:2px solid rgba(227,197,101,.55);background:radial-gradient(closest-side,transparent 64%,rgba(201,162,39,.16) 80%,transparent 94%);pointer-events:none;z-index:0}
+.mdash .db-cashstmt>button.fc1 .fc1-head,.mdash .db-cashstmt>button.fc1 .tc-head,.mdash .db-cashstmt>button.fc1 .cv-circles,.mdash .db-cashstmt>button.fc1 .db8-rings,.mdash .db-cashstmt>button.fc1 .tc-circles{position:relative;z-index:1}
+.mdash .db-cashstmt>button.fc1 .qa-ic{background:linear-gradient(150deg,rgba(227,197,101,.28),rgba(4,56,46,.9))!important;border:1.5px solid #E3C565!important;box-shadow:inset 0 0 0 1px rgba(4,56,46,.65),0 2px 8px rgba(0,0,0,.35)!important}
+.mdash .db-cashstmt>button.fc1 .qa-t,.mdash .db-cashstmt>button.fc1 .tc-title{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.45)}
+.mdash .db-cashstmt>button.fc1 .cv-circ,.mdash .db-cashstmt>button.fc1 .db8-ring,.mdash .db-cashstmt>button.fc1 .tc-circ{background:linear-gradient(160deg,rgba(6,61,49,.94),rgba(2,32,26,.97))!important;border:1.5px solid #C9A227!important;box-shadow:inset 0 0 0 1px rgba(242,217,140,.35),inset 0 1px 0 rgba(242,217,140,.4)!important}
+.mdash .db-cashstmt>button.fc1.db-deliveryalert .tc-circ.red{background:linear-gradient(160deg,rgba(110,28,20,.96),rgba(52,14,12,.98))!important;border-color:#E0654F!important;box-shadow:inset 0 0 0 1px rgba(255,170,150,.35)!important}
+.mdash .db-cashstmt>button.fc1 .tc-circ .u{color:#CDE6D8!important}
 
 </style>
 </head>
@@ -33358,7 +33378,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-header12'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-cards14'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
