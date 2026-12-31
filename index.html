@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-historycards" />
+<meta name="app-version" content="31dec-detailpay" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11526,6 +11526,8 @@ html[data-theme="dark"] .hc2-card.rate{background:#FFFDF7!important;color:#17352
 html[data-theme="dark"] .hc2-card.pay{color:#fff!important}
 html[data-theme="dark"] .hc2-card.pay.coupon{color:#17352E!important}
 @media(max-width:380px){.hc2-card{gap:6px;padding:5px 7px}.hc2-ic{width:24px;height:24px}.hc2-val{font-size:13px}}
+/* 31dec-detailpay: Customer Detail sirf Payment card, History style reuse */
+.cd2-pay{margin-top:6px}
 
 /* 27dec-last-delivery: Last Delivery alag menu option, inc- design hi */
 .ldel-date{margin:0 0 9px}
@@ -24160,7 +24162,8 @@ function customerDetail(id){
       ' \u00b7 '+esc(custStatus(c))+(phone?'<br>'+esc(phone):'')+'</div>' +
     '<div class="cd2-area"><span class="cd2-area-ic">'+icon('pin')+'</span>' +
     '<span class="cd2-area-mid"><span class="cd2-area-lab">Area</span>' +
-    '<span class="cd2-area-val">'+esc(c.area||'No area')+'</span></span></div></div>' +
+    '<span class="cd2-area-val">'+esc(c.area||'No area')+'</span></span></div>' +
+    '<div class="hc2-card pay cd2-pay'+(/credit/i.test(c.payMode||'')?' credit':/coupon/i.test(c.payMode||'')?' coupon':'')+'"><span class="hc2-ic">'+icon('credit')+'</span><span class="hc2-mid"><span class="hc2-lab">Payment</span><span class="hc2-val">'+esc(c.payMode||'Cash')+'</span></span></div></div>' +
     '<div class="bd2-right">' +
     '<div class="cd2-pdf">'+topPdfBtnHtml("customerDetailPdf('"+c.id+"','download')",'Customer Detail PDF')+'</div>' +
     '<div class="bd2-row dep"><span class="bd2-ic">'+icon('wallet')+'</span>' +
@@ -32215,7 +32218,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-historycards'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-detailpay'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
