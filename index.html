@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-bill7all" />
+<meta name="app-version" content="31dec-pendingbottles" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -15066,6 +15066,35 @@ function purchaseFreeQty(p){
   return Math.min(Math.max(0,num(p&&p.qty)),Math.max(0,num(p&&p.freeQty)));
 }
 function purchasePaidQty(p){ return Math.max(0,num(p&&p.qty)-purchaseFreeQty(p)); }
+/* 31dec-pendingbottles (Jawad: 786 wala hisaab): Pending Bottles
+   baqi paisay se — har unpaid bill ki pending amount / us bill ka
+   rate. Part-paid bill ki poori qty nahi gini jati (902 ki jagah
+   2357.75/3=785.92 -> 786). Rate bill par na ho to total/qty,
+   woh bhi na ho (Opening Balance: qty 0, rate 0) to sab se recent
+   refill ka rate, warna 3 — taake opening ka pending bhi bottles
+   me aye aur total pending/rate se match kare. */
+function purchasePendingBottles(p,fallbackRate){
+  var pending=purchasePayable(p);
+  if(pending<=0.005) return 0;
+  var rate=num(p&&p.unitCost);
+  if(rate<=0){
+    var q=purchasePaidQty(p);
+    if(q>0&&num(p.total)>0) rate=num(p.total)/q;
+  }
+  if(rate<=0) rate=num(fallbackRate);
+  return rate>0?pending/rate:0;
+}
+function pendingBottlesTotal(list){
+  var fb=0,fbDate='';
+  (S.purchases||[]).forEach(function(p){
+    if(p.openingBalance!==true&&num(p.unitCost)>0&&String(p.date||'')>=fbDate){
+      fb=num(p.unitCost); fbDate=String(p.date||'');
+    }
+  });
+  if(fb<=0) fb=3;
+  return Math.round(sumBy(list||[],function(p){
+    return purchasePendingBottles(p,fb); }));
+}
 function purchaseQtyText(p){
   var free=purchaseFreeQty(p);
   return free>0
@@ -33739,7 +33768,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-bill7all'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-pendingbottles'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -36323,7 +36352,7 @@ function supplierStatementData(){
   });
   pays.sort(function(a,b){return a.pay.date<b.pay.date?1:a.pay.date>b.pay.date?-1:0;});
   return {payable:companyPayableNow(),paidThisMonth:Math.round(paidThisMonth*100)/100,
-    pendingBottles:sumBy(unpaid,function(p){return purchasePaidQty(p);}),
+    pendingBottles:pendingBottlesTotal(unpaid),
     unpaidCount:unpaid.length,recent:recent,recentPays:pays.slice(0,10)};
 }
 function supplierStatementPdf(){
@@ -36739,7 +36768,7 @@ function suppliersHtml(){
     });
   });
   paidThisMonth=Math.round(paidThisMonth*100)/100;
-  var pendingBottles=sumBy(unpaid,function(p){return purchasePaidQty(p);});
+  var pendingBottles=pendingBottlesTotal(unpaid);
   var ageDays=unpaidReal.length
     ? Math.max(0,Math.round((new Date(today+'T00:00:00')-
         new Date(unpaidReal[0].date+'T00:00:00'))/86400000))
