@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-strip" />
+<meta name="app-version" content="31dec-strip3d" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13943,6 +13943,17 @@ header.topbar .refresh-pill{background:linear-gradient(150deg,#0E7A5E,#075E46)!i
 .mdash .dc9-btn+.dc9-btn{border-left:1px solid rgba(201,162,39,.45)!important}
 .mdash .dc9-btn .t{color:#075E46!important;-webkit-text-fill-color:#075E46!important}
 .mdash .dc9-btn .sub{color:#8A6D1F!important;-webkit-text-fill-color:#8A6D1F!important}
+/* 31dec-strip3d: Design 3 playful clay icons, same to same */
+.mdash .dc9-bottom,html[data-theme="dark"] .mdash .dc9-bottom{background:linear-gradient(100deg,#FFF8E8,#FFF3D9 45%,#E4F2E2)!important}
+.mdash .dc9-btn{grid-template-columns:40px minmax(0,1fr);column-gap:5px}
+.mdash .dc9-btn+.dc9-btn{border-left:1.5px dashed rgba(201,162,39,.55)!important}
+.mdash .dc9-btn .ic{position:relative;width:40px;height:40px;border:0!important;border-radius:58% 42% 55% 45%/48% 58% 42% 52%!important;background:radial-gradient(circle at 32% 24%,#B9EBCB,#6FD39B 52%,#43B978)!important;box-shadow:inset 3px 4px 6px rgba(255,255,255,.65),inset -4px -5px 7px rgba(7,94,70,.28),0 5px 8px rgba(7,94,70,.22)!important;overflow:visible}
+.mdash .dc9-btn .ic.clay-coupon{background:radial-gradient(circle at 32% 24%,#FFE9A8,#F6C453 55%,#E8A00C)!important;box-shadow:inset 3px 4px 6px rgba(255,255,255,.7),inset -4px -5px 7px rgba(146,90,0,.30),0 5px 8px rgba(146,90,0,.22)!important;border-radius:52% 48% 58% 42%/45% 55% 45% 55%!important}
+.mdash .dc9-btn .ic svg{width:25px!important;height:25px!important;filter:drop-shadow(0 2px 2px rgba(0,0,0,.22))}
+.mdash .dc9-btn .clay-plus{position:absolute;right:-5px;bottom:-4px;width:16px;height:16px;display:flex;align-items:center;justify-content:center;border-radius:42% 58% 48% 52%/55% 45% 58% 42%;background:radial-gradient(circle at 32% 24%,#FFE9A8,#F2B73C 60%,#D98E0B);color:#fff;font-size:13px;font-weight:900;line-height:1;box-shadow:inset 2px 2px 3px rgba(255,255,255,.65),inset -2px -2px 3px rgba(146,90,0,.35),0 3px 5px rgba(146,90,0,.3)}
+.mdash .dc9-btn .t{font-size:10px;letter-spacing:-.2px}
+.mdash .dc9-btn .sub{font-size:8.5px;letter-spacing:-.1px}
+@media(max-width:380px){.mdash .dc9-btn{grid-template-columns:36px minmax(0,1fr);column-gap:4px}.mdash .dc9-btn .ic{width:36px;height:36px}.mdash .dc9-btn .ic svg{width:23px!important;height:23px!important}.mdash .dc9-btn .t{font-size:9.3px}.mdash .dc9-btn .sub{font-size:8px}}
 .mdash .mdash-sell.qs3,html[data-theme="dark"] .mdash .mdash-sell.qs3{background:radial-gradient(220px 150px at 108% -8%,rgba(227,197,101,.38),rgba(227,197,101,0) 62%),radial-gradient(280px 190px at 112% 112%,rgba(201,162,39,.28),rgba(201,162,39,0) 60%),radial-gradient(240px 190px at 10% 0%,rgba(94,190,160,.30),rgba(94,190,160,0) 68%),linear-gradient(155deg,#FFFDF4,#FFF6DE 55%,#F3E3B8)!important;border:1.5px solid #D8BE7A!important;color:#17352E!important;box-shadow:inset 0 1px 0 #FFFFFF,0 12px 26px rgba(120,90,20,.20)!important}
 .mdash .qs3:before{border-top-color:rgba(201,162,39,.65)!important;background:radial-gradient(closest-side,transparent 60%,rgba(201,162,39,.18) 78%,transparent 92%)!important}
 .mdash .qs3:after{border-bottom-color:rgba(201,162,39,.5)!important;background:radial-gradient(closest-side,transparent 62%,rgba(201,162,39,.14) 80%,transparent 94%)!important}
@@ -22480,7 +22491,7 @@ function dashboardPremiumHtml(r,st){
       '<div class="dc9-bottom">' +
       '<button type="button" class="dc9-btn" onclick="customerForm()" ' +
         'aria-label="Add customer">' +
-        '<span class="ic teal" aria-hidden="true">'+home3dIcon('person',23)+'</span>' +
+        '<span class="ic teal" aria-hidden="true">'+home3dIcon('person',23)+'<span class="clay-plus">+</span></span>' +
         '<span class="t">Add Customer</span><span class="sub">New Customer</span></button>' +
       '<button type="button" class="dc9-btn" onclick="go(\'customersList\')" ' +
         'aria-label="All customers: '+allCustCount+'">' +
@@ -22488,7 +22499,7 @@ function dashboardPremiumHtml(r,st){
         '<span class="t">All Customers</span><span class="sub">'+fmtCount(allCustCount)+' · Total</span></button>' +
       '<button type="button" class="dc9-btn" onclick="go(\'coupons\')" ' +
         'aria-label="Coupons">' +
-        '<span class="ic" style="background:linear-gradient(155deg,#F6C453,#E8A00C)!important" aria-hidden="true">'+home3dIcon('coupon',23)+'</span>' +
+        '<span class="ic clay-coupon" aria-hidden="true">'+home3dIcon('coupon',23)+'</span>' +
         '<span class="t">Coupon</span><span class="sub">Coupons</span></button>' +
       '</div></div></div>' +
     '<div class="mdash-sell qs3"><!-- 31dec-quick3 --><div class="mdash-sell-head">' +
@@ -34164,7 +34175,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-strip'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-strip3d'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
