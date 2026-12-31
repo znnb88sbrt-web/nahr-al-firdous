@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-alertsubs" />
+<meta name="app-version" content="31dec-alertcard" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -20519,8 +20519,8 @@ function dashboardHtml(){
       '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+et+'</span><span class="k">Not Returned</span><span class="u">empty</span></span>'+
       '<span class="tc-circ gold"><span class="v">'+el.length+'</span><span class="k">Customers</span><span class="u">today</span></span></span></button>';})() +
     (function(){var da=deliveryAlertRows(todayStr());var never=da.filter(function(r){return r.days===null;}).length;var daArea=deliveryAlertArea(todayStr());
-      return '<button type="button" class="db-todaycredit db-deliveryalert cards8" onclick="delAlert.q=\'\';delAlert.date=\'\';go(\'deliveryAlert\')" aria-label="Delivery Alert '+esc(deliveryAlertDayLabel(todayStr()))+', '+da.length+' customers, no water for 5+ days. Tap to see list">'+
-      '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('truck',40)+'</span><span><span class="tc-title">'+(daArea?esc(daArea)+' \u00b7 No Water for 5+ Days':'Friday \u00b7 No Alert')+'</span></span></span>'+
+      return '<button type="button" class="db-todaycredit db-deliveryalert cards8" onclick="delAlert.q=\'\';delAlert.date=\'\';go(\'deliveryAlert\')" aria-label="Delivery Alert '+esc(deliveryAlertDayLabel(todayStr()))+', '+da.length+' customers, no delivery from 5 days. Tap to see list">'+
+      '<span class="tc-head"><span class="qa-ic" aria-hidden="true">'+home3dIcon('truck',40)+'</span><span><span class="tc-title">'+(daArea?esc(weekdayFull(todayStr()))+' \u00b7 '+esc(daArea)+'<br>No Delivery From 5 Days':esc(weekdayFull(todayStr()))+'<br>No Alert')+'</span></span></span>'+
       '<span class="tc-circles"><span class="tc-circ red"><span class="v">'+da.length+'</span><span class="k">Alert</span><span class="u">customers</span></span>'+
       '<span class="tc-circ gold"><span class="v">'+never+'</span><span class="k">Never</span><span class="u">delivery</span></span></span></button>';})() + /* 28dec-delivery-alert */
     '<div class="db8-grid">' +
@@ -31718,7 +31718,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-alertsubs'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-alertcard'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
