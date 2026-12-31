@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-emptyremove" />
+<meta name="app-version" content="31dec-empty2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12668,6 +12668,37 @@ html[data-theme="dark"] .cg2-wrap{background:linear-gradient(160deg,#FFFDF7,#FBF
 html[data-theme="dark"] .cg2-row{background:#FFFDF7!important;color:#17352E!important}
 @media(max-width:380px){.cg2-wrap{padding:8px;gap:7px}.cg2-left{padding:10px}.cg2-logo{width:32px;height:32px}.cg2-title{font-size:20px}.cg2-total-in{padding:8px}.cg2-total-in b{font-size:17px}.cg2-total-in b.lg{font-size:15px}.cg2-total-in b.xl{font-size:13.5px}.cg2-total-in b.xxl{font-size:12px}.cg2-row{padding:8px;gap:7px}.cg2-row .ic{width:29px;height:29px}.cg2-row .t{font-size:11.5px}.cg2-row b{font-size:17px}}
 
+/* 31dec-empty2: Empty Not Returned Design 2 cream split, emerald panel.
+   390px hisaab: sheet content 366, wrap padding10+border => inner
+   ~343, grid 1.02fr/1fr gap8 => left ~170 right ~165. Left inner
+   ~146 (logo36+kicker 2 line wrap, panel number vcls se shrink).
+   Right row inner ~145: icon32+gap8+label+value fit,
+   kuch squeeze/overlap nahi. */
+.en2-h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.en2-wrap{display:grid;grid-template-columns:1.02fr 1fr;gap:8px;padding:10px;margin:2px 0 10px;border-radius:22px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #E3C565!important;box-shadow:0 8px 20px rgba(4,61,43,.12)!important}
+.en2-left{display:flex;flex-direction:column;min-width:0;border-radius:18px;padding:12px;background:linear-gradient(155deg,#0A6B4F,#043D2B)!important;color:#fff!important;box-shadow:0 6px 14px rgba(4,61,43,.28)}
+.en2-top{display:flex;align-items:center;gap:8px;min-width:0}
+.en2-logo{flex:none;width:36px;height:36px;border-radius:50%;border:2px solid #F3D98B;object-fit:cover}
+.en2-kick{font-size:9px;font-weight:800;letter-spacing:.14em;line-height:1.4;color:#F3D98B!important}
+.en2-title{display:block;font-size:22px;font-weight:800;line-height:1.15;color:#fff!important;margin-top:10px}
+.en2-total{margin-top:auto;padding-top:12px}
+.en2-total-in{display:flex;align-items:center;gap:10px;border-radius:14px;padding:10px;border:1.5px solid rgba(243,217,139,.55);background:rgba(255,255,255,.08)!important;color:#fff!important;min-width:0}
+.en2-total-in b{flex:none;font-size:38px;font-weight:900;line-height:1;color:#fff!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+.en2-total-in b.lg{font-size:30px}.en2-total-in b.xl{font-size:24px}.en2-total-in b.xxl{font-size:20px}
+.en2-total-in .lab{font-size:9px;font-weight:800;letter-spacing:.12em;line-height:1.45;color:#F3D98B!important}
+.en2-right{display:flex;flex-direction:column;gap:8px;min-width:0}
+.en2-row{flex:1;display:flex;align-items:center;gap:8px;min-width:0;border-radius:14px;padding:9px 10px;background:#FFFDF7!important;border:1.5px solid #EFE3C2;color:#17352E!important}
+.en2-row .ic{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.en2-row .ic svg{width:19px;height:19px}
+.en2-row .ic.cust{background:#DDF2DF!important;color:#0B6B34!important}
+.en2-row .ic.del{background:#FBE7B8!important;color:#B96F14!important}
+.en2-row .ic.back{background:#DDF2DF!important;color:#0B6B34!important}
+.en2-row .t{flex:1;min-width:0;font-size:12.5px;font-weight:700;line-height:1.25;color:#17352E!important}
+.en2-row b{flex:none;font-size:19px;font-weight:900;line-height:1.1;color:#17352E!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+html[data-theme="dark"] .en2-wrap{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
+html[data-theme="dark"] .en2-row{background:#FFFDF7!important;color:#17352E!important}
+@media(max-width:380px){.en2-wrap{padding:8px;gap:7px}.en2-left{padding:10px}.en2-logo{width:32px;height:32px}.en2-title{font-size:20px}.en2-total-in{padding:8px;gap:8px}.en2-total-in b{font-size:32px}.en2-total-in b.lg{font-size:26px}.en2-total-in b.xl{font-size:21px}.en2-total-in b.xxl{font-size:18px}.en2-row{padding:8px;gap:7px}.en2-row .ic{width:29px;height:29px}.en2-row .t{font-size:11.5px}.en2-row b{font-size:17px}}
+
 /* 31dec-deliveredbottles: Credit/Coupon Bottles cards */
 .do6-split{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
 .do6-split-card{display:flex;align-items:center;gap:11px;min-width:0;border-radius:16px;padding:11px 13px;color:#17352E!important}
@@ -21758,9 +21789,27 @@ function showEmptyNotReturned(resetDate){
   if(resetDate){ sheetPeriods.emptyNot.preset='today'; sheetPeriods.emptyNot.date=todayStr(); }
   var r=sheetPeriodRange('emptyNot'), list=emptyNotReturnedList(r.from,r.to);
   var tot=sumBy(list,function(x){return num(x.qty)-num(x.emptyReturned);});
-  openSheet('<h2>Empty Not Returned</h2>'+
+  var enDelivered=sumBy(list,function(x){return num(x.qty);});
+  var enEmptyBack=sumBy(list,function(x){return num(x.emptyReturned);});
+  function enVcls(t){ t=String(t); return t.length>4?' xxl':t.length>3?' xl':t.length>2?' lg':''; }
+  openSheet('<h2 class="en2-h2">Empty Not Returned</h2>' +
+    '<div class="en2-wrap"><div class="en2-left">' +
+      '<div class="en2-top"><img class="en2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
+        '<span class="en2-kick">EMPTY NOT RETURNED</span></div>' +
+      '<span class="en2-title">Empty Not Returned</span>' +
+      '<div class="en2-total"><div class="en2-total-in">' +
+        '<b class="'+enVcls(tot).trim()+'">'+tot+'</b>' +
+        '<span class="lab">NOT<br/>RETURNED</span>' +
+      '</div></div></div>' +
+    '<div class="en2-right">' +
+      '<div class="en2-row"><span class="ic cust" aria-hidden="true">'+icon('customers')+'</span>' +
+        '<span class="t">Customers</span><b>'+list.length+'</b></div>' +
+      '<div class="en2-row"><span class="ic del" aria-hidden="true">'+icon('cart')+'</span>' +
+        '<span class="t">Delivered</span><b>'+enDelivered+'</b></div>' +
+      '<div class="en2-row"><span class="ic back" aria-hidden="true">'+icon('bottleReturn')+'</span>' +
+        '<span class="t">Empty Back</span><b>'+enEmptyBack+'</b></div>' +
+    '</div></div>' +
     sheetPeriodBar('emptyNot')+
-    '<div class="dgrp-sum four"><div class="c"><span class="v">'+tot+'</span><span class="k">Not Returned</span></div><div class="c"><span class="v">'+list.length+'</span><span class="k">Customers</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.qty);})+'</span><span class="k">Delivered</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.emptyReturned);})+'</span><span class="k">Empty Back</span></div></div>'+
     (list.length?list.map(function(x){return bill6Card(x);}).join(''):'<div class="empty"><div class="big">All empty returned</div>No empty pending in this period.</div>')+
     '<button class="btn magenta block" onclick="emptyNotReturnedPdf(\'download\')">PDF</button><button class="btn ghost block" onclick="closeSheet()">Close</button>');
 }
@@ -32958,7 +33007,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-emptyremove'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-empty2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
