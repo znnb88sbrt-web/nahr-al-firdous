@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-emptyentry" />
+<meta name="app-version" content="31dec-total2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14138,6 +14138,41 @@ html[data-theme="dark"] .vb4 .vb-card.now .vb-lbl,html[data-theme="dark"] .vb4 .
 .vb4 .vb-hist .row .acts{display:flex;gap:6px;flex:none}
 .vb4 .vb-hist .row .meta{display:block;font-size:11.5px;font-weight:700;color:#5F7064!important;margin-top:2px}
 html[data-theme="dark"] .vb4 .vb-empty-edit{background:#0B6B52;color:#FFF8E7!important}
+/* 31dec-total2: Jawad picked Total Bottles Design 2 icon grid —
+   emerald header, total right, Full/Empty/Returned/Sold boxes.
+   Hisaab Full Left Now + Empty in Vehicle. Day+Night locked. */
+.vb4 .vb-totalbottles{margin:0 0 12px;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid #C9A227!important;box-shadow:0 8px 20px rgba(4,61,43,.18)}
+.vb4 .tb2-head{display:flex;align-items:center;gap:11px;padding:14px 14px 16px;background:linear-gradient(155deg,#0B6B52,#043D2B)!important;border-bottom:3px solid #C9A227;color:#fff!important}
+.vb4 .tb2-head .tb-ic{flex:none;display:flex;align-items:center;justify-content:center;width:48px;height:48px;border-radius:14px;background:rgba(255,248,231,.14);border:1.5px solid rgba(232,201,122,.65)}
+.vb4 .tb2-head .tb-ic .d3svg{width:40px;height:40px;object-fit:contain}
+.vb4 .tb2-head .tb-main{flex:1;min-width:0}
+.vb4 .tb2-head .tb-title{display:block;font-size:16px;font-weight:900;line-height:1.18;color:#fff!important}
+.vb4 .tb2-head .tb-sub{display:block;margin-top:4px;font-size:12px;font-weight:800;letter-spacing:.04em;color:#E8C97A!important}
+.vb4 .tb2-head .tb-num{flex:none;min-width:82px;max-width:40%;padding:7px 11px 6px;border-radius:16px;background:#FFF8E7!important;border:2px solid #E8C97A;color:#043D2B!important;text-align:center}
+.vb4 .tb2-head .tb-num .n{display:block;font-size:min(34px,9cqw);font-weight:900;line-height:1.05;white-space:nowrap}
+.vb4 .tb2-head .tb-num.lg .n{font-size:min(27px,7.4cqw)}
+.vb4 .tb2-head .tb-num.xl .n{font-size:min(21px,6cqw)}
+.vb4 .tb2-head .tb-num.neg .n{color:#C62828!important}
+.vb4 .tb2-head .tb-num small{display:block;margin-top:2px;font-size:8.5px;font-weight:900;letter-spacing:.09em;color:#8A6D1F!important;white-space:nowrap}
+.vb4 .tb2-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;padding:10px 10px 4px}
+.vb4 .tb2-box{min-width:0;padding:9px 2px 8px;border-radius:14px;background:linear-gradient(160deg,#FFFFFF,#FFF8E7)!important;border:1.5px solid rgba(201,162,39,.6)!important;text-align:center}
+.vb4 .tb2-box .ic{display:flex;align-items:center;justify-content:center;height:38px}
+.vb4 .tb2-box .ic .d3svg{width:36px;height:36px;object-fit:contain}
+.vb4 .tb2-box .v{display:block;margin-top:3px;font-size:min(24px,6.6cqw);font-weight:900;line-height:1.1;color:#043D2B!important;white-space:nowrap}
+.vb4 .tb2-box .v.lg{font-size:min(19px,5.4cqw)}
+.vb4 .tb2-box .v.xl{font-size:min(15px,4.4cqw)}
+.vb4 .tb2-box .v.neg{color:#C62828!important}
+.vb4 .tb2-box .k{display:block;margin-top:2px;font-size:10.5px;font-weight:800;line-height:1.25;color:#5F7064!important}
+.vb4 .tb2-box .pill{display:inline-block;margin-top:5px;padding:2px 8px;border-radius:999px;background:#0B6B52!important;color:#fff!important;font-size:9.5px;font-weight:900;line-height:1.3;white-space:nowrap}
+.vb4 .tb2-box .pill.gold{background:#E8A00C!important;color:#3D2A00!important}
+.vb4 .tb2-foot{padding:7px 12px 10px;font-size:11.5px;font-weight:800;line-height:1.4;color:#043D2B!important;text-align:center}
+.vb4 .tb2-foot .dot{color:#0B6B52!important}
+html[data-theme="dark"] .vb4 .vb-totalbottles{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important}
+html[data-theme="dark"] .vb4 .tb2-head{background:linear-gradient(155deg,#0B6B52,#043D2B)!important}
+html[data-theme="dark"] .vb4 .tb2-box{background:linear-gradient(160deg,#FFFFFF,#FFF8E7)!important}
+html[data-theme="dark"] .vb4 .tb2-box .v,html[data-theme="dark"] .vb4 .tb2-foot{color:#043D2B!important}
+html[data-theme="dark"] .vb4 .tb2-box .k{color:#5F7064!important}
+@media(max-width:360px){.vb4 .tb2-head{gap:8px;padding:12px 10px 14px}.vb4 .tb2-head .tb-ic{width:42px;height:42px}.vb4 .tb2-head .tb-title{font-size:14px}.vb4 .tb2-head .tb-num{min-width:70px;padding:6px 8px 5px}.vb4 .tb2-grid{gap:5px;padding:8px 7px 3px}.vb4 .tb2-box .k{font-size:9.5px}.vb4 .tb2-box .pill{padding:2px 6px;font-size:8.5px}.vb4 .tb2-foot{font-size:10.5px;padding:6px 8px 9px}}
 
 /* 31dec-extra6: Jawad picked Extra Empty Returned Design 6 — cream sheet,
    emerald stats bar, left-accent rows, rounded-rectangle extra box.
@@ -18222,6 +18257,7 @@ function vehicleBottlesHtml(){
   var st=bottleFlowStats(r.from,r.to);
   var flow=customerBottleFlow(r.from,r.to);
   var newLoad=st.loaded+st.movesNet;
+  var totalBottles=st.remainingFull+st.emptyInVehicle;
   var lblFull=single?'Full Left':'Opening Full';
   var lblLoad=single?'New Loading':'Total Loading';
   var lblSold=(single&&r.from===todayStr())?'Sold Today':'Sold';
@@ -18234,6 +18270,11 @@ function vehicleBottlesHtml(){
     return '<button type="button" class="vb-card tap" onclick="showVehicleEmptyList(\''+kind+'\')" '+
       'aria-label="'+lbl+' '+v+'. Tap to see list"><span class="ic">'+home3dIcon(ic,58)+'</span>'+circ(v)+
       '<span class="vb-lbl">'+lbl+'</span></button>'; }
+  function tbBox(ic,v,lbl,pill,pcls){ var n=String(v).length;
+    return '<span class="tb2-box"><span class="ic">'+home3dIcon(ic,36)+'</span>' +
+      '<span class="v'+(v<0?' neg':'')+(n>=5?' xl':n===4?' lg':'')+'">'+v+'</span>' +
+      '<span class="k">'+lbl+'</span>' +
+      (pill?'<span class="pill '+(pcls||'')+'">'+pill+'</span>':'')+'</span>'; }
   var chips=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From–To']]
     .map(function(c){ return '<button type="button" class="'+(vehiclePeriod.preset===c[0]?'on':'')+
       '" onclick="setVehiclePeriod(\''+c[0]+'\')">'+c[1]+'</button>'; }).join('');
@@ -18254,6 +18295,16 @@ function vehicleBottlesHtml(){
     '<span class="vb-truck">'+home3dIcon('truck',220)+'</span></div>' +
     '<div class="vb-chips">'+chips+'</div>' + picker +
     '<div class="vb-reshead"><span class="t">Results</span><span class="d">'+esc(r.label)+'</span></div>' +
+    '<div class="vb-totalbottles tb2" aria-label="Total Bottles in Vehicle '+totalBottles+'. Full '+st.remainingFull+', Empty '+st.emptyInVehicle+', Empty Returned '+st.emptyReturnedTotal+', '+lblSold+' '+st.sold+'">' +
+      '<div class="tb2-head"><span class="tb-ic">'+home3dIcon('truck',40)+'</span>' +
+      '<span class="tb-main"><span class="tb-title">Total Bottles in Vehicle</span>' +
+      '<span class="tb-sub">Vehicle Bottles</span></span>' +
+      '<span class="tb-num'+(totalBottles<0?' neg':'')+(String(totalBottles).length>=5?' xl':String(totalBottles).length===4?' lg':'')+'"><span class="n">'+totalBottles+'</span><small>TOTAL BOTTLES</small></span></div>' +
+      '<div class="tb2-grid">'+tbBox('gal5',st.remainingFull,'Full','In Vehicle')+
+        tbBox('jug',st.emptyInVehicle,'Empty','In Vehicle','gold')+
+        tbBox('bottle',st.emptyReturnedTotal,'Empty Returned')+
+        tbBox('cash',st.sold,lblSold)+'</div>' +
+      '<div class="tb2-foot"><span class="dot">\u25cf</span> Full '+st.remainingFull+' \u00b7 Empty '+st.emptyInVehicle+' \u00b7 '+lblSold+' '+st.sold+' \u00b7 Empty Returned '+st.emptyReturnedTotal+'</div></div>' +
     '<div class="vb-eq">'+cell('gal5',st.prevFull,lblFull)+'<span class="op">+</span>'+
       cell('truck',newLoad,lblLoad)+'<span class="op">=</span>'+
       cell('',st.totalFull,'Total Full','total','gold','totalcell')+'</div>' +
@@ -34359,7 +34410,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-emptyentry'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-total2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
