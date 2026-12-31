@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-targettop" />
+<meta name="app-version" content="31dec-dispactivity" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -27392,8 +27392,6 @@ function dispensersOutHtml(){
       '<button class="btn" onclick="dispensersOutPdf(\'download\')">'+icon('pdf')+'Dispensers Out PDF</button>' +
       '<button class="btn" onclick="dispenserHistoryPdf(\'download\')">'+icon('pdf')+'Issue / Return PDF</button>' +
     '</div>') +
-    '<div class="dgrp-actline">Dispenser Activity \u00b7 '+esc(r.label)+' \u00b7 Issued '+issuedList.length+
-      ' \u00b7 Returned '+returnedList.length+' \u00b7 Service records '+svcCount+'</div>' +
     '<div class="section-title">'+(dispenserCustFilter==='zero'
       ? 'Zero Dispenser \u00b7 '+custList.length+' customers'
       : dispenserCustFilter==='all'
@@ -31724,7 +31722,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-targettop'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-dispactivity'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
