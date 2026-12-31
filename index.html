@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-cardsabove" />
+<meta name="app-version" content="31dec-cashremove" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -22278,13 +22278,11 @@ function showCashStatementSheet(){
   }
   function vcls(t){ t=String(t); return t.length>13?' xxl':t.length>11?' xl':t.length>9?' lg':''; }
   openSheet('<h2 class="cs26-title">Cash Statement</h2>' +
-    '<div class="sub cs26-sub">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles delivered</div>' +
     '<div class="cs26-date">'+dateFilterBar('showCashStatementSheet()')+'</div>' +
     '<div class="cs2-wrap" aria-label="Cash statement: total sale value, average rate, bottles delivered, minus used coupon, minus credit, minus expenses, minus refill paid to company, plus coupon sale, plus collections, equals cash in hand. Company payable remaining is not minus until paid">' +
     '<div class="cs2-top"><div class="cs2-left">' +
       '<div class="cs2-head"><span class="cs2-head-ic" aria-hidden="true">'+icon('wallet')+'</span>' +
-      '<span><span class="cs2-kick">CASH STATEMENT</span><span class="cs2-title">Cash Statement</span>' +
-      '<span class="cs2-sub">'+esc(r.short)+' \u00b7 '+st.bottlesDelivered+' bottles delivered</span></span></div>' +
+      '<span><span class="cs2-title">Cash Statement</span></span></div>' +
       '<div class="cs2-total"><div class="cs2-total-in"><span><span class="lab">TOTAL SALE</span>' +
       '<b class="'+vcls(money(st.statementTotalSaleValue)).trim()+'">'+money(st.statementTotalSaleValue)+'</b></span>' +
       '<span class="ic" aria-hidden="true">'+icon('credit')+'</span></div></div></div>' +
@@ -32919,7 +32917,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-cardsabove'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-cashremove'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
