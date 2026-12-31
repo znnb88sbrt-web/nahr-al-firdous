@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-dispactivity" />
+<meta name="app-version" content="31dec-alertsubs" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -22299,9 +22299,6 @@ function deliveryAlertHtml(){
   return '<div class="inc-wrap">' +
     '<div class="inc-hero"><div class="inc-kick">CUSTOMERS · DELIVERY ALERT</div>' +
     '<div class="inc-title">Delivery Alert</div>' +
-    '<div class="inc-sub">'+esc(deliveryAlertDayLabel(asOf))+' · no water for 5+ days</div>' +
-    '<div class="inc-sub">Sharjah Sun Tue Thu · Sajja Mon Wed Sat · Friday off</div>' +
-    '<div class="inc-sub">Oldest first · '+esc(sheetPeriodRange('delAlert').label)+'</div>' +
     '<div class="inc-circles">' +
       '<span class="inc-circ red"><b>'+all.length+'</b><small>ALERT</small></span>' +
       '<span class="inc-circ amber"><b>'+(all.length-never)+'</b><small>5+ DAYS</small></span>' +
@@ -22312,7 +22309,6 @@ function deliveryAlertHtml(){
     '<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(delAlert.q)+'" oninput="delAlert.q=this.value;scheduleSearchRender(this.value)" />' +
     (delAlert.q?'<button type="button" class="cl2-clear" onclick="delAlert.q=\'\';render()">Clear</button>':'') +
     '</div>' +
-    '<div class="inc-head">Delivery Alert · '+esc(sheetPeriods.delAlert.preset==='today'?deliveryAlertDayLabel(asOf):sheetPeriodRange('delAlert').label)+' · oldest first · '+rows.length+' customers</div>' +
     (rows.length?rowsHtml
       :'<div class="empty"><div class="big">No delivery alert</div>' +
        '<div class="small muted" style="margin-top:6px">'+(area?'All '+esc(area)+' customers received water within 5 days.':'There is no delivery alert on Friday.')+'</div></div>') +
@@ -31722,7 +31718,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-dispactivity'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-alertsubs'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
