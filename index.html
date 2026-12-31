@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-cashfix" />
+<meta name="app-version" content="31dec-cardsabove" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12567,6 +12567,15 @@ html[data-theme="dark"] .cs2-row .t .s{color:#5F7064!important}
 .cc2-right .cs2-stat .ic{width:30px;height:30px;border-radius:9px}
 .cc2-right .cs2-stat .ic svg{width:18px;height:18px}
 @media(max-width:380px){.cs2-right .cs2-stat b{font-size:15.5px}.cs2-acts .cs2-act{font-size:12px}}
+
+/* 31dec-cardsabove: Coupons Finishing, Monthly Summary aur Monthly
+   Bottle Target Dashboard par More card ke oper. .dash flex column
+   hai aur in cards ka order nahi tha (default 0), is liye woh oper
+   greet ke baad aa rahe thay. Ab d6-top order 19, d6-target 20,
+   More details 21: teenon cards seedha Dashboard par More se pehle,
+   ek hi jagah, design/values/handlers wese hi. */
+.mdash>.d6-top{order:19}
+.mdash>.d6-target{order:20}
 
 /* 31dec-delivered6: Delivered Orders top card Design 6, WhatsApp hata */
 .do6-wrap{padding:12px;margin:2px 0 10px;border-radius:22px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #E3C565!important;box-shadow:0 8px 20px rgba(4,61,43,.12)!important}
@@ -32910,7 +32919,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-cashfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-cardsabove'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
