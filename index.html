@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-vehicle4" />
+<meta name="app-version" content="31dec-extra6" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13991,6 +13991,30 @@ html[data-theme="dark"] .vb4 .vb-lbl{color:#5F7064!important}
 html[data-theme="dark"] .vb4 .vb-card.now .vb-lbl,html[data-theme="dark"] .vb4 .vb-eq .cell.totalcell .vb-lbl{color:#FFF3D6!important}
 @media(max-width:360px){.vb4 .vb-circ{min-width:56px;height:46px}.vb4 .vb-card .vb-circ{min-width:64px;height:44px}}
 
+/* 31dec-extra6: Jawad picked Extra Empty Returned Design 6 — cream sheet,
+   emerald stats bar, left-accent rows, rounded-rectangle extra box.
+   Empty Not Returned unchanged. Day+Night cream locked. */
+.ex6{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid rgba(201,162,39,.7);border-radius:18px;padding:12px 12px 10px;box-shadow:inset 0 3px 0 #0B6B52}
+.ex6 h2{color:#043D2B!important}
+.ex6 .sub{color:#5F7064!important}
+.ex6 .per-chip{background:#FFFDF4!important;color:#043D2B!important;border:1.5px solid rgba(201,162,39,.75)!important}
+.ex6 .per-chip.active{background:linear-gradient(155deg,#0B6B52,#043D2B)!important;color:#fff!important;border-color:#043D2B!important}
+.ex6 .dgrp-sum.ex6-sum{background:linear-gradient(155deg,#0B6B52,#043D2B)!important;border-bottom:3px solid #C9A227;border-radius:12px}
+.ex6 .dgrp-sum.ex6-sum .v{color:#fff!important}
+.ex6 .dgrp-sum.ex6-sum .k{color:#E8C97A!important}
+.ex6 .vb-flow-row.ex6-row{background:linear-gradient(160deg,#FFFFFF,#FFF8E7)!important;border:1.5px solid rgba(201,162,39,.6)!important;border-left:5px solid #0B6B52!important;border-radius:12px;padding:8px 10px;margin-bottom:7px}
+.ex6 .vb-flow-row.ex6-row .nm{color:#043D2B!important}
+.ex6 .vb-flow-row.ex6-row .mt{color:#5F7064!important}
+.ex6 .vb-flow-row.ex6-row .qt{width:auto;min-width:64px;height:38px;padding:0 12px;border-radius:10px;background:#FFF6DE!important;border:2px solid #0E7A6B!important;box-shadow:inset 0 0 0 1.5px #E8C97A;color:#043D2B!important;font-size:18px;white-space:nowrap}
+.ex6 .ex6-pdf{background:linear-gradient(155deg,#0B6B52,#043D2B)!important;color:#fff!important;border:1.5px solid #043D2B!important}
+.ex6 .ex6-close{background:#FFF6DE!important;color:#043D2B!important;border:1.5px solid rgba(201,162,39,.75)!important}
+.ex6 .empty{color:#043D2B!important}
+.ex6 .empty .big{color:#043D2B!important}
+html[data-theme="dark"] .ex6{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important}
+html[data-theme="dark"] .ex6 h2,html[data-theme="dark"] .ex6 .vb-flow-row.ex6-row .nm{color:#043D2B!important}
+html[data-theme="dark"] .ex6 .sub,html[data-theme="dark"] .ex6 .vb-flow-row.ex6-row .mt{color:#5F7064!important}
+@media(max-width:360px){.ex6{padding:10px 9px 8px}.ex6 .vb-flow-row.ex6-row .qt{min-width:54px;padding:0 8px}}
+
 </style>
 </head>
 
@@ -17669,25 +17693,25 @@ function showVehicleEmptyList(kind,keepRange){
   var tot=isExtra?flow.extraTotal:flow.notReturnedTotal;
   var title=isExtra?'Extra Empty Returned':'Empty Not Returned';
   var isToday=(r.from===r.to&&r.from===todayStr());
-  openSheet('<h2>'+title+'</h2><div class="sub">'+esc(r.label)+' \u00b7 '+tot+
+  openSheet((isExtra?'<div class="ex6">':'')+'<h2>'+title+'</h2><div class="sub">'+esc(r.label)+' \u00b7 '+tot+
     (isExtra?' extra empty returned':' empty not returned')+'</div>' +
     sheetPeriodBar('vehicleEmpty') +
-    '<div class="dgrp-sum four"><div class="c"><span class="v">'+tot+'</span><span class="k">'+
+    '<div class="dgrp-sum four'+(isExtra?' ex6-sum':'')+'"><div class="c"><span class="v">'+tot+'</span><span class="k">'+
     (isExtra?'Extra':'Not Returned')+'</span></div><div class="c"><span class="v">'+list.length+
     '</span><span class="k">Customers</span></div><div class="c"><span class="v">'+
     sumBy(list,function(x){return x.delivered;})+'</span><span class="k">Delivered</span></div>'+
     '<div class="c"><span class="v">'+sumBy(list,function(x){return x.returned;})+
     '</span><span class="k">Returned</span></div></div>' +
     (list.length?list.map(function(x){ var c=custById(x.customerId)||{};
-      return '<div class="vb-flow-row"><span style="min-width:0"><span class="nm">'+
+      return '<div class="vb-flow-row'+(isExtra?' ex6-row':'')+'"><span style="min-width:0"><span class="nm">'+
         esc(c.name||'Customer')+'</span><span class="mt" style="display:block">'+
         esc(c.area||'-')+' \u00b7 Delivered '+x.delivered+' \u00b7 Returned '+x.returned+
         '</span></span><span class="qt">'+(isExtra?x.extra:x.notReturned)+'</span></div>'; }).join('')
       :'<div class="empty"><div class="big">'+
         (isExtra?'No extra empty returned':'All empty returned')+'</div>'+
         (isExtra?'No customer returned extra bottles in this period.':'No empty pending in this period.')+'</div>') +
-    '<button class="btn magenta block" onclick="vehicleEmptyPdf(\'download\')">PDF</button>'+
-    '<button class="btn ghost block" onclick="closeSheet()">Close</button>');
+    '<button class="btn magenta block'+(isExtra?' ex6-pdf':'')+'" onclick="vehicleEmptyPdf(\'download\')">PDF</button>'+
+    '<button class="btn ghost block'+(isExtra?' ex6-close':'')+'" onclick="closeSheet()">Close</button>'+(isExtra?'</div>':''));
 }
 function vehicleBottlesHtml(){
   var r=vehicleRange(), single=(r.from===r.to);
@@ -33823,7 +33847,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-vehicle4'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-extra6'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
