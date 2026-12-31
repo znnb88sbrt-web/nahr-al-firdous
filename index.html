@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-undo5" />
+<meta name="app-version" content="31dec-bottomfix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14199,6 +14199,29 @@ html[data-theme="dark"] .rf1 .sticky-save{background:linear-gradient(180deg,#FFF
 html[data-theme="dark"] .toast.undo5{background:linear-gradient(165deg,#FFFFFF,#FFF6DE)!important;color:#043D2B!important;border-color:rgba(201,162,39,.8)!important}
 html[data-theme="dark"] .toast.undo5 .undo5-msg{color:#043D2B!important}
 @media(max-width:360px){.toast.undo5{width:calc(100vw - 28px);max-width:calc(100vw - 28px);padding:28px 14px 15px}.toast.undo5 .undo5-msg{font-size:15px}.toast.undo5 .toast-undo{padding:8px 18px}}
+
+
+/* 31dec-bottomfix: Jawad screenshot - sticky bottom bar Quick Sale
+   cards ke oper screen ke beech mein floating aa gaya tha.
+   Standing rule: bar hamesha very bottom, kabhi oper nahi.
+   Ab bar position:fixed hai (sticky khatam), safe-area capped,
+   scroll par bottom par hi rehta hai. Content ko neeche padding
+   di hai taake aakhri card bar ke peeche na chhupe; #app ki purani
+   86px bottom padding khatam (double khali jagah na bane).
+   Keyboard khula ho to bar neeche chhup jata hai (kb-open),
+   band hotay hi wapas very bottom. Design/colours same,
+   Day cream par dark writing, Night dark card par halki writing. */
+nav.bottom{position:fixed!important;top:auto!important;left:10px!important;right:10px!important;
+ bottom:calc(6px + min(env(safe-area-inset-bottom,0px),20px))!important;
+ z-index:40!important;margin:0!important;height:60px!important;max-height:60px!important;
+ overflow:hidden;padding:5px 8px!important;box-sizing:border-box;transform:translateZ(0)!important}
+body.kb-open nav.bottom{transform:translateY(calc(100% + 24px))!important}
+#app{padding-bottom:0!important}
+#app>main{padding-bottom:calc(84px + min(env(safe-area-inset-bottom,0px),20px))!important}
+.toast{bottom:calc(84px + min(env(safe-area-inset-bottom,0px),20px) + var(--kb-toast,0px))!important}
+html[data-theme="dark"] nav.bottom{background:var(--card)!important;border-color:var(--line)!important}
+html[data-theme="dark"] nav.bottom button:not(.active){color:#DDEEE3!important}
+html[data-theme="dark"] nav.bottom button.active{color:#FFFFFF!important;background:#1B4332!important}
 
 </style>
 </head>
@@ -34036,7 +34059,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-undo5'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-bottomfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
