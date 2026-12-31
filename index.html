@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-cardslight" />
+<meta name="app-version" content="31dec-header12" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13563,6 +13563,24 @@ header.topbar .sync-pill,html[data-theme="dark"] header.topbar .sync-pill{backgr
 .mdash .db-cashstmt>button.fc1 .cv-circ,.mdash .db-cashstmt>button.fc1 .db8-ring,.mdash .db-cashstmt>button.fc1 .tc-circ{background:linear-gradient(160deg,rgba(27,130,105,.92),rgba(18,105,84,.95))!important;box-shadow:none!important}
 .mdash .db-cashstmt>button.fc1.db-deliveryalert .tc-circ.red{background:linear-gradient(160deg,rgba(92,26,20,.92),rgba(46,14,12,.95))!important}
 
+/* 31dec-header12: header Design 12 dark emerald, bari bottle/logo artwork
+   right peeche halki, gold divider + wave. Handlers/Synced bilkul wahi. */
+header.topbar,html[data-theme="dark"] header.topbar{padding-bottom:34px!important;
+ background:linear-gradient(90deg,transparent calc(100% - 156px),rgba(201,162,39,.55) calc(100% - 156px),rgba(201,162,39,.55) calc(100% - 155px),transparent calc(100% - 155px)),radial-gradient(220px 160px at 96% 0%,rgba(95,195,160,.35),rgba(95,195,160,0) 62%),linear-gradient(155deg,#0B5C40,#043D2B 58%,#02291D)!important;
+ border:1.5px solid #C9A227!important;color:#fff!important}
+header.topbar:before{height:38px!important;background:radial-gradient(130% 110% at 50% -6%,transparent 60%,rgba(227,197,101,.38) 63%,rgba(201,162,39,.10) 74%,transparent 84%)!important;
+ border-top:2px solid rgba(227,197,101,.85)!important;border-radius:50% 50% 22px 22px/24px 24px 22px 22px!important;pointer-events:none!important}
+header.topbar .hdr12-art{position:absolute!important;right:-16px;bottom:-22px;width:122px;height:122px;object-fit:cover;
+ border-radius:50%;opacity:.52;z-index:0!important;pointer-events:none!important;
+ -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 58%,transparent 74%);mask-image:radial-gradient(circle at 50% 50%,#000 58%,transparent 74%)}
+header.topbar .logo,header.topbar .brand,header.topbar .sync-pill,header.topbar .icon-btn{position:relative;z-index:1}
+header.topbar .brand .name{color:#fff!important}
+header.topbar .brand .sub{color:#F2D98C!important}
+header.topbar .sync-pill,html[data-theme="dark"] header.topbar .sync-pill{background:rgba(255,255,255,.13)!important;color:#FFF8E7!important;border-color:rgba(242,217,140,.55)!important}
+header.topbar .refresh-pill{right:12px;bottom:5px;z-index:2;background:linear-gradient(180deg,#0E6B5E,#043D2B)!important;border:1.5px solid #C9A227!important;color:#FFF3D6!important}
+@media(max-width:380px){header.topbar,html[data-theme="dark"] header.topbar{background:linear-gradient(90deg,transparent calc(100% - 146px),rgba(201,162,39,.55) calc(100% - 146px),rgba(201,162,39,.55) calc(100% - 145px),transparent calc(100% - 145px)),radial-gradient(200px 150px at 96% 0%,rgba(95,195,160,.35),rgba(95,195,160,0) 62%),linear-gradient(155deg,#0B5C40,#043D2B 58%,#02291D)!important}
+ header.topbar .hdr12-art{width:108px;height:108px;right:-14px;bottom:-18px}}
+
 </style>
 </head>
 
@@ -15148,6 +15166,7 @@ function render(){
   app.innerHTML =
     '<header class="topbar">' +
       '<img class="logo" decoding="async" src="'+window.__NAHR_ICON_PNG+'" alt="Nahr Al Firdous logo" />' +
+      '<img class="hdr12-art" decoding="async" src="'+window.__NAHR_ICON_PNG+'" alt="" aria-hidden="true" />' +
       '<div class="brand"><div class="name">'+esc(S.settings.business)+'</div>' +
       '<div class="sub">DRINKING WATER</div></div>' +
       '<button id="sync-pill" class="sync-pill" onclick="showSyncSheet()" aria-label="Sync status">'+syncPillHtml(true)+'</button>' +
@@ -33339,7 +33358,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-cardslight'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-header12'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
