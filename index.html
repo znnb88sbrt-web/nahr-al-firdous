@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-dash9" />
+<meta name="app-version" content="31dec-cardslight" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13554,6 +13554,14 @@ header.topbar .sync-pill,html[data-theme="dark"] header.topbar .sync-pill{backgr
 .mdash .fc1,html[data-theme="dark"] .mdash .fc1{background:linear-gradient(135deg,#35A37E,#1E8A6B 62%,#177A5E)!important;box-shadow:0 6px 16px rgba(23,122,94,.3)!important}
 .mdash .fc1 .cv-circ,.mdash .fc1 .db8-ring,.mdash .fc1 .tc-circ{background:linear-gradient(160deg,rgba(27,130,105,.92),rgba(18,105,84,.95))!important}
 .mdash .fc1 .tc-circ .u{color:#E2F3E8!important}
+/* 31dec-cardslight: 5 cards ek jesa halka green — Cash/Vehicle par purani
+   .qa-btn.cv-wave.cards8 dark CSS zyada specific thi, is liye halka override
+   sirf baqi 3 par laga tha. Ye selector paancho par jeet-ta hai. */
+.mdash .db-cashstmt>button.fc1,html[data-theme="dark"] .mdash .db-cashstmt>button.fc1{background:linear-gradient(135deg,#35A37E,#1E8A6B 62%,#177A5E)!important;box-shadow:0 6px 16px rgba(23,122,94,.3)!important}
+.mdash .db-cashstmt>button.fc1:before,.mdash .db-cashstmt>button.fc1:after{display:none!important;content:none!important;background:none!important}
+.mdash .db-cashstmt>button.fc1 .cv-circles,.mdash .db-cashstmt>button.fc1 .db8-rings,.mdash .db-cashstmt>button.fc1 .tc-circles{background:transparent!important;border:0!important;box-shadow:none!important}
+.mdash .db-cashstmt>button.fc1 .cv-circ,.mdash .db-cashstmt>button.fc1 .db8-ring,.mdash .db-cashstmt>button.fc1 .tc-circ{background:linear-gradient(160deg,rgba(27,130,105,.92),rgba(18,105,84,.95))!important;box-shadow:none!important}
+.mdash .db-cashstmt>button.fc1.db-deliveryalert .tc-circ.red{background:linear-gradient(160deg,rgba(92,26,20,.92),rgba(46,14,12,.95))!important}
 
 </style>
 </head>
@@ -33331,7 +33339,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-dash9'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-cardslight'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
