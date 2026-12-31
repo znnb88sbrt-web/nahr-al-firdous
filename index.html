@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-emptyvehicle" />
+<meta name="app-version" content="31dec-emptyentry" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14133,6 +14133,11 @@ html[data-theme="dark"] .vb4 .vb-card.now{background:linear-gradient(155deg,#0B6
 html[data-theme="dark"] .vb4 .vb-lbl{color:#5F7064!important}
 html[data-theme="dark"] .vb4 .vb-card.now .vb-lbl,html[data-theme="dark"] .vb4 .vb-eq .cell.totalcell .vb-lbl{color:#FFF3D6!important}
 @media(max-width:360px){.vb4 .vb-circ{min-width:56px;height:46px}.vb4 .vb-card .vb-circ{min-width:64px;height:44px}}
+/* 31dec-emptyentry: Empty in Vehicle entry/edit */
+.vb4 .vb-empty-edit{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:999px;background:#0B6B52;color:#FFF8E7!important;font-size:11px;font-weight:900;line-height:1.3}
+.vb4 .vb-hist .row .acts{display:flex;gap:6px;flex:none}
+.vb4 .vb-hist .row .meta{display:block;font-size:11.5px;font-weight:700;color:#5F7064!important;margin-top:2px}
+html[data-theme="dark"] .vb4 .vb-empty-edit{background:#0B6B52;color:#FFF8E7!important}
 
 /* 31dec-extra6: Jawad picked Extra Empty Returned Design 6 — cream sheet,
    emerald stats bar, left-accent rows, rounded-rectangle extra box.
@@ -14368,7 +14373,7 @@ function defaultState(){
     stockMoves:[], stock:{full:0, empty:0, damaged:0}, cashMoves:[], trips:[], skips:[],
     orders:[], products:[], staff:[], routes:[], vehicleRecords:[], suppliers:[], purchases:[], supplierPayments:[],
     expenses:[], serviceRequests:[], dispenserServices:[], auditLog:[], reconciliations:[], dailyRoutes:[], /* 29dec-daily-route */
-    stockLoads:[], partnerTaken:[], deposits:[], charges:[], invoices:[], smallPurchases:[], smallSales:[], damagedBottles:[], /* 21dec51-damaged */
+    stockLoads:[], partnerTaken:[], deposits:[], charges:[], invoices:[], smallPurchases:[], smallSales:[], damagedBottles:[], emptyVehicleEntries:[], /* 31dec-emptyentry */
     counters:{customer:0, invoice:0, order:0, doc:0}
   };
 }
@@ -14401,7 +14406,7 @@ var _saveQueued=false,_saveDirty=false; var _dataGen=0; /* 28dec-perf3 alerts ca
    ke record jaan-boojh kar delete hua tha, warna merge use wapas la
    sakta hai. Har save par pichle ids se diff karke deleted ids
    settings.deletedRecordIds me likh dete hain (data ke sath sync). */
-var MERGE_KEYS=['customers','sales','couponSales','collections','bottleTx','dispensers','stockMoves','cashMoves','trips','skips','orders','products','staff','routes','vehicleRecords','suppliers','purchases','expenses','serviceRequests','dispenserServices','auditLog','reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments','damagedBottles','dailyRoutes']; /* 29dec-daily-route: route sync merge */
+var MERGE_KEYS=['customers','sales','couponSales','collections','bottleTx','dispensers','stockMoves','cashMoves','trips','skips','orders','products','staff','routes','vehicleRecords','suppliers','purchases','expenses','serviceRequests','dispenserServices','auditLog','reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments','damagedBottles','dailyRoutes','emptyVehicleEntries']; /* 29dec-daily-route: route sync merge */
 function collectRecordIds(st){ var out={}; MERGE_KEYS.forEach(function(k){ out[k]={}; (st[k]||[]).forEach(function(r){ if(r&&r.id) out[k][r.id]=1; }); }); return out; }
 var _idBaseline=collectRecordIds(S);
 function resetIdBaseline(){ _idBaseline=collectRecordIds(S); }
@@ -17887,6 +17892,10 @@ function bottleFlowStats(from,to){
         function(x){return x.emptyQty||0;});
   }
   var emptyGiven=sumBy(inP(S.purchases||[]),purchaseEmptyGiven);
+  /* 31dec-emptyentry: Jawad ki likhi hui asal ginti ka farq (delta).
+     Entry wale din Empty in Vehicle = likhi hui ginti; us ke baad
+     customer return plus, company ko diye minus chalta rehta hai. */
+  var emptyAdjust=sumBy(inP(S.emptyVehicleEntries||[]),function(x){return num(x.delta);});
   var oldUnloaded=oldUnloadedIn(loadDocs,moves);
   var unloaded=emptyGiven+oldUnloaded;
   var pendingUnloaded=sumBy(loadDocs.filter(function(x){return x.kind==='unloading'&&x.status==='pending';}),
@@ -17919,13 +17928,15 @@ function bottleFlowStats(from,to){
         function(x){return x.qty||0;});
     var givenBefore=sumBy(beforeP(S.purchases||[]),purchaseEmptyGiven)
       +oldUnloadedIn(beforeP(S.stockLoads||[]),beforeP(S.stockMoves||[]));
-    prevEmpty=returnedBefore-givenBefore;
+    var adjustBefore=sumBy(beforeP(S.emptyVehicleEntries||[]),
+      function(x){return num(x.delta);});
+    prevEmpty=returnedBefore-givenBefore+adjustBefore;
   }
-  var emptyInVehicle=prevEmpty+emptyReturnedTotal-unloaded;
+  var emptyInVehicle=prevEmpty+emptyReturnedTotal-unloaded+emptyAdjust;
   return {range:hasRange?{from:f,to:t,label:fmtDate(f),short:fmtDate(f)}:r,
     bills:periodSales.length, loaded:loaded, refillLoaded:loaded, pendingLoaded:pendingLoaded,
     unloaded:unloaded, emptyGiven:emptyGiven, oldUnloaded:oldUnloaded,
-    prevEmpty:prevEmpty, pendingUnloaded:pendingUnloaded,
+    prevEmpty:prevEmpty, emptyAdjust:emptyAdjust, pendingUnloaded:pendingUnloaded,
     sold:sold, prevFull:prevFull, totalFull:totalFull, movesNet:movesNet,
     remainingFull:totalFull-sold, fullLeftNow:totalFull-sold,
     delivered:sold, billsDelivered:billsDelivered, issued:issued,
@@ -17937,7 +17948,9 @@ function bottleFlowCards(){
   var st=bottleFlowStats(), r=st.range;
   var over=st.remainingFull<0;
   var fullSub='Full Left '+st.prevFull+' + Loading '+(st.loaded+st.movesNet)+' = '+st.totalFull+' \u00b7 Sold '+st.sold;
-  var emptySub=st.prevEmpty+' + '+st.emptyReturnedTotal+' \u2212 '+st.unloaded+' = '+st.emptyInVehicle+
+  var emptySub=st.prevEmpty+' + '+st.emptyReturnedTotal+' \u2212 '+st.unloaded+
+    (st.emptyAdjust?' '+(st.emptyAdjust>0?'+':'\u2212')+' '+Math.abs(st.emptyAdjust):'')+
+    ' = '+st.emptyInVehicle+
     (st.pendingUnloaded>0?' \u00b7 '+st.pendingUnloaded+' pending':'');
   return '<div class="bottle-head"><span class="ic">'+icon('bottle')+'</span>' +
     '<div style="min-width:0"><div class="t">Vehicle Load</div>' +
@@ -18094,6 +18107,116 @@ function showVehicleEmptyList(kind,keepRange){
     '<button class="btn magenta block'+(isExtra?' ex6-pdf':' nr5-pdf')+'" onclick="vehicleEmptyPdf(\'download\')">PDF</button>'+
     '<button class="btn ghost block'+(isExtra?' ex6-close':' nr5-close')+'" onclick="closeSheet()">Close</button></div>');
 }
+
+/* 31dec-emptyentry: abhi gari me kitne empty paray hain, woh
+   ginti likh kar save. Record me target (likhi ginti) aur delta
+   (target - us din ka purana hisaab) save hota hai, taaki us ke
+   baad return plus / company ko diye minus khud chalta rahe.
+   Edit par delta dobara banta hai, delete par delta hat jata hai
+   — dono surat me hisaab reverse ho jata hai. */
+function emptyVehicleEntryById(id){
+  return (S.emptyVehicleEntries||[]).find(function(x){return x.id===id;})||null;
+}
+function emptyVehicleBaseAt(date,excludeId){
+  var v=bottleFlowStats(date,date).emptyInVehicle;
+  var rec=excludeId?emptyVehicleEntryById(excludeId):null;
+  if(rec&&(rec.date||'')<=date) v-=num(rec.delta);
+  return v;
+}
+function emptyVehicleEntryForDate(date){
+  var list=(S.emptyVehicleEntries||[]).filter(function(x){return x.date===date;});
+  return list.length?list[list.length-1]:null;
+}
+function emptyVehicleEntryForm(id){
+  var rec=id?emptyVehicleEntryById(id):null;
+  var date=rec?rec.date:(vehicleDate||todayStr());
+  var sameDay=false;
+  if(!rec){ var sd=emptyVehicleEntryForDate(date); if(sd){ rec=sd; sameDay=true; } }
+  var cur=bottleFlowStats(date,date).emptyInVehicle;
+  /* Card se khule to abhi ki asal ginti prefill — bina badle save
+     karne se beech ke return/given ka hisaab nahi mitega. History
+     se Edit khule to us entry ki purani ginti prefill hogi. */
+  var qty=(rec&&!sameDay)?num(rec.qty):Math.max(0,cur);
+  openSheet('<h2>'+(rec?'Edit Empty in Vehicle':'Empty in Vehicle Entry')+'</h2>' +
+    '<div class="sub">Gari me abhi jitne empty bottles paray hain, woh ginti likho. ' +
+    'Us ke baad customer se return plus aur loading par company ko diye minus khud hoga.</div>' +
+    '<form id="empty-vehicle-form">' +
+    field('Date','<input id="ev-date" name="date" type="date" max="'+todayStr()+'" value="'+esc(date)+'" />') +
+    field('Empty Bottles in Vehicle','<input id="ev-qty" name="qty" type="number" step="1" min="0" inputmode="numeric" value="'+qty+'" placeholder="Empty bottles" />') +
+    field('Note','<input name="note" value="'+esc(rec?rec.note||'':'')+'" placeholder="Optional" />') +
+    '<div id="ev-preview" class="small muted" style="margin:2px 0 10px"></div>' +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
+    '<button class="btn magenta" type="submit">SAVE EMPTY ENTRY</button></div></form>' +
+    (rec?'<button type="button" class="btn ghost block" style="color:var(--red)" ' +
+      'onclick="deleteEmptyVehicleEntry(\''+rec.id+'\')">Delete Entry</button>':''));
+  var dateEl=document.getElementById('ev-date');
+  var qtyEl=document.getElementById('ev-qty');
+  var prev=document.getElementById('ev-preview');
+  function preview(){
+    var d=dateEl.value||todayStr();
+    var base=emptyVehicleBaseAt(d,rec?rec.id:'');
+    var target=Math.max(0,Math.round(num(qtyEl.value)));
+    var delta=target-base;
+    prev.innerHTML='Abhi hisaab me Empty in Vehicle: <b>'+(base+(rec&&rec.date<=d?num(rec.delta):0))+'</b>.' +
+      '<br>Save ke baad: <b>'+target+'</b> empty bottles' +
+      (delta?' (farq '+(delta>0?'+':'')+delta+')':'') + '.';
+    return {date:d,target:target,delta:delta};
+  }
+  dateEl.addEventListener('change',preview);
+  qtyEl.addEventListener('input',preview); preview();
+  document.getElementById('empty-vehicle-form').addEventListener('submit',function(e){
+    e.preventDefault();
+    var raw=String(qtyEl.value).trim();
+    if(!/^\d+$/.test(raw)){ toast('Empty bottles ki ginti likho'); return; }
+    var p=preview();
+    if(p.date>todayStr()){ toast('Date aaj se aage nahi ho sakti'); return; }
+    if(!Array.isArray(S.emptyVehicleEntries)) S.emptyVehicleEntries=[];
+    if(!S.stock) S.stock={full:0,empty:0,damaged:0};
+    var note=String(new FormData(e.target).get('note')||'').trim();
+    if(rec){
+      S.stock.empty=num(S.stock.empty)+p.delta-num(rec.delta);
+      rec.date=p.date; rec.qty=p.target; rec.delta=p.delta; rec.note=note;
+      rec.updatedAt=new Date().toISOString();
+      logAudit('Edited','Empty in Vehicle entry',fmtDate(p.date)+' · '+p.target+' empty');
+    }else{
+      rec={id:uid(),date:p.date,qty:p.target,delta:p.delta,note:note,
+        createdAt:new Date().toISOString()};
+      S.emptyVehicleEntries.push(rec);
+      S.stock.empty=num(S.stock.empty)+p.delta;
+      logAudit('Saved','Empty in Vehicle entry',fmtDate(p.date)+' · '+p.target+' empty');
+    }
+    save(); closeSheet(); render();
+    toast('Empty in Vehicle saved: '+p.target+' bottles');
+  });
+}
+function deleteEmptyVehicleEntry(id){
+  var rec=emptyVehicleEntryById(id); if(!rec) return;
+  confirmAction('Delete Empty Entry?',
+    fmtDate(rec.date)+' · Empty in Vehicle '+num(rec.qty)+
+    '. Yeh entry hat jayegi aur purana hisaab wapas aa jayega.',
+    'Confirm Delete',function(){
+      if(!S.stock) S.stock={full:0,empty:0,damaged:0};
+      S.stock.empty=num(S.stock.empty)-num(rec.delta);
+      S.emptyVehicleEntries=(S.emptyVehicleEntries||[]).filter(function(x){return x.id!==id;});
+      logAudit('Deleted','Empty in Vehicle entry',fmtDate(rec.date)+' · '+num(rec.qty)+' empty');
+      save(); render(); toast('Empty entry deleted — account reversed ✓');
+    });
+}
+function emptyVehicleHistoryHtml(){
+  var rows=(S.emptyVehicleEntries||[]).slice().sort(function(a,b){
+    return a.date<b.date?1:(a.date>b.date?-1:0); }).slice(0,10);
+  var body=rows.length?rows.map(function(r){
+    return '<div class="row"><span>'+esc(fmtDate(r.date))+' · Empty in Vehicle' +
+      '<span class="meta">Ginti '+num(r.qty)+' · Farq '+(num(r.delta)>0?'+':'')+num(r.delta)+
+      (r.note?' · '+esc(r.note):'')+'</span></span>' +
+      '<span class="acts"><span class="q">'+num(r.qty)+'</span>' +
+      '<button type="button" class="btn ghost small" aria-label="Edit empty entry on '+esc(fmtDate(r.date))+
+      '" onclick="emptyVehicleEntryForm(\''+r.id+'\')">✎ Edit</button>' +
+      '<button type="button" class="btn ghost small" style="color:var(--red)" aria-label="Delete empty entry on '+esc(fmtDate(r.date))+
+      '" onclick="deleteEmptyVehicleEntry(\''+r.id+'\')">Delete</button></span></div>';
+  }).join(''):'<div class="none">No Empty Entry — oper Empty in Vehicle card par tap karke ginti likho</div>';
+  return '<div class="vb-hist"><div class="ht">Empty Entry History</div>'+body+'</div>';
+}
 function vehicleBottlesHtml(){
   var r=vehicleRange(), single=(r.from===r.to);
   var st=bottleFlowStats(r.from,r.to);
@@ -18137,11 +18260,18 @@ function vehicleBottlesHtml(){
     '<div class="vb-grid2">'+card('bottle',st.sold,lblSold,'sold')+
       '<div class="vb-card now"><span class="ic">'+home3dIcon('gal5',58)+'</span>'+circ(st.remainingFull)+
       '<span class="vb-lbl">Full Left Now</span></div></div>' +
-    '<div class="vb-grid3">'+card('jug',st.emptyInVehicle,'Empty in Vehicle')+card('bottle',st.emptyReturnedTotal,'Empty Returned')+tapCard('jug',flow.notReturnedTotal,'Empty Not Returned','notReturned')+'</div>' +
+    '<div class="vb-grid3">' +
+      '<button type="button" class="vb-card tap" onclick="emptyVehicleEntryForm()" ' +
+      'aria-label="Empty in Vehicle '+st.emptyInVehicle+'. Tap to enter or edit empty count">' +
+      '<span class="ic">'+home3dIcon('jug',58)+'</span>'+circ(st.emptyInVehicle)+
+      '<span class="vb-lbl">Empty in Vehicle</span>' +
+      '<span class="vb-empty-edit">✎ Entry / Edit</span></button>' +
+      card('bottle',st.emptyReturnedTotal,'Empty Returned')+tapCard('jug',flow.notReturnedTotal,'Empty Not Returned','notReturned')+'</div>' +
     '<button type="button" class="vb-extra" onclick="showVehicleEmptyList(\'extra\')" '+
       'aria-label="Extra Empty Returned '+flow.extraTotal+'. Tap to see list">'+
       '<span class="vb-extra-title">Extra Empty Returned</span>'+circ(flow.extraTotal)+
       '<span class="vb-extra-sub">Sold '+st.sold+' \u2022 Returned '+st.emptyReturnedTotal+'</span></button>' +
+    emptyVehicleHistoryHtml() +
     vehicleLoadingHistoryHtml(r.from,r.to) +
     pdfButtons("vehicleBottlesPdf(",'Vehicle Bottles PDF') +
     '</div>';
@@ -31817,7 +31947,7 @@ function bindSettings(){
 var YEARLY_MASTER_KEYS=['customers','products','staff','routes','vehicleRecords','suppliers','dispensers'];
 var YEARLY_ENTRY_KEYS=['sales','couponSales','collections','bottleTx','stockMoves','cashMoves','trips','skips',
   'orders','purchases','supplierPayments','expenses','serviceRequests','dispenserServices','auditLog',
-  'reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales'];
+  'reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','emptyVehicleEntries'];
 var yearlyBackupYear=null;
 function yearlyRecordYear(rec){
   if(!rec||typeof rec!=='object') return null;
@@ -32744,7 +32874,7 @@ function stockPdf(mode){
     rows:moves.length?moves.map(function(m){return [fmtDate(m.date),m.type,m.vehicle||'-',m.full,m.empty,m.damaged];})
                       :[['-','No stock movements in this period','','','','']],
     totals:[['Full Left + Loading - Sold = Full Left Now ('+r.short+')',bottleFlowStats().prevFull+' + '+bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
-            ['Empty in Vehicle (Previous + Returned - Given) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
+            ['Empty in Vehicle (Previous + Returned - Given + Entry) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Full Stock',String(S.stock.full)],['Empty Stock',String(S.stock.empty)],['Damaged Stock',String(S.stock.damaged)]]},
     'NahrAlFirdous-StockReport-'+todayStr()+'.pdf',mode);
 }
@@ -32790,7 +32920,7 @@ function dashboardPdf(mode){
     head:['Date / Month','Bills','Bottles','Sales'],widths:[2,1,1,1.4],align:['left','right','right','right'],
     rows:rows,
     totals:cashStatementRows(dailyClosingStats()).concat([            ['Full Left + Loading - Sold = Full Left Now ('+r.short+')',bottleFlowStats().prevFull+' + '+bottleFlowStats().loaded+' - '+bottleFlowStats().sold+' = '+bottleFlowStats().remainingFull],
-            ['Empty in Vehicle (Previous + Returned - Given) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
+            ['Empty in Vehicle (Previous + Returned - Given + Entry) ('+r.short+')',String(bottleFlowStats().emptyInVehicle)],
             ['Credit Given ('+r.short+')',money(creditGivenStats().total)+' ('+creditGivenStats().bills+' bills, '+creditGivenStats().customers+' customers)'],
             ['Coupons Used ('+r.short+')',String(couponUsedStats().period.count)+' ('+money(couponUsedStats().period.value)+')'],
             ['Coupons Used Today',String(couponUsedStats().today.count)],
@@ -34229,7 +34359,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-emptyvehicle'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-emptyentry'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -34434,7 +34564,7 @@ function normalizeState(st){
   if(!st.stock||typeof st.stock!=='object'||Array.isArray(st.stock)) st.stock=base.stock;
   ['customers','sales','couponSales','collections','bottleTx','dispensers','stockMoves','cashMoves','trips','skips',
    'orders','products','staff','routes','vehicleRecords','suppliers','purchases','expenses','serviceRequests',
-   'dispenserServices','auditLog','reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments','damagedBottles','dailyRoutes'].forEach(function(a){
+   'dispenserServices','auditLog','reconciliations','stockLoads','partnerTaken','deposits','charges','invoices','smallPurchases','smallSales','supplierPayments','damagedBottles','dailyRoutes','emptyVehicleEntries'].forEach(function(a){
     if(!Array.isArray(st[a])) st[a]=[];
   });
   /* Credit refill bill jiska paid blank chhoda gaya tha purane form me
