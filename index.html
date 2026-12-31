@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-quicksub" />
+<meta name="app-version" content="31dec-dashcard2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -12801,6 +12801,44 @@ html[data-theme="dark"] .sf2-mini.adv{background:linear-gradient(160deg,#E4F6E9,
 html[data-theme="dark"] .sf2-mini.cpn{background:linear-gradient(155deg,#F6D743,#E3B505)!important}
 @media(max-width:380px){.sf2-wrap{padding:8px}.sf2-main{gap:7px}.sf2-left{padding:10px}.sf2-logo{width:32px;height:32px}.sf2-name{font-size:19px}.sf2-navbtn{font-size:11.5px;height:35px}.sf2-row{padding:7px 8px;gap:7px}.sf2-row .ic{width:27px;height:27px}.sf2-row .t{font-size:11px}.sf2-row b{font-size:13.5px}.sf2-row b.lg{font-size:12px}.sf2-row b.xl{font-size:10.5px}.sf2-bottom{gap:7px}.sf2-mini{padding:8px}.sf2-mini b{font-size:14.5px}.sf2-mini b.lg{font-size:12.5px}.sf2-mini b.xl{font-size:11px}}
 
+/* 31dec-dashcard2: Dashboard date card Design 2 cream split */
+.mdash .dc2-card{padding:9px;border-radius:22px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #E3C565!important;box-shadow:0 8px 20px rgba(4,61,43,.12)!important}
+.mdash .dc2-main{display:grid;grid-template-columns:1fr 1fr;gap:7px;align-items:stretch}
+.mdash .dc2-left{display:flex;flex-direction:column;min-width:0;border-radius:18px;padding:11px;background:linear-gradient(155deg,#0A6B4F,#043D2B)!important;color:#fff!important;box-shadow:0 6px 14px rgba(4,61,43,.28)}
+.mdash .dc2-title{font-size:20px;font-weight:900;line-height:1.2;color:#F3D98B!important;overflow-wrap:anywhere}
+.mdash .dc2-title.sm{font-size:15.5px;line-height:1.3}
+.mdash .dc2-chips{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-top:11px;padding:4px;border-radius:16px;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.32)}
+.mdash .dc2-chip{min-width:0;border:0;background:transparent!important;color:#FFF8E6!important;font-family:inherit;font-size:11px;font-weight:800;letter-spacing:-.02em;padding:7px 1px;border-radius:99px;cursor:pointer;white-space:nowrap}
+.mdash .dc2-chip.active{background:#fff!important;color:#043D2B!important;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.mdash .dc2-chip:active{transform:scale(.97)}
+.mdash .dc2-left .vb-date{margin:9px 0 0!important;gap:4px}
+.mdash .dc2-left .vb-date button{flex:none;width:28px;height:38px;border-radius:11px;border:1.5px solid rgba(243,217,139,.8)!important;background:transparent!important;color:#fff!important;font-size:17px;font-weight:800;cursor:pointer}
+.mdash .dc2-left .vb-date input{flex:1;min-width:0;height:38px;box-sizing:border-box;border:1.5px solid #D8BE7A!important;border-radius:11px;padding:0 3px;background:linear-gradient(150deg,#FFFFFF,#FFF6DE)!important;color:#063F31!important;font-family:inherit;font-size:13px;font-weight:800;text-align:center}
+.mdash .dc2-range{display:flex;flex-direction:column;gap:7px;margin-top:9px}
+.mdash .dc2-range label{min-width:0;font-size:11px;font-weight:800;color:#F3D98B!important}
+.mdash .dc2-range input{display:block;width:100%;box-sizing:border-box;margin-top:3px;padding:7px 8px;border-radius:10px;border:1.5px solid #D8BE7A!important;background:linear-gradient(150deg,#FFFFFF,#FFF6DE)!important;color:#063F31!important;font-family:inherit;font-size:13.5px;font-weight:700}
+.mdash .dc2-right{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mdash .dc2-row{flex:1;display:flex;align-items:center;gap:6px;width:100%;min-width:0;text-align:left;border-radius:16px;padding:9px 8px;background:#FFFDF7!important;border:1.5px solid #EFE3C2;color:#17352E!important;cursor:pointer;font-family:inherit}
+.mdash .dc2-row:active{opacity:.88}
+.mdash .dc2-row:focus-visible,.mdash .dc2-chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.mdash .dc2-row .ic{flex:none;width:30px;height:30px;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.mdash .dc2-row .ic.teal{background:linear-gradient(155deg,#1FA37A,#04504A)!important}
+.mdash .dc2-row .ic.orange{background:linear-gradient(155deg,#F68B2E,#B64E08)!important}
+.mdash .dc2-row .ic svg,.mdash .dc2-row .ic img{width:21px!important;height:21px!important}
+.mdash .dc2-row .tx{flex:1;min-width:0}
+.mdash .dc2-row .k{display:block;font-size:12.5px;font-weight:800;line-height:1.25;color:#17352E!important}
+.mdash .dc2-row .o{display:block;margin-top:2px;font-size:10px;font-weight:800;letter-spacing:.05em;line-height:1.35;text-transform:uppercase;color:#8A6D1B!important}
+.mdash .dc2-row .v{flex:none;font-size:31px;font-weight:900;line-height:1;color:#043D2B!important;letter-spacing:-.02em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.mdash .dc2-row .v.lg{font-size:23px}.mdash .dc2-row .v.xl{font-size:18px}
+.mdash .dc2-circles{margin-top:10px;padding:12px 2px 2px;border-top:1px solid #EFE3C2}
+.mdash .dc2-card .dbtop-circle .t{color:#043D2B!important}
+.mdash .dc2-card .dbtop-circle .sub{color:#5F7064!important}
+html[data-theme="dark"] .mdash .dc2-card{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
+html[data-theme="dark"] .mdash .dc2-row{background:#FFFDF7!important;color:#17352E!important}
+html[data-theme="dark"] .mdash .dc2-card .dbtop-circle .t{color:#043D2B!important}
+html[data-theme="dark"] .mdash .dc2-card .dbtop-circle .sub{color:#5F7064!important}
+@media(max-width:380px){.mdash .dc2-card{padding:8px}.mdash .dc2-main{gap:7px}.mdash .dc2-left{padding:10px}.mdash .dc2-title{font-size:18px}.mdash .dc2-title.sm{font-size:14.5px}.mdash .dc2-chip{font-size:10.5px;padding:6px 0}.mdash .dc2-left .vb-date button{width:25px}.mdash .dc2-left .vb-date input{font-size:12px}.mdash .dc2-row{padding:9px 8px;gap:6px}.mdash .dc2-row .ic{width:32px;height:32px}.mdash .dc2-row .k{font-size:12.5px}.mdash .dc2-row .v{font-size:30px}.mdash .dc2-row .v.lg{font-size:22px}.mdash .dc2-row .v.xl{font-size:17px}}
+
 /* 31dec-deliveredbottles: Credit/Coupon Bottles cards */
 .do6-split{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
 .do6-split-card{display:flex;align-items:center;gap:11px;min-width:0;border-radius:16px;padding:11px 13px;color:#17352E!important}
@@ -21443,13 +21481,12 @@ function dashboardPremiumHtml(r,st){
       '<div class="hello">'+greeting+',</div><h1>'+esc(name)+'</h1>' +
       '<div class="meta">'+icon('pin')+'<span>'+esc(meta)+'</span></div></div>' +
       '<span class="mdash-duty"><i></i>'+(isSalesman()?'On Duty':'Admin')+'</span></div>' +
-    /* 21dec18-dashboard-top: same wave card, period handlers same (setDatePreset+render, range inputs) */
-    '<div class="dbtop-wrap"><div class="dbtop-card">' +
-      '<div class="dbtop-title">'+esc(r.label)+'</div>' +
-      '' +
-      '<div class="dbtop-chips" role="group" aria-label="Select date">' +
+    /* 31dec-dashcard2: Dashboard date card Design 2 cream split, handlers/values same */
+    '<div class="dbtop-wrap"><div class="dc2-card"><div class="dc2-main"><div class="dc2-left">' +
+      '<div class="dc2-title'+(r.label.length>16?' sm':'')+'">'+esc(r.label)+'</div>' +
+      '<div class="dc2-chips" role="group" aria-label="Select date">' +
       [['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From\u2013To'],['all','All']].map(function(pp){
-        return '<button type="button" class="dbtop-chip'+(dateFilter.preset===pp[0]?' active':'')+
+        return '<button type="button" class="dc2-chip'+(dateFilter.preset===pp[0]?' active':'')+
           '" onclick="setDatePreset(\''+pp[0]+'\');render()">'+pp[1]+'</button>';
       }).join('')+'</div>' +
       (dateFilter.preset==='today'
@@ -21459,25 +21496,27 @@ function dashboardPremiumHtml(r,st){
             'shiftDateFilterDate(1);render()')
         : '') +
       (dateFilter.preset==='range'
-        ? '<div class="dbtop-range">' +
+        ? '<div class="dc2-range">' +
           '<label>From date<input type="date" aria-label="From date" value="'+esc(dateFilter.from)+
           '" onchange="dateFilter.from=this.value;dateFilter.preset=\'range\';render()" /></label>' +
           '<label>To date<input type="date" aria-label="To date" value="'+esc(dateFilter.to)+
           '" onchange="dateFilter.to=this.value;dateFilter.preset=\'range\';render()" /></label></div>'
         : '') +
-      '<div class="dbtop-halves">' +
-      '<button type="button" class="dbtop-half" onclick="go(\'delivery\')" ' +
+      '</div><div class="dc2-right">' +
+      '<button type="button" class="dc2-row" onclick="go(\'delivery\')" ' +
         'aria-label="Bottles delivered '+esc(r.label)+': '+st.bottlesDelivered+'">' +
-        '<span class="k">Bottles Delivered</span>' +
-        '<span class="num"><span class="v db-num">'+fmtCount(st.bottlesDelivered)+'</span>' +
-        '<span class="o">'+esc(r.short)+' \u203a</span></span></button>' +
-      '<button type="button" class="dbtop-half" onclick="go(\'bottlesOut\')" ' +
+        '<span class="ic teal" aria-hidden="true">'+home3dIcon('jug',24)+'</span>' +
+        '<span class="tx"><span class="k">Bottles Delivered</span>' +
+        '<span class="o">'+esc(r.short)+' \u203a</span></span>' +
+        '<span class="v db-num'+(String(fmtCount(st.bottlesDelivered)).length>6?' xl':(String(fmtCount(st.bottlesDelivered)).length>4?' lg':''))+'">'+fmtCount(st.bottlesDelivered)+'</span></button>' +
+      '<button type="button" class="dc2-row" onclick="go(\'bottlesOut\')" ' +
         'aria-label="Empty bottles returned '+esc(r.label)+': '+st.flow.emptyReturnedTotal+'">' +
-        '<span class="k">Empty Returned</span>' +
-        '<span class="num"><span class="v db-num">'+fmtCount(st.flow.emptyReturnedTotal)+'</span>' +
-        '<span class="o">'+esc(r.short)+' \u203a</span></span></button>' +
+        '<span class="ic orange" aria-hidden="true">'+home3dIcon('jugGreen',24)+'</span>' +
+        '<span class="tx"><span class="k">Empty Returned</span>' +
+        '<span class="o">'+esc(r.short)+' \u203a</span></span>' +
+        '<span class="v db-num'+(String(fmtCount(st.flow.emptyReturnedTotal)).length>6?' xl':(String(fmtCount(st.flow.emptyReturnedTotal)).length>4?' lg':''))+'">'+fmtCount(st.flow.emptyReturnedTotal)+'</span></button>' +
       '</div></div>' +
-      '<div class="dbtop-circles">' +
+      '<div class="dbtop-circles dc2-circles">' +
       '<button type="button" class="dbtop-circle" onclick="go(\'delivery\')" ' +
         'aria-label="Bottles delivered '+esc(r.label)+': '+st.bottlesDelivered+'">' +
         '<span class="ic teal" aria-hidden="true">'+home3dIcon('jug',38)+'</span>' +
@@ -21490,7 +21529,7 @@ function dashboardPremiumHtml(r,st){
         'aria-label="Empty bottles returned '+esc(r.label)+': '+st.flow.emptyReturnedTotal+'">' +
         '<span class="ic orange" aria-hidden="true">'+home3dIcon('jugGreen',38)+'</span>' +
         '<span class="t">Empty</span><span class="sub">'+fmtCount(st.flow.emptyReturnedTotal)+' \u00b7 '+esc(r.short)+'</span></button>' +
-      '</div></div>' +
+      '</div></div></div>' +
     '<div class="mdash-sell"><!-- 26dec-counter --><div class="mdash-sell-head">' +
       '<span class="ring"><img class="sell-logo" alt="" /></span>' +
       '<span class="tx"><span class="kick">SELL BOTTLES</span>' +
@@ -33144,7 +33183,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-quicksub'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-dashcard2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
