@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-addcustcolors" />
+<meta name="app-version" content="31dec-removeleftnext" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -21661,11 +21661,10 @@ function nextPending(excludeId){
   return pend.length?pend[0]:null;
 }
 function doneToast(msg,undoAction,excludeId,fallback){
-  var next=nextPending(excludeId), actions=[];
+  var actions=[];
   if(undoAction) actions.push(['Undo',undoAction]);
-  if(next) actions.push(['Next: '+next.name,"saleForm('"+next.id+"')",true]);
-  else if(fallback) actions.push(fallback);
-  if(actions.length) toastActions(msg+(next?' \u00b7 '+pendingCustomers().length+' left today':''),actions);
+  if(fallback) actions.push(fallback);
+  if(actions.length) toastActions(msg,actions);
   else toast(msg);
 }
 /* Old due collected together with a sale (one CONFIRM does both jobs).
@@ -34022,7 +34021,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-addcustcolors'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-removeleftnext'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
