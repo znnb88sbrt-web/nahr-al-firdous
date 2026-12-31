@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-custlist2" />
+<meta name="app-version" content="31dec-areasale2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11278,6 +11278,35 @@ html[data-theme="dark"] .cl2-lab,html[data-theme="dark"] .cl2-total-in b,html[da
 .cl2-ic.disp{background:#5B3E99!important}
 .cl2-row.disp{border-color:#C4B0E8}
 .cl2-row.disp b{color:#5B3E99!important;font-size:20px}
+
+/* 31dec-areasale2: Area Sale Design 2 cream split */
+.as2-hero{overflow:hidden;padding:12px;margin:0 0 12px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #C9A227;border-radius:22px;box-shadow:0 8px 20px rgba(4,61,43,.14)}
+.as2-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:10px;align-items:stretch}
+.as2-left{min-width:0;display:flex;flex-direction:column;border-radius:18px 64px 64px 18px;padding:13px 20px 13px 13px;background:radial-gradient(150px 120px at 108% 0,rgba(232,201,122,.35),rgba(232,201,122,0) 62%),linear-gradient(155deg,#0A6B4F,#043D2B)!important;color:#fff!important;box-shadow:0 6px 14px rgba(4,61,43,.25)}
+.as2-drop{flex:none;width:38px;height:38px;border:1.5px solid rgba(243,217,139,.75);border-radius:11px;display:flex;align-items:center;justify-content:center;color:#8FE3B0!important;background:rgba(255,255,255,.08)!important}
+.as2-drop svg{width:21px;height:21px}
+.as2-kick{font-size:8.5px;font-weight:800;letter-spacing:.11em;color:#F3D98B!important;line-height:1.35;margin-top:10px}
+.as2-title{font-size:23px;font-weight:800;line-height:1.08;color:#fff!important;margin:3px 0 0}
+.as2-line{width:34px;height:2px;background:#C9A227;border-radius:2px;margin-top:8px}
+.as2-sub{font-size:11px;font-weight:600;color:#EAF6EF!important;margin-top:8px;line-height:1.35}
+.as2-right{min-width:0;display:flex;flex-direction:column;gap:10px}
+.as2-pdf{align-self:flex-end;border:1.5px solid #C9A227;border-radius:13px;padding:9px 16px;font-size:14px;font-weight:800;background:linear-gradient(150deg,#0A6B4F,#043D2B)!important;color:#fff!important;display:inline-flex;align-items:center;gap:7px;cursor:pointer;white-space:nowrap}
+.as2-pdf svg{width:17px;height:17px}
+.as2-sel{margin-top:auto}
+.as2-sel-head{display:flex;align-items:center;gap:6px;min-width:0}
+.as2-sel-head svg{flex:none;width:18px;height:18px;color:#C9A227!important}
+.as2-sel-head .t{font-size:15px;font-weight:800;color:#04382E!important;white-space:nowrap}
+.as2-sel-head .now{margin-left:auto;font-size:12px;font-weight:800;color:#9A7418!important;text-align:right;overflow-wrap:anywhere}
+.as2-chips{display:flex;gap:6px;margin-top:9px}
+.as2-chip{flex:1;min-width:0;min-height:42px;padding:7px 3px;border:1.5px solid #E8C97A;border-radius:999px;background:#FFFDF7!important;color:#04382E!important;font-size:12px;font-weight:800;white-space:nowrap;cursor:pointer}
+.as2-chip.active{background:linear-gradient(150deg,#0A6B4F,#043D2B)!important;border-color:#C9A227;color:#fff!important}
+.as2-none{font-size:12px;font-weight:600;color:#6B7A70!important;margin:8px 0 0;line-height:1.35}
+html[data-theme="dark"] .as2-hero{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
+html[data-theme="dark"] .as2-title{color:#fff!important}
+html[data-theme="dark"] .as2-sel-head .t,html[data-theme="dark"] .as2-chip{color:#04382E!important}
+html[data-theme="dark"] .as2-chip{background:#FFFDF7!important}
+html[data-theme="dark"] .as2-chip.active{background:linear-gradient(150deg,#0A6B4F,#043D2B)!important;color:#fff!important}
+@media(max-width:380px){.as2-hero{padding:10px}.as2-grid{gap:8px}.as2-left{padding:11px 16px 11px 11px}.as2-title{font-size:20px}.as2-drop{width:33px;height:33px}.as2-kick{font-size:7.5px}.as2-sub{font-size:10px}.as2-sel-head .t{font-size:13.5px}.as2-chip{font-size:11px;min-height:38px}.as2-pdf{padding:8px 12px;font-size:13px}}
 @media(max-width:380px){.cu2-row.disp b,.cl2-row.disp b{font-size:18px}.cu2-row,.cl2-row{padding:6px 7px}}
 /* 27dec-last-delivery: Last Delivery alag menu option, inc- design hi */
 .ldel-date{margin:0 0 9px}
@@ -31838,7 +31867,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-custlist2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-areasale2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -36594,25 +36623,29 @@ function areaSaleHtml(){
       '<span class="tot"><small>Total To Collect</small><b>'+amt(g.toCollect)+'</b></span></span>' +
       (g.olderCredit>0.005?'<span class="asale-older">Older / Opening '+money(g.olderCredit)+'</span>':'');
   }
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Area Sale Report</h1>' +
-    '<button class="btn magenta" onclick="areaSalePdf(\'download\')">'+icon('pdf')+' PDF</button></div>' +
-    '<p class="muted small" style="margin:4px 2px 10px">Sales Performance by Area \u00b7 '+
-      esc(areaSaleArea||'All Areas')+'</p>' +
-    '<div class="asale-select"><div class="asale-select-head">'+icon('pin')+
-      '<span class="t">Select Area</span>' +
-      '<span class="now">'+esc(areaSaleArea||'All Areas')+'</span></div>' +
-      (areaNames.length
-        ? '<div class="chips">' +
-            '<button type="button" class="chip'+(!areaSaleArea?' active':'')+'" ' +
-              'aria-pressed="'+(!areaSaleArea)+'" onclick="selectAreaSaleArea(\'\')">All Areas</button>' +
-            areaNames.map(function(a){
-              return '<button type="button" class="chip'+(areaSaleArea===a?' active':'')+'" ' +
-                'aria-pressed="'+(areaSaleArea===a)+'" data-a="'+esc(a)+'" ' +
-                'onclick="selectAreaSaleArea(this.dataset.a)">'+esc(a)+'</button>';
-            }).join('') + '</div>'
-        : '<p class="none">No area yet. Add an area first, then select it here.</p>' +
-          '<div class="chips"><button type="button" class="chip" onclick="routeForm()">+ Add Area</button></div>') +
-    '</div>' +
+  return '<div class="as2-hero"><div class="as2-grid">' +
+    '<div class="as2-left"><span class="as2-drop" aria-hidden="true">' +
+      '<svg viewBox="0 0 24 30" fill="currentColor"><path d="M12 1C12 1 3 12.2 3 19a9 9 0 0 0 18 0C21 12.2 12 1 12 1z"/></svg></span>' +
+      '<span class="as2-kick">NAHR AL FIRDOUS</span>' +
+      '<h1 class="as2-title">Area Sale</h1><span class="as2-line" aria-hidden="true"></span>' +
+      '<span class="as2-sub">Sales Performance by Area \u00b7 '+esc(areaSaleArea||'All Areas')+'</span></div>' +
+    '<div class="as2-right">' +
+      '<button type="button" class="as2-pdf" onclick="areaSalePdf(\'download\')">'+icon('pdf')+' PDF</button>' +
+      '<div class="as2-sel"><div class="as2-sel-head">'+icon('pin')+
+        '<span class="t">Select Area</span>' +
+        '<span class="now">'+esc(areaSaleArea||'All Areas')+'</span></div>' +
+        (areaNames.length
+          ? '<div class="as2-chips">' +
+              '<button type="button" class="as2-chip'+(!areaSaleArea?' active':'')+'" ' +
+                'aria-pressed="'+(!areaSaleArea)+'" onclick="selectAreaSaleArea(\'\')">All Areas</button>' +
+              areaNames.map(function(a){
+                return '<button type="button" class="as2-chip'+(areaSaleArea===a?' active':'')+'" ' +
+                  'aria-pressed="'+(areaSaleArea===a)+'" data-a="'+esc(a)+'" ' +
+                  'onclick="selectAreaSaleArea(this.dataset.a)">'+esc(a)+'</button>';
+              }).join('') + '</div>'
+          : '<p class="as2-none">No area yet. Add an area first, then select it here.</p>' +
+            '<div class="as2-chips"><button type="button" class="as2-chip" onclick="routeForm()">+ Add Area</button></div>') +
+      '</div></div></div></div>' +
     dateFilterBar() +
     '<div class="asale-kpis">' +
       '<div class="asale-kpi dark"><span class="k">Total Sales '+icon('wallet')+'</span>' +
@@ -37746,7 +37779,7 @@ maybeAutoFaceId(); /* Enrolled phones scan Face ID by themselves on open */
 <script>
 /* 21dec42-all-wave: remaining screens par same wave hero, handlers/formulas untouched */
 (function(){
-  var TITLES={delivery:['Delivery',''],reminder:['Delivery Reminder',''],collections:['Collections',''],settings:['Settings',''],pending:['Pending Customers',''],alerts:['Alerts',''],setup:['Setup',''],export:['Export & Share',''],audit:['Audit Log',''],petrol:['Petrol',''],areaSale:['Area Sale',''],areaProfit:['Area Profit',''],service:['Service',''],accounts:['Money Taken & Cash',''],orders:['Orders','']};
+  var TITLES={delivery:['Delivery',''],reminder:['Delivery Reminder',''],collections:['Collections',''],settings:['Settings',''],pending:['Pending Customers',''],alerts:['Alerts',''],setup:['Setup',''],export:['Export & Share',''],audit:['Audit Log',''],petrol:['Petrol',''],areaProfit:['Area Profit',''],service:['Service',''],accounts:['Money Taken & Cash',''],orders:['Orders','']};
   var busy=false,timer=null;
   function droplet(c){return '<svg width="19" height="19" viewBox="0 0 24 24"><path d="M12 2C12 2 5 10 5 15a7 7 0 0 0 14 0C19 10 12 2 12 2z" fill="'+c+'"/><ellipse cx="9.5" cy="15" rx="2" ry="3" fill="rgba(255,255,255,.55)"/></svg>';}
   function apply(){
