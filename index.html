@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-month3" />
+<meta name="app-version" content="1jan-five3" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14603,6 +14603,19 @@ html[data-theme="dark"] .menu3d-sub{color:#A9BFAE!important}
 .menu3d-badge{top:6px!important;right:6px!important;z-index:3!important;background:#C9A227!important;color:#3D2E04!important;box-shadow:none!important;opacity:1!important;visibility:visible!important}
 .menu3d-badge.wide{right:6px!important}
 @media(max-width:360px){.menu3d-grid{gap:8px!important}.menu3d-item{min-height:108px!important;padding:12px 4px 9px!important}.menu3d .menu3d-tile{width:46px!important;height:46px!important}.menu3d-label{font-size:12px!important}}
+
+/* 1jan-five3: five joined dashboard cards Design 3 — left dark emerald curved panel (icon + white title), right cream/gold stat boxes. Joined block, values/handlers unchanged. */
+.mdash .db-cashstmt>button.fc1,html[data-theme="dark"] .mdash .db-cashstmt>button.fc1{background:linear-gradient(90deg,#063F31 0%,#04382E 34%,#032A22 46%,#FFFDF4 46.3%,#FFF6DE 72%,#F3E3B8 100%)!important;border-color:#D8BE7A!important;color:#17352E!important;box-shadow:inset 0 1px 0 rgba(255,255,255,.35)!important}
+.mdash .db-cashstmt>button.fc1:nth-child(3),html[data-theme="dark"] .mdash .db-cashstmt>button.fc1:nth-child(3){background:linear-gradient(90deg,#063F31 0%,#04382E 28%,#032A22 38%,#FFFDF4 38.3%,#FFF6DE 72%,#F3E3B8 100%)!important}
+.mdash .db-cashstmt>button.fc1:before{content:""!important;display:block!important;position:absolute;left:calc(46% - 30px);right:auto;top:-24%;bottom:auto;width:60px;height:148%;border-radius:50%;border:0;border-right:2.5px solid rgba(227,197,101,.9);background:linear-gradient(90deg,transparent 62%,rgba(3,42,34,.55) 82%,rgba(3,42,34,0) 100%);pointer-events:none;z-index:0}
+.mdash .db-cashstmt>button.fc1:nth-child(3):before{left:calc(38% - 30px)}
+.mdash .db-cashstmt>button.fc1:after{content:""!important;display:block!important;position:absolute;left:calc(46% - 38px);right:auto;top:-24%;bottom:auto;width:60px;height:148%;border-radius:50%;border:0;border-right:1.2px solid rgba(227,197,101,.45);background:none;pointer-events:none;z-index:0}
+.mdash .db-cashstmt>button.fc1:nth-child(3):after{left:calc(38% - 38px)}
+.mdash .db-cashstmt>button.fc1 .fc1-head,.mdash .db-cashstmt>button.fc1 .tc-head,.mdash .db-cashstmt>button.fc1 .cv-circles,.mdash .db-cashstmt>button.fc1 .db8-rings,.mdash .db-cashstmt>button.fc1 .tc-circles{position:relative;z-index:1}
+.mdash .db-cashstmt>button.fc1 .qa-ic{background:linear-gradient(150deg,#FFFDF4,#F3D98B)!important;border:1.5px solid #D8BE7A!important;border-radius:11px!important;box-shadow:inset 0 1px 0 #FFFFFF,0 2px 7px rgba(0,0,0,.28)!important}
+.mdash .db-cashstmt>button.fc1 .qa-t,.mdash .db-cashstmt>button.fc1 .tc-title{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.4)!important}
+.mdash .db-cashstmt>button.fc1 .cv-circ,.mdash .db-cashstmt>button.fc1 .db8-ring,.mdash .db-cashstmt>button.fc1 .tc-circ{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid #D8BE7A!important;border-radius:12px!important;box-shadow:inset 0 1px 0 #FFFFFF,0 3px 8px rgba(120,90,20,.14)!important}
+.mdash .db-cashstmt>button.fc1 .tc-circ.red,.mdash .db-cashstmt>button.fc1.db-deliveryalert .tc-circ.red{background:linear-gradient(160deg,#FFF1EE,#FBE0DC)!important;border-color:#E8A49A!important}
 </style>
 </head>
 
@@ -34679,7 +34692,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-month3'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-five3'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
