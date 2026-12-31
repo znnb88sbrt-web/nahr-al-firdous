@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-five6d3" />
+<meta name="app-version" content="1jan-dash6d2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14655,6 +14655,35 @@ html[data-theme="dark"] .menu3d-sub{color:#A9BFAE!important}
 .mdash .db-cashstmt>button.fc1 .tc-circ.red,.mdash .db-cashstmt>button.fc1.db-deliveryalert .tc-circ.red{background:linear-gradient(160deg,#FFF1EE,#FBE0DC)!important;border-color:#E8A49A!important;box-shadow:inset 0 1px 0 #FFFFFF,0 3px 8px rgba(180,60,40,.14)!important}
 .mdash .db-cashstmt>button.fc1 .tc-circ.red .v,.mdash .db-cashstmt>button.fc1 .tc-circ.red .k{color:#C22E24!important;-webkit-text-fill-color:#C22E24!important}
 @media(max-width:380px){.mdash .db-cashstmt>button.fc1{padding-left:26px!important}}
+
+/* 1jan-dash6d2: Dashboard date card Design 2 in Design 6 Premium Emerald
+   style — white/mint card, deep emerald curved top-left corner behind
+   brand, gold active chip, mint icon panels in tiles, dashed mint
+   selected-date box, deep emerald bottom strip white writing.
+   Values/handlers/period/date picker unchanged, Day+Night locked, no blur. */
+.mdash .dc9-card,html[data-theme="dark"] .mdash .dc9-card{background:radial-gradient(460px 240px at -70px -110px,#043D2B 0%,#075E46 58%,#0E7A5E 63%,rgba(14,122,94,0) 64.5%),radial-gradient(300px 200px at 112% 112%,rgba(201,162,39,.22),rgba(201,162,39,0) 60%),linear-gradient(155deg,#FFFFFF,#F4FAF4 55%,#E6F3E8)!important;border:1.5px solid #D8BE7A!important;color:#17352E!important;box-shadow:inset 0 1px 0 #FFFFFF,0 12px 26px rgba(4,61,43,.16)!important}
+.mdash .dc9-brand .b1{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mdash .dc9-brand .b2{color:#F2D98C!important;-webkit-text-fill-color:#F2D98C!important;text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.mdash .dc9-logo{border:2px solid #E3C565!important;box-shadow:0 4px 10px rgba(0,0,0,.30)!important}
+.mdash .dc9-chip,html[data-theme="dark"] .mdash .dc9-chip{background:#FFFFFF!important;color:#075E46!important;-webkit-text-fill-color:#075E46!important;border:1px solid #D8BE7A!important;box-shadow:0 3px 8px rgba(120,90,20,.10)!important}
+.mdash .dc9-chip.active,html[data-theme="dark"] .mdash .dc9-chip.active{background:linear-gradient(150deg,#F2D98C,#D9A92E)!important;color:#17352E!important;-webkit-text-fill-color:#17352E!important;border-color:#C9A227!important}
+.mdash .dc9-tile,html[data-theme="dark"] .mdash .dc9-tile{color:#17352E!important;background:linear-gradient(165deg,#FFFFFF,#F6FBF6)!important;border:1.5px solid #D8BE7A!important;box-shadow:inset 0 1px 0 #FFFFFF,0 6px 14px rgba(4,61,43,.10)!important}
+.mdash .dc9-tile .ic{width:46px!important;height:58px!important;border-radius:13px!important;background:linear-gradient(160deg,#DFF3E4,#CDEBD8)!important;border:1px solid rgba(201,162,39,.45)!important;box-shadow:none!important}
+.mdash .dc9-tile .k{color:#17352E!important;-webkit-text-fill-color:#17352E!important}
+.mdash .dc9-tile .v{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important}
+.mdash .dc9-tile .o{color:#9A7B1E!important;-webkit-text-fill-color:#9A7B1E!important}
+.mdash .dc9-gold{color:#17352E!important;background:linear-gradient(160deg,rgba(255,255,255,.75),rgba(223,243,228,.65))!important;border:1.5px dashed #A9CFB6!important;border-radius:16px;padding:12px 8px!important}
+.mdash .dc9-kick{color:#9A7B1E!important;-webkit-text-fill-color:#9A7B1E!important}
+.mdash .dc9-title{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important}
+.mdash .dc9-day{color:#B8860B!important;-webkit-text-fill-color:#B8860B!important}
+.mdash .dc9-card .vb-date button{background:#FFFFFF!important;color:#075E46!important;border:1.5px solid #D8BE7A!important;box-shadow:0 3px 8px rgba(120,90,20,.10)!important}
+.mdash .dc9-card .vb-date input,.mdash .dc9-range input{background:#FFFFFF!important;color:#17352E!important;border:1.5px solid #D8BE7A!important;box-shadow:none!important}
+.mdash .dc9-range label{color:#075E46!important;-webkit-text-fill-color:#075E46!important}
+.mdash .dc9-bottom,html[data-theme="dark"] .mdash .dc9-bottom{background:linear-gradient(100deg,#0E7A5E,#075E46 48%,#043D2B)!important;border-top:1.5px solid #C9A227!important;box-shadow:inset 0 1px 0 rgba(242,217,140,.35)!important}
+.mdash .dc9-btn+.dc9-btn{border-left:1px solid rgba(242,217,140,.45)!important}
+.mdash .dc9-btn .t{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
+.mdash .dc9-btn .sub{color:#F2D98C!important;-webkit-text-fill-color:#F2D98C!important}
+@media(max-width:380px){.mdash .dc9-tile .ic{width:40px!important;height:52px!important}.mdash .dc9-gold{padding:11px 5px!important}}
 </style>
 </head>
 
@@ -34731,7 +34760,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-five6d3'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-dash6d2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
