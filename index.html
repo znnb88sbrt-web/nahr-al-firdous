@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-couponyellow" />
+<meta name="app-version" content="31dec-emptyremove" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -21758,7 +21758,7 @@ function showEmptyNotReturned(resetDate){
   if(resetDate){ sheetPeriods.emptyNot.preset='today'; sheetPeriods.emptyNot.date=todayStr(); }
   var r=sheetPeriodRange('emptyNot'), list=emptyNotReturnedList(r.from,r.to);
   var tot=sumBy(list,function(x){return num(x.qty)-num(x.emptyReturned);});
-  openSheet('<h2>Empty Not Returned</h2><div class="sub">'+esc(r.label)+' · '+tot+' empty not returned</div>'+
+  openSheet('<h2>Empty Not Returned</h2>'+
     sheetPeriodBar('emptyNot')+
     '<div class="dgrp-sum four"><div class="c"><span class="v">'+tot+'</span><span class="k">Not Returned</span></div><div class="c"><span class="v">'+list.length+'</span><span class="k">Customers</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.qty);})+'</span><span class="k">Delivered</span></div><div class="c"><span class="v">'+sumBy(list,function(x){return num(x.emptyReturned);})+'</span><span class="k">Empty Back</span></div></div>'+
     (list.length?list.map(function(x){return bill6Card(x);}).join(''):'<div class="empty"><div class="big">All empty returned</div>No empty pending in this period.</div>')+
@@ -32958,7 +32958,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-couponyellow'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-emptyremove'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
