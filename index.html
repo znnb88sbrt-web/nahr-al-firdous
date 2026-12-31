@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-month2" />
+<meta name="app-version" content="1jan-reports4" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -9926,6 +9926,35 @@ html[data-theme="dark"] .h3-mend-wave .h3-tile b{color:#F5EEDC}
 html[data-theme="dark"] .h3-mend-wave.month2{background:linear-gradient(160deg,#FFFDF7,#FBF3DF);color:#17352E}
 html[data-theme="dark"] .month2-right{background:#FFFDF7;color:#17352E}
 @media(max-width:380px){.h3-mend-wave.month2{padding:8px}.month2-grid{grid-template-columns:1.15fr .85fr;gap:8px}.month2-left{padding:10px}.month2-right{padding:10px 7px}.h3-mend-wave.month2 .mend-card .t{font-size:16px}.h3-mend-wave.month2 .h3-tile .circ{width:48px;height:48px}.h3-mend-wave.month2 .h3-h.also{font-size:14.5px}}
+
+/* 1jan-reports4: Home Reports list Design 4 — emerald header panel, cream rows */
+.h3-mid-wave.rep.rep4{margin:12px 0 4px;padding:10px;background:linear-gradient(160deg,#FFFDF7,#FBF3DF);color:#17352E;box-shadow:0 8px 20px rgba(4,61,43,.14)}
+.h3-mid-wave.rep.rep4:before,.h3-mid-wave.rep.rep4:after{display:none}
+.h3-mid-wave.rep.rep4 .h3-mid-head.rep4-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:12px;border-radius:18px;color:#fff;background:radial-gradient(190px 150px at 108% 0%,rgba(95,195,242,.30),rgba(95,195,242,0) 66%),linear-gradient(155deg,#0A6B4F,#043D2B);overflow:hidden}
+.rep4-brandrow{display:flex;align-items:center;gap:9px;min-width:0}
+.rep4-logo{flex:none;width:46px;height:46px;border-radius:50%;border:1.5px solid #C9A227;object-fit:cover}
+.rep4-brand{min-width:0}
+.rep4-brand>b{display:block;font-size:9.5px;font-weight:900;letter-spacing:.07em;color:#F3D98B;white-space:nowrap}
+.rep4-brand>small{display:block;margin-top:2px;font-size:7.5px;font-weight:800;letter-spacing:.15em;color:#D9F0E4}
+.h3-mid-wave.rep.rep4 .h3-mid-head .t{display:flex;align-items:center;gap:8px;margin-top:5px;font-size:27px;line-height:1.05;font-weight:900;color:#fff}
+.rep4-chart{font-size:19px;font-weight:800;color:#FFF3D6}
+.rep4-side{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:8px;padding-top:2px}
+.rep4-pill{max-width:118px;padding:5px 10px;border:1.2px solid rgba(243,217,139,.85);border-radius:99px;background:rgba(255,255,255,.08);color:#FFF3D6;font-size:9.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rep4-sync{font-size:9.5px;font-weight:700;color:#D9F0E4;white-space:nowrap}
+.rep4-sync i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#35C46A;margin-right:5px}
+.h3-mid-wave.rep.rep4 .h3-rows{margin:10px 0 0;gap:7px}
+.h3-mid-wave.rep.rep4 .h3-row{padding:8px 12px 8px 9px;border-radius:14px;background:#FFFDF7;border:1.2px solid #E8C97A;box-shadow:0 3px 8px rgba(4,61,43,.08);color:#043D2B}
+.h3-mid-wave.rep.rep4 .h3-row:last-child{border-bottom:1.2px solid #E8C97A}
+.h3-mid-wave.rep.rep4 .h3-row .circ{width:44px;height:44px;border-width:2.5px;background:#FFFDF7}
+.h3-mid-wave.rep.rep4 .h3-row .t{color:#043D2B}
+.h3-mid-wave.rep.rep4 .h3-row .s{color:#6B7D74}
+.h3-mid-wave.rep.rep4 .h3-row .amt small{color:#6B7D74}
+html[data-theme="dark"] .h3-mid-wave.rep.rep4{background:linear-gradient(160deg,#FFFDF7,#FBF3DF);color:#17352E}
+html[data-theme="dark"] .h3-mid-wave.rep.rep4 .h3-row{background:#FFFDF7;color:#043D2B}
+html[data-theme="dark"] .h3-mid-wave.rep.rep4 .h3-row .t{color:#043D2B}
+html[data-theme="dark"] .h3-mid-wave.rep.rep4 .h3-row .s,html[data-theme="dark"] .h3-mid-wave.rep.rep4 .h3-row .amt small{color:#6B7D74}
+@media(max-width:380px){.h3-mid-wave.rep.rep4{padding:8px}.h3-mid-wave.rep.rep4 .h3-mid-head.rep4-head{padding:10px}.rep4-logo{width:38px;height:38px}.h3-mid-wave.rep.rep4 .h3-mid-head .t{font-size:23px}.rep4-pill{max-width:96px;font-size:8.5px;padding:4px 8px}.h3-mid-wave.rep.rep4 .h3-row{padding:7px 10px 7px 8px}.h3-mid-wave.rep.rep4 .h3-row .circ{width:40px;height:40px}.h3-mid-wave.rep.rep4 .h3-row .amt b{font-size:14px}}
+
 /* 21dec24-reports-mend: Reports Month-End bhi Home jaisa wave card, handler/numbers same */
 .h3-mend-wave.rep-mend{margin:0 0 12px;padding-bottom:40px;overflow:hidden}
 .h3-mend-wave.rep-mend:before{height:46px}
@@ -24471,7 +24500,12 @@ function homeHtml(){
       kpi('card','Credit Due',moneyShort(credit.balanceNow).replace(/^AED\s*/,''),'red','showCreditGiven()') +
       kpi('coupon','Coupons',coup.period.count+' used','gold','showCouponsUsedToday()') +
     '</div></div>' +
-    '<div class="h3-mid-wave rep"><div class="h3-mid-head"><span class="t">Reports</span>' +
+    '<div class="h3-mid-wave rep rep4"><div class="h3-mid-head rep4-head">' +
+      '<span class="rep4-brandrow"><img class="rep4-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
+      '<span class="rep4-brand"><b>NAHR AL FIRDOUS</b><small>DRINKING WATER</small>' +
+      '<span class="t">Reports <span class="rep4-chart" aria-hidden="true">▥</span></span></span></span>' +
+      '<span class="rep4-side"><span class="rep4-pill">'+esc(r.short)+' ›</span>' +
+      '<span class="rep4-sync"><i></i>Synced'+(syncMeta().lastSyncedAt?' '+syncMeta().lastSyncedAt.slice(11,16):'')+'</span></span>' +
       '</div><div class="h3-rows">' +
       row('moon','Daily Closing','Cash in Hand · PDF + WhatsApp',
         money(st.statementCashInHand),'','', 'showDailyClosing()') +
@@ -34566,7 +34600,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-month2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-reports4'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
