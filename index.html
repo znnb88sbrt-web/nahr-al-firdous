@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-fiveheroes2" />
+<meta name="app-version" content="31dec-custdetailarea" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11478,6 +11478,33 @@ html[data-theme="dark"] .bd2-note{color:#6B7A70!important}
 .bd2-row b.neg{color:#C0392B!important}
 .bd2-row.purp{border-color:#C4B5E8}.bd2-row.purp .bd2-ic{background:#6D4AC8!important}.bd2-row.purp b{color:#6D4AC8!important}
 @media(max-width:380px){.fh2-add{font-size:12px;padding:9px 4px}.fh2-logo{width:36px;height:36px}.fh2-cust{font-size:14px}}
+/* 31dec-custdetail2: Customer Detail Design 2 cream split */
+.cd2-hero .bd2-row{padding:6px 7px}
+.cd2-hero .bd2-ic{width:30px;height:30px}
+.cd2-hero .bd2-row b{font-size:17px}
+.cd2-hero .bd2-row b.lg{font-size:15px}.cd2-hero .bd2-row b.xl{font-size:13px}.cd2-hero .bd2-row b.xxl{font-size:11.5px}
+.cd2-hero .bd2-sub{margin-top:2px}
+.cd2-area{display:flex;align-items:center;gap:9px;margin-top:12px;padding:9px 10px;border-radius:14px;background:linear-gradient(155deg,#F3C969,#D99A16)!important;border:1.5px solid #B97A06;color:#17352E!important;box-shadow:0 5px 12px rgba(0,0,0,.22);min-width:0}
+.cd2-area-ic{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;background:rgba(23,53,46,.16)!important;color:#17352E!important}
+.cd2-area-ic svg{width:20px;height:20px}
+.cd2-area-mid{min-width:0}
+.cd2-area-lab{display:block;font-size:8.5px;font-weight:800;letter-spacing:.14em;color:#5C4303!important;line-height:1.2;text-transform:uppercase}
+.cd2-area-val{display:block;font-size:19px;font-weight:800;line-height:1.15;color:#17352E!important;overflow-wrap:anywhere}
+html[data-theme="dark"] .cd2-area{background:linear-gradient(155deg,#F3C969,#D99A16)!important;color:#17352E!important}
+html[data-theme="dark"] .cd2-area-lab{color:#5C4303!important}
+html[data-theme="dark"] .cd2-area-val{color:#17352E!important}
+.cd2-pdf{display:flex;justify-content:flex-end}
+.cd2-pdf .top-pdf-btn{min-height:34px;padding:5px 12px;background:#064E38!important;color:#FFF7E0!important}
+.cd2-acts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:10px}
+.cd2-acts .btn,.cd2-acts .cust-loc-btn{display:flex;align-items:center;justify-content:center;gap:5px;min-height:44px;border-radius:13px;padding:9px 4px;font-size:13px;font-weight:800;line-height:1.15;text-align:center;text-decoration:none;cursor:pointer;font-family:inherit;min-width:0}
+.cd2-acts .btn.sale{background:linear-gradient(155deg,#1DB954,#0B7A3E)!important;color:#fff!important;border:1.5px solid #0B7A3E}
+.cd2-acts .btn.collect{background:linear-gradient(155deg,#0A6B4F,#043D2B)!important;color:#fff!important;border:1.5px solid #043D2B}
+.cd2-acts .cust-loc-btn{background:linear-gradient(155deg,#0E7C86,#045A63)!important;color:#fff!important;border:1.5px solid #045A63}
+.cd2-acts .cust-loc-btn svg{width:16px;height:16px;flex:none}
+.cd2-acts .btn.wa{background:#1E9E4A!important;color:#fff!important;border:1.5px solid #157A38}
+.cd2-acts .btn.ghost{background:#FFFDF7!important;color:#045A3C!important;border:1.5px solid #C9A227}
+html[data-theme="dark"] .cd2-acts .btn.ghost{background:#FFFDF7!important;color:#045A3C!important}
+@media(max-width:380px){.cd2-area{gap:7px;padding:8px}.cd2-area-ic{width:30px;height:30px}.cd2-area-val{font-size:17px}.cd2-hero .bd2-ic{width:27px;height:27px}.cd2-hero .bd2-row b{font-size:15.5px}.cd2-acts{gap:6px}.cd2-acts .btn,.cd2-acts .cust-loc-btn{font-size:12px;min-height:42px}}
 
 /* 27dec-last-delivery: Last Delivery alag menu option, inc- design hi */
 .ldel-date{margin:0 0 9px}
@@ -24099,23 +24126,38 @@ function customerDetail(id){
     }).join('')+'</div>';
   }
   var mapsUrl=(c.lat&&c.lng)?mapsLink(c.lat,c.lng):(c.locationUrl||'');
-  openSheet('<h2>'+esc(c.name)+'</h2><div class="sub">'+esc(c.code||'')+' · '+esc(c.type==='office'?'Office':'Home')+
-      ' · '+esc(custStatus(c))+(c.area?' · '+esc(c.area):'')+(phone?' · '+esc(phone):'')+'</div>' +
-    sheetTopPdfRow("customerDetailPdf('"+c.id+"','download')",'Customer Detail') +
-    ((c.creditLimit||0)>0&&(c.balance||0)>c.creditLimit
-      ? '<div class="note-box"><b>Over limit:</b> '+money(c.balance)+' / '+money(c.creditLimit)+' limit.</div>':'') +
-    custKeyStats(c, st) +
-    '<div class="grid2" style="grid-template-columns:1fr 1fr;margin-top:9px">' +
-      '<div class="stat"><span class="label">'+(advanceOf(c)>0.005?'Advance Balance':'Balance Due')+'</span><span class="value '+(dueOf(c)>0?'red':'green')+'" style="display:block">'+money(advanceOf(c)>0.005?advanceOf(c):dueOf(c))+'</span></div>' +
-      '<div class="stat"><span class="label">Coupons Left</span><span class="value blue" style="display:block">'+(c.couponsRemaining||0)+'</span></div>' +
-    '</div>' +
-    '<div class="actions">' +
+  var cdAdv=advanceOf(c), cdBal=money(cdAdv>0.005?cdAdv:dueOf(c)), cdRate=rateMoney(c.rate);
+  function cdCls(v){ return v.length>13?'xxl':v.length>11?'xl':v.length>9?'lg':''; }
+  openSheet('<div class="bd2-hero cd2-hero"><div class="bd2-grid"><div class="bd2-left">' +
+    '<div class="bd2-kick">Customer Detail</div>' +
+    '<div class="bd2-title">'+esc(c.name)+'</div><span class="bd2-line"></span>' +
+    '<div class="bd2-sub">'+esc(c.code||'')+' \u00b7 '+esc(c.type==='office'?'Office':'Home')+
+      ' \u00b7 '+esc(custStatus(c))+(phone?'<br>'+esc(phone):'')+'</div>' +
+    '<div class="cd2-area"><span class="cd2-area-ic">'+icon('pin')+'</span>' +
+    '<span class="cd2-area-mid"><span class="cd2-area-lab">Area</span>' +
+    '<span class="cd2-area-val">'+esc(c.area||'No area')+'</span></span></div></div>' +
+    '<div class="bd2-right">' +
+    '<div class="cd2-pdf">'+topPdfBtnHtml("customerDetailPdf('"+c.id+"','download')",'Customer Detail PDF')+'</div>' +
+    '<div class="bd2-row dep"><span class="bd2-ic">'+icon('wallet')+'</span>' +
+    '<span class="bd2-mid"><b class="'+cdCls(cdRate)+'">'+cdRate+'</b><span class="bd2-lab">Rate \u00b7 per bottle</span></span></div>' +
+    '<div class="bd2-row main"><span class="bd2-ic">'+icon('bottle')+'</span>' +
+    '<span class="bd2-mid"><b>'+num(c.bottlesHeld)+'</b><span class="bd2-lab">Bottles \u00b7 with customer</span></span></div>' +
+    '<div class="bd2-row purp"><span class="bd2-ic">'+icon('dispenser')+'</span>' +
+    '<span class="bd2-mid"><b>'+st.dispensersOut.length+'</b><span class="bd2-lab">Dispenser \u00b7 with customer</span></span></div>' +
+    '<div class="bd2-row '+(cdAdv>0.005?'today':'mis')+'"><span class="bd2-ic">'+icon('credit')+'</span>' +
+    '<span class="bd2-mid"><b class="'+cdCls(cdBal)+'">'+cdBal+'</b><span class="bd2-lab">'+(cdAdv>0.005?'Advance Balance':'Balance Due')+'</span></span></div>' +
+    '<div class="bd2-row dep"><span class="bd2-ic">'+icon('coupon')+'</span>' +
+    '<span class="bd2-mid"><b>'+num(c.couponsRemaining)+'</b><span class="bd2-lab">Coupons Left</span></span></div>' +
+    '</div></div>' +
+    '<div class="cd2-acts">' +
       '<button class="btn sale" onclick="saleForm(\''+c.id+'\')">Sell</button>' +
-      '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">'+(advanceOf(c)>0.005?'Add Advance':'Take Money')+'</button>' +
+      '<button class="btn collect" onclick="collectionForm(\''+c.id+'\')">'+(cdAdv>0.005?'Add Advance':'Take Money')+'</button>' +
+      custLocationBtnHtml(c) +
       (wa?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(wa,'Hello '+c.name+', this is '+S.settings.business+' Drinking Water.')+'">WhatsApp</a>':'') +
       (phone?'<a class="btn ghost" href="tel:'+esc(String(phone).replace(/[^+0-9]/g,''))+'">Call</a>':'') +
-      custLocationBtnHtml(c) +
-    '</div>' +
+    '</div></div>' +
+    ((c.creditLimit||0)>0&&(c.balance||0)>c.creditLimit
+      ? '<div class="note-box"><b>Over limit:</b> '+money(c.balance)+' / '+money(c.creditLimit)+' limit.</div>':'') +
     '<details class="more-fields" style="margin-top:9px"><summary>More actions</summary>' +
     '<div class="quick-grid">' +
       '<button class="btn magenta" onclick="showMonthlyBill(\''+c.id+'\')">Monthly Bill</button>' +
@@ -32148,7 +32190,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-fiveheroes2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-custdetailarea'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
