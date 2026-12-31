@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-alertday" />
+<meta name="app-version" content="31dec-custdesign2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11191,6 +11191,41 @@ html[data-theme="dark"] .da2-title,html[data-theme="dark"] .da2-row b{color:#045
 html[data-theme="dark"] .da2-day{color:#B71F1F!important}
 html[data-theme="dark"] .da2-row{background:#FFFDF7!important}
 @media(max-width:380px){.da2-title{font-size:19px}.da2-row b{font-size:21px}.da2-ic{width:30px;height:30px}.da2-kick{font-size:8px}.da2-lab{font-size:10.5px}}
+/* 31dec-custdesign2: Our Customers Design 2 cream split */
+.cu2-hero{overflow:hidden;padding:14px;margin:0 0 12px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #C9A227;border-radius:22px;box-shadow:0 8px 20px rgba(4,61,43,.14)}
+.cu2-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:10px;align-items:stretch}
+.cu2-left{min-width:0;display:flex;flex-direction:column}
+.cu2-kick{font-size:8.5px;font-weight:800;letter-spacing:.09em;color:#9A7418!important;line-height:1.3}
+.cu2-title{font-size:21px;font-weight:800;line-height:1.08;color:#045A3C!important;margin-top:3px}
+.cu2-active{align-self:flex-start;margin-top:7px;padding:3px 9px;border:1.5px solid #045A3C;border-radius:999px;font-size:11.5px;font-weight:800;color:#045A3C!important;white-space:nowrap}
+.cu2-sub{font-size:11px;font-weight:600;color:#5B6B62!important;margin-top:7px;line-height:1.3}
+.cu2-total{margin-top:auto;padding-top:10px}
+.cu2-total-in{display:flex;align-items:center;gap:8px;border-radius:14px;padding:10px;background:linear-gradient(150deg,#0A6B4F,#043D2B)!important;color:#fff!important;box-shadow:0 6px 14px rgba(4,61,43,.25)}
+.cu2-total-in b{font-size:32px;line-height:1;color:#fff!important}
+.cu2-total-in small{display:block;font-size:10.5px;font-weight:800;letter-spacing:.08em;color:#F3D98B!important}
+.cu2-total-in span{display:block;font-size:11px;font-weight:600;color:#fff!important;margin-top:1px}
+.cu2-right{min-width:0;display:flex;flex-direction:column;gap:9px}
+.cu2-add{border:0;border-radius:999px;padding:9px 10px;font-size:13px;font-weight:800;background:linear-gradient(150deg,#F0C75E,#D9A82E)!important;color:#17352E!important;white-space:nowrap;cursor:pointer}
+.cu2-row{flex:1;display:flex;align-items:center;gap:6px;border-radius:14px;padding:9px 8px;background:#FFFDF7!important;border:1.5px solid #E8C97A;min-width:0}
+.cu2-row.btl{border-color:#9CC8C2}
+.cu2-ic{flex:none;width:32px;height:32px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.cu2-ic.cream{background:#F7E7BC!important;color:#045A3C!important}
+.cu2-ic.teal{background:#CFE8E4!important;color:#0E6E7E!important}
+.cu2-ic svg{width:20px;height:20px}
+.cu2-mid{min-width:0}
+.cu2-row b{display:block;font-size:18px;line-height:1.05;color:#B8860B!important;white-space:nowrap}
+.cu2-row.btl b{color:#0E6E7E!important;font-size:20px}
+.cu2-row b.xl{font-size:15.5px}.cu2-row b.xxl{font-size:13.5px}
+.cu2-lab{display:block;font-size:9px;font-weight:800;letter-spacing:.05em;color:#045A3C!important;margin-top:2px;white-space:nowrap}
+.cu2-note{display:block;font-size:9.5px;font-weight:600;color:#6B7A70!important;white-space:nowrap}
+.cu2-note.disp{white-space:normal;line-height:1.25;font-weight:700;color:#0E6E7E!important}
+.cu2-pill{margin-left:auto;flex:none;padding:3px 7px;border-radius:999px;font-size:10px;font-weight:800;background:#F7E7BC!important;color:#17352E!important;white-space:nowrap}
+.cu2-pill.teal{background:#CFE8E4!important;color:#0E4A54!important}
+html[data-theme="dark"] .cu2-hero{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
+html[data-theme="dark"] .cu2-title,html[data-theme="dark"] .cu2-active,html[data-theme="dark"] .cu2-lab{color:#045A3C!important}
+html[data-theme="dark"] .cu2-row{background:#FFFDF7!important}
+@media(max-width:380px){.cu2-title{font-size:19px}.cu2-row b{font-size:16px}.cu2-row.btl b{font-size:18px}.cu2-ic{width:28px;height:28px}.cu2-add{font-size:12px;padding:8px 6px}.cu2-total-in b{font-size:28px}.cu2-pill{font-size:9px;padding:3px 5px}}
+
 /* 27dec-last-delivery: Last Delivery alag menu option, inc- design hi */
 .ldel-date{margin:0 0 9px}
 .ldel-date .vb-date{margin:6px 0 0}
@@ -22018,17 +22053,18 @@ function custTilesHtml(c,disp,credit,coupons,lastLabel){
    ring, andar safed, bara digit pora fit). Dono customer screens. */
 function custWaveTopHtml(activeCount,totalCount,outAmt,dueCount,bottlesTotal,dispTotal){
   var out=String(outAmt).replace(/^AED\s*/,'');
-  var vl=out.length>10?' xxl':(out.length>8?' xl':(out.length>6?' lg':''));
-  return '<div class="cl3-wavecard"><span class="kick">OUR CUSTOMERS</span>' +
-    '<div class="cl3-top"><h1>Our Customers</h1>' +
-      '<span class="cl3-active">'+activeCount+' active</span>' +
-      '<button type="button" class="cl3-add" onclick="customerForm()">+ Add Customer</button></div>' +
-    '<div class="sub">Sajja \u00b7 Sharjah \u00b7 All areas</div></div>' +
-    '<div class="cl3-circles">' +
-      '<div class="cl3-circle"><b>'+totalCount+'</b><small>TOTAL</small><span>customers</span></div>' +
-      '<div class="cl3-circle out"><b class="'+vl.trim()+'">'+esc(out)+'</b><small>OUTSTANDING</small><span>AED \u00b7 '+dueCount+' due</span></div>' +
-      '<div class="cl3-circle btl"><b>'+bottlesTotal+'</b><small>BOTTLES OUT</small><span>'+dispTotal+' dispensers</span></div>' +
-    '</div>';
+  var vl=out.length>10?' xxl':(out.length>8?' xl':'');
+  return '<div class="cu2-hero"><div class="cu2-grid">' +
+    '<div class="cu2-left"><div class="cu2-kick">OUR CUSTOMERS</div>' +
+      '<div class="cu2-title">Our Customers</div>' +
+      '<span class="cu2-active">'+activeCount+' active</span>' +
+      '<div class="cu2-sub">Sajja \u00b7 Sharjah \u00b7 All areas</div>' +
+      '<div class="cu2-total"><div class="cu2-total-in"><b>'+totalCount+'</b><div><small>TOTAL</small><span>customers</span></div></div></div></div>' +
+    '<div class="cu2-right">' +
+      '<button type="button" class="cu2-add" onclick="customerForm()">+ Add Customer</button>' +
+      '<div class="cu2-row"><span class="cu2-ic cream">'+icon('wallet')+'</span><div class="cu2-mid"><b class="'+vl.trim()+'">'+esc(out)+'</b><span class="cu2-lab">OUTSTANDING</span><span class="cu2-note">AED \u00b7 '+dueCount+' due</span></div><span class="cu2-pill">'+dueCount+' due</span></div>' +
+      '<div class="cu2-row btl"><span class="cu2-ic teal">'+icon('bottle')+'</span><div class="cu2-mid"><b>'+bottlesTotal+'</b><span class="cu2-lab">BOTTLES OUT</span><span class="cu2-note disp">'+dispTotal+' Dispensers With Customers</span></div></div>' +
+    '</div></div></div>';
 }
 /* 26dec-clist-header: sirf Customers List ka header preview jaisa.
    All Customers (custWaveTopHtml) waisa hi rehta hai. Numbers/handlers wahi. */
@@ -31750,7 +31786,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-alertday'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-custdesign2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
