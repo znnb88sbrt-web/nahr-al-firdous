@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-dash6d2" />
+<meta name="app-version" content="1jan-wide6d3" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14684,6 +14684,26 @@ html[data-theme="dark"] .menu3d-sub{color:#A9BFAE!important}
 .mdash .dc9-btn .t{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
 .mdash .dc9-btn .sub{color:#F2D98C!important;-webkit-text-fill-color:#F2D98C!important}
 @media(max-width:380px){.mdash .dc9-tile .ic{width:40px!important;height:52px!important}.mdash .dc9-gold{padding:11px 5px!important}}
+
+/* 1jan-wide6d3: wide card Design 3 in Design 6 Premium Emerald style —
+   white/mint to cream/gold card, deep emerald curved top-left corner,
+   emerald + white/gold icon boxes, emerald/brown titles and numbers,
+   sweeping gold oval arc, gold-rim glass circles below.
+   Values/handlers unchanged, Day+Night locked, no blur. */
+.mdash .db8-dispenser.wd4,html[data-theme="dark"] .mdash .db8-dispenser.wd4{background:radial-gradient(190px 230px at -78px -52px,#043D2B 0 56%,#075E46 67%,rgba(7,94,70,0) 76%),radial-gradient(240px 160px at 108% -14%,rgba(227,197,101,.40),rgba(227,197,101,0) 62%),radial-gradient(200px 140px at -4% 118%,rgba(94,190,160,.30),rgba(94,190,160,0) 64%),linear-gradient(100deg,#EAF7EE,#FFFFFF 42%,#FFF6DE 78%,#FBEBC2)!important;border:1.5px solid #D8BE7A!important;color:#17352E!important;box-shadow:inset 0 1px 0 #FFFFFF,0 12px 26px rgba(4,61,43,.16)!important}
+.mdash .db8-dispenser.wd4:before{content:""!important;display:block!important;position:absolute;right:-34px;bottom:-96px;width:82%;height:200px;border-radius:50%;border:2.5px solid rgba(201,162,39,.72);background:radial-gradient(closest-side,transparent 66%,rgba(201,162,39,.14) 84%,transparent 96%);pointer-events:none;z-index:0}
+.mdash .db8-dispenser.wd4:after{content:""!important;display:block!important;position:absolute;left:-46px;bottom:-88px;width:62%;height:180px;border-radius:50%;border:2px solid rgba(201,162,39,.50);background:none;transform:none;pointer-events:none;z-index:0}
+.mdash .wd4 .k{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important;align-items:center!important}
+.mdash .wd4 .half+.half .k{color:#8A5A06!important;-webkit-text-fill-color:#8A5A06!important}
+.mdash .wd4 .k svg{width:40px!important;height:40px!important;padding:9px;box-sizing:border-box;background:linear-gradient(150deg,#0E7A5E,#043D2B);border:1.5px solid #D8BE7A;border-radius:12px;color:#FFFFFF;box-shadow:0 4px 10px rgba(4,61,43,.28)}
+.mdash .wd4 .half+.half .k svg{background:linear-gradient(150deg,#FFFFFF,#FFF3D6);color:#8A5A06;box-shadow:inset 0 1px 0 #FFFFFF,0 3px 8px rgba(120,90,20,.16)}
+.mdash .wd4 .num{padding-bottom:7px;background:radial-gradient(60% 8px at 32% 100%,rgba(201,162,39,.85),rgba(201,162,39,0) 72%) no-repeat bottom left/72% 8px}
+.mdash .wd4 .num .v{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important}
+.mdash .wd4 .half+.half .num .v{color:#8A5A06!important;-webkit-text-fill-color:#8A5A06!important}
+.mdash .db-work-row .ic.cust,.mdash .db-work-row .ic.truck,.mdash .db-work-row .ic.money,html[data-theme="dark"] .mdash .db-work-row .ic.cust,html[data-theme="dark"] .mdash .db-work-row .ic.truck,html[data-theme="dark"] .mdash .db-work-row .ic.money{background:radial-gradient(46px 34px at 30% 16%,rgba(255,255,255,.95),rgba(255,255,255,0) 62%),linear-gradient(155deg,#FFFFFF,#EAF7EE 55%,#FFF3D6)!important;border:3px solid #D8BE7A!important;box-shadow:inset 0 0 0 1px rgba(255,255,255,.8),inset 0 -8px 14px rgba(201,162,39,.22),0 8px 18px rgba(4,61,43,.20)!important}
+.mdash .db-work-row .t{color:#075E46!important;-webkit-text-fill-color:#075E46!important}
+html[data-theme="dark"] .mdash .db-work-row .t{color:#F5EEDC!important;-webkit-text-fill-color:#F5EEDC!important}
+@media(max-width:380px){.mdash .wd4 .k svg{width:36px!important;height:36px!important;padding:8px}}
 </style>
 </head>
 
@@ -34760,7 +34780,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-dash6d2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-wide6d3'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
