@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-areasale2" />
+<meta name="app-version" content="31dec-ourcustlist" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -22134,19 +22134,23 @@ function custTilesHtml(c,disp,credit,coupons,lastLabel){
 /* 21dec28-customers-wave: wave top + gol KPI circles (patli single-line
    ring, andar safed, bara digit pora fit). Dono customer screens. */
 function custWaveTopHtml(activeCount,totalCount,outAmt,dueCount,bottlesTotal,dispTotal){
+  /* 31dec-ourcustlist: Our Customers hero = Customers List Design 2 card jaisa,
+     sirf title Our Customers. Values/handlers wahi. */
   var out=String(outAmt).replace(/^AED\s*/,'');
-  var vl=out.length>10?' xxl':(out.length>8?' xl':'');
-  return '<div class="cu2-hero"><div class="cu2-grid">' +
-    '<div class="cu2-left"><div class="cu2-kick">OUR CUSTOMERS</div>' +
-      '<div class="cu2-title">Our Customers</div>' +
-      '<span class="cu2-active">'+activeCount+' active</span>' +
-      '<div class="cu2-sub">Sajja \u00b7 Sharjah \u00b7 All areas</div>' +
-      '<div class="cu2-total"><div class="cu2-total-in"><b>'+totalCount+'</b><div><small>TOTAL</small><span>customers</span></div></div></div></div>' +
-    '<div class="cu2-right">' +
-      '<button type="button" class="cu2-add" onclick="customerForm()">+ Add Customer</button>' +
-      '<div class="cu2-row"><span class="cu2-ic cream">'+icon('wallet')+'</span><div class="cu2-mid"><b class="'+vl.trim()+'">'+esc(out)+'</b><span class="cu2-lab">OUTSTANDING</span><span class="cu2-note">AED \u00b7 '+dueCount+' due</span></div><span class="cu2-pill">'+dueCount+' due</span></div>' +
-      '<div class="cu2-row btl"><span class="cu2-ic teal">'+icon('bottle')+'</span><div class="cu2-mid"><b>'+bottlesTotal+'</b><span class="cu2-lab">BOTTLES OUT</span><span class="cu2-note">with customers</span></div></div>' +
-      '<div class="cu2-row disp"><span class="cu2-ic disp">'+icon('dispenser')+'</span><div class="cu2-mid"><b>'+dispTotal+'</b><span class="cu2-lab">DISPENSERS</span><span class="cu2-note disp">With Customers</span></div></div>' +
+  var vl=out.length>10?' xxl':(out.length>8?' xl':(out.length>6?' lg':''));
+  return '<div class="cl2-hero"><div class="cl2-grid">' +
+    '<div class="cl2-left"><div class="cl2-top"><img class="cl2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
+      '<span class="cl2-kick">NAHR AL FIRDOUS</span>' +
+      '<button type="button" class="cl2-bell" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+'</button></div>' +
+      '<div class="cl2-title">Our Customers</div>' +
+      '<div class="cl2-sub">'+icon('pin')+'<span>Sajja \u00b7 Sharjah \u00b7 All areas</span></div>' +
+      '<div class="cl2-our"><span>OUR CUSTOMERS</span><span class="cl2-active">'+activeCount+' active</span></div>' +
+      '<div class="cl2-total"><div class="cl2-total-in"><span class="cl2-ic teal">'+icon('customers')+'</span><b>'+totalCount+'</b><div><small>TOTAL</small><span>customers</span></div></div></div></div>' +
+    '<div class="cl2-right">' +
+      '<button type="button" class="cl2-add" onclick="customerForm()">+ Add Customer</button>' +
+      '<div class="cl2-row"><span class="cl2-ic orange">'+icon('wallet')+'</span><div class="cl2-mid"><b class="'+vl.trim()+'">'+esc(out)+'</b><span class="cl2-lab">OUTSTANDING</span><span class="cl2-note">AED \u00b7 '+dueCount+' due</span></div></div>' +
+      '<div class="cl2-row btl"><span class="cl2-ic green">'+icon('bottle')+'</span><div class="cl2-mid"><b>'+bottlesTotal+'</b><span class="cl2-lab">BOTTLES OUT</span><span class="cl2-note">with customers</span></div></div>' +
+      '<div class="cl2-row disp"><span class="cl2-ic disp">'+icon('dispenser')+'</span><div class="cl2-mid"><b>'+dispTotal+'</b><span class="cl2-lab">DISPENSERS</span><span class="cl2-note disp">With Customers</span></div></div>' +
     '</div></div></div>';
 }
 /* 26dec-clist-header: sirf Customers List ka header preview jaisa.
@@ -31867,7 +31871,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-areasale2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-ourcustlist'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
