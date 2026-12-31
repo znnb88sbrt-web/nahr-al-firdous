@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-bottomfix" />
+<meta name="app-version" content="31dec-expense5" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14222,6 +14222,48 @@ body.kb-open nav.bottom{transform:translateY(calc(100% + 24px))!important}
 html[data-theme="dark"] nav.bottom{background:var(--card)!important;border-color:var(--line)!important}
 html[data-theme="dark"] nav.bottom button:not(.active){color:#DDEEE3!important}
 html[data-theme="dark"] nav.bottom button.active{color:#FFFFFF!important;background:#1B4332!important}
+
+/* 31dec-expense5: Jawad picked Expense Design 5.
+   Emerald Categories band, cream category cards overlapping,
+   Today's Expenses + dashed empty card, Expenses PDF + Add.
+   Add New Expense button removed, WhatsApp removed, corner
+   + Add moved to WhatsApp place. Values/handlers/PDF/Add same.
+   Day+Night cream locked, no circles, no backdrop-filter. */
+.exp5{background:linear-gradient(165deg,#FFFDF4,#FFF6DE)!important;border:1.5px solid rgba(201,162,39,.75)!important;border-radius:20px;padding:0 10px 12px;margin-top:14px;box-shadow:0 10px 26px rgba(4,61,43,.14);color:#043D2B!important;box-sizing:border-box}
+.exp5 .dexp-sec.exp5-catsec{margin:0 -10px;padding:13px 14px 44px;background:linear-gradient(150deg,#0A6B4F,#043D2B 72%)!important;border-radius:19px 19px 24px 24px}
+.exp5 .dexp-sec.exp5-catsec .t{color:#FFFFFF!important;font-size:21px}
+.exp5 .dexp-sec.exp5-catsec .small{color:#EAF6EC!important;background:rgba(255,255,255,.16);border:1px solid rgba(227,197,101,.65);border-radius:99px;padding:5px 10px;font-size:11.5px;white-space:nowrap}
+.exp5 .dexp-cats{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;margin:-34px 0 0!important;border:0!important;border-radius:0!important;overflow:visible!important;position:relative;z-index:1}
+.exp5 .dexp-cat{background:linear-gradient(165deg,#FFFDF4,#EDF6E9)!important;border:1.5px solid rgba(201,162,39,.8)!important;border-radius:16px!important;color:#043D2B!important;padding:11px 6px 9px!important;box-shadow:0 8px 18px rgba(4,61,43,.16)!important;min-width:0}
+.exp5 .dexp-cat+.dexp-cat{border-left:1.5px solid rgba(201,162,39,.8)!important}
+.exp5 .dexp-cat .ic{width:auto!important;height:28px!important;margin:0 auto;border:0!important;border-radius:12px!important;color:#A67C00!important;background:transparent!important}
+.exp5 .dexp-cat .ic svg{width:25px!important;height:25px!important}
+.exp5 .dexp-cat .nm{color:#043D2B!important;font-size:14.5px!important;margin-top:5px!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.exp5 .dexp-cat .amt{color:#043D2B!important;font-size:14px!important;white-space:nowrap}
+.exp5 .dexp-cat .ent{color:#66766A!important;font-size:11px!important;white-space:nowrap}
+.exp5 .dexp-bar{background:#E7E2CF!important;margin-top:8px!important}
+.exp5 .dexp-bar i{background:linear-gradient(90deg,#0B8A5F,#C9A227)!important}
+.exp5 .dexp-cat .pct{color:#9A7B1E!important;font-size:11px!important}
+.exp5 .dexp-sec.exp5-listsec{margin:16px 2px 9px!important}
+.exp5 .dexp-sec.exp5-listsec .t{color:#043D2B!important;font-size:19px!important}
+.exp5 .dexp-list{background:#FFFDF8!important;border:1.5px dashed #D8C99A!important;border-radius:16px!important;padding:2px 10px!important;margin-bottom:10px!important;box-shadow:none!important;color:#043D2B!important}
+.exp5 .dexp-list .empty{background:transparent!important;border:0!important;box-shadow:none!important;color:#66766A!important;padding:20px 10px!important}
+.exp5 .dexp-list .empty .big{color:#043D2B!important;font-size:16px!important}
+.exp5-empty-ic{display:flex;justify-content:center;color:#A67C00;margin-bottom:7px}
+.exp5-empty-ic svg{width:24px;height:24px}
+.exp5 .dexp-row .ic{border-radius:13px!important}
+.exp5 .dexp-row .nm,.exp5 .dexp-row .amt{color:#043D2B!important}
+.exp5 .dexp-row .sb{color:#66766A!important}
+.exp5-alltime{text-align:center;color:#5F7064!important;font-size:12.5px}
+.exp5-alltime b{color:#043D2B!important}
+.exp5 .actions.exp5-actions{display:flex;flex-wrap:nowrap;gap:8px;margin:0!important}
+.exp5 .actions.exp5-actions .btn{min-height:46px;border-radius:99px;font-size:13.5px;font-weight:800;padding:8px 8px;white-space:nowrap;box-sizing:border-box}
+.exp5 .actions.exp5-actions .btn.pdf{flex:1.3 1 0;min-width:0;background:#FFFDF4!important;color:#043D2B!important;border:1.5px solid #0B6B52!important;box-shadow:none!important}
+.exp5 .actions.exp5-actions .exp5-add{flex:1 1 0;min-width:0;background:linear-gradient(150deg,#0B8A5F,#043D2B)!important;color:#FFFFFF!important;border:1.5px solid rgba(201,162,39,.85)!important;box-shadow:0 8px 18px rgba(4,61,43,.22)}
+.exp5 .actions.exp5-actions .exp5-add svg{width:16px;height:16px;flex:none}
+html[data-theme="dark"] .exp5{background:linear-gradient(165deg,#FFFDF4,#FFF6DE)!important;color:#043D2B!important}
+html[data-theme="dark"] .exp5 .dexp-list{background:#FFFDF8!important;color:#043D2B!important}
+@media(max-width:360px){.exp5{padding:0 8px 10px}.exp5 .dexp-sec.exp5-catsec{margin:0 -8px;padding:12px 11px 42px}.exp5 .dexp-sec.exp5-catsec .t{font-size:19px}.exp5 .dexp-sec.exp5-catsec .small{font-size:10.5px;padding:4px 8px}.exp5 .dexp-cats{gap:6px!important}.exp5 .dexp-cat{padding:10px 4px 8px!important}.exp5 .dexp-cat .nm{font-size:13px!important}.exp5 .dexp-cat .amt{font-size:12.5px!important}.exp5 .actions.exp5-actions .btn{font-size:12.5px;padding:8px 5px}}
 
 </style>
 </head>
@@ -34059,7 +34101,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-bottomfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-expense5'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -38160,7 +38202,7 @@ function expensesHtml(){
       '</div></div></div>' +
     expenseAreaCardsHtml(allList) +
     '<button type="button" class="btn ghost block" style="margin:2px 0 9px" onclick="go(\'areaProfit\')">Area Profit · Sajja vs Sharjah ›</button>' +
-    '<div class="dexp-sec"><span class="t">Categories'+(expenseAreaFilter?' · '+esc(expenseAreaFilter):'')+'</span>' +
+    '<div class="exp5"><div class="dexp-sec exp5-catsec"><span class="t">Categories'+(expenseAreaFilter?' · '+esc(expenseAreaFilter):'')+'</span>' +
       '<span class="small muted" style="font-weight:700">'+esc(r.label)+'</span></div>' +
     '<div class="dexp-cats">' + cats.map(function(cat){
       var catPct=periodTotal>0?Math.round(cat.amount/periodTotal*100):0;
@@ -38174,8 +38216,7 @@ function expensesHtml(){
         '<span class="dexp-bar"><i style="width:'+catPct+'%"></i></span>' +
         '<span class="pct">'+catPct+'%</span></button>';
     }).join('') + '</div>' +
-    '<div class="dexp-sec"><span class="t">'+listTitle+'</span>' +
-      '<button type="button" class="add" onclick="expenseForm()">'+icon('plus')+'Add</button></div>' +
+    '<div class="dexp-sec exp5-listsec"><span class="t">'+listTitle+'</span></div>' +
     '<div class="dexp-list">' +
     (list.length?list.map(function(e){
       var sub=[e.paidTo||e.note||'',e.vehicle||'',
@@ -38200,16 +38241,14 @@ function expensesHtml(){
         '</span></div>';
     }).join('')
     :'<div class="empty" style="margin:0;border:none;box-shadow:none">' +
+      '<span class="exp5-empty-ic">'+icon('receipt')+'</span>' +
       '<div class="big">No expenses in this period</div>'+esc(r.label)+'</div>') +
     '</div>' +
-    '<p class="muted small" style="margin:0 2px 10px">All time expenses: <b>'+
+    '<p class="muted small exp5-alltime" style="margin:0 2px 10px">All time expenses: <b>'+
       money(sumBy(S.expenses,function(e){return e.amount||0;}))+'</b> \u00b7 '+
       S.expenses.length+' entries</p>' +
-    '<div class="actions pdf-bar"><button type="button" class="btn magenta pdf" onclick="expensesPdf(\'download\')">'+icon('pdf')+'Expenses PDF \u00b7 '+esc(r.short)+'</button>'+
-    '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(expensesWhatsAppHref())+'">'+icon('whatsapp')+'WhatsApp</a></div>' +
-    '<button type="button" class="dexp-add" onclick="expenseForm()">' +
-      '<span class="plus">'+icon('plus')+'</span>' +
-      '<span class="tx">Add New Expense</span><span class="chev">\u203a</span></button>';
+    '<div class="actions pdf-bar exp5-actions"><button type="button" class="btn magenta pdf" onclick="expensesPdf(\'download\')">'+icon('pdf')+'Expenses PDF \u00b7 '+esc(r.short)+'</button>'+
+    '<button type="button" class="btn exp5-add" onclick="expenseForm()">'+icon('plus')+'Add</button></div></div>';
 }
 function setDailyExpenseBudget(){
   var cur=Math.max(0,num(S.settings.dailyExpenseBudget));
