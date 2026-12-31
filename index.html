@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-pendingbottles" />
+<meta name="app-version" content="31dec-supplierload" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13911,11 +13911,11 @@ header.topbar .refresh-pill{background:linear-gradient(150deg,#0E7A5E,#075E46)!i
 .sup6 .sup8d-right{display:flex;flex-direction:column;gap:7px;min-width:0}
 .sup6 .sup8d-paynow{align-self:flex-end;min-height:40px;padding:8px 18px;border-radius:999px;border:1.5px solid #043D2B!important;background:linear-gradient(150deg,#0B6B52,#043D2B)!important;color:#fff!important;font:inherit;font-size:14.5px;font-weight:900;cursor:pointer;box-shadow:0 6px 14px rgba(4,61,43,.28);white-space:nowrap}
 .sup6 .sup8d-paynow:disabled{opacity:.55}
-.sup6 .sup8d-stats{container-type:inline-size;display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.42fr) minmax(0,.82fr);background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid rgba(201,162,39,.7)!important;border-radius:16px;padding:9px 4px;box-shadow:0 6px 14px rgba(120,90,20,.12)}
+.sup6 .sup8d-stats{container-type:inline-size;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1.35fr);background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid rgba(201,162,39,.7)!important;border-radius:16px;padding:9px 4px;box-shadow:0 6px 14px rgba(120,90,20,.12)}
 .sup6 .sup8d-stat{min-width:0;padding:0 6px;text-align:left}
 .sup6 .sup8d-stat+.sup8d-stat{border-left:1px solid rgba(201,162,39,.4)}
 .sup6 .sup8d-stat .v{display:block;font-weight:900;line-height:1.2;color:#075E46!important;white-space:nowrap;font-size:min(16px,7.5cqw)}
-.sup6 .sup8d-stat.mid .v{font-size:min(13.5px,6.1cqw)}
+.sup6 .sup8d-stat.mid .v{font-size:min(14px,6.8cqw)}
 .sup6 .sup8d-stat .k{display:block;font-size:8.5px;font-weight:800;letter-spacing:.04em;color:#8A6D1F!important;margin-top:2px;line-height:1.3}
 .sup6 .sup8d-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
 .sup6 .sup8d-act{min-height:82px;border-radius:16px;border:1.5px solid rgba(201,162,39,.65)!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:8px 3px;font:inherit;font-size:12px;font-weight:900;line-height:1.2;text-align:center;cursor:pointer;background:linear-gradient(155deg,#0E7C86,#075E6B)!important;color:#fff!important;box-shadow:0 6px 14px rgba(4,61,43,.2)}
@@ -13932,6 +13932,24 @@ html[data-theme="dark"] .sup6 .sup8d-stats,html[data-theme="dark"] .sup6 .sup8d-
 html[data-theme="dark"] .sup6 .sup8d-stat .v{color:#075E46!important}
 html[data-theme="dark"] .sup6 .sup8d-more .sup9-t{color:#043D2B!important}
 html[data-theme="dark"] .sup6 .sup8d-more .sup9-s{color:#5F7064!important}
+/* 31dec-supplierload: oper summary card — selected period ka Total
+   Loading Bottles / Total Bill / Total Paid, neeche wala rf-total
+   hisaab yahin le aaya. Day+Night cream locked, number one line. */
+.sup6 .sup-loadsum{container-type:inline-size;background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid rgba(201,162,39,.7)!important;border-radius:16px;padding:10px 6px 9px;margin:0 0 8px;box-shadow:0 6px 14px rgba(120,90,20,.12)}
+.sup6 .sup-loadsum-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:0 6px 7px}
+.sup6 .sup-loadsum-head .t{flex:none;font-size:12.5px;font-weight:900;color:#043D2B!important}
+.sup6 .sup-loadsum-head .p{min-width:0;text-align:right;font-size:10.5px;font-weight:800;color:#8A6D1F!important;line-height:1.3;overflow-wrap:anywhere}
+.sup6 .sup-loadsum-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sup6 .sup-loadsum-cell{min-width:0;padding:0 6px;text-align:left}
+.sup6 .sup-loadsum-cell+.sup-loadsum-cell{border-left:1px solid rgba(201,162,39,.4)}
+.sup6 .sup-loadsum-cell .v{display:block;font-weight:900;line-height:1.2;color:#075E46!important;white-space:nowrap;font-size:min(15px,4cqw);font-variant-numeric:tabular-nums}
+.sup6 .sup-loadsum-cell .k{display:block;font-size:8.5px;font-weight:800;letter-spacing:.03em;color:#8A6D1F!important;margin-top:2px;line-height:1.3}
+.sup6 .sup-loadsum-foot{margin:7px 6px 0;padding-top:7px;border-top:1px solid rgba(201,162,39,.4);font-size:11.5px;font-weight:700;color:#5F7064!important}
+.sup6 .sup-loadsum-foot b.due{color:#B42318!important}
+.sup6 .sup-loadsum-foot b.clear{color:#075E46!important}
+html[data-theme="dark"] .sup6 .sup-loadsum{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important}
+html[data-theme="dark"] .sup6 .sup-loadsum-head .t{color:#043D2B!important}
+html[data-theme="dark"] .sup6 .sup-loadsum-cell .v{color:#075E46!important}
 @media(max-width:360px){.sup6 .sup8d-title{font-size:21px}.sup6 .sup8d-act{font-size:11px;min-height:76px}.sup6 .sup8d-paynow{font-size:13px;padding:7px 13px}}
 
 </style>
@@ -33768,7 +33786,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-pendingbottles'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-supplierload'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -36737,13 +36755,34 @@ function suppliersHtml(){
           '" onchange="refillPeriod.to=this.value;refillPeriod.mode=\'range\';render()" /></label></div></div>'
       : '') +
     '';
-  var dateWise=dateBar +
+  /* 31dec-supplierload (Jawad): oper summary card — jo din/period
+     select karo (Today/Week/Month/Year/From-To/All/Pending + date),
+     usi ka Total Loading Bottles / Total Bill / Total Paid oper show
+     hoga. Neeche wala rf-total hisaab yahin le aaya, duplicate nahi. */
+  var loadSumCard='<div class="sup-loadsum" aria-label="Total for '+
+      esc(sel.label)+(refillPendingOnly?', pending only':'')+
+      ': loading '+fmtCount(pQty)+' bottles, bill '+money(pBill)+
+      ', paid '+money(pPaid)+', pending remaining '+
+      (pPending>0.005?money(pPending):'clear')+'">' +
+    '<div class="sup-loadsum-head"><span class="t">Total</span>' +
+      '<span class="p">'+esc(sel.label)+
+      (refillPendingOnly?' \u00b7 Pending Only':'')+'</span></div>' +
+    '<div class="sup-loadsum-grid">' +
+      '<div class="sup-loadsum-cell"><span class="v">'+fmtCount(pQty)+'</span>' +
+        '<span class="k">Total Loading Bottles</span></div>' +
+      '<div class="sup-loadsum-cell"><span class="v">'+money(pBill)+'</span>' +
+        '<span class="k">Total Bill</span></div>' +
+      '<div class="sup-loadsum-cell"><span class="v">'+money(pPaid)+'</span>' +
+        '<span class="k">Total Paid</span></div>' +
+    '</div>' +
+    '<div class="sup-loadsum-foot">Pending Remaining <b class="'+
+      (pPending>0.005?'due':'clear')+'">'+
+      (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>' +
+  '</div>';
+  var dateWise=dateBar + loadSumCard +
     (showToday?todayCard:'') +
     (visDays.length
-      ? otherDays.map(dateCard).join('') +
-        '<div class="rf-total">Total \u00b7 '+esc(sel.label)+' \u00b7 Loading <b>'+fmtCount(pQty)+' bottles</b> \u00b7 Bill <b>'+money(pBill)+'</b><br>' +
-        'Paid <b>'+money(pPaid)+'</b> \u00b7 Pending Remaining <b>'+
-        (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>'
+      ? otherDays.map(dateCard).join('')
       : refillPendingOnly
       ? '<div class="empty"><div class="big">No pending bills</div>' +
         '</div>'
@@ -36751,12 +36790,8 @@ function suppliersHtml(){
       ? '<div class="empty"><div class="big">No refill yet</div>' +
         '</div>'
       : showToday
-      ? '<div class="rf-total">Total \u00b7 '+esc(sel.label)+' \u00b7 Loading <b>0 bottles</b> \u00b7 Bill <b>'+money(0)+'</b><br>' +
-        'Paid <b>'+money(0)+'</b> \u00b7 Pending Remaining <b>'+
-        (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>'
-      : '<div class="empty"><div class="big">No refill in '+esc(sel.label)+'</div>' +
-        'Pending Remaining: <b>'+
-        (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>');
+      ? ''
+      : '<div class="empty"><div class="big">No refill in '+esc(sel.label)+'</div></div>');
 
   /* SUPPLIER DESIGN (Jawad: esa banao) — hero, 3 card, Pay Amount,
      company select, Confirm Payment, Recent Transactions.
@@ -36769,14 +36804,6 @@ function suppliersHtml(){
   });
   paidThisMonth=Math.round(paidThisMonth*100)/100;
   var pendingBottles=pendingBottlesTotal(unpaid);
-  var ageDays=unpaidReal.length
-    ? Math.max(0,Math.round((new Date(today+'T00:00:00')-
-        new Date(unpaidReal[0].date+'T00:00:00'))/86400000))
-    : 0;
-  var duePill=payable>0.005
-    ? (unpaidReal.length?(ageDays<=0?'Bill today':ageDays===1?'Oldest bill \u00b7 Yesterday'
-       :'Oldest bill \u00b7 '+ageDays+' days old'):'Opening Balance')
-    : 'Clear \u2713';
   var coMap={}, coList=[];
   function coFor(key,id,name){
     if(!coMap[key]){
@@ -36842,7 +36869,6 @@ function suppliersHtml(){
   /* 31dec-supplier8: Design 8 Our Customers style — left emerald
      panel, right Pay Now + 3 stats + actions + Supplier More.
      Handlers/values/dynamic bilkul wahi. */
-  var supOldestVal=unpaidReal.length?(ageDays<=0?'Today':ageDays===1?'1 day':ageDays+' days'):esc(duePill);
   var supTop=
     '<div class="sup8d">' +
       '<div class="sup8d-left">' +
@@ -36861,11 +36887,9 @@ function suppliersHtml(){
           'aria-label="Pay Now, '+money(payable)+' to pay">Pay Now \u2192</button>' +
         '<div class="sup8d-stats">' +
           '<div class="sup8d-stat"><span class="v">'+fmtCount(pendingBottles)+'</span>' +
-            '<span class="k">Bottles</span></div>' +
+            '<span class="k">Total Pending Bill (Bottles)</span></div>' +
           '<div class="sup8d-stat mid"><span class="v">'+moneyShort(paidThisMonth)+'</span>' +
             '<span class="k">Paid this month</span></div>' +
-          '<div class="sup8d-stat"><span class="v">'+supOldestVal+'</span>' +
-            '<span class="k">Oldest bill</span></div>' +
         '</div>' +
         '<div class="sup8d-actions">' +
           '<button type="button" class="sup8d-act" onclick="payCompanyForm()" ' +
