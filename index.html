@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-colour9" />
+<meta name="app-version" content="31dec-vehiclefix2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -13828,6 +13828,18 @@ header.topbar .refresh-pill{background:linear-gradient(150deg,#0E7A5E,#075E46)!i
 .mdash .db-work-row .ic.money,html[data-theme="dark"] .mdash .db-work-row .ic.money{background:radial-gradient(70px 50px at 82% 8%,rgba(255,230,160,.55),rgba(255,230,160,0) 62%),linear-gradient(155deg,#FFF3D6,#FBE3C2 60%,#F5CD96)!important}
 .mdash .db-work-row .ic:after{background:radial-gradient(closest-side,transparent 58%,rgba(201,162,39,.22) 80%,transparent 94%)!important;border-top-color:rgba(201,162,39,.6)!important}
 .mdash .db-work-row .t,html[data-theme="dark"] .mdash .db-work-row .t{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important}
+
+/* 31dec-vehiclefix2: Colour 9 mein Vehicle Bottles box grey/muddy —
+   purani .qa-btn.db-vehicle-thin.cv-wave.cards8 CSS zyada specific thi:
+   container rgba(0,0,0,.30) aur ring transparent, cream par grey lagta tha.
+   Cash in Hand / Never number pale gold rule bhi Colour 9 se jeet raha tha.
+   Ye selector un sab se zyada specific hain; Day+Night cream locked. */
+.mdash .db-cashstmt>button.fc1.qa-btn.db-vehicle-thin.cv-wave.cards8 .db8-rings{background:transparent!important;border:0!important;box-shadow:none!important}
+.mdash .db-cashstmt>button.fc1.qa-btn.db-vehicle-thin.cv-wave.cards8 .db8-ring{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid #D8BE7A!important;box-shadow:inset 0 1px 0 #FFFFFF,0 3px 8px rgba(120,90,20,.12)!important}
+.mdash .db-cashstmt>button.fc1.qa-btn.db-vehicle-thin.cv-wave.cards8 .db8-ring.ring-full .n,.mdash .db-cashstmt>button.fc1.qa-btn.db-vehicle-thin.cv-wave.cards8 .db8-ring.ring-empty .n{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important}
+.mdash .db-cashstmt>button.fc1.qa-btn.db-vehicle-thin.cv-wave.cards8 .db8-ring.ring-full .k,.mdash .db-cashstmt>button.fc1.qa-btn.db-vehicle-thin.cv-wave.cards8 .db8-ring.ring-empty .k{color:#8A6D1F!important;-webkit-text-fill-color:#8A6D1F!important}
+.mdash .db-cashstmt>button.fc1 .cv-circ.cv-gold .v.cash{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important}
+.mdash .db-cashstmt>button.fc1.db-deliveryalert .tc-circ.gold .v{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important}
 
 </style>
 </head>
@@ -33617,7 +33629,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-colour9'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-vehiclefix2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
