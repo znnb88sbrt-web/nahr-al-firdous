@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-five3" />
+<meta name="app-version" content="1jan-lower6" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14616,6 +14616,26 @@ html[data-theme="dark"] .menu3d-sub{color:#A9BFAE!important}
 .mdash .db-cashstmt>button.fc1 .qa-t,.mdash .db-cashstmt>button.fc1 .tc-title{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;text-shadow:0 1px 3px rgba(0,0,0,.4)!important}
 .mdash .db-cashstmt>button.fc1 .cv-circ,.mdash .db-cashstmt>button.fc1 .db8-ring,.mdash .db-cashstmt>button.fc1 .tc-circ{background:linear-gradient(160deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid #D8BE7A!important;border-radius:12px!important;box-shadow:inset 0 1px 0 #FFFFFF,0 3px 8px rgba(120,90,20,.14)!important}
 .mdash .db-cashstmt>button.fc1 .tc-circ.red,.mdash .db-cashstmt>button.fc1.db-deliveryalert .tc-circ.red{background:linear-gradient(160deg,#FFF1EE,#FBE0DC)!important;border-color:#E8A49A!important}
+
+/* 1jan-lower6: lower separate cards Design 6 Premium Emerald same-to-same —
+   white/mint card, emerald top-left corner + bottom accent, gold oval wave,
+   circle icon gold border, Credit pink/red, Advance/Company brown.
+   Values/handlers/layout unchanged, Day+Night locked, no blur. */
+.mdash .db8-grid .db8-tile,html[data-theme="dark"] .mdash .db8-grid .db8-tile{background:radial-gradient(52px 52px at 0 0,#0A6B4F 0 58%,rgba(10,107,79,.55) 68%,rgba(10,107,79,0) 76%),radial-gradient(96px 36px at 50% 114%,rgba(14,138,94,.55),rgba(14,138,94,0) 70%),radial-gradient(120px 80px at 112% -18%,rgba(227,197,101,.30),rgba(227,197,101,0) 62%),linear-gradient(160deg,#FFFFFF,#F2FBF4 55%,#DFF2E2)!important;border:1.5px solid #D8BE7A!important;border-radius:18px!important;color:#17352E!important;box-shadow:inset 0 1px 0 #FFFFFF,0 8px 18px rgba(120,90,20,.16)!important}
+.mdash .db8-grid .db8-credit,html[data-theme="dark"] .mdash .db8-grid .db8-credit{background:radial-gradient(52px 52px at 0 0,#0A6B4F 0 58%,rgba(10,107,79,.55) 68%,rgba(10,107,79,0) 76%),radial-gradient(110px 60px at 50% 116%,rgba(229,72,63,.42),rgba(229,72,63,0) 72%),linear-gradient(160deg,#FFFFFF,#FFF3F0 52%,#FADCD6)!important;border-color:#E8A49A!important}
+.mdash .db8-grid .db8-advance,html[data-theme="dark"] .mdash .db8-grid .db8-advance,.mdash .db8-grid .db8-company,html[data-theme="dark"] .mdash .db8-grid .db8-company{background:radial-gradient(52px 52px at 0 0,#0A6B4F 0 58%,rgba(10,107,79,.55) 68%,rgba(10,107,79,0) 76%),radial-gradient(96px 36px at 50% 114%,rgba(14,138,94,.38),rgba(14,138,94,0) 70%),linear-gradient(160deg,#FFFFFF,#FFF9EA 55%,#F3E3B8)!important}
+.mdash .db8-grid .db8-tile:before{content:""!important;display:block!important;position:absolute;left:8%;right:-22%;top:-34px;bottom:auto;width:auto;height:62px;border-radius:50%;border:0;border-bottom:1.6px solid rgba(201,162,39,.65);background:radial-gradient(closest-side,transparent 62%,rgba(201,162,39,.13) 82%,transparent 96%);transform:none;pointer-events:none;z-index:0}
+.mdash .db8-grid .db8-tile:after{content:""!important;display:block!important;position:absolute;left:-24%;right:-10%;top:auto;bottom:-46px;width:auto;height:78px;border-radius:50%;border:0;border-top:1.4px solid rgba(14,138,94,.28);background:radial-gradient(closest-side,transparent 60%,rgba(94,190,160,.20) 80%,transparent 96%);transform:none;pointer-events:none;z-index:0}
+.mdash .db8-grid .db8-credit:after{border-top-color:rgba(229,72,63,.30);background:radial-gradient(closest-side,transparent 60%,rgba(229,72,63,.18) 80%,transparent 96%)}
+.mdash .db8-grid .db8-head,.mdash .db8-grid .db8-amt,.mdash .db8-grid .db8-sub,.mdash .db8-grid .db8-note{position:relative;z-index:1}
+.mdash .db8-grid .db8-ic{width:30px!important;height:30px!important;border-radius:50%!important;background:linear-gradient(150deg,#FFFFFF,#FFF6DE)!important;border:1.5px solid #D8BE7A!important;box-shadow:inset 0 1px 0 #FFFFFF,0 3px 8px rgba(120,90,20,.16)!important}
+.mdash .db8-grid .db8-title,html[data-theme="dark"] .mdash .db8-grid .db8-title{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important}
+.mdash .db8-grid .db8-credit .db8-title{color:#A4261C!important;-webkit-text-fill-color:#A4261C!important}
+.mdash .db8-grid .db8-advance .db8-title,.mdash .db8-grid .db8-company .db8-title{color:#8A5A06!important;-webkit-text-fill-color:#8A5A06!important}
+.mdash .db8-grid .db8-amt,html[data-theme="dark"] .mdash .db8-grid .db8-amt{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important;white-space:nowrap!important;max-width:100%!important}
+.mdash .db8-grid .db8-credit .db8-amt{color:#C22E24!important;-webkit-text-fill-color:#C22E24!important}
+.mdash .db8-grid .db8-advance .db8-amt,.mdash .db8-grid .db8-company .db8-amt{color:#9A5A08!important;-webkit-text-fill-color:#9A5A08!important}
+.mdash .db8-grid .db8-more .chev{display:flex!important;align-items:center;justify-content:center;position:absolute;right:7px;bottom:7px;width:22px;height:22px;border-radius:50%;background:linear-gradient(150deg,#0E7A5E,#043D2B);border:1.2px solid #C9A227;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;font-size:15px;line-height:1;z-index:2;box-shadow:0 3px 8px rgba(4,61,43,.30)}
 </style>
 </head>
 
@@ -34692,7 +34712,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-five3'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-lower6'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
