@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="31dec-advanceexpense2" />
+<meta name="app-version" content="31dec-bottledispcheck2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -11426,6 +11426,49 @@ html[data-theme="dark"] .ae2-title,html[data-theme="dark"] .ae2-amt.light{color:
 html[data-theme="dark"] .ae2-row{background:#FFFDF7!important;color:#17352E!important}
 html[data-theme="dark"] .ae2-lab{color:#045A3C!important}
 @media(max-width:380px){.ae2-hero{padding:10px}.ae2-grid{gap:8px}.ae2-left{padding:10px}.ae2-title{font-size:20px}.ae2-amt{font-size:20px}.ae2-kick,.ae2-rkick{font-size:7.5px}.ae2-ic{width:30px;height:30px}.ae2-row{padding:7px 6px;gap:6px}.ae2-val{font-size:16px}.ae2-btn{font-size:11.5px;padding:9px 6px}}
+/* 31dec-bottledispcheck2: Bottles/Dispensers/Bottle Check Design 2 cream split */
+.bd2-hero{overflow:hidden;padding:12px;margin:0 0 10px;color:#17352E!important;background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;border:1.5px solid #C9A227;border-radius:22px;box-shadow:0 8px 20px rgba(4,61,43,.14)}
+.bd2-grid{display:grid;grid-template-columns:.92fr 1.08fr;gap:10px;align-items:stretch}
+.bd2-left{min-width:0;display:flex;flex-direction:column;border-radius:18px;padding:12px;background:linear-gradient(155deg,#0A6B4F,#043D2B)!important;color:#fff!important;box-shadow:0 6px 14px rgba(4,61,43,.25)}
+.bd2-kick{font-size:8px;font-weight:800;letter-spacing:.14em;color:#F3D98B!important;line-height:1.35;text-transform:uppercase;overflow-wrap:anywhere}
+.bd2-title{font-size:22px;font-weight:800;line-height:1.12;color:#fff!important;margin-top:5px;overflow-wrap:anywhere}
+.bd2-line{display:block;width:34px;height:3px;border-radius:2px;background:#C9A227;margin:8px 0}
+.bd2-sub{font-size:10.5px;font-weight:600;color:#EAF6EF!important;line-height:1.45;overflow-wrap:anywhere;margin-top:auto}
+.bd2-right{min-width:0;display:flex;flex-direction:column;gap:8px}
+.bd2-row{flex:1;display:flex;align-items:center;gap:7px;border-radius:14px;padding:8px;background:#FFFDF7!important;border:1.5px solid #A9C6D8;min-width:0}
+.bd2-row.dep{border-color:#E8C97A}
+.bd2-row.today{border-color:#9CC8A8}
+.bd2-row.mis{border-color:#E5A49C}
+.bd2-row.diff{border-color:#E8C97A}
+.bd2-ic{flex:none;width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;color:#fff!important;background:#0E5E8C!important}
+.bd2-row.dep .bd2-ic{background:#D99A16!important}
+.bd2-row.today .bd2-ic{background:#159947!important}
+.bd2-row.mis .bd2-ic{background:#C0392B!important}
+.bd2-row.diff .bd2-ic{background:#D99A16!important}
+.bd2-hero.disp .bd2-row.main .bd2-ic{background:#6D4AC8!important}
+.bd2-ic svg{width:20px;height:20px}
+.bd2-mid{min-width:0;flex:1}
+.bd2-row b{display:block;font-size:20px;line-height:1.05;color:#0E5E8C!important;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bd2-hero.disp .bd2-row.main b{color:#6D4AC8!important}
+.bd2-row.dep b{color:#B97A06!important}
+.bd2-row.today b{color:#0B7A3E!important}
+.bd2-row.mis b{color:#C0392B!important}
+.bd2-row.diff b{color:#B97A06!important}
+.bd2-row b.lg{font-size:17px}.bd2-row b.xl{font-size:15px}.bd2-row b.xxl{font-size:13px}
+.bd2-lab{display:block;font-size:8.5px;font-weight:800;letter-spacing:.05em;color:#045A3C!important;margin-top:2px;line-height:1.2;text-transform:uppercase;overflow-wrap:anywhere}
+.bd2-row.mis .bd2-lab{color:#C0392B!important}
+.bd2-note{flex:none;max-width:72px;text-align:right;font-size:9px;font-weight:600;color:#6B7A70!important;line-height:1.3;overflow-wrap:anywhere}
+.bd2-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.bd2-btn{display:flex;align-items:center;justify-content:center;width:100%;border-radius:13px;padding:11px 6px;font-size:13px;font-weight:800;line-height:1.2;text-align:center;cursor:pointer;font-family:inherit;letter-spacing:.04em}
+.bd2-btn.issue{background:linear-gradient(155deg,#1DB954,#0B7A3E)!important;color:#fff!important;border:1.5px solid #0B7A3E}
+.bd2-btn.ret{background:linear-gradient(155deg,#0E7C86,#045A63)!important;color:#fff!important;border:1.5px solid #045A63}
+html[data-theme="dark"] .bd2-hero{background:linear-gradient(160deg,#FFFDF7,#FBF3DF)!important;color:#17352E!important}
+html[data-theme="dark"] .bd2-title{color:#fff!important}
+html[data-theme="dark"] .bd2-row{background:#FFFDF7!important}
+html[data-theme="dark"] .bd2-lab{color:#045A3C!important}
+html[data-theme="dark"] .bd2-row.mis .bd2-lab{color:#C0392B!important}
+html[data-theme="dark"] .bd2-note{color:#6B7A70!important}
+@media(max-width:380px){.bd2-hero{padding:10px}.bd2-grid{gap:8px}.bd2-left{padding:10px}.bd2-title{font-size:19px}.bd2-sub{font-size:10px}.bd2-kick{font-size:7.5px}.bd2-ic{width:30px;height:30px}.bd2-row{padding:7px 6px;gap:6px}.bd2-row b{font-size:18px}.bd2-note{max-width:60px;font-size:8.5px}.bd2-btn{font-size:12px;padding:10px 4px}}
 
 /* 27dec-last-delivery: Last Delivery alag menu option, inc- design hi */
 .ldel-date{margin:0 0 9px}
@@ -22884,15 +22927,19 @@ function bottleCheckHtml(){
         'aria-label="Edit correct bottles for '+esc(c.name)+'">Edit</button></div></div>';
   }).join('');
   return '<div class="inc-wrap">' +
-    '<div class="inc-hero"><div class="inc-kick">BOTTLES · CHECK</div>' +
-    '<div class="inc-title">Bottle Check</div>' +
-    '<div class="inc-sub">Current bottles vs correct bottles</div>' +
-    '<div class="inc-sub">Correct = Issue - Return only · Minimum 0</div>' +
-    '<div class="inc-circles">' +
-      '<span class="inc-circ"><b>'+checked+'</b><small>CHECKED</small></span>' +
-      '<span class="inc-circ red"><b>'+all.length+'</b><small>MISMATCH</small></span>' +
-      '<span class="inc-circ amber"><b>'+bottleCheckDiffLabel(net)+'</b><small>DIFFERENCE</small></span>' +
-    '</div></div>' +
+    /* 31dec-bottledispcheck2: Bottle Check Design 2 cream split */
+    '<div class="bd2-hero"><div class="bd2-grid"><div class="bd2-left">' +
+    '<div class="bd2-kick">BOTTLES \u00b7 CHECK</div>' +
+    '<div class="bd2-title">Bottle Check</div><span class="bd2-line"></span>' +
+    '<div class="bd2-sub">Current bottles vs correct bottles<br>Correct = Issue - Return only \u00b7 Minimum 0</div></div>' +
+    '<div class="bd2-right">' +
+      '<div class="bd2-row main"><span class="bd2-ic">'+icon('check')+'</span>' +
+      '<span class="bd2-mid"><b>'+checked+'</b><span class="bd2-lab">Checked</span></span></div>' +
+      '<div class="bd2-row mis"><span class="bd2-ic">'+icon('bottle')+'</span>' +
+      '<span class="bd2-mid"><b>'+all.length+'</b><span class="bd2-lab">Mismatch</span></span></div>' +
+      '<div class="bd2-row diff"><span class="bd2-ic">'+icon('wallet')+'</span>' +
+      '<span class="bd2-mid"><b>'+bottleCheckDiffLabel(net)+'</b><span class="bd2-lab">Difference</span></span></div>' +
+    '</div></div></div>' +
     (all.length?'<div style="background:#FFF3D6;border:1.5px solid #E3C878;color:#6B4E00;border-radius:13px;padding:9px 11px;margin:11px 0 2px;font-size:12.5px;font-weight:700;line-height:1.45">Warning: Fix All sets every customer to Issue - Return. Check each customer first. If Issue is wrong or duplicate, use Edit on that row instead.</div>' +
       '<button type="button" class="btn collect" style="width:100%;margin:8px 0 2px" onclick="bottleCheckFixAll()">Fix All Correct Bottles ('+all.length+' customers)</button>':'') +
     '<div class="cl2-search ldel-search">'+icon('search')+
@@ -27268,13 +27315,24 @@ function bottlesOutHtml(){
       '<button type="button" class="btlz-chip'+(bottlesCustFilter==='with'?' active':'')+'" onclick="setBottlesCustFilter(\'with\')">With Bottles ('+bl.withB.length+')</button>' +
       '<button type="button" class="btlz-chip'+(bottlesCustFilter==='zero'?' active':'')+'" onclick="setBottlesCustFilter(\'zero\')">Zero Bottles ('+bl.zero.length+')</button>' +
     '</div>' +
-    '<div class="dgrp-sum btlw-sum"><!-- 21dec34-bottlesout-wave -->' +
-      '<div class="c"><span class="k">With Customers</span><span class="v'+botCls+'">'+bottlesOutTotal()+'</span><span class="s">bottles \u00b7 '+bl.withB.length+' customers</span></div>' +
-      '<div class="c"><span class="k">Deposit Held</span><span class="v'+depCls+'">'+depStr+'</span><span class="s">total</span></div>' +
-      '<div class="c"><span class="k">'+esc(r.short)+'</span><span class="v">'+issued+' / '+returned+'</span><span class="s">issued / returned</span></div>' +
-    '</div>' +
-    '<div class="dgrp-act btlw-act"><button class="btn sale" onclick="bottleTxForm(\'issue\')">+ ISSUE</button>' +
-    '<button class="btn collect" onclick="bottleTxForm(\'return\')">RETURN</button></div>' +
+    /* 31dec-bottledispcheck2: Bottles Design 2 cream split */
+    '<div class="bd2-hero"><div class="bd2-grid"><div class="bd2-left">' +
+    '<div class="bd2-kick">'+esc(S.settings.business)+'</div>' +
+    '<div class="bd2-title">Bottles With Customers</div><span class="bd2-line"></span>' +
+    '<div class="bd2-sub">'+bl.withB.length+' customers \u00b7 '+esc(r.short)+'</div></div>' +
+    '<div class="bd2-right">' +
+      '<div class="bd2-row main"><span class="bd2-ic">'+icon('bottle')+'</span>' +
+      '<span class="bd2-mid"><b class="'+botCls.trim()+'">'+bottlesOutTotal()+'</b><span class="bd2-lab">With Customers</span></span>' +
+      '<span class="bd2-note">bottles<br>'+bl.withB.length+' customers</span></div>' +
+      '<div class="bd2-row dep"><span class="bd2-ic">'+icon('wallet')+'</span>' +
+      '<span class="bd2-mid"><b class="'+depCls.trim()+'">'+depStr+'</b><span class="bd2-lab">Deposit Held</span></span>' +
+      '<span class="bd2-note">total</span></div>' +
+      '<div class="bd2-row today"><span class="bd2-ic">'+icon('calendar')+'</span>' +
+      '<span class="bd2-mid"><b>'+issued+' / '+returned+'</b><span class="bd2-lab">'+esc(r.short)+'</span></span>' +
+      '<span class="bd2-note">issued /<br>returned</span></div>' +
+      '<div class="bd2-btns"><button type="button" class="bd2-btn issue" onclick="bottleTxForm(\'issue\')">+ ISSUE</button>' +
+      '<button type="button" class="bd2-btn ret" onclick="bottleTxForm(\'return\')">RETURN</button></div>' +
+    '</div></div></div>' +
     moreCardHtml('bottles','Bottles','Bottles Out PDF \u00b7 Issue / Return PDF','bottle','<div class="dgrp-pdfs btlw-pdfs">' +
       '<button class="btn" onclick="bottlesOutPdf(\'download\')">'+icon('pdf')+'Bottles Out PDF</button>' +
       '<button class="btn" onclick="bottleHistoryPdf(\'download\')">'+icon('pdf')+'Issue / Return PDF</button>' +
@@ -27497,7 +27555,7 @@ function bottleTxForm(type,customerId){
     '<form id="bt-form">' +
     field('Customer *','<select name="customerId" id="bt-customer" required>'+customerOptions(customerId)+'</select>') +
     '<div class="field-row">' +
-      field((type==='issue'?'Bottles Issued':'Bottles Returned')+' *','<input name="qty" type="number" step="1" min="0" value="1" required />') +
+      field((type==='issue'?'Bottles Issued':'Return Quantity')+' *','<input name="qty" id="bt-qty" type="number" step="1" min="1"'+(type==='return'&&c?' max="'+Math.max(1,c.bottlesHeld||0)+'"':'')+' value="1" required />') +
       field('Date','<input name="date" type="date" value="'+todayStr()+'" />') +
     '</div>' +
     (type==='issue'
@@ -27516,11 +27574,14 @@ function bottleTxForm(type,customerId){
   document.getElementById('bt-customer').addEventListener('change',function(){
     var cc=custById(this.value);
     document.getElementById('bt-held').textContent=cc?cc.name+' currently holds '+(cc.bottlesHeld||0)+' bottles · Deposit held '+money(cc.bottleDepositHeld||0):'';
+    if(type==='return'){ var qe=document.getElementById('bt-qty');
+      if(qe&&cc){ qe.max=Math.max(1,cc.bottlesHeld||0);
+        if(num(qe.value)>num(qe.max)) qe.value=qe.max; } }
   });
   document.getElementById('bt-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target), cust=custById(d.customerId);
     if(!cust){ toast('Select a customer'); return; }
-    var qty=num(d.qty); if(qty<=0){ toast('Enter quantity'); return; }
+    var qty=Math.round(num(d.qty)); if(qty<=0){ toast('Enter return quantity'); return; }
     var date=d.date||todayStr();
     if(type==='issue'){
       var empties=num(d.emptiesReceived), deposit=num(d.depositPer)*qty;
@@ -27651,13 +27712,24 @@ function dispensersOutHtml(){
       '<button type="button" class="btlz-chip'+(dispenserCustFilter==='with'?' active':'')+'" onclick="setDispenserCustFilter(\'with\')">With Dispenser ('+dl.withD.length+')</button>' +
       '<button type="button" class="btlz-chip'+(dispenserCustFilter==='zero'?' active':'')+'" onclick="setDispenserCustFilter(\'zero\')">Zero Dispenser ('+dl.zero.length+')</button>' +
     '</div>' +
-    '<div class="dgrp-sum btlw-sum"><!-- 21dec36-dispensers-wave -->' +
-      '<div class="c"><span class="k">With Customers</span><span class="v'+cntCls+'">'+list.length+'</span><span class="s">dispensers</span></div>' +
-      '<div class="c"><span class="k">Deposit Held</span><span class="v'+depCls+'">'+depStr+'</span><span class="s">total</span></div>' +
-      '<div class="c"><span class="k">'+esc(r.short)+'</span><span class="v">'+issuedList.length+' / '+returnedList.length+'</span><span class="s">issued / returned</span></div>' +
-    '</div>' +
-    '<div class="dgrp-act btlw-act"><button class="btn sale" onclick="dispenserIssueForm()">+ ISSUE</button>' +
-    '<button class="btn collect" onclick="dispenserReturnForm()">RETURN</button></div>' +
+    /* 31dec-bottledispcheck2: Dispensers Design 2 cream split */
+    '<div class="bd2-hero disp"><div class="bd2-grid"><div class="bd2-left">' +
+    '<div class="bd2-kick">'+esc(S.settings.business)+'</div>' +
+    '<div class="bd2-title">Dispensers With Customers</div><span class="bd2-line"></span>' +
+    '<div class="bd2-sub">'+dl.withD.length+' customers \u00b7 '+esc(r.short)+'</div></div>' +
+    '<div class="bd2-right">' +
+      '<div class="bd2-row main"><span class="bd2-ic">'+icon('dispenser')+'</span>' +
+      '<span class="bd2-mid"><b class="'+cntCls.trim()+'">'+list.length+'</b><span class="bd2-lab">With Customers</span></span>' +
+      '<span class="bd2-note">dispensers</span></div>' +
+      '<div class="bd2-row dep"><span class="bd2-ic">'+icon('wallet')+'</span>' +
+      '<span class="bd2-mid"><b class="'+depCls.trim()+'">'+depStr+'</b><span class="bd2-lab">Deposit Held</span></span>' +
+      '<span class="bd2-note">total</span></div>' +
+      '<div class="bd2-row today"><span class="bd2-ic">'+icon('calendar')+'</span>' +
+      '<span class="bd2-mid"><b>'+issuedList.length+' / '+returnedList.length+'</b><span class="bd2-lab">'+esc(r.short)+'</span></span>' +
+      '<span class="bd2-note">issued /<br>returned</span></div>' +
+      '<div class="bd2-btns"><button type="button" class="bd2-btn issue" onclick="dispenserIssueForm()">+ ISSUE</button>' +
+      '<button type="button" class="bd2-btn ret" onclick="dispenserReturnForm()">RETURN</button></div>' +
+    '</div></div></div>' +
     moreCardHtml('dispensers','Dispensers','Dispensers Out PDF \u00b7 Issue / Return PDF','dispenser','<div class="dgrp-pdfs btlw-pdfs">' +
       '<button class="btn" onclick="dispensersOutPdf(\'download\')">'+icon('pdf')+'Dispensers Out PDF</button>' +
       '<button class="btn" onclick="dispenserHistoryPdf(\'download\')">'+icon('pdf')+'Issue / Return PDF</button>' +
@@ -27915,6 +27987,7 @@ function dispenserReturnForm(dispenserId, customerId){
       var c=custById(d.customerId);
       return '<option value="'+d.id+'"'+(d.id===selected.id?' selected':'')+'>'+(cust?'':esc(c?c.name:'')+' · ')+esc(d.type)+(d.brand?' · '+esc(d.brand):'')+(d.serial?' · '+esc(d.serial):'')+' · Issued '+fmtDate(d.issueDate)+' · Deposit '+money(d.deposit||0)+'</option>';
     }).join('')+'</select>') +
+    field('Return Quantity *','<input name="returnQty" id="dr-qty" type="number" step="1" min="1" max="'+Math.max(1,list.filter(function(d){return d.customerId===selected.customerId;}).length)+'" value="1" required />','Customer ke paas jitne dispenser hain, utne tak return kar sakte hain.') +
     '<div class="calc-box blue" id="dr-deposit-box">Deposit held: '+money(selected.deposit||0)+'</div>' +
     '<div class="field-row">' +
       field('Condition','<select name="condition"><option>Good</option><option>Damaged</option><option>Lost</option><option>Needs Service</option></select>') +
@@ -27928,14 +28001,41 @@ function dispenserReturnForm(dispenserId, customerId){
     '<button class="btn magenta" type="submit">SAVE RETURN</button></div></form>');
   var sel=document.getElementById('dr-select'), chargeEl=document.getElementById('dr-charge'),
       refundEl=document.getElementById('dr-refund'), box=document.getElementById('dr-deposit-box'),
-      refundTouched=false;
+      qtyEl=document.getElementById('dr-qty'), refundTouched=false;
   function currentDisp(){ return S.dispensers.find(function(x){return x.id===sel.value;})||selected; }
+  /* 31dec-bottledispcheck2: return quantity — selected dispenser pehle,
+     phir usi customer ke baqi (same type pehle, purane pehle). Har
+     dispenser alag record hai, deposit per record hai. */
+  function heldList(disp){
+    return dispensersOutList().filter(function(x){return x.customerId===disp.customerId;})
+      .sort(function(a,b){
+        if(a.id===disp.id) return -1; if(b.id===disp.id) return 1;
+        var at=(a.type===disp.type?0:1), bt=(b.type===disp.type?0:1);
+        if(at!==bt) return at-bt;
+        return String(a.issueDate||'')<String(b.issueDate||'')?-1:1;
+      });
+  }
+  function chosenList(){
+    var disp=currentDisp(), held=heldList(disp);
+    var q=Math.max(1,Math.min(held.length||1,Math.round(num(qtyEl.value)||1)));
+    return held.slice(0,q);
+  }
   function syncRefund(){
-    var disp=currentDisp();
-    box.textContent='Deposit held: '+money(disp.deposit||0)+(disp.rent?' · Rent '+money(disp.rent)+'/month':'');
-    if(!refundTouched) refundEl.value=Math.max(0,(disp.deposit||0)-num(chargeEl.value));
+    var disp=currentDisp(), held=heldList(disp);
+    qtyEl.max=Math.max(1,held.length);
+    if(num(qtyEl.value)>held.length) qtyEl.value=Math.max(1,held.length);
+    if(num(qtyEl.value)<1) qtyEl.value=1;
+    var chosen=chosenList();
+    var depTotal=sumBy(chosen,function(x){return x.deposit||0;});
+    var rentTotal=sumBy(chosen,function(x){return x.rent||0;});
+    box.textContent='Deposit held: '+money(depTotal)+(chosen.length>1?' ('+chosen.length+' dispensers)':'')+
+      (rentTotal?' · Rent '+money(rentTotal)+'/month':'')+
+      ' · Held by customer: '+held.length;
+    if(!refundTouched) refundEl.value=Math.max(0,depTotal-num(chargeEl.value));
   }
   sel.addEventListener('change',function(){ refundTouched=false; syncRefund(); });
+  qtyEl.addEventListener('input',syncRefund);
+  qtyEl.addEventListener('change',syncRefund);
   chargeEl.addEventListener('input',syncRefund);
   refundEl.addEventListener('input',function(){ refundTouched=true; });
   syncRefund();
@@ -27943,30 +28043,61 @@ function dispenserReturnForm(dispenserId, customerId){
     e.preventDefault(); var d=formData(e.target);
     var disp=S.dispensers.find(function(x){return x.id===d.dispenserId;}); if(!disp) return;
     var cust=custById(disp.customerId), date=d.date||todayStr();
-    var charge=num(d.charge), refund=num(d.refund), deposit=disp.deposit||0;
+    var held=heldList(disp);
+    var qty=Math.round(num(d.returnQty));
+    if(qty<=0){ toast('Enter return quantity'); return; }
+    if(qty>held.length){ toast('Customer holds only '+held.length+' dispenser'+(held.length===1?'':'s')); return; }
+    var chosen=held.slice(0,qty);
+    var charge=num(d.charge), refund=num(d.refund);
+    var deposit=sumBy(chosen,function(x){return x.deposit||0;});
     if(charge<0||refund<0){ toast('Invalid amount'); return; }
     if(refund>deposit){ toast('Refund cannot be more than the deposit ('+money(deposit)+')'); return; }
     /* Charge is taken from the deposit first; any charge above the deposit goes to the customer balance.
-       Refund is cash out. */
-    var extra=Math.max(0,charge-(deposit-refund));
-    disp.status='returned'; disp.returnDate=date; disp.returnCondition=d.condition;
-    disp.charge=charge; disp.refund=refund; disp.balanceAdded=extra;
-    if(refund) addCash(date,'out',refund,'Dispenser Deposit Refund',cust?cust.name:'');
-    if(extra&&cust){
-      cust.balance=(cust.balance||0)+extra;
-      S.charges.push({id:uid(),customerId:cust.id,kind:d.condition==='Lost'?'Dispenser Lost':'Dispenser Damage',
-        amount:extra,date:date,note:disp.type+(disp.serial?' '+disp.serial:'')});
+       Refund is cash out. Quantity > 1 ho to charge/refund har record par
+       deposit ke hisaab se (deposit 0 ho to barabar) bantta hai, taake har
+       record ka Edit/Delete/Undo apna hissa sahi wapas kare. Cash refund
+       bhi per record alag entry jata hai (delete match ke liye). */
+    function shares(total){
+      var weights=chosen.map(function(x){return deposit>0?(x.deposit||0):1;});
+      var wsum=sumBy(weights,function(w){return w;})||1, out=[], used=0;
+      chosen.forEach(function(x,i){
+        var v=(i===chosen.length-1)
+          ? Math.round((total-used)*100)/100
+          : Math.round(total*weights[i]/wsum*100)/100;
+        out.push(v); used=Math.round((used+v)*100)/100;
+      });
+      return out;
     }
-    logAudit('Returned','Dispenser',(cust?cust.name:'')+' · '+disp.type+(disp.serial?' · '+disp.serial:'')+' · '+d.condition+
+    var chargeShares=shares(charge), refundShares=shares(refund), extra=0;
+    chosen.forEach(function(x,i){
+      var dep=x.deposit||0, ch=chargeShares[i], rf=refundShares[i];
+      if(rf>dep){ /* rounding guard: extra refund agle record par */
+        var over=Math.round((rf-dep)*100)/100; rf=dep; refundShares[i]=rf;
+        if(i+1<chosen.length) refundShares[i+1]=Math.round((refundShares[i+1]+over)*100)/100;
+      }
+      var ex=Math.max(0,Math.round((ch-(dep-rf))*100)/100);
+      extra=Math.round((extra+ex)*100)/100;
+      x.status='returned'; x.returnDate=date; x.returnCondition=d.condition;
+      x.charge=ch; x.refund=rf; x.balanceAdded=ex;
+      if(rf) addCash(date,'out',rf,'Dispenser Deposit Refund',cust?cust.name:'');
+      if(ex&&cust){
+        cust.balance=(cust.balance||0)+ex;
+        S.charges.push({id:uid(),customerId:cust.id,kind:d.condition==='Lost'?'Dispenser Lost':'Dispenser Damage',
+          amount:ex,date:date,note:x.type+(x.serial?' '+x.serial:'')});
+      }
+    });
+    var serials=chosen.map(function(x){return x.serial;}).filter(Boolean).join(', ');
+    logAudit('Returned','Dispenser',(cust?cust.name:'')+' · '+qty+' × '+disp.type+(serials?' · '+serials:'')+' · '+d.condition+
       ' · Charge '+money(charge)+' · Refund '+money(refund)+(extra?' · Balance +'+money(extra):''));
-    save(); render(); offerUndo('dispenserReturn',disp.id,'Dispenser return saved \u2014 '+(cust?cust.name:''));
-    var summary=[['Date',fmtDate(date)],['Type',disp.type],['Serial',disp.serial||'-'],['Condition',d.condition],
+    save(); render(); offerUndo('dispenserReturn',chosen.map(function(x){return x.id;}),
+      (qty>1?qty+' dispensers':'Dispenser')+' return saved \u2014 '+(cust?cust.name:''));
+    var summary=[['Date',fmtDate(date)],['Quantity',String(qty)],['Type',disp.type],['Serial',serials||'-'],['Condition',d.condition],
       ['Deposit Held',money(deposit)],['Damage / Loss Charge',money(charge)],['Deposit Refund',money(refund)]];
     if(extra) summary.push(['Added to Balance',money(extra)],balanceRow(cust||{}));
     receiptSheet('Dispenser Return Receipt',cust?cust.name:'',summary,
-      {title:'Dispenser Return Receipt',subtitle:fmtDate(date),meta:[['Customer',cust?cust.name:''],['Type',disp.type],['Serial',disp.serial||'-'],['Condition',d.condition]],
+      {title:'Dispenser Return Receipt',subtitle:fmtDate(date),meta:[['Customer',cust?cust.name:''],['Quantity',String(qty)],['Type',disp.type],['Serial',serials||'-'],['Condition',d.condition]],
        head:['Detail','Amount'],widths:[3,1.4],align:['left','right'],
-       rows:[['Deposit held',money(deposit)],['Damage / lost charge',money(charge)],['Deposit refund',money(refund)],['Added to balance',money(extra)]],
+       rows:[['Dispensers returned',String(qty)],['Deposit held',money(deposit)],['Damage / lost charge',money(charge)],['Deposit refund',money(refund)],['Added to balance',money(extra)]],
        totals:[['Refund Paid',money(refund)],balanceRow(cust||{})],note:'Thank you.'},
       'NahrAlFirdous-DispenserReturn-'+todayStr()+'.pdf');
   });
@@ -31992,7 +32123,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='31dec-advanceexpense2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='31dec-bottledispcheck2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
