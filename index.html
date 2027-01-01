@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-detailbig" />
+<meta name="app-version" content="1jan-screenfix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -15022,6 +15022,25 @@ html[data-theme="dark"] .menu3d-sub{color:#5F7064!important}
 .rd-big .lv.xxl{font-size:12.5px}
 .rd-big .lv.wrap{white-space:normal;overflow-wrap:anywhere;font-size:13.5px}
 @media(max-width:360px){.rd2-details .report-row.rd-big{padding:12px}.rd-big .rt{font-size:16.5px}.rd-big .report-amt .v{font-size:18px}.rd-big .lk{font-size:12.5px}.rd-big .lv{font-size:14.5px}.rd-big .lv.lg{font-size:13.5px}.rd-big .lv.xl{font-size:12.5px}.rd-big .lv.xxl{font-size:11.5px}}
+
+/* 1jan-screenfix (Jawad: finger se screen kabhi ek side kabhi
+   dosri side hilti hy): decorative circles/waves cards se bahar
+   nikalte hain aur iPhone Safari par purana overflow-x:clip page
+   ko side par hilne deta tha. Ab html/body hidden, har sheet/
+   modal andar band, horizontal scroll band, vertical waisa hi.
+   Andar wale chips/table apni jagah side scroll kar sakte hain. */
+*,*::before,*::after{box-sizing:border-box}
+html,body{width:100%;max-width:100%;overflow-x:hidden!important;overscroll-behavior-x:none}
+body{position:relative}
+#app,#sheet-root{max-width:100%;overflow-x:clip}
+main{width:min(920px,100%);max-width:100%;margin-left:auto;margin-right:auto;overflow-x:clip}
+header.topbar,nav.bottom{max-width:calc(100% - 16px);box-sizing:border-box}
+.overlay{left:0!important;right:0!important;width:auto!important;max-width:100%;overflow-x:hidden!important;overscroll-behavior:contain}
+.sheet{width:min(620px,100%);max-width:100%;box-sizing:border-box;overflow-x:hidden!important;overscroll-behavior:contain}
+.sheet:has(.menu3d){width:100%;max-width:100%}
+img,svg,video,canvas,input,select,textarea{max-width:100%}
+.table-wrap,.gg-twrap,.mrep-trend-wrap,.cl2-chips,.cl2-sort .easy-chips,.mrep .chips,.df-chips,.chips,.easy-chips{max-width:100%;overscroll-behavior-x:contain;touch-action:pan-x pan-y}
+.toast{max-width:calc(100% - 24px);box-sizing:border-box}
 </style>
 </head>
 
@@ -35221,7 +35240,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-detailbig'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-screenfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
