@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-paydate" />
+<meta name="app-version" content="1jan-historydate" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -30624,7 +30624,7 @@ function bottlesOutHtml(){
       : bottlesCustFilter==='zero'
         ? '<div class="empty"><div class="big">No zero-bottle customers</div></div>'
         : '<div class="empty"><div class="big">No bottles out</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue Bottles</button></div>'));
-  var ciHist='<div class="section-title">Issue / Return \u00b7 '+esc(r.label)+'</div>' +
+  var ciHist=dateFilterBar("render();ciOpen('bottles:history')")+'<div class="section-title">Issue / Return \u00b7 '+esc(r.label)+'</div>' +
     (tx.length
       ? bottleHistoryGroups(tx,'issue').map(function(g){ return bottleHistoryRow(g,'issue'); }).join('') +
         bottleHistoryGroups(tx,'return').map(function(g){ return bottleHistoryRow(g,'return'); }).join('')
@@ -31032,7 +31032,7 @@ function dispensersOutHtml(){
       : dispenserCustFilter==='zero'
         ? '<div class="empty"><div class="big">No zero-dispenser customers</div></div>'
         : '<div class="empty"><div class="big">No dispensers out</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>'));
-  var ciHist='<div class="section-title">Issued / Returned \u00b7 '+esc(r.label)+'</div>' +
+  var ciHist=dateFilterBar("render();ciOpen('dispensers:history')")+'<div class="section-title">Issued / Returned \u00b7 '+esc(r.label)+'</div>' +
     ((issuedList.length||returnedList.length)
       ? dispenserHistoryGroups(issuedList,'issued').map(function(g){
           return dispenserHistoryRow(g,'issued');
@@ -35674,7 +35674,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-paydate'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-historydate'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
