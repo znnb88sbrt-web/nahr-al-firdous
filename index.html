@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-lock2fix" />
+<meta name="app-version" content="1jan-supremove" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -34860,7 +34860,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-lock2fix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-supremove'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -37953,7 +37953,6 @@ function suppliersHtml(){
         '<span class="sup8d-k">PENDING AMOUNT</span>' +
         '<span class="sup8d-pend">Pending</span>' +
         '<span class="sup8d-amt">'+money(payable)+'</span>' +
-        '<span class="sup8d-sync">'+syncPillHtml(true)+'</span>' +
       '</div>' +
       '<div class="sup8d-right">' +
         '<button type="button" class="sup8d-paynow" '+(payable>0.005?'':'disabled ') +
@@ -37975,10 +37974,10 @@ function suppliersHtml(){
         '</div>' +
         '<button type="button" class="sup8d-more" onclick="toggleSupplierMore(this)" ' +
           'aria-expanded="'+(supMoreOpen?'true':'false')+'" aria-controls="sup-more-panel" ' +
-          'aria-label="Supplier More, Wallet Statement Stock Balance Transactions">' +
+          'aria-label="Supplier More">' +
           '<span class="sup9-ic em" aria-hidden="true">'+home3dIcon('building',24)+'</span>' +
           '<span class="sup9-body"><span class="sup9-t">Supplier</span>' +
-          '<span class="sup9-s">Wallet \u00b7 Statement \u00b7 Stock \u00b7 Balance \u00b7 Transactions</span></span>' +
+          '</span>' +
           '<span class="sup-more-pill">'+(supMoreOpen?'Less \u2304':'More \u203a')+'</span></button>' +
       '</div>' +
     '</div>' +
