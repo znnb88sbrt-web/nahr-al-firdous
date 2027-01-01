@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-supperiod" />
+<meta name="app-version" content="1jan-allreports6" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14807,6 +14807,27 @@ html body .pin7 .pin-key.ok:disabled,html[data-theme="dark"] body .pin7 .pin-key
 .sup6 .sup8d-redcard .sup8d-pendb{border-top:1px solid rgba(255,255,255,.38)}
 .sup6 .sup8d-redcard .sup8d-pendb .v,html[data-theme="dark"] .sup6 .sup8d-redcard .sup8d-pendb .v{color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important}
 .sup6 .sup8d-redcard .sup8d-pendb .k,html[data-theme="dark"] .sup6 .sup8d-redcard .sup8d-pendb .k{color:#FFDAD5!important;-webkit-text-fill-color:#FFDAD5!important}
+
+/* 1jan-allreports6 (Jawad): All Reports / More Reports grid
+   Design 6 Premium Emerald same-to-same preview - white/mint card,
+   emerald corner, gold oval wave + gold border, emerald title,
+   gold/brown value, Credit red, Coupon yellow dark. Compact
+   height preview se kam. Values/handlers unchanged, Day+Night
+   locked, no blur. */
+.mr-grid{gap:8px}
+.mr-tile,html[data-theme="dark"] .mr-tile{position:relative;min-height:84px;border:1.5px solid #C9A227!important;border-radius:18px;background:radial-gradient(120px 70px at 108% -18%,rgba(201,162,39,.20),rgba(201,162,39,0) 70%),radial-gradient(150px 90px at 50% 118%,rgba(20,140,105,.28),rgba(20,140,105,0) 72%),linear-gradient(160deg,#FFFFFF 0%,#F2FAF4 52%,#DFF2E4 100%)!important;box-shadow:0 7px 16px rgba(4,61,43,.12),inset 0 1px 0 #fff;color:#075E46!important}
+.mr-tile:before{content:"";position:absolute;top:-34px;left:-30px;width:86px;height:86px;border-radius:50%;background:linear-gradient(145deg,#0E7A55,#043D2B);pointer-events:none}
+.mr-tile:after{content:"";position:absolute;left:-18%;right:-18%;bottom:-46px;height:72px;border:1.5px solid rgba(201,162,39,.55);border-radius:50%;background:radial-gradient(ellipse at 50% 0%,rgba(201,162,39,.16),rgba(201,162,39,0) 68%);pointer-events:none}
+.mr-head{position:relative;z-index:1;min-height:0;padding:9px 10px 1px;gap:7px;background:transparent!important;border-bottom:none!important}
+.mr-ico{width:36px;height:36px;border-radius:50%;background:#FFFDF4!important;border:1.5px solid #C9A227;box-shadow:0 3px 8px rgba(4,61,43,.16),inset 0 0 0 2px #FFF3D6}
+.mr-ico svg{width:26px;height:26px;stroke:#075E46}
+.mr-tile .t,html[data-theme="dark"] .mr-tile .t{font-family:inherit;font-size:14.5px;font-weight:800;color:#075E46!important;-webkit-text-fill-color:#075E46!important;line-height:1.15}
+.mr-body{position:relative;z-index:1;padding:3px 10px 9px;align-items:center}
+.mr-tile .v,html[data-theme="dark"] .mr-tile .v{font-size:13px;font-weight:800;color:#8A6408!important;-webkit-text-fill-color:#8A6408!important;line-height:1.25}
+.mr-chev{color:#B8860B!important}
+.mr-tile.mr-credit .v,html[data-theme="dark"] .mr-tile.mr-credit .v{color:#C62828!important;-webkit-text-fill-color:#C62828!important}
+.mr-tile.mr-couponsUsed .v,.mr-tile.mr-couponsSold .v,html[data-theme="dark"] .mr-tile.mr-couponsUsed .v,html[data-theme="dark"] .mr-tile.mr-couponsSold .v{display:inline-block;background:#F7C948;border:1px solid #D9A400;border-radius:99px;padding:2px 8px;color:#3D2E00!important;-webkit-text-fill-color:#3D2E00!important}
+@media(max-width:360px){.mr-tile{min-height:80px}.mr-ico{width:33px;height:33px}.mr-ico svg{width:24px;height:24px}.mr-tile .t{font-size:13.5px}.mr-tile .v{font-size:12px}}
 </style>
 </head>
 
@@ -24519,7 +24540,7 @@ function moreReportsGridHtml(){
   if(!tiles.length)
     return '<div class="empty mr-empty"><div class="big">No match found</div>Try another name.</div>';
   return tiles.map(function(t){
-    return '<button type="button" class="mr-tile" onclick="openMoreReport(\''+t.id+'\')" ' +
+    return '<button type="button" class="mr-tile mr-'+t.id+'" onclick="openMoreReport(\''+t.id+'\')" ' +
       'aria-label="'+esc(t.label)+', '+esc(t.sub)+'">' +
       '<span class="mr-head"><span class="mr-ico" aria-hidden="true">'+mrIcon(t.id)+'</span>' +
       '<span class="t">'+esc(t.label)+'</span></span>' +
@@ -34904,7 +34925,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-supperiod'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-allreports6'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
