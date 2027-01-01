@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-quick6fix" />
+<meta name="app-version" content="1jan-lock2" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14743,6 +14743,35 @@ html[data-theme="dark"] .mdash .db-work-row .t{color:#F5EEDC!important;-webkit-t
 .mdash .qs3 .mdash-sell-now .arr{border-color:rgba(242,217,140,.9)!important;color:#F2D98C!important;-webkit-text-fill-color:#F2D98C!important}
 .mdash .qs3 .mdash-add,html[data-theme="dark"] .mdash .qs3 .mdash-add{background:#FFFFFF!important;border:1.5px solid #D8BE7A!important;color:#075E46!important;-webkit-text-fill-color:#075E46!important;box-shadow:0 4px 12px rgba(120,90,20,.12)!important}
 .mdash .qs3 .mdash-add b{color:#9A7B1E!important;-webkit-text-fill-color:#9A7B1E!important}
+
+/* 1jan-lock2: PIN lock Design 2 Mint Light — fresh white/mint, soft
+   emerald base, gold wave, emerald writing. PIN/Face ID handlers and
+   auto Face ID unchanged, Day+Night locked, no blur. */
+.auth-wrap.pin7,html[data-theme="dark"] .auth-wrap.pin7{background:radial-gradient(340px 260px at 112% -4%,rgba(201,162,39,.28),rgba(201,162,39,0) 70%),radial-gradient(520px 300px at -18% 58%,rgba(20,140,105,.38),rgba(20,140,105,0) 72%),radial-gradient(560px 320px at 118% 82%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),linear-gradient(180deg,#FFFFFF 0%,#EFF9F2 34%,#CDEBDD 68%,#8FD0B2 100%)!important}
+.pin7 .lock-date,html[data-theme="dark"] .pin7 .lock-date{color:#075E46!important;-webkit-text-fill-color:#075E46!important}
+.pin7 .lock-date::before{background:linear-gradient(90deg,transparent,rgba(154,123,30,.75))!important}
+.pin7 .lock-date::after{background:linear-gradient(90deg,rgba(154,123,30,.75),transparent)!important}
+.pin7 .lock-time,html[data-theme="dark"] .pin7 .lock-time{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important}
+.pin7 .lock-arch{background:transparent!important;border:none!important;box-shadow:none!important;margin-top:2px!important}
+.auth-card.pin-card.pin7 .logo{border:3px solid #C9A227!important;box-shadow:0 0 0 3px rgba(255,255,255,.85),0 10px 26px rgba(7,94,70,.28)!important}
+.auth-card.pin-card.pin7 h1,html[data-theme="dark"] .auth-card.pin-card.pin7 h1{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important}
+.auth-card.pin-card.pin7 .tag,html[data-theme="dark"] .auth-card.pin-card.pin7 .tag{color:#8A6D1F!important;-webkit-text-fill-color:#8A6D1F!important}
+.auth-card.pin-card.pin7 .form.pin-form,html[data-theme="dark"] .auth-card.pin-card.pin7 .form.pin-form{background:transparent!important;border:none!important;box-shadow:none!important}
+.pin7 .pin-title,html[data-theme="dark"] .pin7 .pin-title{color:#075E46!important;-webkit-text-fill-color:#075E46!important}
+.pin7 .pin-sub,html[data-theme="dark"] .pin7 .pin-sub{color:#527064!important;-webkit-text-fill-color:#527064!important}
+.pin7 .pin-dot,html[data-theme="dark"] .pin7 .pin-dot{border:1.5px solid #B98A1E!important;background:rgba(255,255,255,.65)!important}
+.pin7 .pin-dot.filled,html[data-theme="dark"] .pin7 .pin-dot.filled{background:#075E46!important;border-color:#075E46!important}
+.pin7 .pin-msg,html[data-theme="dark"] .pin7 .pin-msg{color:#527064!important;-webkit-text-fill-color:#527064!important}
+.pin7 .faceid-btn,html[data-theme="dark"] .pin7 .faceid-btn{background:linear-gradient(165deg,#FFFFFF,#F4FAF4)!important;border:1.5px solid #D8BE7A!important;color:#075E46!important;-webkit-text-fill-color:#075E46!important;box-shadow:inset 0 1px 0 #FFFFFF,0 6px 16px rgba(7,94,70,.18)!important}
+.pin7 .faceid-btn svg{color:#075E46!important;filter:none!important}
+.pin7 .faceid-or,html[data-theme="dark"] .pin7 .faceid-or{color:#8A6D1F!important;-webkit-text-fill-color:#8A6D1F!important}
+.pin7 .pin-key,html[data-theme="dark"] .pin7 .pin-key{background:linear-gradient(165deg,#FFFFFF,rgba(255,255,255,.72))!important;border:1.5px solid rgba(185,138,30,.75)!important;color:#075E46!important;-webkit-text-fill-color:#075E46!important;box-shadow:inset 0 1px 0 #FFFFFF,0 4px 12px rgba(7,94,70,.14)!important}
+.pin7 .pin-key small{color:#8A6D1F!important;-webkit-text-fill-color:#8A6D1F!important}
+.pin7 .pin-key:active{background:#DFF2E2!important}
+.pin7 .pin-key.back,.pin7 .pin-key.ok,html[data-theme="dark"] .pin7 .pin-key.back,html[data-theme="dark"] .pin7 .pin-key.ok{background:transparent!important;border-color:transparent!important;box-shadow:none!important;color:#075E46!important;-webkit-text-fill-color:#075E46!important}
+.pin7 .pin-key.ok:disabled,html[data-theme="dark"] .pin7 .pin-key.ok:disabled{background:transparent!important;color:#7A968A!important;-webkit-text-fill-color:#7A968A!important}
+.pin7 .pin-link,html[data-theme="dark"] .pin7 .pin-link{color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;font-weight:700}
+.pin7 .pin-link.muted-link,html[data-theme="dark"] .pin7 .pin-link.muted-link{color:#3E5F52!important;-webkit-text-fill-color:#3E5F52!important}
 </style>
 </head>
 
@@ -34819,7 +34848,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-quick6fix'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-lock2'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
