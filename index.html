@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-cardinside2" />
+<meta name="app-version" content="1jan-historydirect" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -27031,6 +27031,7 @@ function shiftCustHistDate(n){ shiftSheetPeriodDate('custHist',n); }
 function openCustomerHistory(id){
   custHist.customerId=id; custHist.filter='all'; custHist.date='';
   sheetPeriods.custHist.preset='all';
+  closeAllSheets(); /* 1jan-historydirect: Back wala extra step nahi */
   render();
 }
 function custHistHeroHtml(sub){
@@ -27046,8 +27047,7 @@ function customerHistoryHtml(){
     var list=visibleCustomers().filter(function(x){return !x.deleted;})
       .filter(function(x){ return !q||(x.name+' '+(x.area||'')+' '+(x.phone||'')).toLowerCase().indexOf(q)>=0; })
       .sort(function(a,b){ return String(a.name||'').localeCompare(String(b.name||'')); });
-    ciSet('custhist:pick','Customer History','Select a customer',String(list.length),'customers',
-      list.length?list.map(function(x){
+    var pickHtml=list.length?list.map(function(x){
         var initial=String(x.name||'?').trim().charAt(0).toUpperCase()||'?';
         return '<button type="button" class="chist-pick" onclick="openCustomerHistory(\''+x.id+'\')" aria-label="Open history of '+esc(x.name)+'">' +
           '<span class="av" aria-hidden="true">'+esc(initial)+'</span>' +
@@ -27056,14 +27056,14 @@ function customerHistoryHtml(){
           (dueOf(x)>0.005?' \u00b7 Credit '+money(dueOf(x)):'')+
           (advanceOf(x)>0.005?' \u00b7 Advance '+money(advanceOf(x)):'')+'</span></span>' +
           '<span class="chev" aria-hidden="true">\u203a</span></button>';
-      }).join(''):ciEmpty('No customer found','Search another name.'));
+      }).join(''):ciEmpty('No customer found','Search another name.');
     return custHistHeroHtml('Select a customer') +
       '<div class="cl2-search">'+icon('search')+
       '<input id="list-search" type="search" aria-label="Search customer" placeholder="Search name, area or mobile..." value="'+esc(custHist.q)+'" oninput="custHist.q=this.value;scheduleSearchRender(this.value)" />' +
       (custHist.q?'<button type="button" class="cl2-clear" onclick="custHist.q=\'\';render()">Clear</button>':'') +
       '</div>' +
       '<div class="chist-sum">'+list.length+' customers \u00b7 tap a customer to see full history</div>' +
-      ciBtn('custhist:pick','Customers ('+list.length+')');
+      pickHtml;
   }
   var st=customerStats(c);
   var all=customerHistoryEntries(c.id);
@@ -27126,22 +27126,22 @@ function customerHistoryHtml(){
     '</div>' +
     (adv>0.005?'<div class="hc2-adv">Advance '+money(adv)+'</div>':'')+'</div>' +
     '<div class="bd2-right">' +
-    '<div class="bd2-row ci-tap '+(adv>0.005?'today':'mis')+'" role="button" tabindex="0" aria-label="Credit history inside" onclick="custHist.filter=\'credit\';render();ciOpen(\'custhist:credit\')"><span class="bd2-ic">'+icon('credit')+'</span>' +
+    '<div class="bd2-row ci-tap '+(adv>0.005?'today':'mis')+'" role="button" tabindex="0" aria-label="Credit history inside" onclick="custHist.filter=\'credit\';render()"><span class="bd2-ic">'+icon('credit')+'</span>' +
     '<span class="bd2-mid"><b class="'+(creditStr.length>13?'xxl':creditStr.length>11?'xl':creditStr.length>9?'lg':'')+'">'+creditStr+'</b><span class="bd2-lab">'+(adv>0.005?'Advance':'Credit')+'</span></span></div>' +
-    '<div class="bd2-row dep ci-tap" role="button" tabindex="0" aria-label="Coupon history inside" onclick="custHist.filter=\'coupon\';render();ciOpen(\'custhist:coupon\')"><span class="bd2-ic">'+icon('coupon')+'</span>' +
+    '<div class="bd2-row dep ci-tap" role="button" tabindex="0" aria-label="Coupon history inside" onclick="custHist.filter=\'coupon\';render()"><span class="bd2-ic">'+icon('coupon')+'</span>' +
     '<span class="bd2-mid"><b>'+num(c.couponsRemaining)+'</b><span class="bd2-lab">Coupon</span></span></div>' +
-    '<div class="bd2-row main ci-tap" role="button" tabindex="0" aria-label="Bottle history inside" onclick="custHist.filter=\'bottle\';render();ciOpen(\'custhist:bottle\')"><span class="bd2-ic">'+icon('bottle')+'</span>' +
+    '<div class="bd2-row main ci-tap" role="button" tabindex="0" aria-label="Bottle history inside" onclick="custHist.filter=\'bottle\';render()"><span class="bd2-ic">'+icon('bottle')+'</span>' +
     '<span class="bd2-mid"><b>'+num(c.bottlesHeld)+'</b><span class="bd2-lab">Bottles</span></span></div>' +
     '<div class="bd2-row purp ci-tap" role="button" tabindex="0" aria-label="Dispenser history inside" onclick="ciOpen(\'custhist:dispenser\')"><span class="bd2-ic">'+icon('dispenser')+'</span>' +
     '<span class="bd2-mid"><b>'+st.dispensersOut.length+'</b><span class="bd2-lab">Dispenser</span></span></div>' +
     '</div></div></div>' +
     sheetPeriodBar('custHist',{all:true}) +
     '<div class="chist-chips">' + filters.map(function(f){
-      return '<button type="button" class="'+(custHist.filter===f[0]?'on':'')+'" onclick="custHist.filter=\''+f[0]+'\';render();ciOpen(\'custhist:'+f[0]+'\')">'+f[1]+' '+countCat(f[0])+'</button>';
+      return '<button type="button" class="'+(custHist.filter===f[0]?'on':'')+'" onclick="custHist.filter=\''+f[0]+'\';render()">'+f[1]+' '+countCat(f[0])+'</button>';
     }).join('') + '</div>' +
     '<div class="chist-sum">'+esc(c.name)+' \u00b7 '+esc(period)+' \u00b7 '+rows.length+' entries'+
     (saleTot>0.005?' \u00b7 Sale '+money(saleTot):'')+'</div>' +
-    ciBtn('custhist:'+custHist.filter,'Entries ('+rows.length+')') +
+    histRowsHtml(rows) +
     '<div class="actions" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px">' +
     '<button type="button" class="btn magenta" onclick="customerHistoryPdf(\'download\')">PDF</button>' +
     '<button type="button" class="btn ghost" onclick="custHist.customerId=\'\';render()">Close</button></div>';
@@ -35621,7 +35621,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-cardinside2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-historydirect'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
