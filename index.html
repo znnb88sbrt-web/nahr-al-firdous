@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-allreports6" />
+<meta name="app-version" content="1jan-expensecat" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14828,6 +14828,26 @@ html body .pin7 .pin-key.ok:disabled,html[data-theme="dark"] body .pin7 .pin-key
 .mr-tile.mr-credit .v,html[data-theme="dark"] .mr-tile.mr-credit .v{color:#C62828!important;-webkit-text-fill-color:#C62828!important}
 .mr-tile.mr-couponsUsed .v,.mr-tile.mr-couponsSold .v,html[data-theme="dark"] .mr-tile.mr-couponsUsed .v,html[data-theme="dark"] .mr-tile.mr-couponsSold .v{display:inline-block;background:#F7C948;border:1px solid #D9A400;border-radius:99px;padding:2px 8px;color:#3D2E00!important;-webkit-text-fill-color:#3D2E00!important}
 @media(max-width:360px){.mr-tile{min-height:80px}.mr-ico{width:33px;height:33px}.mr-ico svg{width:24px;height:24px}.mr-tile .t{font-size:13.5px}.mr-tile .v{font-size:12px}}
+
+/* 1jan-expensecat (Jawad): category card tap -> sirf usi category
+   ki entries sheet mein. Neechay mixed list gayi. Sheet cream
+   locked Day+Night, dark writing, no blur. */
+.expcat-head{display:flex;align-items:center;gap:11px;background:linear-gradient(150deg,#0A6B4F,#043D2B 75%);border:1.5px solid rgba(201,162,39,.8);border-radius:16px;padding:12px 13px;color:#fff;margin-bottom:10px}
+.expcat-head .ic{flex:none;width:44px;height:44px;border-radius:13px;background:rgba(255,255,255,.14);border:1px solid rgba(227,197,101,.7);display:flex;align-items:center;justify-content:center;color:#F3D98B}
+.expcat-head .ic svg{width:24px;height:24px}
+.expcat-head .tt{flex:1;min-width:0}
+.expcat-head .tt b{display:block;font-size:17px;line-height:1.2;color:#fff}
+.expcat-head .tt span{display:block;font-size:12px;font-weight:600;color:#EAF6EC;margin-top:2px}
+.expcat-head .tot{flex:none;text-align:right}
+.expcat-head .tot b{display:block;font-size:17px;color:#fff;white-space:nowrap}
+.expcat-head .tot span{display:block;font-size:11.5px;font-weight:700;color:#F3D98B;margin-top:2px}
+.expcat-list,html[data-theme="dark"] .expcat-list{background:#FFFDF8!important;border:1.5px dashed #D8C99A!important;border-radius:16px;padding:2px 10px;color:#043D2B!important}
+.expcat-list .dexp-row .nm,.expcat-list .dexp-row .amt,html[data-theme="dark"] .expcat-list .dexp-row .nm,html[data-theme="dark"] .expcat-list .dexp-row .amt{color:#043D2B!important;-webkit-text-fill-color:#043D2B!important}
+.expcat-list .dexp-row .sb,html[data-theme="dark"] .expcat-list .dexp-row .sb{color:#66766A!important;-webkit-text-fill-color:#66766A!important}
+.expcat-list .empty{background:transparent!important;border:0!important;box-shadow:none!important;color:#66766A!important;padding:20px 10px!important;text-align:center}
+.expcat-list .empty .big{color:#043D2B!important;font-size:16px;font-weight:800}
+.expcat-actions{display:flex;gap:8px;margin-top:10px}
+.expcat-actions .btn{flex:1;min-height:46px;border-radius:99px;font-weight:800}
 </style>
 </head>
 
@@ -16588,6 +16608,8 @@ function sheetRefreshFn(entry){
   if(t==='Coupons Used') return function(){ showCouponsUsedToday(); };
   if(t==='Credit Given') return function(){ showCreditGiven(); };
   if(t.indexOf('FOC Bottles')===0) return function(){ showFocHistory(); };
+  var ec=String(entry.html||'').match(/data-expcat="([^"]+)"/);
+  if(ec) return function(){ openExpenseCategory(decodeURIComponent(ec[1])); };
   var m=String(entry.html||'').match(/customerDetailPdf\('([^']+)'/);
   if(m) return function(){ customerDetail(m[1]); };
   return null;
@@ -34925,7 +34947,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-allreports6'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-expensecat'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -36128,6 +36150,9 @@ function deleteRecord(kind,id,opts){
        Collections list fresh — deleted row wapas na dikhe. */
     else if(kind==='collection'&&(sheetCurTitle==='Collections'||sheetCurTitle==='Edit Collection')){
       showCollectionsSheet();
+    }
+    else if(kind==='expense'&&expenseCatOpen&&sheetCurTitle===expenseCatOpen+' Expenses'){
+      openExpenseCategory(expenseCatOpen);
     }
   };
   if(opts&&opts.skipConfirm) doDelete();
@@ -39013,6 +39038,60 @@ function areaProfitWhatsAppHref(){
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 
+/* 1jan-expensecat: category card tap par sirf usi category ki
+   entries sheet mein (selected period/date + area filter follow).
+   Fuel/Petrol ek group, Vehicle Repair apni category. */
+var expenseCatOpen='';
+function expenseCatEntries(cat){
+  var list=dfFilter(S.expenses).filter(function(e){
+    return expenseCatGroup(e.category)===cat &&
+      (!expenseAreaFilter||expenseArea(e)===expenseAreaFilter);
+  });
+  return list.map(function(e,i){return {e:e,i:i};})
+    .sort(function(a,b){return a.e.date<b.e.date?1:a.e.date>b.e.date?-1:b.i-a.i;})
+    .map(function(x){return x.e;});
+}
+function openExpenseCategory(cat){
+  cat=expenseCatGroup(cat);
+  expenseCatOpen=cat;
+  var r=dateRange(), list=expenseCatEntries(cat);
+  var total=Math.round(sumBy(list,function(e){return e.amount||0;})*100)/100;
+  var preset=cat==='Petrol'?'Fuel':cat;
+  openSheet('<h2>'+esc(cat)+' Expenses</h2>' +
+    '<div class="sub" data-expcat="'+encodeURIComponent(cat)+'">'+esc(r.label)+
+      (expenseAreaFilter?' \u00b7 '+esc(expenseAreaFilter):'')+'</div>' +
+    '<div class="expcat-head"><span class="ic">'+icon(expenseCatIcon(cat))+'</span>' +
+      '<span class="tt"><b>'+esc(cat)+'</b><span>'+esc(r.label)+
+      (expenseAreaFilter?' \u00b7 '+esc(expenseAreaFilter):'')+'</span></span>' +
+      '<span class="tot"><b>'+money(total)+'</b><span>'+list.length+
+      ' entr'+(list.length===1?'y':'ies')+'</span></span></div>' +
+    '<div class="expcat-list">' +
+    (list.length?list.map(function(e){
+      var sub=[fmtDate(e.date),e.paidTo||e.note||'',e.vehicle||'',
+        (num(e.litres)>0?petrolNum(e.litres)+' L':''),
+        (num(e.km)>0?petrolNum(e.km)+' km':''),e.method||'']
+        .filter(function(x){return x;}).join(' \u00b7 ');
+      return '<div class="dexp-row">' +
+        '<span class="ic '+expenseCatClass(e.category)+'">'+icon(expenseCatIcon(e.category))+'</span>' +
+        '<button type="button" class="main" onclick="expenseForm(\''+e.id+'\')" ' +
+          'aria-label="Edit '+esc(cat)+' expense, '+money(e.amount)+', '+esc(sub)+'">' +
+          '<span class="nm">'+esc(cat)+
+          '<span class="exp-area-pill'+(expenseArea(e)==='Both'?' both':'')+'">'+expenseArea(e)+'</span></span>' +
+          '<span class="sb">'+esc(sub)+'</span></button>' +
+        '<span class="amt">- <small>AED</small> '+money(e.amount).replace('AED ','')+'</span>' +
+        '<span class="acts">' +
+          '<button type="button" onclick="expensePdf(\''+e.id+'\',\'download\')" ' +
+            'aria-label="PDF for '+esc(cat)+' expense">'+icon('pdf')+'</button>' +
+          '<button type="button" class="del" onclick="deleteRecord(\'expense\',\''+e.id+'\')" ' +
+            'aria-label="Delete '+esc(cat)+' expense">'+icon('trash')+'</button>' +
+        '</span></div>';
+    }).join('')
+    :'<div class="empty"><div class="big">No '+esc(cat)+' expenses in this period</div>'+esc(r.label)+'</div>') +
+    '</div>' +
+    '<div class="expcat-actions"><button type="button" class="btn ghost" onclick="closeSheet()">\u2190 Categories</button>' +
+    '<button type="button" class="btn magenta" data-cat="'+esc(preset)+'" onclick="expenseForm(null,this.dataset.cat)">+ Add '+esc(cat)+'</button></div>');
+}
+
 function expensesHtml(){
   var r=dateRange();
   var allList=dfFilter(S.expenses).map(function(e,i){return {e:e,i:i};})
@@ -39101,8 +39180,8 @@ function expensesHtml(){
       '<span class="small muted" style="font-weight:700">'+esc(r.label)+'</span></div>' +
     '<div class="dexp-cats">' + cats.map(function(cat){
       var catPct=periodTotal>0?Math.round(cat.amount/periodTotal*100):0;
-      return '<button type="button" class="dexp-cat" onclick="expenseForm(null,\''+
-        esc(cat.name)+'\')" aria-label="Add '+esc(cat.name)+' expense. '+
+      return '<button type="button" class="dexp-cat" data-cat="'+esc(cat.name)+
+        '" onclick="openExpenseCategory(this.dataset.cat)" aria-label="See '+esc(cat.name)+' expenses. '+
         money(cat.amount)+' in '+cat.count+' entries, '+catPct+' percent">' +
         '<span class="ic">'+icon(expenseCatIcon(cat.name))+'</span>' +
         '<span class="nm">'+esc(cat.name)+'</span>' +
@@ -39111,34 +39190,6 @@ function expensesHtml(){
         '<span class="dexp-bar"><i style="width:'+catPct+'%"></i></span>' +
         '<span class="pct">'+catPct+'%</span></button>';
     }).join('') + '</div>' +
-    '<div class="dexp-sec exp5-listsec"><span class="t">'+listTitle+'</span></div>' +
-    '<div class="dexp-list">' +
-    (list.length?list.map(function(e){
-      var sub=[e.paidTo||e.note||'',e.vehicle||'',
-        (num(e.litres)>0?petrolNum(e.litres)+' L':''),
-        (num(e.km)>0?petrolNum(e.km)+' km':''),
-        dateFilter.preset==='today'?'':fmtDate(e.date),e.method||'']
-        .filter(function(x){return x;}).join(' \u00b7 ');
-      return '<div class="dexp-row">' +
-        '<span class="ic '+expenseCatClass(e.category)+'">'+icon(expenseCatIcon(e.category))+'</span>' +
-        '<button type="button" class="main" onclick="expenseForm(\''+e.id+'\')" ' +
-          'aria-label="Edit '+esc(expenseCatGroup(e.category))+' expense, '+money(e.amount)+
-          (sub?', '+esc(sub):'')+'">' +
-          '<span class="nm">'+esc(expenseCatGroup(e.category))+
-          '<span class="exp-area-pill'+(expenseArea(e)==='Both'?' both':'')+'">'+expenseArea(e)+'</span></span>' +
-          (sub?'<span class="sb">'+esc(sub)+'</span>':'') + '</button>' +
-        '<span class="amt">- <small>AED</small> '+money(e.amount).replace('AED ','')+'</span>' +
-        '<span class="acts">' +
-          '<button type="button" onclick="expensePdf(\''+e.id+'\',\'download\')" ' +
-            'aria-label="PDF for '+esc(expenseCatGroup(e.category))+' expense">'+icon('pdf')+'</button>' +
-          '<button type="button" class="del" onclick="deleteRecord(\'expense\',\''+e.id+'\')" ' +
-            'aria-label="Delete '+esc(expenseCatGroup(e.category))+' expense">'+icon('trash')+'</button>' +
-        '</span></div>';
-    }).join('')
-    :'<div class="empty" style="margin:0;border:none;box-shadow:none">' +
-      '<span class="exp5-empty-ic">'+icon('receipt')+'</span>' +
-      '<div class="big">No expenses in this period</div>'+esc(r.label)+'</div>') +
-    '</div>' +
     '<p class="muted small exp5-alltime" style="margin:0 2px 10px">All time expenses: <b>'+
       money(sumBy(S.expenses,function(e){return e.amount||0;}))+'</b> \u00b7 '+
       S.expenses.length+' entries</p>' +
