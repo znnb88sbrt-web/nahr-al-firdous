@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-area3" />
+<meta name="app-version" content="1jan-report2date" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14892,6 +14892,66 @@ html[data-theme="dark"] .menu3d-sub{color:#5F7064!important}
 .earea-add.area3 .area3-pin{margin-right:auto}
 .earea-add.area3 .area3-chev{margin-left:auto;font-size:22px}
 @media(max-width:360px){.earea-add.area3{padding:40px 10px 12px}.earea-add.area3 .t{font-size:15.5px}.earea-add.area3 .exp-area-chips{gap:6px}.earea-add.area3 .exp-area-chips .btn{font-size:13.5px;min-height:46px}.earea-add.area3 .area3-profit{font-size:13.5px;gap:7px;padding:9px 10px}.earea-add.area3 .area3-pin,.earea-add.area3 .area3-chev{width:29px;height:29px}}
+/* 1jan-report2date (Jawad pick Design 2 middle): All Reports ke
+   sab option sheets mint hero + Dashboard date + total box +
+   stats + Details cards. Values/handlers same, Day+Night locked
+   light mint/white, dark writing, no blur. */
+.rd2sheet,html[data-theme="dark"] .rd2sheet{color:#043D2B!important}
+.rd2-hero{position:relative;overflow:hidden;display:flex;align-items:center;gap:11px;padding:14px 13px;border-radius:20px;border:1.5px solid rgba(201,162,39,.65);background:radial-gradient(240px 130px at 108% -30%,rgba(255,255,255,.85),rgba(255,255,255,0) 70%),linear-gradient(115deg,#EAF7EE 0%,#CDEEDB 52%,#A9DCC2 100%);box-shadow:0 8px 20px rgba(4,61,43,.12);margin-bottom:10px}
+.rd2-hero:after{content:"";position:absolute;left:34%;right:-18%;bottom:-52px;height:82px;border-top:1.5px solid rgba(201,162,39,.75);border-radius:50%;background:radial-gradient(ellipse at 50% 0%,rgba(201,162,39,.20),rgba(201,162,39,0) 68%);pointer-events:none}
+.rd2-hero .ic{position:relative;z-index:1;flex:none;width:52px;height:52px;border-radius:15px;background:linear-gradient(150deg,#0E8A5F,#043D2B);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 7px 16px rgba(4,61,43,.28)}
+.rd2-hero .ic svg{width:29px;height:29px}
+.rd2-hero .tt{position:relative;z-index:1;flex:1;min-width:0}
+.rd2-hero .tt b{display:block;font-size:19px;line-height:1.15;color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;overflow-wrap:anywhere}
+.rd2-hero .tt span{display:block;font-size:12px;font-weight:700;color:#4C6657!important;-webkit-text-fill-color:#4C6657!important;margin-top:3px}
+.rd2-hero .tot{position:relative;z-index:1;flex:none;max-width:42%;background:#FFFFFF;border:1.5px solid rgba(201,162,39,.55);border-radius:15px;padding:8px 11px;text-align:right;box-shadow:0 5px 14px rgba(4,61,43,.10)}
+.rd2-hero .tot span{display:block;font-size:10.5px;font-weight:800;color:#5F7064!important;-webkit-text-fill-color:#5F7064!important;line-height:1.25}
+.rd2-hero .tot b{display:block;font-size:19px;line-height:1.15;color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;white-space:nowrap}
+.rd2sheet .ci-list,html[data-theme="dark"] .rd2sheet .ci-list{background:transparent!important;border:0!important;border-radius:0;padding:0;color:#043D2B!important}
+.rd2-date{margin:0 0 10px}
+.rd2-chips{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;background:#EEF7F0;border:1.2px solid rgba(11,122,92,.25);border-radius:14px;padding:4px}
+.rd2-chips button{min-height:36px;padding:4px 1px;border:0;border-radius:10px;background:transparent;color:#075E46;font:inherit;font-size:11px;font-weight:800;white-space:nowrap;cursor:pointer}
+.rd2-chips button.active{background:linear-gradient(150deg,#0E8A5F,#043D2B);color:#fff;box-shadow:0 4px 10px rgba(4,61,43,.25)}
+.rd2-date .vb-date{margin:7px 0 0!important}
+.rd2-date .vb-date button,.rd2-date .vb-date input,html[data-theme="dark"] .rd2-date .vb-date button,html[data-theme="dark"] .rd2-date .vb-date input{background:#FFFFFF!important;border:1.5px solid rgba(201,162,39,.75)!important;color:#043D2B!important;border-radius:12px!important;color-scheme:light;font-weight:800}
+.rd2-range{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
+.rd2-range label{display:block;font-size:11px;font-weight:800;color:#5F7064}
+.rd2-range input{width:100%;box-sizing:border-box;height:42px;margin-top:3px;padding:0 8px;background:#fff;border:1.5px solid rgba(201,162,39,.75);border-radius:12px;color:#043D2B;font:inherit;font-weight:800;color-scheme:light}
+.rd2-card{background:linear-gradient(165deg,#FFFFFF,#F4FAF4);border:1.5px solid rgba(201,162,39,.55);border-radius:20px;padding:12px;box-shadow:0 8px 20px rgba(4,61,43,.10);color:#043D2B!important}
+.rd2-summary{display:grid;grid-template-columns:minmax(112px,1fr) 2fr;gap:10px;background:linear-gradient(120deg,#EAF7EE,#D8F0E0);border:1.2px solid rgba(11,122,92,.22);border-radius:17px;padding:12px}
+.rd2-summary.no-stats{grid-template-columns:1fr}
+.rd2-main{min-width:0;align-self:center}
+.rd2-main .k{display:block;font-size:12px;font-weight:700;color:#4C6657!important;-webkit-text-fill-color:#4C6657!important;line-height:1.3}
+.rd2-main .v{display:block;font-size:clamp(20px,6vw,28px);font-weight:900;line-height:1.12;color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;white-space:nowrap;margin-top:3px}
+.rd2-main .v.red{color:#C62828!important;-webkit-text-fill-color:#C62828!important}
+.rd2-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.rd2-stat{background:#FFFFFF;border:1.2px solid rgba(11,122,92,.18);border-radius:13px;padding:8px 6px;text-align:center;min-width:0}
+.rd2-stat .ic{display:flex;justify-content:center;color:#0B7A5C}
+.rd2-stat .ic svg{width:19px;height:19px}
+.rd2-stat .k{display:block;font-size:10px;font-weight:700;color:#5F7064!important;-webkit-text-fill-color:#5F7064!important;line-height:1.25;margin-top:3px;overflow-wrap:anywhere}
+.rd2-stat .v{display:block;font-size:13.5px;font-weight:900;color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;line-height:1.2;margin-top:2px;overflow-wrap:anywhere}
+.rd2-send{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:11px}
+.rd2-send .btn{min-height:48px;padding:8px 4px;border-radius:14px;font-size:13.5px;font-weight:900;white-space:nowrap}
+.rd2-send .btn.magenta{background:linear-gradient(150deg,#0B6B4F,#043D2B)!important;border:1.5px solid #C9A227!important;color:#fff!important}
+.rd2-send .btn.wa{background:linear-gradient(150deg,#22C55E,#0B8A3E)!important;border:1.5px solid rgba(201,162,39,.7)!important;color:#fff!important}
+.rd2-send .btn.ghost,html[data-theme="dark"] .rd2-send .btn.ghost{background:#FFFFFF!important;border:1.5px solid rgba(201,162,39,.8)!important;color:#043D2B!important}
+.rd2-share{margin-top:8px;background:#FFFDF4;border:1.2px solid rgba(201,162,39,.55);border-radius:13px;padding:0 11px}
+.rd2-share summary{min-height:40px;display:flex;align-items:center;font-size:13px;font-weight:800;color:#075E46!important;cursor:pointer}
+.rd2-share .report-send2{margin:0 0 9px}
+.rd2sheet .srep-head,.rd2sheet .srep-dates{display:none!important}
+.rd2-details-title{display:flex;align-items:center;gap:6px;font-size:16px;font-weight:900;color:#043D2B!important;margin:14px 2px 8px}
+.rd2-details-title svg{width:18px;height:18px;color:#0B7A5C}
+.rd2-details{display:grid;gap:8px}
+.rd2-details.two{grid-template-columns:1fr 1fr}
+.rd2-details .report-row,html[data-theme="dark"] .rd2-details .report-row{background:#FFFFFF!important;border:1.2px solid rgba(11,122,92,.20)!important;border-left:4px solid #0B7A5C!important;border-radius:15px;padding:10px 11px;margin:0;box-shadow:0 5px 14px rgba(4,61,43,.08);color:#043D2B!important}
+.rd2-details .report-row .rt,html[data-theme="dark"] .rd2-details .report-row .rt{color:#043D2B!important;-webkit-text-fill-color:#043D2B!important}
+.rd2-details .report-row .rm,html[data-theme="dark"] .rd2-details .report-row .rm{color:#5F7064!important;-webkit-text-fill-color:#5F7064!important}
+.rd2-details .report-amt .k{color:#5F7064!important;-webkit-text-fill-color:#5F7064!important}
+.rd2-details .report-amt .v{color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;white-space:nowrap}
+.rd2sheet .empty,html[data-theme="dark"] .rd2sheet .empty{background:#FFFFFF!important;border:1.2px solid rgba(201,162,39,.55)!important;color:#5F7064!important;border-radius:16px}
+.rd2sheet .empty .big{color:#043D2B!important}
+@media(max-width:360px){.rd2-hero{gap:8px;padding:11px 10px}.rd2-hero .ic{width:44px;height:44px}.rd2-hero .tt b{font-size:16.5px}.rd2-hero .tot{padding:7px 8px}.rd2-hero .tot b{font-size:16px}.rd2-chips button{font-size:10px}.rd2-summary{grid-template-columns:minmax(96px,1fr) 2fr;padding:9px;gap:7px}.rd2-stats{gap:5px}.rd2-stat{padding:7px 3px}.rd2-stat .v{font-size:12px}.rd2-send{gap:6px}.rd2-send .btn{font-size:12px}}
+
 </style>
 </head>
 
@@ -32106,6 +32166,46 @@ function profitDetailsCardsHtml(data,r){
     }).join('') + '</div>' +
     '<div class="pdet-foot">Amounts in AED</div>';
 }
+
+/* 1jan-report2date: All Reports sab options Design 2 + Dashboard
+   date. Date change par wahi report sheet fresh data se khulti hai,
+   period global dateFilter follow karta hai (PDF/WhatsApp bhi). */
+function report2Refresh(type){
+  reportFilter.type=type; render(); reportsHtml(); ciOpen('report:'+type);
+}
+function report2Preset(p,type){ setDatePreset(p); report2Refresh(type); }
+function report2DateHtml(type){
+  var tabs=[['today','Today'],['week','Weekly'],['month','Monthly'],
+            ['year','Yearly'],['range','From\u2013To'],['all','All']];
+  return '<div class="rd2-date"><div class="rd2-chips" role="group" aria-label="Report date">' +
+    tabs.map(function(t){
+      var active=dateFilter.preset===t[0];
+      return '<button type="button" class="'+(active?'active':'')+'" aria-pressed="'+
+        (active?'true':'false')+'" onclick="report2Preset(\''+t[0]+'\',\''+type+'\')">'+
+        t[1]+'</button>';
+    }).join('') + '</div>' +
+    (dateFilter.preset==='today'
+      ? vbDateHtml(dateFilter.date||todayStr(),
+          "dateFilter.date=this.value||todayStr();dateFilter.preset='today';report2Refresh('"+type+"')",
+          "shiftDateFilterDate(-1);report2Refresh('"+type+"')",
+          "shiftDateFilterDate(1);report2Refresh('"+type+"')")
+      : '') +
+    (dateFilter.preset==='range'
+      ? '<div class="rd2-range">' +
+        '<label>From date<input type="date" aria-label="From date" value="'+esc(dateFilter.from)+
+          '" onchange="dateFilter.from=this.value;dateFilter.preset=\'range\';report2Refresh(\''+type+'\')" /></label>' +
+        '<label>To date<input type="date" aria-label="To date" value="'+esc(dateFilter.to)+
+          '" onchange="dateFilter.to=this.value;dateFilter.preset=\'range\';report2Refresh(\''+type+'\')" /></label></div>'
+      : '') +
+    '</div>';
+}
+function report2Icon(type){
+  return {sales:'profit',overview:'profit',profit:'profit',collections:'collection',
+    credit:'credit',advance:'wallet',couponsUsed:'coupon',coupons:'coupon',
+    bottles:'bottlesOut',customers:'staff',delivery:'delivery',area:'pin',
+    areaProfit:'profit',driver:'staff',expenses:'receipt',purchases:'cart',
+    targets:'target',dispensers:'dispenser',cash:'cash'}[type]||'profit';
+}
 function reportsHtml(){
   var cards=reportCards(), r=dateRange();
   var card=null;
@@ -32416,73 +32516,60 @@ function reportsHtml(){
           '<span class="nm">'+esc(t[1])+'</span></button>';
       }).join('') + '</div>',isMore,'reports2') +
     easySearchHtml('Search') + '</div>';
-  var ciDetail='<div class="card report-detail mrep-detail'+((reportFilter.type==='overview'||reportFilter.type==='profit')?' pr40':'')+'" id="report-detail">' + /* 21dec40-profit-wave */
-      (reportFilter.type==='sales'&&data.saleSummary
-        ? saleReportSummaryHtml(data,r) +
-          '<div class="srep-send">' +
-            '<button type="button" class="btn magenta pdf" onclick="reportPdf(\'sales\',\'download\')">'+icon('pdf')+'PDF</button>' +
-            '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(reportWhatsAppHref('sales'))+'">'+icon('whatsapp')+'WhatsApp</a>' +
-            '<button type="button" class="btn ghost" onclick="reportCsv(\'sales\')">Excel</button>' +
-          '</div>'
-        : (
-        ((reportFilter.type==='overview'||reportFilter.type==='profit')
-        ? '<div class="pr40-hero"><div class="pr40-kick">PROFIT REPORT</div>' +
-          '<div class="pr40-title">'+esc(reportPlainTitle(reportFilter.type,data))+'</div>' +
-          '<div class="pr40-sub">'+esc(data.range.label||'')+' \u00b7 '+data.rows.length+
-            ' record'+(data.rows.length===1?'':'s')+'</div>' +
-          '<div class="pr40-hlabel">'+esc(headlineLabel)+'</div>' +
-          '<div class="pr40-headline'+(card&&card.bigCls==='red'?' red':'')+
-            (String(headline).length>15?' xl':String(headline).length>12?' lg':'')+'">'+esc(headline)+'</div></div>' +
-          '<div class="pr40-circles">' +
-            '<button type="button" class="pr40-circ pdf" aria-label="Download PDF" onclick="reportPdf(\''+reportFilter.type+'\',\'download\')">' +
-              icon('pdf')+'<span>PDF</span></button>' +
-            '<a class="pr40-circ wa" target="_blank" rel="noopener" aria-label="WhatsApp" href="'+esc(reportWhatsAppHref(reportFilter.type))+'">' +
-              icon('whatsapp')+'<span>WhatsApp</span></a>' +
-          '</div><div class="pr40-body">'
-        :         '<div class="bold" style="font-size:17px">'+esc(reportPlainTitle(reportFilter.type,data))+'</div>' +
-        '<div class="muted small">'+esc(data.range.label||'')+' \u00b7 '+data.rows.length+
-          ' record'+(data.rows.length===1?'':'s')+'</div>' +
-        '<div class="small muted" style="font-weight:700;margin-top:10px">'+esc(headlineLabel)+'</div>' +
-        '<div class="report-headline'+(card&&card.bigCls==='red'?' red':'')+'">'+esc(headline)+'</div>' +
-        '<div class="report-send">' +
-          '<button type="button" class="btn magenta pdf" onclick="reportPdf(\''+reportFilter.type+'\',\'download\')">'+
-            icon('pdf')+'Download PDF</button>' +
-          '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(reportWhatsAppHref(reportFilter.type))+'">'+
-            icon('whatsapp')+'WhatsApp</a>' +
-        '</div>') +
-        '<details class="more-fields" style="margin-top:9px"><summary>Share / Excel</summary>' +
-          '<div class="report-send2">' +
-          '<button type="button" class="btn ghost small" onclick="reportPdf(\''+reportFilter.type+'\',\'share\')">Share PDF</button>' +
-          '<button type="button" class="btn ghost small" onclick="reportCsv(\''+reportFilter.type+'\')">Excel File</button>' +
-          '</div></details>' +
-        (data.totals.length
-          ? '<div class="summary-box" style="margin:12px 0 0">' +
-            data.totals.map(function(t,i){
-              return '<div class="row-between'+(i===data.totals.length-1?' grand':'')+'"><span>'+
-                esc(t[0])+'</span><span>'+esc(t[1])+'</span></div>';
-            }).join('') + '</div>'
-          : '') +
-        ((reportFilter.type==='overview'||reportFilter.type==='profit')?'</div>':'')
-        )) +
+  /* 1jan-report2date Design 2 (preview middle) sab options par:
+     date oper, mint summary + stat boxes, PDF/WhatsApp/Share-Excel,
+     Details cards. Totals/rows/handlers bilkul wahi, kuch drop nahi. */
+  var rd2Type=reportFilter.type;
+  var rd2Stats=(data.totals||[]).filter(function(t,i){
+    return !(i===0&&String(t[1])===String(headline));
+  });
+  var rd2Send='<div class="rd2-send">' +
+      '<button type="button" class="btn magenta pdf" onclick="reportPdf(\''+rd2Type+'\',\'download\')">'+
+        icon('pdf')+'Download PDF</button>' +
+      '<a class="btn wa" target="_blank" rel="noopener" href="'+esc(reportWhatsAppHref(rd2Type))+'">'+
+        icon('whatsapp')+'WhatsApp</a>' +
+      '<button type="button" class="btn ghost" onclick="reportCsv(\''+rd2Type+'\')">Share / Excel</button>' +
     '</div>' +
-    (reportFilter.type==='sales' ? '' :
-    '<div class="section-title">'+
-      ((reportFilter.type==='profit'||reportFilter.type==='overview')&&data.profitCards
+    '<details class="more-fields rd2-share"><summary>Share PDF</summary>' +
+      '<div class="report-send2">' +
+      '<button type="button" class="btn ghost small" onclick="reportPdf(\''+rd2Type+'\',\'share\')">Share PDF</button>' +
+      '<button type="button" class="btn ghost small" onclick="reportCsv(\''+rd2Type+'\')">Excel File</button>' +
+      '</div></details>';
+  var ciDetail=report2DateHtml(rd2Type) +
+    '<div class="card report-detail mrep-detail rd2-card" id="report-detail">' +
+      (rd2Type==='sales'&&data.saleSummary
+        ? saleReportSummaryHtml(data,r)
+        : '<div class="rd2-summary'+(rd2Stats.length?'':' no-stats')+'">' +
+            '<div class="rd2-main"><span class="k">'+esc(headlineLabel)+'</span>' +
+            '<span class="v'+(card&&card.bigCls==='red'?' red':'')+'">'+esc(headline)+'</span></div>' +
+            (rd2Stats.length
+              ? '<div class="rd2-stats">' + rd2Stats.map(function(t){
+                  return '<div class="rd2-stat"><span class="ic" aria-hidden="true">'+
+                    icon(report2Icon(rd2Type))+'</span><span class="k">'+esc(t[0])+
+                    '</span><span class="v">'+esc(t[1])+'</span></div>';
+                }).join('') + '</div>'
+              : '') +
+          '</div>') +
+      rd2Send +
+    '</div>' +
+    (rd2Type==='sales' ? '' :
+    '<div class="rd2-details-title">'+icon('pin')+
+      ((rd2Type==='profit'||rd2Type==='overview')&&data.profitCards
         ? 'Profit Details \u00b7 '+esc(r.short) : 'Details')+'</div>' +
-    ((reportFilter.type==='profit'||reportFilter.type==='overview')&&data.profitCards
+    ((rd2Type==='profit'||rd2Type==='overview')&&data.profitCards
       ? profitDetailsCardsHtml(data,r)
       : (data.rows.length
-      ? (reportFilter.type==='sales'&&data.saleIds
-          ? data.saleIds.map(function(id){
-              var s=S.sales.find(function(x){return x.id===id;});
-              return s?bill6Card(s):'';
-            }).join('')
-          : data.rows.map(function(row){ return reportRowHtml(data.head,row); }).join(''))
+      ? '<div class="rd2-details'+(data.rows.length<=2?' two':'')+'">' +
+          data.rows.map(function(row){ return reportRowHtml(data.head,row); }).join('') +
+        '</div>'
       : '<div class="empty"><div class="big">Nothing here for this date</div>'+esc(data.range.label||'')+
-        '<br><button type="button" class="btn magenta" onclick="setDatePreset(\'today\');render()">Show Today</button></div>')));
-  ciSet('report:'+reportFilter.type,reportPlainTitle(reportFilter.type,data),
-    data.range.label||r.label,String(headline),headlineLabel,ciDetail,
-    '<button type="button" class="btn magenta" onclick="reportPdf(\''+reportFilter.type+'\',\'download\')">PDF</button>');
+        '<br><button type="button" class="btn magenta" onclick="report2Preset(\'today\',\''+rd2Type+'\')">Show Today</button></div>')));
+  ciSet('report:'+rd2Type,reportPlainTitle(rd2Type,data),
+    (data.range.label||r.label)+' \u00b7 '+data.rows.length+
+      ' record'+(data.rows.length===1?'':'s'),
+    String(headline),headlineLabel,ciDetail,
+    '<button type="button" class="btn magenta" onclick="reportPdf(\''+rd2Type+'\',\'download\')">PDF</button>',
+    {design2:true,icon:report2Icon(rd2Type)});
   return ciMain+ciBtn('report:'+reportFilter.type,reportPlainTitle(reportFilter.type,data)+' Report')+'</div>';
 }
 function downloadFile(name, content, type){
@@ -35051,7 +35138,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-area3'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-report2date'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -39171,13 +39258,26 @@ function areaProfitWhatsAppHref(){
    kholta hai; Edit/Delete ke baad ciRefresh wahi screen dobara
    bana kar fresh list dikhata hai. Values/hisaab/handlers wahi. */
 var ciCache={}, ciState=null;
-function ciSet(key,title,sub,total,totalSub,listHtml,actionsHtml){
+function ciSet(key,title,sub,total,totalSub,listHtml,actionsHtml,opts){
   ciCache[key]={key:key,title:title,sub:sub||'',total:total||'',
-    totalSub:totalSub||'',list:listHtml||'',actions:actionsHtml||''};
+    totalSub:totalSub||'',list:listHtml||'',actions:actionsHtml||'',
+    design2:!!(opts&&opts.design2),icon:(opts&&opts.icon)||'list'};
 }
 function ciOpen(key){
   var c=ciCache[key]; if(!c) return;
   ciState={key:key,title:c.title};
+  if(c.design2){
+    /* 1jan-report2date: mint hero, right total box, Design 2 */
+    openSheet('<div class="rd2sheet" data-ci="'+encodeURIComponent(key)+'">' +
+      '<div class="rd2-hero"><span class="ic" aria-hidden="true">'+icon(c.icon)+'</span>' +
+        '<span class="tt"><b>'+esc(c.title)+'</b><span>'+esc(c.sub)+'</span></span>' +
+        (c.total?'<span class="tot"><span>'+esc(c.totalSub)+'</span><b>'+
+          esc(c.total)+'</b></span>':'')+'</div>' +
+      '<div class="ci-list">'+c.list+'</div>' +
+      '<div class="ci-actions"><button type="button" class="btn ghost" onclick="closeSheet()">\u2190 Back</button>' +
+      c.actions+'</div></div>');
+    return;
+  }
   openSheet('<h2>'+esc(c.title)+'</h2>' +
     '<div class="sub" data-ci="'+encodeURIComponent(key)+'">'+esc(c.sub)+'</div>' +
     '<div class="expcat-head"><span class="ic">'+icon('list')+'</span>' +
