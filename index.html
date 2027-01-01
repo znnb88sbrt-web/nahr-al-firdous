@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-cardinside" />
+<meta name="app-version" content="1jan-area3" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14857,6 +14857,41 @@ html body .pin7 .pin-key.ok:disabled,html[data-theme="dark"] body .pin7 .pin-key
 .ci-openbtn{width:100%;min-height:50px;border-radius:99px;font-weight:900;margin:8px 0}
 button.cl2-area{font:inherit;text-align:left;width:100%;cursor:pointer}
 button.ci-statbtn{width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+
+/* 1jan-morefix (Jawad screenshot): More sheet adhi transparent,
+   neechay purani Bottles screen nazr aa rahi thi (keyboard par
+   overlay visual-viewport jitna sikud jata tha). More sheet ab
+   pori screen, full opaque cream Day+Night, peechay kuch nazr
+   nahi. Cards/handlers/Back/Close waisay hi. */
+.overlay:has(.menu3d){top:0!important;bottom:0!important;left:0!important;right:0!important;height:100dvh!important;min-height:100dvh!important;background:#FCF8EE!important;align-items:stretch!important;justify-content:center!important;opacity:1!important}
+.sheet:has(.menu3d),html[data-theme="dark"] .sheet:has(.menu3d){background:#FCF8EE!important;color:#043D2B!important;opacity:1!important;width:100%!important;max-width:none!important;height:100dvh!important;max-height:100dvh!important;min-height:100dvh!important;border-radius:0!important;border-top:none!important;box-shadow:none!important;overflow-y:auto!important}
+.menu3d{background:#FCF8EE!important;color:#043D2B!important;opacity:1!important;min-height:100%}
+html[data-theme="dark"] .menu3d-gh{color:#043D2B!important}
+html[data-theme="dark"] .menu3d-item{background:#FFFDF7!important;border-color:rgba(201,162,39,.45)!important;color:#043D2B!important}
+html[data-theme="dark"] .menu3d-label{color:#043D2B!important}
+html[data-theme="dark"] .menu3d-sub{color:#5F7064!important}
+.sheet:has(.menu3d) h2,.sheet:has(.menu3d) .sub{color:#043D2B!important}
+.sheet:has(.menu3d) .sub{color:#5F7064!important}
+.sheet:has(.menu3d) .searchbar input{background:#FFFDF7!important;color:#043D2B!important;border-color:rgba(201,162,39,.6)!important}
+.sheet:has(.menu3d) .sheet-top .btn{background:#FFF6DE!important;color:#043D2B!important;border:1px solid rgba(201,162,39,.65)!important}
+
+/* 1jan-area3 Select Area Design 3 (preview bottom): emerald top
+   wave, white/mint card, selected emerald gold border, Area
+   Profit dark emerald white writing. Sirf ye card, handlers same. */
+.earea-add.area3,html[data-theme="dark"] .earea-add.area3{position:relative;overflow:hidden;background:linear-gradient(165deg,#FFFFFF 0%,#F4FAF4 52%,#E2F1E5 100%)!important;border:1.5px solid rgba(201,162,39,.75)!important;border-radius:22px;padding:42px 14px 14px;margin:9px 0;color:#043D2B!important;box-shadow:0 10px 24px rgba(4,61,43,.14)}
+.earea-add.area3:before{content:"";position:absolute;top:0;left:0;right:0;height:34px;background:linear-gradient(98deg,#032E20 0%,#075E46 48%,#0B7A5C 72%,rgba(11,122,92,0) 100%);border-bottom:2px solid #C9A227;border-radius:0 0 55% 45%/0 0 90% 70%;pointer-events:none}
+.earea-add.area3:after{content:"";position:absolute;left:-6%;right:-6%;bottom:-46px;height:64px;background:radial-gradient(closest-side,rgba(11,122,92,.20),rgba(11,122,92,0));border-top:1.5px solid rgba(201,162,39,.55);border-radius:50%;pointer-events:none}
+.earea-add.area3 .t{position:relative;z-index:1;font-size:17px;font-weight:900;color:#043D2B!important;margin:0 2px 12px}
+.earea-add.area3 .t:after{content:" ✦";color:#C9A227;font-size:13px}
+.earea-add.area3 .exp-area-chips{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+.earea-add.area3 .exp-area-chips .btn{min-height:50px;padding:10px 4px;border-radius:99px!important;font-size:15px;font-weight:900;white-space:nowrap}
+.earea-add.area3 .exp-area-chips .btn.ghost,html[data-theme="dark"] .earea-add.area3 .exp-area-chips .btn.ghost{background:linear-gradient(165deg,#FFFFFF,#FFF9EA)!important;border:1.5px solid rgba(201,162,39,.8)!important;color:#043D2B!important;box-shadow:0 4px 12px rgba(4,61,43,.08)}
+.earea-add.area3 .exp-area-chips .btn.magenta,html[data-theme="dark"] .earea-add.area3 .exp-area-chips .btn.magenta{background:linear-gradient(150deg,#0B6B4F,#043D2B 82%)!important;border:2px solid #C9A227!important;color:#FFFFFF!important;box-shadow:0 8px 18px rgba(4,61,43,.30),inset 0 1px 0 rgba(255,255,255,.35)}
+.earea-add.area3 .area3-profit{position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;margin-top:13px;padding:10px 14px;border-radius:99px;background:linear-gradient(150deg,#0B6B4F,#032E20 85%)!important;border:1.5px solid #C9A227!important;color:#FFFFFF!important;font-size:15.5px;font-weight:900;white-space:nowrap;box-shadow:0 10px 22px rgba(4,61,43,.32),inset 0 1px 0 rgba(255,255,255,.35)}
+.earea-add.area3 .area3-pin,.earea-add.area3 .area3-chev{flex:none;display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:50%;border:1.5px solid rgba(201,162,39,.9);color:#E8C97A;font-size:17px;line-height:1}
+.earea-add.area3 .area3-pin{margin-right:auto}
+.earea-add.area3 .area3-chev{margin-left:auto;font-size:22px}
+@media(max-width:360px){.earea-add.area3{padding:40px 10px 12px}.earea-add.area3 .t{font-size:15.5px}.earea-add.area3 .exp-area-chips{gap:6px}.earea-add.area3 .exp-area-chips .btn{font-size:13.5px;min-height:46px}.earea-add.area3 .area3-profit{font-size:13.5px;gap:7px;padding:9px 10px}.earea-add.area3 .area3-pin,.earea-add.area3 .area3-chev{width:29px;height:29px}}
 </style>
 </head>
 
@@ -18239,6 +18274,9 @@ function showMenu(){
     '<div class="menu3d-group"><div class="menu3d-gh">App</div><div class="menu3d-grid">' +
     appItem('Install App','showInstall()') + appItem('Logout','logout()') +
     '</div></div><div style="text-align:center;font-size:10.5px;font-weight:700;opacity:.55;margin:14px 0 2px">Version 18 Dec \u00b7 Menu Icons Fix</div></div></div>');
+  /* 1jan-morefix: search autofocus band — keyboard sirf tap par */
+  var _ms=document.getElementById('menu-search');
+  if(_ms&&document.activeElement===_ms) _ms.blur();
 }
 function menuSearch(q){
   q=String(q||'').trim().toLowerCase();
@@ -35013,7 +35051,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-cardinside'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-area3'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -38915,12 +38953,16 @@ function expenseAreaCardsHtml(list){
       tap:expenseAreaFilter==='Both'?'Showing Both entries':''})+
     '<div class="earea-total ac1-total"><div><div class="k">TOTAL EXPENSE</div></div>'+
     '<div class="amt">'+money(total)+'</div></div>'+
-    '<div class="earea-add"><div class="t">Add Expense · Select Area</div>'+
+    '<div class="earea-add area3"><div class="t">Add Expense · Select Area</div>'+
     '<div class="exp-area-chips">'+EXPENSE_AREAS.map(function(a){
       return '<button type="button" class="btn '+(a==='Sajja'?'magenta':'ghost')+
         '" style="border-radius:99px" onclick="expenseForm(null,null,\''+a+'\')">'+
         (a==='Sajja'?'✓ ':'')+a+'</button>';
-    }).join('')+'</div></div>';
+    }).join('')+'</div>'+
+    '<button type="button" class="btn area3-profit" onclick="go(\'areaProfit\')">'+
+    '<span class="area3-pin" aria-hidden="true">⌖</span>'+
+    '<span>Area Profit · Sajja vs Sharjah</span>'+
+    '<span class="area3-chev" aria-hidden="true">›</span></button></div>';
 }
 function expenseAreaFieldHtml(selected){
   selected=expenseArea({area:selected});
@@ -39311,7 +39353,6 @@ function expensesHtml(){
         '<span class="ae2-chev">\u203a</span></span>' +
       '</div></div></div>' +
     expenseAreaCardsHtml(allList) +
-    '<button type="button" class="btn ghost block" style="margin:2px 0 9px" onclick="go(\'areaProfit\')">Area Profit · Sajja vs Sharjah ›</button>' +
     '<div class="exp5"><div class="dexp-sec exp5-catsec"><span class="t">Categories'+(expenseAreaFilter?' · '+esc(expenseAreaFilter):'')+'</span>' +
       '<span class="small muted" style="font-weight:700">'+esc(r.label)+'</span></div>' +
     '<div class="dexp-cats">' + cats.map(function(cat){
