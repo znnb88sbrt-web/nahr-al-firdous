@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-pay4" />
+<meta name="app-version" content="1jan-paydate" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -15088,6 +15088,21 @@ img,svg,video,canvas,input,select,textarea{max-width:100%}
 .pay4-pay{display:inline-flex!important;align-items:center;justify-content:center;gap:10px;background:linear-gradient(145deg,#0E6B45,#043D2B)!important;border:1.5px solid #C6A45E!important;color:#FFFFFF!important;-webkit-text-fill-color:#FFFFFF!important;border-radius:999px!important}
 .pay4-pay .ar{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;border:1.5px solid rgba(255,255,255,.85);border-radius:50%;font-size:16px;line-height:1}
 @media(max-width:360px){.pay4-hero{padding:15px 14px 13px}.pay4-all .ic{width:44px;height:44px;font-size:20px}.pay4-bill{padding:11px 10px;gap:8px}.pay4-bill .ic{width:36px;height:36px}.pay4-bill .a{font-size:14px}}
+/* 1jan-paydate: Dashboard date + bill card detail, Design 4 same */
+.paydate-date{margin:0 0 12px}
+.pay4-all{border:0;background:transparent;font:inherit;cursor:pointer;padding:0}
+.pay4-bill.paydate-bill{width:100%;font:inherit;text-align:left;cursor:pointer}
+.pay4-bill.paydate-bill:active{filter:brightness(.97)}
+.paydate-empty,html[data-theme="dark"] .paydate-empty{background:#FFFFFF!important;border:1.2px dashed rgba(198,164,94,.7)!important;border-radius:16px;padding:16px 14px;margin-bottom:9px;text-align:center;font-weight:800;color:#043D2B!important;-webkit-text-fill-color:#043D2B!important}
+.paydate-detail,html[data-theme="dark"] .paydate-detail{background:#FFFFFF!important;border:1.2px solid rgba(198,164,94,.55)!important;border-radius:16px;padding:6px 14px;margin-bottom:12px;color:#043D2B!important}
+.paydate-row{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px solid rgba(11,122,92,.14)}
+.paydate-row:last-child{border-bottom:0}
+.paydate-row .k{flex:none;font-size:12px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#66766A!important;-webkit-text-fill-color:#66766A!important}
+.paydate-row .v{min-width:0;text-align:right;font-size:14.5px;font-weight:800;overflow-wrap:anywhere;color:#043D2B!important;-webkit-text-fill-color:#043D2B!important}
+.paydate-row .v.due{color:#B3261E!important;-webkit-text-fill-color:#B3261E!important}
+.paydate-row .v.ok{color:#14632B!important;-webkit-text-fill-color:#14632B!important}
+.paydate-sub{font-size:15px;font-weight:900;margin:12px 2px 8px;color:#043D2B!important;-webkit-text-fill-color:#043D2B!important}
+
 </style>
 </head>
 
@@ -16140,7 +16155,7 @@ function supplierOpeningBalance(){
 function supplierOpeningPending(){
   var p=supplierOpeningPurchase(); return p?purchasePayable(p):0;
 }
-function openingBalanceForm(){
+function openingBalanceForm(back){
   var p=supplierOpeningPurchase();
   var cur=p?num(p.total):0, paid=p?purchasePaid(p):0;
   var sups=(S.suppliers||[]).filter(function(x){return x.active!==false;});
@@ -16160,7 +16175,7 @@ function openingBalanceForm(){
     field('Opening Amount (AED)','<input id="opening-balance-input" name="amount" type="number" step="0.01" min="0" inputmode="decimal" value="'+cur+'" />') +
     field('Note','<input name="note" value="'+esc(p?p.note||'':'')+'" placeholder="Optional" />') +
     '<div id="opening-balance-preview" class="small muted" style="margin:2px 0 10px"></div>' +
-    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="'+(back==='paycompany'?'payCoAfterEdit()':'closeSheet()')+'">Cancel</button>' +
     '<button class="btn magenta" type="submit">SAVE OPENING BALANCE</button></div></form>');
   var inp=document.getElementById('opening-balance-input');
   var prev=document.getElementById('opening-balance-preview');
@@ -16197,7 +16212,7 @@ function openingBalanceForm(){
         openingBalance:true,note:d.note||''});
     }
     logAudit('Saved','Opening Balance',supName+' · '+money(v)+' · Pending '+money(companyPayableNow()));
-    save(); closeSheet(); render();
+    save(); if(back==='paycompany') payCoAfterEdit(); else closeSheet(); render();
     toast('Opening Balance saved: '+money(v)+' · Pending '+money(companyPayableNow()));
   });
 }
@@ -16840,6 +16855,7 @@ function sheetRefreshFn(entry){
   if(t==='Delivered Orders') return function(){ showDeliveredOrders(); };
   if(t==='Collections') return function(){ showCollectionsSheet(); };
   if(t==='Cash Statement') return function(){ showCashStatementSheet(); };
+  if(t==='Pay Company') return function(){ payCompanyForm(payCoCtx.purchaseId,payCoCtx.supplierId,true); };
   if(t==='Profit Report') return function(){ showProfitReport(); };
   if(t.indexOf('Partner Profit')===0) return function(){ showPartnerProfit(); };
   if(t==='Taken History') return function(){ partnerHistory(); };
@@ -35658,7 +35674,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-pay4'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-paydate'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -36861,6 +36877,11 @@ function deleteRecord(kind,id,opts){
        Collections list fresh — deleted row wapas na dikhe. */
     else if(kind==='collection'&&(sheetCurTitle==='Collections'||sheetCurTitle==='Edit Collection')){
       showCollectionsSheet();
+    }
+    else if(kind==='purchase'&&sheetCurTitle==='Bill Detail'&&typeof payCoCtx!=='undefined'){
+      if(sheetStack.length&&sheetStack[sheetStack.length-1].title==='All Bills'){
+        sheetStack.pop(); sheetRender(payCompanyAllBillsHtml(),'All Bills');
+      }else payCompanyForm(payCoCtx.purchaseId,payCoCtx.supplierId,true);
     }
     else if(typeof ciState!=='undefined'&&ciState&&sheetCurTitle===ciState.title){
       ciRefresh(ciState.key);
@@ -39096,46 +39117,246 @@ function purchaseForm(supplierId){
 /* Pay Company — full ya partial. Bill 492, pay 400, remaining 92.
    Payment usi date ke Cash Statement me minus hoga jis date ko diya.
    Ek se zyada bill ho to purana bill pehle clear hoga. */
-function payCompanyForm(purchaseId,supplierId){
+/* 1jan-paydate (Jawad): Pay Company me Dashboard jesa date —
+   Today/Weekly/Monthly/Yearly/From-To/All + prev/Date/next.
+   Apna period hai, Dashboard/Reports ka dateFilter nahi badlega.
+   Bills + hero/total period follow karenge, lekin payment hamesha
+   kul total payable par hoga (purana bill pehle), period filter
+   se payment nahi toottega. Opening Balance ki asal date nahi,
+   is liye woh har period me pending bill ke tor par rahega. */
+var payCoPeriod={preset:'all',date:'',from:'',to:''};
+var payCoCtx={purchaseId:'',supplierId:''};
+var payCoDraft=null;
+function payCoRange(){
+  var t=todayStr(), st=payCoPeriod;
+  if(st.preset==='all') return {from:'',to:'9999-12-31',label:'All Time',short:'All Time',isAll:true};
+  if(st.preset==='week'){ var wf=addDays(t,-6);
+    return {from:wf,to:t,label:'Weekly · '+fmtDate(wf)+' to '+fmtDate(t),short:'Weekly'}; }
+  if(st.preset==='month'){ var mf=t.slice(0,7)+'-01';
+    return {from:mf,to:t,label:'Monthly · '+fmtDate(mf)+' to '+fmtDate(t),short:'Monthly'}; }
+  if(st.preset==='year'){ var yf=t.slice(0,4)+'-01-01';
+    return {from:yf,to:t,label:'Yearly · '+fmtDate(yf)+' to '+fmtDate(t),short:'Yearly'}; }
+  if(st.preset==='range'){
+    var rf=st.from||t.slice(0,7)+'-01', rt=st.to||t;
+    if(rf>rt){ var tmp=rf; rf=rt; rt=tmp; }
+    return {from:rf,to:rt,label:'From – To · '+fmtDate(rf)+' to '+fmtDate(rt),short:'From – To'};
+  }
+  var sd=st.date||t;
+  return {from:sd,to:sd,label:(sd===t?'Today · ':'')+fmtDate(sd),short:sd===t?'Today':fmtDate(sd)};
+}
+function payCoCaptureDraft(){
+  var amt=document.getElementById('payco-amount');
+  if(!amt) return;
+  var form=document.getElementById('pay-company-form');
+  function fv(n){ var el=form?form.querySelector('[name="'+n+'"]'):null; return el?el.value:''; }
+  payCoDraft={key:payCoCtx.purchaseId+'|'+payCoCtx.supplierId,
+    amount:amt.value,date:fv('date'),method:fv('method'),note:fv('note')};
+}
+function payCoRefresh(){
+  payCoCaptureDraft();
+  payCompanyForm(payCoCtx.purchaseId,payCoCtx.supplierId,true);
+}
+function payCoSetPreset(p){
+  payCoPeriod.preset=(['today','week','month','year','range','all'].indexOf(p)>=0?p:'all');
+  if(payCoPeriod.preset==='today') payCoPeriod.date=todayStr();
+  if(payCoPeriod.preset==='range'){
+    if(!payCoPeriod.from) payCoPeriod.from=todayStr().slice(0,7)+'-01';
+    if(!payCoPeriod.to) payCoPeriod.to=todayStr();
+  }
+  payCoRefresh();
+}
+function payCoSetDate(v){ payCoPeriod.date=v||todayStr(); payCoPeriod.preset='today'; payCoRefresh(); }
+function payCoShift(n){
+  var d=addDays(payCoPeriod.date||todayStr(),n);
+  if(d>todayStr()) d=todayStr();
+  payCoSetDate(d);
+}
+function payCoSetRange(which,v){
+  if(which==='from') payCoPeriod.from=v; else payCoPeriod.to=v;
+  payCoPeriod.preset='range'; payCoRefresh();
+}
+function payCoDateHtml(){
+  var tabs=[['today','Today'],['week','Weekly'],['month','Monthly'],
+            ['year','Yearly'],['range','From–To'],['all','All']];
+  return '<div class="rd2-date paydate-date"><div class="rd2-chips" role="group" aria-label="Pay Company date">' +
+    tabs.map(function(t){
+      var active=payCoPeriod.preset===t[0];
+      return '<button type="button" class="'+(active?'active':'')+'" aria-pressed="'+
+        (active?'true':'false')+'" onclick="payCoSetPreset(\''+t[0]+'\')">'+t[1]+'</button>';
+    }).join('') + '</div>' +
+    (payCoPeriod.preset==='today'
+      ? vbDateHtml(payCoPeriod.date||todayStr(),'payCoSetDate(this.value)',
+          'payCoShift(-1)','payCoShift(1)')
+      : '') +
+    (payCoPeriod.preset==='range'
+      ? '<div class="rd2-range">' +
+        '<label>From date<input type="date" aria-label="From date" value="'+esc(payCoPeriod.from)+
+          '" onchange="payCoSetRange(\'from\',this.value)" /></label>' +
+        '<label>To date<input type="date" aria-label="To date" value="'+esc(payCoPeriod.to)+
+          '" onchange="payCoSetRange(\'to\',this.value)" /></label></div>'
+      : '') +
+    '</div>';
+}
+function payCoBillCard(p){
+  return '<button type="button" class="pay4-bill paydate-bill" '+
+    'onclick="payCoCaptureDraft();payCompanyBillDetail(\''+p.id+'\')" '+
+    'aria-label="Bill detail, '+(p.openingBalance===true?'Opening Balance':fmtDate(p.date))+
+    ', pending '+money(purchasePayable(p))+'">'+
+    '<span class="ic">\uD83C\uDFE6</span><span class="tx"><span class="d">'+
+    (p.openingBalance===true?'Opening Balance':fmtDate(p.date)+' · '+purchaseQtyText(p))+'</span>'+
+    '<span class="m">Bill '+money(p.total)+
+    (purchasePaid(p)>0.005?' · Paid '+money(purchasePaid(p)):'')+'</span></span>'+
+    '<span class="a">'+money(purchasePayable(p))+'</span><span class="ck">\u2713</span></button>';
+}
+function payCoAllBillsList(){
+  if(payCoCtx.purchaseId){
+    var one=(S.purchases||[]).find(function(p){return p.id===payCoCtx.purchaseId;});
+    if(!one) return [];
+    return unpaidPurchases().filter(function(p){
+      return one.supplierId ? p.supplierId===one.supplierId
+        : (p.supplierName||'Company')===(one.supplierName||'Company');
+    });
+  }
+  return unpaidPurchases(payCoCtx.supplierId||'');
+}
+function payCompanyAllBillsHtml(){
+  var bills=payCoAllBillsList();
+  var total=Math.round(sumBy(bills,purchasePayable)*100)/100;
+  return '<h2>All Bills</h2><div class="pay4">' +
+    '<div class="pay4-hero"><div class="in"><span class="tx"><span class="k">TOTAL TO PAY</span>'+
+    '<span class="amt">'+money(total)+'</span>'+
+    '<span class="sub">'+bills.length+(bills.length===1?' bill':' bills')+' · All Time</span></span>'+
+    '<span class="pay4-all"><span class="ic">\uD83C\uDFDB</span><span class="t">All Bills</span></span></div></div>' +
+    (bills.length?bills.map(payCoBillCard).join('')
+      :'<div class="paydate-empty">No pending bills · Clear \u2713</div>') +
+    '<button type="button" class="btn ghost block" onclick="closeSheet()">\u2190 Back</button></div>';
+}
+function payCompanyAllBills(){
+  payCoCaptureDraft();
+  openSheet(payCompanyAllBillsHtml());
+}
+function payCoAfterEdit(){
+  if(sheetStack.length&&sheetStack[sheetStack.length-1].title==='All Bills'){
+    sheetStack.pop(); sheetRender(payCompanyAllBillsHtml(),'All Bills');
+  }else closeSheet();
+}
+function payCoEditBill(id){
+  var p=(S.purchases||[]).find(function(x){return x.id===id;});
+  if(!p){ toast('Entry not found'); return; }
+  if(p.openingBalance===true) openingBalanceForm('paycompany');
+  else purchaseEditForm(id,'paycompany');
+  /* Detail snapshot hatao: Edit se Back/Save seedha Pay/All par */
+  if(sheetStack.length&&sheetStack[sheetStack.length-1].title==='Bill Detail')
+    sheetStack.pop();
+}
+function payCompanyBillDetail(id){
+  var p=(S.purchases||[]).find(function(x){return x.id===id;});
+  if(!p){ toast('Entry not found'); return; }
+  var paid=purchasePaid(p), due=purchasePayable(p);
+  function row(k,v,cls){
+    return '<div class="paydate-row"><span class="k">'+k+'</span>'+
+      '<span class="v'+(cls?' '+cls:'')+'">'+v+'</span></div>';
+  }
+  var bottles=p.openingBalance===true?'—'
+    : fmtCount(purchasePaidQty(p))+' paid'+
+      (purchaseFreeQty(p)>0?' + '+fmtCount(purchaseFreeQty(p))+' free':'')+
+      ' = '+fmtCount(p.qty)+' loading';
+  var hist=purchasePaymentsAll(p).map(function(pay){
+    return row(fmtDate(pay.date||p.date),
+      money(pay.amount)+' · '+esc(pay.method||'Cash')+
+      (pay.note?' · '+esc(pay.note):''),'ok');
+  }).join('');
+  openSheet('<h2>Bill Detail</h2><div class="pay4">' +
+    '<div class="pay4-hero"><div class="in"><span class="tx"><span class="k">PENDING</span>'+
+    '<span class="amt">'+money(due)+'</span>'+
+    '<span class="sub">'+(p.openingBalance===true?'Opening Balance':fmtDate(p.date))+
+    ' · '+esc(p.supplierName||'Company')+'</span></span>'+
+    '<span class="pay4-all"><span class="ic">\uD83C\uDFDB</span><span class="t">Bill</span></span></div></div>' +
+    '<div class="paydate-detail">' +
+      row('Company',esc(p.supplierName||'Company')) +
+      row('Date',p.openingBalance===true?'Opening Balance':fmtDate(p.date)) +
+      row('Item',esc(p.itemName||'Water Bottle Refill')) +
+      row('Bottles',bottles) +
+      row('Rate',p.openingBalance===true?'—':rateMoney(p.unitCost)) +
+      row('Bill',money(p.total)) +
+      row('Paid',money(paid),'ok') +
+      row('Pending',money(due),due>0.005?'due':'ok') +
+      row('Empty Given',p.openingBalance===true?'—':fmtCount(purchaseEmptyGiven(p))+' bottles') +
+      row('Status',esc(purchaseStatusText(p))) +
+      (p.method?row('Method',esc(p.method)):'') +
+      (p.note?row('Note',esc(p.note)):'') +
+    '</div>' +
+    (hist?'<div class="paydate-sub">Payments</div><div class="paydate-detail">'+hist+'</div>':'') +
+    '<div class="actions">' +
+      '<button type="button" class="btn magenta" onclick="payCoEditBill(\''+p.id+'\')">Edit</button>' +
+      '<button type="button" class="btn ghost" onclick="purchasePdf(\''+p.id+'\',\'download\')">PDF</button>' +
+      (p.openingBalance===true?''
+        :'<button type="button" class="btn danger" onclick="deleteRecord(\'purchase\',\''+p.id+'\')">'+icon('trash')+'Delete</button>') +
+    '</div>' +
+    '<button type="button" class="btn ghost block" style="margin-top:10px" onclick="closeSheet()">\u2190 Back</button></div>');
+}
+function payCompanyForm(purchaseId,supplierId,keep){
   /* EASY pay: amount full ready hai — sirf PAY dabao. Partial chahiye
      to amount badal do (e.g. bill 492, pay 400, remaining 92). */
-  var bills=purchaseId
+  purchaseId=purchaseId||''; supplierId=supplierId||'';
+  if(!keep||payCoCtx.purchaseId!==purchaseId||payCoCtx.supplierId!==supplierId){
+    payCoPeriod={preset:'all',date:'',from:'',to:''};
+    payCoDraft=null;
+  }
+  payCoCtx={purchaseId:purchaseId,supplierId:supplierId};
+  var allBills=purchaseId
     ? S.purchases.filter(function(p){return p.id===purchaseId&&purchasePayable(p)>0.005;})
     : unpaidPurchases(supplierId||'');
-  if(!bills.length){ toast('Company Payable Clear \u2713'); return; }
-  var remaining=Math.round(sumBy(bills,purchasePayable)*100)/100;
-  var supName=bills[0].supplierName||'Company';
-  var billRows=bills.map(function(p){
-    return '<div class="pay4-bill"><span class="ic">\uD83C\uDFE6</span><span class="tx"><span class="d">'+
-      (p.openingBalance===true?'Opening Balance':fmtDate(p.date)+' \u00b7 '+purchaseQtyText(p))+'</span>'+
-      '<span class="m">Bill '+money(p.total)+
-      (purchasePaid(p)>0.005?' \u00b7 Paid '+money(purchasePaid(p)):'')+'</span></span>'+
-      '<span class="a">'+money(purchasePayable(p))+'</span><span class="ck">\u2713</span></div>';
-  }).join('');
+  if(!allBills.length){
+    if(keep){
+      openSheet('<h2>Pay Company</h2><div class="pay4">'+payCoDateHtml()+
+        '<div class="paydate-empty">Company Payable Clear \u2713</div>'+
+        '<button type="button" class="btn ghost block" onclick="closeSheet()">\u2190 Back</button></div>');
+    }else toast('Company Payable Clear \u2713');
+    return;
+  }
+  var remaining=Math.round(sumBy(allBills,purchasePayable)*100)/100;
+  var range=payCoRange();
+  var bills=allBills.filter(function(p){
+    return p.openingBalance===true||inRange(p.date||'',range.from,range.to);
+  });
+  var periodRemaining=Math.round(sumBy(bills,purchasePayable)*100)/100;
+  var supName=allBills[0].supplierName||'Company';
+  var draft=(payCoDraft&&payCoDraft.key===purchaseId+'|'+supplierId)?payCoDraft:null;
+  var draftAmount=draft?Math.min(Math.max(0,num(draft.amount)),remaining):remaining;
+  var billRows=bills.length?bills.map(payCoBillCard).join('')
+    :'<div class="paydate-empty">No bills in '+esc(range.label)+'</div>';
   openSheet('<h2>Pay Company</h2><div class="pay4">' +
-    '<div class="pay4-hero"><div class="in"><span class="tx"><span class="k">TOTAL TO PAY</span>'+
-    '<span class="amt">'+money(remaining)+'</span>'+
-    '<span class="sub">'+bills.length+(bills.length===1?' bill':' bills')+'</span></span>'+
-    '<span class="pay4-all"><span class="ic">\uD83C\uDFDB</span><span class="t">All Bills \u203a</span></span></div></div>' +
+    '<div class="pay4-hero"><div class="in"><span class="tx"><span class="k">'+
+    (range.isAll?'TOTAL TO PAY':'PERIOD TO PAY')+'</span>'+
+    '<span class="amt">'+money(periodRemaining)+'</span>'+
+    '<span class="sub">'+bills.length+(bills.length===1?' bill':' bills')+' · '+esc(range.label)+
+    (range.isAll?'':'<br>Total payable '+money(remaining))+'</span></span>'+
+    '<button type="button" class="pay4-all" onclick="payCompanyAllBills()" '+
+    'aria-label="All Bills, total payable '+money(remaining)+'">'+
+    '<span class="ic">\uD83C\uDFDB</span><span class="t">All Bills \u203a</span></button></div></div>' +
+    payCoDateHtml() +
     '<div class="pay4-head"><span class="t">Your Bills</span><span class="c">'+bills.length+' selected</span></div>' +
     billRows+
-    '<div class="pay4-total"><span class="t">Total to pay</span><span class="a">'+money(remaining)+'</span></div>' +
+    '<div class="pay4-total"><span class="t">Total to pay'+(range.isAll?'':' · '+esc(range.short))+
+    '</span><span class="a">'+money(periodRemaining)+'</span></div>' +
     '<form id="pay-company-form">' +
     '<div class="big-input">'+field('Amount to pay (AED)',
-      '<input name="amount" id="payco-amount" class="no-step" type="number" step="0.01" min="0" inputmode="decimal" value="'+remaining+'" required />')+'</div>' +
+      '<input name="amount" id="payco-amount" class="no-step" type="number" step="0.01" min="0" inputmode="decimal" value="'+draftAmount+'" required />')+'</div>' +
     /* 27dec-noamtchips: Pay Company Full/Half/100/200/400 chips remove, amount type hoga (full pehle se bhara hai) */
     '<div class="calc-box" id="payco-preview"></div>' +
     '<details class="sup-more"><summary>More (date, method, note)</summary>' +
     '<div class="field-row">' +
-      field('Payment Date','<input name="date" type="date" value="'+todayStr()+'" />') +
-      field('Method','<select name="method"><option>Cash</option><option>Bank Transfer</option><option>Cheque</option></select>') +
+      field('Payment Date','<input name="date" type="date" value="'+esc(draft&&draft.date?draft.date:todayStr())+'" />') +
+      field('Method','<select name="method">'+['Cash','Bank Transfer','Cheque'].map(function(m){
+        return '<option'+(draft&&draft.method===m?' selected':'')+'>'+m+'</option>'; }).join('')+'</select>') +
     '</div>' +
-    field('Note','<input name="note" placeholder="Optional" />') +
+    field('Note','<input name="note" placeholder="Optional" value="'+esc(draft?draft.note||'':'')+'" />') +
     '</details>' +
     '<div class="sticky-save"><button type="button" class="btn ghost" onclick="closeSheet()">Cancel</button>' +
     '<button class="btn collect pay4-pay" id="payco-submit" type="submit"><span>PAY '+money(remaining)+'</span><span class="ar">\u2192</span></button></div></form></div>');
   var amtEl=document.getElementById('payco-amount');
-  amtEl.addEventListener('input',function(){ payCompanyPreview(remaining); });
+  amtEl.addEventListener('input',function(){ payCoCaptureDraft(); payCompanyPreview(remaining); });
   payCompanyPreview(remaining);
   document.getElementById('pay-company-form').addEventListener('submit',function(e){
     e.preventDefault(); var d=formData(e.target);
@@ -39144,7 +39365,7 @@ function payCompanyForm(purchaseId,supplierId){
     if(amount>remaining+0.005){ toast('Amount is more than payable \u2014 only '+money(remaining)); return; }
     var date=d.date||todayStr(), left=amount, done=[];
     if(!Array.isArray(S.supplierPayments)) S.supplierPayments=[];
-    bills.forEach(function(p){
+    allBills.forEach(function(p){
       if(left<=0.005) return;
       ensurePurchasePaymentHistory(p);
       var due=purchasePayable(p);
@@ -39160,7 +39381,7 @@ function payCompanyForm(purchaseId,supplierId){
       done.push({purchase:p,payId:pay.id,amount:part,remaining:purchasePayable(p)});
       left=Math.round((left-part)*100)/100;
     });
-    var remainingAfter=companyPayableNow(supplierId||(purchaseId?bills[0].supplierId:''));
+    var remainingAfter=companyPayableNow(supplierId||(purchaseId?allBills[0].supplierId:''));
     logAudit('Paid','Company',supName+' \u00b7 Paid '+money(amount)+' \u00b7 Remaining Payable '+money(remainingAfter));
     save(); render();
     offerUndo('supplierPayment',done.map(function(x){return x.payId;}),
@@ -39317,7 +39538,7 @@ function purchaseEditForm(id,back){
       field('Item Name','<input name="itemName" value="'+esc(p.itemName||'Water Bottle Refill')+'" />') +
     '</div>' +
     field('Note','<input name="note" value="'+esc(p.note||'')+'" placeholder="Optional" />') +
-    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="'+(back==='report'?'closeSheet()':'supplierRecentDetail()')+'">Cancel</button>' +
+    '<div class="sticky-save"><button type="button" class="btn ghost" onclick="'+(back==='paycompany'?'payCoAfterEdit()':back==='report'?'closeSheet()':'supplierRecentDetail()')+'">Cancel</button>' +
     '<button class="btn sale" type="submit">SAVE CHANGES</button></div></form>');
   var qtyEl=document.getElementById('pe-qty'), costEl=document.getElementById('pe-cost'),
       freeEl=document.getElementById('pe-free'), emptyEl=document.getElementById('pe-empty');
@@ -39389,7 +39610,8 @@ function purchaseEditForm(id,back){
       ' · Empty Given '+emptyGiven +
       ' · Paid '+money(paid)+' · Pending '+money(Math.max(0,total-paid)));
     save(); render();
-    if(back==='report') closeSheet(); else supplierRecentDetail();
+    if(back==='paycompany') payCoAfterEdit();
+    else if(back==='report') closeSheet(); else supplierRecentDetail();
     toast('Refill bill updated · Pending '+money(purchasePayable(p)));
   });
 }
