@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-lock2" />
+<meta name="app-version" content="1jan-removesubs3" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -24724,8 +24724,6 @@ function homeHtml(){
         '<span class="cash11-brand"><b>NAHR AL FIRDOUS</b><small>DRINKING WATER</small></span></span>' +
         '<span class="k">CASH IN HAND</span>' +
         '<span class="v'+(st.statementCashInHand<0?' neg':'')+'">'+money(st.statementCashInHand)+'</span>' +
-        '<span class="today">TODAY</span>' +
-        '<span class="cash11-sync"><i></i>Synced'+(syncMeta().lastSyncedAt?' '+syncMeta().lastSyncedAt.slice(11,16):'')+'</span>' +
       '</span><span class="cash11-right">' +
         '<span class="cash11-row"><span class="cash11-ic green" aria-hidden="true">▣</span><span class="cash11-tx"><small>TOTAL SALE</small><b>'+moneyShort(st.totalSaleValue).replace(/^AED\s*/,'')+'</b></span><span class="cash11-chev" aria-hidden="true">›</span></span>' +
         '<span class="cash11-row pink"><span class="cash11-ic pink" aria-hidden="true">↗</span><span class="cash11-tx"><small>PROFIT</small><b>'+moneyShort(p.netProfit).replace(/^AED\s*/,'')+'</b></span><span class="cash11-chev" aria-hidden="true">›</span></span>' +
@@ -24740,7 +24738,6 @@ function homeHtml(){
     homeSearchHtml() + dateFilterBar() +
     '<div class="h3-mid-wave ov ov9"><div class="ov9-grid"><div class="h3-mid-head ov9-left"><span class="t">'+esc(r.short)+' Overview</span>' +
       '<span class="ov9-sub">Reports · '+esc(r.short)+'</span>' +
-      '<span class="ov9-foot">'+home3dIcon('truck')+'<span>'+flow.remainingFull+' full on vehicle</span></span>' +
       '</div><div class="h3-kpis ov9-right">' +
       kpi('truck','Vehicle',flow.remainingFull+' full',flow.remainingFull<0?'red':'teal',
         "go('vehicleBottles')") +
@@ -24751,9 +24748,7 @@ function homeHtml(){
     '<div class="h3-mid-wave rep rep4"><div class="h3-mid-head rep4-head">' +
       '<span class="rep4-brandrow"><img class="rep4-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
       '<span class="rep4-brand"><b>NAHR AL FIRDOUS</b><small>DRINKING WATER</small>' +
-      '<span class="t">Reports <span class="rep4-chart" aria-hidden="true">▥</span></span></span></span>' +
-      '<span class="rep4-side"><span class="rep4-pill">'+esc(r.short)+' ›</span>' +
-      '<span class="rep4-sync"><i></i>Synced'+(syncMeta().lastSyncedAt?' '+syncMeta().lastSyncedAt.slice(11,16):'')+'</span></span>' +
+      '<span class="t">Reports</span></span></span>' +
       '</div><div class="h3-rows">' +
       row('moon','Daily Closing','Cash in Hand · PDF + WhatsApp',
         money(st.statementCashInHand),'','', 'showDailyClosing()') +
@@ -32204,7 +32199,7 @@ function reportsHtml(){
         '</div></div>';
     }).join('') + '</div>' +
     '<div class="rm2-wrap">' +
-    moreCardHtml('reports','Reports','Delivery \u00b7 Area \u00b7 Profit \u00b7 Expenses \u00b7 More','profit',
+    moreCardHtml('reports','Reports','','profit',
       '<div class="rm2-grid">' + more.map(function(t){
         var rm2Icon={delivery:'delivery',area:'pin',areaProfit:'profit',driver:'staff',
           expenses:'receipt',purchases:'cart',targets:'target',dispensers:'dispenser',
@@ -34848,7 +34843,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-lock2'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-removesubs3'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -37277,10 +37272,10 @@ function moreCardHtml(key,title,sub,ic,inner,openDefault,variant){
   if(variant==='reports2'){ /* 31dec-reportsmore2: sirf Reports More cream split */
     return '<div class="more-card-wrap rm2-more"><button type="button" class="rm2-head" '+
       'onclick="toggleMoreCard(\''+key+'\',this)" aria-expanded="'+(open?'true':'false')+'" '+
-      'aria-controls="more-'+key+'-panel" aria-label="'+esc(title)+' More, '+esc(sub)+'">'+
+      'aria-controls="more-'+key+'-panel" aria-label="'+esc(title)+' More'+(sub?', '+esc(sub):'')+'">'+
       '<span class="rm2-head-left"><img class="rm2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />'+
       '<span class="rm2-tx"><span class="rm2-t">'+esc(title)+'</span>'+
-      '<span class="rm2-s">'+esc(sub)+'</span></span></span>'+
+      (sub?'<span class="rm2-s">'+esc(sub)+'</span>':'')+'</span></span>'+
       '<span class="rm2-head-right"><span class="more-card-pill">'+(open?'Less \u2304':'More \u203a')+'</span></span></button>'+
       '<div class="more-card-panel rm2-panel" id="more-'+key+'-panel"'+(open?'':' hidden')+'>'+inner+'</div></div>';
   }
