@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-report2date" />
+<meta name="app-version" content="1jan-suppendingfix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -35138,7 +35138,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-report2date'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-suppendingfix'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -38161,25 +38161,23 @@ function suppliersHtml(){
     });
   });
   paidThisMonth=Math.round(paidThisMonth*100)/100;
-  /* 1jan-supperiod (Jawad): oper cards ka data selected period
-     (Today/Week/Month/Year/From-To/All/Pending + date) ke sath
-     change hoga, fixed total nahi. Hisaab usi period ke refill
-     bills par: Pending Amount = pending paisa, Pending Bottles =
-     pending/rate, Paid Bottles = paid/rate, Paid amount = unhi
-     bills ki paid. All = pora total. Pending Only = sirf pending
-     bills. Opening Balance All/Pending me shamil; period me uski
-     date (2000-01-01) range me aye to hi shamil. Pay Now/To Pay
-     asal total payable par hi rahenge, period se band nahi honge. */
+  /* 1jan-supperiod + 1jan-suppendingfix (Jawad): Paid Bottles /
+     Paid amount selected period (Today/Week/Month/Year/From-To/
+     All/Pending + date) follow karenge — Paid Bottles = paid/rate,
+     Paid amount = unhi bills ki paid. Lekin red Pending Amount +
+     Total Pending Bill Bottles HAMESHA kul total pending dikhayenge
+     (pending paisa, bottles = pending/rate), period/date change se
+     0 nahi honge. Pay Now/To Pay bhi asal total payable par. */
   var topBills=(S.purchases||[]).filter(function(p){
     if(refillPendingOnly&&purchasePayable(p)<=0.005) return false;
     if(sel.isAll) return true;
     if(refillPendingOnly&&p.openingBalance===true) return true;
     return inRange(p.date||'',sel.from,sel.to);
   });
-  var topPending=Math.round(sumBy(topBills,purchasePayable)*100)/100;
+  var totalPending=Math.round(payable*100)/100;
   var topPaid=Math.round(sumBy(topBills,function(p){
     return purchasePaid(p); })*100)/100;
-  var pendingBottles=pendingBottlesTotal(topBills);
+  var pendingBottles=pendingBottlesTotal(unpaid);
   var paidBottles=paidBottlesTotal(topBills);
   var topPaidLabel=sel.mode==='today'
       ? (sel.from===today?'Paid today':'Paid \u00b7 '+fmtDate(sel.from))
@@ -38266,7 +38264,7 @@ function suppliersHtml(){
         '<span class="sup8d-k">PENDING AMOUNT</span>' +
         '<div class="sup8d-redcard ci-tap" role="button" tabindex="0" aria-label="Pending amount bills inside" onclick="ciOpen(\'suppliers:pending\')">' +
           '<span class="sup8d-pend">Pending</span>' +
-          '<span class="sup8d-amt">'+money(topPending)+'</span>' +
+          '<span class="sup8d-amt">'+money(totalPending)+'</span>' +
           '<span class="sup8d-pendb"><span class="v">'+fmtCount(pendingBottles)+'</span>' +
             '<span class="k">Total Pending Bill (Bottles)</span></span>' +
         '</div>' +
@@ -38338,9 +38336,9 @@ function suppliersHtml(){
       '<button type="button" class="sup9-rowbtn" onclick="refillDateWisePdf(\'download\')" ' +
         'aria-label="Refill PDF, '+esc(sel.label)+'">Refill PDF \u203a</button></div>';
 
-  var ciPendBills=topBills.filter(function(p){ return purchasePayable(p)>0.005; });
+  var ciPendBills=unpaid;
   var ciPaidBills=topBills.filter(function(p){ return purchasePaid(p)>0.005; });
-  ciSet('suppliers:pending','Pending Bills',sel.label,money(topPending),
+  ciSet('suppliers:pending','Pending Bills','Total pending',money(totalPending),
     fmtCount(pendingBottles)+' bottles',
     ciPendBills.length?ciPendBills.map(billRow).join('')
       :'<div class="empty"><div class="big">No pending bills</div></div>',
