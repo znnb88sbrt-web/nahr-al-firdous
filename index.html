@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-supremove" />
+<meta name="app-version" content="1jan-suppending" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14789,6 +14789,14 @@ html body .pin7 .pin-link,html[data-theme="dark"] body .pin7 .pin-link{color:#04
 html body .pin7 .pin-link.muted-link,html[data-theme="dark"] body .pin7 .pin-link.muted-link{color:#2F4F42!important;-webkit-text-fill-color:#2F4F42!important;opacity:1!important}
 html body .pin7 .pin-key.back,html[data-theme="dark"] body .pin7 .pin-key.back{color:#075E46!important;-webkit-text-fill-color:#075E46!important}
 html body .pin7 .pin-key.ok:disabled,html[data-theme="dark"] body .pin7 .pin-key.ok:disabled{color:#4A6B5E!important;-webkit-text-fill-color:#4A6B5E!important}
+
+/* 1jan-suppending (Jawad): Total Pending Bill (Bottles) left panel
+   me Pending Amount ke neeche, dono pending red (light red/pink
+   emerald par clear), Day+Night locked, number one line. */
+.sup6 .sup8d-amt,html[data-theme="dark"] .sup6 .sup8d-amt{color:#FFB3AB!important;-webkit-text-fill-color:#FFB3AB!important}
+.sup6 .sup8d-pendb{display:block;margin-top:10px;padding-top:8px;border-top:1px solid rgba(255,179,171,.4)}
+.sup6 .sup8d-pendb .v{display:block;font-weight:900;line-height:1.2;color:#FFB3AB!important;-webkit-text-fill-color:#FFB3AB!important;white-space:nowrap;font-size:min(20px,11.5cqw)}
+.sup6 .sup8d-pendb .k{display:block;font-size:8.5px;font-weight:800;letter-spacing:.04em;line-height:1.3;color:#FFC9C2!important;-webkit-text-fill-color:#FFC9C2!important;margin-top:2px}
 </style>
 </head>
 
@@ -15966,6 +15974,32 @@ function pendingBottlesTotal(list){
   if(fb<=0) fb=3;
   return Math.round(sumBy(list||[],function(p){
     return purchasePendingBottles(p,fb); }));
+}
+/* 1jan-suppending (Jawad): Total Paid Bill (Bottles) bhi pending
+   jaisa hisaab — har bill ki paid amount / us bill ka rate.
+   Opening Balance ki paid bhi shamil (rate na ho to recent refill
+   rate, warna 3). Part-paid bill me sirf paid hissa gina jata hai. */
+function purchasePaidBottles(p,fallbackRate){
+  var paid=purchasePaid(p);
+  if(paid<=0.005) return 0;
+  var rate=num(p&&p.unitCost);
+  if(rate<=0){
+    var q=purchasePaidQty(p);
+    if(q>0&&num(p.total)>0) rate=num(p.total)/q;
+  }
+  if(rate<=0) rate=num(fallbackRate);
+  return rate>0?paid/rate:0;
+}
+function paidBottlesTotal(list){
+  var fb=0,fbDate='';
+  (S.purchases||[]).forEach(function(p){
+    if(p.openingBalance!==true&&num(p.unitCost)>0&&String(p.date||'')>=fbDate){
+      fb=num(p.unitCost); fbDate=String(p.date||'');
+    }
+  });
+  if(fb<=0) fb=3;
+  return Math.round(sumBy(list||[],function(p){
+    return purchasePaidBottles(p,fb); }));
 }
 function purchaseQtyText(p){
   var free=purchaseFreeQty(p);
@@ -34860,7 +34894,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-supremove'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-suppending'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -37878,6 +37912,7 @@ function suppliersHtml(){
   });
   paidThisMonth=Math.round(paidThisMonth*100)/100;
   var pendingBottles=pendingBottlesTotal(unpaid);
+  var paidBottles=paidBottlesTotal(S.purchases||[]);
   var coMap={}, coList=[];
   function coFor(key,id,name){
     if(!coMap[key]){
@@ -37953,14 +37988,16 @@ function suppliersHtml(){
         '<span class="sup8d-k">PENDING AMOUNT</span>' +
         '<span class="sup8d-pend">Pending</span>' +
         '<span class="sup8d-amt">'+money(payable)+'</span>' +
+        '<span class="sup8d-pendb"><span class="v">'+fmtCount(pendingBottles)+'</span>' +
+          '<span class="k">Total Pending Bill (Bottles)</span></span>' +
       '</div>' +
       '<div class="sup8d-right">' +
         '<button type="button" class="sup8d-paynow" '+(payable>0.005?'':'disabled ') +
           'onclick="payCompanyForm()" ' +
           'aria-label="Pay Now, '+money(payable)+' to pay">Pay Now \u2192</button>' +
         '<div class="sup8d-stats">' +
-          '<div class="sup8d-stat"><span class="v">'+fmtCount(pendingBottles)+'</span>' +
-            '<span class="k">Total Pending Bill (Bottles)</span></div>' +
+          '<div class="sup8d-stat"><span class="v">'+fmtCount(paidBottles)+'</span>' +
+            '<span class="k">Total Paid Bill (Bottles)</span></div>' +
           '<div class="sup8d-stat mid"><span class="v">'+moneyShort(paidThisMonth)+'</span>' +
             '<span class="k">Paid this month</span></div>' +
         '</div>' +
