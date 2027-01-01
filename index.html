@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-historydate" />
+<meta name="app-version" content="1jan-dateall" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -16458,7 +16458,10 @@ var sheetPeriods={
   custHist:{preset:'all',date:'',from:'',to:''},
   lastDel:{preset:'all',date:'',from:'',to:''},
   delAlert:{preset:'today',date:'',from:'',to:''},
-  damaged:{preset:'month',date:'',from:'',to:''}
+  damaged:{preset:'month',date:'',from:'',to:''},
+  inactive:{preset:'today',date:'',from:'',to:''},
+  alerts:{preset:'today',date:'',from:'',to:''},
+  reminder:{preset:'today',date:'',from:'',to:''}
 };
 function sheetPeriodRange(key){
   var st=sheetPeriods[key], t=todayStr();
@@ -16482,7 +16485,7 @@ function sheetPeriodRefresh(key){
   else if(key==='todayCredit') showTodayCredit();
   else if(key==='issueReturn') showIssueReturn(issueReturnKind);
   else if(key==='vehicleEmpty') showVehicleEmptyList(vehicleEmptyKind,true);
-  else render();
+  else { render(); if(typeof ciMaybeRefresh==='function') ciMaybeRefresh(); }
 }
 function setSheetPeriod(key,preset){
   var st=sheetPeriods[key]; if(!st) return;
@@ -18795,7 +18798,9 @@ function bottleFlowCards(){
    se — prevFull carry-over, new loading add, sold, Full Left Now. */
 var vehicleDate='';
 var vehiclePeriod={preset:'today',from:'',to:''};
-function setVehicleDate(d){ vehicleDate=d||todayStr(); vehiclePeriod.preset='today'; render(); }
+function setVehicleDate(d){ vehicleDate=d||todayStr(); vehiclePeriod.preset='today'; vehiclePeriod.date=vehicleDate; render(); ciMaybeRefresh(); }
+function setVehiclePeriodDate(d){ setVehicleDate(d); }
+function setVehiclePeriodRange(k,v){ vehiclePeriod[k]=v; vehiclePeriod.preset='range'; render(); ciMaybeRefresh(); }
 function shiftVehicleDate(n){ setVehicleDate(addDays(vehicleDate||todayStr(),n)); }
 function setVehiclePeriod(p){
   vehiclePeriod.preset=p;
@@ -18803,10 +18808,12 @@ function setVehiclePeriod(p){
     if(!vehiclePeriod.from) vehiclePeriod.from=todayStr().slice(0,7)+'-01';
     if(!vehiclePeriod.to) vehiclePeriod.to=todayStr();
   }
-  render();
+  if(p==='today'){ vehicleDate=todayStr(); vehiclePeriod.date=vehicleDate; }
+  render(); ciMaybeRefresh();
 }
 function vehicleRange(){
   var t=todayStr(), p=vehiclePeriod.preset;
+  if(p==='all') return {from:'',to:'9999-12-31',label:'All Time',isAll:true};
   if(p==='week'){ var wf=addDays(t,-6);
     return {from:wf,to:t,label:'Week · '+fmtDate(wf)+' – '+fmtDate(t)}; }
   if(p==='month'){ var mf=t.slice(0,7)+'-01';
@@ -19019,8 +19026,9 @@ function deleteEmptyVehicleEntry(id){
       save(); render(); toast('Empty entry deleted — account reversed ✓');
     });
 }
-function emptyVehicleHistoryHtml(){
-  var rows=(S.emptyVehicleEntries||[]).slice().sort(function(a,b){
+function emptyVehicleHistoryHtml(from,to){
+  var rows=(S.emptyVehicleEntries||[]).filter(function(x){
+    return from===undefined||inRange(x.date||'',from,to); }).slice().sort(function(a,b){
     return a.date<b.date?1:(a.date>b.date?-1:0); }).slice(0,10);
   var body=rows.length?rows.map(function(r){
     return '<div class="row"><span>'+esc(fmtDate(r.date))+' · Empty in Vehicle' +
@@ -19063,7 +19071,7 @@ function vehicleBottlesHtml(){
       '<span class="ic">'+home3dIcon('damage',36)+'</span>' +
       '<span class="v red'+(n>=5?' xl':n===4?' lg':'')+'">'+v+'</span>' +
       '<span class="k">Damage</span><span class="pill red">Minus</span></button>'; }
-  var chips=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From–To']]
+  var chips=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From–To'],['all','All']]
     .map(function(c){ return '<button type="button" class="'+(vehiclePeriod.preset===c[0]?'on':'')+
       '" onclick="setVehiclePeriod(\''+c[0]+'\')">'+c[1]+'</button>'; }).join('');
   var picker='';
@@ -19081,7 +19089,7 @@ function vehicleBottlesHtml(){
     vehicleLoadingHistoryHtml(r.from,r.to),
     '<button type="button" class="btn magenta" onclick="purchaseForm()">+ New Refill</button>');
   ciSet('vehicle:empty','Empty Entry History',r.label,String(st.emptyInVehicle),'empty in vehicle',
-    emptyVehicleHistoryHtml()||'<div class="empty"><div class="big">No empty entry yet</div></div>',
+    emptyVehicleHistoryHtml(r.from,r.to)||'<div class="empty"><div class="big">No empty entry yet</div></div>',
     '<button type="button" class="btn magenta" onclick="emptyVehicleEntryForm()">\u270e Entry / Edit</button>');
   return '<div class="vb-wrap vb4 vb15">' +
     '<div class="vb-hero"><span class="vb-pill">'+home3dIcon('truck',18)+'VEHICLE</span>' +
@@ -25412,18 +25420,22 @@ function custListHeaderHtml(activeCount,totalCount,outAmt,dueCount,bottlesTotal,
    (sales + delivered orders), oldest first. One place only:
    More menu -> Daily work. Alerts wala inactive note waisa hi. */
 var inactiveDaysFilter=7;
+function inactiveAsOf(){
+  var r=sheetPeriodRange('inactive');
+  return r.isAll?todayStr():(r.to&&r.to<='9999-12-31'?r.to:todayStr());
+}
 function inactiveBase(){
-  var lastMap={};
+  var asOf=inactiveAsOf(), lastMap={};
   S.sales.forEach(function(x){
-    if(x.customerId&&x.date&&(!lastMap[x.customerId]||x.date>lastMap[x.customerId]))
+    if(x.customerId&&x.date&&x.date<=asOf&&(!lastMap[x.customerId]||x.date>lastMap[x.customerId]))
       lastMap[x.customerId]=x.date;
   });
   (S.orders||[]).forEach(function(o){
-    if(o.customerId&&o.status==='delivered'&&o.deliveryDate&&
+    if(o.customerId&&o.status==='delivered'&&o.deliveryDate&&o.deliveryDate<=asOf&&
        (!lastMap[o.customerId]||o.deliveryDate>lastMap[o.customerId]))
       lastMap[o.customerId]=o.deliveryDate;
   });
-  var today=todayStr();
+  var today=asOf;
   return visibleCustomers().filter(function(c){return !c.deleted;}).map(function(c){
     var last=lastMap[c.id]||'';
     return {c:c,last:last,days:last?daysBetween(last,today):null};
@@ -25469,10 +25481,10 @@ function inactiveHtml(){
   }).join(''); }
   [3,7,15,30].forEach(function(d){
     var list=all.filter(function(r){return r.days>=d;});
-    ciSet('inactive:'+d,'Inactive '+d+'+ Days','Oldest first',String(list.length),'customers',
+    ciSet('inactive:'+d,'Inactive '+d+'+ Days','As of '+fmtDate(inactiveAsOf())+' \u00b7 Oldest first',String(list.length),'customers',
       list.length?rowsHtmlFor(list):ciEmpty('No inactive customers','Every customer ordered within '+d+' days.'));
   });
-  return '<div class="inc-wrap">' +
+  return '<div class="inc-wrap">' + sheetPeriodBar('inactive',{all:true}) +
     '<div class="inc-hero li2-hero"><div class="li2-grid">' +
       '<div class="li2-left"><div class="li2-top"><img class="li2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" /><span class="li2-kick">CUSTOMERS \u00b7 FOLLOW UP</span></div>' +
       '<div class="li2-title">Inactive Customers</div>' +
@@ -25656,6 +25668,7 @@ function deliveryAlertRows(asOf){
      aur Sharjah dono aa sakte hain. Sirf Friday wala range =
      koi alert nahi. Days To se ginay jate hain. */
   var pr=sheetPeriodRange('delAlert');
+  if(pr.isAll) pr={from:'2000-01-01',to:todayStr(),label:'All Time'};
   var areas={};
   for(var d=pr.from,guard=0;d<=pr.to&&guard<400;d=addDays(d,1),guard++){
     var ar=deliveryAlertArea(d);
@@ -25674,7 +25687,7 @@ function deliveryAlertFiltered(){
   return deliveryAlertRows().filter(function(r){ return custMatches(r.c,delAlert.q); });
 }
 function deliveryAlertHtml(){
-  var asOf=sheetPeriodRange('delAlert').to, all=deliveryAlertRows(), rows=deliveryAlertFiltered();
+  var asOf=sheetPeriodRange('delAlert').isAll?todayStr():sheetPeriodRange('delAlert').to, all=deliveryAlertRows(), rows=deliveryAlertFiltered();
   var area=deliveryAlertArea(asOf);
   var never=all.filter(function(r){return r.days===null;}).length;
   function rowsHtmlFor(list){ return list.map(function(r){
@@ -25714,7 +25727,7 @@ function deliveryAlertHtml(){
         '<div class="da2-row ci-tap" role="button" tabindex="0" aria-label="No delivery 5 plus days inside" onclick="ciOpen(\'delalert:5plus\')"><span class="da2-ic gold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></span><b>'+(all.length-never)+'</b><span class="da2-lab">5+<br>DAYS</span><span class="da2-chev">›</span></div>' +
         '<div class="da2-row never ci-tap" role="button" tabindex="0" aria-label="Never delivered inside" onclick="ciOpen(\'delalert:never\')"><span class="da2-ic red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span><b>'+never+'</b><span class="da2-lab">NEVER</span><span class="da2-chev">›</span></div>' +
       '</div></div></div>' +
-    sheetPeriodBar('delAlert') +
+    sheetPeriodBar('delAlert',{all:true}) +
     '<div class="cl2-search ldel-search">'+icon('search') +
     '<input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(delAlert.q)+'" oninput="delAlert.q=this.value;scheduleSearchRender(this.value)" />' +
     (delAlert.q?'<button type="button" class="cl2-clear" onclick="delAlert.q=\'\';render()">Clear</button>':'') +
@@ -27583,7 +27596,9 @@ function remindAllSheet(){
     '<button class="btn ghost block" style="margin-top:9px" onclick="closeSheet()">Close</button>');
 }
 function deliveryReminderHtml(){
-  var target=todayStr(), stops=routeStopsFor(target), rs=routeSummary(stops);
+  var _rr=sheetPeriodRange('reminder');
+  var target=_rr.isAll?todayStr():(_rr.to&&_rr.to<='9999-12-31'?_rr.to:todayStr());
+  var stops=routeStopsFor(target), rs=routeSummary(stops);
   var totalBottles=sumBy(stops,function(s){
     return s.status==='done'?s.saleQty:s.qty; });
   var areas=[];
@@ -27668,7 +27683,8 @@ function deliveryReminderHtml(){
       list.length?list.map(rowHtml).join('')
         :ciEmpty(stops.length?'No customer matches':'No delivery scheduled today',''));
   });
-  return '<div class="drem-head"><div><span class="greet">Good '+
+  return sheetPeriodBar('reminder',{all:true}) +
+    '<div class="drem-head"><div><span class="greet">Good '+
       (new Date().getHours()<12?'morning':new Date().getHours()<17?'afternoon':'evening')+',</span>' +
       '<h1>Delivery Reminder</h1></div>' +
       '<span class="drem-date">'+icon('calendar')+esc(fmtDateDay(target))+'</span></div>' +
@@ -28444,11 +28460,11 @@ function setCouponBookPreset(p){
     if(!couponBookFilter.from) couponBookFilter.from=todayStr().slice(0,7)+'-01';
     if(!couponBookFilter.to) couponBookFilter.to=todayStr();
   }
-  render();
+  render(); ciMaybeRefresh();
 }
 function setCouponBookDate(d){
   couponBookShow=60; couponHistShow=100;
-  couponBookFilter.date=d||todayStr(); couponBookFilter.preset='today'; render();
+  couponBookFilter.date=d||todayStr(); couponBookFilter.preset='today'; render(); ciMaybeRefresh();
 }
 function shiftCouponBookDate(n){
   setCouponBookDate(addDays(couponBookFilter.date||todayStr(),n));
@@ -29324,10 +29340,11 @@ function collectionsHtml(){
     list.length?list.map(moneyTakenEntryHtml).join('')
       :'<div class="empty"><div class="big">No money taken in this period</div></div>',
     '<button type="button" class="btn magenta" onclick="takeMoneyCreditList()">+ Collect Money</button>');
-  ciSet('collections:all','Money Taken (All Time)','All Time',
-    money(sumBy(allList,function(c){return c.amount;})),allList.length+' entries',
-    allList.length?allList.map(moneyTakenEntryHtml).join('')
-      :'<div class="empty"><div class="big">No money taken yet</div></div>');
+  ciSet('collections:all','Money Taken',r.label,
+    money(sumBy(list,function(c){return c.amount;})),list.length+' entries',
+    list.length?list.map(moneyTakenEntryHtml).join('')
+      :'<div class="empty"><div class="big">No money taken in this period</div></div>',
+    '<button type="button" class="btn magenta" onclick="takeMoneyCreditList()">+ Collect Money</button>');
   function ciStat(label,value,cls,key){
     return '<div class="stat"><button onclick="ciOpen(\''+key+'\')" aria-label="'+label+' entries inside"><span class="label">'+label+'</span><span class="value '+cls+'" style="display:block">'+value+'</span></button></div>';
   }
@@ -29337,7 +29354,7 @@ function collectionsHtml(){
     '<div class="grid2" style="margin-bottom:9px">' +
       ciStat('Collected \u00b7 '+esc(r.short),money(sumBy(list,function(c){return c.amount;})),'green','collections:period') +
       ciStat('Money Entries \u00b7 '+esc(r.short),String(list.length),'blue','collections:period') +
-      ciStat('Collected (All Time)',money(sumBy(S.collections,function(c){return c.amount;})),'green','collections:all') +
+      '<div class="stat"><button onclick="setDatePreset(\'all\');render();ciOpen(\'collections:all\')" aria-label="Collected all time entries inside"><span class="label">Collected (All Time)</span><span class="value green" style="display:block">'+money(sumBy(S.collections,function(c){return c.amount;}))+'</span></button></div>' +
       statCard('To Collect',money(totalCredit()),'red','credit') +
       statCard('Advance Held',money(totalAdvance()),'green','advance') +
     '</div>' + pdfButtons("collectionsListPdf(",'Money Taken PDF \u00b7 '+esc(r.short)) +
@@ -29447,11 +29464,12 @@ function setCreditPeriod(mode){
     if(!creditPeriod.from) creditPeriod.from=todayStr().slice(0,7)+'-01';
     if(!creditPeriod.to) creditPeriod.to=todayStr();
   }
-  render();
+  render(); ciMaybeRefresh();
 }
 function setCreditDate(d){
-  creditPeriod.date=d||todayStr(); creditPeriod.mode='today'; render();
+  creditPeriod.date=d||todayStr(); creditPeriod.mode='today'; render(); ciMaybeRefresh();
 }
+function setCreditRange(which,v){ creditPeriod[which]=v; creditPeriod.mode='range'; render(); ciMaybeRefresh(); }
 function shiftCreditDate(n){
   setCreditDate(addDays(creditPeriod.date||todayStr(),n));
 }
@@ -29868,15 +29886,15 @@ function ownPeriodBar(p,setter,label){
     '</div>';
 }
 function setAdvancePeriod(p){ advancePeriod.preset=p;
-  if(p==='today') advancePeriod.date=todayStr(); render(); }
-function setAdvancePeriodRange(k,v){ advancePeriod[k]=v; advancePeriod.preset='range'; render(); }
+  if(p==='today') advancePeriod.date=todayStr(); render(); ciMaybeRefresh(); }
+function setAdvancePeriodRange(k,v){ advancePeriod[k]=v; advancePeriod.preset='range'; render(); ciMaybeRefresh(); }
 function setAdvancePeriodDate(d){ advancePeriod.date=d||todayStr();
-  advancePeriod.preset='today'; render(); }
+  advancePeriod.preset='today'; render(); ciMaybeRefresh(); }
 function setCustListPeriod(p){ custListFilter.preset=p;
-  if(p==='today') custListFilter.date=todayStr(); render(); }
-function setCustListPeriodRange(k,v){ custListFilter[k]=v; custListFilter.preset='range'; render(); }
+  if(p==='today') custListFilter.date=todayStr(); render(); ciMaybeRefresh(); }
+function setCustListPeriodRange(k,v){ custListFilter[k]=v; custListFilter.preset='range'; render(); ciMaybeRefresh(); }
 function setCustListPeriodDate(d){ custListFilter.date=d||todayStr();
-  custListFilter.preset='today'; render(); }
+  custListFilter.preset='today'; render(); ciMaybeRefresh(); }
 
 function advanceHtml(){
   var r=ownPeriodRange(advancePeriod);
@@ -29908,7 +29926,7 @@ function advanceHtml(){
           '<button class="btn hist" onclick="showCustomerAdvanceEntries(\''+c.id+'\')">History \u203a</button>'});
     }).join('')
     : '<div class="empty"><div class="big">No customer advance</div></div>');
-  ciSet('advance:with','Customers With Advance',r.label,money(total),list.length+' customers',ciAdvList,
+  ciSet('advance:with','Customers With Advance',r.label,money(r.isAll?total:sumBy(list,function(c){return advanceOf(c);})),list.length+' customers',ciAdvList,
     '<button type="button" class="btn magenta" onclick="advanceMoneyPicker()">+ Take Advance</button>');
   return '<div class="advw"><div class="advw-date-top">' +
     ownPeriodBar(advancePeriod,'setAdvancePeriod','Advance date') + '</div>' +
@@ -35674,7 +35692,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-historydate'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-dateall'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -37001,10 +37019,15 @@ function reminderText(c){
 }
 /* ---------- alerts ---------- */
 var _alertsCache=null,_alertsCacheKey='';
-function computeAlerts(){
-  var _ck=_dataGen+'|'+todayStr()+'|'+(isSalesman()?'s':'a');
+function alertsAsOf(){
+  var r=sheetPeriodRange('alerts');
+  return r.isAll?todayStr():(r.to&&r.to<='9999-12-31'?r.to:todayStr());
+}
+function computeAlerts(asOf){
+  var today=asOf||alertsAsOf();
+  var _ck=_dataGen+'|'+today+'|'+(isSalesman()?'s':'a');
   if(_alertsCache&&_alertsCacheKey===_ck) return _alertsCache;
-  var today=todayStr(), st=S.settings, out=[];
+  var st=S.settings, out=[];
   function push(kind,sev,title,sub,onclick){ out.push({kind:kind,severity:sev,title:title,sub:sub,onclick:onclick}); }
   if(st.lowStockThreshold>0 && S.stock.full<=st.lowStockThreshold)
     push('Low full bottles',S.stock.full===0?'high':'medium','Low full bottles — add New Refill',
@@ -37039,8 +37062,8 @@ function computeAlerts(){
   /* 28dec-perf: pehle har customer ke liye poori sales/orders/collections
      dobara scan hoti thi (customers x sales) har render par. Ab ek pass. */
   var _lastSale={},_lastPay={},_openOrder={};
-  S.sales.forEach(function(s){ if(s.customerId&&(!_lastSale[s.customerId]||s.date>_lastSale[s.customerId])) _lastSale[s.customerId]=s.date; });
-  S.collections.forEach(function(x){ if(x.customerId&&(!_lastPay[x.customerId]||x.date>_lastPay[x.customerId])) _lastPay[x.customerId]=x.date; });
+  S.sales.forEach(function(s){ if(s.customerId&&s.date<=today&&(!_lastSale[s.customerId]||s.date>_lastSale[s.customerId])) _lastSale[s.customerId]=s.date; });
+  S.collections.forEach(function(x){ if(x.customerId&&x.date<=today&&(!_lastPay[x.customerId]||x.date>_lastPay[x.customerId])) _lastPay[x.customerId]=x.date; });
   S.orders.forEach(function(o){ if(o.status==='pending'||o.status==='out') _openOrder[o.customerId]=1; });
   S.customers.filter(function(c){return c.active!==false;}).forEach(function(c){
     var last=_lastSale[c.id]||null;
@@ -37055,7 +37078,7 @@ function computeAlerts(){
           money(c.balance)+' due · Last delivery '+fmtDate(last)+(lastPay?' · Last payment '+fmtDate(lastPay):' · No payment yet'),'go(\'credit\')');
     }
   });
-  if(!isSalesman()){
+  if(!isSalesman()&&today===todayStr()){
     var hasData=S.customers.length||S.sales.length||S.collections.length;
     var age=st.lastBackupAt?Math.floor((Date.now()-new Date(st.lastBackupAt))/864e5):null;
     if(hasData&&(age===null||age>=30))
@@ -37085,10 +37108,11 @@ function alertsHtml(){
   kinds.forEach(function(k){
     var al=k==='All'?alerts:alerts.filter(function(a){return a.kind===k;});
     ciSet('alerts:'+k,'Alerts'+(k==='All'?'':' \u00b7 '+k),
-      al.filter(function(a){return a.severity==='high';}).length+' urgent',
+      'As of '+fmtDate(alertsAsOf())+' \u00b7 '+al.filter(function(a){return a.severity==='high';}).length+' urgent',
       String(al.length),'alerts',alertRowsHtml(al));
   });
-  return '<div class="total-banner ci-tap" role="button" tabindex="0" aria-label="All alerts inside" onclick="alertFilter=\'All\';render();ciOpen(\'alerts:All\')"><div class="label">ALERTS</div><div class="amount">'+alerts.length+'</div>' +
+  return sheetPeriodBar('alerts',{all:true}) +
+    '<div class="total-banner ci-tap" role="button" tabindex="0" aria-label="All alerts inside" onclick="alertFilter=\'All\';render();ciOpen(\'alerts:All\')"><div class="label">ALERTS</div><div class="amount">'+alerts.length+'</div>' +
     '<div class="small" style="opacity:.92">'+(alerts.length===0?'':
       alerts.filter(function(a){return a.severity==='high';}).length+' urgent')+'</div></div>' +
     pdfButtons("alertsPdf(",'Alerts PDF') +
@@ -38092,11 +38116,12 @@ function setRefillPeriod(mode){
     if(!refillPeriod.from) refillPeriod.from=todayStr().slice(0,7)+'-01';
     if(!refillPeriod.to) refillPeriod.to=todayStr();
   }
-  render();
+  render(); ciMaybeRefresh();
 }
 function setRefillDate(d){
-  refillPeriod.date=d||todayStr(); refillPeriod.mode='today'; render();
+  refillPeriod.date=d||todayStr(); refillPeriod.mode='today'; render(); ciMaybeRefresh();
 }
+function setRefillRange(which,v){ refillPeriod[which]=v; refillPeriod.mode='range'; render(); ciMaybeRefresh(); }
 function shiftRefillDate(n){
   setRefillDate(addDays(refillPeriod.date||todayStr(),n));
 }
@@ -38919,10 +38944,14 @@ function suppliersHtml(){
       '<button type="button" class="sup9-rowbtn" onclick="refillDateWisePdf(\'download\')" ' +
         'aria-label="Refill PDF, '+esc(sel.label)+'">Refill PDF \u203a</button></div>';
 
-  var ciPendBills=unpaid;
+  var ciPendBills=sel.isAll?unpaid:unpaid.filter(function(p){
+    return !p.date||inRange(p.date,sel.from,sel.to); });
+  var ciPendTotal=sel.isAll?totalPending:Math.round(sumBy(ciPendBills,function(p){
+    return Math.max(0,purchasePayable(p)); })*100)/100;
+  var ciPendBottles=sel.isAll?pendingBottles:pendingBottlesTotal(ciPendBills);
   var ciPaidBills=topBills.filter(function(p){ return purchasePaid(p)>0.005; });
-  ciSet('suppliers:pending','Pending Bills','Total pending',money(totalPending),
-    fmtCount(pendingBottles)+' bottles',
+  ciSet('suppliers:pending','Pending Bills',sel.isAll?'Total pending':sel.label+' pending',money(ciPendTotal),
+    fmtCount(ciPendBottles)+' bottles',
     ciPendBills.length?ciPendBills.map(billRow).join('')
       :'<div class="empty"><div class="big">No pending bills</div></div>',
     '<button type="button" class="btn magenta" onclick="payCompanyForm()">Pay Company</button>');
@@ -40051,6 +40080,75 @@ function ciSet(key,title,sub,total,totalSub,listHtml,actionsHtml,opts){
     totalSub:totalSub||'',list:listHtml||'',actions:actionsHtml||'',
     design2:!!(opts&&opts.design2),icon:(opts&&opts.icon)||'list'};
 }
+
+/* 1jan-dateall: andar sheet mein hi Dashboard date, Back band
+   karke date badalna na pare. Har kind apna period state use
+   karta hai, change par ciRefresh wahi sheet fresh data se. */
+function ciModeBar(modeObj,setter,dateSetter,rangeSetter,label){
+  var presets=[['today','Today'],['week','Weekly'],['month','Monthly'],
+    ['year','Yearly'],['range','From\u2013To'],['all','All']];
+  var html='<div class="date-filter" role="group" aria-label="'+esc(label||'Select date')+'">' +
+    '<div class="df-row"><div class="df-chips">'+presets.map(function(x){
+      return '<button type="button" class="df-chip'+(modeObj.mode===x[0]?' active':'')+
+        '" onclick="'+setter+'(\''+x[0]+'\')">'+x[1]+'</button>';
+    }).join('')+'</div></div>';
+  if(modeObj.mode==='today'){
+    html+=vbDateHtml(modeObj.date||todayStr(),dateSetter+'(this.value)',
+      dateSetter+'(addDays(\''+(modeObj.date||todayStr())+'\',-1))',
+      dateSetter+'(addDays(\''+(modeObj.date||todayStr())+'\',1))');
+  }
+  if(modeObj.mode==='range'){
+    html+='<div class="df-range">' +
+      '<label class="df-input"><span>From date</span><input type="date" aria-label="From date" value="'+esc(modeObj.from||'')+
+      '" onchange="'+rangeSetter+'(\'from\',this.value)" /></label>' +
+      '<label class="df-input"><span>To date</span><input type="date" aria-label="To date" value="'+esc(modeObj.to||'')+
+      '" onchange="'+rangeSetter+'(\'to\',this.value)" /></label></div>';
+  }
+  return html+'</div>';
+}
+function ciCouponBar(){
+  var presets=[['today','Today'],['week','Weekly'],['month','Monthly'],
+    ['year','Yearly'],['range','From\u2013To'],['all','All']];
+  var html='<div class="date-filter" role="group" aria-label="Coupons date">' +
+    '<div class="df-row"><div class="df-chips">'+presets.map(function(x){
+      return '<button type="button" class="df-chip'+(couponBookFilter.preset===x[0]?' active':'')+
+        '" onclick="setCouponBookPreset(\''+x[0]+'\')">'+x[1]+'</button>';
+    }).join('')+'</div></div>';
+  if(couponBookFilter.preset==='today'){
+    html+=vbDateHtml(couponBookFilter.date||todayStr(),'setCouponBookDate(this.value)',
+      'shiftCouponBookDate(-1)','shiftCouponBookDate(1)');
+  }
+  if(couponBookFilter.preset==='range'){
+    html+='<div class="df-range">' +
+      '<label class="df-input"><span>From date</span><input type="date" aria-label="From date" value="'+esc(couponBookFilter.from||'')+
+      '" onchange="couponBookFilter.from=this.value;render();ciMaybeRefresh()" /></label>' +
+      '<label class="df-input"><span>To date</span><input type="date" aria-label="To date" value="'+esc(couponBookFilter.to||'')+
+      '" onchange="couponBookFilter.to=this.value;render();ciMaybeRefresh()" /></label></div>';
+  }
+  return html+'</div>';
+}
+function ciDateBar(key){
+  var kind=String(key||'').split(':')[0];
+  if(kind==='report') return ''; /* report sheet mein date pehle se andar hai */
+  if(kind==='inactive') return sheetPeriodBar('inactive',{all:true});
+  if(kind==='alerts') return sheetPeriodBar('alerts',{all:true});
+  if(kind==='reminder') return sheetPeriodBar('reminder',{all:true});
+  if(kind==='lastdel') return sheetPeriodBar('lastDel',{all:true});
+  if(kind==='delalert') return sheetPeriodBar('delAlert',{all:true});
+  if(kind==='damaged') return sheetPeriodBar('damaged',{all:true});
+  if(kind==='custhist') return sheetPeriodBar('custHist',{all:true});
+  if(kind==='custarea') return ownPeriodBar(custListFilter,'setCustListPeriod','Customers date');
+  if(kind==='advance') return ownPeriodBar(advancePeriod,'setAdvancePeriod','Advance date');
+  if(kind==='credit') return ciModeBar(creditPeriod,'setCreditPeriod','setCreditDate','setCreditRange','Credit date');
+  if(kind==='suppliers') return ciModeBar(refillPeriod,'setRefillPeriod','setRefillDate','setRefillRange','Suppliers date');
+  if(kind==='coupons') return ciCouponBar();
+  if(kind==='vehicle'){ vehiclePeriod.date=vehicleDate||todayStr();
+    return ownPeriodBar(vehiclePeriod,'setVehiclePeriod','Vehicle date'); }
+  if(kind==='bottles'&&key==='bottles:history') return ''; /* list mein date pehle se */
+  if(kind==='dispensers'&&key==='dispensers:history') return '';
+  return dateFilterBar("ciRefresh('"+String(key).replace(/'/g,"\\'")+"')");
+}
+
 function ciOpen(key){
   var c=ciCache[key]; if(!c) return;
   ciState={key:key,title:c.title};
@@ -40061,6 +40159,7 @@ function ciOpen(key){
         '<span class="tt"><b>'+esc(c.title)+'</b><span>'+esc(c.sub)+'</span></span>' +
         (c.total?'<span class="tot"><span>'+esc(c.totalSub)+'</span><b>'+
           esc(c.total)+'</b></span>':'')+'</div>' +
+      ciDateBar(key) +
       '<div class="ci-list">'+c.list+'</div>' +
       '<div class="ci-actions"><button type="button" class="btn ghost" onclick="closeSheet()">\u2190 Back</button>' +
       c.actions+'</div></div>');
@@ -40072,6 +40171,7 @@ function ciOpen(key){
       '<span class="tt"><b>'+esc(c.title)+'</b><span>'+esc(c.sub)+'</span></span>' +
       (c.total?'<span class="tot"><b>'+esc(c.total)+'</b><span>'+
         esc(c.totalSub)+'</span></span>':'')+'</div>' +
+    ciDateBar(key) +
     '<div class="ci-list">'+c.list+'</div>' +
     '<div class="ci-actions"><button type="button" class="btn ghost" onclick="closeSheet()">\u2190 Back</button>' +
     c.actions+'</div>');
@@ -40165,6 +40265,7 @@ function openExpenseCategory(cat){
       (expenseAreaFilter?' \u00b7 '+esc(expenseAreaFilter):'')+'</span></span>' +
       '<span class="tot"><b>'+money(total)+'</b><span>'+list.length+
       ' entr'+(list.length===1?'y':'ies')+'</span></span></div>' +
+    dateFilterBar("openExpenseCategory('"+cat.replace(/'/g,"\\'")+"')") +
     '<div class="expcat-list">' +
     (list.length?list.map(function(e){
       var sub=[fmtDate(e.date),e.paidTo||e.note||'',e.vehicle||'',
@@ -40886,9 +40987,11 @@ function areaChangeHtml(cur,prev,label){
   return '<span class="asale-chg flat">Same as '+esc(label)+'</span>';
 }
 function openAreaCustomers(name){
-  custFilter.area=(name==='No area')?'':name;
-  custFilter.day='all'; custFilter.q='';
-  go('customers');
+  /* 1jan-dateall: Area Sale card tap andar customers, date andar hi */
+  var area=(name==='No area'||!name)?'All Areas':name;
+  custListFilter.area=(area==='All Areas'?'':area);
+  customersListHtml();
+  ciOpen('custarea:'+area);
 }
 function areaSaleHtml(){
   var areaNames=areaSaleAreaNames();
