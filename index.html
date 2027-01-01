@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-removesubs3" />
+<meta name="app-version" content="1jan-lock2fix" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14772,6 +14772,23 @@ html[data-theme="dark"] .mdash .db-work-row .t{color:#F5EEDC!important;-webkit-t
 .pin7 .pin-key.ok:disabled,html[data-theme="dark"] .pin7 .pin-key.ok:disabled{background:transparent!important;color:#7A968A!important;-webkit-text-fill-color:#7A968A!important}
 .pin7 .pin-link,html[data-theme="dark"] .pin7 .pin-link{color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;font-weight:700}
 .pin7 .pin-link.muted-link,html[data-theme="dark"] .pin7 .pin-link.muted-link{color:#3E5F52!important;-webkit-text-fill-color:#3E5F52!important}
+
+/* 1jan-lock2fix: Design 2 Mint Light same-to-same. Fault was old
+   27dec-locksmart `.pin7{background:dark emerald}` — card also has
+   pin7 class, so dark card covered mint wrap (mint strip only at
+   bottom in screenshot). Force card transparent + wrap mint,
+   Day+Night, all text clear. Handlers unchanged, no blur. */
+html body .auth-wrap.pin7,html[data-theme="dark"] body .auth-wrap.pin7{background:radial-gradient(340px 260px at 112% -4%,rgba(201,162,39,.30),rgba(201,162,39,0) 70%),radial-gradient(520px 320px at -18% 52%,rgba(20,140,105,.34),rgba(20,140,105,0) 72%),radial-gradient(560px 340px at 118% 80%,rgba(255,255,255,.55),rgba(255,255,255,0) 70%),linear-gradient(180deg,#FFFFFF 0%,#F0FAF3 30%,#D3EFE0 58%,#A8DCC0 82%,#7CC6A2 100%)!important;background-color:#EFF9F2!important}
+html body .auth-card.pin-card.pin7,html[data-theme="dark"] body .auth-card.pin-card.pin7{background:transparent!important;background-color:transparent!important;background-image:none!important;border:none!important;box-shadow:none!important}
+html body .auth-card.pin-card.pin7 .lock-arch,html[data-theme="dark"] body .auth-card.pin-card.pin7 .lock-arch{background:transparent!important;background-image:none!important;border:none!important;box-shadow:none!important}
+html body .auth-card.pin-card.pin7 .form.pin-form,html[data-theme="dark"] body .auth-card.pin-card.pin7 .form.pin-form{background:transparent!important;background-image:none!important;border:none!important;box-shadow:none!important}
+html body .pin7 .lock-date,html[data-theme="dark"] body .pin7 .lock-date,html body .pin7 .lock-time,html[data-theme="dark"] body .pin7 .lock-time,html body .auth-card.pin-card.pin7 h1,html[data-theme="dark"] body .auth-card.pin-card.pin7 h1,html body .pin7 .pin-title,html[data-theme="dark"] body .pin7 .pin-title{color:#075E46!important;-webkit-text-fill-color:#075E46!important;text-shadow:none!important;opacity:1!important}
+html body .auth-card.pin-card.pin7 .tag,html[data-theme="dark"] body .auth-card.pin-card.pin7 .tag,html body .pin7 .faceid-or,html[data-theme="dark"] body .pin7 .faceid-or{color:#8A6D1F!important;-webkit-text-fill-color:#8A6D1F!important;opacity:1!important}
+html body .pin7 .pin-sub,html[data-theme="dark"] body .pin7 .pin-sub,html body .pin7 .pin-msg,html[data-theme="dark"] body .pin7 .pin-msg{color:#3E5F52!important;-webkit-text-fill-color:#3E5F52!important;opacity:1!important}
+html body .pin7 .pin-link,html[data-theme="dark"] body .pin7 .pin-link{color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;opacity:1!important}
+html body .pin7 .pin-link.muted-link,html[data-theme="dark"] body .pin7 .pin-link.muted-link{color:#2F4F42!important;-webkit-text-fill-color:#2F4F42!important;opacity:1!important}
+html body .pin7 .pin-key.back,html[data-theme="dark"] body .pin7 .pin-key.back{color:#075E46!important;-webkit-text-fill-color:#075E46!important}
+html body .pin7 .pin-key.ok:disabled,html[data-theme="dark"] body .pin7 .pin-key.ok:disabled{color:#4A6B5E!important;-webkit-text-fill-color:#4A6B5E!important}
 </style>
 </head>
 
@@ -34843,7 +34860,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-removesubs3'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-lock2fix'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
