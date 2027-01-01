@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-expensecat" />
+<meta name="app-version" content="1jan-cardinside" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14848,6 +14848,15 @@ html body .pin7 .pin-key.ok:disabled,html[data-theme="dark"] body .pin7 .pin-key
 .expcat-list .empty .big{color:#043D2B!important;font-size:16px;font-weight:800}
 .expcat-actions{display:flex;gap:8px;margin-top:10px}
 .expcat-actions .btn{flex:1;min-height:46px;border-radius:99px;font-weight:800}
+.ci-tap{cursor:pointer}
+.ci-list,html[data-theme="dark"] .ci-list{background:#FFFDF8!important;border:1.5px dashed #D8C99A!important;border-radius:16px;padding:8px 10px;color:#043D2B!important}
+.ci-list .empty{background:transparent!important;border:0!important;box-shadow:none!important;color:#66766A!important;padding:20px 10px!important;text-align:center}
+.ci-list .empty .big{color:#043D2B!important;font-size:16px;font-weight:800}
+.ci-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ci-actions .btn{flex:1;min-height:46px;border-radius:99px;font-weight:800}
+.ci-openbtn{width:100%;min-height:50px;border-radius:99px;font-weight:900;margin:8px 0}
+button.cl2-area{font:inherit;text-align:left;width:100%;cursor:pointer}
+button.ci-statbtn{width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 </style>
 </head>
 
@@ -16608,6 +16617,8 @@ function sheetRefreshFn(entry){
   if(t==='Coupons Used') return function(){ showCouponsUsedToday(); };
   if(t==='Credit Given') return function(){ showCreditGiven(); };
   if(t.indexOf('FOC Bottles')===0) return function(){ showFocHistory(); };
+  var ci=String(entry.html||'').match(/data-ci="([^"]+)"/);
+  if(ci) return function(){ ciRefresh(decodeURIComponent(ci[1])); };
   var ec=String(entry.html||'').match(/data-expcat="([^"]+)"/);
   if(ec) return function(){ openExpenseCategory(decodeURIComponent(ec[1])); };
   var m=String(entry.html||'').match(/customerDetailPdf\('([^']+)'/);
@@ -18784,15 +18795,15 @@ function vehicleBottlesHtml(){
   var lblSold=(single&&r.from===todayStr())?'Sold Today':'Sold';
   function circ(v,cls){ var n=String(v).length; return '<span class="vb-circ '+(cls||'')+(v<0?' neg':'')+(n>=5?' xl':n===4?' lg':'')+'">'+v+'</span>'; }
   function cell(ic,v,lbl,cls,lcls,ccls){ return '<span class="cell '+(ccls||'')+'">'+(ic?'<span class="ic">'+home3dIcon(ic,52)+'</span>':'<span class="ic"></span>')+circ(v,cls)+'<span class="vb-lbl '+(lcls||'')+'">'+lbl+'</span></span>'; }
-  function card(ic,v,lbl,cls){
-    return '<div class="vb-card '+(cls||'')+'"><span class="ic">'+home3dIcon(ic,58)+'</span>'+circ(v)+
+  function card(ic,v,lbl,cls,onclick){
+    return '<div class="vb-card '+(cls||'')+(onclick?' ci-tap':'')+'"'+(onclick?' role="button" tabindex="0" aria-label="'+lbl+' '+v+'. Tap to see inside" onclick="'+onclick+'"':'')+'><span class="ic">'+home3dIcon(ic,58)+'</span>'+circ(v)+
       '<span class="vb-lbl">'+lbl+'</span></div>'; }
   function tapCard(ic,v,lbl,kind){
     return '<button type="button" class="vb-card tap" onclick="showVehicleEmptyList(\''+kind+'\')" '+
       'aria-label="'+lbl+' '+v+'. Tap to see list"><span class="ic">'+home3dIcon(ic,58)+'</span>'+circ(v)+
       '<span class="vb-lbl">'+lbl+'</span></button>'; }
-  function tbBox(ic,v,lbl,pill,pcls){ var n=String(v).length;
-    return '<span class="tb2-box"><span class="ic">'+home3dIcon(ic,36)+'</span>' +
+  function tbBox(ic,v,lbl,pill,pcls,onclick){ var n=String(v).length;
+    return '<span class="tb2-box'+(onclick?' ci-tap':'')+'"'+(onclick?' role="button" tabindex="0" aria-label="'+lbl+' '+v+'. Tap to see inside" onclick="'+onclick+'"':'')+'><span class="ic">'+home3dIcon(ic,36)+'</span>' +
       '<span class="v'+(v<0?' neg':'')+(n>=5?' xl':n===4?' lg':'')+'">'+v+'</span>' +
       '<span class="k">'+lbl+'</span>' +
       (pill?'<span class="pill '+(pcls||'')+'">'+pill+'</span>':'')+'</span>'; }
@@ -18816,6 +18827,12 @@ function vehicleBottlesHtml(){
       '<label><span>To</span><input type="date" value="'+esc(vehiclePeriod.to)+'" max="'+todayStr()+
       '" onchange="vehiclePeriod.to=this.value;render()" aria-label="To date" /></label></div>';
   }
+  ciSet('vehicle:loading','Loading History',r.label,String(newLoad),'loading',
+    vehicleLoadingHistoryHtml(r.from,r.to),
+    '<button type="button" class="btn magenta" onclick="purchaseForm()">+ New Refill</button>');
+  ciSet('vehicle:empty','Empty Entry History',r.label,String(st.emptyInVehicle),'empty in vehicle',
+    emptyVehicleHistoryHtml()||'<div class="empty"><div class="big">No empty entry yet</div></div>',
+    '<button type="button" class="btn magenta" onclick="emptyVehicleEntryForm()">\u270e Entry / Edit</button>');
   return '<div class="vb-wrap vb4 vb15">' +
     '<div class="vb-hero"><span class="vb-pill">'+home3dIcon('truck',18)+'VEHICLE</span>' +
     '<div class="vb-title">Vehicle<br><span>Bottles</span></div>' +
@@ -18827,17 +18844,17 @@ function vehicleBottlesHtml(){
       '<span class="tb-main"><span class="tb-title">Total Bottles in Vehicle</span>' +
       '<span class="tb-sub">Vehicle Bottles</span></span>' +
       '<span class="tb-num'+(totalBottles<0?' neg':'')+(String(totalBottles).length>=5?' xl':String(totalBottles).length===4?' lg':'')+'"><span class="n">'+totalBottles+'</span><small>TOTAL BOTTLES</small></span></div>' +
-      '<div class="tb2-grid five">'+tbBox('gal5',st.remainingFull,'Full','In Vehicle')+
-        tbBox('jug',st.emptyInVehicle,'Empty','In Vehicle','gold')+
+      '<div class="tb2-grid five">'+tbBox('gal5',st.remainingFull,'Full','In Vehicle','',"ciOpen('vehicle:loading')")+
+        tbBox('jug',st.emptyInVehicle,'Empty','In Vehicle','gold',"ciOpen('vehicle:empty')")+
         dmgBox(st.damaged)+
-        tbBox('bottle',st.emptyReturnedTotal,'Empty Returned')+
-        tbBox('cash',st.sold,lblSold)+'</div>' +
+        tbBox('bottle',st.emptyReturnedTotal,'Empty Returned','','',"showDeliveredOrders()")+
+        tbBox('cash',st.sold,lblSold,'','',"showDeliveredOrders()")+'</div>' +
       '</div>' +
-    '<div class="vb-eq">'+cell('gal5',st.prevFull,lblFull)+'<span class="op">+</span>'+
+    '<div class="vb-eq ci-tap" role="button" tabindex="0" aria-label="Loading history inside" onclick="ciOpen(\'vehicle:loading\')">'+cell('gal5',st.prevFull,lblFull)+'<span class="op">+</span>'+
       cell('truck',newLoad,lblLoad)+'<span class="op">=</span>'+
       cell('',st.totalFull,'Total Full','total','gold','totalcell')+'</div>' +
-    '<div class="vb-grid2">'+card('bottle',st.sold,lblSold,'sold')+
-      '<div class="vb-card now"><span class="ic">'+home3dIcon('gal5',58)+'</span>'+circ(st.remainingFull)+
+    '<div class="vb-grid2">'+card('bottle',st.sold,lblSold,'sold',"showDeliveredOrders()")+
+      '<div class="vb-card now ci-tap" role="button" tabindex="0" aria-label="Full Left Now loading history" onclick="ciOpen(\'vehicle:loading\')"><span class="ic">'+home3dIcon('gal5',58)+'</span>'+circ(st.remainingFull)+
       '<span class="vb-lbl">Full Left Now</span></div></div>' +
     '<div class="vb-grid3">' +
       '<button type="button" class="vb-card tap" onclick="emptyVehicleEntryForm()" ' +
@@ -18845,13 +18862,13 @@ function vehicleBottlesHtml(){
       '<span class="ic">'+home3dIcon('jug',58)+'</span>'+circ(st.emptyInVehicle)+
       '<span class="vb-lbl">Empty in Vehicle</span>' +
       '<span class="vb-empty-edit">✎ Entry / Edit</span></button>' +
-      card('bottle',st.emptyReturnedTotal,'Empty Returned')+tapCard('jug',flow.notReturnedTotal,'Empty Not Returned','notReturned')+'</div>' +
+      card('bottle',st.emptyReturnedTotal,'Empty Returned','',"showDeliveredOrders()")+tapCard('jug',flow.notReturnedTotal,'Empty Not Returned','notReturned')+'</div>' +
     '<button type="button" class="vb-extra" onclick="showVehicleEmptyList(\'extra\')" '+
       'aria-label="Extra Empty Returned '+flow.extraTotal+'. Tap to see list">'+
       '<span class="vb-extra-title">Extra Empty Returned</span>'+circ(flow.extraTotal)+
       '</button>' +
-    emptyVehicleHistoryHtml() +
-    vehicleLoadingHistoryHtml(r.from,r.to) +
+    ciBtn('vehicle:empty','Empty Entry History') +
+    ciBtn('vehicle:loading','Loading History') +
     pdfButtons("vehicleBottlesPdf(",'Vehicle Bottles PDF') +
     '</div>';
 }
@@ -19518,7 +19535,7 @@ function cashStatementLedgerHtml(st,compact,r){
   /* 31dec-cashcard2: Design 2 cream split, sheet wali cs2 style.
      Hisaab/order/subs bilkul purane non-compact ledger wale. */
   function row(sign,title,sub,amount,cls,ic){
-    return '<div class="cs2-row cc2-row"><span class="ic '+cls+'" aria-hidden="true">'+icon(ic)+'</span>' +
+    return '<div class="cs2-row cc2-row ci-tap" role="button" tabindex="0" aria-label="'+esc(title)+' cash entries inside" onclick="openCashInside()"><span class="ic '+cls+'" aria-hidden="true">'+icon(ic)+'</span>' +
       '<span class="t">'+sign+' '+esc(title)+(sub?'<span class="s">'+esc(sub)+'</span>':'')+'</span>' +
       '<span class="a '+cls+'">'+sign+' '+amount+'</span></div>';
   }
@@ -25054,15 +25071,21 @@ function custAreaCardsHtml(){
     else if(a==='sharjah') sharjah++;
   });
   function card(cls,label,name,n){
-    return '<div class="cl2-area '+cls+'"><span class="cl2-area-ic">'+icon('pin')+'</span>' +
-      '<div class="cl2-area-mid"><small>'+label+'</small><b>'+name+'</b></div>' +
-      '<div class="cl2-area-num"><b>'+n+'</b><span>customers</span></div></div>';
+    return '<button type="button" class="cl2-area '+cls+'" data-a="'+esc(name)+'" ' +
+      'onclick="openCustAreaInside(this.dataset.a)" aria-label="'+esc(name)+', '+n+' customers. Tap to see customers inside">' +
+      '<span class="cl2-area-ic">'+icon('pin')+'</span>' +
+      '<span class="cl2-area-mid"><small>'+label+'</small><b>'+name+'</b></span>' +
+      '<span class="cl2-area-num"><b>'+n+'</b><span>customers</span></span></button>';
   }
   return '<div class="cl2-areas">' +
     card('sajja','AREA','Sajja',sajja) +
     card('sharjah','AREA','Sharjah',sharjah) +
     card('all','ALL AREAS','All Areas',all) +
   '</div>';
+}
+function openCustAreaInside(name){
+  custListFilter.area=(name==='All Areas'?'':name);
+  render(); customersListHtml(); ciOpen('custarea:'+name);
 }
 function custWaveTopHtml(activeCount,totalCount,outAmt,dueCount,bottlesTotal,dispTotal){
   /* 31dec-ourcustlist: Our Customers hero = Customers List Design 2 card jaisa,
@@ -25704,7 +25727,7 @@ function bottleCheckHtml(){
     '<div class="bd2-title">Bottle Check</div><span class="bd2-line"></span>' +
     '<div class="bd2-sub">Current bottles vs correct bottles<br>Correct = Issue - Return only \u00b7 Minimum 0</div></div>' +
     '<div class="bd2-right">' +
-      '<div class="bd2-row main"><span class="bd2-ic">'+icon('check')+'</span>' +
+      '<div class="bd2-row main ci-tap" role="button" tabindex="0" aria-label="Bottles with customers list" onclick="ciOpen(\'bottles:with\')"><span class="bd2-ic">'+icon('check')+'</span>' +
       '<span class="bd2-mid"><b>'+checked+'</b><span class="bd2-lab">Checked</span></span></div>' +
       '<div class="bd2-row mis"><span class="bd2-ic">'+icon('bottle')+'</span>' +
       '<span class="bd2-mid"><b>'+all.length+'</b><span class="bd2-lab">Mismatch</span></span></div>' +
@@ -25886,9 +25909,9 @@ function damagedHtml(){
     '<div class="bd2-right">' +
       '<div class="bd2-row mis"><span class="bd2-ic">'+icon('warn')+'</span>' +
       '<span class="bd2-mid"><b>'+tot.qty+'</b><span class="bd2-lab">Damaged</span></span></div>' +
-      '<div class="bd2-row dep"><span class="bd2-ic">'+icon('wallet')+'</span>' +
+      '<div class="bd2-row dep ci-tap" role="button" tabindex="0" aria-label="Deposit held customers" onclick="ciOpen(\'bottles:deposit\')"><span class="bd2-ic">'+icon('wallet')+'</span>' +
       '<span class="bd2-mid"><b class="'+(num(tot.loss).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}).length>9?'lg':'')+'">'+num(tot.loss).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'</b><span class="bd2-lab">Loss AED</span></span></div>' +
-      '<div class="bd2-row today"><span class="bd2-ic">'+icon('receipt')+'</span>' +
+      '<div class="bd2-row today ci-tap" role="button" tabindex="0" aria-label="Issue return history" onclick="ciOpen(\'bottles:history\')"><span class="bd2-ic">'+icon('receipt')+'</span>' +
       '<span class="bd2-mid"><b>'+tot.records+'</b><span class="bd2-lab">Records</span></span></div>' +
     '</div></div></div>' +
     chips +
@@ -26041,7 +26064,7 @@ function customersHtml(){
     pdfButtons("customersPdf(",'Customers PDF') +
     (S.settings.areas.length?'<div class="chips"><button class="chip'+(!custFilter.area?' active':'')+'" onclick="custFilter.area=\'\';render()">All Areas</button>'+
       S.settings.areas.map(function(a){return '<button class="chip'+(custFilter.area===a?' active':'')+'" onclick="custFilter.area=this.dataset.a;render()" data-a="'+esc(a)+'">'+esc(a)+'</button>';}).join('')+'</div>':'') ) +
-    (list.length? groupsHtml :
+    (list.length? '<button type="button" class="btn magenta ci-openbtn" onclick="openCustAreaInside(\'All Areas\')">Customers \u203a</button>' :
       (dayBase.length
         ? '<div class="empty"><div class="big">No old customer matches</div>' +
           (custFilter.q?'<button class="btn magenta" style="margin-top:14px" onclick="quickCustomerFromQuery(custFilter.q)">+ Add \u201c'+esc(custFilter.q)+'\u201d as New Customer</button>':'') +
@@ -26216,13 +26239,25 @@ function customersListHtml(){
   var groupsHtml=order.map(function(a){
     var on=custListFilter.area===a;
     return '<button type="button" class="cl3-grouphead'+(on?' on':'')+'" ' +
-      (a==='No area'?'onclick="custListSimpleFilter(\'all\',\'\')"'
-        :'data-a="'+esc(a)+'" onclick="custListSimpleFilter(\'area\',this.dataset.a)"') +
+      (a==='No area'?'onclick="openCustAreaInside(\'All Areas\')"'
+        :'data-a="'+esc(a)+'" onclick="openCustAreaInside(this.dataset.a)"') +
       ' aria-label="'+esc(a)+', '+groups[a].length+' customers'+(a==='No area'?'':' — tap to show only this area')+'">' +
       '<span class="g">'+esc(a)+'</span><span class="n">'+groups[a].length+'</span>' +
       '<span class="line"></span></button>' +
       '<div class="cl3-rows">'+groups[a].map(rowHtml).join('')+'</div>';
   }).join('');
+  order.forEach(function(a){
+    ciSet('custarea:'+a,a+' Customers',ownPeriodRange(custListFilter).label,
+      String(groups[a].length),'customers',
+      '<div class="cl3-rows">'+groups[a].map(rowHtml).join('')+'</div>');
+  });
+  ciSet('custarea:All Areas','All Customers',ownPeriodRange(custListFilter).label,
+    String(rows.length),'customers',
+    rows.length?groupsHtml:'<div class="empty"><div class="big">No customers</div></div>');
+  if(custListFilter.area&&!groups[custListFilter.area])
+    ciSet('custarea:'+custListFilter.area,custListFilter.area+' Customers',
+      ownPeriodRange(custListFilter).label,'0','customers',
+      '<div class="empty"><div class="big">No customers in this area</div></div>');
   return '<div class="cl3 cl3-wave">' +
     custListHeaderHtml(activeCount,base.length,money(totCredit),dueCount,totBottles,totDisp) +
     ownPeriodBar(custListFilter,'setCustListPeriod','Customers date') +
@@ -26237,7 +26272,7 @@ function customersListHtml(){
         return '<button type="button" class="cl3-sortchip'+(custListFilter.sort===x[0]?' active':'')+
           '" aria-label="Sort by '+x[1]+'" onclick="custListFilter.sort=\''+x[0]+'\';render()">'+x[1]+'</button>';
       }).join('') + '</div>' +
-    (rows.length? groupsHtml :
+    (rows.length? '<button type="button" class="btn magenta ci-openbtn" onclick="openCustAreaInside(custListFilter.area||\'All Areas\')">Customers \u203a</button>' :
       (base.length
         ? '<div class="empty"><div class="big">No old customer matches</div>' +
           (custListFilter.q?'<button class="btn magenta" style="margin-top:14px" onclick="quickCustomerFromQuery(custListFilter.q)">+ Add \u201c'+esc(custListFilter.q)+'\u201d as New Customer</button>':'') +
@@ -26782,9 +26817,9 @@ function customerHistoryHtml(){
     '<div class="bd2-right">' +
     '<div class="bd2-row '+(adv>0.005?'today':'mis')+'"><span class="bd2-ic">'+icon('credit')+'</span>' +
     '<span class="bd2-mid"><b class="'+(creditStr.length>13?'xxl':creditStr.length>11?'xl':creditStr.length>9?'lg':'')+'">'+creditStr+'</b><span class="bd2-lab">'+(adv>0.005?'Advance':'Credit')+'</span></span></div>' +
-    '<div class="bd2-row dep"><span class="bd2-ic">'+icon('coupon')+'</span>' +
+    '<div class="bd2-row dep ci-tap" role="button" tabindex="0" aria-label="Deposit held customers" onclick="ciOpen(\'dispensers:deposit\')"><span class="bd2-ic">'+icon('coupon')+'</span>' +
     '<span class="bd2-mid"><b>'+num(c.couponsRemaining)+'</b><span class="bd2-lab">Coupon</span></span></div>' +
-    '<div class="bd2-row main"><span class="bd2-ic">'+icon('bottle')+'</span>' +
+    '<div class="bd2-row main ci-tap" role="button" tabindex="0" aria-label="Dispensers with customers list" onclick="ciOpen(\'dispensers:with\')"><span class="bd2-ic">'+icon('bottle')+'</span>' +
     '<span class="bd2-mid"><b>'+num(c.bottlesHeld)+'</b><span class="bd2-lab">Bottles</span></span></div>' +
     '<div class="bd2-row purp"><span class="bd2-ic">'+icon('dispenser')+'</span>' +
     '<span class="bd2-mid"><b>'+st.dispensersOut.length+'</b><span class="bd2-lab">Dispenser</span></span></div>' +
@@ -28176,6 +28211,47 @@ function couponsHtml(){
     if(a.date!==b.date) return a.date<b.date?1:-1;
     return String(b.createdAt||'')<String(a.createdAt||'')?-1:1;
   }).slice(0,5);
+  var ciBooksHtml=(cpn.rows.length?cpn.rows.map(function(x){
+      var c=x.customer;
+      var pct=(x.used+Math.max(0,x.remaining))?Math.min(100,Math.round(x.used/(x.used+Math.max(0,x.remaining))*100)):0;
+      var cls=x.remaining<=0?'zero':x.remaining<=5?'low':'';
+      var status=x.remaining<=0?'✕ FINISHED':x.remaining<=5?'⚠ FINISHING SOON':'✓ ACTIVE';
+      return '<div class="cpn2-book '+cls+'"><div class="cpn2-book-top">' +
+        '<div class="cpn2-book-main">' +
+        '<button type="button" class="cpn2-nm" onclick="customerDetail(\''+c.id+'\')" aria-label="Open customer '+esc(c.name)+'">'+esc(c.name)+'</button>' +
+        '<span class="cpn2-sb">'+(c.area?esc(c.area)+' &middot; ':'')+'Issued '+fmtCount(x.issued)+
+        ' &middot; Used '+fmtCount(x.used)+' &middot; Rate '+rateMoney(c.rate)+
+        (x.free?' &middot; '+fmtCount(x.free)+' free':'')+
+        (!cpn.isAll&&x.remaining!==x.remainingNow?' &middot; Now '+fmtCount(x.remainingNow):'')+'</span>' +
+        '</div><div class="cpn2-left '+cls+'"><b>'+fmtCount(x.remaining)+'</b><small>LEFT</small></div></div>' +
+        '<span class="cpn2-bar"><i style="width:'+pct+'%"></i></span>' +
+        '<div class="cpn2-book-foot"><span class="cpn2-status '+cls+'">'+status+'</span>' +
+        '<button type="button" class="cpn2-act issue" onclick="couponForm(\''+c.id+'\')">Issue</button>' +
+        '<button type="button" class="cpn2-act edit" onclick="showCustomerCouponEntries(\''+c.id+'\')" aria-label="Edit coupon entries for '+esc(c.name)+'">✎ Edit</button>' +
+        '<button type="button" class="cpn2-act del" onclick="showCustomerCouponEntries(\''+c.id+'\')" aria-label="Delete coupon entry for '+esc(c.name)+'">Delete</button>' +
+        '</div></div>';
+    }).join('')
+    :'<div class="empty"><div class="big">No coupon activity in this period</div>'+esc(r.label)+'</div>');
+  var ciIssuedHtml='<div class="cpn2-recent">' +
+    (list.length?list.map(function(x){
+      var c=custById(x.customerId);
+      var qty=num(x.paidQty)+num(x.freeQty);
+      return '<div class="cpn2-act-row"><div class="main">' +
+        '<div class="nm">'+esc(c?c.name:'Customer')+' &middot; +'+fmtCount(qty)+' coupons</div>' +
+        '<div class="sb">'+fmtDate(x.date)+' &middot; '+esc(x.payMode||'Cash')+' &middot; '+money(x.total)+
+        (x.serialFrom?' &middot; Serial '+esc(x.serialFrom)+'–'+esc(x.serialTo):'')+'</div>' +
+        '<div class="cpn2-act-acts">' +
+        '<button class="btn magenta" onclick="couponPdf(\''+x.id+'\',\'download\')">Receipt PDF</button>' +
+        (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,couponText(x))+'">WhatsApp</a>':'') +
+        '<button class="btn danger cp-del" onclick="deleteCouponEntry(\''+x.id+'\')">Delete</button>' +
+        '</div></div>' +
+        '<div class="qty">+'+fmtCount(qty)+'<small>'+money(x.total)+'</small></div></div>';
+    }).join('')
+    :'<div class="empty"><div class="big">No coupons issued in this period</div>'+esc(r.label)+'</div>') + '</div>';
+  ciSet('coupons:remaining','Customer Books',r.label,fmtCount(remaining),'remaining',ciBooksHtml,
+    '<button type="button" class="btn magenta" onclick="couponForm()">+ Issue Coupons</button>');
+  ciSet('coupons:issued','Coupons Issued',r.label,fmtCount(issued),'issued',ciIssuedHtml,
+    '<button type="button" class="btn magenta" onclick="couponForm()">+ Issue Coupons</button>');
   var presets=[['today','Today'],['week','Weekly'],['month','Monthly'],['year','Yearly'],['range','From–To'],['all','All Time']];
   /* 31dec-coupon2: Design 2 cream split, numbers/handlers wahi */
   return '<div class="cp2-hero" aria-label="Coupons: remaining '+fmtCount(remaining)+
@@ -28189,13 +28265,13 @@ function couponsHtml(){
       esc(money(soldCredit).replace(/\.00$/,'').replace('AED ',''))+' &middot; Avg <b>'+money(soldAvg)+'</b></span></div>' +
     (!cpn.isAll?'<div class="cp2-open">Opening '+fmtCount(cpn.opening)+' + Issued '+fmtCount(issued)+' \u2212 Used '+fmtCount(totalUsed)+' = Remaining '+fmtCount(remaining)+'</div>':'') +
     '</div><div class="cp2-right">' +
-      '<div class="cp2-row rem"><span class="cp2-ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26 6.6.57-5 4.36 1.5 6.45L12 16.9l-6.01 2.74L7.5 13.19l-5-4.36 6.6-.57z"/></svg></span>' +
+      '<div class="cp2-row rem ci-tap" role="button" tabindex="0" aria-label="Remaining coupons, customer books" onclick="ciOpen(\'coupons:remaining\')"><span class="cp2-ic"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.26 6.6.57-5 4.36 1.5 6.45L12 16.9l-6.01 2.74L7.5 13.19l-5-4.36 6.6-.57z"/></svg></span>' +
       '<span class="cp2-mid"><b'+(fmtCount(remaining).length>9?' class="xxl"':fmtCount(remaining).length>6?' class="xl"':fmtCount(remaining).length>4?' class="lg"':'')+'>'+fmtCount(remaining)+'</b><span class="cp2-lab">Remaining</span></span>' +
       '<span class="cp2-note">'+usedPct+'% used'+(finishing?' &middot; '+finishing+' finishing':'')+'</span></div>' +
-      '<div class="cp2-row iss"><span class="cp2-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg></span>' +
+      '<div class="cp2-row iss ci-tap" role="button" tabindex="0" aria-label="Issued coupons entries" onclick="ciOpen(\'coupons:issued\')"><span class="cp2-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a3 3 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a3 3 0 0 0 0-6z"/><path d="M13 5v2M13 11v2M13 17v2"/></svg></span>' +
       '<span class="cp2-mid"><b'+(fmtCount(issued).length>9?' class="xxl"':fmtCount(issued).length>6?' class="xl"':fmtCount(issued).length>4?' class="lg"':'')+'>'+fmtCount(issued)+'</b><span class="cp2-lab">Issued</span></span>' +
       '<span class="cp2-note">'+fmtCount(totalPaid)+' paid'+(totalFree?' + '+fmtCount(totalFree)+' free':'')+'<br>'+esc(r.short)+'</span></div>' +
-      '<div class="cp2-row used"><span class="cp2-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></span>' +
+      '<div class="cp2-row used ci-tap" role="button" tabindex="0" aria-label="Used coupons entries" onclick="showCouponsUsedToday()"><span class="cp2-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5.5 5.5L20 6.5"/></svg></span>' +
       '<span class="cp2-mid"><b'+(fmtCount(totalUsed).length>9?' class="xxl"':fmtCount(totalUsed).length>6?' class="xl"':fmtCount(totalUsed).length>4?' class="lg"':'')+'>'+fmtCount(totalUsed)+'</b><span class="cp2-lab">Used</span></span>' +
       '<span class="cp2-note">'+esc(money(cpn.usedValue).replace(/\.00$/,''))+'<br>'+(cpn.isAll?'Valid now':'Period end')+'</span></div>' +
     '</div></div></div>' +
@@ -28219,49 +28295,7 @@ function couponsHtml(){
     '<button type="button" class="btn used-btn" onclick="showCouponsUsedToday()" aria-label="Coupons used, '+
       used.today.count+' used today">Coupons Used &middot; '+used.today.count+' today</button>' +
     '</div>' +
-    '<div class="cpn2-head"><span class="t">Customer Books</span>' +
-    '<span class="n">'+Math.min(couponBookShow,cpn.rows.length)+' of '+cpn.rows.length+' shown</span></div>' +
-    (cpn.rows.length?cpn.rows.slice(0,couponBookShow).map(function(x){
-      var c=x.customer;
-      var pct=(x.used+Math.max(0,x.remaining))?Math.min(100,Math.round(x.used/(x.used+Math.max(0,x.remaining))*100)):0;
-      var cls=x.remaining<=0?'zero':x.remaining<=5?'low':'';
-      var status=x.remaining<=0?'✕ FINISHED':x.remaining<=5?'⚠ FINISHING SOON':'✓ ACTIVE';
-      return '<div class="cpn2-book '+cls+'"><div class="cpn2-book-top">' +
-        '<div class="cpn2-book-main">' +
-        '<button type="button" class="cpn2-nm" onclick="customerDetail(\''+c.id+'\')" aria-label="Open customer '+esc(c.name)+'">'+esc(c.name)+'</button>' +
-        '<span class="cpn2-sb">'+(c.area?esc(c.area)+' &middot; ':'')+'Issued '+fmtCount(x.issued)+
-        ' &middot; Used '+fmtCount(x.used)+' &middot; Rate '+rateMoney(c.rate)+
-        (x.free?' &middot; '+fmtCount(x.free)+' free':'')+
-        (!cpn.isAll&&x.remaining!==x.remainingNow?' &middot; Now '+fmtCount(x.remainingNow):'')+'</span>' +
-        '</div><div class="cpn2-left '+cls+'"><b>'+fmtCount(x.remaining)+'</b><small>LEFT</small></div></div>' +
-        '<span class="cpn2-bar"><i style="width:'+pct+'%"></i></span>' +
-        '<div class="cpn2-book-foot"><span class="cpn2-status '+cls+'">'+status+'</span>' +
-        '<button type="button" class="cpn2-act issue" onclick="couponForm(\''+c.id+'\')">Issue</button>' +
-        '<button type="button" class="cpn2-act edit" onclick="showCustomerCouponEntries(\''+c.id+'\')" aria-label="Edit coupon entries for '+esc(c.name)+'">✎ Edit</button>' +
-        '<button type="button" class="cpn2-act del" onclick="showCustomerCouponEntries(\''+c.id+'\')" aria-label="Delete coupon entry for '+esc(c.name)+'">Delete</button>' +
-        '</div></div>';
-    }).join('')
-    :'<div class="empty"><div class="big">No coupon activity in this period</div>'+esc(r.label)+' — choose another date or tap Issue Coupons.</div>') +
-    (cpn.rows.length>couponBookShow?'<button type="button" class="btn ghost block" onclick="couponShowMore()">Show More Customers ('+(cpn.rows.length-couponBookShow)+' more)</button>':'') +
-    '<div class="cpn2-head"><span class="t">Recent Activity</span>' +
-    '<span class="n">Latest first</span></div>' +
-    '<div class="cpn2-recent">' +
-    (recent.length?recent.map(function(x){
-      var c=custById(x.customerId);
-      var qty=num(x.paidQty)+num(x.freeQty);
-      return '<div class="cpn2-act-row"><div class="main">' +
-        '<div class="nm">'+esc(c?c.name:'Customer')+' &middot; +'+fmtCount(qty)+' coupons</div>' +
-        '<div class="sb">'+fmtDate(x.date)+' &middot; '+esc(x.payMode||'Cash')+' &middot; '+money(x.total)+
-        (x.serialFrom?' &middot; Serial '+esc(x.serialFrom)+'–'+esc(x.serialTo):'')+'</div>' +
-        '<div class="cpn2-act-acts">' +
-        '<button class="btn magenta" onclick="couponPdf(\''+x.id+'\',\'download\')">Receipt PDF</button>' +
-        (c&&c.phone?'<a class="btn wa" target="_blank" rel="noopener" href="'+waLink(c.phone,couponText(x))+'">WhatsApp</a>':'') +
-        '<button class="btn danger cp-del" onclick="deleteCouponEntry(\''+x.id+'\')">Delete</button>' +
-        '</div></div>' +
-        '<div class="qty">+'+fmtCount(qty)+'<small>'+money(x.total)+'</small></div></div>';
-    }).join('')
-    :'<div class="empty" style="margin:6px 0"><div class="big">No coupons issued in this period</div>'+esc(r.label)+'</div>') +
-    '</div>' +
+    ciBtn('coupons:remaining','Customer Books') +
     moreCardHtml('coupons','Coupons','Export \u00b7 Share \u00b7 History \u00b7 PDF','coupon','<div class="cpn2-bottom">' +
     '<button type="button" class="btn exp" onclick="couponsListPdf(\'download\')">Export Report</button>' +
     '<button type="button" class="btn shr" onclick="couponsListPdf(\'share\')">Share</button>' +
@@ -28877,19 +28911,32 @@ function collectionsHtml(){
     var ka=(a.date||'')+String(a.createdAt||''), kb=(b.date||'')+String(b.createdAt||'');
     return ka<kb?1:ka>kb?-1:0;
   });
+  var allList=S.collections.slice().sort(function(a,b){
+    var ka=(a.date||'')+String(a.createdAt||''), kb=(b.date||'')+String(b.createdAt||'');
+    return ka<kb?1:ka>kb?-1:0; });
+  ciSet('collections:period','Money Taken Entries',r.label,
+    money(sumBy(list,function(c){return c.amount;})),list.length+' entries',
+    list.length?list.map(moneyTakenEntryHtml).join('')
+      :'<div class="empty"><div class="big">No money taken in this period</div></div>',
+    '<button type="button" class="btn magenta" onclick="takeMoneyCreditList()">+ Collect Money</button>');
+  ciSet('collections:all','Money Taken (All Time)','All Time',
+    money(sumBy(allList,function(c){return c.amount;})),allList.length+' entries',
+    allList.length?allList.map(moneyTakenEntryHtml).join('')
+      :'<div class="empty"><div class="big">No money taken yet</div></div>');
+  function ciStat(label,value,cls,key){
+    return '<div class="stat"><button onclick="ciOpen(\''+key+'\')" aria-label="'+label+' entries inside"><span class="label">'+label+'</span><span class="value '+cls+'" style="display:block">'+value+'</span></button></div>';
+  }
   return '<div class="row-between"><h1 class="view-title" style="margin:0">Money Taken</h1>' +
     '<button class="btn magenta" onclick="takeMoneyCreditList()">+ Collect Money</button></div>' +
     dateFilterBar() +
     '<div class="grid2" style="margin-bottom:9px">' +
-      statCard('Collected \u00b7 '+esc(r.short),money(sumBy(list,function(c){return c.amount;})),'green','collections') +
-      statCard('Money Entries \u00b7 '+esc(r.short),String(list.length),'blue','collections') +
-      statCard('Collected (All Time)',money(sumBy(S.collections,function(c){return c.amount;})),'green','collections') +
+      ciStat('Collected \u00b7 '+esc(r.short),money(sumBy(list,function(c){return c.amount;})),'green','collections:period') +
+      ciStat('Money Entries \u00b7 '+esc(r.short),String(list.length),'blue','collections:period') +
+      ciStat('Collected (All Time)',money(sumBy(S.collections,function(c){return c.amount;})),'green','collections:all') +
       statCard('To Collect',money(totalCredit()),'red','credit') +
       statCard('Advance Held',money(totalAdvance()),'green','advance') +
     '</div>' + pdfButtons("collectionsListPdf(",'Money Taken PDF \u00b7 '+esc(r.short)) +
-    '<div class="section-title">Money Taken Entries \u00b7 '+esc(r.label)+'</div>' +
-    (list.length?list.map(moneyTakenEntryHtml).join('')
-      :'<div class="empty"><div class="big">No money taken in this period</div>'+esc(r.label)+'<br><button class="btn magenta" onclick="takeMoneyCreditList()">+ Collect Money</button></div>');
+    ciBtn('collections:period','Money Taken Entries');
 }
 function collectionFormFull(customerId){
   /* Bare Full Form (no customer) = Collect tap: direct Credit List.
@@ -29232,7 +29279,9 @@ function creditHtml(){
   function cr2Row(cls,ic,label,sub,amount){
     var amt=String(money(amount)).replace(/^AED\s*/,'');
     var sz=amt.length>10?' xxl':amt.length>8?' xl':amt.length>6?' lg':'';
-    return '<div class="cr2-row '+cls+'"><span class="cr2-ic">'+icon(ic)+'</span>' +
+    return '<div class="cr2-row '+cls+' ci-tap" role="button" tabindex="0" ' +
+      'aria-label="'+label+' '+money(amount)+'. Tap to see customers inside" ' +
+      'onclick="ciOpen(\'credit:'+cls+'\')"><span class="cr2-ic">'+icon(ic)+'</span>' +
       '<div class="cr2-mid"><b class="'+sz.trim()+'">'+esc(amt)+'</b>' +
       '<span class="cr2-lab">'+label+'</span><span class="cr2-note">'+sub+'</span></div>' +
       '<span class="cr2-chev" aria-hidden="true">\u203a</span></div>';
@@ -29287,6 +29336,23 @@ function creditHtml(){
           '<div class="row-between grand"><span>Total Balance Now</span><span>'+money(st.totalNow)+'</span></div></div>'
         : '');
   }
+  function ciCreditList(rows,field){
+    var f=rows.filter(function(x){ return x[field]>0.005; });
+    return f.length?f.map(function(x){ return custRow(x.c,''); }).join('')
+      :'<div class="empty"><div class="big">No pending in this part</div></div>';
+  }
+  ciSet('credit:last','Last Month Pending',sp.lastLabel,money(sp.lastTotal),'pending',
+    ciCreditList(sp.rows,'lastPending'));
+  ciSet('credit:this','This Month Pending',sp.thisLabel,money(sp.thisTotal),'pending',
+    ciCreditList(sp.rows,'thisPending'));
+  ciSet('credit:total','Total Pending',sel.label,money(sp.total),sp.rows.length+' due',
+    sp.rows.length?sp.rows.map(function(x){ return custRow(x.c,''); }).join('')
+      :'<div class="empty"><div class="big">No credit balance</div></div>');
+  if(!isAll) ciSet('credit:period',st.label+' Credit',sel.label,money(st.remaining),'still remaining',
+    st.rowsRemaining.length?st.rowsRemaining.map(function(x){
+      return custRow(x.c,esc(st.label)+' credit '+money(x.given)+' \u00b7 Paid '+money(x.paid)+
+        ' \u00b7 still remaining '+money(x.remaining)); }).join('')
+      :'<div class="empty"><div class="big">No credit remaining in '+esc(st.label)+'</div></div>');
   /* 31dec-credit2: Credit List Design 2 cream split. Numbers/info wahi. */
   return '<div class="cr2-hero"><div class="cr2-grid">' +
     '<div class="cr2-left"><div class="cr2-top"><img class="cr2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" />' +
@@ -29338,24 +29404,7 @@ function creditHtml(){
           '" onchange="creditPeriod.to=this.value;creditPeriod.mode=\'range\';render()" /></label></div>' +
           '<div class="df-showing" style="margin-top:7px">Showing <b>'+esc(sel.label)+'</b></div></div>'
       : '') +
-    '<div class="section-title credit-list-title">'+esc(isAll
-      ? 'Who Has Credit'+(creditAreaFilter?' \u00b7 '+creditAreaFilter:'')+' \u00b7 Last Month / This Month ('+sp.rows.length+')'
-      : st.label+' \u2014 Who Still Has To Pay'+(creditAreaFilter?' \u00b7 '+creditAreaFilter:'')+' ('+st.rowsRemaining.length+')')+'</div>' +
-    (isAll
-      ? (sp.rows.length?sp.rows.slice(0,listShowN('credit')).map(function(x){ return custRow(x.c,''); }).join('')+showMoreBtn('credit',sp.rows.length)
-        : '<div class="empty"><div class="big">No credit balance'+(creditAreaFilter?' in '+esc(creditAreaFilter):'')+'</div>' +
-          (creditAreaFilter?'<button class="btn ghost" onclick="clearCreditAreaFilter()">All Areas</button>':'') +
-          '<button class="btn magenta" onclick="saleForm()">Sell Bottles</button><button class="btn ghost" onclick="go(\'customers\')">All Customers</button></div>')
-      : (st.rowsRemaining.length?st.rowsRemaining.slice(0,listShowN('credit')).map(function(x){
-          return custRow(x.c,
-            esc(st.label)+' credit '+money(x.given)+' \u00b7 Paid '+money(x.paid)+
-            ' \u00b7 still remaining '+money(x.remaining));
-        }).join('')+showMoreBtn('credit',st.rowsRemaining.length)
-        : '<div class="empty"><div class="big">'+(st.given>0.005
-            ? esc(st.label)+' credit fully paid \u2713'
-            : 'No credit given in '+esc(st.label))+'</div>'+
-          (st.given>0.005?money(st.given)+' given \u00b7 '+money(st.paid)+' paid':'Select another date above')+
-          '</div>')) +
+    ciBtn(isAll?'credit:total':'credit:period','Who Has Credit') +
     summary +
     '<div class="actions" style="margin-bottom:9px"><button class="btn magenta" onclick="creditMonthPdf(\'download\')">Credit List PDF \u00b7 Last / This Month</button>' +
     '<button class="btn blue" onclick="creditMonthPdf(\'share\')">Share PDF</button></div>' +
@@ -29439,25 +29488,7 @@ function advanceHtml(){
     });
   });
   taken=Math.round(taken*100)/100; used=Math.round(used*100)/100;
-  return '<div class="advw"><div class="advw-date-top">' +
-    ownPeriodBar(advancePeriod,'setAdvancePeriod','Advance date') + '</div>' +
-    '<div class="ae2-hero"><div class="ae2-grid">' +
-    '<div class="ae2-left"><span class="ae2-kick">TOTAL ADVANCE HELD (NOW)</span>' +
-    '<h1 class="ae2-title">Advance List</h1><span class="ae2-line"></span>' +
-    '<div class="ae2-sub">'+allList.length+' customer'+(allList.length===1?'':'s')+
-    ' with advance'+
-    (r.isAll?'':'<br>'+esc(r.short)+' \u00b7 Taken '+money(taken)+' \u00b7 Used '+money(used)+
-      ' \u00b7 '+list.length+' customer'+(list.length===1?'':'s')+' in period')+
-    '</div></div>' +
-    '<div class="ae2-right"><span class="ae2-rkick">TOTAL ADVANCE HELD (NOW)</span>' +
-    '<div class="ae2-amt">'+money(total)+'</div>' +
-    '<span class="ae2-pill">'+allList.length+' customer'+(allList.length===1?'':'s')+' with advance</span>' +
-    '<button type="button" class="ae2-btn take" onclick="advanceMoneyPicker()">+ Take Advance Money</button>' +
-    '<button type="button" class="ae2-btn credit" onclick="go(\'credit\')">Credit List</button>' +
-    '<button type="button" class="ae2-btn pdfb" onclick="advancePdf(\'download\')">'+icon('pdf')+'Advance List PDF \u00b7 '+esc(r.short)+'</button>' +
-    '</div></div></div>' +
-    '<div class="section-title">Customers With Advance</div>' +
-    (list.length?list.map(function(c){
+  var ciAdvList=(list.length?list.map(function(c){
       var wa=custWhatsApp(c);
       return bill7Card({cls:'advance',icon:'wallet',title:esc(c.name),
         meta:esc(c.code||'')+(c.code?' \u00b7 ':'')+esc(c.area||'No area')+
@@ -29471,9 +29502,27 @@ function advanceHtml(){
           '<button class="btn danger cp-del" onclick="deleteAdvance(\''+c.id+'\')" aria-label="Delete advance of '+esc(c.name)+'">'+icon('trash')+'Delete Advance</button>' +
           '<button class="btn hist" onclick="showCustomerAdvanceEntries(\''+c.id+'\')">History \u203a</button>'});
     }).join('')
-    : '<div class="empty"><div class="big">'+(r.isAll||!allList.length?'No customer advance':'No advance activity in '+esc(r.short))+'</div>' +
-      (r.isAll||!allList.length?'':'Advance held now is '+money(total)+'.')+'<br>' +
-      '<button class="btn collect" style="margin-top:12px" onclick="advanceMoneyPicker()">+ Take Advance Money</button></div>') + '</div>';
+    : '<div class="empty"><div class="big">No customer advance</div></div>');
+  ciSet('advance:with','Customers With Advance',r.label,money(total),list.length+' customers',ciAdvList,
+    '<button type="button" class="btn magenta" onclick="advanceMoneyPicker()">+ Take Advance</button>');
+  return '<div class="advw"><div class="advw-date-top">' +
+    ownPeriodBar(advancePeriod,'setAdvancePeriod','Advance date') + '</div>' +
+    '<div class="ae2-hero"><div class="ae2-grid">' +
+    '<div class="ae2-left"><span class="ae2-kick">TOTAL ADVANCE HELD (NOW)</span>' +
+    '<h1 class="ae2-title">Advance List</h1><span class="ae2-line"></span>' +
+    '<div class="ae2-sub">'+allList.length+' customer'+(allList.length===1?'':'s')+
+    ' with advance'+
+    (r.isAll?'':'<br>'+esc(r.short)+' \u00b7 Taken '+money(taken)+' \u00b7 Used '+money(used)+
+      ' \u00b7 '+list.length+' customer'+(list.length===1?'':'s')+' in period')+
+    '</div></div>' +
+    '<div class="ae2-right"><span class="ae2-rkick">TOTAL ADVANCE HELD (NOW)</span>' +
+    '<div class="ae2-amt ci-tap" role="button" tabindex="0" aria-label="Total advance customers" onclick="ciOpen(\'advance:with\')">'+money(total)+'</div>' +
+    '<span class="ae2-pill">'+allList.length+' customer'+(allList.length===1?'':'s')+' with advance</span>' +
+    '<button type="button" class="ae2-btn take" onclick="advanceMoneyPicker()">+ Take Advance Money</button>' +
+    '<button type="button" class="ae2-btn credit" onclick="go(\'credit\')">Credit List</button>' +
+    '<button type="button" class="ae2-btn pdfb" onclick="advancePdf(\'download\')">'+icon('pdf')+'Advance List PDF \u00b7 '+esc(r.short)+'</button>' +
+    '</div></div></div>' +
+    ciBtn('advance:with','Customers With Advance') + '</div>';
 }
 /* Delete a customer's whole advance (wrong entry): advance becomes
    AED 0. Only the advance part is removed, newest entry first, so
@@ -29601,6 +29650,7 @@ function smbProduct(id){
   return (S.products||[]).find(function(x){return x.id===id;})||null;
 }
 function setSmbFilter(id){ smbFilter=id; render(); }
+function openSmallInside(id){ smbFilter=id; render(); smallBottlesHtml(); ciOpen('small:'+id); }
 function smbSelId(){ return smbFilter==='all'?undefined:smbFilter; }
 /* 26dec-partpay-smallcust: small sale paid/credit hisse.
    Nayi entry: paid = cash diya, balanceDue = credit baaki
@@ -29659,7 +29709,7 @@ function smallBottlesHtml(){
   }
   function chip(id,ic,name,sub,active,extra){
     return '<button type="button" class="smb-chip'+(active?' active':'')+(extra?' '+extra:'')+'" ' +
-      'onclick="'+(extra==='add'?'smallProductForm()':"setSmbFilter('"+id+"')")+'" ' +
+      'onclick="'+(extra==='add'?'smallProductForm()':"openSmallInside('"+id+"')")+'" ' +
       'aria-pressed="'+(active?'true':'false')+'">'+icon(ic)+
       '<span><span class="cn">'+esc(name)+'</span>' +
       (sub?'<span class="cs2">'+esc(sub)+'</span>':'')+'</span></button>';
@@ -29675,53 +29725,7 @@ function smallBottlesHtml(){
   /* EASY (supplier jaisa): pehli screen par sirf bara STOCK + PROFIT
      aur bare Purchase / Sale button. Account, entries, PDF, date
      sab neeche More me band hain. */
-  return (prods.length?
-    /* own products: tap = that product account, + = add new easy */
-    '<div class="smb-products smbw-products" aria-label="My products"><!-- 21dec38-small-wave -->' +
-      chip('all','stock','All Products','Full account',smbFilter==='all') +
-      prods.map(function(pr){
-        var pst=smallBottleStats(null,null,pr.id);
-        return chip(pr.id,'product',pr.name,
-          'Buy '+money(pr.costPrice||0)+' · Sell '+money(pr.price||0)+' · Stock '+pst.stock,
-          smbFilter===pr.id);
-      }).join('') +
-      (hasLegacy&&prods.length?chip('','bottle','Small Bottle','Old entries',smbFilter===''):'') +
-      chip('','plus','Add Product','Name · Buy · Sell price',false,'add') +
-    '</div>' : '') +
-    '<div class="bd2-hero"><div class="bd2-grid"><div class="bd2-left">' +
-      '<div class="bd2-kick">Small Bottles · Separate Account</div>' +
-      '<div class="bd2-title">'+esc(sel?sel.name:'Small Bottles')+'</div>' +
-      '<span class="fh2-pill">SEPARATE</span><span class="bd2-line"></span>' +
-      '<div class="bd2-sub">'+esc(r.short)+
-      (st.avgCost?' · avg buy '+money(st.avgCost):'')+' · not in Total / Cash</div></div>' +
-      '<div class="bd2-right">' +
-      '<div class="bd2-row main"><span class="bd2-ic">'+icon('bottle')+'</span>' +
-      '<span class="bd2-mid"><b class="'+(st.stock<0?'neg ':'')+(String(st.stock).length>6?'xl':String(st.stock).length>4?'lg':'')+'">'+st.stock+'</b><span class="bd2-lab">Stock Left</span></span>' +
-      '<span class="bd2-note">bottles</span></div>' +
-      '<div class="bd2-row dep"><span class="bd2-ic">'+icon('wallet')+'</span>' +
-      '<span class="bd2-mid"><b class="'+(money(st.stockValue).length>13?'xxl':money(st.stockValue).length>11?'xl':money(st.stockValue).length>9?'lg':'')+'">'+money(st.stockValue)+'</b><span class="bd2-lab">Stock Value</span></span>' +
-      '<span class="bd2-note">at avg buy</span></div>' +
-      '<div class="bd2-row today"><span class="bd2-ic">'+icon('profit')+'</span>' +
-      '<span class="bd2-mid"><b class="'+(st.profit<0?'neg ':'')+(money(st.profit).length>13?'xxl':money(st.profit).length>11?'xl':money(st.profit).length>9?'lg':'')+'">'+money(st.profit)+'</b><span class="bd2-lab">Profit</span></span>' +
-      '<span class="bd2-note">'+esc(r.short)+'</span></div>' +
-      '</div></div></div>' +
-    '<div class="sup-big smbw-act">' +
-    '<button class="btn pay-co" onclick="smallBottleForm(\'purchase\')" ' +
-      'aria-label="Purchase, stock add'+(sel?', buy '+money(sel.costPrice||0)+' each':'')+'">' +
-      '<span class="sup-ic">'+icon('load')+'</span>' +
-      '<span class="sup-txt">+ Purchase<small>' +
-      (sel?'Buy '+money(sel.costPrice||0)+' each · stock add':'Stock add') +
-      '</small></span><span class="sup-chev">›</span></button>' +
-    '<button class="btn new-refill" onclick="smallBottleForm(\'sale\')" ' +
-      'aria-label="Sale, '+st.stock+' in stock'+(sel?', sell '+money(sel.price||0)+' each':'')+'">' +
-      '<span class="sup-ic">'+icon('cart')+'</span>' +
-      '<span class="sup-txt">+ Sale<small>'+st.stock+' in stock' +
-      (sel?' · Sell '+money(sel.price||0)+' each':'') +
-      '</small></span><span class="sup-chev">›</span></button>' +
-    '</div>' +
-    dateFilterBar() +
-    '<div class="section-title">Customer Entries \u00b7 '+esc(r.label)+(entries.length?' \u00b7 '+entries.length:'')+'</div>' +
-    '<div class="smb-sum">Sold '+st.soldQty+' cartons/qty \u00b7 Amount '+money(st.soldAmt)+
+  var ciEntriesHtml='<div class="smb-sum">Sold '+st.soldQty+' cartons/qty \u00b7 Amount '+money(st.soldAmt)+
       ' \u00b7 <span style="color:#14632B">Paid '+money(st.soldPaid)+'</span>'+
       ' \u00b7 <span style="color:#C62828">Credit '+money(st.soldCredit)+'</span></div>' +
     (entries.length?entries.map(function(e){
@@ -29746,7 +29750,56 @@ function smallBottlesHtml(){
     }).join('')
     : '<div class="smb-empty"><span class="ei" aria-hidden="true">'+icon('bottle')+'</span>' +
       '<div class="big">No entry yet'+(sel?' \u00b7 '+esc(sel.name):'')+'</div>' +
-      '</div>') +
+      '</div>');
+  ciSet('small:'+smbFilter,(sel?sel.name:'Small Bottles')+' Entries',r.label,
+    money(st.soldAmt),entries.length+' entries',ciEntriesHtml,
+    '<button type="button" class="btn magenta" onclick="smallBottleForm(\'sale\')">+ Sale</button>');
+  return (prods.length?
+    /* own products: tap = that product account, + = add new easy */
+    '<div class="smb-products smbw-products" aria-label="My products"><!-- 21dec38-small-wave -->' +
+      chip('all','stock','All Products','Full account',smbFilter==='all') +
+      prods.map(function(pr){
+        var pst=smallBottleStats(null,null,pr.id);
+        return chip(pr.id,'product',pr.name,
+          'Buy '+money(pr.costPrice||0)+' · Sell '+money(pr.price||0)+' · Stock '+pst.stock,
+          smbFilter===pr.id);
+      }).join('') +
+      (hasLegacy&&prods.length?chip('','bottle','Small Bottle','Old entries',smbFilter===''):'') +
+      chip('','plus','Add Product','Name · Buy · Sell price',false,'add') +
+    '</div>' : '') +
+    '<div class="bd2-hero ci-tap" role="button" tabindex="0" aria-label="Small Bottles entries" onclick="openSmallInside(smbFilter)"><div class="bd2-grid"><div class="bd2-left">' +
+      '<div class="bd2-kick">Small Bottles · Separate Account</div>' +
+      '<div class="bd2-title">'+esc(sel?sel.name:'Small Bottles')+'</div>' +
+      '<span class="fh2-pill">SEPARATE</span><span class="bd2-line"></span>' +
+      '<div class="bd2-sub">'+esc(r.short)+
+      (st.avgCost?' · avg buy '+money(st.avgCost):'')+' · not in Total / Cash</div></div>' +
+      '<div class="bd2-right">' +
+      '<div class="bd2-row main"><span class="bd2-ic">'+icon('bottle')+'</span>' +
+      '<span class="bd2-mid"><b class="'+(st.stock<0?'neg ':'')+(String(st.stock).length>6?'xl':String(st.stock).length>4?'lg':'')+'">'+st.stock+'</b><span class="bd2-lab">Stock Left</span></span>' +
+      '<span class="bd2-note">bottles</span></div>' +
+      '<div class="bd2-row dep"><span class="bd2-ic">'+icon('wallet')+'</span>' +
+      '<span class="bd2-mid"><b class="'+(money(st.stockValue).length>13?'xxl':money(st.stockValue).length>11?'xl':money(st.stockValue).length>9?'lg':'')+'">'+money(st.stockValue)+'</b><span class="bd2-lab">Stock Value</span></span>' +
+      '<span class="bd2-note">at avg buy</span></div>' +
+      '<div class="bd2-row today ci-tap" role="button" tabindex="0" aria-label="Issued returned history" onclick="ciOpen(\'dispensers:history\')"><span class="bd2-ic">'+icon('profit')+'</span>' +
+      '<span class="bd2-mid"><b class="'+(st.profit<0?'neg ':'')+(money(st.profit).length>13?'xxl':money(st.profit).length>11?'xl':money(st.profit).length>9?'lg':'')+'">'+money(st.profit)+'</b><span class="bd2-lab">Profit</span></span>' +
+      '<span class="bd2-note">'+esc(r.short)+'</span></div>' +
+      '</div></div></div>' +
+    '<div class="sup-big smbw-act">' +
+    '<button class="btn pay-co" onclick="smallBottleForm(\'purchase\')" ' +
+      'aria-label="Purchase, stock add'+(sel?', buy '+money(sel.costPrice||0)+' each':'')+'">' +
+      '<span class="sup-ic">'+icon('load')+'</span>' +
+      '<span class="sup-txt">+ Purchase<small>' +
+      (sel?'Buy '+money(sel.costPrice||0)+' each · stock add':'Stock add') +
+      '</small></span><span class="sup-chev">›</span></button>' +
+    '<button class="btn new-refill" onclick="smallBottleForm(\'sale\')" ' +
+      'aria-label="Sale, '+st.stock+' in stock'+(sel?', sell '+money(sel.price||0)+' each':'')+'">' +
+      '<span class="sup-ic">'+icon('cart')+'</span>' +
+      '<span class="sup-txt">+ Sale<small>'+st.stock+' in stock' +
+      (sel?' · Sell '+money(sel.price||0)+' each':'') +
+      '</small></span><span class="sup-chev">›</span></button>' +
+    '</div>' +
+    dateFilterBar() +
+    ciBtn('small:'+smbFilter,'Customer Entries') +
     '<details class="sup-more"><summary>More · Account · PDF · Products</summary>' +
     '<div class="smb-premium smbw-premium">' +
     '<div class="db-premium-head"><span class="p-ic" aria-hidden="true">'+icon('bottle')+'</span>' +
@@ -30115,7 +30168,7 @@ function bottlesOutHtml(){
   var depStr=moneyShort(depositTotal); /* 21dec34-bottlesout-wave: bara amount circle mein pora fit */
   var depCls=depStr.length>12?' xxl':(depStr.length>10?' xl':(depStr.length>8?' lg':''));
   var botCls=String(bottlesOutTotal()).length>5?' xl':(String(bottlesOutTotal()).length>3?' lg':'');
-  return '<h1 class="view-title">Bottles Out</h1>' + dateFilterBar() +
+  var ciMain='<h1 class="view-title">Bottles Out</h1>' + dateFilterBar() +
     '<div class="searchbar btlz-search"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(bottlesCustQ)+'" oninput="bottlesCustQ=this.value;scheduleSearchRender(this.value)" /></div>' +
     '<div class="btlz-chips" role="group" aria-label="Bottles filter">' +
       '<button type="button" class="btlz-chip'+(bottlesCustFilter==='all'?' active':'')+'" onclick="setBottlesCustFilter(\'all\')">All ('+bl.all.length+')</button>' +
@@ -30143,8 +30196,8 @@ function bottlesOutHtml(){
     moreCardHtml('bottles','Bottles','Bottles Out PDF \u00b7 Issue / Return PDF','bottle','<div class="dgrp-pdfs btlw-pdfs">' +
       '<button class="btn" onclick="bottlesOutPdf(\'download\')">'+icon('pdf')+'Bottles Out PDF</button>' +
       '<button class="btn" onclick="bottleHistoryPdf(\'download\')">'+icon('pdf')+'Issue / Return PDF</button>' +
-    '</div>') +
-    '<div class="section-title">'+(bottlesCustFilter==='zero'
+    '</div>');
+  var ciList='<div class="section-title">'+(bottlesCustFilter==='zero'
       ? 'Zero Bottles \u00b7 '+list.length+' customers'
       : bottlesCustFilter==='all'
         ? 'All Customers \u00b7 '+list.length+' customers'
@@ -30165,12 +30218,17 @@ function bottlesOutHtml(){
       ? '<div class="empty"><div class="big">No customer matches your search</div></div>'
       : bottlesCustFilter==='zero'
         ? '<div class="empty"><div class="big">No zero-bottle customers</div></div>'
-        : '<div class="empty"><div class="big">No bottles out</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue Bottles</button></div>')) +
-    '<div class="section-title">Issue / Return \u00b7 '+esc(r.label)+'</div>' +
+        : '<div class="empty"><div class="big">No bottles out</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue Bottles</button></div>'));
+  var ciHist='<div class="section-title">Issue / Return \u00b7 '+esc(r.label)+'</div>' +
     (tx.length
       ? bottleHistoryGroups(tx,'issue').map(function(g){ return bottleHistoryRow(g,'issue'); }).join('') +
         bottleHistoryGroups(tx,'return').map(function(g){ return bottleHistoryRow(g,'return'); }).join('')
       : '<div class="empty"><div class="big">No bottle issue/return in this period</div><button class="btn magenta" onclick="bottleTxForm(\'issue\')">Issue</button><button class="btn ghost" onclick="bottleTxForm(\'return\')">Return</button></div>');
+  ciSet('bottles:with','Bottles With Customers',r.label,String(bottlesOutTotal()),'bottles',ciList,
+    '<button type="button" class="btn magenta" onclick="bottleTxForm(\'issue\')">+ Issue</button>');
+  ciSet('bottles:deposit','Deposit Held',r.label,money(depositTotal),'deposit',ciList);
+  ciSet('bottles:history','Issue / Return History',r.label,issued+' / '+returned,'issued / returned',ciHist);
+  return ciMain+ciBtn('bottles:with','Customers With Bottles')+ciBtn('bottles:history','Issue / Return History');
 }
 function bottleHistoryGroups(tx,kind){
   var map={}, groups=[];
@@ -30512,7 +30570,7 @@ function dispensersOutHtml(){
   var depStr=moneyShort(sumBy(list,function(d){return d.deposit||0;})); /* 21dec36-dispensers-wave: bara amount circle mein pora fit */
   var depCls=depStr.length>12?' xxl':(depStr.length>10?' xl':(depStr.length>8?' lg':''));
   var cntCls=String(list.length).length>5?' xl':(String(list.length).length>3?' lg':'');
-  return '<h1 class="view-title">Dispensers Out</h1>' + dateFilterBar() +
+  var ciMain='<h1 class="view-title">Dispensers Out</h1>' + dateFilterBar() +
     '<div class="searchbar btlz-search"><input id="list-search" type="search" aria-label="Search customers" placeholder="Search name, area or mobile..." value="'+esc(dispenserCustQ)+'" oninput="dispenserCustQ=this.value;scheduleSearchRender(this.value)" /></div>' +
     '<div class="btlz-chips" role="group" aria-label="Dispensers filter">' +
       '<button type="button" class="btlz-chip'+(dispenserCustFilter==='all'?' active':'')+'" onclick="setDispenserCustFilter(\'all\')">All ('+dl.all.length+')</button>' +
@@ -30540,8 +30598,8 @@ function dispensersOutHtml(){
     moreCardHtml('dispensers','Dispensers','Dispensers Out PDF \u00b7 Issue / Return PDF','dispenser','<div class="dgrp-pdfs btlw-pdfs">' +
       '<button class="btn" onclick="dispensersOutPdf(\'download\')">'+icon('pdf')+'Dispensers Out PDF</button>' +
       '<button class="btn" onclick="dispenserHistoryPdf(\'download\')">'+icon('pdf')+'Issue / Return PDF</button>' +
-    '</div>') +
-    '<div class="section-title">'+(dispenserCustFilter==='zero'
+    '</div>');
+  var ciList='<div class="section-title">'+(dispenserCustFilter==='zero'
       ? 'Zero Dispenser \u00b7 '+custList.length+' customers'
       : dispenserCustFilter==='all'
         ? 'All Customers \u00b7 '+custList.length+' customers'
@@ -30568,8 +30626,8 @@ function dispensersOutHtml(){
       ? '<div class="empty"><div class="big">No customer matches your search</div></div>'
       : dispenserCustFilter==='zero'
         ? '<div class="empty"><div class="big">No zero-dispenser customers</div></div>'
-        : '<div class="empty"><div class="big">No dispensers out</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>')) +
-    '<div class="section-title">Issued / Returned \u00b7 '+esc(r.label)+'</div>' +
+        : '<div class="empty"><div class="big">No dispensers out</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>'));
+  var ciHist='<div class="section-title">Issued / Returned \u00b7 '+esc(r.label)+'</div>' +
     ((issuedList.length||returnedList.length)
       ? dispenserHistoryGroups(issuedList,'issued').map(function(g){
           return dispenserHistoryRow(g,'issued');
@@ -30578,6 +30636,12 @@ function dispensersOutHtml(){
           return dispenserHistoryRow(g,'returned');
         }).join('')
       : '<div class="empty"><div class="big">No dispenser issued or returned in this period</div><button class="btn magenta" onclick="dispenserIssueForm()">Issue Dispenser</button></div>');
+  ciSet('dispensers:with','Dispensers With Customers',r.label,String(list.length),'out',ciList,
+    '<button type="button" class="btn magenta" onclick="dispenserIssueForm()">+ Issue</button>');
+  ciSet('dispensers:deposit','Deposit Held',r.label,depStr,'deposit',ciList);
+  ciSet('dispensers:history','Issued / Returned History',r.label,
+    issuedList.length+' / '+returnedList.length,'issued / returned',ciHist);
+  return ciMain+ciBtn('dispensers:with','Customers With Dispensers')+ciBtn('dispensers:history','Issued / Returned History');
 }
 function dispenserHistoryGroups(list,kind){
   var map={}, groups=[];
@@ -31007,6 +31071,7 @@ function stockMoveForm(type){
 }
 
 /* ================= cash statement ================= */
+function openCashInside(){ cashHtml(); ciOpen('cash:entries'); }
 function cashHtml(){
   /* Cash Statement exact formula (Jawad): Total Sale Value
      (Cash + Used Coupon + Credit), Average Rate = Total Sale /
@@ -31054,6 +31119,32 @@ function cashHtml(){
           (x.has?money(x.handed):'not recorded')+'</b></span></div>';
       }).join('');
   })();
+  var ciRecs=dfFilter(S.reconciliations).slice().sort(function(a,b){return a.date<b.date?1:-1;});
+  var ciRecHtml=ciRecs.length?ciRecs.map(function(x){
+      return '<div class="cs-driver"><div class="top"><span class="nm">'+esc(x.driver)+'</span>' +
+        '<button type="button" class="coll-xs-edit" onclick="editReconcile(\''+x.id+'\')" ' +
+        'aria-label="Edit reconcile entry of '+esc(x.driver)+'">\u270e Edit</button></div>' +
+        '<span class="meta">'+fmtDate(x.date)+' \u00b7 Collected <b>'+money(x.expectedCash||0)+
+        '</b> \u00b7 Handed Over <b>'+money(x.actualCash||0)+'</b> \u00b7 Difference '+money(x.difference||0)+'</span></div>';
+    }).join(''):'<div class="empty"><div class="big">No reconcile entries</div></div>';
+  var ciEntriesHtml=entries.length
+    ? '<div class="cs-entries">'+entries.map(function(e){
+        var m=e.m, isIn=m.dir==='in';
+        return '<div class="cs-entry"><span class="op '+(isIn?'in':'out')+'" aria-hidden="true">'+(isIn?'+':'\u2212')+'</span>' +
+          '<span class="tx"><span class="t">'+esc(m.category)+'</span>' +
+          '<span class="s">'+fmtDate(m.date)+(m.notes?' \u00b7 '+esc(m.notes):'')+'</span></span>' +
+          '<span class="am"><span class="a '+(isIn?'in':'out')+'">'+(isIn?'+':'\u2212')+' '+money(m.amount)+'</span>' +
+          '<span class="bal">Balance '+money(e.bal)+'</span></span>' +
+          '<button type="button" class="coll-xs-edit" onclick="editCashEntry(\''+m.id+'\')" ' +
+          'aria-label="Edit cash entry '+esc(m.category)+' '+money(m.amount)+'">\u270e Edit</button></div>';
+      }).join('')+'</div>'
+    : '<div class="empty"><div class="big">No cash entries in this period</div>'+esc(r.label)+'</div>';
+  ciSet('cash:entries','Cash Entries',r.label,money(dc.statementCashInHand),'cash in hand',ciEntriesHtml,
+    '<button type="button" class="btn magenta" onclick="cashMoveForm(\'in\')">+ Cash In</button>');
+  ciSet('cash:driver','Driver Cash',r.label,'','',
+    driverHtml||'<div class="empty"><div class="big">No driver cash in this period</div></div>');
+  ciSet('cash:reconcile','Reconcile Entries',r.label,String(ciRecs.length),'entries',ciRecHtml,
+    '<button type="button" class="btn magenta" onclick="reconcileForm()">+ Reconcile</button>');
   return '<div class="cs-wrap">' +
     '<div class="cs-head"><h1 class="view-title">Cash Statement</h1>' +
     '<button type="button" class="cs-pdf" onclick="cashPdf(\'download\')" aria-label="Cash Statement PDF, '+esc(r.short)+'">' +
@@ -31091,33 +31182,9 @@ function cashHtml(){
       '<button type="button" onclick="cashMoveForm(\'opening\')">'+icon('wallet')+'Opening</button>' +
       '<button type="button" onclick="reconcileForm()">'+icon('check')+'Reconcile</button>' +
       '<button type="button" onclick="go(\'accounts\')">'+icon('receipt')+'Accounts</button></div>' +
-    driverHtml +
-    (function(){
-      var recs=dfFilter(S.reconciliations).slice().sort(function(a,b){return a.date<b.date?1:-1;});
-      if(!recs.length) return '';
-      return '<div class="cs-notcash-title">Reconcile Entries \u00b7 '+esc(r.label)+'</div>' +
-        recs.map(function(x){
-          return '<div class="cs-driver"><div class="top"><span class="nm">'+esc(x.driver)+'</span>' +
-            '<button type="button" class="coll-xs-edit" onclick="editReconcile(\''+x.id+'\')" ' +
-            'aria-label="Edit reconcile entry of '+esc(x.driver)+'">\u270e Edit</button></div>' +
-            '<span class="meta">'+fmtDate(x.date)+' \u00b7 Collected <b>'+money(x.expectedCash||0)+
-            '</b> \u00b7 Handed Over <b>'+money(x.actualCash||0)+'</b> \u00b7 Difference '+money(x.difference||0)+'</span></div>';
-        }).join('');
-    })() +
-    '<div class="cs-notcash-title">Cash Entries \u00b7 '+esc(r.label)+'</div>' +
-    (entries.length
-      ? '<div class="cs-entries">'+entries.map(function(e){
-          var m=e.m, isIn=m.dir==='in';
-          return '<div class="cs-entry"><span class="op '+(isIn?'in':'out')+'" aria-hidden="true">'+(isIn?'+':'\u2212')+'</span>' +
-            '<span class="tx"><span class="t">'+esc(m.category)+'</span>' +
-            '<span class="s">'+fmtDate(m.date)+(m.notes?' \u00b7 '+esc(m.notes):'')+'</span></span>' +
-            '<span class="am"><span class="a '+(isIn?'in':'out')+'">'+(isIn?'+':'\u2212')+' '+money(m.amount)+'</span>' +
-            '<span class="bal">Balance '+money(e.bal)+'</span></span>' +
-            '<button type="button" class="coll-xs-edit" onclick="editCashEntry(\''+m.id+'\')" ' +
-            'aria-label="Edit cash entry '+esc(m.category)+' '+money(m.amount)+'">\u270e Edit</button></div>';
-        }).join('')+'</div>'
-      : '<div class="empty"><div class="big">No cash entries in this period</div>'+esc(r.label)+
-        '<br><button class="btn magenta" onclick="cashMoveForm(\'in\')">+ Cash In</button></div>') +
+    (driverHtml?ciBtn('cash:driver','Driver Cash'):'') +
+    (ciRecs.length?ciBtn('cash:reconcile','Reconcile Entries'):'') +
+    ciBtn('cash:entries','Cash Entries') +
     '</div>';
 }
 function cashMoveForm(kind){
@@ -31674,11 +31741,7 @@ function reportCards(){
   ];
 }
 function selectReport(type){
-  reportFilter.type=type; render();
-  setTimeout(function(){
-    var el=document.getElementById('report-detail');
-    if(el&&el.scrollIntoView) el.scrollIntoView({behavior:'smooth',block:'start'});
-  },60);
+  reportFilter.type=type; render(); reportsHtml(); ciOpen('report:'+type);
 }
 function reportWhatsAppHref(type){
   var data=reportData(type);
@@ -32177,7 +32240,7 @@ function reportsHtml(){
         '</span></span></div>';
   }
 
-  return '<div class="mrep rd2">' +
+  var ciMain='<div class="mrep rd2">' +
     /* 31dec-reportsmix2: Reports Design 2 cream split, handlers/numbers same */
     '<div class="rp2-hero"><div class="rp2-grid">' +
       '<div class="rp2-left"><div class="rp2-top"><img class="rp2-logo" src="'+window.__NAHR_ICON_PNG+'" alt="" /><span class="rp2-kick">BUSINESS OVERVIEW</span></div>' +
@@ -32314,8 +32377,8 @@ function reportsHtml(){
           '<span class="ic" aria-hidden="true">'+icon(rm2Icon)+'</span>' +
           '<span class="nm">'+esc(t[1])+'</span></button>';
       }).join('') + '</div>',isMore,'reports2') +
-    easySearchHtml('Search') + '</div>' +
-    '<div class="card report-detail mrep-detail'+((reportFilter.type==='overview'||reportFilter.type==='profit')?' pr40':'')+'" id="report-detail">' + /* 21dec40-profit-wave */
+    easySearchHtml('Search') + '</div>';
+  var ciDetail='<div class="card report-detail mrep-detail'+((reportFilter.type==='overview'||reportFilter.type==='profit')?' pr40':'')+'" id="report-detail">' + /* 21dec40-profit-wave */
       (reportFilter.type==='sales'&&data.saleSummary
         ? saleReportSummaryHtml(data,r) +
           '<div class="srep-send">' +
@@ -32378,8 +32441,11 @@ function reportsHtml(){
             }).join('')
           : data.rows.map(function(row){ return reportRowHtml(data.head,row); }).join(''))
       : '<div class="empty"><div class="big">Nothing here for this date</div>'+esc(data.range.label||'')+
-        '<br><button type="button" class="btn magenta" onclick="setDatePreset(\'today\');render()">Show Today</button></div>'))) +
-    '</div>';
+        '<br><button type="button" class="btn magenta" onclick="setDatePreset(\'today\');render()">Show Today</button></div>')));
+  ciSet('report:'+reportFilter.type,reportPlainTitle(reportFilter.type,data),
+    data.range.label||r.label,String(headline),headlineLabel,ciDetail,
+    '<button type="button" class="btn magenta" onclick="reportPdf(\''+reportFilter.type+'\',\'download\')">PDF</button>');
+  return ciMain+ciBtn('report:'+reportFilter.type,reportPlainTitle(reportFilter.type,data)+' Report')+'</div>';
 }
 function downloadFile(name, content, type){
   var blob=content instanceof Blob?content:new Blob([content],{type:type||'text/plain'});
@@ -34947,7 +35013,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-expensecat'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-cardinside'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -36150,6 +36216,9 @@ function deleteRecord(kind,id,opts){
        Collections list fresh — deleted row wapas na dikhe. */
     else if(kind==='collection'&&(sheetCurTitle==='Collections'||sheetCurTitle==='Edit Collection')){
       showCollectionsSheet();
+    }
+    else if(typeof ciState!=='undefined'&&ciState&&sheetCurTitle===ciState.title){
+      ciRefresh(ciState.key);
     }
     else if(kind==='expense'&&expenseCatOpen&&sheetCurTitle===expenseCatOpen+' Expenses'){
       openExpenseCategory(expenseCatOpen);
@@ -37943,7 +38012,7 @@ function suppliersHtml(){
       (pPending>0.005?'due':'clear')+'">'+
       (pPending>0.005?money(pPending):'Clear \u2713')+'</b></div>' +
   '</div>';
-  var dateWise=dateBar + loadSumCard +
+  var ciRefillList=
     (showToday?todayCard:'') +
     (visDays.length
       ? otherDays.map(dateCard).join('')
@@ -38070,7 +38139,7 @@ function suppliersHtml(){
           '<button type="button" class="sup8d-bell" onclick="go(\'alerts\')" aria-label="Alerts">'+icon('alert')+'</button></div>' +
         '<div class="sup8d-title">Suppliers</div>' +
         '<span class="sup8d-k">PENDING AMOUNT</span>' +
-        '<div class="sup8d-redcard">' +
+        '<div class="sup8d-redcard ci-tap" role="button" tabindex="0" aria-label="Pending amount bills inside" onclick="ciOpen(\'suppliers:pending\')">' +
           '<span class="sup8d-pend">Pending</span>' +
           '<span class="sup8d-amt">'+money(topPending)+'</span>' +
           '<span class="sup8d-pendb"><span class="v">'+fmtCount(pendingBottles)+'</span>' +
@@ -38082,9 +38151,9 @@ function suppliersHtml(){
           'onclick="payCompanyForm()" ' +
           'aria-label="Pay Now, '+money(payable)+' to pay">Pay Now \u2192</button>' +
         '<div class="sup8d-stats">' +
-          '<div class="sup8d-stat"><span class="v">'+fmtCount(paidBottles)+'</span>' +
+          '<div class="sup8d-stat ci-tap" role="button" tabindex="0" aria-label="Paid bills inside" onclick="ciOpen(\'suppliers:paid\')"><span class="v">'+fmtCount(paidBottles)+'</span>' +
             '<span class="k">Total Paid Bill (Bottles)</span></div>' +
-          '<div class="sup8d-stat mid"><span class="v">'+moneyShort(topPaid)+'</span>' +
+          '<div class="sup8d-stat mid ci-tap" role="button" tabindex="0" aria-label="Paid amount bills inside" onclick="ciOpen(\'suppliers:paid\')"><span class="v">'+moneyShort(topPaid)+'</span>' +
             '<span class="k">'+esc(topPaidLabel)+'</span></div>' +
         '</div>' +
         '<div class="sup8d-actions">' +
@@ -38137,14 +38206,29 @@ function suppliersHtml(){
             'aria-label="Recent Transactions Full Detail">Detail \u203a</button>' +
           '<button type="button" class="sup9-rowbtn" onclick="suppliersPdf(\'download\')" ' +
             'aria-label="Suppliers Company Payable PDF">PDF</button>' +
-          '<button type="button" class="sup9-rowbtn" onclick="supScrollTo(\'sup-refill-data\')">All \u203a</button>' +
+          '<button type="button" class="sup9-rowbtn" onclick="ciOpen(\'suppliers:refill\')">All \u203a</button>' +
         '</span></div>' +
     '</div></div>' +
     '<div class="sup9-refillhead"><span class="t">Refill Data</span>' +
       '<button type="button" class="sup9-rowbtn" onclick="refillDateWisePdf(\'download\')" ' +
         'aria-label="Refill PDF, '+esc(sel.label)+'">Refill PDF \u203a</button></div>';
 
-  return '<div class="sup6">' + supTop + '<div id="sup-refill-data">' + dateWise + '</div>' +
+  var ciPendBills=topBills.filter(function(p){ return purchasePayable(p)>0.005; });
+  var ciPaidBills=topBills.filter(function(p){ return purchasePaid(p)>0.005; });
+  ciSet('suppliers:pending','Pending Bills',sel.label,money(topPending),
+    fmtCount(pendingBottles)+' bottles',
+    ciPendBills.length?ciPendBills.map(billRow).join('')
+      :'<div class="empty"><div class="big">No pending bills</div></div>',
+    '<button type="button" class="btn magenta" onclick="payCompanyForm()">Pay Company</button>');
+  ciSet('suppliers:paid','Paid Bills',sel.label,money(topPaid),
+    fmtCount(paidBottles)+' bottles',
+    ciPaidBills.length?ciPaidBills.map(billRow).join('')
+      :'<div class="empty"><div class="big">No paid bills in this period</div></div>');
+  ciSet('suppliers:refill','Refill Data',sel.label,fmtCount(pQty)+' bottles',
+    'Bill '+money(pBill),ciRefillList,
+    '<button type="button" class="btn magenta" onclick="purchaseForm()">+ New Refill</button>');
+  return '<div class="sup6">' + supTop + dateBar + loadSumCard +
+    ciBtn('suppliers:refill','Refill Data') +
     '<details class="sup-more"><summary>More \u00b7 Suppliers</summary>' +
     '<div class="section-title">Suppliers ('+S.suppliers.length+')</div>' +
     '<div class="actions" style="padding-bottom:10px"><button class="btn ghost" onclick="supplierForm()">+ Add Supplier</button>' +
@@ -38508,7 +38592,7 @@ function supplierRecentDetail(){
       : 'No transactions yet')+'</div>' +
     '<div class="srt-actions-top">' +
       '<button type="button" class="btn collect" onclick="suppliersPdf(\'download\')">PDF</button>' +
-      '<button type="button" class="btn ghost" onclick="closeSheet();supScrollTo(\'sup-refill-data\')">See All</button>' +
+      '<button type="button" class="btn ghost" onclick="suppliersHtml();ciOpen(\'suppliers:refill\')">See All</button>' +
     '</div>' +
     (entries||'<div class="sup2-empty">No transactions yet.<br>Tap New Refill to add your first refill.</div>') +
     '<button class="btn ghost block" style="margin-top:6px" onclick="closeSheet()">Close</button></div>');
@@ -39038,6 +39122,58 @@ function areaProfitWhatsAppHref(){
   return 'https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
 }
 
+
+/* 1jan-cardinside (Jawad): sab jagah card tap par entries card ke
+   andar sheet me, neechay mixed list nahi (Expense jesa).
+   Har screen apni list ciSet se cache karti hai; ciOpen sheet
+   kholta hai; Edit/Delete ke baad ciRefresh wahi screen dobara
+   bana kar fresh list dikhata hai. Values/hisaab/handlers wahi. */
+var ciCache={}, ciState=null;
+function ciSet(key,title,sub,total,totalSub,listHtml,actionsHtml){
+  ciCache[key]={key:key,title:title,sub:sub||'',total:total||'',
+    totalSub:totalSub||'',list:listHtml||'',actions:actionsHtml||''};
+}
+function ciOpen(key){
+  var c=ciCache[key]; if(!c) return;
+  ciState={key:key,title:c.title};
+  openSheet('<h2>'+esc(c.title)+'</h2>' +
+    '<div class="sub" data-ci="'+encodeURIComponent(key)+'">'+esc(c.sub)+'</div>' +
+    '<div class="expcat-head"><span class="ic">'+icon('list')+'</span>' +
+      '<span class="tt"><b>'+esc(c.title)+'</b><span>'+esc(c.sub)+'</span></span>' +
+      (c.total?'<span class="tot"><b>'+esc(c.total)+'</b><span>'+
+        esc(c.totalSub)+'</span></span>':'')+'</div>' +
+    '<div class="ci-list">'+c.list+'</div>' +
+    '<div class="ci-actions"><button type="button" class="btn ghost" onclick="closeSheet()">\u2190 Back</button>' +
+    c.actions+'</div>');
+}
+function ciRefresh(key){
+  var kind=String(key||'').split(':')[0];
+  var arg=String(key||'').slice(kind.length+1);
+  try{
+    if(kind==='small'){ smbFilter=arg; smallBottlesHtml(); }
+    else if(kind==='custarea'){
+      custListFilter.area=(arg==='All Areas'?'':arg); customersListHtml();
+    }
+    else if(kind==='suppliers') suppliersHtml();
+    else if(kind==='coupons') couponsHtml();
+    else if(kind==='bottles') bottlesOutHtml();
+    else if(kind==='dispensers') dispensersOutHtml();
+    else if(kind==='credit') creditHtml();
+    else if(kind==='advance') advanceHtml();
+    else if(kind==='cash') cashHtml();
+    else if(kind==='collections') collectionsHtml();
+    else if(kind==='vehicle') vehicleBottlesHtml();
+    else if(kind==='petrol'){ petrolVehicleFilter=arg; petrolHtml(); }
+    else if(kind==='report'){ reportFilter.type=arg; reportsHtml(); }
+  }catch(e){}
+  ciOpen(key);
+}
+function ciBtn(key,label){
+  return '<button type="button" class="btn magenta ci-openbtn" ' +
+    'data-ci-key="'+esc(key)+'" onclick="ciOpen(this.dataset.ciKey)">'+
+    esc(label)+' \u203a</button>';
+}
+
 /* 1jan-expensecat: category card tap par sirf usi category ki
    entries sheet mein (selected period/date + area filter follow).
    Fuel/Petrol ek group, Vehicle Repair apni category. */
@@ -39388,6 +39524,7 @@ function petrolBuckets(list,r){
   buckets.forEach(function(b){ b.amount=Math.round(b.amount*100)/100; });
   return buckets;
 }
+function openPetrolInside(v){ petrolVehicleFilter=v||''; render(); petrolHtml(); ciOpen('petrol:'+petrolVehicleFilter); }
 function petrolHtml(){
   var r=dateRange();
   var vehicles=petrolVehicleList();
@@ -39440,74 +39577,13 @@ function petrolHtml(){
   var vehicleChips=vehicles.length
     ? '<div class="chips" style="margin:0 0 12px" role="group" aria-label="Vehicle filter">' +
       '<button type="button" class="chip'+(!petrolVehicleFilter?' active':'')+
-        '" onclick="petrolVehicleFilter=\'\';render()">All Vehicles</button>' +
+        '" onclick="openPetrolInside(\'\')">All Vehicles</button>' +
       vehicles.map(function(v){
         return '<button type="button" class="chip'+(petrolVehicleFilter===v?' active':'')+
-          '" data-v="'+esc(v)+'" onclick="petrolVehicleFilter=this.dataset.v;render()">'+esc(v)+'</button>';
+          '" data-v="'+esc(v)+'" onclick="openPetrolInside(this.dataset.v)">'+esc(v)+'</button>';
       }).join('') + '</div>'
     : '';
-  return '<div class="row-between"><h1 class="view-title" style="margin:0">Vehicle Petrol Report</h1>' +
-    '<button class="btn magenta" onclick="petrolForm()">+ Add</button></div>' +
-    '<p class="muted small" style="margin:4px 2px 10px">Petrol Expense &amp; Mileage'+
-      (petrolVehicleFilter?' \u00b7 '+esc(petrolVehicleFilter):'')+'</p>' +
-    dateFilterBar() + vehicleChips +
-    '<div class="dexp-hero"><div class="dexp-hero-main">' +
-      '<span class="lbl">Total Petrol Expense \u00b7 '+esc(r.short)+' '+icon('fuel')+'</span>' +
-      '<div class="amt"><small>AED</small> '+money(st.total).replace('AED ','')+'</div>' +
-      vsHtml + '</div>' +
-    '<div class="dexp-hero-stats">' +
-      '<span class="dexp-hero-stat"><span class="k">Fuel Filled</span>' +
-        '<span class="v">'+petrolNum(st.litres)+' L</span></span>' +
-      '<span class="dexp-hero-stat"><span class="k">Refuels</span>' +
-        '<span class="v">'+st.count+'</span></span>' +
-      '<span class="dexp-hero-stat"><span class="k">Cost / km</span>' +
-        '<span class="v gold">'+(st.costPerKm!=null?money(st.costPerKm):'\u2014')+'</span></span>' +
-    '</div></div>' +
-    '<div class="vpet-kpis">' +
-      '<div class="vpet-kpi"><span class="ic">'+icon('route')+'</span>' +
-        '<span class="k">Total Distance</span>' +
-        '<span class="v">'+petrolNum(st.km)+' <small>km</small></span>' +
-        '<span class="s">'+esc(r.short)+'</span></div>' +
-      '<div class="vpet-kpi"><span class="ic">'+icon('drop')+'</span>' +
-        '<span class="k">Avg. Consumption</span>' +
-        '<span class="v">'+(st.avgConsumption!=null?st.avgConsumption.toFixed(1):'\u2014')+
-          ' <small>L/100km</small></span>' +
-        '<span class="s">'+(st.kmPerLitre!=null?st.kmPerLitre.toFixed(1)+' km/litre':'Add litres + KM')+'</span></div>' +
-      '<div class="vpet-kpi"><span class="ic">'+icon('fuel')+'</span>' +
-        '<span class="k">Petrol Rate</span>' +
-        '<span class="v">'+(st.pricePerLitre!=null?money(st.pricePerLitre):'\u2014')+'</span>' +
-        '<span class="s">per litre avg</span></div>' +
-    '</div>' +
-    '<div class="vpet-chart" role="img" aria-label="'+esc(chartTitle)+', total '+money(st.total)+
-      (buckets.length?', highest '+money(maxAmt):'')+'">' +
-      '<div class="vpet-chart-head"><span class="t">'+esc(chartTitle)+' <b>'+money(st.total)+'</b></span>' +
-      '<span class="avg">Avg '+money(avgAmt)+'</span></div>' +
-      '<div class="vpet-bars">' + buckets.map(function(b){
-        var pct=maxAmt>0?Math.max(3,Math.round(b.amount/maxAmt*100)):3;
-        var isMax=maxAmt>0&&b.amount>=maxAmt-0.005;
-        return '<div class="vpet-bar-wrap">' +
-          (isMax?'<span class="vpet-bar-val max">'+moneyShort(b.amount)+'</span>'
-                :(b.amount>0?'<span class="vpet-bar-val">'+moneyShort(b.amount).replace('AED ','')+'</span>':'')) +
-          '<div class="vpet-bar'+(isMax?' max':(b.amount>0&&b.amount<maxAmt*0.55?' light':''))+
-            '" style="height:'+pct+'%"></div></div>';
-      }).join('') + '</div>' +
-      '<div class="vpet-bar-lbls">'+buckets.map(function(b){
-        return '<span>'+esc(b.label)+'</span>'; }).join('')+'</div>' +
-    '</div>' +
-    '<div class="vpet-facts">' +
-      '<div class="vpet-fact"><span class="k">'+icon('pin')+'Top Station</span>' +
-        '<span class="v">'+esc(topStation?topStation.name:'\u2014')+'</span>' +
-        '<span class="s">'+(topStation?topStation.count+' visit'+(topStation.count===1?'':'s')+' \u00b7 '+money(topStation.amount):'No refuel yet')+'</span></div>' +
-      '<div class="vpet-fact"><span class="k">'+icon('route')+'Best Mileage</span>' +
-        '<span class="v">'+(bestKm?petrolNum(bestKm.km)+' km':'\u2014')+'</span>' +
-        '<span class="s">'+(bestKm?'on one fill \u00b7 '+fmtDate(bestKm.date):'Add KM to see')+'</span></div>' +
-      '<div class="vpet-fact"><span class="k">'+icon('wallet')+'Avg / Refuel</span>' +
-        '<span class="v">'+(st.count?money(st.total/st.count):'\u2014')+'</span>' +
-        '<span class="s">'+st.count+' refuel'+(st.count===1?'':'s')+' \u00b7 '+esc(r.short)+'</span></div>' +
-    '</div>' +
-    '<div class="dexp-sec"><span class="t">Recent Refuels</span>' +
-      '<button type="button" class="add" onclick="petrolForm()">'+icon('plus')+'Add</button></div>' +
-    '<div class="dexp-list">' +
+  var ciPetrolList='<div class="dexp-list">' +
     (list.length?list.map(function(e){
       var cons=(num(e.km)>0&&num(e.litres)>0)?num(e.litres)/num(e.km)*100:null;
       var sub=[fmtDate(e.date),e.vehicle||'',
@@ -39529,10 +39605,72 @@ function petrolHtml(){
             'aria-label="Delete petrol entry '+money(e.amount)+'">'+icon('trash')+'</button>' +
         '</span></div>';
     }).join('')
-    :'<div class="empty" style="margin:0;border:none;box-shadow:none">' +
-      '<div class="big">No petrol entries in this period</div>'+esc(r.label)+
-      '<br>Tap Add Petrol Entry below \u2014 amount, litres, KM.</div>') +
+    :'<div class="empty"><div class="big">No petrol entries in this period</div>'+esc(r.label)+'</div>') +
+    '</div>';
+  ciSet('petrol:'+petrolVehicleFilter,
+    (petrolVehicleFilter||'All Vehicles')+' Refuels',r.label,money(st.total),
+    st.count+' refuels',ciPetrolList,
+    '<button type="button" class="btn magenta" onclick="petrolForm()">+ Add Petrol</button>');
+  return '<div class="row-between"><h1 class="view-title" style="margin:0">Vehicle Petrol Report</h1>' +
+    '<button class="btn magenta" onclick="petrolForm()">+ Add</button></div>' +
+    '<p class="muted small" style="margin:4px 2px 10px">Petrol Expense &amp; Mileage'+
+      (petrolVehicleFilter?' \u00b7 '+esc(petrolVehicleFilter):'')+'</p>' +
+    dateFilterBar() + vehicleChips +
+    '<div class="dexp-hero ci-tap" role="button" tabindex="0" aria-label="Petrol refuels inside" onclick="openPetrolInside(petrolVehicleFilter)"><div class="dexp-hero-main">' +
+      '<span class="lbl">Total Petrol Expense \u00b7 '+esc(r.short)+' '+icon('fuel')+'</span>' +
+      '<div class="amt"><small>AED</small> '+money(st.total).replace('AED ','')+'</div>' +
+      vsHtml + '</div>' +
+    '<div class="dexp-hero-stats">' +
+      '<span class="dexp-hero-stat"><span class="k">Fuel Filled</span>' +
+        '<span class="v">'+petrolNum(st.litres)+' L</span></span>' +
+      '<span class="dexp-hero-stat"><span class="k">Refuels</span>' +
+        '<span class="v">'+st.count+'</span></span>' +
+      '<span class="dexp-hero-stat"><span class="k">Cost / km</span>' +
+        '<span class="v gold">'+(st.costPerKm!=null?money(st.costPerKm):'\u2014')+'</span></span>' +
+    '</div></div>' +
+    '<div class="vpet-kpis">' +
+      '<div class="vpet-kpi ci-tap" role="button" tabindex="0" aria-label="Petrol refuels inside" onclick="openPetrolInside(petrolVehicleFilter)"><span class="ic">'+icon('route')+'</span>' +
+        '<span class="k">Total Distance</span>' +
+        '<span class="v">'+petrolNum(st.km)+' <small>km</small></span>' +
+        '<span class="s">'+esc(r.short)+'</span></div>' +
+      '<div class="vpet-kpi ci-tap" role="button" tabindex="0" aria-label="Petrol refuels inside" onclick="openPetrolInside(petrolVehicleFilter)"><span class="ic">'+icon('drop')+'</span>' +
+        '<span class="k">Avg. Consumption</span>' +
+        '<span class="v">'+(st.avgConsumption!=null?st.avgConsumption.toFixed(1):'\u2014')+
+          ' <small>L/100km</small></span>' +
+        '<span class="s">'+(st.kmPerLitre!=null?st.kmPerLitre.toFixed(1)+' km/litre':'Add litres + KM')+'</span></div>' +
+      '<div class="vpet-kpi ci-tap" role="button" tabindex="0" aria-label="Petrol refuels inside" onclick="openPetrolInside(petrolVehicleFilter)"><span class="ic">'+icon('fuel')+'</span>' +
+        '<span class="k">Petrol Rate</span>' +
+        '<span class="v">'+(st.pricePerLitre!=null?money(st.pricePerLitre):'\u2014')+'</span>' +
+        '<span class="s">per litre avg</span></div>' +
     '</div>' +
+    '<div class="vpet-chart" role="img" aria-label="'+esc(chartTitle)+', total '+money(st.total)+
+      (buckets.length?', highest '+money(maxAmt):'')+'">' +
+      '<div class="vpet-chart-head"><span class="t">'+esc(chartTitle)+' <b>'+money(st.total)+'</b></span>' +
+      '<span class="avg">Avg '+money(avgAmt)+'</span></div>' +
+      '<div class="vpet-bars">' + buckets.map(function(b){
+        var pct=maxAmt>0?Math.max(3,Math.round(b.amount/maxAmt*100)):3;
+        var isMax=maxAmt>0&&b.amount>=maxAmt-0.005;
+        return '<div class="vpet-bar-wrap">' +
+          (isMax?'<span class="vpet-bar-val max">'+moneyShort(b.amount)+'</span>'
+                :(b.amount>0?'<span class="vpet-bar-val">'+moneyShort(b.amount).replace('AED ','')+'</span>':'')) +
+          '<div class="vpet-bar'+(isMax?' max':(b.amount>0&&b.amount<maxAmt*0.55?' light':''))+
+            '" style="height:'+pct+'%"></div></div>';
+      }).join('') + '</div>' +
+      '<div class="vpet-bar-lbls">'+buckets.map(function(b){
+        return '<span>'+esc(b.label)+'</span>'; }).join('')+'</div>' +
+    '</div>' +
+    '<div class="vpet-facts">' +
+      '<div class="vpet-fact ci-tap" role="button" tabindex="0" aria-label="Petrol refuels inside" onclick="openPetrolInside(petrolVehicleFilter)"><span class="k">'+icon('pin')+'Top Station</span>' +
+        '<span class="v">'+esc(topStation?topStation.name:'\u2014')+'</span>' +
+        '<span class="s">'+(topStation?topStation.count+' visit'+(topStation.count===1?'':'s')+' \u00b7 '+money(topStation.amount):'No refuel yet')+'</span></div>' +
+      '<div class="vpet-fact ci-tap" role="button" tabindex="0" aria-label="Petrol refuels inside" onclick="openPetrolInside(petrolVehicleFilter)"><span class="k">'+icon('route')+'Best Mileage</span>' +
+        '<span class="v">'+(bestKm?petrolNum(bestKm.km)+' km':'\u2014')+'</span>' +
+        '<span class="s">'+(bestKm?'on one fill \u00b7 '+fmtDate(bestKm.date):'Add KM to see')+'</span></div>' +
+      '<div class="vpet-fact ci-tap" role="button" tabindex="0" aria-label="Petrol refuels inside" onclick="openPetrolInside(petrolVehicleFilter)"><span class="k">'+icon('wallet')+'Avg / Refuel</span>' +
+        '<span class="v">'+(st.count?money(st.total/st.count):'\u2014')+'</span>' +
+        '<span class="s">'+st.count+' refuel'+(st.count===1?'':'s')+' \u00b7 '+esc(r.short)+'</span></div>' +
+    '</div>' +
+    ciBtn('petrol:'+petrolVehicleFilter,'Recent Refuels') +
     '<p class="muted small" style="margin:0 2px 10px">All time petrol: <b>'+
       money(petrolStats(petrolEntries()).total)+'</b> \u00b7 '+
       petrolEntries().length+' entries \u00b7 counted in Cash Statement Expenses</p>' +
@@ -39865,17 +40003,17 @@ function areaSaleHtml(){
       '</div></div></div></div>' +
     dateFilterBar() +
     '<div class="asale-kpis">' +
-      '<div class="asale-kpi dark"><span class="k">Total Sales '+icon('wallet')+'</span>' +
+      '<div class="asale-kpi dark ci-tap" role="button" tabindex="0" aria-label="Total Sales customers" onclick="openAreaCustomers(areaSaleArea)"><span class="k">Total Sales '+icon('wallet')+'</span>' +
         '<span class="v"><small>AED</small> '+money(st.total).replace('AED ','')+'</span>' +
         areaChangeHtml(st.total,prev.stats?prev.stats.total:null,prev.label) + '</div>' +
-      '<div class="asale-kpi"><span class="k">Total Bills '+icon('receipt')+'</span>' +
+      '<div class="asale-kpi ci-tap" role="button" tabindex="0" aria-label="Total Bills customers" onclick="openAreaCustomers(areaSaleArea)"><span class="k">Total Bills '+icon('receipt')+'</span>' +
         '<span class="v">'+st.bills+'</span>' +
         areaChangeHtml(st.bills,prev.stats?prev.stats.bills:null,prev.label) +
         '<span class="s">'+st.bottles+' bottles \u00b7 '+st.customers+' customers</span></div>' +
-      '<div class="asale-kpi"><span class="k">Average Rate '+icon('profit')+'</span>' +
+      '<div class="asale-kpi ci-tap" role="button" tabindex="0" aria-label="Average Rate customers" onclick="openAreaCustomers(areaSaleArea)"><span class="k">Average Rate '+icon('profit')+'</span>' +
         '<span class="v">'+money(st.avgRate)+'</span>' +
         '<span class="s">per bottle \u00b7 '+st.bottles+' bottles</span></div>' +
-      '<div class="asale-kpi"><span class="k">Active Areas '+icon('pin')+'</span>' +
+      '<div class="asale-kpi ci-tap" role="button" tabindex="0" aria-label="Active Areas customers" onclick="openAreaCustomers(areaSaleArea)"><span class="k">Active Areas '+icon('pin')+'</span>' +
         '<span class="v">'+st.activeAreas+' <small>Areas</small></span>' +
         '<span class="s">'+esc(r.short)+' with sale</span></div>' +
     '</div>' +
@@ -39941,33 +40079,6 @@ function areaSaleHtml(){
       }).join('') + '</div>' +
       '<div class="vpet-bar-lbls">'+buckets.map(function(b){
         return '<span>'+esc(b.label)+'</span>'; }).join('')+'</div>' +
-    '</div>' +
-    '<div class="dexp-sec"><span class="t">Area-wise Performance</span>' +
-      '<span class="small muted" style="font-weight:700">'+esc(r.label)+'</span></div>' +
-    '<div class="dexp-list">' +
-    (st.rows.length?st.rows.map(function(g,i){
-      var barPct=maxArea>0?Math.max(3,Math.round(g.total/maxArea*100)):3;
-      var chg=areaChangeHtml(g.total,prevByArea[g.name]!=null?prevByArea[g.name]:0,prev.label);
-      return '<button type="button" class="asale-row" data-area="'+esc(g.name)+'" ' +
-          'onclick="openAreaCustomers(this.dataset.area)" ' +
-          'aria-label="'+esc(g.name)+' area, '+money(g.total)+', '+g.bills+' bills, '+
-            g.bottles+' bottles, average rate '+money(g.avgRate)+', last month credit remaining '+money(g.lastCredit)+', this month credit '+money(g.thisCredit)+', total to collect '+money(g.toCollect)+', '+
-            g.share.toFixed(1)+' percent share. Tap to see customers">' +
-        '<span class="asale-rank'+(i===1?' gold':'')+'">'+(i+1)+'</span>' +
-        '<span class="asale-main"><span class="nm">'+esc(g.name)+'</span>' +
-          '<span class="sb">'+g.bills+' bill'+(g.bills===1?'':'s')+' \u00b7 <span class="asale-bottles">'+g.bottles+
-            ' bottles</span> \u00b7 '+g.customers+' customer'+(g.customers===1?'':'s')+'</span>' +
-          '<span class="asale-bar"><i style="width:'+barPct+'%"></i></span></span>' +
-        '<span class="asale-amt"><span class="amt">'+money(g.total)+'</span>' +
-          '<span class="avgr">Avg '+money(g.avgRate)+' / bottle</span>' +
-          '<span class="share" style="font-size:13px;font-weight:900;color:#0A5C46">'+g.bottles+' bottles \u00b7 '+g.share.toFixed(1)+'%</span>'+chg+'</span>' +
-        creditStrip(g) +
-      '</button>';
-    }).join('')
-    :'<div class="empty" style="margin:0;border:none;box-shadow:none">' +
-      '<div class="big">No area sale yet</div>'+(areaSaleArea
-        ? 'No sale in '+esc(areaSaleArea)+' in this period.'
-        : '')+'</div>') +
     '</div>' +
     '<p class="muted small" style="margin:0 2px 10px">'+
       'Total Sale '+money(st.total)+' \u00b7 '+st.bills+' bills \u00b7 '+st.bottles+' bottles \u00b7 Average Rate '+money(st.avgRate)+' \u00b7 Expenses '+money(dispExpense)+' \u00b7 Net Profit '+money(dispProfit)+' \u00b7 Profit / Bottle '+money(dispPerBottle)+' \u00b7 Last Month Credit '+money(st.lastCreditTotal)+' \u00b7 This Month Credit '+money(st.thisCreditTotal)+' \u00b7 Total To Collect '+money(st.toCollectTotal)+'</p>' +
