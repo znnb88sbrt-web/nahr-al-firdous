@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-reportbig" />
+<meta name="app-version" content="1jan-detailbig" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -14996,6 +14996,32 @@ html[data-theme="dark"] .menu3d-sub{color:#5F7064!important}
 .rd2sheet .pdet-card .s,html[data-theme="dark"] .rd2sheet .pdet-card .s{font-size:11px;color:#5F7064!important;-webkit-text-fill-color:#5F7064!important}
 @media(max-width:360px){.rd2-summary{grid-template-columns:1fr;padding:11px;gap:9px}.rd2-stats{gap:7px}.rd2-stat{padding:11px 7px}.rd2-stat .k{font-size:11px}.rd2-stat .v{font-size:17px}.rd2-stat .v.lg{font-size:15.5px}.rd2-stat .v.xl{font-size:14px}.rd2-stat .v.xxl{font-size:12px}.rd2sheet .pdet-grid{gap:7px}.rd2sheet .pdet-card{padding:11px 8px}}
 
+
+/* 1jan-detailbig (Jawad screenshot Sajja/Sharjah): All Reports
+   Details ke 2-column tang cards may data toot raha tha. Ab jidr
+   jidr Details card hy har card full width bara, oper naam +
+   amount, neechay har hisaab alg line label left value right,
+   number pora ek line auto-shrink. Values same. */
+.rd2-details,.rd2-details.two{grid-template-columns:1fr;gap:10px}
+.rd2-details .report-row.rd-big,html[data-theme="dark"] .rd2-details .report-row.rd-big{display:block;width:100%;box-sizing:border-box;padding:14px 15px;border-radius:17px;border-left:5px solid #0B7A5C!important}
+.rd-big .rd-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.rd-big .rt{flex:1;min-width:0;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.rd-big .report-amt{flex:none;max-width:48%;text-align:right}
+.rd-big .report-amt .k{font-size:11px;letter-spacing:.06em}
+.rd-big .report-amt .v{font-size:20px;line-height:1.15;white-space:nowrap;overflow-wrap:normal;word-break:normal;letter-spacing:-.02em}
+.rd-big .report-amt .v.lg{font-size:18px}
+.rd-big .report-amt .v.xl{font-size:16px}
+.rd-big .report-amt .v.xxl{font-size:14px}
+.rd-big .rd-lines{margin-top:9px;border-top:1px solid rgba(11,122,92,.16)}
+.rd-big .rd-line{display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:7px 0;border-bottom:1px solid rgba(11,122,92,.10)}
+.rd-big .rd-line:last-child{border-bottom:0;padding-bottom:2px}
+.rd-big .lk{flex:1;min-width:0;font-size:13.5px;font-weight:700;line-height:1.3;color:#5F7064!important;-webkit-text-fill-color:#5F7064!important;overflow-wrap:normal;word-break:normal}
+.rd-big .lv{flex:none;max-width:55%;text-align:right;font-size:15.5px;font-weight:900;line-height:1.2;color:#043D2B!important;-webkit-text-fill-color:#043D2B!important;white-space:nowrap;overflow-wrap:normal;word-break:normal;letter-spacing:-.01em}
+.rd-big .lv.lg{font-size:14.5px}
+.rd-big .lv.xl{font-size:13.5px}
+.rd-big .lv.xxl{font-size:12.5px}
+.rd-big .lv.wrap{white-space:normal;overflow-wrap:anywhere;font-size:13.5px}
+@media(max-width:360px){.rd2-details .report-row.rd-big{padding:12px}.rd-big .rt{font-size:16.5px}.rd-big .report-amt .v{font-size:18px}.rd-big .lk{font-size:12.5px}.rd-big .lv{font-size:14.5px}.rd-big .lv.lg{font-size:13.5px}.rd-big .lv.xl{font-size:12.5px}.rd-big .lv.xxl{font-size:11.5px}}
 </style>
 </head>
 
@@ -31918,14 +31944,23 @@ function reportRowHtml(head,row){
   var meta=[];
   row.forEach(function(cell,k){
     if(k===mainIdx||k===amtIdx||cell===''||cell==null) return;
-    meta.push(head[k]+': '+cell);
+    meta.push([head[k],cell]);
   });
-  return '<div class="report-row"><div style="min-width:0">' +
+  /* 1jan-detailbig: har hisaab alg line, label left value right */
+  var lines=meta.map(function(m){
+    var v=String(m[1]);
+    var sz=v.length>24?' wrap':v.length>17?' xxl':v.length>14?' xl':v.length>11?' lg':'';
+    return '<div class="rd-line"><span class="lk">'+esc(m[0])+'</span>'+
+      '<span class="lv'+sz+'">'+esc(v)+'</span></div>';
+  }).join('');
+  var amtV=amtIdx>=0?String(row[amtIdx]):'';
+  var amtSz=amtV.length>15?' xxl':amtV.length>13?' xl':amtV.length>11?' lg':'';
+  return '<div class="report-row rd-big"><div class="rd-head">' +
     '<div class="rt">'+esc(row[mainIdx])+'</div>' +
-    (meta.length?'<div class="rm">'+esc(meta.join(' \u00b7 '))+'</div>':'') +
-    '</div>' +
     (amtIdx>=0?'<div class="report-amt"><div class="k">'+esc(head[amtIdx])+'</div>' +
-      '<div class="v">'+esc(row[amtIdx])+'</div></div>':'') +
+      '<div class="v'+amtSz+'">'+esc(amtV)+'</div></div>':'') +
+    '</div>' +
+    (lines?'<div class="rd-lines">'+lines+'</div>':'') +
     '</div>';
 }
 /* Mobile Reports overview helpers — design jaisa layout, lekin har
@@ -32607,7 +32642,7 @@ function reportsHtml(){
     ((rd2Type==='profit'||rd2Type==='overview')&&data.profitCards
       ? profitDetailsCardsHtml(data,r)
       : (data.rows.length
-      ? '<div class="rd2-details'+(data.rows.length<=2?' two':'')+'">' +
+      ? '<div class="rd2-details">' +
           data.rows.map(function(row){ return reportRowHtml(data.head,row); }).join('') +
         '</div>'
       : '<div class="empty"><div class="big">Nothing here for this date</div>'+esc(data.range.label||'')+
@@ -35186,7 +35221,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-reportbig'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-detailbig'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
