@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
 <meta name="theme-color" content="#043D2B" />
-<meta name="app-version" content="1jan-historydirect" />
+<meta name="app-version" content="1jan-payremove" />
 <script>
 /* Dark / Light mode: saved choice on THIS phone wins; first visit follows phone setting. */
 (function(){try{var t=localStorage.getItem('nahr_theme');
@@ -35621,7 +35621,7 @@ try{
    Load par aur app wapas samne aane par server se version check (sirf head
    ke pehle bytes, Range) — naya version ho to data save karke khud cache-bust
    reload, wahi screen, PIN dobara nahi. Sheet khuli ho to reload nahi. */
-var APP_VERSION='1jan-historydirect'; /* 28dec-perf: har push par meta+ye dono bump karo */
+var APP_VERSION='1jan-payremove'; /* 28dec-perf: har push par meta+ye dono bump karo */
 function checkAppUpdate(force){
   try{
     if(!navigator.onLine || !/^https?:$/.test(window.location.protocol)) return;
@@ -39073,8 +39073,7 @@ function payCompanyForm(purchaseId,supplierId){
       '<br><span class="small muted">Bill '+money(p.total)+
       (purchasePaid(p)>0.005?' \u00b7 Paid '+money(purchasePaid(p)):'')+'</span></span><b>'+money(purchasePayable(p))+'</b></div>';
   }).join('');
-  openSheet('<h2>Pay Company</h2><div class="sub">'+esc(supName)+' \u00b7 To pay '+money(remaining)+
-    ' \u00b7 What you pay today is minus from cash today.</div>' +
+  openSheet('<h2>Pay Company</h2>' +
     '<div class="summary-box">'+billRows+
     (bills.length>1?'<div class="row-between grand"><span>Total to pay</span><span>'+money(remaining)+'</span></div>':'')+'</div>' +
     '<form id="pay-company-form">' +
